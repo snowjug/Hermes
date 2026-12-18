@@ -57,6 +57,14 @@ MODE = {  # how a sound is placed relative to its cue time
     "spark_sizzle": "raw", "projector_run": "raw", "tape_rewind": "raw", "tape_ff": "raw", "scan_sweep": "raw", "spark_zip": "raw",
     "falling_pieces": "onset", "paper_slide": "onset",
 }
+# the catalogue (analysis/sfx_catalog.json) declares each sound's placement (peak / end / raw / onset): use it for every sound the table above does not name
+# (risers 'end' = they build INTO the cue time, whooshes 'peak' = their loudest point lands on it, beds 'raw'). An explicit mode= on a cue still wins.
+try:
+    for _k, _v in json.load(open(Path(__file__).with_name("sfx_catalog.json")))["sounds"].items():
+        if _v.get("mode") in ("onset", "peak", "end", "raw") and _k not in MODE:
+            MODE[_k] = _v["mode"]
+except Exception:
+    pass
 _cache = {}
 
 
