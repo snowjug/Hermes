@@ -16,7 +16,7 @@ publish:
   slots: ["18:00"]                 # local publish times, checked every day listed below
   days: [mon, tue, wed, thu, fri, sat, sun]
   min_lead_minutes: 60             # a new video never gets a slot sooner than this
-  upload_ahead_hours: 48           # youtube_schedule: start uploading at most this long before the slot
+  upload_ahead_hours: 120          # youtube_schedule: start uploading at most this long before the slot (owner deadline: everything is queued in Studio early)
   visibility: public               # public | unlisted | private (what the video becomes at publish time)
   made_for_kids: false
   require_approval: false          # true: wait for `ytauto approve <id>` before uploading
