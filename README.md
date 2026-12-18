@@ -76,7 +76,7 @@ flowchart LR
 
 ## Make one yourself
 
-Requirements: Windows 10/11 or macOS, Node 24, Google Chrome, ffmpeg with libx264, Python 3.11+ with [uv](https://docs.astral.sh/uv/), and a Python 3.11 environment with `chatterbox-tts` and `faster-whisper` for the voice.
+Requirements: Windows 10/11, macOS or Linux (a GPU-less Linux box renders through software WebGL, slowly), Node 24, Google Chrome, ffmpeg with libx264, Python 3.11+ with [uv](https://docs.astral.sh/uv/), and a Python 3.11 environment with `chatterbox-tts` and `faster-whisper` for the voice.
 
 ```bash
 cd Motion_as_kit/app && npm install && cd ..

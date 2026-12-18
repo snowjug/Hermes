@@ -68,6 +68,8 @@ node app/scripts/render-node.mjs stills --only thumb --t <duration + 2>         
 
 Narration can also be one ElevenLabs read (the AnyPS5 pair, through vidIQ): align the raw take with `align_vo.py`, keep its `data/lyrics.json` as `work/lyrics_raw.json`, then `analysis/edit_vo.py` cuts it to length like a dialogue edit (episode.json `edit`). A music bed goes in episode.json `music`; `sfx_mix.py` ducks it under the voice. `analysis/cutouts.py` turns the images listed in an episode's `img/cutouts.json` into paper cutouts with shadows for the collage plates (`app/src/scenes/_collage.ts`). `analysis/make_srt.py` writes the word timings as `publish/captions.en.srt` for YouTube Studio's subtitle upload.
 
+A machine without the starter kit's sound library or a GPU can still make an episode: `analysis/tts_kokoro.py` is a local voice (Kokoro-82M through kokoro-onnx on the CPU, every take checked by faster-whisper; `voice.engine` `kokoro` in episode.json), `analysis/make_sfx.py` synthesises a small original sound-effect set into `audio/sfx/` and `analysis/make_music.py` an original music bed (`audio/music_raw.wav`), both with numpy and a fixed seed. `render-node.mjs` uses software WebGL (SwiftShader) on Linux, about 6 s per frame at 4 samples on 2 shared vCPUs; the 2026-12-18 Fast Anything Short was made that way.
+
 `analysis/make_short.py` turns a finished 16:9 video into a 1080×1920 reframe with captions. That is how the magpie Short was made; native Shorts are their own episodes now.
 
 Not in this repository: the alignment model (`analysis/models/w2v2_base_960h_q.onnx`, 95 MB) and the sound-effect library (`audio/sfx/`). Both come with the Motion as Code starter kit.

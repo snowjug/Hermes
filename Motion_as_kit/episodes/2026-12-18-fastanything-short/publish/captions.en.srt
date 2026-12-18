@@ -1,0 +1,51 @@
+1
+00:00:00,230 --> 00:00:04,010
+POV: one command in your project is just too slow.
+
+2
+00:00:04,250 --> 00:00:05,880
+Hand it to one free tool.
+
+3
+00:00:06,110 --> 00:00:07,510
+It profiles the run,
+
+4
+00:00:07,660 --> 00:00:10,030
+then tests changes in a private copy.
+
+5
+00:00:10,260 --> 00:00:11,220
+You get the diff,
+
+6
+00:00:11,240 --> 00:00:13,400
+the time saved, and the memory cost.
+
+7
+00:00:13,610 --> 00:00:15,000
+On a copy of Zod,
+
+8
+00:00:15,050 --> 00:00:17,530
+it cut run time by 41 percent,
+
+9
+00:00:17,780 --> 00:00:20,780
+and 237 upstream tests passed.
+
+10
+00:00:20,990 --> 00:00:23,800
+A win only counts if it beats the timing noise.
+
+11
+00:00:24,160 --> 00:00:25,850
+It's called Fast Anything,
+
+12
+00:00:26,000 --> 00:00:28,910
+with over 7,500 GitHub stars.
+
+13
+00:00:29,250 --> 00:00:31,500
+Subscribe for a new tool every day.
