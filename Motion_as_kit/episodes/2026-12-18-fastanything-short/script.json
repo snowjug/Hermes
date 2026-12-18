@@ -1,0 +1,62 @@
+{
+ "title": "Fast Anything Short",
+ "notes": "Facts checked 2026-12-18. github.com/EL4CTEO/fast-anything (created 2026-11-21): 7.8k stars, 620 forks, Apache-2.0 or MIT, Rust worker + TypeScript CLI; GitHub release v3.1.0 (2026-12-18); the npm package's latest tag is still 1.8.1, so no install command is given. Website fastanything.com: 'Give it the command that feels slow.' / 'Fix the 5% that's slow.' README: 'Give Fast Anything the command that feels slow. It profiles the run, tests changes in a private copy and shows you the diff, the time saved and the memory cost.' Commands scan / go / verify / diff / apply / undo; your files stay untouched until you apply; one undo restores the original bytes. Proof rules: it interleaves the candidate with two sets of baseline runs to estimate timing noise; if the gain is too uncertain the result is 'inconclusive' and the patch cannot be applied; the lower bound of the speedup must clear the measured noise and the minimum gain (95% interval); 1 in 5 recorded calls is held out from the editor. Function profiling covers 15 languages (Python, JavaScript and TypeScript also replay calls). Benchmark: Zod 4.6.7 numeric enum workload, 676.5 ms to 396.1 ms (1.71x, 95% interval 1.68-1.74, -41.4%), 21 runs per side, 237 upstream tests pass, after replacing repeated searches with a Set / an index in getEnumValues(). Other published runs: Zod source 1.31x, Vue 1.13x (built-in edits inconclusive, custom edit -11.4%), TypeScript demo 4.69x, Python demo 8.21x; measured on one Windows 11 / Intel i5-10500 machine; 'Results vary with the workload and the machine.' 'Workloads and checks run with your permissions. Use trusted projects and disposable data.'",
+ "lines": [
+  {
+   "text": "POV: one command in your project is just too slow.",
+   "say": [
+    "P O V: one command in your project is just too slow."
+   ]
+  },
+  {
+   "text": "Hand it to one free tool.",
+   "say": [
+    "Hand it to one free tool."
+   ]
+  },
+  {
+   "text": "It profiles the run, then tests changes in a private copy.",
+   "say": [
+    "It profiles the run, then tests changes in a private copy."
+   ]
+  },
+  {
+   "text": "You get the diff, the time saved, and the memory cost.",
+   "say": [
+    "You get the diff, the time saved, and the memory cost."
+   ]
+  },
+  {
+   "text": "On a copy of Zod, it cut run time by 41 percent, and 237 upstream tests passed.",
+   "say": [
+    "On a copy of Zod, it cut run time by forty-one percent, and two hundred thirty-seven upstream tests passed."
+   ]
+  },
+  {
+   "text": "A win only counts if it beats the timing noise.",
+   "say": [
+    "A win only counts if it beats the timing noise."
+   ]
+  },
+  {
+   "text": "It's called Fast Anything, with over 7,500 GitHub stars.",
+   "say": [
+    "It's called Fast Anything, with over seven thousand five hundred GitHub stars."
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "say": [
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "POV:": ["P", "O", "V"],
+  "Zod,": ["ZOD"],
+  "41": ["FORTY", "ONE"],
+  "237": ["TWO", "HUNDRED", "THIRTY", "SEVEN"],
+  "7,500": ["SEVEN", "THOUSAND", "FIVE", "HUNDRED"],
+  "GitHub": ["GIT", "HUB"]
+ }
+}

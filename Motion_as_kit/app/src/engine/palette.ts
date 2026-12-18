@@ -124,6 +124,12 @@ const THEMES = {
     ink: '#1C1A17', ink2: '#2A2622', graphite: '#6E665B', ash: '#B9AE98', bone: '#E7D8B5',
     signal: '#C8102E', ember: '#F2A900', blood: '#7A0A1C', acid: '#2E5EA6', halation: [1.0, 0.5, 0.4],
   },
+  // bench: a profiler on a lab bench: near-black blue ground, graph paper, mono readouts; signal orange for what is
+  // slow, amber, pink-red for what is removed, green for what is verified (plates set `paper` for the bench shader)
+  bench: {
+    ink: '#0B0E12', ink2: '#131820', graphite: '#2B3340', ash: '#8B96A6', bone: '#EEF2F7',
+    signal: '#FF5C1A', ember: '#FFB020', blood: '#FF4D6A', acid: '#35E08A', halation: [1.0, 0.45, 0.2],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

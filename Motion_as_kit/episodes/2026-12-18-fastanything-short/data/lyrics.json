@@ -1,0 +1,536 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "POV: one command in your project is just too slow.",
+   "start": 0.23,
+   "end": 3.76,
+   "words": [
+    {
+     "w": "POV:",
+     "start": 0.23,
+     "end": 0.91,
+     "syl": [
+      [
+       0.23,
+       0.54
+      ],
+      [
+       0.54,
+       0.68
+      ],
+      [
+       0.68,
+       0.91
+      ]
+     ]
+    },
+    {
+     "w": "one",
+     "start": 1.33,
+     "end": 1.61
+    },
+    {
+     "w": "command",
+     "start": 1.61,
+     "end": 1.98
+    },
+    {
+     "w": "in",
+     "start": 1.98,
+     "end": 2.06
+    },
+    {
+     "w": "your",
+     "start": 2.06,
+     "end": 2.2
+    },
+    {
+     "w": "project",
+     "start": 2.2,
+     "end": 2.69
+    },
+    {
+     "w": "is",
+     "start": 2.69,
+     "end": 2.85
+    },
+    {
+     "w": "just",
+     "start": 2.85,
+     "end": 3.11
+    },
+    {
+     "w": "too",
+     "start": 3.11,
+     "end": 3.38
+    },
+    {
+     "w": "slow.",
+     "start": 3.38,
+     "end": 3.76
+    }
+   ]
+  },
+  {
+   "text": "Hand it to one free tool.",
+   "start": 4.25,
+   "end": 5.63,
+   "words": [
+    {
+     "w": "Hand",
+     "start": 4.25,
+     "end": 4.52
+    },
+    {
+     "w": "it",
+     "start": 4.52,
+     "end": 4.59
+    },
+    {
+     "w": "to",
+     "start": 4.59,
+     "end": 4.82
+    },
+    {
+     "w": "one",
+     "start": 4.82,
+     "end": 5.0
+    },
+    {
+     "w": "free",
+     "start": 5.0,
+     "end": 5.27
+    },
+    {
+     "w": "tool.",
+     "start": 5.27,
+     "end": 5.63
+    }
+   ]
+  },
+  {
+   "text": "It profiles the run, then tests changes in a private copy.",
+   "start": 6.11,
+   "end": 9.78,
+   "words": [
+    {
+     "w": "It",
+     "start": 6.11,
+     "end": 6.24
+    },
+    {
+     "w": "profiles",
+     "start": 6.24,
+     "end": 6.84
+    },
+    {
+     "w": "the",
+     "start": 6.84,
+     "end": 6.98
+    },
+    {
+     "w": "run,",
+     "start": 6.98,
+     "end": 7.26
+    },
+    {
+     "w": "then",
+     "start": 7.66,
+     "end": 7.86
+    },
+    {
+     "w": "tests",
+     "start": 7.86,
+     "end": 8.25
+    },
+    {
+     "w": "changes",
+     "start": 8.25,
+     "end": 8.86
+    },
+    {
+     "w": "in",
+     "start": 8.86,
+     "end": 8.94
+    },
+    {
+     "w": "a",
+     "start": 8.94,
+     "end": 9.02
+    },
+    {
+     "w": "private",
+     "start": 9.02,
+     "end": 9.4
+    },
+    {
+     "w": "copy.",
+     "start": 9.4,
+     "end": 9.78
+    }
+   ]
+  },
+  {
+   "text": "You get the diff, the time saved, and the memory cost.",
+   "start": 10.26,
+   "end": 13.15,
+   "words": [
+    {
+     "w": "You",
+     "start": 10.26,
+     "end": 10.38
+    },
+    {
+     "w": "get",
+     "start": 10.38,
+     "end": 10.56
+    },
+    {
+     "w": "the",
+     "start": 10.56,
+     "end": 10.7
+    },
+    {
+     "w": "diff,",
+     "start": 10.7,
+     "end": 11.02
+    },
+    {
+     "w": "the",
+     "start": 11.24,
+     "end": 11.35
+    },
+    {
+     "w": "time",
+     "start": 11.35,
+     "end": 11.72
+    },
+    {
+     "w": "saved,",
+     "start": 11.72,
+     "end": 12.13
+    },
+    {
+     "w": "and",
+     "start": 12.13,
+     "end": 12.28
+    },
+    {
+     "w": "the",
+     "start": 12.28,
+     "end": 12.4
+    },
+    {
+     "w": "memory",
+     "start": 12.4,
+     "end": 12.77
+    },
+    {
+     "w": "cost.",
+     "start": 12.77,
+     "end": 13.15
+    }
+   ]
+  },
+  {
+   "text": "On a copy of Zod, it cut run time by 41 percent, and 237 upstream tests passed.",
+   "start": 13.61,
+   "end": 20.53,
+   "words": [
+    {
+     "w": "On",
+     "start": 13.61,
+     "end": 13.74
+    },
+    {
+     "w": "a",
+     "start": 13.74,
+     "end": 13.78
+    },
+    {
+     "w": "copy",
+     "start": 13.78,
+     "end": 14.18
+    },
+    {
+     "w": "of",
+     "start": 14.18,
+     "end": 14.3
+    },
+    {
+     "w": "Zod,",
+     "start": 14.3,
+     "end": 14.75
+    },
+    {
+     "w": "it",
+     "start": 15.05,
+     "end": 15.18
+    },
+    {
+     "w": "cut",
+     "start": 15.18,
+     "end": 15.38
+    },
+    {
+     "w": "run",
+     "start": 15.38,
+     "end": 15.65
+    },
+    {
+     "w": "time",
+     "start": 15.65,
+     "end": 16.08
+    },
+    {
+     "w": "by",
+     "start": 16.08,
+     "end": 16.34
+    },
+    {
+     "w": "41",
+     "start": 16.34,
+     "end": 16.92,
+     "syl": [
+      [
+       16.34,
+       16.76
+      ],
+      [
+       16.76,
+       16.92
+      ]
+     ]
+    },
+    {
+     "w": "percent,",
+     "start": 16.92,
+     "end": 17.28
+    },
+    {
+     "w": "and",
+     "start": 17.78,
+     "end": 17.93
+    },
+    {
+     "w": "237",
+     "start": 17.93,
+     "end": 19.16,
+     "syl": [
+      [
+       17.93,
+       18.12
+      ],
+      [
+       18.12,
+       18.46
+      ],
+      [
+       18.46,
+       18.8
+      ],
+      [
+       18.8,
+       19.16
+      ]
+     ]
+    },
+    {
+     "w": "upstream",
+     "start": 19.16,
+     "end": 19.68
+    },
+    {
+     "w": "tests",
+     "start": 19.68,
+     "end": 20.09
+    },
+    {
+     "w": "passed.",
+     "start": 20.09,
+     "end": 20.53
+    }
+   ]
+  },
+  {
+   "text": "A win only counts if it beats the timing noise.",
+   "start": 20.99,
+   "end": 23.55,
+   "words": [
+    {
+     "w": "A",
+     "start": 20.99,
+     "end": 21.12
+    },
+    {
+     "w": "win",
+     "start": 21.12,
+     "end": 21.47
+    },
+    {
+     "w": "only",
+     "start": 21.47,
+     "end": 21.76
+    },
+    {
+     "w": "counts",
+     "start": 21.76,
+     "end": 22.22
+    },
+    {
+     "w": "if",
+     "start": 22.22,
+     "end": 22.34
+    },
+    {
+     "w": "it",
+     "start": 22.34,
+     "end": 22.48
+    },
+    {
+     "w": "beats",
+     "start": 22.48,
+     "end": 22.76
+    },
+    {
+     "w": "the",
+     "start": 22.76,
+     "end": 22.87
+    },
+    {
+     "w": "timing",
+     "start": 22.87,
+     "end": 23.32
+    },
+    {
+     "w": "noise.",
+     "start": 23.32,
+     "end": 23.55
+    }
+   ]
+  },
+  {
+   "text": "It's called Fast Anything, with over 7,500 GitHub stars.",
+   "start": 24.16,
+   "end": 28.66,
+   "words": [
+    {
+     "w": "It's",
+     "start": 24.16,
+     "end": 24.36
+    },
+    {
+     "w": "called",
+     "start": 24.36,
+     "end": 24.7
+    },
+    {
+     "w": "Fast",
+     "start": 24.7,
+     "end": 25.01
+    },
+    {
+     "w": "Anything,",
+     "start": 25.13,
+     "end": 25.6
+    },
+    {
+     "w": "with",
+     "start": 26.0,
+     "end": 26.18
+    },
+    {
+     "w": "over",
+     "start": 26.18,
+     "end": 26.44
+    },
+    {
+     "w": "7,500",
+     "start": 26.44,
+     "end": 27.88,
+     "syl": [
+      [
+       26.44,
+       26.8
+      ],
+      [
+       26.8,
+       27.24
+      ],
+      [
+       27.24,
+       27.54
+      ],
+      [
+       27.54,
+       27.88
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 27.88,
+     "end": 28.32,
+     "syl": [
+      [
+       27.88,
+       28.12
+      ],
+      [
+       28.12,
+       28.32
+      ]
+     ]
+    },
+    {
+     "w": "stars.",
+     "start": 28.32,
+     "end": 28.66
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 29.25,
+   "end": 31.25,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 29.25,
+     "end": 29.88
+    },
+    {
+     "w": "for",
+     "start": 29.88,
+     "end": 30.0
+    },
+    {
+     "w": "a",
+     "start": 30.0,
+     "end": 30.06
+    },
+    {
+     "w": "new",
+     "start": 30.06,
+     "end": 30.25
+    },
+    {
+     "w": "tool",
+     "start": 30.25,
+     "end": 30.6
+    },
+    {
+     "w": "every",
+     "start": 30.7,
+     "end": 31.0
+    },
+    {
+     "w": "day.",
+     "start": 31.0,
+     "end": 31.25
+    }
+   ]
+  }
+ ]
+}

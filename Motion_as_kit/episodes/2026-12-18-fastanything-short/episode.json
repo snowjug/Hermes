@@ -1,0 +1,21 @@
+{
+ "fmt": "short",
+ "theme": "bench",
+ "title": "Fast Anything Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_michael",
+  "speed": 1.08,
+  "line_gap": 0.3,
+  "lead": 0.2,
+  "tail": 2.0
+ },
+ "music": {
+  "file": "music_raw.wav",
+  "db": -17,
+  "duck": 8,
+  "fade_in": 0.3,
+  "fade_out": 1.6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

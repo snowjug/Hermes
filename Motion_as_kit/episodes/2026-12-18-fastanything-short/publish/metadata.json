@@ -1,0 +1,14 @@
+{
+  "title": "Fast Anything: A Free Tool That Speeds Up Slow Code",
+  "description": "Fast Anything profiles your slow command, tests fixes in a private copy and shows you the diff, the time saved and the memory cost. On a copy of Zod it cut run time by 41%, with 237 upstream tests passing. Over 7,500 GitHub stars.\n\nSource: https://github.com/EL4CTEO/fast-anything\nWebsite: https://fastanything.com\nFacts from the project's README and website, checked 18 Dec 2026 (GitHub release v3.1.0). Results vary with the workload and the machine; run it on trusted projects.\nAI voice (Kokoro), AI music. Animated in code; the terminal and diff are illustrations. Not affiliated with Fast Anything.\n\n#FastAnything #DevTools #Shorts",
+  "tags": [
+    "Fast Anything",
+    "performance",
+    "profiling",
+    "developer tools",
+    "Zod",
+    "TypeScript",
+    "open source",
+    "shorts"
+  ]
+}

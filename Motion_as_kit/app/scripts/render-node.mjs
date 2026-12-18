@@ -43,9 +43,12 @@ async function startVite() {
 }
 
 async function openPage(url) {
+  // WebGL through Direct3D 11 on Windows; elsewhere (a GPU-less Linux server) through SwiftShader on the CPU.
+  // CHROME_ANGLE overrides the backend (d3d11, metal, vulkan, swiftshader...).
+  const angle = process.env.CHROME_ANGLE ?? (process.platform === 'win32' ? 'd3d11' : 'swiftshader');
   const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: !flag('headed'),
-    args: ['--use-angle=d3d11', '--enable-gpu-rasterization', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
+    args: [`--use-angle=${angle}`, ...(angle === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : []), '--enable-gpu-rasterization', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
   });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1920 }, deviceScaleFactor: 1 });
   const logs = [];
