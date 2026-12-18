@@ -1,0 +1,2143 @@
+{
+ "text": [
+  "Meet the free C L I that cut our build time by forty-one percent.",
+  "Install it in two minutes, then ship before lunch and never wait again."
+ ],
+ "speeds": [
+  1.0,
+  1.08
+ ],
+ "voices": {
+  "af_heart": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.15,
+     "wps": 3.44,
+     "peak_db": -5.4,
+     "rms_db": -21.7,
+     "f0_med": 196.6,
+     "f0_sd": 2.85,
+     "f0_p10": 166.4,
+     "f0_p90": 261.0,
+     "voiced": 342,
+     "match": 1.0,
+     "heard": "Meet the free CL. I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 7.75,
+     "wps": 3.61,
+     "peak_db": -4.9,
+     "rms_db": -21.8,
+     "f0_med": 196.4,
+     "f0_sd": 2.85,
+     "f0_p10": 165.8,
+     "f0_p90": 256.8,
+     "voiced": 327,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "am_michael": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.67,
+     "wps": 3.23,
+     "peak_db": -4.0,
+     "rms_db": -22.8,
+     "f0_med": 113.7,
+     "f0_sd": 3.01,
+     "f0_p10": 93.6,
+     "f0_p90": 150.4,
+     "voiced": 252,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.25,
+     "wps": 3.39,
+     "peak_db": -4.6,
+     "rms_db": -22.7,
+     "f0_med": 114.0,
+     "f0_sd": 3.04,
+     "f0_p10": 93.7,
+     "f0_p90": 151.5,
+     "voiced": 229,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_alloy": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.15,
+     "wps": 3.44,
+     "peak_db": -3.1,
+     "rms_db": -20.9,
+     "f0_med": 140.9,
+     "f0_sd": 2.96,
+     "f0_p10": 116.0,
+     "f0_p90": 181.5,
+     "voiced": 377,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.82,
+     "wps": 3.58,
+     "peak_db": -3.2,
+     "rms_db": -21.0,
+     "f0_med": 142.1,
+     "f0_sd": 2.98,
+     "f0_p10": 118.3,
+     "f0_p90": 181.4,
+     "voiced": 363,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "af_aoede": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.69,
+     "wps": 3.64,
+     "peak_db": 0.5,
+     "rms_db": -17.0,
+     "f0_med": 179.7,
+     "f0_sd": 3.12,
+     "f0_p10": 152.4,
+     "f0_p90": 243.2,
+     "voiced": 418,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.34,
+     "wps": 3.82,
+     "peak_db": 0.8,
+     "rms_db": -17.1,
+     "f0_med": 179.1,
+     "f0_sd": 3.18,
+     "f0_p10": 151.9,
+     "f0_p90": 242.8,
+     "voiced": 404,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_bella": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.33,
+     "wps": 3.36,
+     "peak_db": -4.2,
+     "rms_db": -20.5,
+     "f0_med": 195.1,
+     "f0_sd": 2.22,
+     "f0_p10": 173.4,
+     "f0_p90": 244.6,
+     "voiced": 387,
+     "match": 1.0,
+     "heard": "Meet the free CL. I that cut our build time by 41%. Install it in two minutes. Then ship  before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.07,
+     "wps": 3.47,
+     "peak_db": -4.3,
+     "rms_db": -20.7,
+     "f0_med": 194.4,
+     "f0_sd": 2.23,
+     "f0_p10": 172.9,
+     "f0_p90": 238.2,
+     "voiced": 375,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes.  Then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_jessica": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.13,
+     "wps": 3.93,
+     "peak_db": -2.5,
+     "rms_db": -21.3,
+     "f0_med": 203.4,
+     "f0_sd": 2.89,
+     "f0_p10": 182.1,
+     "f0_p90": 270.1,
+     "voiced": 339,
+     "match": 1.0,
+     "heard": "Meet the free CL I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.81,
+     "wps": 4.11,
+     "peak_db": -3.2,
+     "rms_db": -21.4,
+     "f0_med": 204.0,
+     "f0_sd": 2.99,
+     "f0_p10": 180.5,
+     "f0_p90": 277.8,
+     "voiced": 316,
+     "match": 1.0,
+     "heard": "Meet the free CL I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_kore": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.11,
+     "wps": 3.45,
+     "peak_db": -3.7,
+     "rms_db": -17.7,
+     "f0_med": 148.3,
+     "f0_sd": 4.02,
+     "f0_p10": 119.5,
+     "f0_p90": 224.9,
+     "voiced": 435,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch,  and never wait again."
+    },
+    "1.08": {
+     "dur": 7.74,
+     "wps": 3.62,
+     "peak_db": -2.4,
+     "rms_db": -17.7,
+     "f0_med": 148.1,
+     "f0_sd": 4.05,
+     "f0_p10": 119.6,
+     "f0_p90": 223.6,
+     "voiced": 419,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_nicole": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 12.78,
+     "wps": 2.19,
+     "peak_db": -3.1,
+     "rms_db": -20.3,
+     "f0_med": 154.8,
+     "f0_sd": 1.47,
+     "f0_p10": 143.0,
+     "f0_p90": 173.9,
+     "voiced": 183,
+     "match": 1.0,
+     "heard": "Meet the free CL. I, that cut our build time by 41% install it in two minutes, then ship  before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 12.06,
+     "wps": 2.32,
+     "peak_db": -1.6,
+     "rms_db": -20.3,
+     "f0_med": 153.1,
+     "f0_sd": 2.66,
+     "f0_p10": 141.7,
+     "f0_p90": 170.1,
+     "voiced": 179,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I, that cut our build time by 41% install it in two minutes, then ship before lunch and  never wait again."
+    }
+   }
+  },
+  "af_nova": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.8,
+     "wps": 3.59,
+     "peak_db": -8.6,
+     "rms_db": -25.7,
+     "f0_med": 155.4,
+     "f0_sd": 2.89,
+     "f0_p10": 135.8,
+     "f0_p90": 210.1,
+     "voiced": 359,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 7.44,
+     "wps": 3.76,
+     "peak_db": -8.2,
+     "rms_db": -25.8,
+     "f0_med": 155.1,
+     "f0_sd": 2.98,
+     "f0_p10": 135.4,
+     "f0_p90": 215.7,
+     "voiced": 339,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "af_river": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.49,
+     "wps": 3.74,
+     "peak_db": -3.3,
+     "rms_db": -20.9,
+     "f0_med": 178.8,
+     "f0_sd": 2.16,
+     "f0_p10": 160.7,
+     "f0_p90": 223.7,
+     "voiced": 336,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.06,
+     "wps": 3.97,
+     "peak_db": -2.7,
+     "rms_db": -20.9,
+     "f0_med": 177.7,
+     "f0_sd": 2.19,
+     "f0_p10": 160.4,
+     "f0_p90": 222.6,
+     "voiced": 317,
+     "match": 1.0,
+     "heard": "Meet the free CLi that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_sarah": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.87,
+     "wps": 3.56,
+     "peak_db": -1.2,
+     "rms_db": -19.8,
+     "f0_med": 186.6,
+     "f0_sd": 3.6,
+     "f0_p10": 145.8,
+     "f0_p90": 256.6,
+     "voiced": 316,
+     "match": 1.0,
+     "heard": "Meet the free CL. I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.39,
+     "wps": 3.79,
+     "peak_db": -1.5,
+     "rms_db": -19.9,
+     "f0_med": 192.7,
+     "f0_sd": 3.66,
+     "f0_p10": 145.5,
+     "f0_p90": 271.2,
+     "voiced": 287,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_sky": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.18,
+     "wps": 3.42,
+     "peak_db": -6.3,
+     "rms_db": -22.7,
+     "f0_med": 157.7,
+     "f0_sd": 3.2,
+     "f0_p10": 130.6,
+     "f0_p90": 211.7,
+     "voiced": 357,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 7.71,
+     "wps": 3.63,
+     "peak_db": -6.1,
+     "rms_db": -22.8,
+     "f0_med": 154.8,
+     "f0_sd": 3.18,
+     "f0_p10": 128.4,
+     "f0_p90": 207.8,
+     "voiced": 329,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "am_adam": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.98,
+     "wps": 3.51,
+     "peak_db": -0.9,
+     "rms_db": -17.5,
+     "f0_med": 124.5,
+     "f0_sd": 2.31,
+     "f0_p10": 99.0,
+     "f0_p90": 139.0,
+     "voiced": 154,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.63,
+     "wps": 3.67,
+     "peak_db": -1.0,
+     "rms_db": -17.5,
+     "f0_med": 121.4,
+     "f0_sd": 2.46,
+     "f0_p10": 95.8,
+     "f0_p90": 138.4,
+     "voiced": 149,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_echo": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.21,
+     "wps": 3.41,
+     "peak_db": -4.2,
+     "rms_db": -21.1,
+     "f0_med": 108.0,
+     "f0_sd": 3.22,
+     "f0_p10": 93.8,
+     "f0_p90": 150.1,
+     "voiced": 272,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.92,
+     "wps": 3.54,
+     "peak_db": -3.8,
+     "rms_db": -21.2,
+     "f0_med": 107.6,
+     "f0_sd": 3.3,
+     "f0_p10": 93.6,
+     "f0_p90": 154.5,
+     "voiced": 265,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_eric": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.17,
+     "wps": 3.91,
+     "peak_db": -7.0,
+     "rms_db": -20.4,
+     "f0_med": 154.5,
+     "f0_sd": 3.67,
+     "f0_p10": 116.3,
+     "f0_p90": 204.6,
+     "voiced": 436,
+     "match": 1.0,
+     "heard": "Meet the free CL I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.87,
+     "wps": 4.08,
+     "peak_db": -6.6,
+     "rms_db": -20.4,
+     "f0_med": 154.4,
+     "f0_sd": 3.62,
+     "f0_p10": 116.8,
+     "f0_p90": 203.2,
+     "voiced": 416,
+     "match": 1.0,
+     "heard": "Meet the free CL I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_fenrir": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.17,
+     "wps": 3.43,
+     "peak_db": -0.1,
+     "rms_db": -18.6,
+     "f0_med": 138.6,
+     "f0_sd": 4.35,
+     "f0_p10": 104.3,
+     "f0_p90": 203.3,
+     "voiced": 272,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.83,
+     "wps": 3.58,
+     "peak_db": -0.3,
+     "rms_db": -18.6,
+     "f0_med": 137.0,
+     "f0_sd": 4.42,
+     "f0_p10": 104.1,
+     "f0_p90": 202.3,
+     "voiced": 269,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_liam": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.69,
+     "wps": 3.64,
+     "peak_db": -5.2,
+     "rms_db": -20.9,
+     "f0_med": 120.4,
+     "f0_sd": 4.18,
+     "f0_p10": 102.4,
+     "f0_p90": 179.7,
+     "voiced": 224,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.25,
+     "wps": 3.86,
+     "peak_db": -4.6,
+     "rms_db": -20.9,
+     "f0_med": 126.4,
+     "f0_sd": 4.47,
+     "f0_p10": 101.3,
+     "f0_p90": 209.1,
+     "voiced": 208,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_onyx": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.25,
+     "wps": 3.39,
+     "peak_db": -1.1,
+     "rms_db": -21.5,
+     "f0_med": 86.6,
+     "f0_sd": 2.24,
+     "f0_p10": 74.4,
+     "f0_p90": 105.1,
+     "voiced": 292,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.95,
+     "wps": 3.52,
+     "peak_db": -1.1,
+     "rms_db": -21.5,
+     "f0_med": 86.4,
+     "f0_sd": 2.2,
+     "f0_p10": 76.7,
+     "f0_p90": 104.9,
+     "voiced": 268,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_puck": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.18,
+     "wps": 3.42,
+     "peak_db": 1.1,
+     "rms_db": -17.8,
+     "f0_med": 108.6,
+     "f0_sd": 3.69,
+     "f0_p10": 91.3,
+     "f0_p90": 161.8,
+     "voiced": 308,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.82,
+     "wps": 3.58,
+     "peak_db": 1.3,
+     "rms_db": -17.8,
+     "f0_med": 108.2,
+     "f0_sd": 3.8,
+     "f0_p10": 91.0,
+     "f0_p90": 162.5,
+     "voiced": 293,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_santa": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 9.3,
+     "wps": 3.01,
+     "peak_db": -2.8,
+     "rms_db": -21.7,
+     "f0_med": 187.9,
+     "f0_sd": 5.73,
+     "f0_p10": 111.6,
+     "f0_p90": 257.3,
+     "voiced": 139,
+     "match": 0.9907,
+     "heard": "Meet the free CL. I that cut out build time by 41%.  Install it in two minutes.  Then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.88,
+     "wps": 3.15,
+     "peak_db": -2.3,
+     "rms_db": -21.9,
+     "f0_med": 202.9,
+     "f0_sd": 5.57,
+     "f0_p10": 110.2,
+     "f0_p90": 254.4,
+     "voiced": 129,
+     "match": 0.9907,
+     "heard": "Meet the free CL.  I that cut out build time by 41%  install it in two minutes,  then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bf_alice": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.29,
+     "wps": 3.38,
+     "peak_db": -1.0,
+     "rms_db": -19.8,
+     "f0_med": 216.8,
+     "f0_sd": 3.67,
+     "f0_p10": 167.8,
+     "f0_p90": 295.8,
+     "voiced": 341,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.95,
+     "wps": 3.52,
+     "peak_db": -1.0,
+     "rms_db": -19.8,
+     "f0_med": 215.3,
+     "f0_sd": 3.64,
+     "f0_p10": 169.9,
+     "f0_p90": 294.5,
+     "voiced": 316,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bf_emma": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.71,
+     "wps": 3.63,
+     "peak_db": -2.0,
+     "rms_db": -19.4,
+     "f0_med": 178.8,
+     "f0_sd": 2.08,
+     "f0_p10": 153.1,
+     "f0_p90": 208.4,
+     "voiced": 306,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.25,
+     "wps": 3.86,
+     "peak_db": -2.3,
+     "rms_db": -19.5,
+     "f0_med": 178.8,
+     "f0_sd": 2.12,
+     "f0_p10": 151.9,
+     "f0_p90": 208.5,
+     "voiced": 281,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bf_isabella": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.99,
+     "wps": 3.5,
+     "peak_db": 0.5,
+     "rms_db": -16.8,
+     "f0_med": 198.5,
+     "f0_sd": 1.97,
+     "f0_p10": 174.1,
+     "f0_p90": 238.7,
+     "voiced": 362,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.62,
+     "wps": 3.68,
+     "peak_db": -0.5,
+     "rms_db": -16.9,
+     "f0_med": 198.2,
+     "f0_sd": 1.97,
+     "f0_p10": 173.3,
+     "f0_p90": 237.8,
+     "voiced": 342,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bf_lily": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.17,
+     "wps": 3.43,
+     "peak_db": -3.8,
+     "rms_db": -20.3,
+     "f0_med": 181.2,
+     "f0_sd": 4.11,
+     "f0_p10": 141.5,
+     "f0_p90": 261.7,
+     "voiced": 375,
+     "match": 0.9767,
+     "heard": "Meet the free CL, either cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.93,
+     "wps": 3.53,
+     "peak_db": -4.0,
+     "rms_db": -20.4,
+     "f0_med": 183.6,
+     "f0_sd": 4.18,
+     "f0_p10": 142.1,
+     "f0_p90": 262.3,
+     "voiced": 358,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bm_daniel": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.05,
+     "wps": 3.48,
+     "peak_db": -3.3,
+     "rms_db": -20.4,
+     "f0_med": 125.1,
+     "f0_sd": 2.55,
+     "f0_p10": 103.6,
+     "f0_p90": 147.0,
+     "voiced": 276,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.65,
+     "wps": 3.66,
+     "peak_db": -4.0,
+     "rms_db": -20.4,
+     "f0_med": 122.8,
+     "f0_sd": 2.61,
+     "f0_p10": 102.8,
+     "f0_p90": 146.6,
+     "voiced": 265,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bm_fable": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 9.24,
+     "wps": 3.03,
+     "peak_db": -2.2,
+     "rms_db": -23.1,
+     "f0_med": 118.8,
+     "f0_sd": 4.23,
+     "f0_p10": 88.3,
+     "f0_p90": 171.3,
+     "voiced": 196,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.81,
+     "wps": 3.18,
+     "peak_db": -3.7,
+     "rms_db": -23.3,
+     "f0_med": 119.0,
+     "f0_sd": 4.35,
+     "f0_p10": 88.7,
+     "f0_p90": 173.9,
+     "voiced": 180,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bm_george": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 9.22,
+     "wps": 3.04,
+     "peak_db": -5.4,
+     "rms_db": -20.0,
+     "f0_med": 141.6,
+     "f0_sd": 3.59,
+     "f0_p10": 105.8,
+     "f0_p90": 174.5,
+     "voiced": 486,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time, by 41%.  Install it in two minutes, then ship before lunch,  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.9,
+     "wps": 3.15,
+     "peak_db": -5.0,
+     "rms_db": -20.1,
+     "f0_med": 141.1,
+     "f0_sd": 3.77,
+     "f0_p10": 105.5,
+     "f0_p90": 177.5,
+     "voiced": 477,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bm_lewis": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.99,
+     "wps": 3.11,
+     "peak_db": -3.5,
+     "rms_db": -22.4,
+     "f0_med": 96.2,
+     "f0_sd": 4.19,
+     "f0_p10": 69.1,
+     "f0_p90": 131.0,
+     "voiced": 112,
+     "match": 0.972,
+     "heard": "Meet the free CL, either cut or build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.73,
+     "wps": 3.21,
+     "peak_db": -2.7,
+     "rms_db": -22.5,
+     "f0_med": 99.8,
+     "f0_sd": 4.16,
+     "f0_p10": 69.5,
+     "f0_p90": 128.9,
+     "voiced": 103,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%, install it in 2 minutes, then ship before  lunch and never wait again."
+    }
+   }
+  },
+  "ef_dora": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.08,
+     "wps": 3.95,
+     "peak_db": -5.2,
+     "rms_db": -22.8,
+     "f0_med": 170.8,
+     "f0_sd": 2.98,
+     "f0_p10": 141.3,
+     "f0_p90": 230.2,
+     "voiced": 280,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.71,
+     "wps": 4.17,
+     "peak_db": -4.8,
+     "rms_db": -22.8,
+     "f0_med": 168.7,
+     "f0_sd": 3.03,
+     "f0_p10": 140.9,
+     "f0_p90": 232.3,
+     "voiced": 264,
+     "match": 0.9859,
+     "heard": "Eat the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "em_alex": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.17,
+     "wps": 3.91,
+     "peak_db": -3.8,
+     "rms_db": -22.1,
+     "f0_med": 126.4,
+     "f0_sd": 3.04,
+     "f0_p10": 104.3,
+     "f0_p90": 176.6,
+     "voiced": 202,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.84,
+     "wps": 4.09,
+     "peak_db": -3.3,
+     "rms_db": -22.1,
+     "f0_med": 125.2,
+     "f0_sd": 3.05,
+     "f0_p10": 103.6,
+     "f0_p90": 176.4,
+     "voiced": 190,
+     "match": 0.9813,
+     "heard": "Beat the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "em_santa": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.32,
+     "wps": 3.83,
+     "peak_db": -3.7,
+     "rms_db": -22.0,
+     "f0_med": 153.4,
+     "f0_sd": 4.28,
+     "f0_p10": 101.8,
+     "f0_p90": 196.6,
+     "voiced": 121,
+     "match": 0.9533,
+     "heard": "Beat the free CL, either cut or build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.93,
+     "wps": 4.04,
+     "peak_db": -2.8,
+     "rms_db": -22.1,
+     "f0_med": 149.9,
+     "f0_sd": 4.34,
+     "f0_p10": 100.3,
+     "f0_p90": 193.0,
+     "voiced": 107,
+     "match": 0.9533,
+     "heard": "Beat the free CL, either cut or build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "ff_siwis": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.14,
+     "wps": 3.44,
+     "peak_db": -3.1,
+     "rms_db": -18.7,
+     "f0_med": 209.5,
+     "f0_sd": 2.81,
+     "f0_p10": 165.5,
+     "f0_p90": 248.2,
+     "voiced": 497,
+     "match": 0.9429,
+     "heard": "Meet the free CL, IDAT Carobill time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.74,
+     "wps": 3.62,
+     "peak_db": -3.3,
+     "rms_db": -18.7,
+     "f0_med": 209.4,
+     "f0_sd": 2.87,
+     "f0_p10": 163.8,
+     "f0_p90": 248.0,
+     "voiced": 469,
+     "match": 0.9423,
+     "heard": "Meet the free C.L.  I.D.E.R.O. build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "hf_alpha": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.75,
+     "wps": 3.2,
+     "peak_db": -1.0,
+     "rms_db": -14.2,
+     "f0_med": 201.0,
+     "f0_sd": 3.42,
+     "f0_p10": 156.0,
+     "f0_p90": 262.1,
+     "voiced": 487,
+     "match": 0.9327,
+     "heard": "Meet the free CL, Ida Karabil time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.39,
+     "wps": 3.34,
+     "peak_db": -0.2,
+     "rms_db": -14.3,
+     "f0_med": 198.9,
+     "f0_sd": 3.39,
+     "f0_p10": 156.1,
+     "f0_p90": 263.5,
+     "voiced": 470,
+     "match": 0.9378,
+     "heard": "Meet the free CL, Ida Karabild time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "hf_beta": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.98,
+     "wps": 3.51,
+     "peak_db": -1.0,
+     "rms_db": -16.3,
+     "f0_med": 173.7,
+     "f0_sd": 3.38,
+     "f0_p10": 143.2,
+     "f0_p90": 233.2,
+     "voiced": 469,
+     "match": 0.9327,
+     "heard": "Meet the free CL, Ida Karabil time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.38,
+     "wps": 3.79,
+     "peak_db": -0.9,
+     "rms_db": -16.4,
+     "f0_med": 173.7,
+     "f0_sd": 3.32,
+     "f0_p10": 144.5,
+     "f0_p90": 237.1,
+     "voiced": 428,
+     "match": 0.9378,
+     "heard": "Meet the free CL, Ida Karabild time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "hm_omega": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.99,
+     "wps": 3.11,
+     "peak_db": -0.9,
+     "rms_db": -15.0,
+     "f0_med": 127.7,
+     "f0_sd": 4.83,
+     "f0_p10": 86.7,
+     "f0_p90": 187.6,
+     "voiced": 358,
+     "match": 0.9674,
+     "heard": "Meet the free CL, either cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.46,
+     "wps": 3.31,
+     "peak_db": -1.1,
+     "rms_db": -15.1,
+     "f0_med": 129.8,
+     "f0_sd": 4.66,
+     "f0_p10": 92.5,
+     "f0_p90": 187.9,
+     "voiced": 324,
+     "match": 0.9907,
+     "heard": "Meet the free CL, I that cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "hm_psi": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.84,
+     "wps": 3.17,
+     "peak_db": -1.0,
+     "rms_db": -16.5,
+     "f0_med": 143.4,
+     "f0_sd": 4.08,
+     "f0_p10": 102.5,
+     "f0_p90": 177.6,
+     "voiced": 301,
+     "match": 0.9674,
+     "heard": "Meet the free CL, either cut out build time by 41%  Install it in 2 minutes, then ship before lunch and never wait again"
+    },
+    "1.08": {
+     "dur": 8.36,
+     "wps": 3.35,
+     "peak_db": -1.1,
+     "rms_db": -16.5,
+     "f0_med": 141.8,
+     "f0_sd": 4.4,
+     "f0_p10": 99.1,
+     "f0_p90": 178.1,
+     "voiced": 283,
+     "match": 0.934,
+     "heard": "Meet the free CL, either carobill time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "if_sara": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.03,
+     "wps": 3.99,
+     "peak_db": 1.1,
+     "rms_db": -13.5,
+     "f0_med": 222.3,
+     "f0_sd": 2.42,
+     "f0_p10": 185.8,
+     "f0_p90": 264.4,
+     "voiced": 391,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.63,
+     "wps": 4.22,
+     "peak_db": 1.3,
+     "rms_db": -13.5,
+     "f0_med": 221.4,
+     "f0_sd": 2.39,
+     "f0_p10": 188.2,
+     "f0_p90": 264.6,
+     "voiced": 359,
+     "match": 0.9907,
+     "heard": "Meet the free CLI that cut out build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    }
+   }
+  },
+  "im_nicola": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.91,
+     "wps": 3.54,
+     "peak_db": -1.8,
+     "rms_db": -18.3,
+     "f0_med": 90.7,
+     "f0_sd": 2.45,
+     "f0_p10": 78.9,
+     "f0_p90": 108.8,
+     "voiced": 308,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.49,
+     "wps": 3.74,
+     "peak_db": -2.0,
+     "rms_db": -18.3,
+     "f0_med": 91.0,
+     "f0_sd": 2.26,
+     "f0_p10": 78.9,
+     "f0_p90": 110.5,
+     "voiced": 274,
+     "match": 0.972,
+     "heard": "Meet the free CL, either cut or build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "jf_alpha": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.29,
+     "wps": 3.38,
+     "peak_db": -4.3,
+     "rms_db": -18.8,
+     "f0_med": 266.1,
+     "f0_sd": 3.03,
+     "f0_p10": 199.3,
+     "f0_p90": 321.6,
+     "voiced": 556,
+     "match": 0.9717,
+     "heard": "Meet the free CL IDA cutout build time by 41%.  Install it in 2 minutes.  Then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.02,
+     "wps": 3.49,
+     "peak_db": -4.5,
+     "rms_db": -18.8,
+     "f0_med": 266.1,
+     "f0_sd": 3.04,
+     "f0_p10": 198.9,
+     "f0_p90": 322.0,
+     "voiced": 546,
+     "match": 0.9577,
+     "heard": "Meet the 3CL IDA cutout build time by 41%, install it in 2 minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "jf_gongitsune": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 10.25,
+     "wps": 2.73,
+     "peak_db": -4.2,
+     "rms_db": -18.8,
+     "f0_med": 239.3,
+     "f0_sd": 3.5,
+     "f0_p10": 173.6,
+     "f0_p90": 298.8,
+     "voiced": 508,
+     "match": 0.9907,
+     "heard": "Meet the free CL.  I, that cut out build time by 41% install it in 2 minutes, then ship before lunch and never  wait again."
+    },
+    "1.08": {
+     "dur": 9.82,
+     "wps": 2.85,
+     "peak_db": -3.8,
+     "rms_db": -18.8,
+     "f0_med": 239.6,
+     "f0_sd": 3.48,
+     "f0_p10": 173.5,
+     "f0_p90": 297.2,
+     "voiced": 484,
+     "match": 0.9907,
+     "heard": "Meet the free CL.  I, that cut out build time by 41%, install it in 2 minutes, then ship before lunch and  never wait again.  //"
+    }
+   }
+  },
+  "jf_nezumi": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 9.81,
+     "wps": 2.85,
+     "peak_db": -3.0,
+     "rms_db": -18.3,
+     "f0_med": 247.1,
+     "f0_sd": 2.53,
+     "f0_p10": 203.8,
+     "f0_p90": 295.3,
+     "voiced": 524,
+     "match": 0.9907,
+     "heard": "Meet the free CL.  I, that cut out build time by 41% install it in 2 minutes.  Then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 9.4,
+     "wps": 2.98,
+     "peak_db": -3.3,
+     "rms_db": -18.4,
+     "f0_med": 246.8,
+     "f0_sd": 2.54,
+     "f0_p10": 204.6,
+     "f0_p90": 294.6,
+     "voiced": 489,
+     "match": 0.986,
+     "heard": "Meet the free CL.  I, that cut out build time by 41% install it in 2 minutes then ship before launch and never  wait again.  //"
+    }
+   }
+  },
+  "jf_tebukuro": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 9.71,
+     "wps": 2.88,
+     "peak_db": -2.2,
+     "rms_db": -18.7,
+     "f0_med": 340.8,
+     "f0_sd": 2.85,
+     "f0_p10": 259.1,
+     "f0_p90": 394.9,
+     "voiced": 482,
+     "match": 0.9907,
+     "heard": "Meet the free CL.  I, that cut out build time by 41% install it in 2 minutes.  Then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 9.14,
+     "wps": 3.06,
+     "peak_db": -1.4,
+     "rms_db": -18.8,
+     "f0_med": 338.3,
+     "f0_sd": 2.84,
+     "f0_p10": 258.5,
+     "f0_p90": 390.3,
+     "voiced": 455,
+     "match": 0.9907,
+     "heard": "Meet the free CL, I, that cut out build time by 41%  Install it in 2 minutes, then ship before lunch and never wait again"
+    }
+   }
+  },
+  "jm_kumo": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.76,
+     "wps": 3.2,
+     "peak_db": 0.7,
+     "rms_db": -18.7,
+     "f0_med": 95.8,
+     "f0_sd": 2.43,
+     "f0_p10": 81.0,
+     "f0_p90": 116.4,
+     "voiced": 285,
+     "match": 0.9907,
+     "heard": "Meet the free CL, I that cut out build time by 41% install it in 2 minutes then ship before  lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.32,
+     "wps": 3.37,
+     "peak_db": 1.2,
+     "rms_db": -18.7,
+     "f0_med": 96.3,
+     "f0_sd": 2.27,
+     "f0_p10": 81.7,
+     "f0_p90": 113.3,
+     "voiced": 266,
+     "match": 0.9907,
+     "heard": "Meet the free CL. I that cut out build time by 41% install it in 2 minutes then ship before  lunch and never wait again."
+    }
+   }
+  },
+  "pf_dora": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.3,
+     "wps": 3.84,
+     "peak_db": -5.2,
+     "rms_db": -23.0,
+     "f0_med": 178.4,
+     "f0_sd": 2.6,
+     "f0_p10": 149.3,
+     "f0_p90": 226.4,
+     "voiced": 296,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.91,
+     "wps": 4.05,
+     "peak_db": -3.8,
+     "rms_db": -23.0,
+     "f0_med": 177.1,
+     "f0_sd": 2.59,
+     "f0_p10": 149.0,
+     "f0_p90": 225.9,
+     "voiced": 273,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "pm_alex": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.57,
+     "wps": 3.7,
+     "peak_db": -4.6,
+     "rms_db": -22.3,
+     "f0_med": 135.6,
+     "f0_sd": 2.73,
+     "f0_p10": 110.8,
+     "f0_p90": 169.1,
+     "voiced": 228,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.13,
+     "wps": 3.93,
+     "peak_db": -3.9,
+     "rms_db": -22.4,
+     "f0_med": 132.9,
+     "f0_sd": 2.67,
+     "f0_p10": 111.1,
+     "f0_p90": 172.3,
+     "voiced": 205,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "pm_santa": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.66,
+     "wps": 3.66,
+     "peak_db": -2.4,
+     "rms_db": -22.2,
+     "f0_med": 149.4,
+     "f0_sd": 3.22,
+     "f0_p10": 111.0,
+     "f0_p90": 187.0,
+     "voiced": 136,
+     "match": 0.972,
+     "heard": "Meet the free CL, either cut or build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.32,
+     "wps": 3.83,
+     "peak_db": -3.3,
+     "rms_db": -22.2,
+     "f0_med": 152.4,
+     "f0_sd": 3.19,
+     "f0_p10": 110.9,
+     "f0_p90": 187.9,
+     "voiced": 137,
+     "match": 0.972,
+     "heard": "Meet the free CL, either cut or build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "zf_xiaobei": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 8.71,
+     "wps": 3.21,
+     "peak_db": -4.0,
+     "rms_db": -19.5,
+     "f0_med": 240.3,
+     "f0_sd": 3.43,
+     "f0_p10": 177.8,
+     "f0_p90": 287.9,
+     "voiced": 585,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.22,
+     "wps": 3.41,
+     "peak_db": -4.0,
+     "rms_db": -19.6,
+     "f0_med": 240.9,
+     "f0_sd": 3.37,
+     "f0_p10": 177.2,
+     "f0_p90": 287.2,
+     "voiced": 553,
+     "match": 0.972,
+     "heard": "Meet the free CL, either cut or build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "zf_xiaoni": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.37,
+     "wps": 3.8,
+     "peak_db": -1.7,
+     "rms_db": -17.6,
+     "f0_med": 234.8,
+     "f0_sd": 3.14,
+     "f0_p10": 171.0,
+     "f0_p90": 280.3,
+     "voiced": 385,
+     "match": 0.9581,
+     "heard": "Meet the feature, I that cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.98,
+     "wps": 4.01,
+     "peak_db": -1.6,
+     "rms_db": -17.7,
+     "f0_med": 236.3,
+     "f0_sd": 3.07,
+     "f0_p10": 177.0,
+     "f0_p90": 279.3,
+     "voiced": 374,
+     "match": 0.9151,
+     "heard": "Need a free CIO?  I that cut out build time by 41%  Install it in 2 minutes, then ship it for lunch and never wait again"
+    }
+   }
+  },
+  "zf_xiaoxiao": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.34,
+     "wps": 3.82,
+     "peak_db": -1.9,
+     "rms_db": -15.8,
+     "f0_med": 239.1,
+     "f0_sd": 3.2,
+     "f0_p10": 178.2,
+     "f0_p90": 290.1,
+     "voiced": 443,
+     "match": 0.9091,
+     "heard": "Meet the Fisiel Ida Carabill time by 41%  Install it in 2 minutes then ship before lunch and never wait again"
+    },
+    "1.08": {
+     "dur": 6.87,
+     "wps": 4.08,
+     "peak_db": -2.1,
+     "rms_db": -15.9,
+     "f0_med": 237.8,
+     "f0_sd": 3.2,
+     "f0_p10": 179.3,
+     "f0_p90": 288.5,
+     "voiced": 426,
+     "match": 0.8815,
+     "heard": "Meet the Fisiela Ida Cara Build Time by 41%  Install it in 2 minutes then ship before lunch and never wait again"
+    }
+   }
+  },
+  "zf_xiaoyi": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 6.96,
+     "wps": 4.02,
+     "peak_db": -3.5,
+     "rms_db": -18.3,
+     "f0_med": 302.7,
+     "f0_sd": 2.41,
+     "f0_p10": 238.1,
+     "f0_p90": 333.9,
+     "voiced": 433,
+     "match": 0.9434,
+     "heard": "Meet the PCL, either cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.51,
+     "wps": 4.3,
+     "peak_db": -3.6,
+     "rms_db": -18.3,
+     "f0_med": 303.6,
+     "f0_sd": 2.43,
+     "f0_p10": 244.7,
+     "f0_p90": 335.7,
+     "voiced": 406,
+     "match": 0.9434,
+     "heard": "Meet the PCL, either cut out build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    }
+   }
+  },
+  "zm_yunjian": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.33,
+     "wps": 3.82,
+     "peak_db": -3.6,
+     "rms_db": -19.9,
+     "f0_med": 128.1,
+     "f0_sd": 3.36,
+     "f0_p10": 96.2,
+     "f0_p90": 158.2,
+     "voiced": 144,
+     "match": 0.9906,
+     "heard": "Me the free CL, I that cut our build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.88,
+     "wps": 4.07,
+     "peak_db": -3.3,
+     "rms_db": -20.0,
+     "f0_med": 127.7,
+     "f0_sd": 3.4,
+     "f0_p10": 95.7,
+     "f0_p90": 159.3,
+     "voiced": 139,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes then ship before lunch and never wait again."
+    }
+   }
+  },
+  "zm_yunxi": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 6.91,
+     "wps": 4.05,
+     "peak_db": -1.1,
+     "rms_db": -20.4,
+     "f0_med": 156.4,
+     "f0_sd": 3.47,
+     "f0_p10": 124.2,
+     "f0_p90": 213.5,
+     "voiced": 244,
+     "match": 0.9813,
+     "heard": "Need the free CL? I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.62,
+     "wps": 4.23,
+     "peak_db": -1.2,
+     "rms_db": -20.6,
+     "f0_med": 156.3,
+     "f0_sd": 3.34,
+     "f0_p10": 126.3,
+     "f0_p90": 212.1,
+     "voiced": 237,
+     "match": 0.9906,
+     "heard": "Meet the FECL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "zm_yunxia": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 7.32,
+     "wps": 3.83,
+     "peak_db": -3.2,
+     "rms_db": -19.5,
+     "f0_med": 297.5,
+     "f0_sd": 2.75,
+     "f0_p10": 229.5,
+     "f0_p90": 334.6,
+     "voiced": 436,
+     "match": 0.9585,
+     "heard": "Meet the free CEL, I that could outbuild time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.86,
+     "wps": 4.08,
+     "peak_db": -3.1,
+     "rms_db": -19.4,
+     "f0_med": 300.2,
+     "f0_sd": 2.65,
+     "f0_p10": 233.7,
+     "f0_p90": 336.2,
+     "voiced": 400,
+     "match": 0.963,
+     "heard": "Meet the free CEL, either cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "zm_yunyang": {
+   "kind": "voice",
+   "runs": {
+    "1.0": {
+     "dur": 6.85,
+     "wps": 4.09,
+     "peak_db": -0.9,
+     "rms_db": -23.0,
+     "f0_med": 104.8,
+     "f0_sd": 4.49,
+     "f0_p10": 85.8,
+     "f0_p90": 161.5,
+     "voiced": 78,
+     "match": 0.9767,
+     "heard": "Meet the free CL, either cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 6.47,
+     "wps": 4.33,
+     "peak_db": -1.5,
+     "rms_db": -23.1,
+     "f0_med": 107.5,
+     "f0_sd": 4.51,
+     "f0_p10": 86.9,
+     "f0_p90": 167.3,
+     "voiced": 68,
+     "match": 0.9674,
+     "heard": "Meet the free CL, either cut out build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  }
+ },
+ "blends": {
+  "af_heart:0.6+am_adam:0.4": {
+   "kind": "blend",
+   "spec": {
+    "af_heart": 0.6,
+    "am_adam": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.06,
+     "wps": 3.47,
+     "peak_db": -3.1,
+     "rms_db": -20.0,
+     "f0_med": 165.4,
+     "f0_sd": 2.81,
+     "f0_p10": 142.0,
+     "f0_p90": 217.2,
+     "voiced": 281,
+     "match": 1.0,
+     "heard": "Meet the free CL. I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.77,
+     "wps": 3.61,
+     "peak_db": -2.8,
+     "rms_db": -20.1,
+     "f0_med": 166.6,
+     "f0_sd": 2.79,
+     "f0_p10": 141.1,
+     "f0_p90": 216.0,
+     "voiced": 275,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "af_heart:0.6+am_michael:0.4": {
+   "kind": "blend",
+   "spec": {
+    "af_heart": 0.6,
+    "am_michael": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.35,
+     "wps": 3.35,
+     "peak_db": -5.9,
+     "rms_db": -22.1,
+     "f0_med": 162.9,
+     "f0_sd": 2.94,
+     "f0_p10": 137.8,
+     "f0_p90": 209.8,
+     "voiced": 302,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.09,
+     "wps": 3.46,
+     "peak_db": -4.9,
+     "rms_db": -22.3,
+     "f0_med": 164.1,
+     "f0_sd": 2.89,
+     "f0_p10": 138.7,
+     "f0_p90": 211.7,
+     "voiced": 294,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "am_michael:0.6+af_kore:0.4": {
+   "kind": "blend",
+   "spec": {
+    "am_michael": 0.6,
+    "af_kore": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.47,
+     "wps": 3.31,
+     "peak_db": -2.0,
+     "rms_db": -20.6,
+     "f0_med": 130.7,
+     "f0_sd": 3.38,
+     "f0_p10": 101.7,
+     "f0_p90": 178.9,
+     "voiced": 329,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.16,
+     "wps": 3.43,
+     "peak_db": -2.2,
+     "rms_db": -20.7,
+     "f0_med": 131.0,
+     "f0_sd": 3.43,
+     "f0_p10": 102.2,
+     "f0_p90": 180.5,
+     "voiced": 313,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_kore:0.6+bm_fable:0.4": {
+   "kind": "blend",
+   "spec": {
+    "af_kore": 0.6,
+    "bm_fable": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.62,
+     "wps": 3.25,
+     "peak_db": -2.3,
+     "rms_db": -19.2,
+     "f0_med": 134.9,
+     "f0_sd": 3.79,
+     "f0_p10": 109.2,
+     "f0_p90": 198.0,
+     "voiced": 344,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.34,
+     "wps": 3.36,
+     "peak_db": -2.4,
+     "rms_db": -19.4,
+     "f0_med": 135.2,
+     "f0_sd": 3.84,
+     "f0_p10": 108.7,
+     "f0_p90": 199.5,
+     "voiced": 331,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "bm_fable:0.6+af_bella:0.4": {
+   "kind": "blend",
+   "spec": {
+    "bm_fable": 0.6,
+    "af_bella": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.88,
+     "wps": 3.15,
+     "peak_db": -4.4,
+     "rms_db": -21.5,
+     "f0_med": 149.1,
+     "f0_sd": 2.91,
+     "f0_p10": 125.1,
+     "f0_p90": 195.4,
+     "voiced": 257,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.41,
+     "wps": 3.33,
+     "peak_db": -4.3,
+     "rms_db": -21.8,
+     "f0_med": 148.1,
+     "f0_sd": 3.03,
+     "f0_p10": 124.2,
+     "f0_p90": 199.2,
+     "voiced": 241,
+     "match": 1.0,
+     "heard": "Meet the free CLI that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_bella:0.6+bm_george:0.4": {
+   "kind": "blend",
+   "spec": {
+    "af_bella": 0.6,
+    "bm_george": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.62,
+     "wps": 3.25,
+     "peak_db": -4.0,
+     "rms_db": -20.3,
+     "f0_med": 174.1,
+     "f0_sd": 2.56,
+     "f0_p10": 144.5,
+     "f0_p90": 213.7,
+     "voiced": 435,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes,  then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.4,
+     "wps": 3.34,
+     "peak_db": -4.6,
+     "rms_db": -20.4,
+     "f0_med": 174.3,
+     "f0_sd": 2.51,
+     "f0_p10": 146.8,
+     "f0_p90": 210.8,
+     "voiced": 425,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "bm_george:0.6+af_heart:0.4": {
+   "kind": "blend",
+   "spec": {
+    "bm_george": 0.6,
+    "af_heart": 0.4
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.62,
+     "wps": 3.25,
+     "peak_db": -6.5,
+     "rms_db": -20.9,
+     "f0_med": 160.7,
+     "f0_sd": 2.81,
+     "f0_p10": 135.3,
+     "f0_p90": 210.9,
+     "voiced": 413,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time, by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.32,
+     "wps": 3.36,
+     "peak_db": -6.5,
+     "rms_db": -21.0,
+     "f0_med": 160.3,
+     "f0_sd": 2.83,
+     "f0_p10": 135.8,
+     "f0_p90": 210.4,
+     "voiced": 397,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time, by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "af_heart:0.5+af_kore:0.5": {
+   "kind": "blend",
+   "spec": {
+    "af_heart": 0.5,
+    "af_kore": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.05,
+     "wps": 3.48,
+     "peak_db": -3.7,
+     "rms_db": -19.6,
+     "f0_med": 169.0,
+     "f0_sd": 3.32,
+     "f0_p10": 143.3,
+     "f0_p90": 243.4,
+     "voiced": 387,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.78,
+     "wps": 3.6,
+     "peak_db": -3.1,
+     "rms_db": -19.6,
+     "f0_med": 169.9,
+     "f0_sd": 3.36,
+     "f0_p10": 141.6,
+     "f0_p90": 244.5,
+     "voiced": 377,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "af_heart:0.5+af_bella:0.5": {
+   "kind": "blend",
+   "spec": {
+    "af_heart": 0.5,
+    "af_bella": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.31,
+     "wps": 3.37,
+     "peak_db": -6.2,
+     "rms_db": -21.1,
+     "f0_med": 194.8,
+     "f0_sd": 2.53,
+     "f0_p10": 171.4,
+     "f0_p90": 251.0,
+     "voiced": 365,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes.  Then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.89,
+     "wps": 3.55,
+     "peak_db": -5.8,
+     "rms_db": -21.3,
+     "f0_med": 192.6,
+     "f0_sd": 2.46,
+     "f0_p10": 170.4,
+     "f0_p90": 248.8,
+     "voiced": 346,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes.  Then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_michael:0.5+bm_fable:0.5": {
+   "kind": "blend",
+   "spec": {
+    "am_michael": 0.5,
+    "bm_fable": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.44,
+     "wps": 3.32,
+     "peak_db": -3.7,
+     "rms_db": -22.5,
+     "f0_med": 114.9,
+     "f0_sd": 3.25,
+     "f0_p10": 90.0,
+     "f0_p90": 147.3,
+     "voiced": 240,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 8.33,
+     "wps": 3.36,
+     "peak_db": -4.1,
+     "rms_db": -22.7,
+     "f0_med": 114.2,
+     "f0_sd": 3.31,
+     "f0_p10": 90.2,
+     "f0_p90": 150.8,
+     "voiced": 221,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_michael:0.5+bm_george:0.5": {
+   "kind": "blend",
+   "spec": {
+    "am_michael": 0.5,
+    "bm_george": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 9.0,
+     "wps": 3.11,
+     "peak_db": -5.8,
+     "rms_db": -21.6,
+     "f0_med": 129.5,
+     "f0_sd": 3.13,
+     "f0_p10": 99.3,
+     "f0_p90": 163.6,
+     "voiced": 377,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    },
+    "1.08": {
+     "dur": 8.6,
+     "wps": 3.26,
+     "peak_db": -5.8,
+     "rms_db": -21.8,
+     "f0_med": 129.5,
+     "f0_sd": 3.04,
+     "f0_p10": 99.6,
+     "f0_p90": 163.5,
+     "voiced": 359,
+     "match": 1.0,
+     "heard": "Meet the free CL.  I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  },
+  "af_heart:0.5+bf_alice:0.5": {
+   "kind": "blend",
+   "spec": {
+    "af_heart": 0.5,
+    "bf_alice": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.1,
+     "wps": 3.46,
+     "peak_db": -2.8,
+     "rms_db": -20.8,
+     "f0_med": 208.3,
+     "f0_sd": 3.11,
+     "f0_p10": 164.3,
+     "f0_p90": 270.7,
+     "voiced": 327,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.79,
+     "wps": 3.6,
+     "peak_db": -3.7,
+     "rms_db": -20.8,
+     "f0_med": 205.9,
+     "f0_sd": 3.2,
+     "f0_p10": 161.9,
+     "f0_p90": 269.7,
+     "voiced": 317,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in 2 minutes, then ship before lunch and never wait again."
+    }
+   }
+  },
+  "am_michael:0.5+am_onyx:0.5": {
+   "kind": "blend",
+   "spec": {
+    "am_michael": 0.5,
+    "am_onyx": 0.5
+   },
+   "runs": {
+    "1.0": {
+     "dur": 8.3,
+     "wps": 3.37,
+     "peak_db": -1.8,
+     "rms_db": -22.3,
+     "f0_med": 97.3,
+     "f0_sd": 2.4,
+     "f0_p10": 85.7,
+     "f0_p90": 120.7,
+     "voiced": 250,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch and never wait again."
+    },
+    "1.08": {
+     "dur": 7.83,
+     "wps": 3.58,
+     "peak_db": -1.6,
+     "rms_db": -22.3,
+     "f0_med": 97.2,
+     "f0_sd": 2.47,
+     "f0_p10": 86.1,
+     "f0_p90": 121.0,
+     "voiced": 236,
+     "match": 1.0,
+     "heard": "Meet the free CL, I that cut our build time by 41%.  Install it in two minutes, then ship before lunch  and never wait again."
+    }
+   }
+  }
+ }
+}

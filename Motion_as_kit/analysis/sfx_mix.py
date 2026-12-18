@@ -6,11 +6,14 @@ so every effect lands on its visual event. The sounds are the ElevenLabs library
 loudest point ('peak', whooshes), by its end ('end', reverse sucks and risers) or as recorded
 ('raw', beds). Effects are ducked under the voice, then the whole mix is loudness-normalised.
 
-    python -m uv run --no-project --with numpy python analysis/sfx_mix.py
+    python -m uv run --no-project --with numpy python analysis/sfx_mix.py [--dry] [--stems | --no-stems]
 Writes out/mix.wav (48 kHz stereo) and out/sfx_cues.json; mux with:
     ffmpeg -i out/motion-as-code.mp4 -i out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest out/…
+--dry checks the cue sheet and stops (cues per sound, cues outside the programme, sounds missing from audio/sfx/). A mix with a music bed also
+writes out/stems/{voice,sfx,music}.wav (as mixed, before loudness normalisation) for analysis/qa_audio.py's voice-above-music check;
+--stems writes them for a voice-only mix too, --no-stems writes none. analysis/cues_lib.py builds cue sheets from the word timings and the beat grid.
 """
-import json, re, subprocess, sys
+import argparse, json, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 
@@ -148,7 +151,45 @@ exec(compile(_cues.read_text(encoding="utf-8"), str(_cues), "exec"))
 
 
 # ------------------------------------------------------------------ render the mix
+def dry_run():
+    """--dry: check what the cue sheet asks for without rendering: cues per sound, cues outside the programme, sounds the library lacks."""
+    counts, outside = {}, []
+    for c in CUES:
+        counts[c["name"]] = counts.get(c["name"], 0) + 1
+        if not -0.05 <= c["t"] <= DUR + 0.05:
+            outside.append(c)
+    missing = [k for k in counts if not list(SFX.glob(f"{'tape_rewind' if k == 'tape_ff' else k}_*.mp3"))]
+    secs = {}
+    for c in CUES:
+        secs[int(c["t"])] = secs.get(int(c["t"]), 0) + 1
+    print(f"{EP.name}: {len(CUES)} cues over {DUR:.2f}s, {len(counts)} sounds")
+    print("  " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
+    if secs:
+        busy = max(secs, key=secs.get)
+        print(f"  busiest second: {busy}s with {secs[busy]} cues")
+    if outside:
+        print(f"  {len(outside)} cues outside 0..{DUR:.2f}s: " + ", ".join(f"{c['name']}@{c['t']:.2f}" for c in outside[:8]))
+    if missing:
+        print("  NOT IN THE LIBRARY (audio/sfx/<name>_N.mp3): " + ", ".join(missing))
+    return 1 if missing else 0
+
+
+def wav16(path, x):
+    """x: (channels, samples) floats in -1..1 -> 16-bit wav."""
+    import wave
+    pcm = (np.clip(x.T, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as f:
+        f.setnchannels(x.shape[0]); f.setsampwidth(2); f.setframerate(SR); f.writeframes(np.ascontiguousarray(pcm).tobytes())
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry", action="store_true", help="check the cue sheet (counts, range, library) and exit without rendering")
+    ap.add_argument("--stems", action="store_true", help="write out/stems/voice.wav, sfx.wav, music.wav even for a voice-only mix (a mix with a music bed writes them anyway)")
+    ap.add_argument("--no-stems", action="store_true", help="do not write out/stems")
+    args = ap.parse_args()
+    if args.dry:
+        return dry_run()
     n = int(DUR * SR)
     bus = np.zeros((2, n), np.float32)
     report = []
@@ -210,7 +251,8 @@ def main():
     mix = bus * duck[None, :] + vo[None, :]
     # an optional music bed (episode.json "music": {"file", "db" below the voice's RMS, "duck" dB under speech})
     mus = CONFIG.get("music")
-    if mus:
+    music_stem = None
+    if mus and mus.get("file"):  # (a "music" block with only bpm / downbeat_offset just declares the grid for tts_kokoro.py's voice.snap)
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(EP / "audio" / mus["file"]), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
         m = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.copy()[:, :n]
         m = np.pad(m, ((0, 0), (0, n - m.shape[1])))
@@ -220,11 +262,24 @@ def main():
         fi, fo = int(mus.get("fade_in", 0.6) * SR), int(mus.get("fade_out", 1.8) * SR)
         ramp = np.ones(n, np.float32); ramp[:fi] = np.linspace(0, 1, fi); ramp[n - fo:] = np.linspace(1, 0, fo)
         mduck = 10 ** (-mus.get("duck", 8) * np.clip(sm, 0, 1) / 20)
-        mix = mix + m * (g * ramp * mduck)[None, :]
+        music_stem = m * (g * ramp * mduck)[None, :]
+        mix = mix + music_stem
         print(f"music {mus['file']}: {m_db:.1f} dB RMS, gain {20*np.log10(g):.1f} dB, ducked {mus.get('duck', 8)} dB under the voice")
     peak = np.abs(mix).max()
     if peak > 0.99:
         mix *= 0.99 / peak
+    stems_dir = EP / "out" / "stems"
+    if (args.stems or music_stem is not None) and not args.no_stems:  # the parts as they sit in mix_raw.wav, for qa_audio.py's voice-above-music check
+        stems_dir.mkdir(exist_ok=True)
+        k = 0.99 / peak if peak > 0.99 else 1.0
+        for name, x in (("voice", vo[None, :]), ("sfx", bus * duck[None, :]), ("music", music_stem)):
+            if x is not None:
+                wav16(stems_dir / f"{name}.wav", x * k)
+            else:
+                (stems_dir / f"{name}.wav").unlink(missing_ok=True)
+    else:
+        for old in stems_dir.glob("*.wav"):  # stems of an older mix would mislead qa_audio.py
+            old.unlink()
     out = EP / "out" / "mix_raw.wav"
     import wave
     pcm = (np.clip(mix.T, -1, 1) * 32767).astype("<i2")
@@ -240,7 +295,8 @@ def main():
           f"measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-af", af, "-ar", str(SR), str(EP / "out" / "mix.wav")], check=True)
     print(f"input {j['input_i']} LUFS -> -14 LUFS; wrote out/mix.wav")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

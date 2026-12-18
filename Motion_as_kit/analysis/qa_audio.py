@@ -1,0 +1,303 @@
+"""The audio gate for a finished piece: PASS or FAIL per check, a non-zero exit on any failure, and a one-line JSON summary last.
+
+    python analysis/qa_audio.py out/final.mp4 [--script script.json] [--episode <id>] [--video picture.mp4] [--stems out/stems] [--no-whisper]
+
+Checks (limits are options):
+  loudness     integrated loudness within -14 LUFS +/- 0.7 (ITU-R BS.1770-4 with the -70 LUFS / -10 LU gates, measured here and cross-checked
+               against ffmpeg's ebur128, whose numbers are printed beside it)
+  true peak    <= -1.0 dBTP (4x oversampled)
+  clipping     no run longer than 3 samples at >= 0.999 of full scale
+  silence      no stretch below -50 dBFS longer than 1.5 s inside the programme (the first 0.3 s and the last 1.0 s are left out)
+  voice>music  in the stretches where the voice speaks, the voice stem is at least 10 dB (median) and 6 dB (10th percentile) above the music
+               stem; needs the stems sfx_mix.py writes to out/stems for a mix with a music bed (or --stems DIR), else SKIP
+  duration     the audio is as long as the video (within 0.1 s) when the file has a video stream or --video is given, else SKIP
+  whisper      faster-whisper base.en on the FINAL mix, compared with the script's spoken text: letters-only similarity >= 0.95 after
+               tts_kokoro.py's fix-ups (misheard names, digits spelled out; script.json "spoken" and "fix" are honoured); the mismatches are printed
+The script and the stems are found from the path when it lies in episodes/<id>/out/, or from --episode. Runs in well under a minute for
+a 110 s piece (niced: `nice -n 10`). Exit 0 = all run checks passed, 1 = a check failed, 2 = the file could not be read.
+"""
+import argparse, difflib, json, math, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import lfilter, resample_poly
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = Path(__file__).resolve().parent.parent
+SR = 48000
+# BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
+K1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585])
+K2 = ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
+
+
+# ---------------------------------------------------------------- reading the file
+def probe(path: Path) -> dict:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,sample_rate,channels,duration,nb_frames,r_frame_rate:format=duration",
+                          "-of", "json", str(path)], capture_output=True, text=True)
+    if out.returncode:
+        print(f"qa_audio: cannot read {path}: {out.stderr.strip()[:200]}", file=sys.stderr)
+        raise SystemExit(2)
+    return json.loads(out.stdout)
+
+
+def decode(path: Path, ch: int, sr: int = SR) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", str(ch), "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, ch).T.copy()  # (channels, samples)
+
+
+# ---------------------------------------------------------------- BS.1770 / EBU R128
+def k_weight(x: np.ndarray) -> np.ndarray:
+    return lfilter(*K2, lfilter(*K1, x.astype(np.float64), axis=-1), axis=-1)
+
+
+def loudness(x: np.ndarray) -> dict:
+    """Integrated loudness (LUFS), loudness range (LU), loudest momentary / short-term value of x (channels, samples) at 48 kHz."""
+    hop = SR // 10
+    z = k_weight(x)
+    nh = z.shape[1] // hop
+    if nh < 4:
+        return {"lufs": None, "lra": None, "momentary_max": None, "short_max": None}
+    e = (z[:, : nh * hop] ** 2).reshape(z.shape[0], nh, hop).sum(axis=(0, 2))  # energy per 100 ms, channels summed (all weights 1)
+    cs = np.concatenate([[0.0], np.cumsum(e)])
+    blk = (cs[4:] - cs[:-4]) / (4 * hop)  # 400 ms blocks, 75% overlap
+    lk = -0.691 + 10 * np.log10(blk + 1e-20)
+    live = lk > -70.0
+    if not live.any():
+        return {"lufs": None, "lra": None, "momentary_max": float(lk.max()), "short_max": None}
+    rel = -0.691 + 10 * math.log10(blk[live].mean()) - 10.0
+    lufs = -0.691 + 10 * math.log10(blk[live & (lk > rel)].mean())
+    lra, short_max = None, None
+    if nh >= 30:
+        ls = -0.691 + 10 * np.log10((cs[30:] - cs[:-30]) / (30 * hop) + 1e-20)  # 3 s short-term values every 100 ms
+        short_max = float(ls.max())
+        a = ls[ls > -70.0]
+        if len(a):
+            a = a[a > -0.691 + 10 * math.log10(np.mean(10 ** ((a + 0.691) / 10))) - 20.0]  # EBU Tech 3342: relative gate 20 LU down
+            lra = float(np.percentile(a, 95) - np.percentile(a, 10))
+    return {"lufs": float(lufs), "lra": lra, "momentary_max": float(lk.max()), "short_max": short_max}
+
+
+def true_peak_db(x: np.ndarray) -> float:
+    """Peak of the 4x oversampled signal (dBTP), a channel at a time in chunks."""
+    pk, step, pad = 0.0, 1 << 19, 128
+    for ch in x:
+        for i in range(0, len(ch), step):
+            seg = ch[max(0, i - pad): i + step + pad].astype(np.float64)
+            up = resample_poly(seg, 4, 1)
+            a, b = (i - max(0, i - pad)) * 4, (i - max(0, i - pad) + min(step, len(ch) - i)) * 4
+            pk = max(pk, float(np.abs(up[a:b]).max()))
+    return 20 * math.log10(pk + 1e-12)
+
+
+def ffmpeg_ebur128(path: Path):
+    """ffmpeg's own numbers (I, LRA, true peak) for comparison, at full precision through the filter's metadata, or None."""
+    if not shutil.which("ffmpeg"):
+        return None
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128=metadata=1:peak=true,ametadata=mode=print:file=-", "-f", "null", "-"],
+                         capture_output=True, text=True).stdout
+    last = lambda key: (lambda m: float(m[-1]) if m else None)(re.findall(rf"lavfi\.r128\.{key}=(-?[\d.]+)\s", out))
+    tp = last("true_peak")
+    return {"lufs": last("I"), "lra": last("LRA"), "true_peak": 20 * math.log10(tp) if tp else None}
+
+
+# ---------------------------------------------------------------- the other signal checks
+def clip_runs(x: np.ndarray, level: float = 0.999, longer_than: int = 3):
+    """[(channel, start second, length)] of runs of more than `longer_than` samples at or above `level` of full scale."""
+    runs = []
+    for c, ch in enumerate(x):
+        m = np.concatenate([[False], np.abs(ch) >= level, [False]]).astype(np.int8)
+        d = np.diff(m)
+        for s, e in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)):
+            if e - s > longer_than:
+                runs.append((c, s / SR, int(e - s)))
+    return runs
+
+
+def longest_silence(x: np.ndarray, floor_db: float, head: float = 0.3, tail: float = 1.0):
+    """(seconds, start) of the longest stretch below floor_db (50 ms RMS frames every 25 ms) inside [head, duration - tail]."""
+    win, hop = int(0.05 * SR), int(0.025 * SR)
+    p = (x.astype(np.float64) ** 2).mean(axis=0)
+    cs = np.concatenate([[0.0], np.cumsum(p)])
+    starts = np.arange(0, len(p) - win + 1, hop)
+    db = 10 * np.log10((cs[starts + win] - cs[starts]) / win + 1e-20)
+    quiet = db < floor_db
+    lo, hi = head, len(p) / SR - tail
+    best, at, run0 = 0.0, 0.0, None
+    for i, q in enumerate(np.append(quiet, False)):
+        if q and run0 is None:
+            run0 = i
+        elif not q and run0 is not None:
+            a, b = max(starts[run0] / SR, lo), min((starts[i - 1] + win) / SR, hi)
+            if b - a > best:
+                best, at = b - a, a
+            run0 = None
+    return best, at
+
+
+def voice_margin(voice: np.ndarray, music: np.ndarray):
+    """(median, 10th percentile, windows) of voice dB minus music dB over the 400 ms windows (every 100 ms) in which the voice speaks."""
+    hop, n = SR // 10, min(voice.shape[1], music.shape[1]) // (SR // 10)
+    pv = (voice[:, : n * hop].astype(np.float64) ** 2).mean(axis=0).reshape(n, hop).mean(axis=1)
+    pm = (music[:, : n * hop].astype(np.float64) ** 2).mean(axis=0).reshape(n, hop).mean(axis=1)
+    cv, cm = np.concatenate([[0.0], np.cumsum(pv)]), np.concatenate([[0.0], np.cumsum(pm)])
+    v, m = (cv[4:] - cv[:-4]) / 4, (cm[4:] - cm[:-4]) / 4
+    speaking = 10 * np.log10(v + 1e-20) > -45.0
+    if speaking.sum() < 5:
+        return None
+    d = 10 * np.log10(v[speaking] + 1e-20) - 10 * np.log10(m[speaking] + 1e-20)
+    return float(np.median(d)), float(np.percentile(d, 10)), int(speaking.sum())
+
+
+# ---------------------------------------------------------------- the script and whisper
+def script_texts(script: dict):
+    """The spoken text of a script two ways: the `say` sentences, and the displayed lines with the `spoken` map applied. And `fix` pairs."""
+    lines = script["lines"]
+    say = " ".join(s for l in lines for s in (l.get("say") or [l["text"]]))
+    spoken = script.get("spoken", {})
+    shown = " ".join(" ".join(" ".join(spoken[w]) if w in spoken else w for w in l["text"].split(" ")) for l in lines)
+    extra = tuple((str(k).lower(), str(v).lower()) for k, v in script.get("fix", {}).items())
+    return say, shown, extra
+
+
+def word_diff(ref: list, heard: list, limit: int = 30) -> list:
+    out = []
+    short = lambda ws: (lambda s: (s[:60] + "...") if len(s) > 63 else s or "-")(" ".join(ws))
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ref, b=heard, autojunk=False).get_opcodes():
+        if tag == "equal" or "".join(ref[i1:i2]) == "".join(heard[j1:j2]):
+            continue
+        out.append(f"  {tag:<7} script: {short(ref[i1:i2]):<30} heard: {short(heard[j1:j2]):<30} (after '{' '.join(ref[max(0, i1 - 3):i1])}')")
+    return out[:limit] + ([f"  ... {len(out) - limit} more"] if len(out) > limit else [])
+
+
+def whisper_check(path: Path, script: dict, threads: int, model: str):
+    import tts_kokoro as T
+
+    a16 = decode(path, 1, 16000)[0]
+    from faster_whisper import WhisperModel
+
+    wm = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=threads)
+    segs, _ = wm.transcribe(a16, language="en", beam_size=1, condition_on_previous_text=False)
+    heard = " ".join(s.text for s in segs).strip()
+    say, shown, extra = script_texts(script)
+    sims = [difflib.SequenceMatcher(a=T.letters(ref, extra), b=T.letters(heard, extra), autojunk=False).ratio() for ref in (say, shown)]
+    ref = (say, shown)[int(sims[1] > sims[0])]  # the reading of the script that fits best (what was said, or the displayed text through the `spoken` map)
+    return max(sims), word_diff(T.norm_text(ref, extra).split(), T.norm_text(heard, extra).split()), heard, sims
+
+
+# ---------------------------------------------------------------- main
+def main() -> int:
+    ap = argparse.ArgumentParser(description="audio gate for a finished piece")
+    ap.add_argument("file", help="final.mp4 or a mix wav")
+    ap.add_argument("--script", help="script.json (default: the episode's)")
+    ap.add_argument("--episode", help="episode id under episodes/ (default: taken from the path)")
+    ap.add_argument("--video", help="picture file whose duration the audio must match (when `file` is audio only)")
+    ap.add_argument("--stems", help="folder with voice.wav and music.wav (default: the episode's out/stems)")
+    ap.add_argument("--no-whisper", action="store_true", help="skip the speech round trip")
+    ap.add_argument("--lufs", type=float, default=-14.0)
+    ap.add_argument("--lufs-tol", type=float, default=0.7)
+    ap.add_argument("--tp", type=float, default=-1.0, help="true-peak ceiling in dBTP")
+    ap.add_argument("--silence-db", type=float, default=-50.0)
+    ap.add_argument("--max-silence", type=float, default=1.5)
+    ap.add_argument("--min-margin", type=float, default=10.0, help="median dB the voice must sit above the music")
+    ap.add_argument("--min-similarity", type=float, default=0.95)
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--whisper-model", default="base.en")
+    args = ap.parse_args()
+    t_start = time.time()
+    path = Path(args.file).expanduser().resolve()
+    info = probe(path)
+    streams = info.get("streams", [])
+    audio = next((s for s in streams if s["codec_type"] == "audio"), None)
+    video = next((s for s in streams if s["codec_type"] == "video"), None)
+    if not audio:
+        print(f"FAIL  audio        {path.name} has no audio stream")
+        print(json.dumps({"pass": False, "error": "no audio stream"}))
+        return 2
+    ch = min(2, int(audio.get("channels", 2)))
+    x = decode(path, ch)
+    dur = x.shape[1] / SR
+
+    ep_dir = None
+    if args.episode:
+        ep_dir = ROOT / "episodes" / args.episode
+    elif path.parent.name == "out" and path.parent.parent.parent.name == "episodes":
+        ep_dir = path.parent.parent
+    script_file = Path(args.script).expanduser() if args.script else (ep_dir / "script.json" if ep_dir and (ep_dir / "script.json").exists() else None)
+    stems = Path(args.stems).expanduser() if args.stems else (ep_dir / "out" / "stems" if ep_dir else None)
+
+    results, summary = [], {"file": str(path), "duration_s": round(dur, 3)}
+
+    def check(name, status, text):
+        results.append((name, status))
+        print(f"{status:<5} {name:<12} {text}", flush=True)
+
+    def seconds(s):
+        v = (s or {}).get("duration")
+        return None if v in (None, "N/A") else float(v)
+
+    vdur = seconds(video)
+    if vdur is None and args.video:
+        vi = probe(Path(args.video).expanduser())
+        vdur = seconds(next((s for s in vi.get("streams", []) if s["codec_type"] == "video"), None)) or float(vi["format"]["duration"])
+    print(f"qa_audio {path}  (audio {dur:.3f}s, {audio.get('sample_rate')} Hz, {audio.get('channels')} ch" + (f", video {vdur:.3f}s" if vdur else "") + ")")
+    ld = loudness(x)
+    ff = ffmpeg_ebur128(path)
+    note = "" if not ff or ff["lufs"] is None else f"   [ffmpeg ebur128: {ff['lufs']:.2f} LUFS, LRA {ff['lra']:.1f} LU, true peak {ff['true_peak']:.2f} dBTP]"
+    if ld["lufs"] is None:
+        check("loudness", "FAIL", "silent: no block above -70 LUFS")
+    else:
+        ok = abs(ld["lufs"] - args.lufs) <= args.lufs_tol
+        check("loudness", "PASS" if ok else "FAIL", f"{ld['lufs']:.2f} LUFS integrated (target {args.lufs:g} +/- {args.lufs_tol:g}); LRA {ld['lra'] if ld['lra'] is None else round(ld['lra'], 1)} LU{note}")
+        if ff and ff["lufs"] is not None and abs(ff["lufs"] - ld["lufs"]) > 0.3:
+            print(f"      note: this tool and ffmpeg differ by {abs(ff['lufs'] - ld['lufs']):.2f} LU")
+    tp = true_peak_db(x)
+    check("true peak", "PASS" if tp <= args.tp else "FAIL", f"{tp:.2f} dBTP (limit {args.tp:g})")
+    runs = clip_runs(x)
+    check("clipping", "FAIL" if runs else "PASS", (f"{len(runs)} runs of more than 3 samples at >= 0.999 FS, first at {runs[0][1]:.2f}s" if runs else "no run of more than 3 samples at >= 0.999 FS"))
+    sil, sil_at = longest_silence(x, args.silence_db)
+    check("silence", "PASS" if sil <= args.max_silence else "FAIL", f"longest {sil:.2f}s" + (f" at {sil_at:.2f}s" if sil > 0 else "") + f" below {args.silence_db:g} dBFS (limit {args.max_silence:g}s; first 0.3s and last 1.0s left out)")
+
+    margin = None
+    if stems and (stems / "voice.wav").exists() and (stems / "music.wav").exists():
+        sv, sm = decode(stems / "voice.wav", 1), decode(stems / "music.wav", 2)
+        margin = voice_margin(sv, sm)
+        if margin is None:
+            check("voice>music", "SKIP", "the voice stem has no speech")
+        else:
+            ok = margin[0] >= args.min_margin and margin[1] >= args.min_margin - 4
+            check("voice>music", "PASS" if ok else "FAIL", f"voice is {margin[0]:.1f} dB above the music (median), {margin[1]:.1f} dB (10th percentile) over {margin[2]} windows (need {args.min_margin:g} / {args.min_margin - 4:g})")
+    elif stems and (stems / "voice.wav").exists():
+        check("voice>music", "SKIP", "no music stem: a voice-only mix")
+    else:
+        check("voice>music", "SKIP", "no stems (sfx_mix.py writes out/stems for a mix with a music bed, or pass --stems DIR)")
+
+    if vdur is None:
+        check("duration", "SKIP", "no video to compare with (pass --video)")
+    else:
+        d = abs(dur - vdur)
+        check("duration", "PASS" if d <= 0.1 else "FAIL", f"audio {dur:.3f}s vs video {vdur:.3f}s (difference {d:.3f}s, limit 0.1s)")
+
+    sim = None
+    if args.no_whisper:
+        check("whisper", "SKIP", "--no-whisper")
+    elif not script_file or not script_file.exists():
+        check("whisper", "SKIP", "no script (pass --script or --episode)")
+    else:
+        t0 = time.time()
+        sim, diff, heard, sims = whisper_check(path, json.loads(script_file.read_text(encoding="utf-8")), args.threads, args.whisper_model)
+        check("whisper", "PASS" if sim >= args.min_similarity else "FAIL",
+              f"letters similarity {sim:.3f} (limit {args.min_similarity:g}) against {script_file.name}; said text {sims[0]:.3f}, displayed text {sims[1]:.3f} [{time.time() - t0:.0f}s]")
+        if diff:
+            print("      mismatches (script vs what whisper heard in the mix):")
+            print("\n".join(diff))
+    failed = [n for n, s in results if s == "FAIL"]
+    print(("RESULT FAIL: " + ", ".join(failed)) if failed else "RESULT PASS", f"({time.time() - t_start:.0f}s)")
+    r = lambda v, n=2: None if v is None else round(float(v), n)
+    summary.update({"pass": not failed, "lufs": r(ld["lufs"]), "true_peak_db": r(tp), "lra": r(ld["lra"], 1), "silence_max_s": r(sil), "similarity": r(sim, 3),
+                    "voice_over_music_db": r(margin[0], 1) if margin else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1)})
+    print(json.dumps(summary, separators=(",", ":")))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
