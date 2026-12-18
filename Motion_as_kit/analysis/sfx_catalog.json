@@ -1,0 +1,4871 @@
+{
+ "version": 3,
+ "sample_rate": 48000,
+ "format": "mono mp3 192 kbps",
+ "convention": "each take peak-normalised to -1 dBFS before the encode; gain_db is the cue gain to start from, relative to a take at -1 dBFS peak (sfx_mix.py normalises takes to -1 dBFS after decoding); mode is the placement mode (onset | peak | end | raw) as sfx_mix.py understands it",
+ "modes": {
+  "onset": "the main transient (first sample above half the peak, less 8 ms) lands on the cue time",
+  "peak": "the loudest point (20 ms smoothed envelope) lands on the cue time",
+  "end": "the last sample lands on the cue time (risers, reverse sounds)",
+  "raw": "the file starts on the cue time (beds, rolls, falls); beds loop with sfx_mix.bed()"
+ },
+ "categories": {
+  "whoosh": [
+   "whoosh_soft",
+   "whoosh_fast",
+   "whoosh_long",
+   "whoosh_reverse",
+   "whoosh_doppler",
+   "whoosh_sub",
+   "air_escape",
+   "descent_whoosh",
+   "refraction_swoosh"
+  ],
+  "ui": [
+   "ui_blip",
+   "ui_tick",
+   "mouse_click",
+   "confirm_chime",
+   "ui_click",
+   "ui_toggle_on",
+   "ui_toggle_off",
+   "ui_ping",
+   "ui_chime",
+   "ui_confirm",
+   "ui_error",
+   "ui_pop",
+   "ui_bubble",
+   "ui_swipe",
+   "success_ding",
+   "bubble_burst",
+   "station_chime",
+   "lens_clink",
+   "glass_chime_low",
+   "glass_chime_mid",
+   "glass_chime_high",
+   "glass_cascade",
+   "soft_tap"
+  ],
+  "keyboard": [
+   "key_click",
+   "key_mech",
+   "key_burst",
+   "key_enter"
+  ],
+  "impact": [
+   "impact_small",
+   "impact_medium",
+   "impact_large",
+   "sub_drop",
+   "boom_hit"
+  ],
+  "hit": [
+   "stamp",
+   "heavy_stamp",
+   "paper_slap",
+   "thump",
+   "hull_knock",
+   "thunk_stamp",
+   "vcr_clunk",
+   "block_thud"
+  ],
+  "scan": [
+   "scan_sweep",
+   "sonar_ping",
+   "radar_blip",
+   "data_stream",
+   "deep_ping",
+   "sonar_return"
+  ],
+  "riser": [
+   "rise_short",
+   "rise_mid",
+   "rise_long",
+   "rise_noise",
+   "rise_tone",
+   "riser",
+   "reverse_suck"
+  ],
+  "downlifter": [
+   "downlifter_short",
+   "downlifter_long"
+  ],
+  "counter": [
+   "ticker_tick",
+   "count_roll"
+  ],
+  "clock": [
+   "stopwatch_tick",
+   "stopwatch_click",
+   "tick_tock",
+   "macro_tick"
+  ],
+  "body": [
+   "heartbeat",
+   "rumble",
+   "bubble_stream"
+  ],
+  "power": [
+   "power_up",
+   "power_down"
+  ],
+  "glitch": [
+   "glitch_stutter",
+   "glitch_burst",
+   "vhs_tracking",
+   "static_burst"
+  ],
+  "tape": [
+   "tape_stop",
+   "tape_rewind"
+  ],
+  "camera": [
+   "camera_shutter"
+  ],
+  "paper": [
+   "paper_rip",
+   "paper_flip",
+   "paper_slide",
+   "paper_crumple",
+   "foil_crinkle",
+   "paper_rustle",
+   "paper_fold",
+   "scissor_snip",
+   "page_turn"
+  ],
+  "card": [
+   "card_flip",
+   "card_deal",
+   "card_shuffle"
+  ],
+  "arcade": [
+   "coin_pickup",
+   "pickup",
+   "level_up",
+   "voxel_place",
+   "voxel_stack",
+   "arp_pickup"
+  ],
+  "splitflap": [
+   "splitflap_flap",
+   "splitflap_short",
+   "splitflap_long",
+   "flap_cascade",
+   "flap_row"
+  ],
+  "zap": [
+   "laser_zap",
+   "zap_short"
+  ],
+  "bed": [
+   "vinyl_crackle",
+   "room_tone",
+   "tape_hiss"
+  ],
+  "electric": [
+   "spark_sizzle",
+   "spark_zip"
+  ],
+  "mechanical": [
+   "projector_run",
+   "falling_pieces",
+   "pressure_creak",
+   "printer_feed",
+   "focus_whirr",
+   "slide_click",
+   "block_break"
+  ]
+ },
+ "sounds": {
+  "whoosh_soft": {
+   "category": "whoosh",
+   "description": "soft airy pass-by, 0.75 s, peak in the middle (cuts and slides)",
+   "mode": "peak",
+   "gain_db": -22.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.75,
+    0.75
+   ],
+   "peak_db": [
+    -1.22,
+    -1.42
+   ],
+   "lufs_m": [
+    -9.9,
+    -9.7
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -31.9,
+    -31.7
+   ],
+   "placement_ms": [
+    397.6,
+    336.5
+   ],
+   "centroid_hz": [
+    2049,
+    2028
+   ]
+  },
+  "whoosh_fast": {
+   "category": "whoosh",
+   "description": "fast bright whip, 0.42 s (hard cuts, whip pans)",
+   "mode": "peak",
+   "gain_db": -18.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.42,
+    0.42
+   ],
+   "peak_db": [
+    -1.1,
+    -1.18
+   ],
+   "lufs_m": [
+    -11.0,
+    -11.1
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -29.0,
+    -29.1
+   ],
+   "placement_ms": [
+    232.8,
+    211.6
+   ],
+   "centroid_hz": [
+    3776,
+    3636
+   ]
+  },
+  "ui_blip": {
+   "category": "ui",
+   "description": "short sine blip with a second harmonic, 0.16 s (a chip lighting up)",
+   "mode": "onset",
+   "gain_db": -20.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.16,
+    0.16
+   ],
+   "peak_db": [
+    -1.28,
+    -1.27
+   ],
+   "lufs_m": [
+    -9.3,
+    -8.7
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -29.3,
+    -28.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1469,
+    1747
+   ]
+  },
+  "ui_tick": {
+   "category": "ui",
+   "description": "tiny click with a 2.3 kHz ping, 0.06 s (counters, list rows)",
+   "mode": "onset",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.06,
+    0.06
+   ],
+   "peak_db": [
+    -2.25,
+    -1.62
+   ],
+   "lufs_m": [
+    -12.8,
+    -13.0
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -37.8,
+    -38.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2359,
+    2646
+   ]
+  },
+  "mouse_click": {
+   "category": "ui",
+   "description": "mouse button down and up, 0.14 s",
+   "mode": "onset",
+   "gain_db": -19.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.14,
+    0.14
+   ],
+   "peak_db": [
+    -1.29,
+    -1.29
+   ],
+   "lufs_m": [
+    -16.1,
+    -15.5
+   ],
+   "mix_peak_db": [
+    -20.0,
+    -20.0
+   ],
+   "mix_lufs_m": [
+    -35.1,
+    -34.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    469,
+    411
+   ]
+  },
+  "key_click": {
+   "category": "keyboard",
+   "description": "single keyboard key strike, 0.09 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "peak_db": [
+    -1.3,
+    -1.22,
+    -1.31
+   ],
+   "lufs_m": [
+    -13.3,
+    -13.9,
+    -12.4
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -39.3,
+    -39.9,
+    -38.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    200,
+    226,
+    251
+   ]
+  },
+  "impact_small": {
+   "category": "impact",
+   "description": "small thump with a snap, 0.5 s (a chip landing)",
+   "mode": "onset",
+   "gain_db": -15.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.5,
+    0.5
+   ],
+   "peak_db": [
+    -1.28,
+    -1.26
+   ],
+   "lufs_m": [
+    -11.9,
+    -12.2
+   ],
+   "mix_peak_db": [
+    -16.0,
+    -16.0
+   ],
+   "mix_lufs_m": [
+    -26.9,
+    -27.2
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    88,
+    85
+   ]
+  },
+  "stamp": {
+   "category": "hit",
+   "description": "rubber stamp: thump, paper slap and a ring, 0.8 s (VERIFIED, PATCH LOCKED)",
+   "mode": "onset",
+   "gain_db": -16.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.8,
+    0.8
+   ],
+   "peak_db": [
+    -1.21,
+    -1.33
+   ],
+   "lufs_m": [
+    -12.0,
+    -12.4
+   ],
+   "mix_peak_db": [
+    -17.0,
+    -17.0
+   ],
+   "mix_lufs_m": [
+    -28.0,
+    -28.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    63,
+    63
+   ]
+  },
+  "confirm_chime": {
+   "category": "ui",
+   "description": "two-note bell chime, 1.2 s (done, confirmed, subscribe)",
+   "mode": "onset",
+   "gain_db": -17.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.2,
+    1.2
+   ],
+   "peak_db": [
+    -1.28,
+    -1.28
+   ],
+   "lufs_m": [
+    -6.8,
+    -5.6
+   ],
+   "mix_peak_db": [
+    -18.0,
+    -18.0
+   ],
+   "mix_lufs_m": [
+    -23.8,
+    -22.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1729,
+    2056
+   ]
+  },
+  "scan_sweep": {
+   "category": "scan",
+   "description": "rising scanner sweep with a whistle, 1.7 s (flame graph, a scan bar)",
+   "mode": "raw",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.7,
+    1.7
+   ],
+   "peak_db": [
+    -1.19,
+    -1.37
+   ],
+   "lufs_m": [
+    -6.7,
+    -7.0
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -31.7,
+    -32.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1715,
+    1809
+   ]
+  },
+  "whoosh_long": {
+   "category": "whoosh",
+   "description": "long cinematic pass-by that rises and falls, 1.6 s (big camera moves)",
+   "mode": "peak",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.7
+   ],
+   "peak_db": [
+    -1.24,
+    -1.28
+   ],
+   "lufs_m": [
+    -6.9,
+    -7.7
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -29.4,
+    -30.2
+   ],
+   "placement_ms": [
+    857.4,
+    937.3
+   ],
+   "centroid_hz": [
+    4340,
+    4014
+   ]
+  },
+  "whoosh_reverse": {
+   "category": "whoosh",
+   "description": "reverse whoosh: swells and stops on its end, 0.9 s (into a reveal)",
+   "mode": "end",
+   "gain_db": -19.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -1.9,
+    -1.94
+   ],
+   "lufs_m": [
+    -10.0,
+    -11.4
+   ],
+   "mix_peak_db": [
+    -20.5,
+    -20.5
+   ],
+   "mix_lufs_m": [
+    -29.5,
+    -30.9
+   ],
+   "placement_ms": [
+    900.0,
+    900.0
+   ],
+   "centroid_hz": [
+    4720,
+    4461
+   ]
+  },
+  "whoosh_doppler": {
+   "category": "whoosh",
+   "description": "pass-by with a falling pitch, 1.2 s (something flies past)",
+   "mode": "peak",
+   "gain_db": -22.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.2,
+    1.2
+   ],
+   "peak_db": [
+    -1.29,
+    -1.31
+   ],
+   "lufs_m": [
+    -7.6,
+    -8.8
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -29.6,
+    -30.8
+   ],
+   "placement_ms": [
+    483.1,
+    487.3
+   ],
+   "centroid_hz": [
+    1422,
+    1345
+   ]
+  },
+  "whoosh_sub": {
+   "category": "whoosh",
+   "description": "low rumbling whoosh with a sub swell, 0.9 s (heavy objects)",
+   "mode": "peak",
+   "gain_db": -20.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -1.27,
+    -1.27
+   ],
+   "lufs_m": [
+    -10.2,
+    -9.7
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -30.2,
+    -29.7
+   ],
+   "placement_ms": [
+    436.6,
+    482.3
+   ],
+   "centroid_hz": [
+    128,
+    124
+   ]
+  },
+  "rise_short": {
+   "category": "riser",
+   "description": "0.6 s tone-and-noise riser, ends at its loudest (quick builds into a stamp)",
+   "mode": "end",
+   "gain_db": -20.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -1.2,
+    -1.27
+   ],
+   "lufs_m": [
+    -10.4,
+    -10.6
+   ],
+   "mix_peak_db": [
+    -21.5,
+    -21.5
+   ],
+   "mix_lufs_m": [
+    -30.9,
+    -31.1
+   ],
+   "placement_ms": [
+    600.0,
+    600.0
+   ],
+   "centroid_hz": [
+    6360,
+    6517
+   ]
+  },
+  "rise_mid": {
+   "category": "riser",
+   "description": "1.5 s tone-and-noise riser (a reveal)",
+   "mode": "end",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.5,
+    1.5
+   ],
+   "peak_db": [
+    -0.92,
+    -1.52
+   ],
+   "lufs_m": [
+    -8.5,
+    -8.6
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -31.0,
+    -31.1
+   ],
+   "placement_ms": [
+    1500.0,
+    1500.0
+   ],
+   "centroid_hz": [
+    5166,
+    5287
+   ]
+  },
+  "rise_long": {
+   "category": "riser",
+   "description": "3 s tone-and-noise riser (a section build)",
+   "mode": "end",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    3.0,
+    3.0
+   ],
+   "peak_db": [
+    -1.23,
+    -1.43
+   ],
+   "lufs_m": [
+    -9.3,
+    -7.5
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -31.8,
+    -30.0
+   ],
+   "placement_ms": [
+    3000.0,
+    3000.0
+   ],
+   "centroid_hz": [
+    5779,
+    5837
+   ]
+  },
+  "rise_noise": {
+   "category": "riser",
+   "description": "2 s noise-only riser with an accelerating flutter",
+   "mode": "end",
+   "gain_db": -21.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.0,
+    2.0
+   ],
+   "peak_db": [
+    -1.3,
+    -1.22
+   ],
+   "lufs_m": [
+    -8.8,
+    -10.8
+   ],
+   "mix_peak_db": [
+    -22.0,
+    -22.0
+   ],
+   "mix_lufs_m": [
+    -29.8,
+    -31.8
+   ],
+   "placement_ms": [
+    2000.0,
+    2000.0
+   ],
+   "centroid_hz": [
+    6502,
+    6478
+   ]
+  },
+  "rise_tone": {
+   "category": "riser",
+   "description": "1.5 s tone-only riser: stacked glides with vibrato",
+   "mode": "end",
+   "gain_db": -24.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.5,
+    1.5
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -6.4,
+    -6.3
+   ],
+   "mix_peak_db": [
+    -25.5,
+    -25.5
+   ],
+   "mix_lufs_m": [
+    -30.9,
+    -30.8
+   ],
+   "placement_ms": [
+    1500.0,
+    1500.0
+   ],
+   "centroid_hz": [
+    1607,
+    1620
+   ]
+  },
+  "riser": {
+   "category": "riser",
+   "description": "2 s tone-and-noise riser (name used by the original library)",
+   "mode": "end",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.0,
+    2.0
+   ],
+   "peak_db": [
+    -1.31,
+    -1.38
+   ],
+   "lufs_m": [
+    -8.5,
+    -8.2
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -31.0,
+    -30.7
+   ],
+   "placement_ms": [
+    2000.0,
+    2000.0
+   ],
+   "centroid_hz": [
+    5691,
+    5797
+   ]
+  },
+  "reverse_suck": {
+   "category": "riser",
+   "description": "reverse cymbal and sub that suck into a hit, 0.9 s (name used by the original library)",
+   "mode": "end",
+   "gain_db": -20.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -2.51,
+    -1.51
+   ],
+   "lufs_m": [
+    -10.9,
+    -10.9
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -30.9,
+    -30.9
+   ],
+   "placement_ms": [
+    900.0,
+    900.0
+   ],
+   "centroid_hz": [
+    1967,
+    2108
+   ]
+  },
+  "downlifter_short": {
+   "category": "downlifter",
+   "description": "0.8 s falling noise and tone, starts on the cue (after an impact)",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.8,
+    0.8
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -10.5,
+    -9.6
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -33.5,
+    -32.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1816,
+    1892
+   ]
+  },
+  "downlifter_long": {
+   "category": "downlifter",
+   "description": "2.5 s falling sweep that fades out (the exhale after a drop)",
+   "mode": "raw",
+   "gain_db": -24.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.5,
+    2.5
+   ],
+   "peak_db": [
+    -1.24,
+    -1.3
+   ],
+   "lufs_m": [
+    -8.9,
+    -8.0
+   ],
+   "mix_peak_db": [
+    -25.5,
+    -25.5
+   ],
+   "mix_lufs_m": [
+    -33.4,
+    -32.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1640,
+    1602
+   ]
+  },
+  "impact_medium": {
+   "category": "impact",
+   "description": "medium thump with a noise burst and a short room, 0.9 s",
+   "mode": "onset",
+   "gain_db": -17.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.0,
+    1.0
+   ],
+   "peak_db": [
+    -1.15,
+    -1.19
+   ],
+   "lufs_m": [
+    -6.9,
+    -6.7
+   ],
+   "mix_peak_db": [
+    -18.0,
+    -18.0
+   ],
+   "mix_lufs_m": [
+    -23.9,
+    -23.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    56,
+    59
+   ]
+  },
+  "impact_large": {
+   "category": "impact",
+   "description": "large cinematic impact: boom, noise burst, ring and a long tail, 1.8 s",
+   "mode": "onset",
+   "gain_db": -11.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.9,
+    1.9
+   ],
+   "peak_db": [
+    -1.6,
+    -1.22
+   ],
+   "lufs_m": [
+    -10.6,
+    -10.3
+   ],
+   "mix_peak_db": [
+    -12.5,
+    -12.5
+   ],
+   "mix_lufs_m": [
+    -22.1,
+    -21.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    50,
+    52
+   ]
+  },
+  "sub_drop": {
+   "category": "impact",
+   "description": "pure sub drop: a sine falling from 110 to 28 Hz, 1.4 s",
+   "mode": "onset",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.4,
+    1.4
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -2.7,
+    -2.5
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -25.2,
+    -25.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    62,
+    65
+   ]
+  },
+  "boom_hit": {
+   "category": "impact",
+   "description": "cinematic boom with a rumble tail, 2.4 s (chapter title, big reveal)",
+   "mode": "onset",
+   "gain_db": -12.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.4,
+    2.4
+   ],
+   "peak_db": [
+    -1.48,
+    -1.8
+   ],
+   "lufs_m": [
+    -9.6,
+    -10.1
+   ],
+   "mix_peak_db": [
+    -13.0,
+    -13.0
+   ],
+   "mix_lufs_m": [
+    -21.6,
+    -22.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    45,
+    46
+   ]
+  },
+  "heavy_stamp": {
+   "category": "hit",
+   "description": "heavy stamp: deep thump, paper slap and a knock, 0.9 s",
+   "mode": "onset",
+   "gain_db": -15.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -1.13,
+    -0.99
+   ],
+   "lufs_m": [
+    -9.5,
+    -8.6
+   ],
+   "mix_peak_db": [
+    -16.0,
+    -16.0
+   ],
+   "mix_lufs_m": [
+    -24.5,
+    -23.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    72,
+    76
+   ]
+  },
+  "paper_slap": {
+   "category": "hit",
+   "description": "flat paper slap on a desk, 0.25 s (a page, a card, a photo landing)",
+   "mode": "onset",
+   "gain_db": -21.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.25,
+    0.25
+   ],
+   "peak_db": [
+    -1.3,
+    -1.43
+   ],
+   "lufs_m": [
+    -17.5,
+    -17.7
+   ],
+   "mix_peak_db": [
+    -22.0,
+    -22.0
+   ],
+   "mix_lufs_m": [
+    -38.5,
+    -38.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1875,
+    2028
+   ]
+  },
+  "thump": {
+   "category": "hit",
+   "description": "soft low thump, 0.4 s (an object set down)",
+   "mode": "onset",
+   "gain_db": -14.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.4,
+    0.4
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -12.4,
+    -12.4
+   ],
+   "mix_peak_db": [
+    -15.5,
+    -15.5
+   ],
+   "mix_lufs_m": [
+    -26.9,
+    -26.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    63,
+    65
+   ]
+  },
+  "ui_click": {
+   "category": "ui",
+   "description": "crisp interface click, 0.04 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.05,
+    0.05
+   ],
+   "peak_db": [
+    -1.26,
+    -2.25
+   ],
+   "lufs_m": [
+    -17.3,
+    -14.7
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -43.3,
+    -40.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1863,
+    2008
+   ]
+  },
+  "ui_toggle_on": {
+   "category": "ui",
+   "description": "switch flipped on: two clicks, the second higher, 0.14 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.14,
+    0.14
+   ],
+   "peak_db": [
+    -1.37,
+    -1.19
+   ],
+   "lufs_m": [
+    -14.1,
+    -13.4
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -40.1,
+    -39.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2585,
+    2666
+   ]
+  },
+  "ui_toggle_off": {
+   "category": "ui",
+   "description": "switch flipped off: two clicks, the second lower, 0.14 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.14,
+    0.14
+   ],
+   "peak_db": [
+    -1.05,
+    -1.4
+   ],
+   "lufs_m": [
+    -14.8,
+    -13.5
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -40.8,
+    -39.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2009,
+    2291
+   ]
+  },
+  "ui_ping": {
+   "category": "ui",
+   "description": "clean notification ping with a bell tail, 0.9 s",
+   "mode": "onset",
+   "gain_db": -22.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -5.1,
+    -4.9
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -27.1,
+    -26.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1867,
+    2092
+   ]
+  },
+  "ui_chime": {
+   "category": "ui",
+   "description": "three rising bell notes, 1.1 s (all done)",
+   "mode": "onset",
+   "gain_db": -20.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.2,
+    1.2
+   ],
+   "peak_db": [
+    -1.16,
+    -1.19
+   ],
+   "lufs_m": [
+    -5.3,
+    -5.1
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -25.3,
+    -25.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4068,
+    4572
+   ]
+  },
+  "ui_confirm": {
+   "category": "ui",
+   "description": "two-tone 'got it' blip, rising, 0.5 s",
+   "mode": "onset",
+   "gain_db": -18.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.5,
+    0.5
+   ],
+   "peak_db": [
+    -1.26,
+    -1.27
+   ],
+   "lufs_m": [
+    -8.7,
+    -8.5
+   ],
+   "mix_peak_db": [
+    -19.5,
+    -19.5
+   ],
+   "mix_lufs_m": [
+    -27.2,
+    -27.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1376,
+    1514
+   ]
+  },
+  "ui_error": {
+   "category": "ui",
+   "description": "low double buzz, falling, 0.45 s (a failed check)",
+   "mode": "onset",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.45,
+    0.45
+   ],
+   "peak_db": [
+    -1.26,
+    -1.28
+   ],
+   "lufs_m": [
+    -4.4,
+    -4.5
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -26.9,
+    -27.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    282,
+    272
+   ]
+  },
+  "ui_pop": {
+   "category": "ui",
+   "description": "soft pop, a falling sine with a tiny click, 0.12 s",
+   "mode": "onset",
+   "gain_db": -22.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.14,
+    0.14
+   ],
+   "peak_db": [
+    -1.66,
+    -2.43
+   ],
+   "lufs_m": [
+    -11.4,
+    -11.4
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -33.4,
+    -33.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    371,
+    393
+   ]
+  },
+  "ui_bubble": {
+   "category": "ui",
+   "description": "bubble blooping upward, 0.3 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.32,
+    0.32
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -11.8,
+    -11.5
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -34.8,
+    -34.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    849,
+    930
+   ]
+  },
+  "ui_swipe": {
+   "category": "ui",
+   "description": "short soft swipe, 0.3 s (a card or panel sliding)",
+   "mode": "peak",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.3,
+    0.3
+   ],
+   "peak_db": [
+    -1.18,
+    -1.34
+   ],
+   "lufs_m": [
+    -9.7,
+    -9.7
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -35.7,
+    -35.7
+   ],
+   "placement_ms": [
+    179.9,
+    172.1
+   ],
+   "centroid_hz": [
+    3061,
+    3189
+   ]
+  },
+  "key_mech": {
+   "category": "keyboard",
+   "description": "mechanical key: click, thock and the release click, 0.12 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "peak_db": [
+    -1.32,
+    -1.21,
+    -1.24
+   ],
+   "lufs_m": [
+    -15.1,
+    -16.0,
+    -16.0
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -41.1,
+    -42.0,
+    -42.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    358,
+    410,
+    432
+   ]
+  },
+  "key_burst": {
+   "category": "keyboard",
+   "description": "a burst of typing, 9 uneven key strikes over 1 s",
+   "mode": "raw",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.1,
+    1.1
+   ],
+   "peak_db": [
+    -1.29,
+    -1.26
+   ],
+   "lufs_m": [
+    -16.7,
+    -15.9
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -42.7,
+    -41.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    555,
+    543
+   ]
+  },
+  "key_enter": {
+   "category": "keyboard",
+   "description": "big key (enter or space): deep thock with a spring ring, 0.2 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.22,
+    0.22
+   ],
+   "peak_db": [
+    -1.25,
+    -1.29
+   ],
+   "lufs_m": [
+    -16.0,
+    -17.0
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -42.0,
+    -43.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    228,
+    244
+   ]
+  },
+  "ticker_tick": {
+   "category": "counter",
+   "description": "mechanical counter tick, 0.05 s (a number rolling over)",
+   "mode": "onset",
+   "gain_db": -25.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "peak_db": [
+    -4.58,
+    -1.12,
+    -3.45
+   ],
+   "lufs_m": [
+    -17.3,
+    -16.4,
+    -14.1
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -42.3,
+    -41.4,
+    -39.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1320,
+    1429,
+    1545
+   ]
+  },
+  "count_roll": {
+   "category": "counter",
+   "description": "an odometer roll: ticks that speed up and slow down, 1.2 s",
+   "mode": "raw",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.3,
+    1.3
+   ],
+   "peak_db": [
+    -1.45,
+    -1.15
+   ],
+   "lufs_m": [
+    -19.3,
+    -18.1
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -44.3,
+    -43.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2321,
+    2303
+   ]
+  },
+  "stopwatch_tick": {
+   "category": "clock",
+   "description": "tiny metallic stopwatch tick, 0.05 s",
+   "mode": "onset",
+   "gain_db": -27.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.06,
+    0.06,
+    0.06
+   ],
+   "peak_db": [
+    -1.2,
+    -1.23,
+    -2.15
+   ],
+   "lufs_m": [
+    -11.6,
+    -14.5,
+    -12.8
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -38.6,
+    -41.5,
+    -39.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4309,
+    4510,
+    4711
+   ]
+  },
+  "stopwatch_click": {
+   "category": "clock",
+   "description": "stopwatch button: thunk down and click up, 0.14 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.16,
+    0.16
+   ],
+   "peak_db": [
+    -1.31,
+    -3.39
+   ],
+   "lufs_m": [
+    -17.0,
+    -16.5
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -40.0,
+    -39.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1558,
+    1301
+   ]
+  },
+  "tick_tock": {
+   "category": "clock",
+   "description": "one clock tick and tock, 1 s (second hand)",
+   "mode": "raw",
+   "gain_db": -27.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.0,
+    1.0
+   ],
+   "peak_db": [
+    -1.28,
+    -1.35
+   ],
+   "lufs_m": [
+    -21.6,
+    -22.7
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -48.6,
+    -49.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1547,
+    1461
+   ]
+  },
+  "heartbeat": {
+   "category": "body",
+   "description": "heartbeat: two lub-dubs, 1.5 s (tension, something alive)",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.6
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -13.2,
+    -12.0
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -36.2,
+    -35.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    60,
+    64
+   ]
+  },
+  "rumble": {
+   "category": "body",
+   "description": "low rumble bed with slow swells, 3 s (engines, something huge)",
+   "mode": "raw",
+   "gain_db": -21.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    3.0,
+    3.0
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -9.7,
+    -8.6
+   ],
+   "mix_peak_db": [
+    -22.0,
+    -22.0
+   ],
+   "mix_lufs_m": [
+    -30.7,
+    -29.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    36,
+    40
+   ]
+  },
+  "sonar_ping": {
+   "category": "scan",
+   "description": "sonar ping with a long watery tail, 2.2 s",
+   "mode": "onset",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.2,
+    2.2
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -5.3,
+    -3.9
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -27.8,
+    -26.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1477,
+    1523
+   ]
+  },
+  "radar_blip": {
+   "category": "scan",
+   "description": "short radar blip with a faint echo, 0.3 s",
+   "mode": "onset",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.32,
+    0.32
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -15.1,
+    -14.7
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -40.1,
+    -39.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1099,
+    1199
+   ]
+  },
+  "data_stream": {
+   "category": "scan",
+   "description": "a stream of tiny digital blips, 1.5 s (data moving)",
+   "mode": "raw",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.5,
+    1.5
+   ],
+   "peak_db": [
+    -0.74,
+    -1.08
+   ],
+   "lufs_m": [
+    -7.3,
+    -6.9
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -32.3,
+    -31.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1845,
+    1924
+   ]
+  },
+  "power_up": {
+   "category": "power",
+   "description": "power-up: a rising saw glide that ends in a bright blip, 1 s",
+   "mode": "raw",
+   "gain_db": -21.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.05,
+    1.05
+   ],
+   "peak_db": [
+    -1.32,
+    -1.25
+   ],
+   "lufs_m": [
+    -6.3,
+    -6.3
+   ],
+   "mix_peak_db": [
+    -22.5,
+    -22.5
+   ],
+   "mix_lufs_m": [
+    -27.8,
+    -27.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1656,
+    1676
+   ]
+  },
+  "power_down": {
+   "category": "power",
+   "description": "power-down: a falling glide that closes its filter, 1.2 s",
+   "mode": "raw",
+   "gain_db": -22.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.2,
+    1.2
+   ],
+   "peak_db": [
+    -1.25,
+    -1.25
+   ],
+   "lufs_m": [
+    -6.0,
+    -6.0
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -28.0,
+    -28.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1282,
+    1307
+   ]
+  },
+  "glitch_stutter": {
+   "category": "glitch",
+   "description": "a bit-crushed sliver repeated in shrinking slices, 0.5 s",
+   "mode": "raw",
+   "gain_db": -20.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.55,
+    0.55
+   ],
+   "peak_db": [
+    -1.12,
+    -1.13
+   ],
+   "lufs_m": [
+    -8.8,
+    -7.8
+   ],
+   "mix_peak_db": [
+    -21.5,
+    -21.5
+   ],
+   "mix_lufs_m": [
+    -29.3,
+    -28.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1575,
+    1751
+   ]
+  },
+  "glitch_burst": {
+   "category": "glitch",
+   "description": "a gated burst of crushed digital noise, 0.3 s",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.3,
+    0.3
+   ],
+   "peak_db": [
+    -0.59,
+    -0.8
+   ],
+   "lufs_m": [
+    -13.7,
+    -13.2
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -36.7,
+    -36.2
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4994,
+    4487
+   ]
+  },
+  "tape_stop": {
+   "category": "tape",
+   "description": "tape stop: pitch and speed fall to nothing, 1 s",
+   "mode": "raw",
+   "gain_db": -24.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.1,
+    1.1
+   ],
+   "peak_db": [
+    -1.26,
+    -1.28
+   ],
+   "lufs_m": [
+    -4.9,
+    -4.8
+   ],
+   "mix_peak_db": [
+    -25.0,
+    -25.0
+   ],
+   "mix_lufs_m": [
+    -28.9,
+    -28.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    176,
+    179
+   ]
+  },
+  "tape_rewind": {
+   "category": "tape",
+   "description": "tape rewind whirr: a sliding tone with flutter, 1.3 s (name used by the original library)",
+   "mode": "raw",
+   "gain_db": -24.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.3,
+    1.3
+   ],
+   "peak_db": [
+    -1.3,
+    -1.26
+   ],
+   "lufs_m": [
+    -4.9,
+    -5.0
+   ],
+   "mix_peak_db": [
+    -25.0,
+    -25.0
+   ],
+   "mix_lufs_m": [
+    -28.9,
+    -29.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1591,
+    1632
+   ]
+  },
+  "camera_shutter": {
+   "category": "camera",
+   "description": "camera shutter: open and close, 0.25 s",
+   "mode": "onset",
+   "gain_db": -19.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.26,
+    0.26
+   ],
+   "peak_db": [
+    -1.24,
+    -3.86
+   ],
+   "lufs_m": [
+    -20.9,
+    -19.3
+   ],
+   "mix_peak_db": [
+    -20.0,
+    -20.0
+   ],
+   "mix_lufs_m": [
+    -39.9,
+    -38.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1132,
+    1017
+   ]
+  },
+  "paper_rip": {
+   "category": "paper",
+   "description": "paper tearing, 0.8 s",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.85,
+    0.85
+   ],
+   "peak_db": [
+    -2.85,
+    -2.73
+   ],
+   "lufs_m": [
+    -9.2,
+    -8.4
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -32.2,
+    -31.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    10885,
+    10930
+   ]
+  },
+  "paper_flip": {
+   "category": "paper",
+   "description": "a page flipped over: swish and a soft flap, 0.45 s",
+   "mode": "peak",
+   "gain_db": -20.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.45,
+    0.45
+   ],
+   "peak_db": [
+    -1.31,
+    -1.49
+   ],
+   "lufs_m": [
+    -11.7,
+    -11.3
+   ],
+   "mix_peak_db": [
+    -21.5,
+    -21.5
+   ],
+   "mix_lufs_m": [
+    -32.2,
+    -31.8
+   ],
+   "placement_ms": [
+    140.6,
+    155.3
+   ],
+   "centroid_hz": [
+    4201,
+    4302
+   ]
+  },
+  "paper_slide": {
+   "category": "paper",
+   "description": "paper sliding over paper, 0.6 s (name used by the original library)",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -1.22,
+    -1.25
+   ],
+   "lufs_m": [
+    -9.2,
+    -8.3
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -32.2,
+    -31.3
+   ],
+   "placement_ms": [
+    19.1,
+    24.1
+   ],
+   "centroid_hz": [
+    2937,
+    2772
+   ]
+  },
+  "paper_crumple": {
+   "category": "paper",
+   "description": "a sheet crumpled in a hand: random crackles, 0.9 s",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.95,
+    0.95
+   ],
+   "peak_db": [
+    -1.24,
+    -1.25
+   ],
+   "lufs_m": [
+    -16.2,
+    -16.4
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -39.2,
+    -39.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4772,
+    4654
+   ]
+  },
+  "card_flip": {
+   "category": "card",
+   "description": "a playing card flipped over: snap and rustle, 0.25 s",
+   "mode": "onset",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.26,
+    0.26
+   ],
+   "peak_db": [
+    -1.74,
+    -2.05
+   ],
+   "lufs_m": [
+    -17.2,
+    -15.4
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -42.2,
+    -40.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    6794,
+    6905
+   ]
+  },
+  "card_deal": {
+   "category": "card",
+   "description": "a card slid across a table and set down, 0.3 s",
+   "mode": "peak",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.32,
+    0.32
+   ],
+   "peak_db": [
+    -1.31,
+    -1.15
+   ],
+   "lufs_m": [
+    -13.1,
+    -12.2
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -38.1,
+    -37.2
+   ],
+   "placement_ms": [
+    163.3,
+    163.4
+   ],
+   "centroid_hz": [
+    4733,
+    4698
+   ]
+  },
+  "card_shuffle": {
+   "category": "card",
+   "description": "riffle shuffle: a cascade of flicks, 1.2 s",
+   "mode": "raw",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.25,
+    1.25
+   ],
+   "peak_db": [
+    -1.26,
+    -1.25
+   ],
+   "lufs_m": [
+    -18.7,
+    -18.7
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -43.7,
+    -43.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    5256,
+    5134
+   ]
+  },
+  "coin_pickup": {
+   "category": "arcade",
+   "description": "coin: two bright pulse notes, B5 then E6, 0.5 s",
+   "mode": "onset",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.55,
+    0.55
+   ],
+   "peak_db": [
+    -0.71,
+    -0.55
+   ],
+   "lufs_m": [
+    -3.4,
+    -3.5
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -25.9,
+    -26.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1975,
+    2007
+   ]
+  },
+  "pickup": {
+   "category": "arcade",
+   "description": "item pickup: three quick rising notes, 0.35 s",
+   "mode": "onset",
+   "gain_db": -17.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.38,
+    0.38
+   ],
+   "peak_db": [
+    -0.93,
+    -0.91
+   ],
+   "lufs_m": [
+    -9.2,
+    -8.7
+   ],
+   "mix_peak_db": [
+    -18.0,
+    -18.0
+   ],
+   "mix_lufs_m": [
+    -26.2,
+    -25.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1451,
+    1588
+   ]
+  },
+  "level_up": {
+   "category": "arcade",
+   "description": "level up: a six-note arpeggio with a held top note, 1.1 s",
+   "mode": "onset",
+   "gain_db": -20.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.2,
+    1.2
+   ],
+   "peak_db": [
+    -0.82,
+    -1.28
+   ],
+   "lufs_m": [
+    -6.2,
+    -5.4
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -26.2,
+    -25.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1344,
+    1619
+   ]
+  },
+  "splitflap_flap": {
+   "category": "splitflap",
+   "description": "a single split-flap card dropping, 0.06 s",
+   "mode": "onset",
+   "gain_db": -31.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.045,
+    0.045,
+    0.045
+   ],
+   "peak_db": [
+    -2.8,
+    -2.63,
+    -1.3
+   ],
+   "lufs_m": [
+    -13.7,
+    -13.6,
+    -14.6
+   ],
+   "mix_peak_db": [
+    -32.0,
+    -32.0,
+    -32.0
+   ],
+   "mix_lufs_m": [
+    -44.7,
+    -44.6,
+    -45.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1613,
+    1708,
+    1894
+   ]
+  },
+  "splitflap_short": {
+   "category": "splitflap",
+   "description": "split-flap clatter, 0.45 s: a dozen flaps that speed up and settle",
+   "mode": "raw",
+   "gain_db": -30.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.5,
+    0.5
+   ],
+   "peak_db": [
+    -1.36,
+    -1.21
+   ],
+   "lufs_m": [
+    -16.8,
+    -17.9
+   ],
+   "mix_peak_db": [
+    -31.0,
+    -31.0
+   ],
+   "mix_lufs_m": [
+    -46.8,
+    -47.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2816,
+    2750
+   ]
+  },
+  "splitflap_long": {
+   "category": "splitflap",
+   "description": "split-flap board changing, 1.2 s: two overlapping rows of flaps and a final clack",
+   "mode": "raw",
+   "gain_db": -30.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.35,
+    1.35
+   ],
+   "peak_db": [
+    -1.08,
+    -1.28
+   ],
+   "lufs_m": [
+    -14.4,
+    -12.5
+   ],
+   "mix_peak_db": [
+    -31.0,
+    -31.0
+   ],
+   "mix_lufs_m": [
+    -44.4,
+    -42.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2827,
+    2721
+   ]
+  },
+  "laser_zap": {
+   "category": "zap",
+   "description": "laser zap: a saw falling from 4 kHz to 250 Hz, 0.35 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.35,
+    0.35
+   ],
+   "peak_db": [
+    -1.94,
+    -1.55
+   ],
+   "lufs_m": [
+    -11.7,
+    -10.8
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -34.7,
+    -33.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    5796,
+    6042
+   ]
+  },
+  "zap_short": {
+   "category": "zap",
+   "description": "short electric zap, 0.15 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.16,
+    0.16
+   ],
+   "peak_db": [
+    -0.42,
+    -0.5
+   ],
+   "lufs_m": [
+    -7.1,
+    -7.0
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -30.1,
+    -30.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4914,
+    4987
+   ]
+  },
+  "success_ding": {
+   "category": "ui",
+   "description": "single bright success bell, 1 s",
+   "mode": "onset",
+   "gain_db": -20.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.1,
+    1.1
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -4.5,
+    -4.3
+   ],
+   "mix_peak_db": [
+    -21.5,
+    -21.5
+   ],
+   "mix_lufs_m": [
+    -25.0,
+    -24.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1720,
+    1806
+   ]
+  },
+  "vinyl_crackle": {
+   "category": "bed",
+   "description": "vinyl crackle bed: hiss, pops and rumble; loops seamlessly, 6 s",
+   "mode": "raw",
+   "gain_db": -32.5,
+   "takes": 2,
+   "loop": true,
+   "durations": [
+    6.0,
+    6.0
+   ],
+   "peak_db": [
+    -1.73,
+    -1.36
+   ],
+   "lufs_m": [
+    -17.6,
+    -17.8
+   ],
+   "mix_peak_db": [
+    -33.5,
+    -33.5
+   ],
+   "mix_lufs_m": [
+    -50.1,
+    -50.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    10808,
+    11008
+   ]
+  },
+  "room_tone": {
+   "category": "bed",
+   "description": "room tone bed: soft broadband air with a faint hum; loops seamlessly, 6 s",
+   "mode": "raw",
+   "gain_db": -40.0,
+   "takes": 2,
+   "loop": true,
+   "durations": [
+    6.0,
+    6.0
+   ],
+   "peak_db": [
+    -1.16,
+    -1.17
+   ],
+   "lufs_m": [
+    -9.6,
+    -9.9
+   ],
+   "mix_peak_db": [
+    -41.0,
+    -41.0
+   ],
+   "mix_lufs_m": [
+    -49.6,
+    -49.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1850,
+    1841
+   ]
+  },
+  "spark_sizzle": {
+   "category": "electric",
+   "description": "frying-pan sizzle of tiny sparks, 1.6 s (name used by the original library)",
+   "mode": "raw",
+   "gain_db": -25.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.7,
+    1.7
+   ],
+   "peak_db": [
+    -1.92,
+    -2.39
+   ],
+   "lufs_m": [
+    -15.9,
+    -14.3
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -40.9,
+    -39.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    11914,
+    11769
+   ]
+  },
+  "spark_zip": {
+   "category": "electric",
+   "description": "a fast rising zip with crackle, 0.5 s (name used by the original library)",
+   "mode": "raw",
+   "gain_db": -22.5,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.5,
+    0.5
+   ],
+   "peak_db": [
+    -1.4,
+    -1.06
+   ],
+   "lufs_m": [
+    -9.2,
+    -9.6
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -31.7,
+    -32.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    5901,
+    5946
+   ]
+  },
+  "projector_run": {
+   "category": "mechanical",
+   "description": "film projector running at 24 frames a second, 3 s; loops (name used by the original library)",
+   "mode": "raw",
+   "gain_db": -27.0,
+   "takes": 2,
+   "loop": true,
+   "durations": [
+    3.0,
+    3.0
+   ],
+   "peak_db": [
+    -1.22,
+    -1.32
+   ],
+   "lufs_m": [
+    -16.4,
+    -17.0
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -43.4,
+    -44.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    830,
+    831
+   ]
+  },
+  "falling_pieces": {
+   "category": "mechanical",
+   "description": "small pieces falling and bouncing, 1.4 s (a pile of tiles)",
+   "mode": "onset",
+   "gain_db": -27.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.5,
+    1.5
+   ],
+   "peak_db": [
+    -2.0,
+    -1.26
+   ],
+   "lufs_m": [
+    -15.7,
+    -15.9
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -42.7,
+    -42.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1422,
+    2103
+   ]
+  },
+  "pressure_creak": {
+   "category": "mechanical",
+   "description": "hull creak under pressure, 1.8 s: a falling groan with stick-slip judder (deep sea)",
+   "mode": "raw",
+   "gain_db": -17.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.8,
+    1.8,
+    1.8
+   ],
+   "peak_db": [
+    -1.26,
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -15.8,
+    -15.8,
+    -14.2
+   ],
+   "mix_peak_db": [
+    -18.5,
+    -18.5,
+    -18.5
+   ],
+   "mix_lufs_m": [
+    -33.3,
+    -33.3,
+    -31.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    450,
+    454,
+    447
+   ]
+  },
+  "hull_knock": {
+   "category": "hit",
+   "description": "a dull metallic knock on the hull, 0.6 s, with a watery tail",
+   "mode": "onset",
+   "gain_db": -18.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -1.28,
+    -1.28,
+    -1.25
+   ],
+   "lufs_m": [
+    -15.0,
+    -13.5,
+    -14.2
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -33.0,
+    -31.5,
+    -32.2
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    187,
+    191,
+    239
+   ]
+  },
+  "bubble_stream": {
+   "category": "body",
+   "description": "a stream of bubbles rising and thinning out, 1.6 s (breathing gear, a vent)",
+   "mode": "raw",
+   "gain_db": -19.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26,
+    -1.27
+   ],
+   "lufs_m": [
+    -10.2,
+    -9.5,
+    -11.6
+   ],
+   "mix_peak_db": [
+    -20.5,
+    -20.5,
+    -20.5
+   ],
+   "mix_lufs_m": [
+    -29.7,
+    -29.0,
+    -31.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    975,
+    1113,
+    897
+   ]
+  },
+  "bubble_burst": {
+   "category": "ui",
+   "description": "one big bubble glugging up and a spray of small ones, 0.8 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -12.8,
+    -12.9,
+    -12.7
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -35.8,
+    -35.9,
+    -35.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    840,
+    817,
+    912
+   ]
+  },
+  "air_escape": {
+   "category": "whoosh",
+   "description": "air escaping a valve, 1.4 s: a pop, then a hiss that falls in pitch and dies",
+   "mode": "raw",
+   "gain_db": -20.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "peak_db": [
+    -1.14,
+    -1.17,
+    -1.19
+   ],
+   "lufs_m": [
+    -11.0,
+    -8.5,
+    -9.1
+   ],
+   "mix_peak_db": [
+    -21.5,
+    -21.5,
+    -21.5
+   ],
+   "mix_lufs_m": [
+    -31.5,
+    -29.0,
+    -29.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    7095,
+    6704,
+    6445
+   ]
+  },
+  "descent_whoosh": {
+   "category": "whoosh",
+   "description": "descent: a long falling whoosh with a sub swell and a squeeze of pressure, 2.6 s",
+   "mode": "raw",
+   "gain_db": -21.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    2.6,
+    2.6
+   ],
+   "peak_db": [
+    -1.29,
+    -1.27
+   ],
+   "lufs_m": [
+    -8.8,
+    -8.8
+   ],
+   "mix_peak_db": [
+    -22.0,
+    -22.0
+   ],
+   "mix_lufs_m": [
+    -29.8,
+    -29.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    368,
+    374
+   ]
+  },
+  "deep_ping": {
+   "category": "scan",
+   "description": "a deep sonar ping, 3.2 s: a low pure tone, a long watery tail and a faint echo returning",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    3.2,
+    3.2,
+    3.2
+   ],
+   "peak_db": [
+    -1.27,
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -7.4,
+    -5.2,
+    -5.3
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -30.4,
+    -28.2,
+    -28.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    871,
+    886,
+    932
+   ]
+  },
+  "sonar_return": {
+   "category": "scan",
+   "description": "a sonar echo coming back: a soft muffled ping with a slow swell, 2.4 s",
+   "mode": "onset",
+   "gain_db": -25.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    2.4,
+    2.4,
+    2.4
+   ],
+   "peak_db": [
+    -1.27,
+    -1.27,
+    -1.26
+   ],
+   "lufs_m": [
+    -2.9,
+    -4.6,
+    -4.4
+   ],
+   "mix_peak_db": [
+    -26.0,
+    -26.0,
+    -26.0
+   ],
+   "mix_lufs_m": [
+    -27.9,
+    -29.6,
+    -29.4
+   ],
+   "placement_ms": [
+    5.5,
+    0.0,
+    3.4
+   ],
+   "centroid_hz": [
+    1099,
+    1159,
+    1219
+   ]
+  },
+  "flap_cascade": {
+   "category": "splitflap",
+   "description": "a whole board of split-flaps clattering, 1.6 s: three rows overlap, speed up, then settle with heavy last clacks",
+   "mode": "raw",
+   "gain_db": -30.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "peak_db": [
+    -1.38,
+    -1.1,
+    -1.39
+   ],
+   "lufs_m": [
+    -15.0,
+    -12.2,
+    -14.5
+   ],
+   "mix_peak_db": [
+    -31.0,
+    -31.0,
+    -31.0
+   ],
+   "mix_lufs_m": [
+    -45.0,
+    -42.2,
+    -44.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2932,
+    2959,
+    2814
+   ]
+  },
+  "flap_row": {
+   "category": "splitflap",
+   "description": "one row of ten flaps slowing down, 1.1 s (a single line of the board changing)",
+   "mode": "raw",
+   "gain_db": -30.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "peak_db": [
+    -1.31,
+    -1.25,
+    -1.35
+   ],
+   "lufs_m": [
+    -19.3,
+    -17.6,
+    -18.3
+   ],
+   "mix_peak_db": [
+    -31.0,
+    -31.0,
+    -31.0
+   ],
+   "mix_lufs_m": [
+    -49.3,
+    -47.6,
+    -48.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2302,
+    2284,
+    2224
+   ]
+  },
+  "station_chime": {
+   "category": "ui",
+   "description": "a station announcement chime, 2.4 s: a soft three-note ding-dong-ding with an airy room",
+   "mode": "onset",
+   "gain_db": -20.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    2.4,
+    2.4,
+    2.4
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -7.6,
+    -7.5,
+    -6.1
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -27.6,
+    -27.5,
+    -26.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    701,
+    641,
+    683
+   ]
+  },
+  "printer_feed": {
+   "category": "mechanical",
+   "description": "a dot-matrix printer printing a line and feeding paper, 1.4 s: a ratchet buzz and a carriage sweep",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.4,
+    1.4
+   ],
+   "peak_db": [
+    -1.12,
+    -1.31
+   ],
+   "lufs_m": [
+    -9.7,
+    -10.5
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -32.7,
+    -33.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    3061,
+    3084
+   ]
+  },
+  "thunk_stamp": {
+   "category": "hit",
+   "description": "a dry office stamp thunk, 0.45 s: a hollow knock, a click and a paper tap (receipts, approvals)",
+   "mode": "onset",
+   "gain_db": -18.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "peak_db": [
+    -1.28,
+    -1.3,
+    -1.21
+   ],
+   "lufs_m": [
+    -16.3,
+    -16.2,
+    -14.3
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -34.3,
+    -34.2,
+    -32.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    296,
+    322,
+    331
+   ]
+  },
+  "vhs_tracking": {
+   "category": "glitch",
+   "description": "VHS tracking error, 1.6 s: a warbling band of noise that rolls through, head buzz and sync dropouts",
+   "mode": "raw",
+   "gain_db": -16.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "peak_db": [
+    -1.33,
+    -1.17,
+    -1.46
+   ],
+   "lufs_m": [
+    -13.2,
+    -13.5,
+    -11.4
+   ],
+   "mix_peak_db": [
+    -17.5,
+    -17.5,
+    -17.5
+   ],
+   "mix_lufs_m": [
+    -29.7,
+    -30.0,
+    -27.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4319,
+    4351,
+    4414
+   ]
+  },
+  "tape_hiss": {
+   "category": "bed",
+   "description": "tape hiss bed: a soft high-passed hiss with a slow flutter; loops seamlessly, 6 s",
+   "mode": "raw",
+   "gain_db": -41.5,
+   "takes": 2,
+   "loop": true,
+   "durations": [
+    6.0,
+    6.0
+   ],
+   "peak_db": [
+    -1.41,
+    -1.31
+   ],
+   "lufs_m": [
+    -8.3,
+    -8.8
+   ],
+   "mix_peak_db": [
+    -42.5,
+    -42.5
+   ],
+   "mix_lufs_m": [
+    -49.8,
+    -50.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    7989,
+    8013
+   ]
+  },
+  "vcr_clunk": {
+   "category": "hit",
+   "description": "a VCR button clunk, 0.4 s: a low mechanical thud, a plastic click and a small spring rattle",
+   "mode": "onset",
+   "gain_db": -18.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "peak_db": [
+    -1.28,
+    -1.27,
+    -1.23
+   ],
+   "lufs_m": [
+    -17.2,
+    -15.7,
+    -16.7
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -35.2,
+    -33.7,
+    -34.7
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    506,
+    494,
+    505
+   ]
+  },
+  "static_burst": {
+   "category": "glitch",
+   "description": "TV static, 0.7 s: a burst of white noise with a mains hum and a rolling crackle that dies away",
+   "mode": "raw",
+   "gain_db": -18.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "peak_db": [
+    -1.41,
+    -1.2,
+    -1.64
+   ],
+   "lufs_m": [
+    -11.4,
+    -11.1,
+    -10.8
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -29.4,
+    -29.1,
+    -28.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    5541,
+    5459,
+    5522
+   ]
+  },
+  "focus_whirr": {
+   "category": "mechanical",
+   "description": "a lens focus motor, 0.9 s: a small servo whirr that glides up and settles with a tick",
+   "mode": "raw",
+   "gain_db": -27.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "peak_db": [
+    -1.24,
+    -1.24,
+    -1.27
+   ],
+   "lufs_m": [
+    -5.0,
+    -6.3,
+    -5.1
+   ],
+   "mix_peak_db": [
+    -28.5,
+    -28.5,
+    -28.5
+   ],
+   "mix_lufs_m": [
+    -32.5,
+    -33.8,
+    -32.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2231,
+    2250,
+    2296
+   ]
+  },
+  "lens_clink": {
+   "category": "ui",
+   "description": "glass lens clink, 0.6 s: a bright inharmonic tap with a short ring",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -1.33,
+    -1.26,
+    -1.22
+   ],
+   "lufs_m": [
+    -11.1,
+    -10.9,
+    -10.9
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -34.1,
+    -33.9,
+    -33.9
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    3222,
+    3254,
+    3286
+   ]
+  },
+  "slide_click": {
+   "category": "mechanical",
+   "description": "slide projector advance, 0.35 s: a clack, a slider shuffle and a second click as the slide drops",
+   "mode": "onset",
+   "gain_db": -27.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "peak_db": [
+    -1.15,
+    -1.21,
+    -1.33
+   ],
+   "lufs_m": [
+    -18.0,
+    -18.1,
+    -17.5
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -45.0,
+    -45.1,
+    -44.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    4614,
+    4418,
+    4572
+   ]
+  },
+  "macro_tick": {
+   "category": "clock",
+   "description": "a tiny watch-movement tick, 0.12 s, for close-up shots",
+   "mode": "onset",
+   "gain_db": -27.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "peak_db": [
+    -2.84,
+    -1.31,
+    -1.3
+   ],
+   "lufs_m": [
+    -16.2,
+    -15.9,
+    -16.3
+   ],
+   "mix_peak_db": [
+    -28.0,
+    -28.0,
+    -28.0
+   ],
+   "mix_lufs_m": [
+    -43.2,
+    -42.9,
+    -43.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2807,
+    2878,
+    2947
+   ]
+  },
+  "glass_chime_low": {
+   "category": "ui",
+   "description": "a glass bowl chime, low (about A5), 2.4 s, with a slow beating shimmer",
+   "mode": "onset",
+   "gain_db": -19.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    2.4,
+    2.4,
+    2.4
+   ],
+   "peak_db": [
+    -1.26,
+    -1.26,
+    -1.26
+   ],
+   "lufs_m": [
+    -8.0,
+    -6.7,
+    -8.3
+   ],
+   "mix_peak_db": [
+    -20.5,
+    -20.5,
+    -20.5
+   ],
+   "mix_lufs_m": [
+    -27.5,
+    -26.2,
+    -27.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1332,
+    1201,
+    932
+   ]
+  },
+  "glass_chime_mid": {
+   "category": "ui",
+   "description": "a glass bowl chime, middle (about D6), 2.2 s",
+   "mode": "onset",
+   "gain_db": -19.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "peak_db": [
+    -1.26,
+    -1.27,
+    -1.27
+   ],
+   "lufs_m": [
+    -7.5,
+    -7.1,
+    -7.6
+   ],
+   "mix_peak_db": [
+    -20.5,
+    -20.5,
+    -20.5
+   ],
+   "mix_lufs_m": [
+    -27.0,
+    -26.6,
+    -27.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1672,
+    1497,
+    1247
+   ]
+  },
+  "glass_chime_high": {
+   "category": "ui",
+   "description": "a glass bowl chime, high (about G6), 2.0 s",
+   "mode": "onset",
+   "gain_db": -21.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "peak_db": [
+    -1.27,
+    -1.26,
+    -1.27
+   ],
+   "lufs_m": [
+    -3.9,
+    -7.0,
+    -7.6
+   ],
+   "mix_peak_db": [
+    -22.0,
+    -22.0,
+    -22.0
+   ],
+   "mix_lufs_m": [
+    -24.9,
+    -28.0,
+    -28.6
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1789,
+    2308,
+    1562
+   ]
+  },
+  "glass_cascade": {
+   "category": "ui",
+   "description": "six glass notes tumbling downward, 1.8 s (a glass UI settling)",
+   "mode": "raw",
+   "gain_db": -20.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.8,
+    1.8,
+    1.8
+   ],
+   "peak_db": [
+    -1.26,
+    -1.28,
+    -1.27
+   ],
+   "lufs_m": [
+    -7.6,
+    -6.2,
+    -7.2
+   ],
+   "mix_peak_db": [
+    -21.0,
+    -21.0,
+    -21.0
+   ],
+   "mix_lufs_m": [
+    -27.6,
+    -26.2,
+    -27.2
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1982,
+    2226,
+    1810
+   ]
+  },
+  "refraction_swoosh": {
+   "category": "whoosh",
+   "description": "a glassy refraction swoosh, 1.0 s: bright air that bends upward with a shimmering comb and a high glint",
+   "mode": "peak",
+   "gain_db": -22.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "peak_db": [
+    -1.29,
+    -1.23,
+    -1.19
+   ],
+   "lufs_m": [
+    -7.1,
+    -7.1,
+    -8.2
+   ],
+   "mix_peak_db": [
+    -23.5,
+    -23.5,
+    -23.5
+   ],
+   "mix_lufs_m": [
+    -29.6,
+    -29.6,
+    -30.7
+   ],
+   "placement_ms": [
+    473.7,
+    555.7,
+    551.7
+   ],
+   "centroid_hz": [
+    5220,
+    5246,
+    5248
+   ]
+  },
+  "soft_tap": {
+   "category": "ui",
+   "description": "a soft fingertip tap on glass, 0.15 s",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "peak_db": [
+    -1.18,
+    -2.02,
+    -2.34
+   ],
+   "lufs_m": [
+    -16.9,
+    -16.5,
+    -16.8
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -42.9,
+    -42.5,
+    -42.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1196,
+    1272,
+    1346
+   ]
+  },
+  "foil_crinkle": {
+   "category": "paper",
+   "description": "foil crinkling in a hand, 1.0 s: bright crackles in bursts with a metallic sheen",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "peak_db": [
+    -1.88,
+    -1.34,
+    -1.32
+   ],
+   "lufs_m": [
+    -13.9,
+    -16.8,
+    -13.5
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -36.9,
+    -39.8,
+    -36.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    8028,
+    7920,
+    8020
+   ]
+  },
+  "voxel_place": {
+   "category": "arcade",
+   "description": "a voxel block placed: a short square blip that steps up, a tiny knock under it, 0.16 s",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.16,
+    0.16,
+    0.16
+   ],
+   "peak_db": [
+    -0.98,
+    -1.03,
+    -0.99
+   ],
+   "lufs_m": [
+    -11.1,
+    -11.1,
+    -11.1
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -34.1,
+    -34.1,
+    -34.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    856,
+    977,
+    1069
+   ]
+  },
+  "voxel_stack": {
+   "category": "arcade",
+   "description": "four blocks placed in a quick rising run, 0.8 s (building, stacking)",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    0.8,
+    0.8
+   ],
+   "peak_db": [
+    -1.01,
+    -0.95
+   ],
+   "lufs_m": [
+    -9.7,
+    -9.8
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -32.7,
+    -32.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    961,
+    959
+   ]
+  },
+  "block_thud": {
+   "category": "hit",
+   "description": "a heavy voxel block landing, 0.45 s: a low stone knock with a dry crunch",
+   "mode": "onset",
+   "gain_db": -17.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "peak_db": [
+    -1.18,
+    -1.26,
+    -1.22
+   ],
+   "lufs_m": [
+    -9.6,
+    -9.4,
+    -9.5
+   ],
+   "mix_peak_db": [
+    -18.5,
+    -18.5,
+    -18.5
+   ],
+   "mix_lufs_m": [
+    -27.1,
+    -26.9,
+    -27.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    91,
+    97,
+    104
+   ]
+  },
+  "block_break": {
+   "category": "mechanical",
+   "description": "a voxel block breaking, 0.6 s: a crunch, then little pieces tumbling",
+   "mode": "onset",
+   "gain_db": -19.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -1.09,
+    -1.42,
+    -1.25
+   ],
+   "lufs_m": [
+    -18.6,
+    -18.2,
+    -15.8
+   ],
+   "mix_peak_db": [
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "mix_lufs_m": [
+    -37.6,
+    -37.2,
+    -34.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1494,
+    1454,
+    1843
+   ]
+  },
+  "arp_pickup": {
+   "category": "arcade",
+   "description": "a quick arpeggio pickup, 0.6 s: five rising square notes with a short echo",
+   "mode": "onset",
+   "gain_db": -18.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "peak_db": [
+    -0.89,
+    -1.09,
+    -1.17
+   ],
+   "lufs_m": [
+    -7.4,
+    -8.3,
+    -7.8
+   ],
+   "mix_peak_db": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "mix_lufs_m": [
+    -25.4,
+    -26.3,
+    -25.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1737,
+    1885,
+    2050
+   ]
+  },
+  "paper_rustle": {
+   "category": "paper",
+   "description": "paper rustling softly, 1.3 s: low-level swishes and tiny crackles (a hand moving over sheets)",
+   "mode": "raw",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "peak_db": [
+    -1.24,
+    -1.46,
+    -0.96
+   ],
+   "lufs_m": [
+    -11.2,
+    -11.1,
+    -12.5
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -34.2,
+    -34.1,
+    -35.5
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    6665,
+    6733,
+    6683
+   ]
+  },
+  "paper_fold": {
+   "category": "paper",
+   "description": "a sheet folded in half, 0.55 s: a swish, then a crisp crease (the crease is the loudest point and lands on the cue)",
+   "mode": "peak",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.55,
+    0.55,
+    0.55
+   ],
+   "peak_db": [
+    -1.04,
+    -1.18,
+    -1.14
+   ],
+   "lufs_m": [
+    -20.0,
+    -22.2,
+    -22.0
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -43.0,
+    -45.2,
+    -45.0
+   ],
+   "placement_ms": [
+    230.0,
+    230.0,
+    230.0
+   ],
+   "centroid_hz": [
+    5002,
+    5068,
+    5237
+   ]
+  },
+  "scissor_snip": {
+   "category": "paper",
+   "description": "scissors snipping, 0.3 s: two quick metallic snicks",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "peak_db": [
+    -1.24,
+    -1.36,
+    -1.29
+   ],
+   "lufs_m": [
+    -18.6,
+    -19.1,
+    -18.1
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -41.6,
+    -42.1,
+    -41.1
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    6133,
+    6357,
+    5676
+   ]
+  },
+  "page_turn": {
+   "category": "paper",
+   "description": "a page turning over, 0.8 s: a soft swell, the page lifting and a gentle flap as it lands",
+   "mode": "peak",
+   "gain_db": -22.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "peak_db": [
+    -1.4,
+    -1.32,
+    -1.35
+   ],
+   "lufs_m": [
+    -10.0,
+    -10.0,
+    -9.5
+   ],
+   "mix_peak_db": [
+    -23.0,
+    -23.0,
+    -23.0
+   ],
+   "mix_lufs_m": [
+    -32.0,
+    -32.0,
+    -31.5
+   ],
+   "placement_ms": [
+    277.7,
+    251.7,
+    307.6
+   ],
+   "centroid_hz": [
+    3770,
+    3830,
+    3942
+   ]
+  }
+ },
+ "kits": {
+  "deskdive-video": {
+   "look": "DeskDive video: deep-sea sonar",
+   "sounds": [
+    "sonar_ping",
+    "deep_ping",
+    "sonar_return",
+    "pressure_creak",
+    "hull_knock",
+    "bubble_stream",
+    "bubble_burst",
+    "air_escape",
+    "descent_whoosh",
+    "heartbeat",
+    "rumble",
+    "sub_drop",
+    "boom_hit",
+    "whoosh_sub",
+    "rise_long",
+    "downlifter_long",
+    "ui_bubble",
+    "data_stream",
+    "radar_blip",
+    "room_tone"
+   ]
+  },
+  "deskdive-short": {
+   "look": "DeskDive Short: split-flap board and station",
+   "sounds": [
+    "flap_cascade",
+    "flap_row",
+    "splitflap_long",
+    "splitflap_short",
+    "splitflap_flap",
+    "station_chime",
+    "printer_feed",
+    "thunk_stamp",
+    "stamp",
+    "heavy_stamp",
+    "confirm_chime",
+    "ui_ping",
+    "success_ding",
+    "count_roll",
+    "ticker_tick",
+    "key_enter"
+   ]
+  },
+  "argus-video": {
+   "look": "Argus video: VHS and tape",
+   "sounds": [
+    "vhs_tracking",
+    "tape_hiss",
+    "vcr_clunk",
+    "static_burst",
+    "tape_rewind",
+    "tape_stop",
+    "glitch_burst",
+    "glitch_stutter",
+    "power_down",
+    "power_up",
+    "key_enter",
+    "mouse_click",
+    "vinyl_crackle"
+   ]
+  },
+  "argus-short": {
+   "look": "Argus Short: lens, slide and macro",
+   "sounds": [
+    "focus_whirr",
+    "lens_clink",
+    "slide_click",
+    "macro_tick",
+    "camera_shutter",
+    "stopwatch_click",
+    "ui_tick",
+    "ui_swipe",
+    "whoosh_soft",
+    "card_flip",
+    "paper_slide",
+    "ui_pop"
+   ]
+  },
+  "liquid-glass": {
+   "look": "Liquid Glass (video and Short): glass",
+   "sounds": [
+    "glass_chime_low",
+    "glass_chime_mid",
+    "glass_chime_high",
+    "glass_cascade",
+    "refraction_swoosh",
+    "soft_tap",
+    "foil_crinkle",
+    "ui_chime",
+    "ui_ping",
+    "success_ding",
+    "confirm_chime",
+    "ui_pop",
+    "ui_swipe",
+    "whoosh_soft",
+    "rise_mid",
+    "rise_tone"
+   ]
+  },
+  "cloudlab-video": {
+   "look": "Cloud Lab video: voxel and arcade",
+   "sounds": [
+    "voxel_place",
+    "voxel_stack",
+    "block_thud",
+    "block_break",
+    "arp_pickup",
+    "coin_pickup",
+    "pickup",
+    "level_up",
+    "power_up",
+    "ui_blip",
+    "thump",
+    "impact_small",
+    "falling_pieces",
+    "laser_zap"
+   ]
+  },
+  "cloudlab-short": {
+   "look": "Cloud Lab Short: paper craft",
+   "sounds": [
+    "paper_rustle",
+    "paper_fold",
+    "scissor_snip",
+    "page_turn",
+    "paper_rip",
+    "paper_flip",
+    "paper_slide",
+    "paper_crumple",
+    "paper_slap",
+    "card_deal",
+    "card_shuffle",
+    "thump"
+   ]
+  }
+ }
+}
