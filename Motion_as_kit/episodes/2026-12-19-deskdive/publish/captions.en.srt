@@ -1,0 +1,155 @@
+1
+00:00:00,280 --> 00:00:02,320
+This cursor is moving by itself.
+
+2
+00:00:02,540 --> 00:00:05,970
+The free app driving it is about 17 megabytes.
+
+3
+00:00:06,060 --> 00:00:07,430
+So where's the AI?
+
+4
+00:00:08,190 --> 00:00:09,650
+It's called DeskDive.
+
+5
+00:00:09,800 --> 00:00:11,590
+You ask by voice or text,
+
+6
+00:00:11,890 --> 00:00:14,570
+and the model you plug in decides what to click.
+
+7
+00:00:15,300 --> 00:00:16,680
+Layer one, capture:
+
+8
+00:00:16,920 --> 00:00:20,380
+the project says a typical 1080p frame takes under
+
+9
+00:00:20,400 --> 00:00:22,960
+six milliseconds. Remember that number.
+
+10
+00:00:23,190 --> 00:00:24,550
+Layer two, the brain.
+
+11
+00:00:24,640 --> 00:00:25,580
+Bring any model:
+
+12
+00:00:25,770 --> 00:00:29,980
+DeepSeek, Ollama, or any OpenAI-compatible API.
+
+13
+00:00:30,150 --> 00:00:31,770
+Or plug it into Claude Code,
+
+14
+00:00:31,790 --> 00:00:34,320
+Codex or Cursor over MCP,
+
+15
+00:00:34,440 --> 00:00:35,670
+so they can click too.
+
+16
+00:00:35,830 --> 00:00:37,130
+Layer three, the gate.
+
+17
+00:00:37,280 --> 00:00:40,340
+A click it flags as destructive freezes until you
+
+18
+00:00:40,360 --> 00:00:44,600
+press Confirm. The project says no model or MCP call
+
+19
+00:00:44,620 --> 00:00:46,140
+can skip it.
+
+20
+00:00:46,160 --> 00:00:47,510
+Layer four, the hands.
+
+21
+00:00:47,600 --> 00:00:50,220
+The project says clicks land in ten to fifteen
+
+22
+00:00:50,240 --> 00:00:53,520
+milliseconds, and pressing Escape twice stops it,
+
+23
+00:00:53,660 --> 00:00:55,470
+acknowledged in about eleven.
+
+24
+00:00:56,350 --> 00:00:57,460
+Now the catch.
+
+25
+00:00:57,550 --> 00:00:59,060
+Those speeds are local.
+
+26
+00:00:59,170 --> 00:01:00,480
+In the project's test,
+
+27
+00:01:00,660 --> 00:01:03,480
+DeepSeek needed about one point four seconds to
+
+28
+00:01:03,500 --> 00:01:06,700
+start answering, and multi-step tasks still pause
+
+29
+00:01:06,720 --> 00:01:08,680
+between turns. Fast hands,
+
+30
+00:01:08,700 --> 00:01:09,650
+slow brain.
+
+31
+00:01:09,760 --> 00:01:11,670
+With local Ollama and Whisper,
+
+32
+00:01:11,840 --> 00:01:14,160
+the README says nothing leaves your machine.
+
+33
+00:01:14,310 --> 00:01:17,500
+Cloud models get your screenshots and bill per use,
+
+34
+00:01:17,610 --> 00:01:20,010
+and Gemini Live streams your microphone.
+
+35
+00:01:20,830 --> 00:01:22,720
+Try it: one install command,
+
+36
+00:01:22,740 --> 00:01:25,680
+then deskdive doctor, then deskdive bench.
+
+37
+00:01:26,340 --> 00:01:28,760
+That's DeskDive: free, open source,
+
+38
+00:01:28,780 --> 00:01:29,990
+and you bring the brain.
+
+39
+00:01:30,100 --> 00:01:32,320
+Subscribe for a new tool every day.

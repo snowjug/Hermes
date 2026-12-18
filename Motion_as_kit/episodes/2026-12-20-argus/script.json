@@ -1,0 +1,92 @@
+{
+ "title": "Argus: A Free Windows Task Manager That Remembers 30 Days",
+ "notes": "SCRIPT v2 (Fri 18 Dec 2026 night). Facts checked 2026-12-18 (research agent + producer; full table with source URLs: batch/argus/FACTS.md, rows A1-A21). HOOK OPTIONS (picked H1, shortened to the spoken wording): H1 'Why did your PC freeze yesterday afternoon? Task Manager's charts only show the last sixty seconds. This free app keeps thirty days by default.' (open loop answered at ~24 s by the History payoff; two numbers; the contrast is the project's README comparison row, A9). H2 'Sixty seconds against thirty days: that is how far back Windows Task Manager's charts reach, against this free app's history.' (no open loop, abstract). H3 'Your PC froze yesterday and Task Manager already forgot why.' (claim about a third-party product beyond the README: rejected). CLAIM MAP: hook 'performance charts show the last 60 seconds' = A9 (README comparison table row 'Resource usage history'); 'keeps thirty days by default' = A9/A11 (30 days or 2 GiB, whichever first); 'after the hundred-eyed giant of Greek myth ... written in Rust' = A1 (README intro: named after Argus Panoptes, the hundred-eyed giant of Greek mythology; queries Windows native APIs directly in Rust); stars chip 25,766 = A3 (GitHub API 2026-12-18); History = README feature text 'choose a time range and click any moment on the chart to see the busiest processes at that time' (A10, docs-en/guide/history.md); 'every five seconds ... CPU, memory, disk, network, GPU and the busiest processes' = A10 (five-second frames, ~20 busiest processes per frame by default); file locks = A12 ('drop a file or folder onto the window to list the processes using it'; results can be incomplete: known-issues, shown as an on-screen tag); ports = A13 (search by port, TCP and UDP endpoints with owners, can close IPv4 TCP connections); benchmark = A7 / docs-en/start/comparison.md (idle PC, AMD Ryzen 9 9950X, medians; cold start 739 vs 2970 ms, sort by PID 52 vs 871 ms; build 0.8.0+1736, latest v0.9.1); catches = A5 (Windows 10 22H2+), A6 (releases not Authenticode-signed), A7/A8 (author's own, two PCs, older build), A11 (history only records while Argus runs); AGPL-3.0-or-later = A2. All UI shown is RECREATED from the project's own README demo animations (illustrative per the README) and tagged ILLUSTRATION on screen; process names and numbers in it are the demo's. Not used: the Dec 6 Upstar claim; 'always 4x faster'; anything about AI/MCP access.",
+ "lines": [
+  {
+   "text": "Why did your PC freeze yesterday afternoon? Task Manager's charts only show the last sixty seconds. This free app keeps thirty days by default.",
+   "say": [
+    "Why did your PC freeze yesterday afternoon?",
+    "Task Manager's charts only show the last sixty seconds.",
+    "This free app keeps thirty days by default."
+   ],
+   "pause_after": 0.5
+  },
+  {
+   "text": "It's called Argus, after the hundred-eyed giant of Greek myth: a Windows task manager written in Rust.",
+   "say": [
+    "It's called Argus, after the hundred-eyed giant of Greek myth: a Windows task manager written in Rust."
+   ]
+  },
+  {
+   "text": "Open History and pick a time range. Click any moment on the chart, and it shows the busiest processes at that time.",
+   "say": [
+    "Open History and pick a time range.",
+    "Click any moment on the chart, and it shows the busiest processes at that time."
+   ]
+  },
+  {
+   "text": "Every five seconds it records CPU, memory, disk, network and GPU readings, plus the busiest processes.",
+   "say": [
+    "Every five seconds it records C P U, memory, disk, network and G P U readings, plus the busiest processes."
+   ]
+  },
+  {
+   "text": "A file won't delete? Drag it onto the window, and Argus lists the processes holding it open.",
+   "say": [
+    "A file won't delete?",
+    "Drag it onto the window, and Argus lists the processes holding it open."
+   ]
+  },
+  {
+   "text": "Port 8080 already in use? Search it, see which process owns it, and close the connection.",
+   "say": [
+    "Port eighty eighty already in use?",
+    "Search it, see which process owns it, and close the connection."
+   ]
+  },
+  {
+   "text": "By the project's own benchmark, a cold start takes 739 milliseconds, against almost three seconds for Task Manager. Sorting by process ID takes 52 milliseconds against 871.",
+   "say": [
+    "By the project's own benchmark, a cold start takes seven hundred thirty-nine milliseconds, against almost three seconds for Task Manager.",
+    "Sorting by process I D takes fifty-two milliseconds against eight hundred seventy-one."
+   ]
+  },
+  {
+   "text": "Now the catch. It's Windows only, and the official releases aren't code-signed yet. The benchmark is the author's own, on two PCs and an older build. And history only records while Argus is running.",
+   "say": [
+    "Now the catch.",
+    "It's Windows only, and the official releases aren't code-signed yet.",
+    "The benchmark is the author's own, on two P Cs and an older build.",
+    "And history only records while Argus is running."
+   ]
+  },
+  {
+   "text": "That's Argus: free, open source under the AGPL, and it remembers. Subscribe for a new tool every day.",
+   "say": [
+    "That's Argus: free, open source under the A G P L, and it remembers.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "PC": ["P", "C"],
+  "PCs": ["P", "C", "S"],
+  "8080": ["EIGHTY", "EIGHTY"],
+  "739": ["SEVEN", "HUNDRED", "THIRTY", "NINE"],
+  "52": ["FIFTY", "TWO"],
+  "871.": ["EIGHT", "HUNDRED", "SEVENTY", "ONE"],
+  "ID": ["I", "D"],
+  "CPU,": ["C", "P", "U"],
+  "GPU": ["G", "P", "U"],
+  "AGPL,": ["A", "G", "P", "L"],
+  "hundred-eyed": ["HUNDRED", "EYED"],
+  "code-signed": ["CODE", "SIGNED"],
+  "open-source": ["OPEN", "SOURCE"]
+ },
+ "fix": {
+  "argos": "argus",
+  "arguss": "argus",
+  "8080": "eighty eighty",
+  "52ms": "fifty two milliseconds"
+ }
+}

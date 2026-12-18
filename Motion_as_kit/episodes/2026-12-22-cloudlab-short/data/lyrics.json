@@ -1,0 +1,485 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "One cloud. Seven lights. Watch the shape.",
+   "start": 0.32,
+   "end": 3.36,
+   "words": [
+    {
+     "w": "One",
+     "start": 0.32,
+     "end": 0.5
+    },
+    {
+     "w": "cloud.",
+     "start": 0.5,
+     "end": 1.05
+    },
+    {
+     "w": "Seven",
+     "start": 1.37,
+     "end": 1.78
+    },
+    {
+     "w": "lights.",
+     "start": 1.78,
+     "end": 2.29
+    },
+    {
+     "w": "Watch",
+     "start": 2.6,
+     "end": 2.94
+    },
+    {
+     "w": "the",
+     "start": 2.94,
+     "end": 3.08
+    },
+    {
+     "w": "shape.",
+     "start": 3.08,
+     "end": 3.36
+    }
+   ]
+  },
+  {
+   "text": "High altitude.",
+   "start": 3.82,
+   "end": 4.91,
+   "words": [
+    {
+     "w": "High",
+     "start": 3.82,
+     "end": 4.22
+    },
+    {
+     "w": "altitude.",
+     "start": 4.22,
+     "end": 4.91
+    }
+   ]
+  },
+  {
+   "text": "Silver lining.",
+   "start": 5.37,
+   "end": 6.38,
+   "words": [
+    {
+     "w": "Silver",
+     "start": 5.37,
+     "end": 5.84
+    },
+    {
+     "w": "lining.",
+     "start": 5.84,
+     "end": 6.38
+    }
+   ]
+  },
+  {
+   "text": "Pastel dawn.",
+   "start": 6.92,
+   "end": 7.91,
+   "words": [
+    {
+     "w": "Pastel",
+     "start": 6.92,
+     "end": 7.4
+    },
+    {
+     "w": "dawn.",
+     "start": 7.4,
+     "end": 7.91
+    }
+   ]
+  },
+  {
+   "text": "Golden hour.",
+   "start": 8.46,
+   "end": 9.36,
+   "words": [
+    {
+     "w": "Golden",
+     "start": 8.46,
+     "end": 8.9
+    },
+    {
+     "w": "hour.",
+     "start": 8.9,
+     "end": 9.36
+    }
+   ]
+  },
+  {
+   "text": "Afterglow.",
+   "start": 10.05,
+   "end": 10.81,
+   "words": [
+    {
+     "w": "Afterglow.",
+     "start": 10.05,
+     "end": 10.81
+    }
+   ]
+  },
+  {
+   "text": "Storm light.",
+   "start": 11.58,
+   "end": 12.26,
+   "words": [
+    {
+     "w": "Storm",
+     "start": 11.58,
+     "end": 11.98
+    },
+    {
+     "w": "light.",
+     "start": 11.98,
+     "end": 12.26
+    }
+   ]
+  },
+  {
+   "text": "Moonlight.",
+   "start": 13.13,
+   "end": 13.64,
+   "words": [
+    {
+     "w": "Moonlight.",
+     "start": 13.13,
+     "end": 13.64
+    }
+   ]
+  },
+  {
+   "text": "Same seed, same shape. Only the light changes.",
+   "start": 14.17,
+   "end": 17.34,
+   "words": [
+    {
+     "w": "Same",
+     "start": 14.17,
+     "end": 14.52
+    },
+    {
+     "w": "seed,",
+     "start": 14.52,
+     "end": 14.9
+    },
+    {
+     "w": "same",
+     "start": 14.9,
+     "end": 15.22
+    },
+    {
+     "w": "shape.",
+     "start": 15.22,
+     "end": 15.48
+    },
+    {
+     "w": "Only",
+     "start": 15.92,
+     "end": 16.28
+    },
+    {
+     "w": "the",
+     "start": 16.28,
+     "end": 16.4
+    },
+    {
+     "w": "light",
+     "start": 16.4,
+     "end": 16.62
+    },
+    {
+     "w": "changes.",
+     "start": 16.62,
+     "end": 17.34
+    }
+   ]
+  },
+  {
+   "text": "That's Cloud Lab, a free, open-source cloud renderer for your browser.",
+   "start": 17.78,
+   "end": 21.43,
+   "words": [
+    {
+     "w": "That's",
+     "start": 17.78,
+     "end": 18.04
+    },
+    {
+     "w": "Cloud",
+     "start": 18.04,
+     "end": 18.3
+    },
+    {
+     "w": "Lab,",
+     "start": 18.3,
+     "end": 18.62
+    },
+    {
+     "w": "a",
+     "start": 18.9,
+     "end": 19.04
+    },
+    {
+     "w": "free,",
+     "start": 19.04,
+     "end": 19.32
+    },
+    {
+     "w": "open-source",
+     "start": 19.32,
+     "end": 20.02,
+     "syl": [
+      [
+       19.32,
+       19.72
+      ],
+      [
+       19.72,
+       20.02
+      ]
+     ]
+    },
+    {
+     "w": "cloud",
+     "start": 20.02,
+     "end": 20.32
+    },
+    {
+     "w": "renderer",
+     "start": 20.32,
+     "end": 20.66
+    },
+    {
+     "w": "for",
+     "start": 20.66,
+     "end": 20.78
+    },
+    {
+     "w": "your",
+     "start": 20.78,
+     "end": 20.96
+    },
+    {
+     "w": "browser.",
+     "start": 20.96,
+     "end": 21.43
+    }
+   ]
+  },
+  {
+   "text": "Eight kinds of cloud, no build step: copy one folder and serve it.",
+   "start": 21.92,
+   "end": 25.44,
+   "words": [
+    {
+     "w": "Eight",
+     "start": 21.92,
+     "end": 22.16
+    },
+    {
+     "w": "kinds",
+     "start": 22.16,
+     "end": 22.42
+    },
+    {
+     "w": "of",
+     "start": 22.42,
+     "end": 22.5
+    },
+    {
+     "w": "cloud,",
+     "start": 22.5,
+     "end": 22.89
+    },
+    {
+     "w": "no",
+     "start": 22.89,
+     "end": 23.08
+    },
+    {
+     "w": "build",
+     "start": 23.08,
+     "end": 23.28
+    },
+    {
+     "w": "step:",
+     "start": 23.28,
+     "end": 23.58
+    },
+    {
+     "w": "copy",
+     "start": 24.0,
+     "end": 24.34
+    },
+    {
+     "w": "one",
+     "start": 24.34,
+     "end": 24.52
+    },
+    {
+     "w": "folder",
+     "start": 24.52,
+     "end": 24.94
+    },
+    {
+     "w": "and",
+     "start": 24.94,
+     "end": 25.06
+    },
+    {
+     "w": "serve",
+     "start": 25.06,
+     "end": 25.38
+    },
+    {
+     "w": "it.",
+     "start": 25.38,
+     "end": 25.44
+    }
+   ]
+  },
+  {
+   "text": "The catch: it needs WebGL 2, and the README gives no frame rate.",
+   "start": 26.06,
+   "end": 29.92,
+   "words": [
+    {
+     "w": "The",
+     "start": 26.06,
+     "end": 26.15
+    },
+    {
+     "w": "catch:",
+     "start": 26.15,
+     "end": 26.56
+    },
+    {
+     "w": "it",
+     "start": 26.56,
+     "end": 26.72
+    },
+    {
+     "w": "needs",
+     "start": 26.72,
+     "end": 27.0
+    },
+    {
+     "w": "WebGL",
+     "start": 27.0,
+     "end": 27.69,
+     "syl": [
+      [
+       27.0,
+       27.22
+      ],
+      [
+       27.22,
+       27.56
+      ],
+      [
+       27.56,
+       27.69
+      ]
+     ]
+    },
+    {
+     "w": "2,",
+     "start": 27.69,
+     "end": 27.99
+    },
+    {
+     "w": "and",
+     "start": 28.29,
+     "end": 28.4
+    },
+    {
+     "w": "the",
+     "start": 28.4,
+     "end": 28.52
+    },
+    {
+     "w": "README",
+     "start": 28.52,
+     "end": 28.9,
+     "syl": [
+      [
+       28.52,
+       28.67
+      ],
+      [
+       28.67,
+       28.9
+      ]
+     ]
+    },
+    {
+     "w": "gives",
+     "start": 28.9,
+     "end": 29.16
+    },
+    {
+     "w": "no",
+     "start": 29.16,
+     "end": 29.38
+    },
+    {
+     "w": "frame",
+     "start": 29.38,
+     "end": 29.7
+    },
+    {
+     "w": "rate.",
+     "start": 29.7,
+     "end": 29.92
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 30.72,
+   "end": 32.7,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 30.72,
+     "end": 31.29
+    },
+    {
+     "w": "for",
+     "start": 31.29,
+     "end": 31.48
+    },
+    {
+     "w": "a",
+     "start": 31.48,
+     "end": 31.56
+    },
+    {
+     "w": "new",
+     "start": 31.56,
+     "end": 31.74
+    },
+    {
+     "w": "tool",
+     "start": 31.74,
+     "end": 32.14
+    },
+    {
+     "w": "every",
+     "start": 32.14,
+     "end": 32.37
+    },
+    {
+     "w": "day.",
+     "start": 32.37,
+     "end": 32.7
+    }
+   ]
+  }
+ ]
+}

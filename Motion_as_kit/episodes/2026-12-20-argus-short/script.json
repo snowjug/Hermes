@@ -1,0 +1,58 @@
+{
+ "title": "Why Did Your PC Freeze Yesterday? This Free Task Manager Knows",
+ "notes": "SCRIPT v2 (Sat 19 Dec 2026 ~01:00 IST, Argus Short builder; not yet critiqued). ONE IDEA: Argus keeps 30 days of history, so you can click yesterday's spike and see the busiest processes of that moment. Look: a microscope field of view (theme lens): processes are organisms, the long 30-day slide is the history, the focus pull lands on the culprit, the REAL History view is recreated (ILLUSTRATION-tagged) as the result. HOOK OPTIONS: (1, PICKED) 'Your PC froze yesterday afternoon. Which program did it?' = a relatable pain at a named moment + a whodunit open loop that the click on the spike closes at ~45% of the runtime; (2) 'Task Manager's charts show 60 seconds. Your PC froze yesterday afternoon.' = contrast first, no open loop, third-party claim in the first second; (3) 'Rewind your PC 30 days. Click the spike. Name the culprit.' = a promise triplet, strong rhythm, but no stake for a stranger. Structure: hook -> why you cannot see yesterday (60 s vs 30 days, attributed on screen) -> what it saves and how often -> click the spike -> the culprit -> the honest catch (3 catches in 2 sentences) -> funnel + CTA. FACTS (batch/argus/FACTS.md): A1 what it is (README: 'A fast, modern, information-rich Windows task manager', free, open source, AGPL-3.0-or-later = A2); A9 + README.en.md L66 comparison row: 'Resource usage history | 30 days by default; shows the busiest processes at any past moment | Performance charts show the last 60 seconds' (the project's own comparison with Windows Task Manager: shown on screen as 'SOURCE: ARGUS README, COMPARISON TABLE'); A10 history: five-second frames of CPU, memory, disk, network, GPU readings (+ battery), about 20 busiest processes per frame by default, 'inspect busiest processes at any past moment'; A11 default 30 days / 2 GiB whichever comes first, local, ONLY records while Argus is running; A5 Windows 10 22H2+ only (x64, ARM64); A6 'Official releases currently ship without Windows Authenticode signatures.' The History page in the picture is a recreation of the project's own README demo (docs/images/features/ai-en-dark.svg: History page, 12:00-18:00 chart, 15:05-15:20 selected, 'Processes from 15:05-15:20': HandBrakeCLI.exe 71.2% / 1.82 GB, Code.exe 9.1% / 1.34 GB, msedge.exe 4.3% / 611.8 MB) and of the Processes page screenshot (five metric cards); the data is the demo's illustrative data, tagged ILLUSTRATION on screen. The microscope, slide, cells and pen labels are an illustration. 'Culprit' is our editorial word for the top process of the selected moment. No benchmark numbers are used (so the author-only-benchmarks catch does not apply). Not affiliated with Argus.",
+ "lines": [
+  {
+   "text": "Your PC froze yesterday afternoon. Which program did it?",
+   "say": [
+    "Your P C froze yesterday afternoon.",
+    "Which program did it?"
+   ]
+  },
+  {
+   "text": "Task Manager's charts show 60 seconds. Argus, a free task manager, keeps 30 days.",
+   "say": [
+    "Task Manager's charts show sixty seconds.",
+    "Argus, a free task manager, keeps thirty days."
+   ]
+  },
+  {
+   "text": "Every 5 seconds, it saves CPU, memory, disk, network and GPU.",
+   "say": [
+    "Every five seconds, it saves C P U, memory, disk, network and G P U."
+   ]
+  },
+  {
+   "text": "Click the spike to list the busiest processes at that moment. There's your culprit.",
+   "say": [
+    "Click the spike to list the busiest processes at that moment.",
+    "There's your culprit."
+   ]
+  },
+  {
+   "text": "The catch: Windows only, official releases aren't code-signed yet. It only records while it's running.",
+   "say": [
+    "The catch: Windows only, official releases aren't code-signed yet.",
+    "It only records while it's running."
+   ]
+  },
+  {
+   "text": "Full video on the channel. Subscribe for a new tool every day.",
+   "say": [
+    "Full video on the channel.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "PC": ["PEE", "SEE"],
+  "60": ["SIXTY"],
+  "30": ["THIRTY"],
+  "5": ["FIVE"],
+  "Argus,": ["AR", "GUS"],
+  "CPU,": ["SEE", "PEE", "YOU"],
+  "GPU.": ["JEE", "PEE", "YOU"],
+  "code-signed": ["CODE", "SIGNED"]
+ },
+ "fix": {"august": "argus", "arkus": "argus", "argos": "argus"}
+}

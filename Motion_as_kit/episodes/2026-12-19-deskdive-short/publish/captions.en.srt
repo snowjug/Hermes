@@ -1,0 +1,67 @@
+1
+00:00:00,200 --> 00:00:01,800
+About 17 megabytes.
+
+2
+00:00:01,980 --> 00:00:04,440
+That's DeskDive: a free app that lets an
+
+3
+00:00:04,460 --> 00:00:06,040
+AI use your computer.
+
+4
+00:00:06,160 --> 00:00:07,880
+Four steps, and one is delayed.
+
+5
+00:00:07,920 --> 00:00:09,530
+The project's own numbers:
+
+6
+00:00:09,670 --> 00:00:11,360
+capturing your screen, under six
+
+7
+00:00:11,380 --> 00:00:13,240
+milliseconds. On time.
+
+8
+00:00:13,260 --> 00:00:15,270
+Clicks: ten to fifteen milliseconds.
+
+9
+00:00:15,500 --> 00:00:16,430
+On time.
+
+10
+00:00:16,640 --> 00:00:18,500
+Destructive clicks wait for you to press
+
+11
+00:00:18,520 --> 00:00:20,080
+Confirm. Held.
+
+12
+00:00:20,520 --> 00:00:22,810
+DeepSeek starts answering in about one
+
+13
+00:00:22,830 --> 00:00:25,300
+point four seconds, the project says.
+
+14
+00:00:25,510 --> 00:00:26,320
+Delayed.
+
+15
+00:00:26,340 --> 00:00:28,000
+Fast hands, slow brain.
+
+16
+00:00:28,110 --> 00:00:29,640
+Full video on the channel.
+
+17
+00:00:29,720 --> 00:00:31,940
+Subscribe for a new tool every day.

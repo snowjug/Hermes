@@ -1,0 +1,474 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "About 17 megabytes. That's DeskDive: a free app that lets an AI use your computer. Four steps, and one is delayed.",
+   "start": 0.2,
+   "end": 7.63,
+   "words": [
+    {
+     "w": "About",
+     "start": 0.2,
+     "end": 0.47
+    },
+    {
+     "w": "17",
+     "start": 0.47,
+     "end": 1.12
+    },
+    {
+     "w": "megabytes.",
+     "start": 1.12,
+     "end": 1.55
+    },
+    {
+     "w": "That's",
+     "start": 1.98,
+     "end": 2.24
+    },
+    {
+     "w": "DeskDive:",
+     "start": 2.24,
+     "end": 2.82,
+     "syl": [
+      [
+       2.24,
+       2.52
+      ],
+      [
+       2.52,
+       2.82
+      ]
+     ]
+    },
+    {
+     "w": "a",
+     "start": 3.29,
+     "end": 3.42
+    },
+    {
+     "w": "free",
+     "start": 3.42,
+     "end": 3.67
+    },
+    {
+     "w": "app",
+     "start": 3.67,
+     "end": 3.92
+    },
+    {
+     "w": "that",
+     "start": 3.92,
+     "end": 4.1
+    },
+    {
+     "w": "lets",
+     "start": 4.1,
+     "end": 4.34
+    },
+    {
+     "w": "an",
+     "start": 4.34,
+     "end": 4.46
+    },
+    {
+     "w": "AI",
+     "start": 4.46,
+     "end": 5.04,
+     "syl": [
+      [
+       4.46,
+       4.82
+      ],
+      [
+       4.82,
+       5.04
+      ]
+     ]
+    },
+    {
+     "w": "use",
+     "start": 5.04,
+     "end": 5.18
+    },
+    {
+     "w": "your",
+     "start": 5.18,
+     "end": 5.3
+    },
+    {
+     "w": "computer.",
+     "start": 5.3,
+     "end": 5.79
+    },
+    {
+     "w": "Four",
+     "start": 6.16,
+     "end": 6.4
+    },
+    {
+     "w": "steps,",
+     "start": 6.4,
+     "end": 6.8
+    },
+    {
+     "w": "and",
+     "start": 6.8,
+     "end": 6.98
+    },
+    {
+     "w": "one",
+     "start": 6.98,
+     "end": 7.12
+    },
+    {
+     "w": "is",
+     "start": 7.12,
+     "end": 7.26
+    },
+    {
+     "w": "delayed.",
+     "start": 7.26,
+     "end": 7.63
+    }
+   ]
+  },
+  {
+   "text": "The project's own numbers: capturing your screen, under six milliseconds. On time.",
+   "start": 7.92,
+   "end": 13.02,
+   "words": [
+    {
+     "w": "The",
+     "start": 7.92,
+     "end": 8.04
+    },
+    {
+     "w": "project's",
+     "start": 8.04,
+     "end": 8.58
+    },
+    {
+     "w": "own",
+     "start": 8.58,
+     "end": 8.84
+    },
+    {
+     "w": "numbers:",
+     "start": 8.84,
+     "end": 9.28
+    },
+    {
+     "w": "capturing",
+     "start": 9.67,
+     "end": 10.16
+    },
+    {
+     "w": "your",
+     "start": 10.16,
+     "end": 10.32
+    },
+    {
+     "w": "screen,",
+     "start": 10.32,
+     "end": 10.86
+    },
+    {
+     "w": "under",
+     "start": 10.86,
+     "end": 11.12
+    },
+    {
+     "w": "six",
+     "start": 11.12,
+     "end": 11.26
+    },
+    {
+     "w": "milliseconds.",
+     "start": 11.38,
+     "end": 11.9
+    },
+    {
+     "w": "On",
+     "start": 12.37,
+     "end": 12.6
+    },
+    {
+     "w": "time.",
+     "start": 12.6,
+     "end": 13.02
+    }
+   ]
+  },
+  {
+   "text": "Clicks: ten to fifteen milliseconds. On time.",
+   "start": 13.26,
+   "end": 16.18,
+   "words": [
+    {
+     "w": "Clicks:",
+     "start": 13.26,
+     "end": 13.71
+    },
+    {
+     "w": "ten",
+     "start": 13.71,
+     "end": 14.0
+    },
+    {
+     "w": "to",
+     "start": 14.0,
+     "end": 14.12
+    },
+    {
+     "w": "fifteen",
+     "start": 14.12,
+     "end": 14.48
+    },
+    {
+     "w": "milliseconds.",
+     "start": 14.48,
+     "end": 15.02
+    },
+    {
+     "w": "On",
+     "start": 15.5,
+     "end": 15.74
+    },
+    {
+     "w": "time.",
+     "start": 15.74,
+     "end": 16.18
+    }
+   ]
+  },
+  {
+   "text": "Destructive clicks wait for you to press Confirm. Held.",
+   "start": 16.64,
+   "end": 19.83,
+   "words": [
+    {
+     "w": "Destructive",
+     "start": 16.64,
+     "end": 17.23
+    },
+    {
+     "w": "clicks",
+     "start": 17.23,
+     "end": 17.58
+    },
+    {
+     "w": "wait",
+     "start": 17.58,
+     "end": 17.81
+    },
+    {
+     "w": "for",
+     "start": 17.81,
+     "end": 18.0
+    },
+    {
+     "w": "you",
+     "start": 18.0,
+     "end": 18.16
+    },
+    {
+     "w": "to",
+     "start": 18.16,
+     "end": 18.26
+    },
+    {
+     "w": "press",
+     "start": 18.26,
+     "end": 18.52
+    },
+    {
+     "w": "Confirm.",
+     "start": 18.52,
+     "end": 19.01
+    },
+    {
+     "w": "Held.",
+     "start": 19.39,
+     "end": 19.83
+    }
+   ]
+  },
+  {
+   "text": "DeepSeek starts answering in about one point four seconds, the project says. Delayed.",
+   "start": 20.52,
+   "end": 26.08,
+   "words": [
+    {
+     "w": "DeepSeek",
+     "start": 20.52,
+     "end": 21.09,
+     "syl": [
+      [
+       20.52,
+       20.78
+      ],
+      [
+       20.78,
+       21.09
+      ]
+     ]
+    },
+    {
+     "w": "starts",
+     "start": 21.09,
+     "end": 21.56
+    },
+    {
+     "w": "answering",
+     "start": 21.56,
+     "end": 22.06
+    },
+    {
+     "w": "in",
+     "start": 22.06,
+     "end": 22.16
+    },
+    {
+     "w": "about",
+     "start": 22.16,
+     "end": 22.39
+    },
+    {
+     "w": "one",
+     "start": 22.64,
+     "end": 22.83
+    },
+    {
+     "w": "point",
+     "start": 22.83,
+     "end": 23.18
+    },
+    {
+     "w": "four",
+     "start": 23.18,
+     "end": 23.44
+    },
+    {
+     "w": "seconds,",
+     "start": 23.44,
+     "end": 23.72
+    },
+    {
+     "w": "the",
+     "start": 24.16,
+     "end": 24.29
+    },
+    {
+     "w": "project",
+     "start": 24.29,
+     "end": 24.75
+    },
+    {
+     "w": "says.",
+     "start": 24.75,
+     "end": 25.05
+    },
+    {
+     "w": "Delayed.",
+     "start": 25.51,
+     "end": 26.08
+    }
+   ]
+  },
+  {
+   "text": "Fast hands, slow brain. Full video on the channel.",
+   "start": 26.34,
+   "end": 29.39,
+   "words": [
+    {
+     "w": "Fast",
+     "start": 26.34,
+     "end": 26.6
+    },
+    {
+     "w": "hands,",
+     "start": 26.6,
+     "end": 27.06
+    },
+    {
+     "w": "slow",
+     "start": 27.06,
+     "end": 27.38
+    },
+    {
+     "w": "brain.",
+     "start": 27.38,
+     "end": 27.75
+    },
+    {
+     "w": "Full",
+     "start": 28.11,
+     "end": 28.36
+    },
+    {
+     "w": "video",
+     "start": 28.36,
+     "end": 28.84
+    },
+    {
+     "w": "on",
+     "start": 28.84,
+     "end": 28.94
+    },
+    {
+     "w": "the",
+     "start": 28.94,
+     "end": 29.01
+    },
+    {
+     "w": "channel.",
+     "start": 29.01,
+     "end": 29.39
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 29.72,
+   "end": 31.69,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 29.72,
+     "end": 30.34
+    },
+    {
+     "w": "for",
+     "start": 30.34,
+     "end": 30.46
+    },
+    {
+     "w": "a",
+     "start": 30.46,
+     "end": 30.54
+    },
+    {
+     "w": "new",
+     "start": 30.54,
+     "end": 30.72
+    },
+    {
+     "w": "tool",
+     "start": 30.72,
+     "end": 31.04
+    },
+    {
+     "w": "every",
+     "start": 31.14,
+     "end": 31.44
+    },
+    {
+     "w": "day.",
+     "start": 31.44,
+     "end": 31.69
+    }
+   ]
+  }
+ ]
+}

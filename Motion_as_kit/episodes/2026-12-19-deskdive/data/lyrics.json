@@ -1,0 +1,1368 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "This cursor is moving by itself. The free app driving it is about 17 megabytes. So where's the AI?",
+   "start": 0.28,
+   "end": 7.18,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.28,
+     "end": 0.48
+    },
+    {
+     "w": "cursor",
+     "start": 0.48,
+     "end": 0.96
+    },
+    {
+     "w": "is",
+     "start": 0.96,
+     "end": 1.12
+    },
+    {
+     "w": "moving",
+     "start": 1.12,
+     "end": 1.48
+    },
+    {
+     "w": "by",
+     "start": 1.48,
+     "end": 1.72
+    },
+    {
+     "w": "itself.",
+     "start": 1.72,
+     "end": 2.07
+    },
+    {
+     "w": "The",
+     "start": 2.54,
+     "end": 2.68
+    },
+    {
+     "w": "free",
+     "start": 2.68,
+     "end": 3.02
+    },
+    {
+     "w": "app",
+     "start": 3.02,
+     "end": 3.15
+    },
+    {
+     "w": "driving",
+     "start": 3.15,
+     "end": 3.68
+    },
+    {
+     "w": "it",
+     "start": 3.68,
+     "end": 3.77
+    },
+    {
+     "w": "is",
+     "start": 4.03,
+     "end": 4.16
+    },
+    {
+     "w": "about",
+     "start": 4.16,
+     "end": 4.37
+    },
+    {
+     "w": "17",
+     "start": 4.52,
+     "end": 5.12
+    },
+    {
+     "w": "megabytes.",
+     "start": 5.12,
+     "end": 5.72
+    },
+    {
+     "w": "So",
+     "start": 6.06,
+     "end": 6.26
+    },
+    {
+     "w": "where's",
+     "start": 6.26,
+     "end": 6.54
+    },
+    {
+     "w": "the",
+     "start": 6.54,
+     "end": 6.68
+    },
+    {
+     "w": "AI?",
+     "start": 6.68,
+     "end": 7.18,
+     "syl": [
+      [
+       6.68,
+       6.98
+      ],
+      [
+       6.98,
+       7.18
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "It's called DeskDive. You ask by voice or text, and the model you plug in decides what to click.",
+   "start": 8.19,
+   "end": 14.32,
+   "words": [
+    {
+     "w": "It's",
+     "start": 8.19,
+     "end": 8.39
+    },
+    {
+     "w": "called",
+     "start": 8.39,
+     "end": 8.72
+    },
+    {
+     "w": "DeskDive.",
+     "start": 8.72,
+     "end": 9.4,
+     "syl": [
+      [
+       8.72,
+       9.0
+      ],
+      [
+       9.0,
+       9.4
+      ]
+     ]
+    },
+    {
+     "w": "You",
+     "start": 9.8,
+     "end": 10.04
+    },
+    {
+     "w": "ask",
+     "start": 10.04,
+     "end": 10.29
+    },
+    {
+     "w": "by",
+     "start": 10.29,
+     "end": 10.56
+    },
+    {
+     "w": "voice",
+     "start": 10.56,
+     "end": 10.98
+    },
+    {
+     "w": "or",
+     "start": 10.98,
+     "end": 11.11
+    },
+    {
+     "w": "text,",
+     "start": 11.11,
+     "end": 11.34
+    },
+    {
+     "w": "and",
+     "start": 11.89,
+     "end": 12.02
+    },
+    {
+     "w": "the",
+     "start": 12.02,
+     "end": 12.14
+    },
+    {
+     "w": "model",
+     "start": 12.14,
+     "end": 12.52
+    },
+    {
+     "w": "you",
+     "start": 12.52,
+     "end": 12.7
+    },
+    {
+     "w": "plug",
+     "start": 12.7,
+     "end": 13.04
+    },
+    {
+     "w": "in",
+     "start": 13.04,
+     "end": 13.18
+    },
+    {
+     "w": "decides",
+     "start": 13.18,
+     "end": 13.78
+    },
+    {
+     "w": "what",
+     "start": 13.78,
+     "end": 13.94
+    },
+    {
+     "w": "to",
+     "start": 13.94,
+     "end": 14.09
+    },
+    {
+     "w": "click.",
+     "start": 14.09,
+     "end": 14.32
+    }
+   ]
+  },
+  {
+   "text": "Layer one, capture: the project says a typical 1080p frame takes under six milliseconds. Remember that number.",
+   "start": 15.3,
+   "end": 22.71,
+   "words": [
+    {
+     "w": "Layer",
+     "start": 15.3,
+     "end": 15.76
+    },
+    {
+     "w": "one,",
+     "start": 15.76,
+     "end": 15.98
+    },
+    {
+     "w": "capture:",
+     "start": 15.98,
+     "end": 16.43
+    },
+    {
+     "w": "the",
+     "start": 16.92,
+     "end": 17.05
+    },
+    {
+     "w": "project",
+     "start": 17.05,
+     "end": 17.51
+    },
+    {
+     "w": "says",
+     "start": 17.51,
+     "end": 17.88
+    },
+    {
+     "w": "a",
+     "start": 17.88,
+     "end": 17.97
+    },
+    {
+     "w": "typical",
+     "start": 17.97,
+     "end": 18.41
+    },
+    {
+     "w": "1080p",
+     "start": 18.41,
+     "end": 19.36,
+     "syl": [
+      [
+       18.41,
+       18.8
+      ],
+      [
+       18.8,
+       19.04
+      ],
+      [
+       19.04,
+       19.36
+      ]
+     ]
+    },
+    {
+     "w": "frame",
+     "start": 19.36,
+     "end": 19.8
+    },
+    {
+     "w": "takes",
+     "start": 19.8,
+     "end": 20.12
+    },
+    {
+     "w": "under",
+     "start": 20.12,
+     "end": 20.4
+    },
+    {
+     "w": "six",
+     "start": 20.4,
+     "end": 20.56
+    },
+    {
+     "w": "milliseconds.",
+     "start": 20.68,
+     "end": 21.08
+    },
+    {
+     "w": "Remember",
+     "start": 21.7,
+     "end": 22.2
+    },
+    {
+     "w": "that",
+     "start": 22.2,
+     "end": 22.36
+    },
+    {
+     "w": "number.",
+     "start": 22.36,
+     "end": 22.71
+    }
+   ]
+  },
+  {
+   "text": "Layer two, the brain. Bring any model: DeepSeek, Ollama, or any OpenAI-compatible API. Or plug it into Claude Code, Codex or Cursor over MCP, so they can click too.",
+   "start": 23.19,
+   "end": 35.42,
+   "words": [
+    {
+     "w": "Layer",
+     "start": 23.19,
+     "end": 23.52
+    },
+    {
+     "w": "two,",
+     "start": 23.52,
+     "end": 23.8
+    },
+    {
+     "w": "the",
+     "start": 23.8,
+     "end": 23.92
+    },
+    {
+     "w": "brain.",
+     "start": 23.92,
+     "end": 24.3
+    },
+    {
+     "w": "Bring",
+     "start": 24.64,
+     "end": 24.84
+    },
+    {
+     "w": "any",
+     "start": 24.84,
+     "end": 25.02
+    },
+    {
+     "w": "model:",
+     "start": 25.02,
+     "end": 25.33
+    },
+    {
+     "w": "DeepSeek,",
+     "start": 25.77,
+     "end": 26.33,
+     "syl": [
+      [
+       25.77,
+       25.96
+      ],
+      [
+       26.1,
+       26.33
+      ]
+     ]
+    },
+    {
+     "w": "Ollama,",
+     "start": 26.51,
+     "end": 27.08,
+     "syl": [
+      [
+       26.51,
+       26.72
+      ],
+      [
+       26.72,
+       26.9
+      ],
+      [
+       26.9,
+       27.08
+      ]
+     ]
+    },
+    {
+     "w": "or",
+     "start": 27.25,
+     "end": 27.38
+    },
+    {
+     "w": "any",
+     "start": 27.38,
+     "end": 27.61
+    },
+    {
+     "w": "OpenAI-compatible",
+     "start": 27.61,
+     "end": 29.09,
+     "syl": [
+      [
+       27.61,
+       28.05
+      ],
+      [
+       28.05,
+       28.32
+      ],
+      [
+       28.32,
+       28.42
+      ],
+      [
+       28.42,
+       29.09
+      ]
+     ]
+    },
+    {
+     "w": "API.",
+     "start": 29.09,
+     "end": 29.73,
+     "syl": [
+      [
+       29.09,
+       29.28
+      ],
+      [
+       29.28,
+       29.6
+      ],
+      [
+       29.6,
+       29.73
+      ]
+     ]
+    },
+    {
+     "w": "Or",
+     "start": 30.15,
+     "end": 30.33
+    },
+    {
+     "w": "plug",
+     "start": 30.33,
+     "end": 30.58
+    },
+    {
+     "w": "it",
+     "start": 30.58,
+     "end": 30.66
+    },
+    {
+     "w": "into",
+     "start": 30.66,
+     "end": 30.87
+    },
+    {
+     "w": "Claude",
+     "start": 30.87,
+     "end": 31.23
+    },
+    {
+     "w": "Code,",
+     "start": 31.23,
+     "end": 31.6
+    },
+    {
+     "w": "Codex",
+     "start": 31.79,
+     "end": 32.2,
+     "syl": [
+      [
+       31.79,
+       32.12
+      ],
+      [
+       32.12,
+       32.2
+      ]
+     ]
+    },
+    {
+     "w": "or",
+     "start": 32.34,
+     "end": 32.5
+    },
+    {
+     "w": "Cursor",
+     "start": 32.5,
+     "end": 32.96
+    },
+    {
+     "w": "over",
+     "start": 32.96,
+     "end": 33.18
+    },
+    {
+     "w": "MCP,",
+     "start": 33.36,
+     "end": 34.07
+    },
+    {
+     "w": "so",
+     "start": 34.44,
+     "end": 34.58
+    },
+    {
+     "w": "they",
+     "start": 34.58,
+     "end": 34.71
+    },
+    {
+     "w": "can",
+     "start": 34.71,
+     "end": 34.89
+    },
+    {
+     "w": "click",
+     "start": 34.89,
+     "end": 35.15
+    },
+    {
+     "w": "too.",
+     "start": 35.15,
+     "end": 35.42
+    }
+   ]
+  },
+  {
+   "text": "Layer three, the gate. A click it flags as destructive freezes until you press Confirm. The project says no model or MCP call can skip it.",
+   "start": 35.83,
+   "end": 46.16,
+   "words": [
+    {
+     "w": "Layer",
+     "start": 35.83,
+     "end": 36.22
+    },
+    {
+     "w": "three,",
+     "start": 36.22,
+     "end": 36.54
+    },
+    {
+     "w": "the",
+     "start": 36.54,
+     "end": 36.66
+    },
+    {
+     "w": "gate.",
+     "start": 36.66,
+     "end": 36.88
+    },
+    {
+     "w": "A",
+     "start": 37.28,
+     "end": 37.39
+    },
+    {
+     "w": "click",
+     "start": 37.39,
+     "end": 37.59
+    },
+    {
+     "w": "it",
+     "start": 37.59,
+     "end": 37.8
+    },
+    {
+     "w": "flags",
+     "start": 37.8,
+     "end": 38.28
+    },
+    {
+     "w": "as",
+     "start": 38.28,
+     "end": 38.42
+    },
+    {
+     "w": "destructive",
+     "start": 38.42,
+     "end": 39.04
+    },
+    {
+     "w": "freezes",
+     "start": 39.04,
+     "end": 39.6
+    },
+    {
+     "w": "until",
+     "start": 39.93,
+     "end": 40.22
+    },
+    {
+     "w": "you",
+     "start": 40.22,
+     "end": 40.36
+    },
+    {
+     "w": "press",
+     "start": 40.36,
+     "end": 40.63
+    },
+    {
+     "w": "Confirm.",
+     "start": 40.63,
+     "end": 41.1
+    },
+    {
+     "w": "The",
+     "start": 41.52,
+     "end": 41.63
+    },
+    {
+     "w": "project",
+     "start": 41.63,
+     "end": 42.12
+    },
+    {
+     "w": "says",
+     "start": 42.12,
+     "end": 42.32
+    },
+    {
+     "w": "no",
+     "start": 42.32,
+     "end": 42.56
+    },
+    {
+     "w": "model",
+     "start": 42.56,
+     "end": 42.93
+    },
+    {
+     "w": "or",
+     "start": 43.16,
+     "end": 43.33
+    },
+    {
+     "w": "MCP",
+     "start": 43.49,
+     "end": 44.25,
+     "syl": [
+      [
+       43.49,
+       43.8
+      ],
+      [
+       43.8,
+       44.02
+      ],
+      [
+       44.02,
+       44.25
+      ]
+     ]
+    },
+    {
+     "w": "call",
+     "start": 44.25,
+     "end": 44.62
+    },
+    {
+     "w": "can",
+     "start": 44.62,
+     "end": 44.84
+    },
+    {
+     "w": "skip",
+     "start": 44.84,
+     "end": 45.11
+    },
+    {
+     "w": "it.",
+     "start": 45.11,
+     "end": 46.16
+    }
+   ]
+  },
+  {
+   "text": "Layer four, the hands. The project says clicks land in ten to fifteen milliseconds, and pressing Escape twice stops it, acknowledged in about eleven.",
+   "start": 46.16,
+   "end": 55.22,
+   "words": [
+    {
+     "w": "Layer",
+     "start": 46.16,
+     "end": 46.42
+    },
+    {
+     "w": "four,",
+     "start": 46.42,
+     "end": 46.72
+    },
+    {
+     "w": "the",
+     "start": 46.72,
+     "end": 46.84
+    },
+    {
+     "w": "hands.",
+     "start": 46.84,
+     "end": 47.26
+    },
+    {
+     "w": "The",
+     "start": 47.6,
+     "end": 47.7
+    },
+    {
+     "w": "project",
+     "start": 47.7,
+     "end": 48.24
+    },
+    {
+     "w": "says",
+     "start": 48.24,
+     "end": 48.53
+    },
+    {
+     "w": "clicks",
+     "start": 48.53,
+     "end": 48.88
+    },
+    {
+     "w": "land",
+     "start": 48.88,
+     "end": 49.26
+    },
+    {
+     "w": "in",
+     "start": 49.26,
+     "end": 49.41
+    },
+    {
+     "w": "ten",
+     "start": 49.41,
+     "end": 49.72
+    },
+    {
+     "w": "to",
+     "start": 49.72,
+     "end": 49.82
+    },
+    {
+     "w": "fifteen",
+     "start": 49.82,
+     "end": 50.24
+    },
+    {
+     "w": "milliseconds,",
+     "start": 50.24,
+     "end": 50.78
+    },
+    {
+     "w": "and",
+     "start": 51.29,
+     "end": 51.44
+    },
+    {
+     "w": "pressing",
+     "start": 51.44,
+     "end": 51.88
+    },
+    {
+     "w": "Escape",
+     "start": 51.88,
+     "end": 52.32
+    },
+    {
+     "w": "twice",
+     "start": 52.32,
+     "end": 52.76
+    },
+    {
+     "w": "stops",
+     "start": 52.76,
+     "end": 53.18
+    },
+    {
+     "w": "it,",
+     "start": 53.18,
+     "end": 53.27
+    },
+    {
+     "w": "acknowledged",
+     "start": 53.66,
+     "end": 54.34
+    },
+    {
+     "w": "in",
+     "start": 54.44,
+     "end": 54.6
+    },
+    {
+     "w": "about",
+     "start": 54.6,
+     "end": 54.88
+    },
+    {
+     "w": "eleven.",
+     "start": 54.88,
+     "end": 55.22
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. Those speeds are local. In the project's test, DeepSeek needed about one point four seconds to start answering, and multi-step tasks still pause between turns. Fast hands, slow brain.",
+   "start": 56.35,
+   "end": 69.4,
+   "words": [
+    {
+     "w": "Now",
+     "start": 56.35,
+     "end": 56.62
+    },
+    {
+     "w": "the",
+     "start": 56.62,
+     "end": 56.74
+    },
+    {
+     "w": "catch.",
+     "start": 56.74,
+     "end": 57.21
+    },
+    {
+     "w": "Those",
+     "start": 57.55,
+     "end": 57.86
+    },
+    {
+     "w": "speeds",
+     "start": 57.86,
+     "end": 58.28
+    },
+    {
+     "w": "are",
+     "start": 58.28,
+     "end": 58.42
+    },
+    {
+     "w": "local.",
+     "start": 58.42,
+     "end": 58.81
+    },
+    {
+     "w": "In",
+     "start": 59.17,
+     "end": 59.26
+    },
+    {
+     "w": "the",
+     "start": 59.26,
+     "end": 59.37
+    },
+    {
+     "w": "project's",
+     "start": 59.37,
+     "end": 59.9
+    },
+    {
+     "w": "test,",
+     "start": 59.9,
+     "end": 60.23
+    },
+    {
+     "w": "DeepSeek",
+     "start": 60.66,
+     "end": 61.3,
+     "syl": [
+      [
+       60.66,
+       60.92
+      ],
+      [
+       60.92,
+       61.3
+      ]
+     ]
+    },
+    {
+     "w": "needed",
+     "start": 61.3,
+     "end": 61.66
+    },
+    {
+     "w": "about",
+     "start": 61.66,
+     "end": 62.08
+    },
+    {
+     "w": "one",
+     "start": 62.08,
+     "end": 62.3
+    },
+    {
+     "w": "point",
+     "start": 62.3,
+     "end": 62.68
+    },
+    {
+     "w": "four",
+     "start": 62.68,
+     "end": 62.98
+    },
+    {
+     "w": "seconds",
+     "start": 62.98,
+     "end": 63.36
+    },
+    {
+     "w": "to",
+     "start": 63.36,
+     "end": 63.5
+    },
+    {
+     "w": "start",
+     "start": 63.5,
+     "end": 63.84
+    },
+    {
+     "w": "answering,",
+     "start": 63.84,
+     "end": 64.18
+    },
+    {
+     "w": "and",
+     "start": 64.68,
+     "end": 64.84
+    },
+    {
+     "w": "multi-step",
+     "start": 64.84,
+     "end": 65.56,
+     "syl": [
+      [
+       64.84,
+       65.26
+      ],
+      [
+       65.26,
+       65.56
+      ]
+     ]
+    },
+    {
+     "w": "tasks",
+     "start": 65.56,
+     "end": 66.02
+    },
+    {
+     "w": "still",
+     "start": 66.02,
+     "end": 66.33
+    },
+    {
+     "w": "pause",
+     "start": 66.33,
+     "end": 66.72
+    },
+    {
+     "w": "between",
+     "start": 66.72,
+     "end": 67.1
+    },
+    {
+     "w": "turns.",
+     "start": 67.1,
+     "end": 67.42
+    },
+    {
+     "w": "Fast",
+     "start": 67.99,
+     "end": 68.25
+    },
+    {
+     "w": "hands,",
+     "start": 68.25,
+     "end": 68.7
+    },
+    {
+     "w": "slow",
+     "start": 68.7,
+     "end": 69.04
+    },
+    {
+     "w": "brain.",
+     "start": 69.04,
+     "end": 69.4
+    }
+   ]
+  },
+  {
+   "text": "With local Ollama and Whisper, the README says nothing leaves your machine. Cloud models get your screenshots and bill per use, and Gemini Live streams your microphone.",
+   "start": 69.76,
+   "end": 79.76,
+   "words": [
+    {
+     "w": "With",
+     "start": 69.76,
+     "end": 69.96
+    },
+    {
+     "w": "local",
+     "start": 69.96,
+     "end": 70.32
+    },
+    {
+     "w": "Ollama",
+     "start": 70.32,
+     "end": 70.96,
+     "syl": [
+      [
+       70.32,
+       70.52
+      ],
+      [
+       70.52,
+       70.74
+      ],
+      [
+       70.74,
+       70.96
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 70.96,
+     "end": 71.08
+    },
+    {
+     "w": "Whisper,",
+     "start": 71.08,
+     "end": 71.42
+    },
+    {
+     "w": "the",
+     "start": 71.84,
+     "end": 72.0
+    },
+    {
+     "w": "README",
+     "start": 72.0,
+     "end": 72.44,
+     "syl": [
+      [
+       72.0,
+       72.26
+      ],
+      [
+       72.26,
+       72.44
+      ]
+     ]
+    },
+    {
+     "w": "says",
+     "start": 72.44,
+     "end": 72.72
+    },
+    {
+     "w": "nothing",
+     "start": 72.72,
+     "end": 73.1
+    },
+    {
+     "w": "leaves",
+     "start": 73.1,
+     "end": 73.38
+    },
+    {
+     "w": "your",
+     "start": 73.38,
+     "end": 73.54
+    },
+    {
+     "w": "machine.",
+     "start": 73.54,
+     "end": 73.91
+    },
+    {
+     "w": "Cloud",
+     "start": 74.31,
+     "end": 74.72
+    },
+    {
+     "w": "models",
+     "start": 74.72,
+     "end": 75.16
+    },
+    {
+     "w": "get",
+     "start": 75.16,
+     "end": 75.3
+    },
+    {
+     "w": "your",
+     "start": 75.3,
+     "end": 75.5
+    },
+    {
+     "w": "screenshots",
+     "start": 75.5,
+     "end": 76.24
+    },
+    {
+     "w": "and",
+     "start": 76.24,
+     "end": 76.4
+    },
+    {
+     "w": "bill",
+     "start": 76.4,
+     "end": 76.68
+    },
+    {
+     "w": "per",
+     "start": 76.68,
+     "end": 76.98
+    },
+    {
+     "w": "use,",
+     "start": 76.98,
+     "end": 77.25
+    },
+    {
+     "w": "and",
+     "start": 77.61,
+     "end": 77.8
+    },
+    {
+     "w": "Gemini",
+     "start": 77.8,
+     "end": 78.38
+    },
+    {
+     "w": "Live",
+     "start": 78.38,
+     "end": 78.68
+    },
+    {
+     "w": "streams",
+     "start": 78.68,
+     "end": 79.06
+    },
+    {
+     "w": "your",
+     "start": 79.06,
+     "end": 79.24
+    },
+    {
+     "w": "microphone.",
+     "start": 79.24,
+     "end": 79.76
+    }
+   ]
+  },
+  {
+   "text": "Try it: one install command, then deskdive doctor, then deskdive bench.",
+   "start": 80.83,
+   "end": 85.43,
+   "words": [
+    {
+     "w": "Try",
+     "start": 80.83,
+     "end": 81.2
+    },
+    {
+     "w": "it:",
+     "start": 81.2,
+     "end": 81.27
+    },
+    {
+     "w": "one",
+     "start": 81.47,
+     "end": 81.7
+    },
+    {
+     "w": "install",
+     "start": 81.7,
+     "end": 82.24
+    },
+    {
+     "w": "command,",
+     "start": 82.24,
+     "end": 82.74
+    },
+    {
+     "w": "then",
+     "start": 82.74,
+     "end": 82.94
+    },
+    {
+     "w": "deskdive",
+     "start": 82.94,
+     "end": 83.56,
+     "syl": [
+      [
+       82.94,
+       83.2
+      ],
+      [
+       83.2,
+       83.56
+      ]
+     ]
+    },
+    {
+     "w": "doctor,",
+     "start": 83.56,
+     "end": 83.95
+    },
+    {
+     "w": "then",
+     "start": 84.2,
+     "end": 84.42
+    },
+    {
+     "w": "deskdive",
+     "start": 84.42,
+     "end": 85.04,
+     "syl": [
+      [
+       84.42,
+       84.7
+      ],
+      [
+       84.7,
+       85.04
+      ]
+     ]
+    },
+    {
+     "w": "bench.",
+     "start": 85.04,
+     "end": 85.43
+    }
+   ]
+  },
+  {
+   "text": "That's DeskDive: free, open source, and you bring the brain. Subscribe for a new tool every day.",
+   "start": 86.34,
+   "end": 92.07,
+   "words": [
+    {
+     "w": "That's",
+     "start": 86.34,
+     "end": 86.6
+    },
+    {
+     "w": "DeskDive:",
+     "start": 86.6,
+     "end": 87.23,
+     "syl": [
+      [
+       86.6,
+       86.88
+      ],
+      [
+       86.88,
+       87.23
+      ]
+     ]
+    },
+    {
+     "w": "free,",
+     "start": 87.56,
+     "end": 88.0
+    },
+    {
+     "w": "open",
+     "start": 88.0,
+     "end": 88.4
+    },
+    {
+     "w": "source,",
+     "start": 88.4,
+     "end": 88.78
+    },
+    {
+     "w": "and",
+     "start": 88.78,
+     "end": 88.92
+    },
+    {
+     "w": "you",
+     "start": 88.92,
+     "end": 89.06
+    },
+    {
+     "w": "bring",
+     "start": 89.06,
+     "end": 89.26
+    },
+    {
+     "w": "the",
+     "start": 89.26,
+     "end": 89.38
+    },
+    {
+     "w": "brain.",
+     "start": 89.38,
+     "end": 89.74
+    },
+    {
+     "w": "Subscribe",
+     "start": 90.1,
+     "end": 90.72
+    },
+    {
+     "w": "for",
+     "start": 90.72,
+     "end": 90.86
+    },
+    {
+     "w": "a",
+     "start": 90.86,
+     "end": 90.92
+    },
+    {
+     "w": "new",
+     "start": 90.92,
+     "end": 91.11
+    },
+    {
+     "w": "tool",
+     "start": 91.11,
+     "end": 91.43
+    },
+    {
+     "w": "every",
+     "start": 91.53,
+     "end": 91.82
+    },
+    {
+     "w": "day.",
+     "start": 91.82,
+     "end": 92.07
+    }
+   ]
+  }
+ ]
+}

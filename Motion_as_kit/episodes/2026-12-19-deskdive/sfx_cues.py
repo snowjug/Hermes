@@ -1,0 +1,253 @@
+# The sound cue sheet of the DeskDive video (v3), run by analysis/sfx_mix.py (cue, bed, typing, LY, DUR, EP, MODE in scope). Every effect sits on
+# something scenes/main.ts, panes.ts and panes2.ts show, with the same word anchors and camera times (dep = the camera leaves a pane one beat before
+# its line, arr = it lands one beat after; the glass of the pane it leaves is crossed about 0.17 s after the line starts): the sonar ping at frame 0,
+# the demo drawing itself, the "17" rolling up and landing, the fall through the glass, the logo, the voice request and typing, the shutter scans of the
+# capture, plugs and the "any model" slam, the gate (freeze, a tick per second of the real countdown, MODEL / MCP bounced, the human press), three fast
+# clicks, Escape twice and the STOP ACK stamp, the long dive to the model (riser, ticking stopwatch, the boom on "seconds", the real-time replay,
+# the pauses), "Fast hands, slow brain.", the sealed machine and the streams, the terminal, the surfacing and the subscribe card.
+# flake8: noqa
+import json
+from pathlib import Path
+from cues_lib import Sheet
+
+S = Sheet(globals())
+_cat = json.loads((Path(EP).parent.parent / "analysis" / "sfx_catalog.json").read_text(encoding="utf-8"))["sounds"]
+MODE.update({k: v["mode"] for k, v in _cat.items()})
+g = lambda n, d=0.0: _cat[n]["gain_db"] + d
+t = S.t
+H = S.hit
+Q = ["This cursor", "It's called", "Layer one", "Layer two", "Layer three", "Layer four", "Now the catch", "With local", "Try it", "That's DeskDive"]
+L = [t(q) for q in Q]
+BP = 60.0 / 76.0
+W = lambda i, w, n=0, end=False: t(Q[i], w, n, end)
+
+# the camera times of scenes/main.ts
+DEP = [W(0, "so") - 0.1, L[2] - BP, L[3] - BP, L[4] - BP, L[5] - BP, L[6] + 0.05, L[7] - BP, L[8] - BP, L[9] - BP]
+ARR = [0.0, L[1] - 0.65, L[2] + BP, L[3] + BP, L[4] + BP, L[5] + BP, W(6, "seconds"), L[7] + BP, L[8] + BP]
+
+# ---- under everything: the water
+bed("room_tone", 0.0, DUR, g("room_tone", 3))
+bed("rumble", 0.0, 4.2, g("rumble", -9), fin=0.3, fout=1.2)
+
+# ---- 0 hook: the demo draws by itself, the file card with the 17 rolls in, the camera falls through the glass
+H(0.04, "sonar_ping", g("sonar_ping", 2))
+H(0.06, "sub_drop", g("sub_drop", -1))
+S.ticks(0.55, 2.2, 15, "ui_click", g("ui_click", 3), 0.9, 1.35)
+S.ticks(2.35, 4.4, 20, "ui_click", g("ui_click", 3), 0.85, 1.2)
+for q, nm in ((0.45, 0), (0.70, 1), (0.93, 2)):
+    tb = 0.45 + 4.05 * q
+    H(tb + 0.02, "mouse_click", g("mouse_click", 1), rate=1.0 + 0.06 * nm)
+    H(tb + 0.04, "sonar_ping", g("sonar_ping", -5), rate=1.1 + 0.12 * nm)
+H(W(0, "app") - 0.25, "whoosh_soft", g("whoosh_soft", 0), rate=0.95)
+H(W(0, "free") - 0.05, "ui_pop", g("ui_pop", 2), rate=1.0)
+H(W(0, "free") + 0.5, "ui_pop", g("ui_pop", 2), rate=0.9)
+t17 = W(0, "17")
+bed("count_roll", t17 - 0.55, t17 + 0.26, g("count_roll", 2), fin=0.03, fout=0.06)
+H(t17 + 0.22, "impact_large", g("impact_large", 0.5))
+H(t17 + 0.22, "sub_drop", g("sub_drop", 2))
+H(t17 + 0.24, "sonar_return", g("sonar_return", 0))
+S.ticks(t17 + 0.4, t17 + 0.9, 3, "ui_tick", g("ui_tick", 2), 1.0, 1.2)
+bed("descent_whoosh", DEP[0] - 0.15, DEP[0] + 2.4, g("descent_whoosh", 0), fin=0.05, fout=0.4)
+tc0 = DEP[0] + 0.63 * (ARR[1] - DEP[0])
+H(tc0 - 0.45, "rise_short", g("rise_short", 0))
+H(tc0, "whoosh_sub", g("whoosh_sub", 1))
+H(tc0, "sonar_ping", g("sonar_ping", -3), rate=0.9)
+tai = W(0, "ai") - 0.08
+H(tai, "deep_ping", g("deep_ping", 1))
+H(tai + 0.04, "hull_knock", g("hull_knock", 0))
+# the logo lands on "DeskDive", parks above the screen
+tl = W(1, "deskdive") - 0.12
+H(tl - 0.7, "rise_mid", g("rise_mid", -1))
+H(tl, "impact_medium", g("impact_medium", 1))
+H(tl + 0.03, "glass_chime_mid", g("glass_chime_mid", -1))
+H(tl + 0.05, "sonar_return", g("sonar_return", 0), rate=1.1)
+H(tl + 1.6, "ui_swipe", g("ui_swipe", 1))
+
+# ---- 1 the request, the model decides, the click
+H(W(1, "voice") - 0.3, "whoosh_soft", g("whoosh_soft", -1), rate=1.15)
+bed("data_stream", W(1, "voice") - 0.2, W(1, "text") - 0.02, g("data_stream", 1), fin=0.1, fout=0.1)
+typing("key_click", W(1, "text") + 0.02, W(1, "text") + 0.82, g("key_click", -3), step=0.058)
+H(W(1, "model") - 0.2, "ui_swipe", g("ui_swipe", 0), rate=1.1)
+H(W(1, "model") + 0.28, "ui_toggle_on", g("ui_toggle_on", 4), rate=0.95)
+H(W(1, "decides") + 0.02, "radar_blip", g("radar_blip", 1))
+H(W(1, "decides") + 0.4, "ui_bubble", g("ui_bubble", 0))
+H(W(1, "click"), "mouse_click", g("mouse_click", 2))
+H(W(1, "click") + 0.02, "ui_confirm", g("ui_confirm", 0))
+
+
+# ---- the dives: a rise into the glass, a whoosh and a ping as the camera crosses the pane it leaves
+def dive(line, power=0.0):
+    c = L[line] + 0.17
+    H(c - 0.6, "rise_short", g("rise_short", -1 + power))
+    H(c, "whoosh_long", g("whoosh_long", 1 + power))
+    H(c - 0.05, "sonar_ping", g("sonar_ping", -3), rate=1.0 + 0.04 * line)
+    H(c, "impact_small", g("impact_small", -2 + power), rate=0.85)
+    H(L[line] - BP * 0.95, "air_escape", g("air_escape", -4))
+
+
+for i in (2, 3, 4, 5, 7, 8):
+    dive(i)
+
+
+# ---- layer titles: the kicker types on, the name rises letter by letter (arr - 0.5, as titles() does)
+def title(a0):
+    S.ticks(a0, a0 + 0.45, 6, "ui_tick", g("ui_tick", -2), 1.0, 1.5)
+    H(a0 + 0.12, "ui_swipe", g("ui_swipe", -2), rate=1.2)
+
+
+for i in (2, 3, 4, 5):
+    title(ARR[i] - 0.5)
+title(DEP[5] + 0.35)
+title(ARR[7] - 0.5)
+title(ARR[8] - 0.5)
+
+# ---- 2 capture: scans and shutters, the counter rolls to 5.74, one third of a frame, "remember that number"
+t0 = W(2, "capture") + 0.15
+k = 0
+while t0 + k * 1.15 + 0.4 < W(2, "milliseconds") + 1.2:
+    H(t0 + k * 1.15 + 0.4, "camera_shutter", g("camera_shutter", 0 if k else 2), rate=1.0 + 0.03 * (k % 3))
+    k += 1
+tk, tm = W(2, "takes"), W(2, "milliseconds")
+bed("count_roll", tk, tm + 0.05, g("count_roll", 1), fin=0.05, fout=0.15)
+H(tm + 0.08, "success_ding", g("success_ding", 1))
+H(tm + 0.08, "impact_small", g("impact_small", 0), rate=1.05)
+S.ticks(W(2, "under") - 0.05, W(2, "under") + 0.85, 8, "ui_tick", g("ui_tick", 1), 0.9, 1.4)
+H(tm + 0.1, "ui_blip", g("ui_blip", 0), rate=1.2)
+H(W(2, "remember"), "deep_ping", g("deep_ping", 0), rate=1.1)
+H(W(2, "number"), "ui_ping", g("ui_ping", 0), rate=1.25)
+
+# ---- 3 brain: the socket, three models and three agents plug in, "any model", MCP, "so they can click too"
+H(W(3, "brain") - 0.25, "power_up", g("power_up", -3))
+for j, (w, off) in enumerate((("deepseek", 0.45), ("ollama", 0.45), ("openaicompatible", 0.3), ("claude", 0.45), ("codex", 0.45), ("cursor", 0.45))):
+    tw = W(3, w) + off
+    H(tw, "ui_toggle_on", g("ui_toggle_on", 4), rate=0.9 + 0.07 * j)
+    H(tw + 0.02, "ui_blip", g("ui_blip", -3), rate=1.0 + 0.08 * j)
+ts = W(3, "any", 0) - 0.05
+H(ts - 0.6, "rise_short", g("rise_short", 1))
+H(ts, "impact_large", g("impact_large", 1))
+H(ts, "whoosh_fast", g("whoosh_fast", 2))
+H(ts + 0.02, "glitch_burst", g("glitch_burst", -5))
+H(W(3, "mcp") + 0.05, "ui_confirm", g("ui_confirm", 0), rate=1.2)
+for j in range(3):
+    tt = W(3, "they") + j * 0.24
+    H(tt, "mouse_click", g("mouse_click", 2), rate=1.0 + 0.06 * j)
+    H(tt + 0.02, "ui_tick", g("ui_tick", 2))
+
+# ---- 4 gate: the pill freezes, the real countdown ticks, MODEL and MCP bounce off, a human presses Confirm
+tf = W(4, "destructive")
+tp = W(4, "skip") + 0.12
+H(W(4, "flags") - 0.2, "whoosh_soft", g("whoosh_soft", -3), rate=1.2)
+H(tf, "hull_knock", g("hull_knock", 2))
+H(tf + 0.02, "ui_pop", g("ui_pop", 3), rate=0.85)
+H(tf + 0.04, "sub_drop", g("sub_drop", 0))
+bed("pressure_creak", tf + 0.2, min(tp, tf + 4.5), g("pressure_creak", -4), fin=0.3, fout=0.6)
+k = 1
+while tf + k < tp - 0.3:
+    H(tf + k, "stopwatch_click", g("stopwatch_click", 1.5 if k % 2 else 0.5), rate=1.0 - 0.02 * k)
+    k += 1
+for word in ("model", "mcp"):
+    tt = W(4, word) + 0.27
+    H(tt, "ui_error", g("ui_error", 2), rate=0.9)
+    H(tt + 0.02, "thump", g("thump", -1))
+H(tp - 0.75, "rise_short", g("rise_short", 0))
+H(tp, "mouse_click", g("mouse_click", 3))
+H(tp + 0.02, "ui_confirm", g("ui_confirm", 1))
+H(tp + 0.04, "heavy_stamp", g("heavy_stamp", -1))
+H(tp + 0.1, "confirm_chime", g("confirm_chime", -2))
+
+# ---- 5 hands: three fast clicks, 10-15 ms, Escape twice, the pill says Stopped, STOP ACK
+c1 = W(5, "clicks") + 0.2
+for j in range(3):
+    H(c1 + j * 0.3, "mouse_click", g("mouse_click", 2), rate=1.0 + 0.05 * j)
+    H(c1 + j * 0.3 + 0.01, "ui_tick", g("ui_tick", 3))
+H(W(5, "ten") - 0.25, "ui_pop", g("ui_pop", 2), rate=0.9)
+te = W(5, "escape")
+H(te, "key_mech", g("key_mech", 6))
+H(te + 0.43, "key_mech", g("key_mech", 6), rate=0.92)
+H(W(5, "stops"), "power_down", g("power_down", -1))
+ta = W(5, "eleven") - 0.35
+H(ta - 0.85, "rise_short", g("rise_short", 1))
+H(ta, "heavy_stamp", g("heavy_stamp", 2))
+H(ta, "impact_medium", g("impact_medium", 1))
+H(ta + 0.02, "sub_drop", g("sub_drop", 1))
+H(ta + 0.5, "downlifter_short", g("downlifter_short", 0))
+
+# ---- 6 the catch: the long dive (depth = time), the stopwatch, the boom on "seconds", the real-time replay, the pauses, "Fast hands, slow brain."
+d0, d1 = DEP[5], ARR[6]
+H(L[6] + 0.1, "sub_drop", g("sub_drop", 2))
+H(L[6] + 0.1, "heartbeat", g("heartbeat", -1))
+bed("descent_whoosh", d0, d0 + 2.6, g("descent_whoosh", 1), fin=0.05, fout=0.5)
+bed("rumble", d0 + 0.5, d1 + 0.4, g("rumble", -2), fin=0.6, fout=0.9)
+H(d1 - 3.0, "rise_long", g("rise_long", 1))
+H(d1 - 2.0, "rise_noise", g("rise_noise", -2))
+S.ticks(d0 + 1.0, d1 - 0.2, 70, "ticker_tick", g("ticker_tick", 0), 0.9, 1.8)
+n = int((d0 + 0.4) * 0.7)
+while (n + 1) / 0.7 < d1 - 0.3:
+    n += 1
+    H(n / 0.7, "sonar_ping", g("sonar_ping", -3), rate=0.85 + 0.04 * (n % 4))
+kl = W(6, "local")
+for j in range(3):
+    H(kl - 0.2 + j * 0.09, "ui_blip", g("ui_blip", 0), rate=1.0 + 0.15 * j)
+H(d1, "boom_hit", g("boom_hit", 1))
+H(d1, "impact_large", g("impact_large", -1))
+H(d1 + 0.02, "deep_ping", g("deep_ping", 0), rate=0.8)
+bed("count_roll", d1 + 0.35, d1 + 0.35 + 1.36, g("count_roll", 1), fin=0.05, fout=0.1)
+H(d1 + 0.35 + 1.36, "ui_error", g("ui_error", 1), rate=0.8)
+tm6 = W(6, "multistep") - 0.1
+for j in range(3):
+    H(tm6 + 0.4 + j * 0.35, "ui_blip", g("ui_blip", -2), rate=0.8 + 0.1 * j)
+for j in range(2):
+    H(W(6, "pause") + j * 0.38, "stopwatch_tick", g("stopwatch_tick", 4))
+tfa = W(6, "fast") - 0.05
+H(tfa - 0.5, "reverse_suck", g("reverse_suck", 0))
+H(tfa, "impact_medium", g("impact_medium", 2))
+H(tfa, "whoosh_fast", g("whoosh_fast", 1))
+tsl = W(6, "slow") - 0.04
+H(tsl, "heavy_stamp", g("heavy_stamp", 3))
+H(tsl, "boom_hit", g("boom_hit", -2))
+H(tsl + 0.02, "sub_drop", g("sub_drop", 2))
+
+# ---- 7 what leaves your PC: the sealed machine, NOTHING LEAVES, screenshots go out, billed per use, the microphone streams, two warnings
+tl7 = W(7, "local") - 0.1
+for j in range(3):
+    H(tl7 + j * 0.28 + 0.15, "ui_pop", g("ui_pop", 2), rate=0.95 + 0.1 * j)
+H(W(7, "nothing") + 0.05, "ui_toggle_on", g("ui_toggle_on", 5), rate=0.8)
+H(W(7, "nothing") + 0.08, "block_thud", g("block_thud", 1))
+H(W(7, "cloud") - 0.05, "ui_pop", g("ui_pop", 2), rate=0.85)
+ts7 = W(7, "screenshots")
+bed("data_stream", ts7, ts7 + 2.4, g("data_stream", 0), fin=0.1, fout=0.3)
+H(W(7, "bill") - 0.05, "stopwatch_click", g("stopwatch_click", 2), rate=0.9)
+H(W(7, "bill") - 0.03, "ui_ping", g("ui_ping", -2), rate=0.8)
+H(W(7, "gemini") - 0.05, "ui_pop", g("ui_pop", 2))
+bed("data_stream", W(7, "gemini") + 0.1, W(7, "microphone", end=True) + 0.4, g("data_stream", 1), fin=0.1, fout=0.4)
+tw7 = W(7, "microphone") - 0.3
+H(tw7, "ui_error", g("ui_error", 1), rate=1.1)
+H(tw7 + 0.14, "ui_error", g("ui_error", 1), rate=0.95)
+
+# ---- 8 try it: the terminal, doctor, bench
+ta8 = W(8, "install") - 0.15
+typing("key_click", ta8, W(8, "command", end=True) - 0.05, g("key_click", -2), step=0.05)
+H(W(8, "command", end=True) + 0.05, "key_enter", g("key_enter", 0))
+tb8 = W(8, "deskdive", 0) - 0.05
+typing("key_click", tb8, W(8, "doctor", end=True) - 0.02, g("key_click", -2), step=0.07, start=50)
+H(W(8, "doctor", end=True) + 0.05, "key_enter", g("key_enter", 0), rate=0.95)
+tc8 = W(8, "deskdive", 1) - 0.05
+typing("key_click", tc8, W(8, "bench", end=True), g("key_click", -2), step=0.07, start=90)
+H(W(8, "bench", end=True) + 0.05, "key_enter", g("key_enter", 0), rate=0.9)
+H(W(8, "doctor") + 0.4, "ui_confirm", g("ui_confirm", 1))
+H(W(8, "bench") + 0.3, "ui_confirm", g("ui_confirm", 1), rate=1.1)
+
+# ---- 9 sign-off: the stack fades, the camera rises into the light, the logo, "you bring the brain", the subscribe card
+H(L[9] - BP, "whoosh_long", g("whoosh_long", 0), rate=0.9)
+H(L[9] - 0.5, "rise_mid", g("rise_mid", -2))
+bed("bubble_stream", L[9] - 0.3, L[9] + 3.0, g("bubble_stream", -4), fin=0.4, fout=1.2)
+H(L[9] + 0.55, "glass_chime_mid", g("glass_chime_mid", -2))
+H(L[9] + 0.6, "sonar_return", g("sonar_return", -1))
+tb9 = W(9, "brain") - 0.1
+H(tb9, "impact_small", g("impact_small", 0))
+H(tb9 + 0.02, "confirm_chime", g("confirm_chime", -3))
+H(L[9] + 1.0, "downlifter_long", g("downlifter_long", -2))
+tsub = W(9, "subscribe") - 0.1
+for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+    H(tsub + dt, name, db + 3)
+H(DUR - 2.4, "sonar_ping", g("sonar_ping", -5), rate=0.8)

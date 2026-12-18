@@ -1,0 +1,103 @@
+{
+ "title": "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop",
+ "notes": "SCRIPT v3 (Sat 19 Dec 2026 ~00:10 IST, after critic round 1: fact-check + script/hook). HOOK OPTIONS (first ~9 s): (1) 'This cursor is moving by itself. The free app driving it is about seventeen megabytes. So where's the A I?' = a concrete image, the number, and an open loop that the next line and the last line answer (PICKED; merges the producer's draft with the hook editor's 'where's the AI?'); (2) 'Seventeen megabytes. That is the whole app that can see your screen, move your mouse and type for you.'; (3) 'What if your computer could click for you? This free app already does.' Changes from v1 (fact-check A1-A18, hook editor V1-V16): 'about' seventeen (the ~17 MB is the project's figure for the Linux x86_64 binary, 17,913,624 B; Windows .exe ~13.9 MB, macOS ~14.7-15.3 MB; labelled on screen); the credentials recital is now on-screen chips (Rust, no Electron, MIT OR Apache-2.0, 2,948 stars on 18 Dec); 'a typical 1080p frame' (the median, p50 5.74 ms; p95 8.71 ms); every own-voice measurement is attributed ('the project says', 'in the project's test'); the gate sentence says the project says no model or MCP call can skip it (A8); MCP glossed ('so they can click too'); cost catch added (cloud models bill per use); open loop planted ('Remember that number.') and closed ('Fast hands, slow brain.'); ending shows how to verify (deskdive bench). Windows unsigned / Linux X11 are on-screen chips and in the description. Facts checked 2026-12-18 (full table with source URLs: batch/deskdive/FACTS.md). github.com/lymvista/DeskDive: created 2026-12-15, 2,948 stars / 335 forks (GitHub API 2026-12-18 15:58 UTC), MIT OR Apache-2.0, Rust, v0.3.0 released 2026-12-17. README (raw.githubusercontent.com/lymvista/DeskDive/HEAD/README.md): single ~17 MB native Rust binary, no Electron or Chromium shell; local capture under 6 ms for 1080p (5.74 ms p50, 8.71 ms p95, n=20); 10-15 ms real-desktop clicks and emergency stop (Stop ack 10.74 ms, Cancel ack 15.89 ms, real Chrome + Excalidraw demo); 49.32 ms p50 per control step (Xvfb 1280x720, n=20). All measured on an Intel Core i9-14900KF + RTX 4090, Linux X11. Any model: DeepSeek, Gemini Live, Ollama, any OpenAI-compatible API; `deskdive mcp` (stdio) for Claude Code, Codex, Cursor, OpenCode. Safety: destructive clicks freeze until you click Confirm on the local overlay, 'MCP calls and synthetic inputs cannot bypass it' (README), SECURITY.md adds remote model responses; Escape twice or HUD Stop halts it. Privacy table: local Ollama + local Whisper = zero frames or audio off-device; cloud turn-based models get HUD-excluded screenshots + text each turn; Gemini Live streams mic audio + periodic screenshots to Google while a session is active. Catches: deepseek-chat 1,358.83 ms p50 time to first token (n=5); notes: 'multi-step tasks still pause between model turns'; Windows binaries not Authenticode-signed yet; Linux mostly X11; cloud models are pay-as-you-go. Zero-key try-out: deskdive doctor, deskdive bench.",
+ "lines": [
+  {
+   "text": "This cursor is moving by itself. The free app driving it is about 17 megabytes. So where's the AI?",
+   "say": [
+    "This cursor is moving by itself.",
+    "The free app driving it is about seventeen megabytes.",
+    "So where's the AI?"
+   ]
+  },
+  {
+   "text": "It's called DeskDive. You ask by voice or text, and the model you plug in decides what to click.",
+   "say": [
+    "It's called DeskDive.",
+    "You ask by voice or text, and the model you plug in decides what to click."
+   ]
+  },
+  {
+   "text": "Layer one, capture: the project says a typical 1080p frame takes under six milliseconds. Remember that number.",
+   "say": [
+    "Layer one, capture: the project says a typical ten eighty p frame takes under six milliseconds.",
+    "Remember that number."
+   ]
+  },
+  {
+   "text": "Layer two, the brain. Bring any model: DeepSeek, Ollama, or any OpenAI-compatible API. Or plug it into Claude Code, Codex or Cursor over MCP, so they can click too.",
+   "say": [
+    "Layer two, the brain.",
+    "Bring any model: DeepSeek, Ohlama, or any OpenAI-compatible API.",
+    "Or plug it into Claude Code, Codex or Cursor over M C P, so they can click too."
+   ]
+  },
+  {
+   "text": "Layer three, the gate. A click it flags as destructive freezes until you press Confirm. The project says no model or MCP call can skip it.",
+   "say": [
+    "Layer three, the gate.",
+    "A click it flags as destructive freezes until you press Confirm.",
+    "The project says no model or M C P call can skip it."
+   ]
+  },
+  {
+   "text": "Layer four, the hands. The project says clicks land in ten to fifteen milliseconds, and pressing Escape twice stops it, acknowledged in about eleven.",
+   "say": [
+    "Layer four, the hands.",
+    "The project says clicks land in ten to fifteen milliseconds, and pressing Escape twice stops it, acknowledged in about eleven."
+   ]
+  },
+  {
+   "text": "Now the catch. Those speeds are local. In the project's test, DeepSeek needed about one point four seconds to start answering, and multi-step tasks still pause between turns. Fast hands, slow brain.",
+   "say": [
+    "Now the catch.",
+    "Those speeds are local.",
+    "In the project's test, DeepSeek needed about one point four seconds to start answering, and multi-step tasks still pause between turns.",
+    "Fast hands, slow brain."
+   ]
+  },
+  {
+   "text": "With local Ollama and Whisper, the README says nothing leaves your machine. Cloud models get your screenshots and bill per use, and Gemini Live streams your microphone.",
+   "say": [
+    "With local Ohlama and Whisper, the README says nothing leaves your machine.",
+    "Cloud models get your screenshots and bill per use, and Gemini Live streams your microphone."
+   ]
+  },
+  {
+   "text": "Try it: one install command, then deskdive doctor, then deskdive bench.",
+   "say": [
+    "Try it: one install command, then desk dive doctor, then desk dive bench."
+   ]
+  },
+  {
+   "text": "That's DeskDive: free, open source, and you bring the brain. Subscribe for a new tool every day.",
+   "say": [
+    "That's DeskDive: free, open source, and you bring the brain.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "17": ["SEVENTEEN"],
+  "AI?": ["A", "I"],
+  "1080p": ["TEN", "EIGHTY", "P"],
+  "MCP": ["EM", "SEE", "PEE"],
+  "DeskDive,": ["DESK", "DIVE"],
+  "DeskDive:": ["DESK", "DIVE"],
+  "DeskDive.": ["DESK", "DIVE"],
+  "DeskDive": ["DESK", "DIVE"],
+  "deskdive": ["DESK", "DIVE"],
+  "DeepSeek:": ["DEEP", "SEEK"],
+  "DeepSeek,": ["DEEP", "SEEK"],
+  "DeepSeek": ["DEEP", "SEEK"],
+  "OpenAI-compatible": ["OPEN", "A", "I", "COMPATIBLE"],
+  "Ollama,": ["OH", "LAH", "MA"],
+  "Ollama": ["OH", "LAH", "MA"],
+  "Codex": ["CODE", "EX"],
+  "API": ["A", "P", "I"],
+  "API.": ["A", "P", "I"],
+  "README": ["READ", "ME"],
+  "multi-step": ["MULTI", "STEP"]
+ },
+ "fix": {"ten eighty p": "1080p", "ohlama": "ollama"}
+}

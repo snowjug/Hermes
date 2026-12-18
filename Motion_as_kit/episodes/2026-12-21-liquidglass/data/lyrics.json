@@ -1,0 +1,1352 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Buttons that bend light. Twenty free React components made of glass, and one has an arrow that melts.",
+   "start": 0.3,
+   "end": 6.02,
+   "words": [
+    {
+     "w": "Buttons",
+     "start": 0.3,
+     "end": 0.68
+    },
+    {
+     "w": "that",
+     "start": 0.68,
+     "end": 0.92
+    },
+    {
+     "w": "bend",
+     "start": 0.92,
+     "end": 1.22
+    },
+    {
+     "w": "light.",
+     "start": 1.22,
+     "end": 1.47
+    },
+    {
+     "w": "Twenty",
+     "start": 2.0,
+     "end": 2.36
+    },
+    {
+     "w": "free",
+     "start": 2.36,
+     "end": 2.66
+    },
+    {
+     "w": "React",
+     "start": 2.66,
+     "end": 2.94
+    },
+    {
+     "w": "components",
+     "start": 3.04,
+     "end": 3.6
+    },
+    {
+     "w": "made",
+     "start": 3.6,
+     "end": 3.8
+    },
+    {
+     "w": "of",
+     "start": 3.8,
+     "end": 3.88
+    },
+    {
+     "w": "glass,",
+     "start": 3.88,
+     "end": 4.3
+    },
+    {
+     "w": "and",
+     "start": 4.59,
+     "end": 4.78
+    },
+    {
+     "w": "one",
+     "start": 4.78,
+     "end": 4.94
+    },
+    {
+     "w": "has",
+     "start": 4.94,
+     "end": 5.12
+    },
+    {
+     "w": "an",
+     "start": 5.12,
+     "end": 5.23
+    },
+    {
+     "w": "arrow",
+     "start": 5.23,
+     "end": 5.56
+    },
+    {
+     "w": "that",
+     "start": 5.56,
+     "end": 5.71
+    },
+    {
+     "w": "melts.",
+     "start": 5.71,
+     "end": 6.02
+    }
+   ]
+  },
+  {
+   "text": "It's called Liquid Glass UI. Every component is drawn in WebGL and named for the single thing it does. Here are five.",
+   "start": 6.51,
+   "end": 14.13,
+   "words": [
+    {
+     "w": "It's",
+     "start": 6.51,
+     "end": 6.71
+    },
+    {
+     "w": "called",
+     "start": 6.71,
+     "end": 7.02
+    },
+    {
+     "w": "Liquid",
+     "start": 7.02,
+     "end": 7.39
+    },
+    {
+     "w": "Glass",
+     "start": 7.39,
+     "end": 7.74
+    },
+    {
+     "w": "UI.",
+     "start": 7.74,
+     "end": 8.17,
+     "syl": [
+      [
+       7.74,
+       8.0
+      ],
+      [
+       8.0,
+       8.17
+      ]
+     ]
+    },
+    {
+     "w": "Every",
+     "start": 8.55,
+     "end": 8.83
+    },
+    {
+     "w": "component",
+     "start": 8.83,
+     "end": 9.33
+    },
+    {
+     "w": "is",
+     "start": 9.33,
+     "end": 9.56
+    },
+    {
+     "w": "drawn",
+     "start": 9.56,
+     "end": 9.98
+    },
+    {
+     "w": "in",
+     "start": 9.98,
+     "end": 10.1
+    },
+    {
+     "w": "WebGL",
+     "start": 10.1,
+     "end": 10.83,
+     "syl": [
+      [
+       10.1,
+       10.33
+      ],
+      [
+       10.33,
+       10.68
+      ],
+      [
+       10.68,
+       10.83
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 11.13,
+     "end": 11.28
+    },
+    {
+     "w": "named",
+     "start": 11.28,
+     "end": 11.58
+    },
+    {
+     "w": "for",
+     "start": 11.58,
+     "end": 11.7
+    },
+    {
+     "w": "the",
+     "start": 11.7,
+     "end": 11.84
+    },
+    {
+     "w": "single",
+     "start": 11.84,
+     "end": 12.2
+    },
+    {
+     "w": "thing",
+     "start": 12.2,
+     "end": 12.4
+    },
+    {
+     "w": "it",
+     "start": 12.4,
+     "end": 12.5
+    },
+    {
+     "w": "does.",
+     "start": 12.5,
+     "end": 12.87
+    },
+    {
+     "w": "Here",
+     "start": 13.23,
+     "end": 13.48
+    },
+    {
+     "w": "are",
+     "start": 13.48,
+     "end": 13.62
+    },
+    {
+     "w": "five.",
+     "start": 13.62,
+     "end": 14.13
+    }
+   ]
+  },
+  {
+   "text": "Press: the button swells under your pointer and bends the page behind it.",
+   "start": 14.78,
+   "end": 18.47,
+   "words": [
+    {
+     "w": "Press:",
+     "start": 14.78,
+     "end": 15.22
+    },
+    {
+     "w": "the",
+     "start": 15.22,
+     "end": 15.36
+    },
+    {
+     "w": "button",
+     "start": 15.36,
+     "end": 15.7
+    },
+    {
+     "w": "swells",
+     "start": 15.7,
+     "end": 16.1
+    },
+    {
+     "w": "under",
+     "start": 16.1,
+     "end": 16.24
+    },
+    {
+     "w": "your",
+     "start": 16.24,
+     "end": 16.37
+    },
+    {
+     "w": "pointer",
+     "start": 16.37,
+     "end": 16.84
+    },
+    {
+     "w": "and",
+     "start": 16.99,
+     "end": 17.14
+    },
+    {
+     "w": "bends",
+     "start": 17.14,
+     "end": 17.46
+    },
+    {
+     "w": "the",
+     "start": 17.46,
+     "end": 17.57
+    },
+    {
+     "w": "page",
+     "start": 17.57,
+     "end": 17.98
+    },
+    {
+     "w": "behind",
+     "start": 17.98,
+     "end": 18.42
+    },
+    {
+     "w": "it.",
+     "start": 18.42,
+     "end": 18.47
+    }
+   ]
+  },
+  {
+   "text": "Merge: that arrow is a separate droplet of glass. Press, and it melts into the button, and Deploying becomes Deployed.",
+   "start": 18.92,
+   "end": 25.24,
+   "words": [
+    {
+     "w": "Merge:",
+     "start": 18.92,
+     "end": 19.42
+    },
+    {
+     "w": "that",
+     "start": 19.42,
+     "end": 19.63
+    },
+    {
+     "w": "arrow",
+     "start": 19.63,
+     "end": 20.04
+    },
+    {
+     "w": "is",
+     "start": 20.04,
+     "end": 20.16
+    },
+    {
+     "w": "a",
+     "start": 20.16,
+     "end": 20.28
+    },
+    {
+     "w": "separate",
+     "start": 20.28,
+     "end": 20.65
+    },
+    {
+     "w": "droplet",
+     "start": 20.65,
+     "end": 21.06
+    },
+    {
+     "w": "of",
+     "start": 21.06,
+     "end": 21.16
+    },
+    {
+     "w": "glass.",
+     "start": 21.16,
+     "end": 21.6
+    },
+    {
+     "w": "Press,",
+     "start": 21.97,
+     "end": 22.36
+    },
+    {
+     "w": "and",
+     "start": 22.36,
+     "end": 22.48
+    },
+    {
+     "w": "it",
+     "start": 22.48,
+     "end": 22.58
+    },
+    {
+     "w": "melts",
+     "start": 22.58,
+     "end": 22.88
+    },
+    {
+     "w": "into",
+     "start": 22.88,
+     "end": 23.04
+    },
+    {
+     "w": "the",
+     "start": 23.04,
+     "end": 23.15
+    },
+    {
+     "w": "button,",
+     "start": 23.15,
+     "end": 23.53
+    },
+    {
+     "w": "and",
+     "start": 23.75,
+     "end": 23.86
+    },
+    {
+     "w": "Deploying",
+     "start": 23.86,
+     "end": 24.34
+    },
+    {
+     "w": "becomes",
+     "start": 24.34,
+     "end": 24.72
+    },
+    {
+     "w": "Deployed.",
+     "start": 24.72,
+     "end": 25.24
+    }
+   ]
+  },
+  {
+   "text": "Travel: in the tabs, the selection is a lens that slides across, bending every label it passes.",
+   "start": 25.65,
+   "end": 31.32,
+   "words": [
+    {
+     "w": "Travel:",
+     "start": 25.65,
+     "end": 26.09
+    },
+    {
+     "w": "in",
+     "start": 26.2,
+     "end": 26.32
+    },
+    {
+     "w": "the",
+     "start": 26.32,
+     "end": 26.42
+    },
+    {
+     "w": "tabs,",
+     "start": 26.42,
+     "end": 26.87
+    },
+    {
+     "w": "the",
+     "start": 26.98,
+     "end": 27.1
+    },
+    {
+     "w": "selection",
+     "start": 27.1,
+     "end": 27.62
+    },
+    {
+     "w": "is",
+     "start": 27.62,
+     "end": 27.76
+    },
+    {
+     "w": "a",
+     "start": 27.76,
+     "end": 27.88
+    },
+    {
+     "w": "lens",
+     "start": 27.88,
+     "end": 28.22
+    },
+    {
+     "w": "that",
+     "start": 28.22,
+     "end": 28.38
+    },
+    {
+     "w": "slides",
+     "start": 28.38,
+     "end": 28.86
+    },
+    {
+     "w": "across,",
+     "start": 28.86,
+     "end": 29.34
+    },
+    {
+     "w": "bending",
+     "start": 29.66,
+     "end": 30.09
+    },
+    {
+     "w": "every",
+     "start": 30.09,
+     "end": 30.4
+    },
+    {
+     "w": "label",
+     "start": 30.4,
+     "end": 30.74
+    },
+    {
+     "w": "it",
+     "start": 30.74,
+     "end": 30.81
+    },
+    {
+     "w": "passes.",
+     "start": 30.81,
+     "end": 31.32
+    }
+   ]
+  },
+  {
+   "text": "Drag: pull the glass thumb to confirm. Let go early, and it springs back.",
+   "start": 31.85,
+   "end": 35.73,
+   "words": [
+    {
+     "w": "Drag:",
+     "start": 31.85,
+     "end": 32.26
+    },
+    {
+     "w": "pull",
+     "start": 32.26,
+     "end": 32.44
+    },
+    {
+     "w": "the",
+     "start": 32.44,
+     "end": 32.53
+    },
+    {
+     "w": "glass",
+     "start": 32.53,
+     "end": 32.84
+    },
+    {
+     "w": "thumb",
+     "start": 32.84,
+     "end": 33.08
+    },
+    {
+     "w": "to",
+     "start": 33.08,
+     "end": 33.19
+    },
+    {
+     "w": "confirm.",
+     "start": 33.19,
+     "end": 33.72
+    },
+    {
+     "w": "Let",
+     "start": 34.11,
+     "end": 34.28
+    },
+    {
+     "w": "go",
+     "start": 34.28,
+     "end": 34.52
+    },
+    {
+     "w": "early,",
+     "start": 34.52,
+     "end": 34.86
+    },
+    {
+     "w": "and",
+     "start": 34.86,
+     "end": 35.0
+    },
+    {
+     "w": "it",
+     "start": 35.0,
+     "end": 35.1
+    },
+    {
+     "w": "springs",
+     "start": 35.1,
+     "end": 35.51
+    },
+    {
+     "w": "back.",
+     "start": 35.51,
+     "end": 35.73
+    }
+   ]
+  },
+  {
+   "text": "Hold: a frosted card holds your content, and its rim bends whatever slides behind.",
+   "start": 36.51,
+   "end": 41.47,
+   "words": [
+    {
+     "w": "Hold:",
+     "start": 36.51,
+     "end": 36.81
+    },
+    {
+     "w": "a",
+     "start": 36.93,
+     "end": 37.08
+    },
+    {
+     "w": "frosted",
+     "start": 37.08,
+     "end": 37.51
+    },
+    {
+     "w": "card",
+     "start": 37.51,
+     "end": 37.9
+    },
+    {
+     "w": "holds",
+     "start": 37.9,
+     "end": 38.16
+    },
+    {
+     "w": "your",
+     "start": 38.16,
+     "end": 38.29
+    },
+    {
+     "w": "content,",
+     "start": 38.29,
+     "end": 38.76
+    },
+    {
+     "w": "and",
+     "start": 39.14,
+     "end": 39.26
+    },
+    {
+     "w": "its",
+     "start": 39.26,
+     "end": 39.46
+    },
+    {
+     "w": "rim",
+     "start": 39.46,
+     "end": 39.76
+    },
+    {
+     "w": "bends",
+     "start": 39.76,
+     "end": 40.16
+    },
+    {
+     "w": "whatever",
+     "start": 40.16,
+     "end": 40.58
+    },
+    {
+     "w": "slides",
+     "start": 40.58,
+     "end": 41.02
+    },
+    {
+     "w": "behind.",
+     "start": 41.02,
+     "end": 41.47
+    }
+   ]
+  },
+  {
+   "text": "That's five of twenty. Dialogs rise, toasts arrive, and a date picker's wheels turn like a drum.",
+   "start": 42.2,
+   "end": 47.84,
+   "words": [
+    {
+     "w": "That's",
+     "start": 42.2,
+     "end": 42.46
+    },
+    {
+     "w": "five",
+     "start": 42.46,
+     "end": 42.76
+    },
+    {
+     "w": "of",
+     "start": 42.76,
+     "end": 42.84
+    },
+    {
+     "w": "twenty.",
+     "start": 42.84,
+     "end": 43.41
+    },
+    {
+     "w": "Dialogs",
+     "start": 43.78,
+     "end": 44.38
+    },
+    {
+     "w": "rise,",
+     "start": 44.38,
+     "end": 44.88
+    },
+    {
+     "w": "toasts",
+     "start": 44.88,
+     "end": 45.26
+    },
+    {
+     "w": "arrive,",
+     "start": 45.26,
+     "end": 45.65
+    },
+    {
+     "w": "and",
+     "start": 45.9,
+     "end": 46.02
+    },
+    {
+     "w": "a",
+     "start": 46.02,
+     "end": 46.09
+    },
+    {
+     "w": "date",
+     "start": 46.09,
+     "end": 46.35
+    },
+    {
+     "w": "picker's",
+     "start": 46.35,
+     "end": 46.7
+    },
+    {
+     "w": "wheels",
+     "start": 46.7,
+     "end": 47.05
+    },
+    {
+     "w": "turn",
+     "start": 47.05,
+     "end": 47.32
+    },
+    {
+     "w": "like",
+     "start": 47.32,
+     "end": 47.48
+    },
+    {
+     "w": "a",
+     "start": 47.48,
+     "end": 47.53
+    },
+    {
+     "w": "drum.",
+     "start": 47.53,
+     "end": 47.84
+    }
+   ]
+  },
+  {
+   "text": "It isn't an npm package: one command copies the files into your project, and they're yours. It's MIT licensed, with over seven thousand GitHub stars in under two months.",
+   "start": 48.4,
+   "end": 58.8,
+   "words": [
+    {
+     "w": "It",
+     "start": 48.4,
+     "end": 48.56
+    },
+    {
+     "w": "isn't",
+     "start": 48.56,
+     "end": 48.8
+    },
+    {
+     "w": "an",
+     "start": 48.8,
+     "end": 48.92
+    },
+    {
+     "w": "npm",
+     "start": 48.92,
+     "end": 49.6,
+     "syl": [
+      [
+       48.92,
+       49.14
+      ],
+      [
+       49.14,
+       49.46
+      ],
+      [
+       49.46,
+       49.6
+      ]
+     ]
+    },
+    {
+     "w": "package:",
+     "start": 49.6,
+     "end": 50.09
+    },
+    {
+     "w": "one",
+     "start": 50.41,
+     "end": 50.65
+    },
+    {
+     "w": "command",
+     "start": 50.65,
+     "end": 51.12
+    },
+    {
+     "w": "copies",
+     "start": 51.12,
+     "end": 51.5
+    },
+    {
+     "w": "the",
+     "start": 51.5,
+     "end": 51.62
+    },
+    {
+     "w": "files",
+     "start": 51.62,
+     "end": 51.98
+    },
+    {
+     "w": "into",
+     "start": 51.98,
+     "end": 52.14
+    },
+    {
+     "w": "your",
+     "start": 52.14,
+     "end": 52.27
+    },
+    {
+     "w": "project,",
+     "start": 52.27,
+     "end": 52.74
+    },
+    {
+     "w": "and",
+     "start": 52.94,
+     "end": 53.06
+    },
+    {
+     "w": "they're",
+     "start": 53.06,
+     "end": 53.28
+    },
+    {
+     "w": "yours.",
+     "start": 53.28,
+     "end": 53.76
+    },
+    {
+     "w": "It's",
+     "start": 54.11,
+     "end": 54.31
+    },
+    {
+     "w": "MIT",
+     "start": 54.31,
+     "end": 55.06,
+     "syl": [
+      [
+       54.31,
+       54.63
+      ],
+      [
+       54.63,
+       54.82
+      ],
+      [
+       54.82,
+       55.06
+      ]
+     ]
+    },
+    {
+     "w": "licensed,",
+     "start": 55.06,
+     "end": 55.53
+    },
+    {
+     "w": "with",
+     "start": 55.84,
+     "end": 56.0
+    },
+    {
+     "w": "over",
+     "start": 56.0,
+     "end": 56.24
+    },
+    {
+     "w": "seven",
+     "start": 56.24,
+     "end": 56.58
+    },
+    {
+     "w": "thousand",
+     "start": 56.58,
+     "end": 56.98
+    },
+    {
+     "w": "GitHub",
+     "start": 56.98,
+     "end": 57.46,
+     "syl": [
+      [
+       56.98,
+       57.18
+      ],
+      [
+       57.18,
+       57.46
+      ]
+     ]
+    },
+    {
+     "w": "stars",
+     "start": 57.46,
+     "end": 57.88
+    },
+    {
+     "w": "in",
+     "start": 57.88,
+     "end": 58.02
+    },
+    {
+     "w": "under",
+     "start": 58.02,
+     "end": 58.24
+    },
+    {
+     "w": "two",
+     "start": 58.24,
+     "end": 58.44
+    },
+    {
+     "w": "months.",
+     "start": 58.44,
+     "end": 58.8
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. It needs React 19 and Tailwind 4: Vue, Svelte, Solid and Angular are only coming soon. Sixteen of the twenty lean on a beta library, UI SDK. An open issue says the switch, checkbox and slider don't appear without WebGL, and the maintainer agrees. And it's one person's project.",
+   "start": 59.27,
+   "end": 78.7,
+   "words": [
+    {
+     "w": "Now",
+     "start": 59.27,
+     "end": 59.54
+    },
+    {
+     "w": "the",
+     "start": 59.54,
+     "end": 59.63
+    },
+    {
+     "w": "catch.",
+     "start": 59.63,
+     "end": 60.13
+    },
+    {
+     "w": "It",
+     "start": 60.51,
+     "end": 60.62
+    },
+    {
+     "w": "needs",
+     "start": 60.62,
+     "end": 60.88
+    },
+    {
+     "w": "React",
+     "start": 60.88,
+     "end": 61.24
+    },
+    {
+     "w": "19",
+     "start": 61.24,
+     "end": 61.82
+    },
+    {
+     "w": "and",
+     "start": 61.82,
+     "end": 61.94
+    },
+    {
+     "w": "Tailwind",
+     "start": 61.94,
+     "end": 62.4
+    },
+    {
+     "w": "4:",
+     "start": 62.4,
+     "end": 62.68
+    },
+    {
+     "w": "Vue,",
+     "start": 63.07,
+     "end": 63.46
+    },
+    {
+     "w": "Svelte,",
+     "start": 63.57,
+     "end": 63.96
+    },
+    {
+     "w": "Solid",
+     "start": 64.12,
+     "end": 64.62
+    },
+    {
+     "w": "and",
+     "start": 64.62,
+     "end": 64.77
+    },
+    {
+     "w": "Angular",
+     "start": 64.77,
+     "end": 65.23
+    },
+    {
+     "w": "are",
+     "start": 65.23,
+     "end": 65.37
+    },
+    {
+     "w": "only",
+     "start": 65.37,
+     "end": 65.63
+    },
+    {
+     "w": "coming",
+     "start": 65.63,
+     "end": 65.96
+    },
+    {
+     "w": "soon.",
+     "start": 65.96,
+     "end": 66.3
+    },
+    {
+     "w": "Sixteen",
+     "start": 66.68,
+     "end": 67.16
+    },
+    {
+     "w": "of",
+     "start": 67.16,
+     "end": 67.23
+    },
+    {
+     "w": "the",
+     "start": 67.23,
+     "end": 67.34
+    },
+    {
+     "w": "twenty",
+     "start": 67.34,
+     "end": 67.64
+    },
+    {
+     "w": "lean",
+     "start": 67.64,
+     "end": 67.9
+    },
+    {
+     "w": "on",
+     "start": 67.9,
+     "end": 68.0
+    },
+    {
+     "w": "a",
+     "start": 68.0,
+     "end": 68.06
+    },
+    {
+     "w": "beta",
+     "start": 68.06,
+     "end": 68.42
+    },
+    {
+     "w": "library,",
+     "start": 68.42,
+     "end": 68.9
+    },
+    {
+     "w": "UI",
+     "start": 69.16,
+     "end": 69.64,
+     "syl": [
+      [
+       69.16,
+       69.39
+      ],
+      [
+       69.39,
+       69.64
+      ]
+     ]
+    },
+    {
+     "w": "SDK.",
+     "start": 69.64,
+     "end": 70.24,
+     "syl": [
+      [
+       69.64,
+       69.78
+      ],
+      [
+       69.78,
+       69.98
+      ],
+      [
+       69.98,
+       70.24
+      ]
+     ]
+    },
+    {
+     "w": "An",
+     "start": 70.63,
+     "end": 70.77
+    },
+    {
+     "w": "open",
+     "start": 70.77,
+     "end": 71.16
+    },
+    {
+     "w": "issue",
+     "start": 71.16,
+     "end": 71.48
+    },
+    {
+     "w": "says",
+     "start": 71.48,
+     "end": 71.72
+    },
+    {
+     "w": "the",
+     "start": 71.72,
+     "end": 71.86
+    },
+    {
+     "w": "switch,",
+     "start": 71.86,
+     "end": 72.31
+    },
+    {
+     "w": "checkbox",
+     "start": 72.47,
+     "end": 72.94
+    },
+    {
+     "w": "and",
+     "start": 72.94,
+     "end": 73.16
+    },
+    {
+     "w": "slider",
+     "start": 73.16,
+     "end": 73.56
+    },
+    {
+     "w": "don't",
+     "start": 73.56,
+     "end": 73.76
+    },
+    {
+     "w": "appear",
+     "start": 73.76,
+     "end": 74.04
+    },
+    {
+     "w": "without",
+     "start": 74.04,
+     "end": 74.31
+    },
+    {
+     "w": "WebGL,",
+     "start": 74.31,
+     "end": 75.11,
+     "syl": [
+      [
+       74.31,
+       74.6
+      ],
+      [
+       74.6,
+       74.94
+      ],
+      [
+       74.94,
+       75.11
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 75.43,
+     "end": 75.54
+    },
+    {
+     "w": "the",
+     "start": 75.54,
+     "end": 75.66
+    },
+    {
+     "w": "maintainer",
+     "start": 75.66,
+     "end": 76.22
+    },
+    {
+     "w": "agrees.",
+     "start": 76.22,
+     "end": 76.77
+    },
+    {
+     "w": "And",
+     "start": 77.13,
+     "end": 77.26
+    },
+    {
+     "w": "it's",
+     "start": 77.26,
+     "end": 77.56
+    },
+    {
+     "w": "one",
+     "start": 77.56,
+     "end": 77.72
+    },
+    {
+     "w": "person's",
+     "start": 77.72,
+     "end": 78.2
+    },
+    {
+     "w": "project.",
+     "start": 78.2,
+     "end": 78.7
+    }
+   ]
+  },
+  {
+   "text": "Press, merge, travel, drag, hold: that's Liquid Glass UI. Subscribe for a new tool every day.",
+   "start": 79.42,
+   "end": 85.1,
+   "words": [
+    {
+     "w": "Press,",
+     "start": 79.42,
+     "end": 79.78
+    },
+    {
+     "w": "merge,",
+     "start": 79.78,
+     "end": 80.13
+    },
+    {
+     "w": "travel,",
+     "start": 80.13,
+     "end": 80.58
+    },
+    {
+     "w": "drag,",
+     "start": 80.58,
+     "end": 80.94
+    },
+    {
+     "w": "hold:",
+     "start": 80.94,
+     "end": 81.28
+    },
+    {
+     "w": "that's",
+     "start": 81.52,
+     "end": 81.8
+    },
+    {
+     "w": "Liquid",
+     "start": 81.8,
+     "end": 82.08
+    },
+    {
+     "w": "Glass",
+     "start": 82.08,
+     "end": 82.38
+    },
+    {
+     "w": "UI.",
+     "start": 82.38,
+     "end": 82.77,
+     "syl": [
+      [
+       82.38,
+       82.6
+      ],
+      [
+       82.6,
+       82.77
+      ]
+     ]
+    },
+    {
+     "w": "Subscribe",
+     "start": 83.14,
+     "end": 83.71
+    },
+    {
+     "w": "for",
+     "start": 83.71,
+     "end": 83.88
+    },
+    {
+     "w": "a",
+     "start": 83.88,
+     "end": 83.96
+    },
+    {
+     "w": "new",
+     "start": 83.96,
+     "end": 84.13
+    },
+    {
+     "w": "tool",
+     "start": 84.13,
+     "end": 84.48
+    },
+    {
+     "w": "every",
+     "start": 84.48,
+     "end": 84.78
+    },
+    {
+     "w": "day.",
+     "start": 84.78,
+     "end": 85.1
+    }
+   ]
+  }
+ ]
+}

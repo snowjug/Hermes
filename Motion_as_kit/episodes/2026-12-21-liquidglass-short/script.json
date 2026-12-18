@@ -1,0 +1,59 @@
+{
+ "title": "Watch This Free React Button Melt: Liquid Glass UI",
+ "notes": "SCRIPT v2 (builder b-lg-short, Sat 19 Dec 2026 ~00:40 IST; v1 by b-lg is kept in batch/liquidglass/short-work/script.v1.json). ONE idea: this UI is made of real glass, and glass bends what is behind it; the Short shows it three ways (the droplet that melts, the lens that travels, the thumb that is a bead) and loops: the last line 'Watch it melt again.' and the last frame (the droplet splits off again) feed the first line and the first frame. Facts (full table with source URLs: batch/liquidglass/FACTS.md, rows re-checked live 19 Dec 2026): G1 README 'Glass components for React, drawn in WebGL2, with behaviour from UI SDK ... MIT' and 'built and maintained by one person' (= 'free', 'drawn in WebGL', 'one person's project'); G4 README table = 20 components + the sweepPage function ('twenty ... components'); G6 'Requirements: React 19, Tailwind CSS v4, an @/ alias. Vue, Svelte, Solid and Angular are coming soon.'; G7 16 of the 20 components are marked 'Needs @ui-sdk/core and @ui-sdk/react' and the docs say 'UI SDK is in beta and its API may still change' (= 'most parts lean on a beta SDK'); G12 docs/action-button: 'Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.' / 'The droplet stretches back on a gooey bridge and melts into the body' / pendingLabel 'Deploying', successLabel 'Deployed' / 'Start over: change resetKey and the droplet splits off again'; G13 docs/tabs: 'the highlight leaves its option, becomes clear glass that bends the labels it passes'; G14 docs/slide-to-confirm: 'Drag its glass thumb to the end to run one deliberate action; let go early and it springs back'; G8 open issue #112 (Switch, Checkbox and RangeSlider draw nothing without WebGL2, the maintainer agrees) and G9 open issue #159 (no visible keyboard focus on GlassButton, GlassSelect, GlassDropdownMenu; the reporter's own check, not independently reproduced) are on the catch card, attributed. NOT claimed: any fps/GPU figure, 'the only gooey effect', 'every control has a CSS fallback', 'all keyboard focus is visible', anything about other products. Everything on screen is an ILLUSTRATION recreated from the docs' descriptions and demo labels (Deploy to production / Deploying / Deployed, Day Week Month Year, Slide to send $240), not the project's own footage.",
+ "hooks": {
+  "A": "Watch this button melt.",
+  "B": "That arrow isn't an icon. It's a separate droplet of glass.",
+  "C": "A free React button that bends whatever sits behind it. Watch it melt.",
+  "pick": "A: a four-word command, a glass pill with a floating droplet and a pointer already moving at frame 0, the press lands on the word 'melt' (~1.1 s) and the melt is the payoff 1.5 s in; the last line 'Watch it melt again.' and the reset droplet feed the loop back into it. B (a specific surprise) is used as the second line instead: after the first melt it explains what the viewer just saw. C states the idea first but spends the first 3 s on words, with no picture event."
+ },
+ "lines": [
+  {
+   "text": "Watch this button melt.",
+   "say": ["Watch this button melt."]
+  },
+  {
+   "text": "That arrow is a separate droplet of glass. Press it, and it flows into the button.",
+   "say": [
+    "That arrow is a separate droplet of glass.",
+    "Press it, and it flows into the button."
+   ]
+  },
+  {
+   "text": "That's Liquid Glass UI: twenty free React components, drawn in WebGL.",
+   "say": ["That's Liquid Glass U I: twenty free React components, drawn in web G L."]
+  },
+  {
+   "text": "Tabs slide as a lens that bends each label it passes.",
+   "say": ["Tabs slide as a lens that bends each label it passes."]
+  },
+  {
+   "text": "Drag to confirm. Let go early, and it springs back.",
+   "say": ["Drag to confirm.", "Let go early, and it springs back."]
+  },
+  {
+   "text": "The catch: it needs React 19 and Tailwind 4, most parts lean on a beta SDK, and it's one person's project.",
+   "say": [
+    "The catch: it needs React nineteen and Tailwind four, most parts lean on a beta S D K, and it's one person's project."
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "say": ["Subscribe for a new tool every day."]
+  },
+  {
+   "text": "Watch it melt again.",
+   "say": ["Watch it melt again."]
+  }
+ ],
+ "spoken": {
+  "UI:": ["YOU", "EYE"],
+  "WebGL.": ["WEB", "GEE", "ELL"],
+  "SDK,": ["ESS", "DEE", "KAY"],
+  "19": ["NINETEEN"],
+  "4,": ["FOUR"]
+ },
+ "fix": {
+  "svelt": "svelte"
+ }
+}

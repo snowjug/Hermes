@@ -1,0 +1,43 @@
+{
+ "fmt": "main",
+ "theme": "vhs",
+ "title": "Argus",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "bm_fable",
+  "speed": 1.04,
+  "lead": 0.3,
+  "line_gap": 0.4,
+  "sentence_gap": 0.26,
+  "tail": 2.4,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 0.9,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "synthwave",
+  "bpm": 104,
+  "key": "A minor",
+  "seed": 2007,
+  "downbeat_offset": 0.3,
+  "form": [
+   {"name": "intro", "bars": 5, "intensity": 0.28},
+   {"name": "build", "bars": 5, "intensity": [0.4, 0.95]},
+   {"name": "drop", "bars": 5},
+   {"name": "drop2", "bars": 5},
+   {"name": "drop", "bars": 7, "intensity": 0.9},
+   {"name": "break", "bars": 7, "intensity": 0.35, "stop": true},
+   {"name": "outro", "bars": "rest", "intensity": [0.6, 0.15]}
+  ],
+  "tail": 2.2,
+  "file": "music_raw.wav",
+  "db": -14,
+  "duck": 7,
+  "fade_in": 0.5,
+  "fade_out": 2.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "title": "Liquid Glass UI: Free React Glass That Bends the Page",
+ "notes": "Facts checked 2026-12-18 (builder lg, fetched live 17:55-18:50 UTC; independent fact check r1 18:50 UTC; full table with source URLs: batch/liquidglass/FACTS.md; copies of README and docs in batch/liquidglass/docs). github.com/bilalgursen/liquid-glass: MIT (LICENSE: Copyright (c) 2026 Bilal Abdullah Gursen), created 2026-10-29, 7,217 stars / 407 forks (GitHub API 2026-12-18 18:02 UTC), 13 open issues + 4 open PRs, no release tag, docs changelog v3.4.26 (2026-12-16). README (raw.githubusercontent.com/bilalgursen/liquid-glass/HEAD/README.md): 'Glass components for React, drawn in WebGL2, with behaviour from UI SDK. Each is named for the one thing it does: press, merge, travel, flow, drag, hold. Copy a file, get exactly what the demo shows.'; the set is 20 components plus the sweepPage function, one verb each (Press GlassButton, Merge GlassActionButton, Travel GlassTabs, Flow GlassBadge, Drag GlassSlideToConfirm, Hold GlassCard, Share GlassButtonGroup, Open GlassDropdownMenu, Unfold GlassPopover, Grow GlassMenu, Rise GlassDialog, Part GlassAccordion, Arrive GlassToaster, Spin GlassDateReel, Turn sweepPage, Slide RangeSlider, Flip Switch, Tick Checkbox, Find GlassSearch, Type GlassInput, Stretch GlassSelect); repo description: 'Open-source glass controls for React: every button, switch and slider is a refracting WebGL lens with spring physics.'. Docs: introduction ('There is no npm package: you copy the files into your project'; the shadcn command also adds @ui-sdk/core and @ui-sdk/react 0.1.0-beta.13 for the components that need them: docs/button), button ('Swells under the pointer, bends the page behind it'), action-button ('Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays'; Deploy to production / Deploying / Deployed), tabs ('The selection travels as a lens'; 'becomes clear glass that bends the labels it passes'), slide-to-confirm ('Drag its glass thumb to the end to run one deliberate action; let go early and it springs back'), card ('A frosted glass card that holds your content while its rim bends what slides behind'), installation (React 19, Tailwind CSS v4, an @/ alias; Vue, Svelte, Solid, Angular coming soon). Catches: React 19 + Tailwind v4 only; 16 of the 20 components are marked 'Needs @ui-sdk/core and @ui-sdk/react' in the README (pinned 0.1.0-beta.13; 'UI SDK is in beta and its API may still change', docs/button); open issue #112 (opened 2026-12-10, maintainer replied 2026-12-12 'You're right ... These three keep their own renderer and miss the fallback the docs promise'): Switch, Checkbox and RangeSlider render no control without WebGL2 (RE-CHECK before upload and before publishing: if it is closed, use the past-tense fallback line); open issue #159 (not independently reproduced here); README: 'built and maintained by one person'. Not claimed: any fps/GPU figure, 'one WebGL context', 'every control has a CSS fallback', 'the only gooey effect' (Select/Search/Input also use gooey droplets). 'Bend light' is a figure of speech for the refraction the glass draws (the project's own line: 'Glass that bends the page').",
+ "hooks": {
+  "A_v1": "This button isn't an image. It's a live glass lens, and you can copy it into your React app for free.",
+  "B": "Twenty React components that bend light like real glass, and every one is free to copy.",
+  "C": "Press this glass button and it swells. Press that one, and it melts. All of them are free React components.",
+  "H1_picked": "Buttons that bend light. Twenty free React components made of glass, and one has an arrow that melts.",
+  "pick": "R1 script critic scored v1 (A) 5.5/10 for the hook: the first three words carried no payoff and the deictic 'this button' was spoken over a recreation. H1: the title's promise in the first 1.3 s ('Buttons that bend light'), a number and a price ('Twenty free React components'), 'made of glass' lands on the giant GLASS word, and an open loop ('one has an arrow that melts') paid off at the MERGE card, with a 1.5 s tease of the melt at the end of the hook."
+ },
+ "fallback_112": "An open issue reported that the switch, checkbox and slider don't appear without WebGL, and the maintainer agreed.",
+ "lines": [
+  {
+   "text": "Buttons that bend light. Twenty free React components made of glass, and one has an arrow that melts.",
+   "say": [
+    "Buttons that bend light.",
+    "Twenty free React components made of glass, and one has an arrow that melts."
+   ]
+  },
+  {
+   "text": "It's called Liquid Glass UI. Every component is drawn in WebGL and named for the single thing it does. Here are five.",
+   "say": [
+    "It's called Liquid Glass U I.",
+    "Every component is drawn in web G L, and named for the single thing it does.",
+    "Here are five."
+   ]
+  },
+  {
+   "text": "Press: the button swells under your pointer and bends the page behind it.",
+   "say": [
+    "Press: the button swells under your pointer, and bends the page behind it."
+   ]
+  },
+  {
+   "text": "Merge: that arrow is a separate droplet of glass. Press, and it melts into the button, and Deploying becomes Deployed.",
+   "say": [
+    "Merge: that arrow is a separate droplet of glass.",
+    "Press, and it melts into the button, and Deploying becomes Deployed."
+   ]
+  },
+  {
+   "text": "Travel: in the tabs, the selection is a lens that slides across, bending every label it passes.",
+   "say": [
+    "Travel: in the tabs, the selection is a lens that slides across, bending every label it passes."
+   ]
+  },
+  {
+   "text": "Drag: pull the glass thumb to confirm. Let go early, and it springs back.",
+   "say": [
+    "Drag: pull the glass thumb to confirm.",
+    "Let go early, and it springs back."
+   ]
+  },
+  {
+   "text": "Hold: a frosted card holds your content, and its rim bends whatever slides behind.",
+   "say": [
+    "Hold: a frosted card holds your content, and its rim bends whatever slides behind."
+   ]
+  },
+  {
+   "text": "That's five of twenty. Dialogs rise, toasts arrive, and a date picker's wheels turn like a drum.",
+   "say": [
+    "That's five of twenty.",
+    "Dialogs rise, toasts arrive, and a date picker's wheels turn like a drum."
+   ]
+  },
+  {
+   "text": "It isn't an npm package: one command copies the files into your project, and they're yours. It's MIT licensed, with over seven thousand GitHub stars in under two months.",
+   "say": [
+    "It isn't an N P M package: one command copies the files into your project, and they're yours.",
+    "It's M I T licensed, with over seven thousand GitHub stars in under two months."
+   ]
+  },
+  {
+   "text": "Now the catch. It needs React 19 and Tailwind 4: Vue, Svelte, Solid and Angular are only coming soon. Sixteen of the twenty lean on a beta library, UI SDK. An open issue says the switch, checkbox and slider don't appear without WebGL, and the maintainer agrees. And it's one person's project.",
+   "say": [
+    "Now the catch.",
+    "It needs React nineteen and Tailwind four: view, Svelte, Solid and Angular are only coming soon.",
+    "Sixteen of the twenty lean on a beta library, U I S D K.",
+    "An open issue says the switch, checkbox and slider don't appear without web G L, and the maintainer agrees.",
+    "And it's one person's project."
+   ]
+  },
+  {
+   "text": "Press, merge, travel, drag, hold: that's Liquid Glass UI. Subscribe for a new tool every day.",
+   "say": [
+    "Press, merge, travel, drag, hold: that's Liquid Glass U I.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "UI": ["YOU", "EYE"],
+  "UI.": ["YOU", "EYE"],
+  "UI:": ["YOU", "EYE"],
+  "WebGL": ["WEB", "GEE", "ELL"],
+  "WebGL,": ["WEB", "GEE", "ELL"],
+  "npm": ["EN", "PEE", "EM"],
+  "MIT": ["EM", "EYE", "TEE"],
+  "SDK": ["ESS", "DEE", "KAY"],
+  "SDK.": ["ESS", "DEE", "KAY"],
+  "19": ["NINETEEN"],
+  "4:": ["FOUR"],
+  "Vue,": ["VIEW"],
+  "GitHub": ["GIT", "HUB"]
+ },
+ "fix": {
+  "svelt": "svelte",
+  "spelt": "svelte",
+  "sfelt": "svelte"
+ }
+}

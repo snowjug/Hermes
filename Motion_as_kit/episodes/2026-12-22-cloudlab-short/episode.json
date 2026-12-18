@@ -1,0 +1,41 @@
+{
+ "fmt": "short",
+ "theme": "papercut",
+ "title": "Cloud Lab Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "bf_emma",
+  "speed": 1.03,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.18,
+  "tail": 1.4,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.2,
+   "max_gap": 0.8,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "paper-folk",
+  "bpm": 116,
+  "key": "D major",
+  "seed": 1223,
+  "downbeat_offset": 0.2,
+ "form": [
+  {"name": "intro", "bars": 2, "intensity": 0.3},
+  {"name": "drop", "bars": 5, "intensity": 1.0, "riser": 1},
+  {"name": "break", "bars": 2, "intensity": 0.35, "stop": true},
+  {"name": "drop2", "bars": 4, "intensity": 0.8},
+  {"name": "break", "bars": 1, "intensity": 0.3, "stop": true},
+  {"name": "drop", "bars": 1, "intensity": 0.75}
+ ],
+  "file": "music_raw.wav",
+  "db": -14,
+  "duck": 9,
+  "fade_in": 0.3,
+  "fade_out": 1.4,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

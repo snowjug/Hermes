@@ -1,0 +1,34 @@
+{
+ "fmt": "main",
+ "theme": "voxel",
+ "title": "Cloud Lab",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "bf_emma",
+  "speed": 1.0,
+  "lead": 0.3,
+  "line_gap": 0.45,
+  "sentence_gap": 0.26,
+  "tail": 2.2,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 1.0,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "chiptune-arcade",
+  "bpm": 132,
+  "key": "C major",
+  "seed": 1222,
+  "downbeat_offset": 0.3,
+  "file": "music_raw.wav",
+  "db": -17,
+  "duck": 8,
+  "fade_in": 0.4,
+  "fade_out": 2.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "drop_at": 14.845
+ }
+}

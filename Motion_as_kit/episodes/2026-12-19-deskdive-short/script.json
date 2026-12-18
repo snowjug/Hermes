@@ -1,0 +1,76 @@
+{
+ "title": "A Free 17 MB App That Uses Your Computer For You",
+ "notes": "SCRIPT v3 (Sat 19 Dec 2026 ~00:15 IST, after critic round 1: fact-check + script/hook). One idea: DeskDive's own numbers on a departure board, everything ON TIME except the model, and the board resets to its first frame so the Short loops. HOOK OPTIONS: (1, PICKED) 'About seventeen megabytes. That's DeskDive: a free app that lets an AI use your computer. Four steps, and one is delayed.' = number first (the hero row says 17 MB at frame 0), what it is inside 4 s, an open loop the board pays off; (2) 'Will it arrive on time? A free 17 megabyte app that uses your computer for you.'; (3) 'A free app that uses your computer for you. Let us check its departure board.' Changes from v1 (fact-check B1-B9, hook editor S1-S14): 'Destructive clicks wait for you to press Confirm' (the gate is a classifier on clicks, B1); 'DeepSeek starts answering in about one point four seconds, the project says' (the 1,358.83 ms p50 is DeepSeek's time to first token, n=5, B2); the first number is introduced as 'the project's own numbers' (B3); 'about seventeen' (the ~17 MB is the project's figure for the Linux x86_64 binary, B5); payoff line 'Fast hands, slow brain.'; funnel line 'Full video on the channel.'. Facts: see batch/deskdive/FACTS.md (D3 size, D4 capture 5.74 ms p50 under 6 ms, D5 clicks and emergency stop 10-15 ms, D14 Confirm gate, D17 deepseek-chat 1,358.83 ms p50 time to first token, D1 licence). All numbers measured by the project on an Intel Core i9-14900KF + RTX 4090 (Linux X11), except the DeepSeek figure which is an API test. The board statuses ON TIME / HELD / DELAYED are our editorial labels, tagged ILLUSTRATION on screen. | v4 (Short builder, Sat 19 Dec ~00:10 IST): `AI` is written AI in `say` (Whisper heard 'A I' as 'i'; the video builder's audition showed AI is read as letters and heard right). An 'open-source' variant of the hook was voiced and dropped: +1.1 s of voice and +1.45 s after beat snapping (35.8 s total, first verdict at 13.7 s); the board still shows OPEN SOURCE (D1: MIT OR Apache-2.0) and the description says it. Speed 1.08 -> 1.10, tail 2.0 -> 1.4 for pace. Everything else is v3. | hook line read at 1.15 (other lines 1.10): at 1.10 the last voiced moment of the hook fell 0.1 s too late for the 7.942 beat and every later line moved one beat (+0.48 s); a quicker hook is also a tighter first 7 s. | am_michael (plain) instead of the blend (voice bake-off 90.5 vs 87.0): line 1 read at 1.14 and line 3 at 1.15 so that lines 2 and 4 land one beat earlier (13.27 and 20.52) and 'Delayed.' falls on the downbeat 25.361 (the music's break).",
+ "lines": [
+  {
+   "text": "About 17 megabytes. That's DeskDive: a free app that lets an AI use your computer. Four steps, and one is delayed.",
+   "say": [
+    "About seventeen megabytes.",
+    "That's DeskDive: a free app that lets an AI use your computer.",
+    "Four steps, and one is delayed."
+   ],
+   "speed": 1.15
+  },
+  {
+   "text": "The project's own numbers: capturing your screen, under six milliseconds. On time.",
+   "say": [
+    "The project's own numbers: capturing your screen, under six milliseconds.",
+    "On time."
+   ],
+   "speed": 1.14
+  },
+  {
+   "text": "Clicks: ten to fifteen milliseconds. On time.",
+   "say": [
+    "Clicks: ten to fifteen milliseconds.",
+    "On time."
+   ]
+  },
+  {
+   "text": "Destructive clicks wait for you to press Confirm. Held.",
+   "say": [
+    "Destructive clicks wait for you to press Confirm.",
+    "Held."
+   ],
+   "speed": 1.15
+  },
+  {
+   "text": "DeepSeek starts answering in about one point four seconds, the project says. Delayed.",
+   "say": [
+    "DeepSeek starts answering in about one point four seconds, the project says.",
+    "Delayed."
+   ]
+  },
+  {
+   "text": "Fast hands, slow brain. Full video on the channel.",
+   "say": [
+    "Fast hands, slow brain.",
+    "Full video on the channel."
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "say": [
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "17": [
+   "SEVENTEEN"
+  ],
+  "DeskDive:": [
+   "DESK",
+   "DIVE"
+  ],
+  "AI": [
+   "A",
+   "I"
+  ],
+  "DeepSeek": [
+   "DEEP",
+   "SEEK"
+  ]
+ },
+ "fix": {}
+}

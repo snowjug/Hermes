@@ -1,0 +1,42 @@
+{
+ "fmt": "short",
+ "theme": "lens",
+ "title": "Argus Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "bm_fable",
+  "speed": 1.12,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.12,
+  "tail": 1.3,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.2,
+   "max_gap": 0.8,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "lofi-warm",
+  "bpm": 84,
+  "key": "F major",
+  "seed": 2012,
+  "downbeat_offset": 0.2,
+  "form": [
+   {"name": "intro", "bars": 2, "intensity": 0.25},
+   {"name": "build", "bars": 2, "intensity": [0.35, 0.6]},
+   {"name": "build", "kind": "build", "bars": 3, "intensity": [0.55, 0.9]},
+   {"name": "drop", "bars": 1},
+   {"name": "break", "bars": 2, "intensity": 0.35},
+   {"name": "drop2", "bars": 2},
+   {"name": "outro", "bars": "rest", "intensity": [0.5, 0.15]}
+  ],
+  "file": "music_raw.wav",
+  "db": -17,
+  "duck": 8,
+  "fade_in": 0.3,
+  "fade_out": 1.6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

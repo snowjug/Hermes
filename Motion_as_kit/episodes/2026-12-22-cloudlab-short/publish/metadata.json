@@ -1,0 +1,15 @@
+{
+  "title": "Cloud Lab: One Cloud, Seven Lights (Free, Open Source)",
+  "description": "One cloud shape, seven lights: Cloud Lab is a free, open-source volumetric cloud renderer for WebGL 2, by Lovis Odin (MIT).\nThe catch: it needs WebGL 2, and its README gives no frame rate.\n\nFull breakdown: {{VIDEO_URL}}\n\nSource: https://github.com/lovisdotio/cloud-lab\nLive demo: https://cloud-lab-lovis.vercel.app/\nThe seven light names (High altitude, Silver lining, Pastel dawn, Golden hour, Afterglow, Storm light, Moonlight) and the call scene({ cloud, lighting, seed }) are the README's own. Facts checked on 18 Dec 2026.\nThe paper cloud is an illustration, not a render: it is cut from the density volume of the project's seed-18 cumulus (dumped from the unmodified engine; the volume is identical in all seven lights) and coloured from the seven lighting rigs. The eight small clouds are the project's eight cloud families, cut the same way. Paper art made from data of Cloud Lab by Lovis Odin (MIT).\nAI voice (Kokoro), AI music, animated in code. Not affiliated with Cloud Lab or its author.\n\n#CloudLab #WebGL #OpenSource #Shorts",
+  "tags": [
+    "Cloud Lab",
+    "volumetric clouds",
+    "WebGL 2",
+    "open source",
+    "cloud renderer",
+    "shaders",
+    "lovisdotio",
+    "paper cut",
+    "shorts"
+  ]
+}

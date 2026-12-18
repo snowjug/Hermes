@@ -1,0 +1,15 @@
+{
+  "title": "DeskDive: a Free 17 MB App That Lets an AI Use Your Computer",
+  "description": "DeskDive is a free, open-source desktop agent (about 17 MB, written in Rust) that lets an AI use your computer. Its own numbers on a departure board: four steps, and one is delayed.\nThe project's own numbers: capture in under 6 ms, clicks in 10-15 ms, destructive clicks wait for your Confirm. The slow step is the model: DeepSeek took about 1.4 s to start answering (median of 5 runs).\n\nFull breakdown: {{VIDEO_URL}}\n\nThe catch: cloud models receive your screenshots. The full video covers what leaves your computer, costs, Windows signing and X11.\n\nSource: https://github.com/lymvista/DeskDive\nWebsite: https://lymvista.github.io/DeskDive/\nAbout 17 MB is the project's figure for the Linux x86_64 binary (17,913,624 bytes); the v0.3.0 Windows .exe is about 13.9 MB and the macOS binaries about 14.7-15.3 MB. The local numbers were measured by the project on an Intel Core i9-14900KF + RTX 4090 (README, 18 Dec 2026); the DeepSeek figure is an API test (p50 time to first token, n = 5). ON TIME / HELD / DELAYED are our own labels.\nAI voice (Kokoro), AI music. Animated in code: the departure board is an illustration of the project's numbers; the confirm pill is recreated from the project's README demo. Not affiliated with DeskDive.\n\n#DeskDive #OpenSource #Shorts",
+  "tags": [
+    "DeskDive",
+    "DeskDive github",
+    "desktop agent",
+    "computer use",
+    "AI agent",
+    "open source",
+    "Rust",
+    "DeepSeek",
+    "shorts"
+  ]
+}

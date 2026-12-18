@@ -1,0 +1,16 @@
+{
+ "title": "Argus: A Free Windows Task Manager That Remembers 30 Days",
+ "description": "Argus is a free, open-source Windows task manager (AGPL-3.0, written in Rust, by Ray-lea) that records your PC's history, so you can see which processes were busiest at a past moment, not just in the last 60 seconds.\nThis video walks through its History page, file locks, port search and the project's own benchmark, plus the catches.\n\nWhat you get\n• History: by default Argus keeps 30 days (or 2 GiB, whichever limit comes first; days older than 7 are merged into one-minute frames). Pick a time range, click any moment on the chart and it shows the busiest processes at that time. It records one frame every 5 seconds.\n• File locks: drag a file or folder onto the window to list the processes holding it open (the project notes the list can be incomplete).\n• Ports: search a port, see the process that owns it, and close IPv4 TCP connections.\n• Speed: by the project's own benchmark (idle AMD Ryzen 9 9950X desktop, medians), a cold start takes 739 ms against 2,970 ms for Windows Task Manager, and sorting by process ID takes 52 ms against 871 ms.\n\nThe catch\n• Windows only (10 22H2 or later).\n• The official releases are not Authenticode-signed yet (README, code signing policy); the README says in-app updates are verified with a separate Minisign key.\n• The benchmark is the project's own, not an independent test: two PCs, build 0.8.0+1736 (v0.9.1 was the latest release on 18 Dec 2026).\n• History only records while Argus is running.\n• Argus keeps its history on your PC and states that it has no usage telemetry (PRIVACY.md).\n\nAll Argus screens in this video are recreated illustrations based on the project's README demos and screenshot. The apps, numbers, dates and the 30-day chart in them are invented demo data, not our measurements and not footage of a real freeze.\n\nChapters\n0:00 Why did your PC freeze?\n0:18 History: click a past moment\n0:34 File locks and ports\n0:48 The project's own benchmark\n1:03 The catch\n1:18 Verdict\n\nSource: https://github.com/Ray-lea/Argus\nWebsite: https://argustask.com/en/\nFacts from the project's README and docs, checked 18 Dec 2026 (25,766 GitHub stars that day). Star count and latest release change often.\nAI voice (Kokoro), AI music. Animated in code. Not affiliated with Argus.\n\nSubscribe for a new open-source tool.\n\n#Argus #OpenSource #Windows",
+ "tags": [
+  "Argus task manager",
+  "Argus",
+  "Windows task manager alternative",
+  "open source task manager",
+  "Argus github",
+  "Rust",
+  "task manager history",
+  "process monitor",
+  "find locked file Windows",
+  "what is using port 8080"
+ ]
+}

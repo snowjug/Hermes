@@ -1,0 +1,43 @@
+{
+ "fmt": "main",
+ "theme": "sonar",
+ "title": "DeskDive",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_michael",
+  "speed": 1.1,
+  "lead": 0.3,
+  "line_gap": 0.45,
+  "sentence_gap": 0.22,
+  "tail": 2.0,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 1.0,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "deep-sea-pulse",
+  "bpm": 76,
+  "key": "D phrygian",
+  "seed": 1219,
+  "form": [
+   {"name": "intro", "bars": 2, "intensity": [0.25, 0.45]},
+   {"name": "drop", "bars": 9, "intensity": 0.85},
+   {"name": "break", "bars": 3, "intensity": 0.4},
+   {"name": "drop2", "bars": 4, "intensity": 1.0},
+   {"name": "break", "bars": 3, "intensity": 0.35, "stop": true},
+   {"name": "build", "bars": 1, "intensity": [0.4, 0.9]},
+   {"name": "drop", "bars": 6, "intensity": 0.8},
+   {"name": "outro", "bars": "rest", "intensity": [0.5, 0.15]}
+  ],
+  "downbeat_offset": 0.3,
+  "file": "music_raw.wav",
+  "db": -13.5,
+  "duck": 7,
+  "fade_in": 0.5,
+  "fade_out": 2.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

@@ -1,0 +1,1356 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "This cloud isn't a photo. It's almost three million numbers, drawn in a web browser by a free, open-source tool called Cloud Lab.",
+   "start": 0.3,
+   "end": 7.65,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.3,
+     "end": 0.55
+    },
+    {
+     "w": "cloud",
+     "start": 0.55,
+     "end": 1.0
+    },
+    {
+     "w": "isn't",
+     "start": 1.0,
+     "end": 1.24
+    },
+    {
+     "w": "a",
+     "start": 1.24,
+     "end": 1.32
+    },
+    {
+     "w": "photo.",
+     "start": 1.32,
+     "end": 1.9
+    },
+    {
+     "w": "It's",
+     "start": 2.28,
+     "end": 2.44
+    },
+    {
+     "w": "almost",
+     "start": 2.44,
+     "end": 2.8
+    },
+    {
+     "w": "three",
+     "start": 2.8,
+     "end": 3.06
+    },
+    {
+     "w": "million",
+     "start": 3.06,
+     "end": 3.42
+    },
+    {
+     "w": "numbers,",
+     "start": 3.42,
+     "end": 3.86
+    },
+    {
+     "w": "drawn",
+     "start": 4.24,
+     "end": 4.5
+    },
+    {
+     "w": "in",
+     "start": 4.5,
+     "end": 4.58
+    },
+    {
+     "w": "a",
+     "start": 4.58,
+     "end": 4.64
+    },
+    {
+     "w": "web",
+     "start": 4.64,
+     "end": 4.86
+    },
+    {
+     "w": "browser",
+     "start": 4.86,
+     "end": 5.28
+    },
+    {
+     "w": "by",
+     "start": 5.28,
+     "end": 5.46
+    },
+    {
+     "w": "a",
+     "start": 5.46,
+     "end": 5.54
+    },
+    {
+     "w": "free,",
+     "start": 5.54,
+     "end": 5.84
+    },
+    {
+     "w": "open-source",
+     "start": 5.84,
+     "end": 6.53,
+     "syl": [
+      [
+       5.84,
+       6.2
+      ],
+      [
+       6.2,
+       6.53
+      ]
+     ]
+    },
+    {
+     "w": "tool",
+     "start": 6.53,
+     "end": 6.84
+    },
+    {
+     "w": "called",
+     "start": 6.84,
+     "end": 7.11
+    },
+    {
+     "w": "Cloud",
+     "start": 7.11,
+     "end": 7.37
+    },
+    {
+     "w": "Lab.",
+     "start": 7.37,
+     "end": 7.65
+    }
+   ]
+  },
+  {
+   "text": "Pick one of eight kinds of cloud, one of seven kinds of light, and a seed number.",
+   "start": 8.02,
+   "end": 12.1,
+   "words": [
+    {
+     "w": "Pick",
+     "start": 8.02,
+     "end": 8.25
+    },
+    {
+     "w": "one",
+     "start": 8.25,
+     "end": 8.42
+    },
+    {
+     "w": "of",
+     "start": 8.42,
+     "end": 8.54
+    },
+    {
+     "w": "eight",
+     "start": 8.54,
+     "end": 8.75
+    },
+    {
+     "w": "kinds",
+     "start": 8.75,
+     "end": 9.04
+    },
+    {
+     "w": "of",
+     "start": 9.04,
+     "end": 9.14
+    },
+    {
+     "w": "cloud,",
+     "start": 9.14,
+     "end": 9.51
+    },
+    {
+     "w": "one",
+     "start": 9.96,
+     "end": 10.1
+    },
+    {
+     "w": "of",
+     "start": 10.1,
+     "end": 10.2
+    },
+    {
+     "w": "seven",
+     "start": 10.2,
+     "end": 10.54
+    },
+    {
+     "w": "kinds",
+     "start": 10.54,
+     "end": 10.82
+    },
+    {
+     "w": "of",
+     "start": 10.82,
+     "end": 10.92
+    },
+    {
+     "w": "light,",
+     "start": 10.92,
+     "end": 11.18
+    },
+    {
+     "w": "and",
+     "start": 11.18,
+     "end": 11.38
+    },
+    {
+     "w": "a",
+     "start": 11.38,
+     "end": 11.46
+    },
+    {
+     "w": "seed",
+     "start": 11.46,
+     "end": 11.7
+    },
+    {
+     "w": "number.",
+     "start": 11.7,
+     "end": 12.1
+    }
+   ]
+  },
+  {
+   "text": "Watch one cloud change light. High altitude. Silver lining. Pastel dawn. Golden hour. Afterglow. Storm light. Moonlight. The shape stays put.",
+   "start": 12.57,
+   "end": 25.08,
+   "words": [
+    {
+     "w": "Watch",
+     "start": 12.57,
+     "end": 12.96
+    },
+    {
+     "w": "one",
+     "start": 12.96,
+     "end": 13.16
+    },
+    {
+     "w": "cloud",
+     "start": 13.16,
+     "end": 13.52
+    },
+    {
+     "w": "change",
+     "start": 13.52,
+     "end": 13.92
+    },
+    {
+     "w": "light.",
+     "start": 13.92,
+     "end": 14.14
+    },
+    {
+     "w": "High",
+     "start": 14.7,
+     "end": 15.1
+    },
+    {
+     "w": "altitude.",
+     "start": 15.1,
+     "end": 15.8
+    },
+    {
+     "w": "Silver",
+     "start": 16.19,
+     "end": 16.66
+    },
+    {
+     "w": "lining.",
+     "start": 16.66,
+     "end": 17.2
+    },
+    {
+     "w": "Pastel",
+     "start": 17.58,
+     "end": 18.05
+    },
+    {
+     "w": "dawn.",
+     "start": 18.05,
+     "end": 18.56
+    },
+    {
+     "w": "Golden",
+     "start": 19.02,
+     "end": 19.46
+    },
+    {
+     "w": "hour.",
+     "start": 19.46,
+     "end": 19.91
+    },
+    {
+     "w": "Afterglow.",
+     "start": 20.33,
+     "end": 21.19,
+     "syl": [
+      [
+       20.33,
+       20.67
+      ],
+      [
+       20.67,
+       21.19
+      ]
+     ]
+    },
+    {
+     "w": "Storm",
+     "start": 21.59,
+     "end": 22.0
+    },
+    {
+     "w": "light.",
+     "start": 22.0,
+     "end": 22.26
+    },
+    {
+     "w": "Moonlight.",
+     "start": 22.9,
+     "end": 23.46
+    },
+    {
+     "w": "The",
+     "start": 24.02,
+     "end": 24.18
+    },
+    {
+     "w": "shape",
+     "start": 24.18,
+     "end": 24.5
+    },
+    {
+     "w": "stays",
+     "start": 24.5,
+     "end": 24.84
+    },
+    {
+     "w": "put.",
+     "start": 24.84,
+     "end": 25.08
+    }
+   ]
+  },
+  {
+   "text": "So how does a browser build that? In five stages.",
+   "start": 25.76,
+   "end": 29.02,
+   "words": [
+    {
+     "w": "So",
+     "start": 25.76,
+     "end": 25.96
+    },
+    {
+     "w": "how",
+     "start": 25.96,
+     "end": 26.14
+    },
+    {
+     "w": "does",
+     "start": 26.14,
+     "end": 26.3
+    },
+    {
+     "w": "a",
+     "start": 26.3,
+     "end": 26.36
+    },
+    {
+     "w": "browser",
+     "start": 26.36,
+     "end": 26.76
+    },
+    {
+     "w": "build",
+     "start": 26.76,
+     "end": 27.03
+    },
+    {
+     "w": "that?",
+     "start": 27.03,
+     "end": 27.26
+    },
+    {
+     "w": "In",
+     "start": 27.82,
+     "end": 28.0
+    },
+    {
+     "w": "five",
+     "start": 28.0,
+     "end": 28.32
+    },
+    {
+     "w": "stages.",
+     "start": 28.32,
+     "end": 29.02
+    }
+   ]
+  },
+  {
+   "text": "One, scaffold. The seed drops in 225 ellipsoids and blends them into a coarse grid.",
+   "start": 29.54,
+   "end": 35.46,
+   "words": [
+    {
+     "w": "One,",
+     "start": 29.54,
+     "end": 29.74
+    },
+    {
+     "w": "scaffold.",
+     "start": 29.74,
+     "end": 30.48
+    },
+    {
+     "w": "The",
+     "start": 30.86,
+     "end": 31.02
+    },
+    {
+     "w": "seed",
+     "start": 31.02,
+     "end": 31.3
+    },
+    {
+     "w": "drops",
+     "start": 31.3,
+     "end": 31.62
+    },
+    {
+     "w": "in",
+     "start": 31.62,
+     "end": 31.76
+    },
+    {
+     "w": "225",
+     "start": 31.76,
+     "end": 33.06,
+     "syl": [
+      [
+       31.76,
+       32.0
+      ],
+      [
+       32.0,
+       32.36
+      ],
+      [
+       32.36,
+       32.45
+      ],
+      [
+       32.45,
+       32.78
+      ],
+      [
+       32.78,
+       33.06
+      ]
+     ]
+    },
+    {
+     "w": "ellipsoids",
+     "start": 33.06,
+     "end": 33.64
+    },
+    {
+     "w": "and",
+     "start": 34.0,
+     "end": 34.14
+    },
+    {
+     "w": "blends",
+     "start": 34.14,
+     "end": 34.46
+    },
+    {
+     "w": "them",
+     "start": 34.46,
+     "end": 34.62
+    },
+    {
+     "w": "into",
+     "start": 34.62,
+     "end": 34.82
+    },
+    {
+     "w": "a",
+     "start": 34.82,
+     "end": 34.89
+    },
+    {
+     "w": "coarse",
+     "start": 34.89,
+     "end": 35.2
+    },
+    {
+     "w": "grid.",
+     "start": 35.2,
+     "end": 35.46
+    }
+   ]
+  },
+  {
+   "text": "Two, erosion. Noise carves a volume of 160 by 112 by 160, nearly three million cells.",
+   "start": 36.21,
+   "end": 44.05,
+   "words": [
+    {
+     "w": "Two,",
+     "start": 36.21,
+     "end": 36.56
+    },
+    {
+     "w": "erosion.",
+     "start": 36.56,
+     "end": 37.23
+    },
+    {
+     "w": "Noise",
+     "start": 37.62,
+     "end": 37.97
+    },
+    {
+     "w": "carves",
+     "start": 37.97,
+     "end": 38.32
+    },
+    {
+     "w": "a",
+     "start": 38.32,
+     "end": 38.4
+    },
+    {
+     "w": "volume",
+     "start": 38.4,
+     "end": 38.7
+    },
+    {
+     "w": "of",
+     "start": 38.7,
+     "end": 38.8
+    },
+    {
+     "w": "160",
+     "start": 38.8,
+     "end": 39.81,
+     "syl": [
+      [
+       38.8,
+       38.88
+      ],
+      [
+       38.88,
+       39.24
+      ],
+      [
+       39.24,
+       39.38
+      ],
+      [
+       39.38,
+       39.81
+      ]
+     ]
+    },
+    {
+     "w": "by",
+     "start": 40.0,
+     "end": 40.14
+    },
+    {
+     "w": "112",
+     "start": 40.14,
+     "end": 41.12,
+     "syl": [
+      [
+       40.14,
+       40.24
+      ],
+      [
+       40.24,
+       40.58
+      ],
+      [
+       40.58,
+       40.68
+      ],
+      [
+       40.68,
+       41.12
+      ]
+     ]
+    },
+    {
+     "w": "by",
+     "start": 41.12,
+     "end": 41.44
+    },
+    {
+     "w": "160,",
+     "start": 41.44,
+     "end": 41.44
+    },
+    {
+     "w": "nearly",
+     "start": 41.44,
+     "end": 42.98
+    },
+    {
+     "w": "three",
+     "start": 42.98,
+     "end": 43.24
+    },
+    {
+     "w": "million",
+     "start": 43.24,
+     "end": 43.6
+    },
+    {
+     "w": "cells.",
+     "start": 43.6,
+     "end": 44.05
+    }
+   ]
+  },
+  {
+   "text": "Three, light. A smaller grid stores how much sun reaches each spot.",
+   "start": 44.4,
+   "end": 48.44,
+   "words": [
+    {
+     "w": "Three,",
+     "start": 44.4,
+     "end": 44.78
+    },
+    {
+     "w": "light.",
+     "start": 44.78,
+     "end": 45.06
+    },
+    {
+     "w": "A",
+     "start": 45.69,
+     "end": 45.82
+    },
+    {
+     "w": "smaller",
+     "start": 45.82,
+     "end": 46.22
+    },
+    {
+     "w": "grid",
+     "start": 46.22,
+     "end": 46.5
+    },
+    {
+     "w": "stores",
+     "start": 46.5,
+     "end": 46.86
+    },
+    {
+     "w": "how",
+     "start": 46.86,
+     "end": 47.04
+    },
+    {
+     "w": "much",
+     "start": 47.04,
+     "end": 47.3
+    },
+    {
+     "w": "sun",
+     "start": 47.3,
+     "end": 47.56
+    },
+    {
+     "w": "reaches",
+     "start": 47.56,
+     "end": 47.94
+    },
+    {
+     "w": "each",
+     "start": 47.94,
+     "end": 48.16
+    },
+    {
+     "w": "spot.",
+     "start": 48.16,
+     "end": 48.44
+    }
+   ]
+  },
+  {
+   "text": "Four, the ray march. Every pixel sends a ray through the volume and adds up the light.",
+   "start": 48.94,
+   "end": 53.84,
+   "words": [
+    {
+     "w": "Four,",
+     "start": 48.94,
+     "end": 49.32
+    },
+    {
+     "w": "the",
+     "start": 49.32,
+     "end": 49.46
+    },
+    {
+     "w": "ray",
+     "start": 49.46,
+     "end": 49.7
+    },
+    {
+     "w": "march.",
+     "start": 49.7,
+     "end": 50.22
+    },
+    {
+     "w": "Every",
+     "start": 50.59,
+     "end": 50.9
+    },
+    {
+     "w": "pixel",
+     "start": 50.9,
+     "end": 51.3
+    },
+    {
+     "w": "sends",
+     "start": 51.3,
+     "end": 51.6
+    },
+    {
+     "w": "a",
+     "start": 51.6,
+     "end": 51.68
+    },
+    {
+     "w": "ray",
+     "start": 51.68,
+     "end": 51.92
+    },
+    {
+     "w": "through",
+     "start": 51.92,
+     "end": 52.14
+    },
+    {
+     "w": "the",
+     "start": 52.14,
+     "end": 52.24
+    },
+    {
+     "w": "volume",
+     "start": 52.24,
+     "end": 52.64
+    },
+    {
+     "w": "and",
+     "start": 52.93,
+     "end": 53.1
+    },
+    {
+     "w": "adds",
+     "start": 53.1,
+     "end": 53.38
+    },
+    {
+     "w": "up",
+     "start": 53.38,
+     "end": 53.47
+    },
+    {
+     "w": "the",
+     "start": 53.47,
+     "end": 53.6
+    },
+    {
+     "w": "light.",
+     "start": 53.6,
+     "end": 53.84
+    }
+   ]
+  },
+  {
+   "text": "Five, the finish: light shafts, bloom and grain. And that's the picture.",
+   "start": 54.39,
+   "end": 58.51,
+   "words": [
+    {
+     "w": "Five,",
+     "start": 54.39,
+     "end": 54.74
+    },
+    {
+     "w": "the",
+     "start": 54.74,
+     "end": 54.86
+    },
+    {
+     "w": "finish:",
+     "start": 54.86,
+     "end": 55.3
+    },
+    {
+     "w": "light",
+     "start": 55.39,
+     "end": 55.63
+    },
+    {
+     "w": "shafts,",
+     "start": 55.63,
+     "end": 56.16
+    },
+    {
+     "w": "bloom",
+     "start": 56.16,
+     "end": 56.44
+    },
+    {
+     "w": "and",
+     "start": 56.44,
+     "end": 56.55
+    },
+    {
+     "w": "grain.",
+     "start": 56.55,
+     "end": 56.97
+    },
+    {
+     "w": "And",
+     "start": 57.33,
+     "end": 57.52
+    },
+    {
+     "w": "that's",
+     "start": 57.52,
+     "end": 57.79
+    },
+    {
+     "w": "the",
+     "start": 57.79,
+     "end": 57.9
+    },
+    {
+     "w": "picture.",
+     "start": 57.9,
+     "end": 58.51
+    }
+   ]
+  },
+  {
+   "text": "It moves, too. Wind, shear, lift and swirl bend the clouds over time. The README is upfront: no fluid solver, just a time-varying coordinate field.",
+   "start": 58.95,
+   "end": 68.53,
+   "words": [
+    {
+     "w": "It",
+     "start": 58.95,
+     "end": 59.14
+    },
+    {
+     "w": "moves,",
+     "start": 59.14,
+     "end": 59.49
+    },
+    {
+     "w": "too.",
+     "start": 59.49,
+     "end": 59.98
+    },
+    {
+     "w": "Wind,",
+     "start": 60.38,
+     "end": 60.84
+    },
+    {
+     "w": "shear,",
+     "start": 60.84,
+     "end": 61.26
+    },
+    {
+     "w": "lift",
+     "start": 61.26,
+     "end": 61.61
+    },
+    {
+     "w": "and",
+     "start": 61.61,
+     "end": 61.76
+    },
+    {
+     "w": "swirl",
+     "start": 61.76,
+     "end": 62.16
+    },
+    {
+     "w": "bend",
+     "start": 62.16,
+     "end": 62.42
+    },
+    {
+     "w": "the",
+     "start": 62.42,
+     "end": 62.51
+    },
+    {
+     "w": "clouds",
+     "start": 62.51,
+     "end": 62.9
+    },
+    {
+     "w": "over",
+     "start": 62.9,
+     "end": 63.08
+    },
+    {
+     "w": "time.",
+     "start": 63.08,
+     "end": 63.46
+    },
+    {
+     "w": "The",
+     "start": 63.8,
+     "end": 63.96
+    },
+    {
+     "w": "README",
+     "start": 63.96,
+     "end": 64.36,
+     "syl": [
+      [
+       63.96,
+       64.18
+      ],
+      [
+       64.18,
+       64.36
+      ]
+     ]
+    },
+    {
+     "w": "is",
+     "start": 64.36,
+     "end": 64.52
+    },
+    {
+     "w": "upfront:",
+     "start": 64.52,
+     "end": 64.92
+    },
+    {
+     "w": "no",
+     "start": 65.42,
+     "end": 65.68
+    },
+    {
+     "w": "fluid",
+     "start": 65.68,
+     "end": 65.97
+    },
+    {
+     "w": "solver,",
+     "start": 65.97,
+     "end": 66.51
+    },
+    {
+     "w": "just",
+     "start": 66.61,
+     "end": 66.79
+    },
+    {
+     "w": "a",
+     "start": 66.79,
+     "end": 66.9
+    },
+    {
+     "w": "time-varying",
+     "start": 66.9,
+     "end": 67.64,
+     "syl": [
+      [
+       66.9,
+       67.2
+      ],
+      [
+       67.2,
+       67.64
+      ]
+     ]
+    },
+    {
+     "w": "coordinate",
+     "start": 67.64,
+     "end": 68.22
+    },
+    {
+     "w": "field.",
+     "start": 68.22,
+     "end": 68.53
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. It needs WebGL 2. The image is opaque, sky included, so it's a background, not a layer. And the README gives no frame rate.",
+   "start": 68.93,
+   "end": 77.96,
+   "words": [
+    {
+     "w": "Now",
+     "start": 68.93,
+     "end": 69.24
+    },
+    {
+     "w": "the",
+     "start": 69.24,
+     "end": 69.32
+    },
+    {
+     "w": "catch.",
+     "start": 69.32,
+     "end": 69.83
+    },
+    {
+     "w": "It",
+     "start": 70.23,
+     "end": 70.38
+    },
+    {
+     "w": "needs",
+     "start": 70.38,
+     "end": 70.74
+    },
+    {
+     "w": "WebGL",
+     "start": 70.74,
+     "end": 71.47,
+     "syl": [
+      [
+       70.74,
+       70.97
+      ],
+      [
+       70.97,
+       71.36
+      ],
+      [
+       71.36,
+       71.47
+      ]
+     ]
+    },
+    {
+     "w": "2.",
+     "start": 71.47,
+     "end": 71.87
+    },
+    {
+     "w": "The",
+     "start": 72.23,
+     "end": 72.38
+    },
+    {
+     "w": "image",
+     "start": 72.38,
+     "end": 72.68
+    },
+    {
+     "w": "is",
+     "start": 72.68,
+     "end": 72.84
+    },
+    {
+     "w": "opaque,",
+     "start": 72.84,
+     "end": 73.18
+    },
+    {
+     "w": "sky",
+     "start": 73.38,
+     "end": 73.74
+    },
+    {
+     "w": "included,",
+     "start": 73.74,
+     "end": 74.21
+    },
+    {
+     "w": "so",
+     "start": 74.36,
+     "end": 74.52
+    },
+    {
+     "w": "it's",
+     "start": 74.52,
+     "end": 74.64
+    },
+    {
+     "w": "a",
+     "start": 74.64,
+     "end": 74.71
+    },
+    {
+     "w": "background,",
+     "start": 74.71,
+     "end": 75.22
+    },
+    {
+     "w": "not",
+     "start": 75.22,
+     "end": 75.44
+    },
+    {
+     "w": "a",
+     "start": 75.44,
+     "end": 75.52
+    },
+    {
+     "w": "layer.",
+     "start": 75.52,
+     "end": 75.84
+    },
+    {
+     "w": "And",
+     "start": 76.2,
+     "end": 76.32
+    },
+    {
+     "w": "the",
+     "start": 76.32,
+     "end": 76.44
+    },
+    {
+     "w": "README",
+     "start": 76.44,
+     "end": 76.86,
+     "syl": [
+      [
+       76.44,
+       76.68
+      ],
+      [
+       76.68,
+       76.86
+      ]
+     ]
+    },
+    {
+     "w": "gives",
+     "start": 76.86,
+     "end": 77.14
+    },
+    {
+     "w": "no",
+     "start": 77.14,
+     "end": 77.4
+    },
+    {
+     "w": "frame",
+     "start": 77.4,
+     "end": 77.72
+    },
+    {
+     "w": "rate.",
+     "start": 77.72,
+     "end": 77.96
+    }
+   ]
+  },
+  {
+   "text": "To try it, copy the engine folder, serve it over HTTP, and call a few functions. No build step.",
+   "start": 78.48,
+   "end": 84.73,
+   "words": [
+    {
+     "w": "To",
+     "start": 78.48,
+     "end": 78.6
+    },
+    {
+     "w": "try",
+     "start": 78.6,
+     "end": 78.92
+    },
+    {
+     "w": "it,",
+     "start": 78.92,
+     "end": 79.0
+    },
+    {
+     "w": "copy",
+     "start": 79.12,
+     "end": 79.38
+    },
+    {
+     "w": "the",
+     "start": 79.38,
+     "end": 79.54
+    },
+    {
+     "w": "engine",
+     "start": 79.54,
+     "end": 79.88
+    },
+    {
+     "w": "folder,",
+     "start": 79.88,
+     "end": 80.26
+    },
+    {
+     "w": "serve",
+     "start": 80.58,
+     "end": 80.9
+    },
+    {
+     "w": "it",
+     "start": 80.9,
+     "end": 81.02
+    },
+    {
+     "w": "over",
+     "start": 81.02,
+     "end": 81.32
+    },
+    {
+     "w": "HTTP,",
+     "start": 81.32,
+     "end": 82.26,
+     "syl": [
+      [
+       81.32,
+       81.46
+      ],
+      [
+       81.46,
+       81.67
+      ],
+      [
+       81.67,
+       81.93
+      ],
+      [
+       81.93,
+       82.26
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 82.26,
+     "end": 82.38
+    },
+    {
+     "w": "call",
+     "start": 82.38,
+     "end": 82.64
+    },
+    {
+     "w": "a",
+     "start": 82.64,
+     "end": 82.7
+    },
+    {
+     "w": "few",
+     "start": 82.7,
+     "end": 82.9
+    },
+    {
+     "w": "functions.",
+     "start": 82.9,
+     "end": 83.48
+    },
+    {
+     "w": "No",
+     "start": 83.83,
+     "end": 84.14
+    },
+    {
+     "w": "build",
+     "start": 84.14,
+     "end": 84.46
+    },
+    {
+     "w": "step.",
+     "start": 84.46,
+     "end": 84.73
+    }
+   ]
+  },
+  {
+   "text": "That's Cloud Lab. Subscribe for a new tool every day.",
+   "start": 85.3,
+   "end": 88.86,
+   "words": [
+    {
+     "w": "That's",
+     "start": 85.3,
+     "end": 85.61
+    },
+    {
+     "w": "Cloud",
+     "start": 85.61,
+     "end": 86.0
+    },
+    {
+     "w": "Lab.",
+     "start": 86.0,
+     "end": 86.25
+    },
+    {
+     "w": "Subscribe",
+     "start": 86.85,
+     "end": 87.45
+    },
+    {
+     "w": "for",
+     "start": 87.45,
+     "end": 87.64
+    },
+    {
+     "w": "a",
+     "start": 87.64,
+     "end": 87.72
+    },
+    {
+     "w": "new",
+     "start": 87.72,
+     "end": 87.9
+    },
+    {
+     "w": "tool",
+     "start": 87.9,
+     "end": 88.28
+    },
+    {
+     "w": "every",
+     "start": 88.28,
+     "end": 88.52
+    },
+    {
+     "w": "day.",
+     "start": 88.52,
+     "end": 88.86
+    }
+   ]
+  }
+ ]
+}

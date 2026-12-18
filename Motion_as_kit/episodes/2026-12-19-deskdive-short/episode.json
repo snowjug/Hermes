@@ -1,0 +1,62 @@
+{
+ "fmt": "short",
+ "theme": "flap",
+ "title": "DeskDive Short",
+ "voice": {
+  "engine": "kokoro",
+  "speed": 1.1,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.2,
+  "tail": 1.4,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.2,
+   "max_gap": 0.8,
+   "fallback": "finer"
+  },
+  "voice": "am_michael"
+ },
+ "music": {
+  "mood": "mission-control",
+  "bpm": 124,
+  "key": "C dorian",
+  "seed": 1912,
+  "downbeat_offset": 0.2,
+  "file": "music_raw.wav",
+  "db": -13.5,
+  "duck": 10,
+  "fade_in": 0.3,
+  "fade_out": 1.6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {
+    "name": "intro",
+    "bars": 4,
+    "intensity": [
+     0.35,
+     0.7
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 9,
+    "intensity": [
+     0.75,
+     0.95
+    ]
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.45
+   },
+   {
+    "name": "drop2",
+    "bars": 1,
+    "intensity": 0.9
+   }
+  ],
+  "tail": 2.0
+ }
+}

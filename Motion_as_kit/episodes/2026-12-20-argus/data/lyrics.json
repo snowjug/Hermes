@@ -1,0 +1,1179 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Why did your PC freeze yesterday afternoon? Task Manager's charts only show the last sixty seconds. This free app keeps thirty days by default.",
+   "start": 0.33,
+   "end": 10.18,
+   "words": [
+    {
+     "w": "Why",
+     "start": 0.33,
+     "end": 0.52
+    },
+    {
+     "w": "did",
+     "start": 0.52,
+     "end": 0.66
+    },
+    {
+     "w": "your",
+     "start": 0.66,
+     "end": 0.86
+    },
+    {
+     "w": "PC",
+     "start": 0.86,
+     "end": 1.38,
+     "syl": [
+      [
+       0.86,
+       1.04
+      ],
+      [
+       1.04,
+       1.38
+      ]
+     ]
+    },
+    {
+     "w": "freeze",
+     "start": 1.38,
+     "end": 1.9
+    },
+    {
+     "w": "yesterday",
+     "start": 1.9,
+     "end": 2.46
+    },
+    {
+     "w": "afternoon?",
+     "start": 2.46,
+     "end": 2.98
+    },
+    {
+     "w": "Task",
+     "start": 3.92,
+     "end": 4.28
+    },
+    {
+     "w": "Manager's",
+     "start": 4.28,
+     "end": 4.78
+    },
+    {
+     "w": "charts",
+     "start": 4.78,
+     "end": 5.17
+    },
+    {
+     "w": "only",
+     "start": 5.17,
+     "end": 5.48
+    },
+    {
+     "w": "show",
+     "start": 5.48,
+     "end": 5.74
+    },
+    {
+     "w": "the",
+     "start": 5.74,
+     "end": 5.86
+    },
+    {
+     "w": "last",
+     "start": 5.86,
+     "end": 6.18
+    },
+    {
+     "w": "sixty",
+     "start": 6.18,
+     "end": 6.6
+    },
+    {
+     "w": "seconds.",
+     "start": 6.6,
+     "end": 7.1
+    },
+    {
+     "w": "This",
+     "start": 8.01,
+     "end": 8.28
+    },
+    {
+     "w": "free",
+     "start": 8.28,
+     "end": 8.54
+    },
+    {
+     "w": "app",
+     "start": 8.54,
+     "end": 8.74
+    },
+    {
+     "w": "keeps",
+     "start": 8.74,
+     "end": 9.0
+    },
+    {
+     "w": "thirty",
+     "start": 9.0,
+     "end": 9.32
+    },
+    {
+     "w": "days",
+     "start": 9.32,
+     "end": 9.64
+    },
+    {
+     "w": "by",
+     "start": 9.64,
+     "end": 9.82
+    },
+    {
+     "w": "default.",
+     "start": 9.82,
+     "end": 10.18
+    }
+   ]
+  },
+  {
+   "text": "It's called Argus, after the hundred-eyed giant of Greek myth: a Windows task manager written in Rust.",
+   "start": 11.84,
+   "end": 17.48,
+   "words": [
+    {
+     "w": "It's",
+     "start": 11.84,
+     "end": 12.06
+    },
+    {
+     "w": "called",
+     "start": 12.06,
+     "end": 12.35
+    },
+    {
+     "w": "Argus,",
+     "start": 12.35,
+     "end": 12.88
+    },
+    {
+     "w": "after",
+     "start": 12.99,
+     "end": 13.24
+    },
+    {
+     "w": "the",
+     "start": 13.24,
+     "end": 13.36
+    },
+    {
+     "w": "hundred-eyed",
+     "start": 13.36,
+     "end": 13.98,
+     "syl": [
+      [
+       13.36,
+       13.66
+      ],
+      [
+       13.66,
+       13.98
+      ]
+     ]
+    },
+    {
+     "w": "giant",
+     "start": 13.98,
+     "end": 14.32
+    },
+    {
+     "w": "of",
+     "start": 14.32,
+     "end": 14.46
+    },
+    {
+     "w": "Greek",
+     "start": 14.46,
+     "end": 14.73
+    },
+    {
+     "w": "myth:",
+     "start": 14.73,
+     "end": 14.97
+    },
+    {
+     "w": "a",
+     "start": 15.37,
+     "end": 15.48
+    },
+    {
+     "w": "Windows",
+     "start": 15.48,
+     "end": 15.86
+    },
+    {
+     "w": "task",
+     "start": 15.86,
+     "end": 16.23
+    },
+    {
+     "w": "manager",
+     "start": 16.23,
+     "end": 16.68
+    },
+    {
+     "w": "written",
+     "start": 16.68,
+     "end": 17.02
+    },
+    {
+     "w": "in",
+     "start": 17.02,
+     "end": 17.16
+    },
+    {
+     "w": "Rust.",
+     "start": 17.16,
+     "end": 17.48
+    }
+   ]
+  },
+  {
+   "text": "Open History and pick a time range. Click any moment on the chart, and it shows the busiest processes at that time.",
+   "start": 18.83,
+   "end": 25.99,
+   "words": [
+    {
+     "w": "Open",
+     "start": 18.83,
+     "end": 19.22
+    },
+    {
+     "w": "History",
+     "start": 19.22,
+     "end": 19.78
+    },
+    {
+     "w": "and",
+     "start": 19.78,
+     "end": 19.89
+    },
+    {
+     "w": "pick",
+     "start": 19.89,
+     "end": 20.14
+    },
+    {
+     "w": "a",
+     "start": 20.14,
+     "end": 20.18
+    },
+    {
+     "w": "time",
+     "start": 20.18,
+     "end": 20.58
+    },
+    {
+     "w": "range.",
+     "start": 20.58,
+     "end": 21.03
+    },
+    {
+     "w": "Click",
+     "start": 21.92,
+     "end": 22.22
+    },
+    {
+     "w": "any",
+     "start": 22.22,
+     "end": 22.42
+    },
+    {
+     "w": "moment",
+     "start": 22.42,
+     "end": 22.78
+    },
+    {
+     "w": "on",
+     "start": 22.78,
+     "end": 22.88
+    },
+    {
+     "w": "the",
+     "start": 22.88,
+     "end": 23.0
+    },
+    {
+     "w": "chart,",
+     "start": 23.0,
+     "end": 23.29
+    },
+    {
+     "w": "and",
+     "start": 23.58,
+     "end": 23.76
+    },
+    {
+     "w": "it",
+     "start": 23.76,
+     "end": 23.88
+    },
+    {
+     "w": "shows",
+     "start": 23.88,
+     "end": 24.14
+    },
+    {
+     "w": "the",
+     "start": 24.14,
+     "end": 24.26
+    },
+    {
+     "w": "busiest",
+     "start": 24.26,
+     "end": 24.69
+    },
+    {
+     "w": "processes",
+     "start": 24.69,
+     "end": 25.32
+    },
+    {
+     "w": "at",
+     "start": 25.32,
+     "end": 25.43
+    },
+    {
+     "w": "that",
+     "start": 25.43,
+     "end": 25.64
+    },
+    {
+     "w": "time.",
+     "start": 25.64,
+     "end": 25.99
+    }
+   ]
+  },
+  {
+   "text": "Every five seconds it records CPU, memory, disk, network and GPU readings, plus the busiest processes.",
+   "start": 27.45,
+   "end": 33.76,
+   "words": [
+    {
+     "w": "Every",
+     "start": 27.45,
+     "end": 27.7
+    },
+    {
+     "w": "five",
+     "start": 27.7,
+     "end": 28.0
+    },
+    {
+     "w": "seconds",
+     "start": 28.0,
+     "end": 28.36
+    },
+    {
+     "w": "it",
+     "start": 28.36,
+     "end": 28.42
+    },
+    {
+     "w": "records",
+     "start": 28.42,
+     "end": 28.84
+    },
+    {
+     "w": "CPU,",
+     "start": 28.84,
+     "end": 29.46,
+     "syl": [
+      [
+       28.84,
+       29.04
+      ],
+      [
+       29.04,
+       29.34
+      ],
+      [
+       29.34,
+       29.46
+      ]
+     ]
+    },
+    {
+     "w": "memory,",
+     "start": 29.66,
+     "end": 30.11
+    },
+    {
+     "w": "disk,",
+     "start": 30.22,
+     "end": 30.6
+    },
+    {
+     "w": "network",
+     "start": 30.6,
+     "end": 31.12
+    },
+    {
+     "w": "and",
+     "start": 31.12,
+     "end": 31.32
+    },
+    {
+     "w": "GPU",
+     "start": 31.32,
+     "end": 31.76,
+     "syl": [
+      [
+       31.32,
+       31.39
+      ],
+      [
+       31.39,
+       31.66
+      ],
+      [
+       31.66,
+       31.76
+      ]
+     ]
+    },
+    {
+     "w": "readings,",
+     "start": 31.76,
+     "end": 32.22
+    },
+    {
+     "w": "plus",
+     "start": 32.37,
+     "end": 32.59
+    },
+    {
+     "w": "the",
+     "start": 32.59,
+     "end": 32.7
+    },
+    {
+     "w": "busiest",
+     "start": 32.7,
+     "end": 33.1
+    },
+    {
+     "w": "processes.",
+     "start": 33.1,
+     "end": 33.76
+    }
+   ]
+  },
+  {
+   "text": "A file won't delete? Drag it onto the window, and Argus lists the processes holding it open.",
+   "start": 34.92,
+   "end": 40.9,
+   "words": [
+    {
+     "w": "A",
+     "start": 34.92,
+     "end": 35.12
+    },
+    {
+     "w": "file",
+     "start": 35.12,
+     "end": 35.46
+    },
+    {
+     "w": "won't",
+     "start": 35.46,
+     "end": 35.74
+    },
+    {
+     "w": "delete?",
+     "start": 35.74,
+     "end": 36.1
+    },
+    {
+     "w": "Drag",
+     "start": 37.08,
+     "end": 37.4
+    },
+    {
+     "w": "it",
+     "start": 37.4,
+     "end": 37.48
+    },
+    {
+     "w": "onto",
+     "start": 37.48,
+     "end": 37.66
+    },
+    {
+     "w": "the",
+     "start": 37.66,
+     "end": 37.76
+    },
+    {
+     "w": "window,",
+     "start": 37.76,
+     "end": 38.13
+    },
+    {
+     "w": "and",
+     "start": 38.39,
+     "end": 38.62
+    },
+    {
+     "w": "Argus",
+     "start": 38.62,
+     "end": 38.94
+    },
+    {
+     "w": "lists",
+     "start": 38.94,
+     "end": 39.2
+    },
+    {
+     "w": "the",
+     "start": 39.2,
+     "end": 39.34
+    },
+    {
+     "w": "processes",
+     "start": 39.34,
+     "end": 39.98
+    },
+    {
+     "w": "holding",
+     "start": 39.98,
+     "end": 40.3
+    },
+    {
+     "w": "it",
+     "start": 40.3,
+     "end": 40.42
+    },
+    {
+     "w": "open.",
+     "start": 40.42,
+     "end": 40.9
+    }
+   ]
+  },
+  {
+   "text": "Port 8080 already in use? Search it, see which process owns it, and close the connection.",
+   "start": 41.87,
+   "end": 48.04,
+   "words": [
+    {
+     "w": "Port",
+     "start": 41.87,
+     "end": 42.16
+    },
+    {
+     "w": "8080",
+     "start": 42.16,
+     "end": 42.96,
+     "syl": [
+      [
+       42.16,
+       42.5
+      ],
+      [
+       42.5,
+       42.96
+      ]
+     ]
+    },
+    {
+     "w": "already",
+     "start": 42.96,
+     "end": 43.32
+    },
+    {
+     "w": "in",
+     "start": 43.32,
+     "end": 43.54
+    },
+    {
+     "w": "use?",
+     "start": 43.54,
+     "end": 43.99
+    },
+    {
+     "w": "Search",
+     "start": 44.71,
+     "end": 45.14
+    },
+    {
+     "w": "it,",
+     "start": 45.14,
+     "end": 45.32
+    },
+    {
+     "w": "see",
+     "start": 45.32,
+     "end": 45.46
+    },
+    {
+     "w": "which",
+     "start": 45.46,
+     "end": 45.68
+    },
+    {
+     "w": "process",
+     "start": 45.68,
+     "end": 46.22
+    },
+    {
+     "w": "owns",
+     "start": 46.22,
+     "end": 46.48
+    },
+    {
+     "w": "it,",
+     "start": 46.48,
+     "end": 46.56
+    },
+    {
+     "w": "and",
+     "start": 46.77,
+     "end": 46.92
+    },
+    {
+     "w": "close",
+     "start": 46.92,
+     "end": 47.18
+    },
+    {
+     "w": "the",
+     "start": 47.18,
+     "end": 47.28
+    },
+    {
+     "w": "connection.",
+     "start": 47.28,
+     "end": 48.04
+    }
+   ]
+  },
+  {
+   "text": "By the project's own benchmark, a cold start takes 739 milliseconds, against almost three seconds for Task Manager. Sorting by process ID takes 52 milliseconds against 871.",
+   "start": 48.8,
+   "end": 61.95,
+   "words": [
+    {
+     "w": "By",
+     "start": 48.8,
+     "end": 48.92
+    },
+    {
+     "w": "the",
+     "start": 48.92,
+     "end": 49.04
+    },
+    {
+     "w": "project's",
+     "start": 49.04,
+     "end": 49.54
+    },
+    {
+     "w": "own",
+     "start": 49.54,
+     "end": 49.74
+    },
+    {
+     "w": "benchmark,",
+     "start": 49.74,
+     "end": 50.25
+    },
+    {
+     "w": "a",
+     "start": 50.61,
+     "end": 50.68
+    },
+    {
+     "w": "cold",
+     "start": 50.68,
+     "end": 51.1
+    },
+    {
+     "w": "start",
+     "start": 51.1,
+     "end": 51.41
+    },
+    {
+     "w": "takes",
+     "start": 51.41,
+     "end": 51.7
+    },
+    {
+     "w": "739",
+     "start": 51.7,
+     "end": 52.8,
+     "syl": [
+      [
+       51.7,
+       51.98
+      ],
+      [
+       51.98,
+       52.26
+      ],
+      [
+       52.26,
+       52.56
+      ],
+      [
+       52.56,
+       52.8
+      ]
+     ]
+    },
+    {
+     "w": "milliseconds,",
+     "start": 52.8,
+     "end": 53.46
+    },
+    {
+     "w": "against",
+     "start": 53.74,
+     "end": 54.12
+    },
+    {
+     "w": "almost",
+     "start": 54.12,
+     "end": 54.46
+    },
+    {
+     "w": "three",
+     "start": 54.46,
+     "end": 54.68
+    },
+    {
+     "w": "seconds",
+     "start": 54.68,
+     "end": 55.06
+    },
+    {
+     "w": "for",
+     "start": 55.06,
+     "end": 55.19
+    },
+    {
+     "w": "Task",
+     "start": 55.19,
+     "end": 55.54
+    },
+    {
+     "w": "Manager.",
+     "start": 55.54,
+     "end": 56.0
+    },
+    {
+     "w": "Sorting",
+     "start": 56.89,
+     "end": 57.32
+    },
+    {
+     "w": "by",
+     "start": 57.32,
+     "end": 57.52
+    },
+    {
+     "w": "process",
+     "start": 57.52,
+     "end": 58.17
+    },
+    {
+     "w": "ID",
+     "start": 58.17,
+     "end": 58.72,
+     "syl": [
+      [
+       58.17,
+       58.34
+      ],
+      [
+       58.34,
+       58.72
+      ]
+     ]
+    },
+    {
+     "w": "takes",
+     "start": 58.72,
+     "end": 59.04
+    },
+    {
+     "w": "52",
+     "start": 59.04,
+     "end": 59.54,
+     "syl": [
+      [
+       59.04,
+       59.33
+      ],
+      [
+       59.33,
+       59.54
+      ]
+     ]
+    },
+    {
+     "w": "milliseconds",
+     "start": 59.54,
+     "end": 60.32
+    },
+    {
+     "w": "against",
+     "start": 60.32,
+     "end": 60.77
+    },
+    {
+     "w": "871.",
+     "start": 60.77,
+     "end": 61.95,
+     "syl": [
+      [
+       60.77,
+       61.0
+      ],
+      [
+       61.0,
+       61.29
+      ],
+      [
+       61.29,
+       61.66
+      ],
+      [
+       61.66,
+       61.95
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. It's Windows only, and the official releases aren't code-signed yet. The benchmark is the author's own, on two PCs and an older build. And history only records while Argus is running.",
+   "start": 63.19,
+   "end": 76.72,
+   "words": [
+    {
+     "w": "Now",
+     "start": 63.19,
+     "end": 63.54
+    },
+    {
+     "w": "the",
+     "start": 63.54,
+     "end": 63.66
+    },
+    {
+     "w": "catch.",
+     "start": 63.66,
+     "end": 64.54
+    },
+    {
+     "w": "It's",
+     "start": 64.95,
+     "end": 65.14
+    },
+    {
+     "w": "Windows",
+     "start": 65.14,
+     "end": 65.62
+    },
+    {
+     "w": "only,",
+     "start": 65.62,
+     "end": 66.07
+    },
+    {
+     "w": "and",
+     "start": 66.07,
+     "end": 66.22
+    },
+    {
+     "w": "the",
+     "start": 66.22,
+     "end": 66.34
+    },
+    {
+     "w": "official",
+     "start": 66.34,
+     "end": 66.7
+    },
+    {
+     "w": "releases",
+     "start": 66.7,
+     "end": 67.24
+    },
+    {
+     "w": "aren't",
+     "start": 67.24,
+     "end": 67.52
+    },
+    {
+     "w": "code-signed",
+     "start": 67.52,
+     "end": 68.12,
+     "syl": [
+      [
+       67.52,
+       67.76
+      ],
+      [
+       67.76,
+       68.12
+      ]
+     ]
+    },
+    {
+     "w": "yet.",
+     "start": 68.12,
+     "end": 68.31
+    },
+    {
+     "w": "The",
+     "start": 69.34,
+     "end": 69.5
+    },
+    {
+     "w": "benchmark",
+     "start": 69.5,
+     "end": 70.04
+    },
+    {
+     "w": "is",
+     "start": 70.04,
+     "end": 70.13
+    },
+    {
+     "w": "the",
+     "start": 70.13,
+     "end": 70.3
+    },
+    {
+     "w": "author's",
+     "start": 70.3,
+     "end": 70.62
+    },
+    {
+     "w": "own,",
+     "start": 70.62,
+     "end": 70.89
+    },
+    {
+     "w": "on",
+     "start": 71.1,
+     "end": 71.28
+    },
+    {
+     "w": "two",
+     "start": 71.28,
+     "end": 71.48
+    },
+    {
+     "w": "PCs",
+     "start": 71.48,
+     "end": 72.3,
+     "syl": [
+      [
+       71.48,
+       71.78
+      ],
+      [
+       71.78,
+       72.12
+      ],
+      [
+       72.12,
+       72.3
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 72.3,
+     "end": 72.4
+    },
+    {
+     "w": "an",
+     "start": 72.4,
+     "end": 72.54
+    },
+    {
+     "w": "older",
+     "start": 72.54,
+     "end": 72.8
+    },
+    {
+     "w": "build.",
+     "start": 72.8,
+     "end": 73.13
+    },
+    {
+     "w": "And",
+     "start": 74.09,
+     "end": 74.24
+    },
+    {
+     "w": "history",
+     "start": 74.24,
+     "end": 74.68
+    },
+    {
+     "w": "only",
+     "start": 74.68,
+     "end": 74.98
+    },
+    {
+     "w": "records",
+     "start": 74.98,
+     "end": 75.54
+    },
+    {
+     "w": "while",
+     "start": 75.54,
+     "end": 75.88
+    },
+    {
+     "w": "Argus",
+     "start": 75.88,
+     "end": 76.22
+    },
+    {
+     "w": "is",
+     "start": 76.22,
+     "end": 76.36
+    },
+    {
+     "w": "running.",
+     "start": 76.36,
+     "end": 76.72
+    }
+   ]
+  },
+  {
+   "text": "That's Argus: free, open source under the AGPL, and it remembers. Subscribe for a new tool every day.",
+   "start": 78.18,
+   "end": 85.2,
+   "words": [
+    {
+     "w": "That's",
+     "start": 78.18,
+     "end": 78.54
+    },
+    {
+     "w": "Argus:",
+     "start": 78.54,
+     "end": 78.97
+    },
+    {
+     "w": "free,",
+     "start": 78.97,
+     "end": 79.34
+    },
+    {
+     "w": "open",
+     "start": 79.34,
+     "end": 79.74
+    },
+    {
+     "w": "source",
+     "start": 79.74,
+     "end": 80.06
+    },
+    {
+     "w": "under",
+     "start": 80.06,
+     "end": 80.36
+    },
+    {
+     "w": "the",
+     "start": 80.36,
+     "end": 80.44
+    },
+    {
+     "w": "AGPL,",
+     "start": 80.44,
+     "end": 81.09,
+     "syl": [
+      [
+       80.44,
+       80.5
+      ],
+      [
+       80.5,
+       80.6
+      ],
+      [
+       80.6,
+       80.86
+      ],
+      [
+       80.86,
+       81.09
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 81.22,
+     "end": 81.36
+    },
+    {
+     "w": "it",
+     "start": 81.36,
+     "end": 81.42
+    },
+    {
+     "w": "remembers.",
+     "start": 81.42,
+     "end": 82.1
+    },
+    {
+     "w": "Subscribe",
+     "start": 82.95,
+     "end": 83.62
+    },
+    {
+     "w": "for",
+     "start": 83.62,
+     "end": 83.74
+    },
+    {
+     "w": "a",
+     "start": 83.74,
+     "end": 83.78
+    },
+    {
+     "w": "new",
+     "start": 83.78,
+     "end": 83.98
+    },
+    {
+     "w": "tool",
+     "start": 83.98,
+     "end": 84.44
+    },
+    {
+     "w": "every",
+     "start": 84.44,
+     "end": 84.7
+    },
+    {
+     "w": "day.",
+     "start": 84.7,
+     "end": 85.2
+    }
+   ]
+  }
+ ]
+}
