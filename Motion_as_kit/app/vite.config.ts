@@ -44,6 +44,8 @@ function repoAssets(): Plugin {
 export default defineConfig({
   root: '.',
   publicDir: 'public',
+  // VITE_CACHE_DIR: render runs that start their own server with --bypass-lock use a private dependency cache
+  cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   plugins: [repoAssets()],
   define: { __EPISODE__: JSON.stringify(epConfig) },
   // PDOOM_NO_HMR=1: no live reload (export renders must not reload mid-run when a file changes)

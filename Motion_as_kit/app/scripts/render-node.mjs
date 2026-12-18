@@ -3,12 +3,24 @@
 // pipe and WebSocket transports both hang under Bun there). Same modes and flags as render.ts:
 //   stills: node scripts/render-node.mjs stills --t 1.5,23 [--only id1,id2] [--out dir] [--samples 4]
 //   sheet:  node scripts/render-node.mjs sheet --times a,b,c [--cols 4] [--out file.png]
-//   video:  node scripts/render-node.mjs video [--from 0] [--to 90] [--fps 60] [--samples 4] [--shutter 0.5] [--crf 17] [--out ../out/video.mp4] [--noaudio]
+//   video:  node scripts/render-node.mjs video [--from 0] [--to 90] [--fps 60] [--samples 4] [--shutter 0.5] [--crf 17] [--preset medium] [--tune grain|none] [--out ../out/video.mp4] [--noaudio]
+//   parts:  node scripts/render-node.mjs parts --fps 30 --part-sec 10 --samples 4 --noaudio   (one browser, resumable parts, joined at the end)
+//   fanout: node scripts/render-node.mjs fanout --workers 3 --fps 30 --part-sec 5 --samples 4 --noaudio [--crf 18 --preset veryfast]
+//           one Vite server, a pool of --workers browsers each rendering one part at a time (dynamic: a free worker takes the next part),
+//           then the join. Resumable (finished parts are kept); parts.json remembers the settings and a hash of the episode's sources, and a
+//           run with other settings or after a plate edit starts from scratch; an edit DURING a run stops it. `join` = only the join step.
+//   perf:   node scripts/render-node.mjs perf --from 0 --to 3 --samples 4        (ms per frame, one browser)
+// Every mode takes --url http://localhost:PORT to use a Vite server that is already running for THIS episode instead of starting one.
+// Without --url a private server is started with --bypass-lock and its own dependency cache, so it does not clash with a preview server
+// or another render of a different episode.
 // Frames reach ffmpeg over HTTP: the page POSTs each raw frame, the reply comes once ffmpeg took it.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, existsSync, writeFileSync, renameSync, readdirSync } from 'node:fs';
+import { createServer as createNetServer } from 'node:net';
+import { createHash } from 'node:crypto';
+import { mkdirSync, existsSync, writeFileSync, renameSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,12 +46,21 @@ async function reachable(url) {
   try { const r = await fetch(url, { signal: AbortSignal.timeout(1500) }); return r.ok; } catch { return false; }
 }
 
+const freePort = () => new Promise((res, rej) => {
+  const srv = createNetServer();
+  srv.once('error', rej);
+  srv.listen(0, '127.0.0.1', () => { const { port } = srv.address(); srv.close(() => res(port)); });
+});
+
 async function startVite() {
-  const port = 5300 + Math.floor(Math.random() * 500);
-  const proc = spawn(process.execPath, [path.join(APP, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort'], { cwd: APP, stdio: 'ignore', env: { ...process.env, PDOOM_NO_HMR: '1' } });
-  const url = `http://localhost:${port}`;
-  for (let i = 0; i < 300 && !(await reachable(url)); i++) await sleep(100);
-  return { url, stop: () => proc.kill() };
+  if (opt('url')) return { url: opt('url'), stop: () => {} };
+  const port = await freePort();
+  const cache = path.join(tmpdir(), `vite-cache-${EPISODE}-${process.pid}`);
+  const proc = spawn(process.execPath, [path.join(APP, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { cwd: APP, stdio: 'ignore', env: { ...process.env, PDOOM_NO_HMR: '1', VITE_CACHE_DIR: cache } });
+  const url = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 600 && !(await reachable(url)); i++) await sleep(100);
+  if (!(await reachable(url))) { proc.kill(); throw new Error(`vite did not start on ${url}`); }
+  return { url, stop: () => { proc.kill(); try { rmSync(cache, { recursive: true, force: true }); } catch {} } };
 }
 
 async function openPage(url) {
@@ -106,7 +127,7 @@ async function video(page, from, to, fps, out) {
   const args = ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${OW}x${OH}`, '-r', String(fps), '-i', 'pipe:0'];
   const audio = path.join(EP, 'audio/voiceover.mp3');
   if (!flag('noaudio')) args.push('-ss', String(from), '-t', String(to - from), '-i', audio);
-  args.push('-vf', 'vflip,scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709', '-c:v', 'libx264', '-preset', opt('preset', 'medium'), '-crf', opt('crf', '17'), '-pix_fmt', 'yuv420p', '-tune', 'grain', '-x264-params', opt('x264', 'aq-mode=3'));
+  args.push('-vf', 'vflip,scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-c:v', 'libx264', '-preset', opt('preset', 'medium'), '-crf', opt('crf', '17'), '-pix_fmt', 'yuv420p', ...(opt('tune', 'grain') === 'none' ? [] : ['-tune', opt('tune', 'grain')]), '-x264-params', opt('x264', 'aq-mode=3'));
   if (!flag('noaudio')) args.push('-c:a', 'aac', '-b:a', '256k', '-shortest');
   args.push('-movflags', '+faststart', out);
   const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -152,6 +173,112 @@ async function video(page, from, to, fps, out) {
   server.close();
   console.log(`\nwrote ${out} (${frames} frames in ${((performance.now() - t0) / 1000).toFixed(1)}s)`);
   console.log(`sub-frames per frame: ${JSON.stringify(used)}`);
+}
+
+// ------------------------------------------------------------------ fanout: several browsers, one server
+/** A hash of everything that decides how the episode looks: its sources and data, the shared engine and kit. */
+function sourceHash() {
+  const h = createHash('sha1');
+  const walk = (d, keep) => {
+    if (!existsSync(d)) return;
+    for (const n of readdirSync(d).sort()) {
+      if (n === 'out' || n === 'work' || n === 'node_modules' || n === 'audio') continue;
+      const f = path.join(d, n), st = statSync(f);
+      if (st.isDirectory()) walk(f, keep);
+      else if (keep(n)) { h.update(path.relative(ROOT, f)); h.update(readFileSync(f)); }
+    }
+  };
+  walk(EP, (n) => /\.(ts|json|mjs)$/.test(n) && n !== 'parts.json');
+  walk(path.join(APP, 'src'), (n) => /\.(ts|glsl)$/.test(n));
+  h.update(readFileSync(path.join(APP, 'vite.config.ts')));
+  const music = path.join(EP, 'audio', 'voiceover.mp3');
+  if (existsSync(music)) h.update(String(statSync(music).size));
+  return h.digest('hex').slice(0, 16);
+}
+
+function joinParts(dir, out) {
+  const files = readdirSync(dir).filter((n) => /^part_\d+\.mp4$/.test(n)).sort().map((n) => path.join(dir, n));
+  if (!files.length) throw new Error(`no parts in ${dir}`);
+  writeFileSync(path.join(dir, 'list.txt'), files.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'));
+  return new Promise((res, rej) => {
+    const p = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'), '-c', 'copy', '-movflags', '+faststart', out], { stdio: 'inherit' });
+    p.on('close', (code) => (code === 0 ? res(files.length) : rej(new Error(`concat failed (${code})`))));
+  });
+}
+
+async function fanout() {
+  const workers = +opt('workers', '3'), fps = +opt('fps', '30'), partSec = +opt('part-sec', '5');
+  const dur = Math.min(JSON.parse(readFileSync(path.join(EP, 'data/audio.json'), 'utf8')).duration, +opt('to', '1e9')); // --to: a short trial run
+  const total = Math.round(dur * fps), per = Math.max(1, Math.round(partSec * fps));
+  const out = path.resolve(opt('out', path.join(EP, 'out/picture.mp4')));
+  const dir = out.replace(/\.mp4$/, '_parts');
+  const settings = { fps, per, total, samples: opt('samples', '1'), shutter: SHUTTER, crf: opt('crf', '17'), preset: opt('preset', 'medium'), tune: opt('tune', 'grain'), x264: opt('x264', 'aq-mode=3'), only: opt('only', '') };
+  const hash = sourceHash();
+  const metaFile = path.join(dir, 'parts.json');
+  ensureDir(dir);
+  if (existsSync(metaFile)) {
+    const old = JSON.parse(readFileSync(metaFile, 'utf8'));
+    if (flag('force') || old.hash !== hash || JSON.stringify(old.settings) !== JSON.stringify(settings)) {
+      console.log(flag('force') ? 'forced: starting from scratch' : `settings or sources changed since the parts in ${dir} were made (${old.hash} -> ${hash}): starting from scratch`);
+      for (const n of readdirSync(dir)) rmSync(path.join(dir, n), { recursive: true, force: true });
+    }
+  }
+  writeFileSync(metaFile, JSON.stringify({ hash, settings, started: new Date().toISOString() }));
+  for (const n of readdirSync(dir)) if (n.endsWith('.tmp.mp4')) rmSync(path.join(dir, n));
+  const parts = [];
+  for (let n0 = 0, k = 0; n0 < total; n0 += per, k++) parts.push({ k, n0, n1: Math.min(total, n0 + per), f: path.join(dir, `part_${String(k).padStart(3, '0')}.mp4`), tries: 0 });
+  const todo = parts.filter((p) => !existsSync(p.f));
+  console.log(`episode ${EPISODE}: ${total} frames at ${fps} fps in ${parts.length} parts of ${per} frames (${parts.length - todo.length} done already), ${workers} workers, samples ${settings.samples}, source hash ${hash}`);
+  const { url, stop } = await startVite();
+  const t0 = performance.now();
+  let done = 0, doneFrames = 0, failed = null, changed = false;
+  const queue = [...todo];
+  const childArgs = (p) => ['video', '--from', String(p.n0 / fps), '--to', String(p.n1 / fps), '--fps', String(fps), '--samples', settings.samples, '--shutter', String(SHUTTER), '--crf', settings.crf, '--preset', settings.preset, '--tune', settings.tune, '--x264', settings.x264, '--noaudio', '--url', url, '--out', p.f.replace(/\.mp4$/, '.tmp.mp4'), ...(settings.only ? ['--only', settings.only] : [])];
+  const runPart = (p, w) => new Promise((res) => {
+    const ts = performance.now();
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...childArgs(p)], { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
+    let tail = '';
+    for (const st of [child.stdout, child.stderr]) st.on('data', (d) => { tail = (tail + d.toString()).slice(-1500); });
+    child.on('close', (code) => {
+      const tmp = p.f.replace(/\.mp4$/, '.tmp.mp4');
+      if (code === 0 && existsSync(tmp)) {
+        renameSync(tmp, p.f);
+        done++; doneFrames += p.n1 - p.n0;
+        const el = (performance.now() - t0) / 1000, rate = doneFrames / el, left = queue.length + [...running].length;
+        console.log(`part ${p.k} (frames ${p.n0}-${p.n1 - 1}) done by worker ${w} in ${((performance.now() - ts) / 1000).toFixed(0)}s; ${done}/${todo.length} parts, ${rate.toFixed(2)} fps overall, eta ${(((todo.length - done) * per) / Math.max(rate, 1e-6) / 60).toFixed(0)} min`);
+        if (sourceHash() !== hash) { changed = true; console.error('!! the episode sources changed during the render: stopping (parts made so far are inconsistent; start again)'); }
+      } else {
+        p.tries++;
+        console.error(`part ${p.k} failed (exit ${code}), try ${p.tries}:\n${tail}`);
+        if (p.tries < 3) queue.unshift(p); else failed = p;
+      }
+      res();
+    });
+  });
+  const running = new Set();
+  await new Promise((resolve) => {
+    const pump = () => {
+      while (!failed && !changed && running.size < workers && queue.length) {
+        const p = queue.shift(), w = [...Array(workers).keys()].find((i) => ![...running].some((r) => r.w === i));
+        const rec = { w };
+        running.add(rec);
+        runPart(p, w).then(() => { running.delete(rec); pump(); });
+      }
+      if (!running.size && (failed || changed || !queue.length)) resolve();
+    };
+    pump();
+  });
+  stop();
+  if (failed || changed) throw new Error(failed ? `part ${failed.k} failed 3 times` : 'sources changed during the render');
+  const n = await joinParts(dir, out);
+  console.log(`joined ${n} parts into ${out} (${((performance.now() - t0) / 60000).toFixed(1)} min)`);
+}
+
+if (mode === 'fanout') { await fanout(); process.exit(0); }
+if (mode === 'join') {
+  const out = path.resolve(opt('out', path.join(EP, 'out/picture.mp4')));
+  console.log(`joined ${await joinParts(out.replace(/\.mp4$/, '_parts'), out)} parts into ${out}`);
+  process.exit(0);
 }
 
 const { url, stop } = await startVite();
