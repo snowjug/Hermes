@@ -447,7 +447,9 @@ def _open_draft(page, title: str, timeout_ms: int):
         page.wait_for_timeout(5000)
         _dismiss_interstitials(page)
         row = page.locator("ytcp-video-row", has_text=title).first
-        if not row.count():
+        try:
+            row.wait_for(state="attached", timeout=40_000)  # the list loads slowly on a busy machine
+        except Exception:  # noqa: BLE001
             continue
         row.hover()
         button = row.get_by_text("Edit draft", exact=False).first
