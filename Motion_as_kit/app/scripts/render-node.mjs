@@ -9,6 +9,9 @@
 //           one Vite server, a pool of --workers browsers each rendering one part at a time (dynamic: a free worker takes the next part),
 //           then the join. Resumable (finished parts are kept); parts.json remembers the settings and a hash of the episode's sources, and a
 //           run with other settings or after a plate edit starts from scratch; an edit DURING a run stops it. `join` = only the join step.
+//           After a plate fix: `--adopt --redo "12-30,55-60"` keeps the finished parts, deletes only the parts overlapping those time ranges
+//           (seconds) and renders them again under the new source hash. `--samples-map "6-12:8,30-36:6"` raises the motion-blur samples of the
+//           parts overlapping a range (a part whose recorded samples differ from the wanted ones is rendered again).
 //   perf:   node scripts/render-node.mjs perf --from 0 --to 3 --samples 4        (ms per frame, one browser)
 // Every mode takes --url http://localhost:PORT to use a Vite server that is already running for THIS episode instead of starting one.
 // Without --url a private server is started with --bypass-lock and its own dependency cache, so it does not clash with a preview server
@@ -176,23 +179,38 @@ async function video(page, from, to, fps, out) {
 }
 
 // ------------------------------------------------------------------ fanout: several browsers, one server
-/** A hash of everything that decides how the episode looks: its sources and data, the shared engine and kit. */
+/**
+ * A hash of everything that decides how the episode looks: the files its plates import (followed through the @ep, @kit and @engine
+ * aliases and relative paths), its config and its data. A file nobody imports (a new kit module for the next episode) does not count.
+ */
 function sourceHash() {
   const h = createHash('sha1');
-  const walk = (d, keep) => {
-    if (!existsSync(d)) return;
-    for (const n of readdirSync(d).sort()) {
-      if (n === 'out' || n === 'work' || n === 'node_modules' || n === 'audio') continue;
-      const f = path.join(d, n), st = statSync(f);
-      if (st.isDirectory()) walk(f, keep);
-      else if (keep(n)) { h.update(path.relative(ROOT, f)); h.update(readFileSync(f)); }
+  const roots = { '@ep': EP, '@kit': path.join(APP, 'src/scenes'), '@engine': path.join(APP, 'src/engine'), '@root': ROOT };
+  const seen = new Set();
+  const resolve = (spec, from) => {
+    let base = null;
+    for (const [k, dir] of Object.entries(roots)) if (spec === k || spec.startsWith(k + '/')) base = path.join(dir, spec.slice(k.length));
+    if (!base && spec.startsWith('.')) base = path.resolve(path.dirname(from), spec);
+    if (!base) return null;
+    for (const c of [base, base + '.ts', path.join(base, 'index.ts')]) if (existsSync(c) && statSync(c).isFile()) return c;
+    return null;
+  };
+  const visit = (f) => {
+    if (seen.has(f)) return;
+    seen.add(f);
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) { const r = resolve(m[1], f); if (r) visit(r); }
+    if (f.startsWith(EP) && /import\.meta\.glob/.test(src)) {
+      const sc = path.join(EP, 'scenes');
+      if (existsSync(sc)) for (const n of readdirSync(sc)) if (n.endsWith('.ts')) visit(path.join(sc, n));
     }
   };
-  walk(EP, (n) => /\.(ts|json|mjs)$/.test(n) && n !== 'parts.json');
-  walk(path.join(APP, 'src'), (n) => /\.(ts|glsl)$/.test(n));
-  h.update(readFileSync(path.join(APP, 'vite.config.ts')));
-  const music = path.join(EP, 'audio', 'voiceover.mp3');
-  if (existsSync(music)) h.update(String(statSync(music).size));
+  for (const n of ['timeline.ts', 'main.ts']) if (existsSync(path.join(APP, 'src', n))) visit(path.join(APP, 'src', n));
+  visit(path.join(EP, 'timeline.ts'));
+  const files = [...seen, path.join(EP, 'episode.json'), path.join(EP, 'data/lyrics.json'), path.join(EP, 'data/audio.json'), path.join(APP, 'vite.config.ts')].filter((f) => existsSync(f)).sort();
+  for (const f of files) { h.update(path.relative(ROOT, f)); h.update(readFileSync(f)); }
+  const vo = path.join(EP, 'audio', 'voiceover.mp3');
+  if (existsSync(vo)) h.update(String(statSync(vo).size));
   return h.digest('hex').slice(0, 16);
 }
 
@@ -212,28 +230,46 @@ async function fanout() {
   const total = Math.round(dur * fps), per = Math.max(1, Math.round(partSec * fps));
   const out = path.resolve(opt('out', path.join(EP, 'out/picture.mp4')));
   const dir = out.replace(/\.mp4$/, '_parts');
-  const settings = { fps, per, total, samples: opt('samples', '1'), shutter: SHUTTER, crf: opt('crf', '17'), preset: opt('preset', 'medium'), tune: opt('tune', 'grain'), x264: opt('x264', 'aq-mode=3'), only: opt('only', '') };
+  const settings = { fps, per, total, shutter: SHUTTER, crf: opt('crf', '17'), preset: opt('preset', 'medium'), tune: opt('tune', 'grain'), x264: opt('x264', 'aq-mode=3'), only: opt('only', '') };
+  // --samples N is the default; --samples-map "6-12:8,30-36:6" raises the samples of every part that overlaps a range (whip pans, fast sections)
+  const sMap = opt('samples-map', '').split(',').filter(Boolean).map((r) => { const m = r.match(/^([\d.]+)-([\d.]+):(\d+)$/); if (!m) throw new Error(`bad --samples-map entry ${r}`); return { a: +m[1], b: +m[2], s: +m[3] }; });
+  const baseSamples = opt('samples', '1');
+  const samplesFor = (p) => (baseSamples === 'auto' ? 'auto' : String(Math.max(+baseSamples, ...sMap.filter((r) => r.a < p.n1 / fps && r.b > p.n0 / fps).map((r) => r.s))));
+  // --redo "12-30,55-60": delete the finished parts that overlap these time ranges (seconds) so they are rendered again
+  const redo = opt('redo', '').split(',').filter(Boolean).map((r) => { const m = r.match(/^([\d.]+)-([\d.]+)$/); if (!m) throw new Error(`bad --redo entry ${r}`); return { a: +m[1], b: +m[2] }; });
   const hash = sourceHash();
   const metaFile = path.join(dir, 'parts.json');
   ensureDir(dir);
+  let meta = { hash, settings, parts: {}, started: new Date().toISOString() };
   if (existsSync(metaFile)) {
     const old = JSON.parse(readFileSync(metaFile, 'utf8'));
-    if (flag('force') || old.hash !== hash || JSON.stringify(old.settings) !== JSON.stringify(settings)) {
-      console.log(flag('force') ? 'forced: starting from scratch' : `settings or sources changed since the parts in ${dir} were made (${old.hash} -> ${hash}): starting from scratch`);
+    const sameSettings = JSON.stringify(old.settings) === JSON.stringify(settings);
+    if (flag('force') || !sameSettings || (old.hash !== hash && !flag('adopt'))) {
+      console.log(flag('force') ? 'forced: starting from scratch' : !sameSettings ? `render settings changed since the parts in ${dir} were made: starting from scratch` : `sources changed since the parts in ${dir} were made (${old.hash} -> ${hash}): starting from scratch (use --adopt --redo <ranges> to keep the unaffected parts)`);
       for (const n of readdirSync(dir)) rmSync(path.join(dir, n), { recursive: true, force: true });
+    } else {
+      meta = { ...old, hash, parts: old.parts ?? {} };
+      if (old.hash !== hash) console.log(`--adopt: sources changed (${old.hash} -> ${hash}); keeping the finished parts that are not in --redo`);
     }
   }
-  writeFileSync(metaFile, JSON.stringify({ hash, settings, started: new Date().toISOString() }));
   for (const n of readdirSync(dir)) if (n.endsWith('.tmp.mp4')) rmSync(path.join(dir, n));
   const parts = [];
   for (let n0 = 0, k = 0; n0 < total; n0 += per, k++) parts.push({ k, n0, n1: Math.min(total, n0 + per), f: path.join(dir, `part_${String(k).padStart(3, '0')}.mp4`), tries: 0 });
+  for (const p of parts) {
+    p.samples = samplesFor(p);
+    if (!existsSync(p.f)) continue;
+    const rec = meta.parts[p.k];
+    const hit = redo.some((r) => r.a < p.n1 / fps && r.b > p.n0 / fps);
+    if (hit || (rec && rec.samples !== p.samples)) { rmSync(p.f); delete meta.parts[p.k]; console.log(`part ${p.k}: ${hit ? 'in --redo' : 'samples changed'}, will be rendered again`); }
+  }
+  writeFileSync(metaFile, JSON.stringify(meta));
   const todo = parts.filter((p) => !existsSync(p.f));
-  console.log(`episode ${EPISODE}: ${total} frames at ${fps} fps in ${parts.length} parts of ${per} frames (${parts.length - todo.length} done already), ${workers} workers, samples ${settings.samples}, source hash ${hash}`);
+  console.log(`episode ${EPISODE}: ${total} frames at ${fps} fps in ${parts.length} parts of ${per} frames (${parts.length - todo.length} done already), ${workers} workers, samples ${baseSamples}${sMap.length ? ` (map ${opt('samples-map')})` : ''}, source hash ${hash}`);
   const { url, stop } = await startVite();
   const t0 = performance.now();
   let done = 0, doneFrames = 0, failed = null, changed = false;
   const queue = [...todo];
-  const childArgs = (p) => ['video', '--from', String(p.n0 / fps), '--to', String(p.n1 / fps), '--fps', String(fps), '--samples', settings.samples, '--shutter', String(SHUTTER), '--crf', settings.crf, '--preset', settings.preset, '--tune', settings.tune, '--x264', settings.x264, '--noaudio', '--url', url, '--out', p.f.replace(/\.mp4$/, '.tmp.mp4'), ...(settings.only ? ['--only', settings.only] : [])];
+  const childArgs = (p) => ['video', '--from', String(p.n0 / fps), '--to', String(p.n1 / fps), '--fps', String(fps), '--samples', p.samples, '--shutter', String(SHUTTER), '--crf', settings.crf, '--preset', settings.preset, '--tune', settings.tune, '--x264', settings.x264, '--noaudio', '--url', url, '--out', p.f.replace(/\.mp4$/, '.tmp.mp4'), ...(settings.only ? ['--only', settings.only] : [])];
   const runPart = (p, w) => new Promise((res) => {
     const ts = performance.now();
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...childArgs(p)], { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
@@ -243,6 +279,7 @@ async function fanout() {
       const tmp = p.f.replace(/\.mp4$/, '.tmp.mp4');
       if (code === 0 && existsSync(tmp)) {
         renameSync(tmp, p.f);
+        meta.parts[p.k] = { samples: p.samples, hash }; writeFileSync(metaFile, JSON.stringify(meta));
         done++; doneFrames += p.n1 - p.n0;
         const el = (performance.now() - t0) / 1000, rate = doneFrames / el, left = queue.length + [...running].length;
         console.log(`part ${p.k} (frames ${p.n0}-${p.n1 - 1}) done by worker ${w} in ${((performance.now() - ts) / 1000).toFixed(0)}s; ${done}/${todo.length} parts, ${rate.toFixed(2)} fps overall, eta ${(((todo.length - done) * per) / Math.max(rate, 1e-6) / 60).toFixed(0)} min`);
