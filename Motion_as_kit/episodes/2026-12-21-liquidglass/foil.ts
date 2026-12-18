@@ -66,7 +66,7 @@ export function paintFace(s: CardSpec, k = 1) {
   c.font = font(MONOB, 27); c.fillStyle = '#4B3B6B';
   c.fillText(s.foot ?? 'REACT 19 · TAILWIND V4' + (s.sdk ? ' · UI SDK BETA' : ''), 72, 1066);
   // sparkles
-  for (const [x, y, r] of [[700, 96, 22], [772, 150, 12], [120, 1112, 14], [716, 1110, 18]] as const) { c.fillStyle = '#C99A2E'; star4(c, x, y, r); c.fill(); m.fillStyle = '#fff'; star4(m, x, y, r); m.fill(); }
+  for (const [x, y, r] of [[728, 152, 20], [780, 128, 11], [120, 1112, 14], [716, 1110, 18]] as const) { c.fillStyle = '#C99A2E'; star4(c, x, y, r); c.fill(); m.fillStyle = '#fff'; star4(m, x, y, r); m.fill(); }
   return { face, mask: fm };
 }
 
@@ -130,6 +130,17 @@ export function tex(cv: HTMLCanvasElement, srgb = true) {
 }
 
 // ------------------------------------------------------------------ the foil card
+/** a prismatic palette (magenta, cyan, violet, gold, back to magenta): no yellow-green, so the foil never goes olive */
+export const PRISM_GLSL = /* glsl */ `
+vec3 prism(float x) {
+  float k = fract(x) * 4.0;
+  vec3 c0 = vec3(1.0, 0.30, 0.72), c1 = vec3(0.22, 0.86, 1.0), c2 = vec3(0.56, 0.40, 1.0), c3 = vec3(1.0, 0.80, 0.34);
+  vec3 a = mix(c0, c1, smoothstep(0.0, 1.0, k));
+  vec3 b = mix(c1, c2, smoothstep(0.0, 1.0, k - 1.0));
+  vec3 c = mix(c2, c3, smoothstep(0.0, 1.0, k - 2.0));
+  vec3 d = mix(c3, c0, smoothstep(0.0, 1.0, k - 3.0));
+  return k < 1.0 ? a : (k < 2.0 ? b : (k < 3.0 ? c : d));
+}`;
 const CARD_VERT = /* glsl */ `
 varying vec2 vUv; varying vec3 vWorld; varying vec3 vN;
 void main() {
@@ -141,6 +152,7 @@ void main() {
 }`;
 const CARD_FRAG = /* glsl */ `
 ${GLSL_COMMON}
+${PRISM_GLSL}
 uniform sampler2D uFace; uniform sampler2D uMask; uniform sampler2D uArt; uniform sampler2D uBack; uniform sampler2D uBackMask;
 uniform vec4 uArtRect; uniform vec2 uSize; uniform float uTime; uniform float uFoil; uniform float uArtOn; uniform float uAlpha; uniform float uGlow; uniform float uSeed;
 varying vec2 vUv; varying vec3 vWorld; varying vec3 vN;
@@ -169,9 +181,9 @@ void main() {
   float t = uTime + uSeed * 7.0;
   // holographic foil: thin-film bands that follow the tilt of the card and slide across it
   float ph = dot(vUv - 0.5, vec2(1.3, 0.9)) * 2.2 + n.x * 2.4 + n.y * 1.6 + t * 0.045 + 0.12 * snoise(vUv * 3.0 + t * 0.05);
-  vec3 rainbow = 0.5 + 0.5 * cos(TAU * (ph + vec3(0.0, 0.33, 0.67)));
+  vec3 rainbow = prism(ph * 0.5);
   vec3 gold = toLinear(vec3(1.0, 0.78, 0.34));
-  vec3 foil = mix(gold, toLinear(rainbow), 0.62);
+  vec3 foil = mix(gold, toLinear(rainbow), 0.72);
   float sw = dot(vUv - 0.5, normalize(vec2(1.0, 0.55))) * 1.5 - (n.x * 1.6 + n.y * 1.0 + 0.3 * sin(t * 0.45));
   float band = exp(-sw * sw * 26.0);
   foil *= 0.62 + 1.25 * band;
@@ -250,8 +262,9 @@ export function makeDust(scene: THREE.Scene, n = 520) {
         vec3 p = position; p.x += sin(uTime * 0.17 + aSeed * 40.0) * 0.5; p.y += mod(uTime * (0.05 + 0.1 * aSeed) + aSeed * 11.0, 11.0) - 5.5 + sin(uTime * 0.3 + aSeed * 30.0) * 0.2;
         vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);
         float d = -mv.z;
-        gl_PointSize = max(1.5, (0.03 + 0.06 * aSeed) * uScale * 1.6 / max(d, 0.5));
+        gl_PointSize = max(4.0, (0.03 + 0.06 * aSeed) * uScale * 1.6 / max(d, 0.5));
         vA = (0.2 + 0.8 * aSeed) * smoothstep(0.5, 3.0, d) * exp(-d * 0.05) * (0.6 + 0.4 * sin(uTime * (1.0 + aSeed * 3.0) + aSeed * 50.0));
+        vA *= clamp(gl_PointSize / 9.0, 0.3, 1.0);
         vH = aSeed;
         gl_Position = projectionMatrix * mv;
       }`,
@@ -278,13 +291,15 @@ export function drawFoilCaps(c: CanvasRenderingContext2D, chunks: CapChunk[], t:
   drawCaps(c, chunks, t, {
     cx: W / 2, y, rise: 14,
     before: (c, b) => {
-      const g = c.createLinearGradient(0, b.y - 130, 0, b.y + 60);
-      g.addColorStop(0, 'rgba(15,10,24,0)'); g.addColorStop(1, `rgba(15,10,24,${0.78 * b.a * a0})`);
-      c.fillStyle = g; c.fillRect(0, b.y - 130, W, 190);
+      // a plum plate under the words: solid where the glyphs sit, fading up into the picture
+      const g = c.createLinearGradient(0, b.y - 150, 0, b.y + 60), k = b.a * a0;
+      g.addColorStop(0, 'rgba(15,10,24,0)'); g.addColorStop(0.3, `rgba(15,10,24,${0.6 * k})`); g.addColorStop(0.5, `rgba(15,10,24,${0.9 * k})`); g.addColorStop(1, `rgba(15,10,24,${0.97 * k})`);
+      c.fillStyle = g; c.fillRect(0, b.y - 150, W, 1080 - (b.y - 150));
     },
     word: (c, d) => {
       c.font = font(DISPN, d.size); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.globalAlpha = d.a * a0;
+      c.save(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = 'rgba(15,10,24,0.55)'; c.strokeText(d.s, d.x, d.y); c.restore();
       if (d.state === 'on') {
         const k = Math.min(1, d.age / 0.12);
         const grad = c.createLinearGradient(d.x, d.y - d.size, d.x + d.w, d.y);
@@ -293,7 +308,7 @@ export function drawFoilCaps(c: CanvasRenderingContext2D, chunks: CapChunk[], t:
         c.save(); c.shadowColor = 'rgba(255,200,87,0.75)'; c.shadowBlur = 22 * k;
         c.fillStyle = grad; c.fillText(d.s, d.x, d.y); c.restore();
       } else {
-        c.fillStyle = d.state === 'past' ? 'rgba(251,244,230,0.96)' : 'rgba(251,244,230,0.42)';
+        c.fillStyle = d.state === 'past' ? 'rgba(251,244,230,0.96)' : 'rgba(251,244,230,0.66)';
         c.fillText(d.s, d.x, d.y);
       }
       c.globalAlpha = 1;

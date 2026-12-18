@@ -2,471 +2,446 @@
  "source": "align_vo.py (wav2vec2-base-960h CTC)",
  "lines": [
   {
-   "text": "About 17 megabytes. That's DeskDive: a free app that lets an AI use your computer. Four steps, and one is delayed.",
+   "text": "About 17 megabytes. DeskDive: a free app that lets an AI use your computer. Four steps, and one is delayed.",
    "start": 0.2,
-   "end": 7.63,
+   "end": 7.39,
    "words": [
     {
      "w": "About",
      "start": 0.2,
-     "end": 0.47
+     "end": 0.58
     },
     {
      "w": "17",
-     "start": 0.47,
-     "end": 1.12
+     "start": 0.58,
+     "end": 1.14
     },
     {
      "w": "megabytes.",
-     "start": 1.12,
-     "end": 1.55
-    },
-    {
-     "w": "That's",
-     "start": 1.98,
-     "end": 2.24
+     "start": 1.14,
+     "end": 1.64
     },
     {
      "w": "DeskDive:",
-     "start": 2.24,
-     "end": 2.82,
+     "start": 2.06,
+     "end": 2.69,
      "syl": [
       [
-       2.24,
-       2.52
+       2.06,
+       2.37
       ],
       [
-       2.52,
-       2.82
+       2.37,
+       2.69
       ]
      ]
     },
     {
      "w": "a",
-     "start": 3.29,
-     "end": 3.42
+     "start": 3.07,
+     "end": 3.2
     },
     {
      "w": "free",
-     "start": 3.42,
-     "end": 3.67
+     "start": 3.2,
+     "end": 3.46
     },
     {
      "w": "app",
-     "start": 3.67,
-     "end": 3.92
+     "start": 3.46,
+     "end": 3.63
     },
     {
      "w": "that",
-     "start": 3.92,
-     "end": 4.1
+     "start": 3.63,
+     "end": 3.8
     },
     {
      "w": "lets",
-     "start": 4.1,
-     "end": 4.34
+     "start": 3.8,
+     "end": 4.02
     },
     {
      "w": "an",
-     "start": 4.34,
-     "end": 4.46
+     "start": 4.02,
+     "end": 4.14
     },
     {
      "w": "AI",
-     "start": 4.46,
-     "end": 5.04,
+     "start": 4.14,
+     "end": 4.72,
      "syl": [
       [
-       4.46,
-       4.82
+       4.14,
+       4.48
       ],
       [
-       4.82,
-       5.04
+       4.48,
+       4.72
       ]
      ]
     },
     {
      "w": "use",
-     "start": 5.04,
-     "end": 5.18
+     "start": 4.72,
+     "end": 4.88
     },
     {
      "w": "your",
-     "start": 5.18,
-     "end": 5.3
+     "start": 4.88,
+     "end": 5.02
     },
     {
      "w": "computer.",
-     "start": 5.3,
-     "end": 5.79
+     "start": 5.02,
+     "end": 5.5
     },
     {
      "w": "Four",
-     "start": 6.16,
-     "end": 6.4
+     "start": 5.88,
+     "end": 6.14
     },
     {
      "w": "steps,",
-     "start": 6.4,
-     "end": 6.8
+     "start": 6.14,
+     "end": 6.56
     },
     {
      "w": "and",
-     "start": 6.8,
-     "end": 6.98
+     "start": 6.56,
+     "end": 6.74
     },
     {
      "w": "one",
-     "start": 6.98,
-     "end": 7.12
+     "start": 6.74,
+     "end": 6.9
     },
     {
      "w": "is",
-     "start": 7.12,
-     "end": 7.26
+     "start": 6.9,
+     "end": 7.0
     },
     {
      "w": "delayed.",
-     "start": 7.26,
-     "end": 7.63
+     "start": 7.0,
+     "end": 7.39
     }
    ]
   },
   {
-   "text": "The project's own numbers: capturing your screen, under six milliseconds. On time.",
-   "start": 7.92,
-   "end": 13.02,
+   "text": "Capturing your screen: under six milliseconds. On time.",
+   "start": 7.94,
+   "end": 11.52,
    "words": [
     {
-     "w": "The",
-     "start": 7.92,
-     "end": 8.04
-    },
-    {
-     "w": "project's",
-     "start": 8.04,
-     "end": 8.58
-    },
-    {
-     "w": "own",
-     "start": 8.58,
-     "end": 8.84
-    },
-    {
-     "w": "numbers:",
-     "start": 8.84,
-     "end": 9.28
-    },
-    {
-     "w": "capturing",
-     "start": 9.67,
-     "end": 10.16
+     "w": "Capturing",
+     "start": 7.94,
+     "end": 8.4
     },
     {
      "w": "your",
-     "start": 10.16,
-     "end": 10.32
+     "start": 8.4,
+     "end": 8.56
     },
     {
-     "w": "screen,",
-     "start": 10.32,
-     "end": 10.86
+     "w": "screen:",
+     "start": 8.56,
+     "end": 9.03
     },
     {
      "w": "under",
-     "start": 10.86,
-     "end": 11.12
+     "start": 9.31,
+     "end": 9.6
     },
     {
      "w": "six",
-     "start": 11.12,
-     "end": 11.26
+     "start": 9.6,
+     "end": 9.74
     },
     {
      "w": "milliseconds.",
-     "start": 11.38,
-     "end": 11.9
+     "start": 9.84,
+     "end": 10.42
     },
     {
      "w": "On",
-     "start": 12.37,
-     "end": 12.6
+     "start": 10.87,
+     "end": 11.1
     },
     {
      "w": "time.",
-     "start": 12.6,
-     "end": 13.02
+     "start": 11.1,
+     "end": 11.52
     }
    ]
   },
   {
    "text": "Clicks: ten to fifteen milliseconds. On time.",
-   "start": 13.26,
-   "end": 16.18,
+   "start": 11.81,
+   "end": 14.73,
    "words": [
     {
      "w": "Clicks:",
-     "start": 13.26,
-     "end": 13.71
+     "start": 11.81,
+     "end": 12.26
     },
     {
      "w": "ten",
-     "start": 13.71,
-     "end": 14.0
+     "start": 12.26,
+     "end": 12.54
     },
     {
      "w": "to",
-     "start": 14.0,
-     "end": 14.12
+     "start": 12.54,
+     "end": 12.66
     },
     {
      "w": "fifteen",
-     "start": 14.12,
-     "end": 14.48
+     "start": 12.66,
+     "end": 13.04
     },
     {
      "w": "milliseconds.",
-     "start": 14.48,
-     "end": 15.02
+     "start": 13.04,
+     "end": 13.57
     },
     {
      "w": "On",
-     "start": 15.5,
-     "end": 15.74
+     "start": 14.04,
+     "end": 14.3
     },
     {
      "w": "time.",
-     "start": 15.74,
-     "end": 16.18
+     "start": 14.3,
+     "end": 14.73
     }
    ]
   },
   {
    "text": "Destructive clicks wait for you to press Confirm. Held.",
-   "start": 16.64,
-   "end": 19.83,
+   "start": 15.2,
+   "end": 18.33,
    "words": [
     {
      "w": "Destructive",
-     "start": 16.64,
-     "end": 17.23
+     "start": 15.2,
+     "end": 15.75
     },
     {
      "w": "clicks",
-     "start": 17.23,
-     "end": 17.58
+     "start": 15.75,
+     "end": 16.1
     },
     {
      "w": "wait",
-     "start": 17.58,
-     "end": 17.81
+     "start": 16.1,
+     "end": 16.33
     },
     {
      "w": "for",
-     "start": 17.81,
-     "end": 18.0
+     "start": 16.33,
+     "end": 16.52
     },
     {
      "w": "you",
-     "start": 18.0,
-     "end": 18.16
+     "start": 16.52,
+     "end": 16.68
     },
     {
      "w": "to",
-     "start": 18.16,
-     "end": 18.26
+     "start": 16.68,
+     "end": 16.78
     },
     {
      "w": "press",
-     "start": 18.26,
-     "end": 18.52
+     "start": 16.78,
+     "end": 17.04
     },
     {
      "w": "Confirm.",
-     "start": 18.52,
-     "end": 19.01
+     "start": 17.04,
+     "end": 17.53
     },
     {
      "w": "Held.",
-     "start": 19.39,
-     "end": 19.83
+     "start": 17.9,
+     "end": 18.33
     }
    ]
   },
   {
    "text": "DeepSeek starts answering in about one point four seconds, the project says. Delayed.",
-   "start": 20.52,
-   "end": 26.08,
+   "start": 18.59,
+   "end": 24.15,
    "words": [
     {
      "w": "DeepSeek",
-     "start": 20.52,
-     "end": 21.09,
+     "start": 18.59,
+     "end": 19.15,
      "syl": [
       [
-       20.52,
-       20.78
+       18.59,
+       18.84
       ],
       [
-       20.78,
-       21.09
+       18.84,
+       19.15
       ]
      ]
     },
     {
      "w": "starts",
-     "start": 21.09,
-     "end": 21.56
+     "start": 19.15,
+     "end": 19.63
     },
     {
      "w": "answering",
-     "start": 21.56,
-     "end": 22.06
+     "start": 19.63,
+     "end": 20.12
     },
     {
      "w": "in",
-     "start": 22.06,
-     "end": 22.16
+     "start": 20.12,
+     "end": 20.22
     },
     {
      "w": "about",
-     "start": 22.16,
-     "end": 22.39
+     "start": 20.22,
+     "end": 20.45
     },
     {
      "w": "one",
-     "start": 22.64,
-     "end": 22.83
+     "start": 20.7,
+     "end": 20.89
     },
     {
      "w": "point",
-     "start": 22.83,
-     "end": 23.18
+     "start": 20.89,
+     "end": 21.24
     },
     {
      "w": "four",
-     "start": 23.18,
-     "end": 23.44
+     "start": 21.24,
+     "end": 21.5
     },
     {
      "w": "seconds,",
-     "start": 23.44,
-     "end": 23.72
+     "start": 21.5,
+     "end": 21.83
     },
     {
      "w": "the",
-     "start": 24.16,
-     "end": 24.29
+     "start": 22.24,
+     "end": 22.35
     },
     {
      "w": "project",
-     "start": 24.29,
-     "end": 24.75
+     "start": 22.35,
+     "end": 22.82
     },
     {
      "w": "says.",
-     "start": 24.75,
-     "end": 25.05
+     "start": 22.82,
+     "end": 23.15
     },
     {
      "w": "Delayed.",
-     "start": 25.51,
-     "end": 26.08
+     "start": 23.57,
+     "end": 24.15
     }
    ]
   },
   {
    "text": "Fast hands, slow brain. Full video on the channel.",
-   "start": 26.34,
-   "end": 29.39,
+   "start": 24.41,
+   "end": 27.46,
    "words": [
     {
      "w": "Fast",
-     "start": 26.34,
-     "end": 26.6
+     "start": 24.41,
+     "end": 24.67
     },
     {
      "w": "hands,",
-     "start": 26.6,
-     "end": 27.06
+     "start": 24.67,
+     "end": 25.12
     },
     {
      "w": "slow",
-     "start": 27.06,
-     "end": 27.38
+     "start": 25.12,
+     "end": 25.46
     },
     {
      "w": "brain.",
-     "start": 27.38,
-     "end": 27.75
+     "start": 25.46,
+     "end": 25.81
     },
     {
      "w": "Full",
-     "start": 28.11,
-     "end": 28.36
+     "start": 26.18,
+     "end": 26.42
     },
     {
      "w": "video",
-     "start": 28.36,
-     "end": 28.84
+     "start": 26.42,
+     "end": 26.9
     },
     {
      "w": "on",
-     "start": 28.84,
-     "end": 28.94
+     "start": 26.9,
+     "end": 27.0
     },
     {
      "w": "the",
-     "start": 28.94,
-     "end": 29.01
+     "start": 27.0,
+     "end": 27.07
     },
     {
      "w": "channel.",
-     "start": 29.01,
-     "end": 29.39
+     "start": 27.07,
+     "end": 27.46
     }
    ]
   },
   {
    "text": "Subscribe for a new tool every day.",
-   "start": 29.72,
-   "end": 31.69,
+   "start": 27.78,
+   "end": 29.75,
    "words": [
     {
      "w": "Subscribe",
-     "start": 29.72,
-     "end": 30.34
+     "start": 27.78,
+     "end": 28.42
     },
     {
      "w": "for",
-     "start": 30.34,
-     "end": 30.46
+     "start": 28.42,
+     "end": 28.54
     },
     {
      "w": "a",
-     "start": 30.46,
-     "end": 30.54
+     "start": 28.54,
+     "end": 28.6
     },
     {
      "w": "new",
-     "start": 30.54,
-     "end": 30.72
+     "start": 28.6,
+     "end": 28.78
     },
     {
      "w": "tool",
-     "start": 30.72,
-     "end": 31.04
+     "start": 28.78,
+     "end": 29.11
     },
     {
      "w": "every",
-     "start": 31.14,
-     "end": 31.44
+     "start": 29.21,
+     "end": 29.52
     },
     {
      "w": "day.",
-     "start": 31.44,
-     "end": 31.69
+     "start": 29.52,
+     "end": 29.75
     }
    ]
   }

@@ -1,147 +1,133 @@
 1
-00:00:00,330 --> 00:00:02,440
-Why did your PC freeze yesterday
+00:00:00,340 --> 00:00:02,950
+Your PC froze at five
+past three yesterday.
 
 2
-00:00:02,460 --> 00:00:05,720
-afternoon? Task Manager's charts only show
+00:00:03,230 --> 00:00:03,890
+Why?
 
 3
-00:00:05,740 --> 00:00:07,350
-the last sixty seconds.
+00:00:04,230 --> 00:00:07,500
+Task Manager's charts only
+show the last sixty seconds.
 
 4
-00:00:08,010 --> 00:00:09,800
-This free app keeps thirty days by
+00:00:08,110 --> 00:00:10,610
+This free app remembers
+thirty days by default.
 
 5
-00:00:09,820 --> 00:00:10,430
-default.
+00:00:11,840 --> 00:00:15,250
+It's called Argus, after the
+hundred-eyed giant of Greek myth:
 
 6
-00:00:11,840 --> 00:00:13,960
-It's called Argus, after the hundred-eyed
+00:00:15,280 --> 00:00:17,460
+a Windows task manager
+written in Rust.
 
 7
-00:00:13,980 --> 00:00:15,220
-giant of Greek myth:
+00:00:18,320 --> 00:00:20,470
+Open History and
+pick a time range.
 
 8
-00:00:15,370 --> 00:00:17,730
-a Windows task manager written in Rust.
+00:00:21,080 --> 00:00:23,590
+Click any moment, and it
+shows the likely culprit:
 
 9
-00:00:18,830 --> 00:00:21,280
-Open History and pick a time range.
+00:00:23,780 --> 00:00:25,810
+the busiest processes
+at that time.
 
 10
-00:00:21,920 --> 00:00:23,540
-Click any moment on the chart,
+00:00:26,840 --> 00:00:29,540
+Every five seconds it
+records CPU, memory,
 
 11
-00:00:23,580 --> 00:00:25,620
-and it shows the busiest processes at that
-
-12
-00:00:25,640 --> 00:00:26,240
-time.
-
-13
-00:00:27,450 --> 00:00:29,640
-Every five seconds it records CPU,
-
-14
-00:00:29,660 --> 00:00:32,350
-memory, disk, network and GPU readings,
-
-15
-00:00:32,370 --> 00:00:34,010
+00:00:29,570 --> 00:00:32,870
+disk, network and GPU,
 plus the busiest processes.
 
-16
-00:00:34,920 --> 00:00:36,350
+12
+00:00:33,760 --> 00:00:35,010
 A file won't delete?
 
-17
-00:00:37,080 --> 00:00:38,370
-Drag it onto the window,
+13
+00:00:35,620 --> 00:00:39,450
+Drag it onto the window, and Argus
+lists the processes holding it open.
 
-18
-00:00:38,390 --> 00:00:40,400
-and Argus lists the processes holding it
-
-19
-00:00:40,420 --> 00:00:41,150
-open.
-
-20
-00:00:41,870 --> 00:00:44,240
+14
+00:00:40,110 --> 00:00:42,260
 Port 8080 already in use?
 
-21
-00:00:44,710 --> 00:00:46,750
-Search it, see which process owns it,
+15
+00:00:42,700 --> 00:00:44,730
+Search it, see which
+process owns it,
 
-22
-00:00:46,770 --> 00:00:48,290
-and close the connection.
+16
+00:00:44,760 --> 00:00:46,410
+and end it or close
+the connection.
 
-23
-00:00:48,800 --> 00:00:50,500
+17
+00:00:47,610 --> 00:00:51,550
 By the project's own benchmark,
+a cold start takes 739
 
-24
-00:00:50,610 --> 00:00:53,710
-a cold start takes 739 milliseconds,
+18
+00:00:51,580 --> 00:00:54,870
+milliseconds, against almost
+three seconds for Task Manager.
 
-25
-00:00:53,740 --> 00:00:55,520
-against almost three seconds for Task
+19
+00:00:55,440 --> 00:00:59,790
+Sorting by process ID
+takes 52 against 871.
 
-26
-00:00:55,540 --> 00:00:59,520
-Manager. Sorting by process ID takes 52
-
-27
-00:00:59,540 --> 00:01:02,200
-milliseconds against 871.
-
-28
-00:01:03,190 --> 00:01:04,790
+20
+00:01:00,880 --> 00:01:02,310
 Now the catch.
 
-29
-00:01:04,950 --> 00:01:06,680
+21
+00:01:02,410 --> 00:01:05,840
 It's Windows only, and the official
-
-30
-00:01:06,700 --> 00:01:08,560
 releases aren't code-signed yet.
 
-31
-00:01:09,340 --> 00:01:11,080
+22
+00:01:06,550 --> 00:01:10,340
 The benchmark is the author's own,
-
-32
-00:01:11,100 --> 00:01:13,380
 on two PCs and an older build.
 
-33
-00:01:14,090 --> 00:01:16,340
-And history only records while Argus is
+23
+00:01:10,950 --> 00:01:13,400
+And history only records
+while Argus is running,
 
-34
-00:01:16,360 --> 00:01:16,970
-running.
+24
+00:01:13,440 --> 00:01:15,430
+so install it before
+the next freeze.
 
-35
-00:01:18,180 --> 00:01:20,420
-That's Argus: free, open source under the
+25
+00:01:16,450 --> 00:01:17,190
+That's Argus:
 
-36
-00:01:20,440 --> 00:01:22,350
-AGPL, and it remembers.
+26
+00:01:17,220 --> 00:01:20,360
+free, open source, over
+twenty-five thousand GitHub stars,
 
-37
-00:01:22,950 --> 00:01:25,450
-Subscribe for a new tool every day.
+27
+00:01:20,390 --> 00:01:21,510
+and it remembers.
+
+28
+00:01:22,060 --> 00:01:24,260
+Subscribe for a
+new tool every day.

@@ -30,26 +30,77 @@ const STARS = '25,766'; // github.com/Ray-lea/Argus, GitHub API 2026-12-18
 const HERO_OY = -0.075;
 
 const eio = ease.inOutCubic;
-/** eased path through [t, x, y] keys */
+/**
+ * cursor path through [t, x, y] keys: a monotone cubic per axis (pchip). The cursor flows through the points without stopping and
+ * rests where two keys share a position.
+ */
 function path(t: number, ks: [number, number, number][]): [number, number] {
-  const kx: Key[] = ks.map(([a, x]) => [a, x, eio]), ky: Key[] = ks.map(([a, , y]) => [a, y, eio]);
-  return [keys(t, kx), keys(t, ky)];
+  const n = ks.length;
+  if (t <= ks[0]![0]) return [ks[0]![1], ks[0]![2]];
+  if (t >= ks[n - 1]![0]) return [ks[n - 1]![1], ks[n - 1]![2]];
+  let i = 0;
+  while (i < n - 2 && t > ks[i + 1]![0]) i++;
+  const out: [number, number] = [0, 0];
+  for (const ax of [1, 2] as const) {
+    const h = (k: number) => ks[k + 1]![0] - ks[k]![0];
+    const d = (k: number) => (ks[k + 1]![ax] - ks[k]![ax]) / h(k);
+    const m = (k: number) => {
+      if (k === 0 || k === n - 1) return 0;
+      const d0 = d(k - 1), d1 = d(k);
+      if (d0 * d1 <= 0) return 0;
+      const w1 = 2 * h(k) + h(k - 1), w2 = h(k) + 2 * h(k - 1);
+      return (w1 + w2) / (w1 / d0 + w2 / d1);
+    };
+    const hh = h(i), u = (t - ks[i]![0]) / hh, u2 = u * u, u3 = u2 * u;
+    out[ax - 1] = (2 * u3 - 3 * u2 + 1) * ks[i]![ax] + (u3 - 2 * u2 + u) * hh * m(i) + (-2 * u3 + 3 * u2) * ks[i + 1]![ax] + (u3 - u2) * hh * m(i + 1);
+  }
+  return out;
+}
+/** the cursor with a short trail while it moves fast (the frame is painted once, so this stands in for motion blur) and a ring at each click */
+function cursor(c: CanvasRenderingContext2D, t: number, ks: [number, number, number][], press: number, clicks: number[] = []) {
+  const cur = path(t, ks), prev = path(t - 1 / 30, ks);
+  // a fast move leaves a short fading trail, one ghost per frame (the pane is painted once per frame, so this stands in for motion blur)
+  if (Math.hypot(cur[0] - prev[0], cur[1] - prev[1]) > 45) {
+    const a0 = c.globalAlpha;
+    c.save();
+    [5, 4, 3, 2, 1].forEach((k, i) => { const p = path(t - k / 30, ks); c.globalAlpha = a0 * [0.08, 0.14, 0.2, 0.28, 0.4][i]!; pointer(c, p[0], p[1], 1.0, '#FFFFFF', '#101418', 0); });
+    c.restore();
+  }
+  for (const tc of clicks) {
+    const a = (t - tc) / 0.32;
+    if (a < 0 || a > 1) continue;
+    const [x, y] = path(tc, ks), r = 10 + 46 * ease.outCubic(a);
+    c.save(); c.strokeStyle = '#4CC2FF'; c.globalAlpha *= 0.8 * (1 - a); c.lineWidth = 6 * (1 - 0.6 * a); c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); c.restore();
+  }
+  pointer(c, cur[0], cur[1], 1.0, '#FFFFFF', '#101418', press);
 }
 const pulse = (t: number, t0: number, hl = 0.18) => (t < t0 ? 0 : Math.pow(0.5, (t - t0) / hl));
+/** `lab` with a dark outline, for text that sits on a busy picture */
+function olab(c: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, fam: string, col: string, o: { align?: CanvasTextAlign; sp?: number } = {}) {
+  const sp = o.sp ?? size * 0.14, dx = o.align === 'center' ? sp / 2 : o.align === 'right' ? sp : 0;
+  c.save(); c.font = font(fam, size); c.letterSpacing = `${sp}px`; c.textAlign = o.align ?? 'left'; c.textBaseline = 'alphabetic';
+  c.lineJoin = 'round'; c.lineWidth = size * 0.22; c.strokeStyle = 'rgba(3,6,9,0.92)'; c.strokeText(s, x + dx, y);
+  c.fillStyle = col; c.fillText(s, x + dx, y);
+  c.restore();
+}
 
 interface Shot { t: number; fx: number; fy: number; d: number; ox?: number; oy?: number; yaw?: number; pitch?: number; roll?: number; e?: (x: number) => number }
 
 export default class ArgusVideo extends Panopticon {
   L: number[] = [];
   bp = 60 / 104;
-  /** hero tiles (col, row), in story order */
-  hero: Record<string, [number, number]> = { hook: [3, 3], proc: [4, 3], hist: [5, 3], cards: [6, 3], file: [7, 3], port: [8, 3], race: [9, 3] };
+  /** hero tiles (col, row), in story order: the hops alternate up and down the wall */
+  hero: Record<string, [number, number]> = { hook: [3, 3], proc: [4, 3], hist: [5, 3], cards: [6, 2], file: [7, 4], port: [8, 2], race: [9, 3] };
   camKeys: Record<string, Key[]> = {};
   paneWins: [number, number, number, number][] = [];
   // the plot's clocks
   tEnter = 0; tExit = 0; tMorph = 0; tDays = 0; tEyes = 0; tCatch = 0; tEnd = 0;
   tRew: [number, number] = [0, 0];
+  /** the beat the camera lands on each hero on (history, cards, file, port, race); landProc is the dive into the Processes page */
   landings: number[] = [];
+  landProc = 0;
+  /** the music's impact: the culprit stamp lands on it */
+  tStamp = 0;
   race: [number, number] = [0, 0];
   days: number[][] = [];
   dayLbl: string[] = [];
@@ -58,16 +109,36 @@ export default class ArgusVideo extends Panopticon {
   private rigT = NaN;
   private rigV!: Rig;
 
+  /** the caption chunks per script line: words per chunk, so that none ends on "the", "and", "or", "at" and the like */
+  override capPlan(): number[][] {
+    return [
+      [3, 4, 2, 3, 2, 4, 3, 3, 2],
+      [3, 4, 3, 4, 3],
+      [2, 5, 3, 3, 3, 3, 3],
+      [3, 3, 2, 3, 4],
+      [4, 2, 3, 3, 2, 3],
+      [2, 3, 2, 3, 2, 3, 4],
+      [4, 1, 4, 2, 4, 3, 4, 2, 2],
+      [3, 3, 4, 3, 2, 4, 3, 4, 4, 4, 3, 4],
+      [2, 3, 3, 2, 3, 1, 6],
+    ];
+  }
+
+  /** the beat of the music grid (104 bpm from 0.3 s) at or just before t */
+  snapBeat(t: number) { return 0.3 + Math.floor((t - 0.3) / this.bp + 0.25) * this.bp; }
+  /** the first beat at or after t (give or take 60 ms) */
+  ceilBeat(t: number) { return 0.3 + Math.ceil((t - 0.3) / this.bp - 0.1) * this.bp; }
+
   build() {
-    this.take('Why did your PC', ['why', 'pc', 'freeze', 'yesterday', 'afternoon', 'task', 'managers', 'charts', 'sixty', 'seconds', 'free', 'app', 'thirty', 'days', 'default']);
+    this.take('Your PC froze', ['your', 'pc', 'froze', ['five0', 'five'], 'past', ['three0', 'three'], 'yesterday', 'why', 'task', 'managers', 'charts', 'sixty', 'seconds', 'free', 'app', ['remembers0', 'remembers'], 'thirty', 'days', 'default']);
     this.take("It's called", ['called', 'argus', 'hundredeyed', 'giant', 'greek', 'myth', 'windows', 'manager', 'written', 'rust']);
-    this.take('Open History', ['open', 'history', 'pick', ['time1', 'time'], 'range', 'click', 'moment', 'chart', ['and2', 'and', 1], 'shows', 'busiest', 'processes', ['time2', 'time', 1]]);
-    this.take('Every five seconds', ['five', ['seconds3', 'seconds'], 'cpu', 'memory', 'disk', 'network', 'gpu', 'readings', 'plus', ['busiest3', 'busiest'], ['processes3', 'processes']]);
+    this.take('Open History', ['open', 'history', 'pick', ['time1', 'time'], 'range', 'click', 'any', 'moment', ['and2', 'and', 1], 'shows', 'likely', 'culprit', 'busiest', 'processes', ['time2', 'time', 1]]);
+    this.take('Every five seconds', ['five', ['seconds3', 'seconds'], 'cpu', 'memory', 'disk', 'network', 'gpu', 'plus', ['busiest3', 'busiest'], ['processes3', 'processes']]);
     this.take("A file won't", ['file', 'wont', 'delete', 'drag', 'onto', 'window', ['argus4', 'argus'], 'lists', ['processes4', 'processes'], 'holding', ['open4', 'open']]);
-    this.take('Port 8080', ['port', '8080', 'search', 'owns', ['and5', 'and'], 'close', 'connection']);
-    this.take("By the project's own", ['benchmark', 'cold', 'start', '739', ['ms6', 'milliseconds'], 'almost', 'three', ['seconds6', 'seconds'], 'sorting', 'id', '52', ['ms6b', 'milliseconds', 1], ['against6', 'against', 1], '871']);
-    this.take('Now the catch', ['catch', ['windows7', 'windows'], 'only', 'official', 'releases', 'codesigned', 'yet', ['benchmark7', 'benchmark'], 'authors', 'two', 'pcs', 'older', 'build', ['history7', 'history'], 'records', 'running']);
-    this.take("That's Argus", [['argus8', 'argus'], ['free8', 'free'], 'agpl', 'remembers', 'subscribe', 'day']);
+    this.take('Port 8080', ['port', '8080', 'already', 'search', 'owns', ['and5', 'and'], ['end5', 'end'], 'close', 'connection']);
+    this.take("By the project's own", ['benchmark', 'cold', 'start', '739', ['ms6', 'milliseconds'], 'almost', 'three', ['seconds6', 'seconds'], 'sorting', 'id', '52', ['against6', 'against', 1], '871']);
+    this.take('Now the catch', ['catch', ['windows7', 'windows'], 'only', 'official', 'releases', 'codesigned', 'yet', ['benchmark7', 'benchmark'], 'authors', 'two', 'pcs', 'older', 'build', ['history7', 'history'], 'records', 'running', 'install', 'freeze']);
+    this.take("That's Argus", [['argus8', 'argus'], ['free8', 'free'], 'stars', 'remembers', 'subscribe', 'day']);
     this.L = this.ctx.lyrics.lines.map((l) => l.start);
     const L = this.L;
     this.tEnter = 0.45; // the freeze is on screen from the first second; the question is asked over it
@@ -77,11 +148,16 @@ export default class ArgusVideo extends Panopticon {
     this.tEyes = this.s('hundredeyed') - 0.7;
     this.tCatch = L[7]!;
     this.tEnd = L[8]!;
+    // the music: the build rises to an impact (bar 10) that the culprit stamp lands on; the click on the spike is the beat before 'and'
+    this.tStamp = this.snapBeat(this.s('culprit') + 0.4);
+    const click = this.snapBeat(this.s('and2') - 0.05);
     // the tape rewinds between the click on the spike and the list
-    this.tRew = [this.s('and2') - 0.05, this.s('and2') + 0.62];
-    // landings of the camera on each hero
-    this.landings = [L[2]! + 0.06, L[3]! + 0.05, L[4]! + 0.03, L[5]! + 0.03, L[6]! + 0.05];
-    this.race = [this.s('739') - 0.739, this.s('52') - 0.052];
+    this.tRew = [click, click + 0.9];
+    // the camera lands on each hero on a beat
+    this.landings = [L[2]!, L[3]!, L[4]!, L[5]!, L[6]!].map((t) => this.snapBeat(t));
+    this.landProc = this.snapBeat(this.s('windows') + 0.6);
+    // the race: GO is a beat, so that the Argus bar ends a moment after the spoken number
+    this.race = [this.ceilBeat(this.s('739') - 0.739), this.ceilBeat(this.s('52') - 0.052)];
     this.hist = {
       days: series(11, [{ at: 47, h: 0.42, w: 1.1 }, { at: 60, h: 0.34, w: 1.0 }, { at: 98, h: 0.8, w: 1.15 }, { at: 121, h: 0.26, w: 1.0 }, { at: 136, h: 0.2, w: 0.9 }], 0.1),
       recent: series(5, [], 0.12),
@@ -103,54 +179,69 @@ export default class ArgusVideo extends Panopticon {
 
   // ------------------------------------------------------------------ the camera
   buildCam() {
-    const L = this.L, h = this.hero;
-    type Pose = { fx: number; fy: number; d: number; oy: number };
-    const P = (k: string, d = HERO_D, oy = HERO_OY): Pose => ({ fx: h[k]![0], fy: h[k]![1], d, oy });
-    const hero = (t: number, k: string, d = HERO_D, e?: (x: number) => number): Shot => ({ t, fx: h[k]![0], fy: h[k]![1], d, oy: HERO_OY, e });
+    const L = this.L, h = this.hero, w = (k: string) => this.s(k);
+    type Pose = { fx: number; fy: number; d: number; oy: number; ox?: number; yaw?: number };
+    const P = (k: string, d = HERO_D, oy = HERO_OY, o: Partial<Pose> = {}): Pose => ({ fx: h[k]![0], fy: h[k]![1], d, oy, ...o });
     const at = (t: number, p: Pose, e?: (x: number) => number, extra: Partial<Shot> = {}): Shot => ({ t, ...p, e, ...extra });
-    // leave one pose, arc through a pull-back between the two monitors, land on the next
-    const trans = (a: Pose, b: Pose, tLand: number, ty = 0.95, yaw = 0.1): Shot[] => [
-      at(tLand - ty, a, ease.linear),
-      { t: tLand - ty * 0.5, fx: (a.fx + b.fx) / 2, fy: a.fy, d: 4.2, oy: -0.03, yaw, e: ease.inQuad },
-      at(tLand, b, ease.outQuart),
+    // leave one pose, pull back to an apex between the two monitors, land on the next: zero zoom speed at the departure, at the apex and at the landing
+    const trans = (a: Pose, b: Pose, tLand: number, ty = 1.3, yaw = 0.1, roll = 0): Shot[] => [
+      at(tLand - ty, a, ease.inOutQuad),
+      { t: tLand - ty * 0.5, fx: (a.fx + b.fx) / 2, fy: (a.fy + b.fy) / 2, d: 4.2, oy: -0.03, yaw, roll, e: ease.inOutQuad },
+      at(tLand, b, ease.inOutQuad),
     ];
-    const [lHist, lCards, lFile, lPort, lRace] = this.landings as [number, number, number, number, number];
-    // History: the hero pose, then a push-in on the list of busiest processes; the cards: pushed in on the five cards
-    const histZoom = P('hist', 1.18, -0.17), cardsPose = P('cards', 1.22, 0.27);
+    // the picture has landed a few frames after the beat the sound lands on
+    const [lHist, lCards, lFile, lPort, lRace] = this.landings.map((b) => b + 0.05) as [number, number, number, number, number];
+    const tProc = this.landProc + 0.05;
+    const click = this.tRew[0];
+    const hookWide: Pose = { fx: 3, fy: 3, d: 4.2, oy: 0, yaw: 0.12 };
+    const procDive = P('proc', 1.35, 0.14), procOut = P('proc', 1.45, 0.08);
+    const cardsLand = P('cards', 1.22, 0.27), cardsOut = P('cards', 1.26, -0.02);
     const shots: Shot[] = [
-      hero(0, 'hook', 1.9),
-      hero(this.tMorph - 0.05, 'hook', HERO_D, ease.outQuad),
-      { t: this.tMorph + 1.9, fx: 3.5, fy: 3, d: 8.8, oy: 0, yaw: 0.02, e: ease.inOutCubic },
-      { t: L[1]! - 0.05, fx: 3.7, fy: 3.1, d: 9.2, oy: 0, yaw: 0.04, e: ease.linear },
-      { t: L[1]! + 2.5, fx: 5.5, fy: 3.4, d: 17.8, oy: 0, yaw: 0.0, pitch: 0.015, e: ease.inOutCubic },
-      { t: this.s('windows') - 0.55, fx: 5.4, fy: 3.4, d: 17.2, oy: 0, yaw: -0.02, pitch: 0.01, e: ease.linear },
-      at(this.s('windows') + 0.85, P('proc', 1.35, 0.14), ease.inOutQuart),
-      ...trans(P('proc', 1.35, 0.14), P('hist'), lHist),
-      at(this.tRew[0] - 0.15, P('hist', HERO_D - 0.02), ease.linear),
-      at(this.s('busiest') + 0.35, histZoom, ease.inOutCubic),
-      ...trans(histZoom, cardsPose, lCards, 1.0, -0.1),
-      at(L[3]! + 6.2, P('cards', 1.2, 0.27), ease.linear),
-      ...trans(P('cards', 1.2, 0.27), P('file'), lFile, 0.95, 0.1),
-      ...trans(P('file'), P('port'), lPort),
-      ...trans(P('port'), P('race'), lRace, 0.8),
-      hero(this.s('871') + 0.3, 'race', HERO_D - 0.02, ease.linear),
+      // the hook: a lit monitor on a dark wall, a dolly in, a slow push; "this free app" starts the pull-back to the 30 days
+      at(0, hookWide),
+      at(2.2, P('hook'), ease.outQuad),
+      at(this.tMorph - 0.9, P('hook', 1.4), ease.linear),
+      at(this.tMorph + 1.5, { fx: 3.5, fy: 3, d: 8.8, oy: 0, yaw: 0.02 }, ease.inOutCubic),
+      // the red day: a push towards it while the ring pulses, then the whole wall wakes
+      at(L[1]! - 0.15, { fx: 5.2, fy: 4.5, d: 6.0, oy: 0, yaw: 0.04 }, ease.inOutQuad),
+      at(L[1]! + 2.5, { fx: 5.5, fy: 3.4, d: 17.8, oy: 0, yaw: 0 }, ease.inOutCubic, { pitch: 0.015 }),
+      at(w('windows') - 0.85, { fx: 5.4, fy: 3.4, d: 17.2, oy: 0, yaw: -0.02 }, ease.linear, { pitch: 0.01 }),
+      at(tProc, procDive, ease.inOutQuart),
+      // History: a slow dolly through the hover, a push in on the list, the stamp on the music's impact
+      ...trans(procOut, P('hist'), lHist, 1.3, 0.1),
+      at(click - 0.45, P('hist', 1.45), ease.inOutQuad),
+      at(this.tStamp, P('hist', 1.28, -0.135), ease.inOutCubic),
+      ...trans(P('hist', 1.24, -0.15), cardsLand, lCards, 1.3, -0.12),
+      // the five cards: in on the first, one pan along the row at the pace of the voice, a tilt down to the table at "plus"
+      at(w('cpu') - 0.75, P('cards', 1.1, 0.24, { ox: -0.2 }), ease.inOutCubic),
+      at(w('cpu'), P('cards', 1.1, 0.24, { ox: -0.2 }), ease.linear),
+      at(w('gpu'), P('cards', 1.1, 0.24, { ox: 0.2 }), ease.linear),
+      at(w('plus') - 0.2, P('cards', 1.34, -0.02), ease.inOutCubic),
+      ...trans(cardsOut, P('file'), lFile, 1.3, 0.1, 0.02),
+      // file locks: a slow push all the way, the pane lifted so that the dialog's last row stays above the source tag
+      at(w('window'), P('file', 1.47, -0.095), ease.inOutQuad),
+      ...trans(P('file', 1.45, -0.1), P('port'), lPort, 1.3, -0.1),
+      // ports: a slow push; a harder one when the owner lights up
+      at(w('owns') - 0.1, P('port', 1.4), ease.inOutQuad),
+      ...trans(P('port', 1.3, -0.05), P('race'), lRace, 1.3, 0.12),
+      at(this.tCatch - 0.5, P('race', 1.32, HERO_OY, { yaw: 0.04 }), ease.linear),
       { t: this.tCatch + 1.6, fx: 6.6, fy: 3.4, d: 14.5, oy: 0, yaw: -0.03, pitch: 0.012, e: ease.inOutCubic },
       { t: this.tEnd - 0.2, fx: 5.8, fy: 3.4, d: 13.0, oy: 0, yaw: 0.02, e: ease.linear },
       { t: this.tEnd + 3.2, fx: 5.5, fy: 3.5, d: 17.6, oy: 0, yaw: 0.0, pitch: 0.01, e: ease.inOutCubic },
-      { t: this.ctx.end, fx: 5.5, fy: 3.5, d: 17.2, oy: 0, e: ease.linear },
+      { t: this.ctx.end, fx: 5.5, fy: 3.5, d: 16.0, oy: 0, yaw: 0.03, pitch: -0.01, e: ease.linear },
     ];
     const mk = (f: (s: Shot) => number): Key[] => shots.map((s) => [s.t, f(s), s.e ?? eio] as Key);
     this.camKeys = { fx: mk((s) => s.fx), fy: mk((s) => s.fy), d: mk((s) => s.d), ox: mk((s) => s.ox ?? 0), oy: mk((s) => s.oy ?? 0), yaw: mk((s) => s.yaw ?? 0), pitch: mk((s) => s.pitch ?? 0), roll: mk((s) => s.roll ?? 0) };
-    // panes: [fade in from, in by, fade out from, out by]
-    const wst = this.s('windows');
+    // panes: [fade in from, in by, fade out from, out by]: the old pane is gone and the new one not yet there at the apex of a hop (clean eyes for 0.3 s)
+    const wst = w('windows');
     this.paneWins = [
       [-1, 0, this.tMorph + 0.9, this.tMorph + 1.6],
-      [wst + 0.1, wst + 0.7, L[2]! - 0.35, L[2]! + 0.2],
-      [lHist - 0.7, lHist - 0.25, L[3]! - 0.5, L[3]! + 0.0],
-      [lCards - 0.7, lCards - 0.25, L[4]! - 0.5, L[4]! + 0.0],
-      [lFile - 0.7, lFile - 0.25, L[5]! - 0.5, L[5]! + 0.0],
-      [lPort - 0.7, lPort - 0.25, L[6]! - 0.5, L[6]! + 0.0],
-      [lRace - 0.7, lRace - 0.25, this.tCatch - 0.2, this.tCatch + 0.9],
+      [wst + 0.1, wst + 0.7, lHist - 1.2, lHist - 0.9],
+      [lHist - 0.5, lHist - 0.15, lCards - 1.2, lCards - 0.9],
+      [lCards - 0.5, lCards - 0.15, lFile - 1.2, lFile - 0.9],
+      [lFile - 0.5, lFile - 0.15, lPort - 1.2, lPort - 0.9],
+      [lPort - 0.5, lPort - 0.15, lRace - 1.2, lRace - 0.9],
+      [lRace - 0.5, lRace - 0.15, this.tCatch - 0.6, this.tCatch + 0.1],
     ];
   }
 
@@ -161,13 +252,13 @@ export default class ArgusVideo extends Panopticon {
     this.rigV = { fx: keys(t, k.fx!), fy: keys(t, k.fy!), d: keys(t, k.d!), ox: keys(t, k.ox!), oy: keys(t, k.oy!), yaw: keys(t, k.yaw!), pitch: keys(t, k.pitch!), roll: keys(t, k.roll!), fov: 40 };
     return this.rigV;
   }
-  override sway(t: number) { const d = keys(t, this.camKeys.d!); return clamp((d - 1.9) / 6, 0.12, 1); }
+  override sway(t: number) { const d = keys(t, this.camKeys.d!); return clamp((d - 1.9) / 6, 0.35, 1); }
   /** while the camera is close to a monitor the others dim, so the eye does not wander to a neighbour's giant iris */
   override wallGain(t: number) {
     const d = keys(t, this.camKeys.d!);
     // close to a monitor the others dim; in the catch the whole wall goes cold; at "remembers" it flares
     const near = lerp(0.1, 1, clamp((d - 1.8) / 4.2));
-    const cold = t >= this.tCatch && t < this.tEnd - 0.4 ? lerp(1, 0.5, clamp((t - this.tCatch) / 1.0)) : t >= this.tEnd - 0.4 && t < this.tEnd + 0.2 ? lerp(0.5, 1, clamp((t - this.tEnd + 0.4) / 0.6)) : 1;
+    const cold = t >= this.tCatch && t < this.tEnd - 0.4 ? lerp(1, 0.3, clamp((t - this.tCatch) / 1.0)) : t >= this.tEnd - 0.4 && t < this.tEnd + 0.2 ? lerp(0.3, 1, clamp((t - this.tEnd + 0.4) / 0.6)) : 1;
     return near * cold * (1 + 0.3 * pulse(t, this.s('remembers') - 0.05, 0.35));
   }
 
@@ -179,29 +270,33 @@ export default class ArgusVideo extends Panopticon {
   // ------------------------------------------------------------------ the tape machine
   override tapeFx(t: number): TapeFx {
     let amt = 0, glitch = 0, rew = 0, snow = 0, noise = 0;
-    if (t < 0.5) { amt = Math.max(amt, 1 - t / 0.5); glitch = Math.max(glitch, 1 - t / 0.5); noise = 0.6; }
-    // channel changes at each landing
-    for (const tl of this.landings) { const d = t - (tl - 0.18); if (d > -0.12 && d < 0.4) { const k = Math.pow(1 - clamp(Math.abs(d - 0.1) / 0.32), 1.5); amt = Math.max(amt, 0.75 * k); glitch = Math.max(glitch, 0.8 * k); noise = Math.max(noise, 0.5 * k); } }
-    { const d = t - (this.s('windows') + 0.85); if (d > -0.15 && d < 0.35) { const k = 1 - clamp(Math.abs(d) / 0.3); amt = Math.max(amt, 0.6 * k); glitch = Math.max(glitch, 0.5 * k); } }
-    // the rewind
+    if (t < 0.3) { amt = Math.max(amt, 1 - t / 0.3); glitch = Math.max(glitch, 1 - t / 0.3); noise = 0.45; }
+    // channel changes: the tracking burst peaks on the beat the camera lands on
+    for (const tl of [...this.landings, this.landProc]) { const d = t - (tl - 0.1); if (d > -0.12 && d < 0.4) { const k = Math.pow(1 - clamp(Math.abs(d - 0.1) / 0.32), 1.5); amt = Math.max(amt, 0.75 * k); glitch = Math.max(glitch, 0.8 * k); noise = Math.max(noise, 0.5 * k); } }
+    // the rewind: coarse tears and a lighter smear, so that the date counter stays readable
     const [r0, r1] = this.tRew;
-    if (t > r0 - 0.05 && t < r1 + 0.1) { const k = win(t, r0, r1, 0.06, 0.18); amt = Math.max(amt, 0.7 * k); rew = 0.9 * k; glitch = Math.max(glitch, 0.3 * k); noise = Math.max(noise, 0.3 * k); }
-    // the wall loses signal in the catch
+    if (t > r0 - 0.05 && t < r1 + 0.1) { const k = win(t, r0, r1, 0.06, 0.18); amt = Math.max(amt, 0.5 * k); rew = 0.55 * k; glitch = Math.max(glitch, 0.25 * k); noise = Math.max(noise, 0.3 * k); }
+    // the wall loses signal in the catch: one burst as each plate lands
     if (t > this.tCatch - 0.1 && t < this.tEnd) {
-      for (const c0 of [this.s('windows7') - 0.05, this.s('codesigned') - 0.2, this.s('authors') - 0.3, this.s('history7') - 0.05]) {
+      for (const c0 of this.plateTimes()) {
         const d = t - c0;
-        if (d > 0 && d < 0.45) { const k = Math.pow(1 - d / 0.45, 1.5); amt = Math.max(amt, 0.7 * k); glitch = Math.max(glitch, 0.9 * k); snow = Math.max(snow, 0.35 * k); noise = Math.max(noise, 0.7 * k); }
+        if (d > 0 && d < 0.45) { const k = Math.pow(1 - d / 0.45, 1.5); amt = Math.max(amt, 0.7 * k); glitch = Math.max(glitch, 0.9 * k); snow = Math.max(snow, 0.2 * k); noise = Math.max(noise, 0.45 * k); }
       }
     }
     return { amt, glitch, track: Math.floor(t * 0.6) * 1.7, rew, noise, band: 1, snow };
   }
 
+  /** when each of the four catch plates lands (the tape burst and the sound go with it) */
+  plateTimes() { return [this.s('windows7') - 0.15, this.s('official') - 0.25, this.s('authors') - 0.25, this.s('history7') - 0.15]; }
+
   override postX(f: Frame) {
     const t = f.t;
-    const click = pulse(t, this.tRew[0] + 0.05, 0.12) * 0.18;
-    const hit = pulse(t, this.s('thirty') + 0.02, 0.1) * 0.12;
-    const finish = pulse(t, this.race[0] + 0.739, 0.1) * 0.1 + pulse(t, this.race[1] + 0.052, 0.1) * 0.1;
-    return { flash: click + hit + finish, bloom: 0.45, zoom: 1 + 0.012 * pulse(t, this.s('thirty'), 0.14) };
+    const click = pulse(t, this.tRew[0], 0.09) * 0.03 + pulse(t, this.tStamp, 0.07) * 0.03;
+    const hit = pulse(t, this.s('thirty') + 0.02, 0.1) * 0.06;
+    const finish = pulse(t, this.race[0] + 0.739, 0.08) * 0.02 + pulse(t, this.race[1] + 0.052, 0.08) * 0.02;
+    // the hits mostly bloom (a white flash greys the dark frames)
+    const glow = 0.35 * (pulse(t, this.tStamp, 0.1) + pulse(t, this.tRew[0], 0.08)) + 0.2 * pulse(t, this.s('thirty'), 0.1);
+    return { flash: click + hit + finish, bloom: 0.45 + glow, zoom: 1 + 0.012 * pulse(t, this.s('thirty'), 0.14) + 0.01 * pulse(t, this.tStamp, 0.12) };
   }
 
   // ------------------------------------------------------------------ the wall: what each monitor shows
@@ -225,8 +320,18 @@ export default class ArgusVideo extends Panopticon {
     const inf = this.info(i, col, row, t);
     c.fillStyle = '#04070A'; c.fillRect(0, 0, w, h);
     if (inf.nosig > 0) { this.noSignal(c, w, h, i, t); return; }
+    if (inf.eyeK <= 0 && !(inf.dayIdx >= 0 && inf.dayK > 0)) this.standby(c, w, h, i, t);
     if (inf.dayIdx >= 0 && inf.dayK > 0 && inf.eyeK < 1) this.dayTile(c, w, h, inf.dayIdx, inf.dayK, t, 1 - inf.eyeK);
     if (inf.eyeK > 0) this.eyeTile(c, w, h, i, col, row, t, inf.eyeK);
+  }
+
+  /** a monitor that is on but has nothing to show: a faint flicker, a standby light, its channel number */
+  standby(c: C, w: number, h: number, i: number, t: number) {
+    const fr = Math.floor(t * 12);
+    for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(110,150,175,${0.045 + 0.08 * hash(i, fr, k)})`; c.fillRect(hash(i, k, 40) * w * 0.7, hash(i, fr + 3, k) * h, w * (0.1 + 0.25 * hash(i, k, 41)), 3); }
+    const on = ((t + hash(i, 9) * 3) % 2.4) < 1.2;
+    c.fillStyle = on ? 'rgba(244,170,60,0.8)' : 'rgba(244,170,60,0.16)'; c.beginPath(); c.arc(w - 14, h - 14, 4, 0, TAU); c.fill();
+    c.font = font(MONOM, 12); c.fillStyle = 'rgba(140,160,175,0.45)'; c.fillText(`CH ${String(i + 1).padStart(2, '0')}`, 9, h - 8);
   }
 
   dayTile(c: C, w: number, h: number, idx: number, k: number, t: number, a: number) {
@@ -241,7 +346,7 @@ export default class ArgusVideo extends Panopticon {
   }
 
   eyeTile(c: C, w: number, h: number, i: number, col: number, row: number, t: number, k: number) {
-    const col5 = FIVE[Math.floor(hash(i, 3) * 5) % 5]!;
+    const col5 = mix(FIVE[Math.floor(hash(i, 3) * 5) % 5]!, '#8E9BA6', 0.35);
     const rg = this.rig(t);
     // the open lid, with a blink now and then
     const per = 3.4 + 3.2 * hash(i, 11), ph = ((t + hash(i, 12) * per) % per) / per;
@@ -302,7 +407,7 @@ export default class ArgusVideo extends Panopticon {
 
   // ---------- pane 0: the live monitor (60 s) that becomes 30 days
   pHook(c: C, t: number) {
-    const on = ease.outExpo(clamp(t / 0.34));
+    const on = ease.outExpo(clamp(t / 0.2));
     c.fillStyle = '#03060A'; c.fillRect(0, 0, PX_W, PX_H);
     c.save(); c.translate(960, 540); c.scale(1, 0.012 + 0.988 * on); c.translate(-960, -540);
     const g = c.createLinearGradient(0, 0, 0, PX_H); g.addColorStop(0, '#0B1822'); g.addColorStop(1, '#060D14'); c.fillStyle = g; c.fillRect(0, 0, PX_W, PX_H);
@@ -310,7 +415,10 @@ export default class ArgusVideo extends Panopticon {
     const v = (xR - xL) / (this.tExit - this.tEnter); // px per video second
     const morph = ease.inOutCubic(clamp((t - this.tMorph) / 0.5)), reveal = ease.inOutCubic(clamp((t - this.tMorph - 0.2) / 1.1));
     lab(c, 'CPU', 130, 124, 66, DISPM, BONE, { sp: 3 });
-    lab(c, morph < 0.5 ? 'PERFORMANCE CHART  ·  LAST 60 SECONDS' : 'HISTORY  ·  LAST 30 DAYS  (ARGUS, BY DEFAULT)', 132, 176, 26, MONOM, rgb(ASH, 1), { sp: 4 });
+    lab(c, morph < 0.5 ? 'PERFORMANCE CHART' : 'HISTORY  ·  ARGUS, BY DEFAULT', 300, 124, 26, MONOM, rgb(ASH, 1), { sp: 4 });
+    // the range of the chart, big enough to read on a phone and clear of the spike's label: the title's "60 seconds" and the answer's "30 days"
+    lab(c, 'LAST 60 SECONDS', 128, 238, 88, DISPM, rgb(BONE, 1 - morph), { sp: 3 });
+    if (morph > 0) lab(c, 'LAST 30 DAYS', 128, 238, 88, DISPM, rgb(CYAN, morph), { sp: 3 });
     c.fillStyle = GREEN; c.beginPath(); c.arc(1560, 112, 9, 0, TAU); c.fill(); lab(c, morph < 0.5 ? 'LIVE' : 'RECORDED', 1584, 122, 30, MONOB, GREEN, { sp: 4 });
     c.strokeStyle = 'rgba(120,160,185,0.14)'; c.lineWidth = 2;
     for (let k = 0; k <= 4; k++) { const y = y0 + (k / 4) * hh; c.beginPath(); c.moveTo(xL, y); c.lineTo(xR, y); c.stroke(); }
@@ -339,6 +447,7 @@ export default class ArgusVideo extends Panopticon {
         c.save(); c.globalAlpha *= a;
         c.strokeStyle = REC; c.lineWidth = 3; c.beginPath(); c.moveTo(xs, yp - 14); c.lineTo(xs, yp - 52); c.stroke();
         lab(c, 'FREEZE', xs, yp - 66, 44, DISPM, REC, { align: 'center', sp: 5 });
+        lab(c, '15:05', xs + 16, yp - 24, 30, MONOB, BONE, { sp: 3 });
         c.restore();
       }
       // the 60 s limit: everything left of it is forgotten (static)
@@ -347,9 +456,9 @@ export default class ArgusVideo extends Panopticon {
       const fr = Math.floor(t * 30);
       for (let k = 0; k < 120; k++) { const bx = xL + hash(k, 1, fr) * 240, by = y0 + hash(k, 2, fr) * hh; c.fillStyle = `rgba(190,205,215,${0.1 + 0.3 * hash(k, 3, fr)})`; c.fillRect(bx, by, 10, 7); }
       const gone = clamp((t - (this.tExit - 1.0)) / 0.9);
-      c.globalAlpha *= 0.4 + 0.6 * gone;
-      lab(c, '60 S AGO', xL, y1 + 62, 28, MONOB, rgb(ASH, 1), { sp: 4 });
-      lab(c, 'NOW', xR, y1 + 62, 28, MONOB, BONE, { align: 'right', sp: 4 });
+      c.globalAlpha *= 0.75 + 0.25 * gone;
+      lab(c, '60 S AGO', xL, y1 + 66, 34, MONOB, rgb(ASH, 1), { sp: 4 });
+      lab(c, 'NOW', xR, y1 + 66, 34, MONOB, BONE, { align: 'right', sp: 4 });
       c.globalAlpha = 1;
       c.strokeStyle = 'rgba(238,242,245,0.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(xL, y1 + 24); c.lineTo(xL, y1 + 38); c.lineTo(xR, y1 + 38); c.lineTo(xR, y1 + 24); c.stroke();
       // the freeze has left the window: a stamp says so
@@ -380,7 +489,7 @@ export default class ArgusVideo extends Panopticon {
       c.restore();
     }
     c.restore();
-    if (t < 0.4) { const k = 1 - t / 0.4; c.fillStyle = `rgba(255,255,255,${0.9 * k})`; c.fillRect(0, 540 - 5, PX_W * clamp(t / 0.12), 10); }
+    if (t < 0.24) { const k = 1 - t / 0.24; c.fillStyle = `rgba(255,255,255,${0.9 * k})`; c.fillRect(0, 540 - 5, PX_W * clamp(t / 0.08), 10); }
   }
 
   // ---------- pane 1: the real Processes page with the five cards
@@ -392,23 +501,26 @@ export default class ArgusVideo extends Panopticon {
   // ---------- pane 3: the five cards, lit as they are named
   pCards(c: C, t: number) {
     const hit = [this.s('cpu'), this.s('memory'), this.s('disk'), this.s('network'), this.s('gpu')];
-    cardsPage(c, { t, on: [1, 1, 1, 1, 1], snap: hit.map((h) => pulse(t, h - 0.05, 0.45)), rows: 1, tab: 0 });
+    // the five cards first, the table dim behind them; it comes up at "plus"
+    cardsPage(c, { t, on: [1, 1, 1, 1, 1], snap: hit.map((h) => pulse(t, h - 0.05, 0.45)), rows: 0.22 + 0.78 * pr(t, this.s('plus') - 0.2, this.s('plus') + 0.4), tab: 0 });
   }
 
   // ---------- pane 2: History (the wow)
-  histState(t: number): { st: HistState; cur: [number, number]; press: number; tab: number } {
+  histState(t: number): { st: HistState; ks: [number, number, number][]; clicks: number[]; press: number; tab: number } {
     const S = this.s.bind(this);
-    const tTab = S('history') + 0.05, tRange = S('range') - 0.2, tClick = S('and2') - 0.05, tList = S('shows') - 0.12;
-    const tab = pr(t, tTab, tTab + 0.28, ease.inOutCubic) * 5;
+    const tTab = S('history') + 0.05, tRange = S('range') - 0.2, tClick = this.tRew[0], tList = S('shows') - 0.1;
+    const tab = pr(t, tTab, tTab + 0.2, ease.inOutCubic) * 5;
     const range = pr(t, tRange, tRange + 0.45, ease.inOutCubic);
     const spikeX = (98 + 0.5) / BINS;
     const px = (u: number) => OX + u * K, py = (u: number) => u * K;
     const pTab: [number, number] = [px(tabCx(5)), py(20)], pDrop: [number, number] = [px(62), py(156)], pSp: [number, number] = [px(22 + spikeX * 396), py(74)];
-    const cur = path(t, [
-      [S('open') - 0.5, px(420), py(230)], [S('open') + 0.3, px(300), py(120)], [tTab - 0.12, ...pTab], [tTab + 0.3, ...pTab],
-      [tRange - 0.35, ...pDrop], [tRange + 0.45, ...pDrop], [S('click') + 0.1, px(70), py(98)], [S('moment') + 0.2, px(230), py(96)],
-      [S('chart') + 0.1, px(120), py(96)], [tClick - 0.2, px(250), py(90)], [tClick, ...pSp], [tClick + 0.6, ...pSp], [S('busiest') + 0.2, px(190), py(215)], [S('time2') + 0.5, px(190), py(215)],
-    ]);
+    // the keys leave at least 0.3 s for every long way, and rest where two share a position
+    const ks: [number, number, number][] = [
+      [tTab - 0.9, px(420), py(230)], [tTab - 0.4, px(300), py(120)], [tTab - 0.1, ...pTab], [tTab + 0.25, ...pTab],
+      [tRange - 0.15, ...pDrop], [tRange + 0.5, ...pDrop], [S('click') - 0.1, px(70), py(98)], [S('any'), px(190), py(96)],
+      [tClick, ...pSp], [tClick + 0.7, ...pSp], [S('busiest') + 0.1, px(190), py(215)], [S('time2') + 0.5, px(190), py(215)],
+    ];
+    const cur = path(t, ks);
     const press = Math.max(t >= tTab && t < tTab + 0.2 ? 1 : 0, t >= tRange && t < tRange + 0.2 ? 1 : 0, t >= tClick && t < tClick + 0.25 ? 1 : 0);
     const over = range > 0.9 && t > S('click') && cur[1] < py(130) && cur[1] > py(60) && cur[0] > px(22) && cur[0] < px(418);
     const hx = over ? clamp((cur[0] - px(22)) / (396 * K)) : -1;
@@ -416,8 +528,10 @@ export default class ArgusVideo extends Panopticon {
     const selA = pr(t, tClick, tClick + 0.3);
     const hv = (x: number) => (this.hist.days[Math.min(BINS - 1, Math.max(0, Math.floor(x * BINS)))]! * 100).toFixed(1) + '%';
     const val = clicked ? hv(spikeX) : hx >= 0 ? hv(hx) : range > 0.5 ? '9.6%' : '8.8%';
+    // the culprit's CPU counts up when the list appears
+    const cnt = ease.outCubic(pr(t, tList + 0.1, tList + 0.65));
     const sel: Proc[] = [
-      { icon: 'handbrake', name: 'HandBrakeCLI.exe', cpu: 71.2, mem: '1.82 GB', memV: 0.7 },
+      { icon: 'handbrake', name: 'HandBrakeCLI.exe', cpu: Math.round(71.2 * cnt * 10) / 10, mem: '1.82 GB', memV: 0.7 * cnt },
       { icon: 'code', name: 'Code.exe', cpu: 9.1, mem: '1.34 GB', memV: 0.34 },
       { icon: 'edge', name: 'msedge.exe', cpu: 4.3, mem: '611.8 MB', memV: 0.1 },
     ];
@@ -432,19 +546,20 @@ export default class ArgusVideo extends Panopticon {
       rows: clicked ? sel : latest, rowsA: 1, rowsK: clicked ? pr(t, tList, tList + 0.6, ease.linear) : 1,
       dayLabels: ['Dec 18', 'Dec 19', 'Dec 20'], first: range > 0.5 ? 'Dec 17' : '15:57:24', last: range > 0.5 ? 'Dec 20' : 'Now',
     };
-    return { st, cur, press, tab };
+    return { st, ks, clicks: [tTab, tRange, tClick], press, tab };
   }
   pHist(c: C, t: number) {
-    const { st, cur, press, tab } = this.histState(t);
+    const { st, ks, clicks, press, tab } = this.histState(t);
     c.fillStyle = U.win; c.fillRect(0, 0, PX_W, PX_H);
     svg(c, () => windowSvg(c, tab));
-    c.save(); c.globalAlpha *= 1 - clamp((tab / 5) * 1.6);
+    // a quick swap of the two pages, not a long cross-fade
+    c.save(); c.globalAlpha *= 1 - clamp((tab / 5) * 3);
     svg(c, () => filesSvg(c, { drop: 0, dlg: 0, check: 0, found: 0, hov: -1, press: 0, gone: 0 }, false));
     c.restore();
-    c.save(); c.globalAlpha *= clamp((tab / 5 - 0.35) * 1.8);
+    c.save(); c.globalAlpha *= clamp((tab / 5 - 0.3) * 3);
     svg(c, () => historySvg(c, st, false));
     c.restore();
-    pointer(c, cur[0], cur[1], 1.0, '#FFFFFF', '#101418', press);
+    cursor(c, t, ks, press, clicks);
   }
 
   // ---------- pane 4: file locks
@@ -453,10 +568,11 @@ export default class ArgusVideo extends Panopticon {
     const tDrag = S('drag') - 0.2, tDrop = S('window') + 0.05, tDlg = tDrop + 0.08, tFound = S('lists') - 0.1;
     const dlg = pr(t, tDlg, tDlg + 0.4, ease.outCubic), found = pr(t, tFound, tFound + 0.35);
     const px = (u: number) => OX + u * K, py = (u: number) => u * K;
-    const cur = path(t, [
+    const ks: [number, number, number][] = [
       [S('file') - 0.3, px(-40), py(120)], [S('file') + 0.4, px(30), py(124)], [tDrag, px(30), py(124)], [tDrop - 0.35, px(150), py(150)], [tDrop, px(210), py(150)],
       [tDrop + 0.4, px(250), py(176)], [S('holding') - 0.1, px(250), py(176)], [S('open4') - 0.1, px(355), py(176)], [S('open4') + 0.6, px(355), py(176)],
-    ]);
+    ];
+    const cur = path(t, ks);
     const dropT = pr(t, S('onto') - 0.15, S('onto') + 0.2) * (t < tDrop + 0.05 ? 1 : 0);
     c.fillStyle = U.win; c.fillRect(0, 0, PX_W, PX_H);
     svg(c, () => filesSvg(c, { drop: dropT, dlg, check: (t - tDlg) * 1.4, found, hov: t >= S('holding') + 0.1 ? 0 : -1, press: 0, gone: 0 }));
@@ -475,81 +591,133 @@ export default class ArgusVideo extends Panopticon {
       if (!follow || t < tDrag + 0.1) { c.fillStyle = REC; c.beginPath(); c.arc(470, -30, 32, 0, TAU); c.fill(); lock(c, 470, -32, 30, '#fff', REC); }
       c.restore();
     }
-    pointer(c, cur[0], cur[1], 1.0, '#FFFFFF', '#101418', t >= tDrag && t < tDrag + 0.2 ? 1 : 0);
+    // the system's own refusal, on "won't delete"
+    const ta = pr(t, S('wont') + 0.05, S('wont') + 0.3, ease.outCubic) * (1 - pr(t, tDrag - 0.1, tDrag + 0.2));
+    if (ta > 0) {
+      c.save(); c.globalAlpha *= ta; c.translate(90, 716 + (1 - ta) * 24);
+      c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
+      c.fillStyle = '#2A2B31'; rr(c, 0, 0, 960, 164, 16); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.strokeStyle = U.line2; c.lineWidth = 2; rr(c, 0, 0, 960, 164, 16); c.stroke();
+      c.fillStyle = REC; c.beginPath(); c.arc(62, 82, 28, 0, TAU); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(51, 71); c.lineTo(73, 93); c.moveTo(73, 71); c.lineTo(51, 93); c.stroke();
+      c.font = font(F_UI, 38); c.fillStyle = U.text; c.fillText('File in use', 118, 62);
+      c.font = font(F_UI, 28); c.fillStyle = U.text2; c.fillText("The action can't be completed because", 118, 108); c.fillText('the file is open in another program.', 118, 142);
+      c.restore();
+    }
+    cursor(c, t, ks, t >= tDrag && t < tDrag + 0.2 ? 1 : 0, [tDrag]);
   }
 
   // ---------- pane 5: ports
   pPort(c: C, t: number) {
     const S = this.s.bind(this);
-    const tType = S('8080') - 0.1, tFilter = S('search') + 0.15, tMenu = S('close') - 0.12, tClose = S('connection') + 0.12;
+    const tType = S('search') - 0.05, tFilter = tType + 0.62, tMenu = S('close') - 0.12, tClose = S('connection') + 0.12;
     const px = (u: number) => OX + u * K, py = (u: number) => u * K;
     const typed = pr(t, tType, tType + 0.5, ease.linear) * 4;
     const filter = pr(t, tFilter, tFilter + 0.5, ease.inOutCubic);
     const menu = pr(t, tMenu + 0.15, tMenu + 0.45, ease.outCubic);
     const closed = pr(t, tClose + 0.05, tClose + 0.45, ease.inCubic);
-    const cur = path(t, [
-      [S('port') - 0.4, px(300), py(230)], [S('port') + 0.2, px(110), py(52)], [tFilter + 0.4, px(110), py(52)], [S('owns') - 0.1, px(80), py(138)], [tMenu, px(180), py(138)],
+    const ks: [number, number, number][] = [
+      [S('port') - 0.4, px(300), py(230)], [tType - 0.45, px(110), py(52)], [tFilter + 0.4, px(110), py(52)], [S('owns') - 0.1, px(80), py(112)], [tMenu - 0.3, px(84), py(112)], [tMenu, px(180), py(138)],
       [tMenu + 0.5, px(150), py(162)], [tClose + 0.2, px(150), py(162)], [tClose + 0.9, px(300), py(210)],
-    ]);
+    ];
     c.fillStyle = U.win; c.fillRect(0, 0, PX_W, PX_H);
-    svg(c, () => connSvg(c, { typed, caret: t, filter, rowHi: pr(t, S('owns') + 0.05, S('owns') + 0.3), menu: t < tClose + 0.05 ? menu : 0, item: t > tMenu + 0.45 ? 0 : -1, closed }));
-    pointer(c, cur[0], cur[1], 1.0, '#FFFFFF', '#101418', t > tClose && t < tClose + 0.25 ? 1 : 0);
+    // "owns it" lights the listening row (the owner); the menu then opens on the connection row
+    const ownerHi = pr(t, S('owns') - 0.05, S('owns') + 0.2) * (1 - pr(t, tMenu - 0.3, tMenu - 0.05));
+    svg(c, () => connSvg(c, { typed, caret: t, filter, ownerHi, rowHi: pr(t, tMenu - 0.25, tMenu), menu: t < tClose + 0.05 ? menu : 0, item: t > tMenu + 0.45 ? 0 : -1, closed }));
+    // the problem, on "already in use": another program's error, which slides away when the search starts
+    const ea = pr(t, S('8080') + 0.1, S('8080') + 0.4, ease.outCubic) * (1 - pr(t, tType - 0.1, tType + 0.2));
+    if (ea > 0) {
+      const sh = Math.sin(t * 70) * 6 * Math.exp(-(t - S('already')) * 7) * (t > S('already') ? 1 : 0);
+      c.save(); c.globalAlpha *= ea; c.translate(110 + sh, 560 + (1 - ea) * 30);
+      c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
+      c.fillStyle = '#0E1116'; rr(c, 0, 0, 1700, 250, 16); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.strokeStyle = U.line2; c.lineWidth = 2; rr(c, 0, 0, 1700, 250, 16); c.stroke();
+      c.fillStyle = '#1B1F27'; rr(c, 0, 0, 1700, 52, [16, 16, 0, 0]); c.fill();
+      c.font = font(MONOM, 24); c.fillStyle = U.text2; c.fillText('Terminal', 26, 35);
+      c.font = font(MONOB, 38); c.fillStyle = U.text; c.fillText('> npm run dev', 26, 118);
+      c.fillStyle = REC; c.fillText('Error: listen EADDRINUSE: address already in use :::8080', 26, 184);
+      c.restore();
+    }
+    cursor(c, t, ks, t > tClose && t < tClose + 0.25 ? 1 : 0, [tClose]);
   }
 
-  // ---------- pane 6: the race (real time)
+  // ---------- pane 6: the race (the project's medians, replayed at real speed)
   pRace(c: C, t: number) {
-    const [t1, t2] = this.race;
+    const [t1, t2] = this.race, bp = this.bp;
     c.fillStyle = '#080D12'; c.fillRect(0, 0, PX_W, PX_H);
     c.strokeStyle = 'rgba(120,160,185,0.07)'; c.lineWidth = 2;
     for (let x = 0; x < PX_W; x += 80) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, PX_H); c.stroke(); }
     for (let y = 0; y < PX_H; y += 80) { c.beginPath(); c.moveTo(0, y); c.lineTo(PX_W, y); c.stroke(); }
-    lab(c, "THE PROJECT'S OWN BENCHMARK", 90, 112, 34, DISPM, BONE, { sp: 5 });
-    lab(c, 'IDLE PC (ABOUT 12% CPU)  ·  RYZEN 9 9950X  ·  MEDIANS  ·  FROM THE CLICK TO THE COMPLETE VIEW', 92, 158, 22, MONOM, rgb(ASH, 1), { sp: 3 });
+    lab(c, "THE PROJECT'S OWN BENCHMARK", 100, 112, 44, DISPM, BONE, { sp: 5 });
+    lab(c, 'IDLE PC (ABOUT 12% CPU)  ·  RYZEN 9 9950X  ·  MEDIAN, CLICK TO COMPLETE VIEW', 102, 160, 28, MONOM, rgb(ASH, 1), { sp: 2 });
     c.fillStyle = Math.floor(t * 2.2) % 2 === 0 ? REC : '#6A1A16'; c.beginPath(); c.arc(1450, 100, 11, 0, TAU); c.fill(); lab(c, 'ANIMATED TO SCALE', 1476, 110, 30, MONOB, BONE, { sp: 4 });
-    const lanes = (y: number, title: string, t0: number, a: number, b: number, scale: number, fmt: (ms: number, total: number) => string, show: number) => {
+    const X0 = 100, WT = 1300, NUMX = 1830, BH = 56;
+    const lane = (top: number, title: string, t0: number, a: number, b: number, scale: number, ratio: string, calc: string, copies: number, stag: number, show: number, fmt: (ms: number, total: number) => string) => {
       if (show <= 0) return;
+      const el = Math.max(0, (t - t0) * 1000), tDone = t0 + b / 1000;
       c.save(); c.globalAlpha *= clamp(show);
-      lab(c, title, 90, y - 20, 30, MONOB, rgb(ASH, 1), { sp: 5 });
-      const x0 = 660, wTrack = 840, el = Math.max(0, (t - t0) * 1000);
-      // READY until the click that starts the clock, GO for a moment after it
-      if (t < t0) lab(c, 'READY', 1840, y - 20, 30, MONOB, Math.floor(t * 3) % 2 === 0 ? AMBER : rgb(AMBER, 0.35), { align: 'right', sp: 5 });
-      else if (t < t0 + 0.45) lab(c, 'GO', 1840, y - 20, 30, MONOB, GREEN, { align: 'right', sp: 5 });
+      lab(c, title, 100, top + 50, 38, MONOB, rgb(ASH, 1), { sp: 5 });
+      // the countdown: a dot on each of the two beats before, GO on the beat itself
+      if (t < t0 + 0.55) {
+        for (let i = 0; i < 3; i++) {
+          const tb = t0 - (2 - i) * bp, lit = t >= tb;
+          c.fillStyle = i === 2 && t >= t0 ? GREEN : rgb(AMBER, lit ? 1 : 0.2);
+          c.beginPath(); c.arc(1560 + i * 50, top + 34, 15 * (lit ? 1 + 0.3 * pulse(t, tb, 0.08) : 1), 0, TAU); c.fill();
+        }
+        if (t >= t0) lab(c, 'GO', 1736, top + 46, 38, MONOB, GREEN, { sp: 5 });
+      }
       // the time axis
-      const ay = y + 18 + 2 * 124 - 8, step = scale > 2000 ? 1000 : 250;
-      c.strokeStyle = 'rgba(160,190,210,0.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, ay); c.lineTo(x0 + wTrack, ay); c.stroke();
+      const ay = top + 318, step = scale > 2000 ? 1000 : 250;
+      c.strokeStyle = 'rgba(160,190,210,0.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X0, ay); c.lineTo(X0 + WT, ay); c.stroke();
       for (let ms = 0; ms <= scale + 1; ms += step) {
-        const xx = x0 + (ms / scale) * wTrack;
+        const xx = X0 + (ms / scale) * WT;
         c.beginPath(); c.moveTo(xx, ay - 6); c.lineTo(xx, ay + 8); c.stroke();
-        lab(c, scale > 2000 ? `${ms / 1000} s` : ms === 0 ? '0' : ms === 1000 ? '1 s' : `${ms / 1000}`, xx, ay + 34, 19, MONOM, rgb(ASH, 0.9), { align: 'center', sp: 1 });
+        lab(c, scale > 2000 ? `${ms / 1000} s` : ms === 0 ? '0' : ms === 1000 ? '1 s' : `${ms / 1000}`, xx, ay + 34, 24, MONOM, rgb(ASH, 0.9), { align: 'center', sp: 1 });
       }
       const rows: [string, number, string][] = [['ARGUS', a, CYAN], ['WINDOWS TASK MANAGER', b, '#9AA7B0']];
       rows.forEach(([name, total, col], i) => {
-        const yy = y + 18 + i * 124, done = el >= total;
-        lab(c, name, 90, yy + 62, i ? 29 : 40, DISPM, i ? rgb('#B7C2CB', 1) : BONE, { sp: 1 });
-        c.fillStyle = 'rgba(120,160,185,0.12)'; rr(c, x0, yy + 18, wTrack, 56, 12); c.fill();
-        const bw = (Math.min(el, total) / scale) * wTrack;
-        if (bw > 0) { c.save(); c.shadowColor = col; c.shadowBlur = done && !i ? 34 : 18; c.fillStyle = col; rr(c, x0, yy + 18, Math.max(14, bw), 56, 12); c.fill(); c.restore(); }
+        const by = top + 122 + i * 100, done = el >= total;
+        lab(c, name, 100, by - 14, i ? 32 : 40, DISPM, i ? rgb('#B7C2CB', 1) : BONE, { sp: 2 });
+        c.fillStyle = 'rgba(120,160,185,0.12)'; rr(c, X0, by, WT, BH, 12); c.fill();
+        const bw = (Math.min(el, total) / scale) * WT;
+        if (bw > 0) { c.save(); c.shadowColor = col; c.shadowBlur = done && !i ? 34 : 18; c.fillStyle = col; rr(c, X0, by, Math.max(14, bw), BH, 12); c.fill(); c.restore(); }
         c.save(); c.textAlign = 'right';
-        c.font = font(MONOX, done ? 66 : 54); c.fillStyle = done ? (i ? '#D7DEE4' : CYAN) : 'rgba(238,242,245,0.8)';
+        c.font = font(MONOX, 84); c.fillStyle = done ? (i ? '#D7DEE4' : CYAN) : 'rgba(238,242,245,0.8)';
         if (done && !i) { c.shadowColor = CYAN; c.shadowBlur = 28; }
-        c.fillText(fmt(Math.min(el, total), total), 1840, yy + 72); c.restore();
-        if (done) { c.strokeStyle = i ? '#D7DEE4' : GREEN; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); const cx = x0 + Math.max(14, bw) - 44, cy = yy + 46; c.moveTo(cx - 14, cy); c.lineTo(cx - 4, cy + 12); c.lineTo(cx + 16, cy - 12); c.stroke(); }
+        c.fillText(fmt(Math.min(el, total), total), NUMX, by + 52); c.restore();
+        if (done) { c.strokeStyle = '#06161E'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); const cx = X0 + Math.max(14, bw) - 44, cy = by + 28; c.moveTo(cx - 14, cy); c.lineTo(cx - 4, cy + 12); c.lineTo(cx + 16, cy - 12); c.stroke(); }
       });
+      // the picture of the ratio: copies of the Argus bar fill the Task Manager's, one after the other
+      const wA = (a / scale) * WT, byB = top + 222, nWhole = Math.ceil(copies);
+      for (let k = 0; k < nWhole; k++) {
+        const t0k = tDone + 0.1 + k * stag, kk = ob(pr(t, t0k, t0k + 0.25, ease.linear));
+        if (kk <= 0) continue;
+        const wk = (k === nWhole - 1 && copies % 1 > 0 ? copies % 1 : 1) * wA - 5;
+        c.save(); c.translate(X0 + k * wA + 2.5 + wk / 2, byB + BH / 2); c.scale(kk, kk);
+        c.fillStyle = 'rgba(70,207,244,0.9)'; c.shadowColor = CYAN; c.shadowBlur = 14; rr(c, -wk / 2, -BH / 2 + 5, wk, BH - 10, 7); c.fill(); c.restore();
+      }
+      // the ratio, as a number
+      const rk = pr(t, tDone + 0.2 + nWhole * stag, tDone + 0.55 + nWhole * stag, ease.outBack);
+      if (rk > 0) {
+        c.save(); c.translate(NUMX, top + 62); c.scale(0.75 + 0.25 * rk, 0.75 + 0.25 * rk); c.globalAlpha *= clamp(rk);
+        c.font = font(DISPM, 104); c.textAlign = 'right'; c.lineJoin = 'round'; c.lineWidth = 16; c.strokeStyle = 'rgba(3,6,9,0.9)'; c.strokeText(ratio, 0, 0);
+        c.shadowColor = GREEN; c.shadowBlur = 26; c.fillStyle = GREEN; c.fillText(ratio, 0, 0); c.shadowBlur = 0;
+        lab(c, calc, 0, 38, 28, MONOM, rgb(ASH, 1), { align: 'right', sp: 3 });
+        c.restore();
+      }
       c.restore();
     };
     const fmt1 = (ms: number, total: number) => (ms >= total ? (total === 2970 ? '2,970 ms' : `${total} ms`) : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
-    lanes(300, 'COLD START', t1, 739, 2970, 3200, fmt1, pr(t, this.landings[4]! + 0.15, this.landings[4]! + 0.55));
-    lanes(700, 'SORT BY PROCESS ID', t2, 52, 871, 1000, (ms, total) => `${ms >= total ? total : Math.round(ms)} ms`, pr(t, t2 - 0.9, t2 - 0.3));
-    // the ratios of the two medians once the slower lane is in
-    const r1 = pr(t, t1 + 3.0, t1 + 3.35, ease.outBack), r2 = pr(t, t2 + 0.9, t2 + 1.25, ease.outBack);
-    if (r1 > 0 && t < t2 - 0.4) { c.save(); c.globalAlpha *= clamp(r1); lab(c, '2,970 ÷ 739 = 4.0×', 1850, 262, 38, DISPM, GREEN, { align: 'right', sp: 3 }); c.restore(); }
-    if (r2 > 0) { c.save(); c.globalAlpha *= clamp(r2); lab(c, '871 ÷ 52 = 16.8×', 1850, 662, 38, DISPM, GREEN, { align: 'right', sp: 3 }); c.restore(); }
+    // the second lane waits, dim, until the voice reaches it
+    lane(200, 'COLD START', t1, 739, 2970, 3200, '4.0×', '2,970 ÷ 739', 4, 0.12, 1, fmt1);
+    lane(590, 'SORT BY PROCESS ID', t2, 52, 871, 1000, '16.8×', '871 ÷ 52', 16.75, 0.055, 0.25 + 0.75 * pr(t, t2 - 2.6, t2 - 1.9), (ms, total) => `${ms >= total ? total : Math.round(ms)} ms`);
   }
 
   // ------------------------------------------------------------------ the overlay
   override draw(c: C, f: Frame) {
     const t = f.t;
     this.thirty(c, t);
+    this.dayCall(c, t);
     this.title(c, t);
     this.callout(c, t);
     this.frames(c, t);
@@ -562,18 +730,21 @@ export default class ArgusVideo extends Panopticon {
   override top(c: C, f: Frame) {
     const t = f.t;
     this.captions(c, t, 1010);
-    // the small subscribe card after the race, the full one at the end
-    const tMini = this.s('close') - 0.4;
-    if (t >= tMini && t < tMini + 3.4) subscribe(c, t, tMini, tMini + 3.4, { x: W - 290, y: 700, s: 0.4, dark: true });
+    // the subscribe card comes once, at the end (a prompt in the middle of the honest caveats would undercut them)
     const t0 = this.s('subscribe') - 0.1;
     if (t >= t0) subscribe(c, t, t0, this.ctx.end + 1, { x: W / 2, y: 740, s: 1.0, dark: true });
   }
 
   /** the big "30 DAYS" over the wall */
   thirty(c: C, t: number) {
-    const t0 = this.s('thirty') - 0.05, t1 = this.tEyes + 0.1;
+    const t0 = this.s('thirty') - 0.05, t1 = this.s('argus') - 0.3;
     if (t < t0 || t > t1 + 0.5) return;
-    const out = pr(t, t1, t1 + 0.4, ease.inCubic);
+    const out = pr(t, t1, t1 + 0.25, ease.linear);
+    // a soft dark scrim keeps the tile labels from fighting the type
+    const sk = pr(t, t0, t0 + 0.3) * (1 - out);
+    c.save(); c.translate(W / 2, 470); c.scale(1, 0.42);
+    const sg = c.createRadialGradient(0, 0, 80, 0, 0, 1000); sg.addColorStop(0, `rgba(3,6,9,${0.6 * sk})`); sg.addColorStop(1, 'rgba(3,6,9,0)');
+    c.fillStyle = sg; c.fillRect(-1100, -1100, 2200, 2200); c.restore();
     const txtS = '30 DAYS', size = 330;
     c.save(); c.translate(W / 2, 520 - out * 60); c.globalAlpha *= 1 - out;
     c.font = font(DISPM, size);
@@ -586,8 +757,29 @@ export default class ArgusVideo extends Panopticon {
       c.fillStyle = BONE; c.fillText(ch, 0, 0); c.restore();
       x += wch;
     }
-    const k2 = pr(t, this.s('default') - 0.1, this.s('default') + 0.2);
-    lab(c, 'BY DEFAULT  ·  RECORDED, NOT LIVE', 0, 196, 30, MONOB, rgb(CYAN, k2), { align: 'center', sp: 6 });
+    // what the 30 days are: only the time Argus was running; on screen ~1.4 s, gone before the red day's label comes in (the outline fades with the fill)
+    const k2 = pr(t, this.s('thirty') + 0.1, this.s('thirty') + 0.4) * (1 - pr(t, this.s('default') + 0.55, this.s('default') + 0.8));
+    if (k2 > 0.01) { c.save(); c.globalAlpha *= k2; olab(c, 'RECORDED WHILE ARGUS RUNS', -40, 204, 38, MONOB, CYAN, { align: 'center', sp: 5 }); c.restore(); }
+    c.restore();
+  }
+
+  /** the red day of the 30-day block (Dec 19): a ring and "still there" while the camera pushes towards it */
+  dayCall(c: C, t: number) {
+    const t0 = this.s('default') + 0.05, t1 = this.s('argus');
+    if (t < t0 || t > t1 + 0.4) return;
+    const k = pr(t, t0, t0 + 0.45, ease.outCubic), out = pr(t, t1, t1 + 0.35, ease.inCubic);
+    const [lx] = this.paneToScreen([6, 5], 0, 0.5), [rx] = this.paneToScreen([6, 5], 1, 0.5), [cx, cy] = this.paneToScreen([6, 5], 0.5, 0.5);
+    const r = Math.abs(rx - lx) * 0.42 * (1 + 0.04 * Math.sin(t * 9.4));
+    c.save(); c.globalAlpha *= 1 - out;
+    c.strokeStyle = REC; c.lineWidth = 7; c.lineCap = 'round'; c.shadowColor = REC; c.shadowBlur = 28;
+    c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); c.shadowBlur = 0;
+    // while the camera is still wide the ring is low in the frame: the label stays above the source tag (y 903) and its leader follows the ring
+    const a = pr(t, this.s('default') + 0.85, this.s('default') + 1.15), ly = Math.min(cy, 800);
+    const dy = Math.min(Math.abs(ly - cy), r * 0.9), xr = cx - Math.sqrt(r * r - dy * dy);
+    c.globalAlpha *= a;
+    c.strokeStyle = REC; c.lineWidth = 4; c.beginPath(); c.moveTo(xr - 62, ly); c.lineTo(xr - 2, ly); c.stroke();
+    olab(c, 'DEC 19  ·  15:05', xr - 70, ly - 52, 30, MONOB, BONE, { align: 'right', sp: 4 });
+    olab(c, 'STILL THERE', xr - 70, ly + 4, 60, DISPM, REC, { align: 'right', sp: 4 });
     c.restore();
   }
 
@@ -610,7 +802,8 @@ export default class ArgusVideo extends Panopticon {
       c.fillStyle = BONE; c.fillText(ch, 0, 0); c.restore();
       x += wch;
     }
-    const chips: [string, string][] = [['A WINDOWS TASK MANAGER', CYAN], ['WRITTEN IN RUST', ORANGE], ['AGPL-3.0', GREEN], ['25K+ STARS', OSD]];
+    // neutral chips (red is the only semantic accent of the film); yellow only on the star count
+    const chips: [string, string][] = [['A WINDOWS TASK MANAGER', '#C9D6DF'], ['WRITTEN IN RUST', '#C9D6DF'], ['AGPL-3.0', '#C9D6DF'], ['25K+ STARS', OSD]];
     const CS = 36;
     const ws = chips.map(([s], i) => measure(s, MONOB, CS, 3) + 64 + (i === 3 ? 52 : 0));
     const total = ws.reduce((a, b) => a + b + 20, -20);
@@ -618,7 +811,7 @@ export default class ArgusVideo extends Panopticon {
     chips.forEach(([s, col], i) => {
       const k = ob(pr(t, t0 + 1.0 + i * 0.16, t0 + 1.35 + i * 0.16, ease.linear));
       c.save(); c.translate(cx + ws[i]! / 2, 590); c.scale(k, k); c.globalAlpha *= clamp(k);
-      c.fillStyle = 'rgba(4,8,12,0.88)'; rr(c, -ws[i]! / 2, -38, ws[i]!, 76, 38); c.fill(); c.strokeStyle = col; c.lineWidth = 3.5; rr(c, -ws[i]! / 2, -38, ws[i]!, 76, 38); c.stroke();
+      c.fillStyle = 'rgba(4,8,12,0.96)'; rr(c, -ws[i]! / 2, -38, ws[i]!, 76, 38); c.fill(); c.strokeStyle = col; c.lineWidth = 3.5; rr(c, -ws[i]! / 2, -38, ws[i]!, 76, 38); c.stroke();
       if (i === 3) { star(c, -ws[i]! / 2 + 46, -1, 19, col); lab(c, s, 26, 13, CS, MONOB, col, { align: 'center', sp: 3 }); } else lab(c, s, 0, 13, CS, MONOB, col, { align: 'center', sp: 3 });
       c.restore();
       cx += ws[i]! + 20;
@@ -626,32 +819,36 @@ export default class ArgusVideo extends Panopticon {
     c.restore();
   }
 
-  /** the culprit call-out over the History pane */
+  /** the culprit call-out over the History pane: the ring draws on as "culprit" is said, the stamp lands on the music's impact */
   callout(c: C, t: number) {
-    const t0 = this.s('processes') - 0.15, t1 = this.landings[1]! - 0.5;
+    const t0 = this.s('culprit') - 0.05, t1 = this.landings[1]! - 1.25;
     if (t < t0 || t > t1 + 0.4) return;
-    const k = ob(pr(t, t0, t0 + 0.35, ease.linear)), out = pr(t, t1, t1 + 0.3, ease.inCubic);
+    const ring = ease.outCubic(pr(t, t0, this.tStamp, ease.linear)), k = ob(pr(t, this.tStamp - 0.02, this.tStamp + 0.3, ease.linear)), out = pr(t, t1, t1 + 0.3, ease.inCubic);
     const hp = this.hero.hist!;
     const [x0, y0] = this.paneToScreen(hp, (OX + 20 * K) / PX_W, (203 * K) / PX_H), [x1, y1] = this.paneToScreen(hp, (OX + 424 * K) / PX_W, (221 * K) / PX_H);
-    c.save(); c.globalAlpha *= clamp(k) * (1 - out);
-    c.strokeStyle = REC; c.lineWidth = 6; c.shadowColor = REC; c.shadowBlur = 26;
-    c.beginPath(); c.roundRect(x0 - 8, y0 - 6, x1 - x0 + 16, y1 - y0 + 12, 14); c.stroke(); c.shadowBlur = 0;
-    // the label is a red stamp on the top edge of the ring, at its right end
-    const lw = 470, lh = 78, lx = x1 + 8 - lw, ly = y0 - 6 - lh + 4;
-    c.translate(lx + lw / 2, ly + lh / 2); c.rotate(-0.018); c.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
-    c.fillStyle = REC; c.shadowColor = REC; c.shadowBlur = 24; rr(c, -lw / 2, -lh / 2, lw, lh, 14); c.fill(); c.shadowBlur = 0;
-    c.font = font(DISPM, 54); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('PRIME SUSPECT', 0, 19);
+    c.save(); c.globalAlpha *= 1 - out;
+    // the ring runs round the HandBrake row; once the stamp is down it pulses
+    const rx = x0 - 8, ry = y0 - 6, rw = x1 - x0 + 16, rh = y1 - y0 + 12, per = 2 * (rw + rh);
+    c.strokeStyle = REC; c.lineWidth = 6 + (k > 0.99 ? 1.5 * Math.sin((t - this.tStamp) * 9.4) : 0); c.lineCap = 'round'; c.shadowColor = REC; c.shadowBlur = 26;
+    c.setLineDash([per * ring, per]); c.beginPath(); if (ring > 0.01) c.rect(rx, ry, rw, rh); c.stroke(); c.setLineDash([]); c.shadowBlur = 0;
+    if (k > 0) {
+      // the label is a red stamp on the top edge of the ring, at its right end
+      const lw = 440, lh = 78, lx = x1 + 8 - lw, ly = y0 - 6 - lh + 4;
+      c.globalAlpha *= clamp(k); c.translate(lx + lw / 2, ly + lh / 2); c.rotate(-0.018); c.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);
+      c.fillStyle = REC; c.shadowColor = REC; c.shadowBlur = 24; rr(c, -lw / 2, -lh / 2, lw, lh, 14); c.fill(); c.shadowBlur = 0;
+      c.font = font(DISPM, 48); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('LIKELY CULPRIT', 0, 17);
+    }
     c.restore();
   }
 
   /** a strip of five-second frames above the cards */
   frames(c: C, t: number) {
-    const t0 = this.s('five') - 0.2, t1 = this.landings[2]! - 0.45;
+    const t0 = this.s('five') - 0.2, t1 = this.s('plus') - 0.3;
     if (t < t0 || t > t1 + 0.4) return;
-    const a = pr(t, t0, t0 + 0.4) * (1 - pr(t, t1, t1 + 0.35));
+    const a = pr(t, t0, t0 + 0.4) * (1 - pr(t, this.s('plus') - 0.95, this.s('plus') - 0.55)) * (1 - pr(t, t1, t1 + 0.35));
     c.save(); c.globalAlpha *= a;
-    const y = 112, cw = 190, ch = 112, gap = 24, speed = 150;
-    lab(c, 'ONE FRAME EVERY 5 SECONDS', 84, y - 30, 24, MONOB, rgb(CYAN, 1), { sp: 4 });
+    const y = 150, cw = 190, ch = 112, gap = 24, speed = 150;
+    lab(c, 'ONE FRAME EVERY 5 SECONDS  ·  AFTER 7 DAYS: ONE PER MINUTE (DEFAULT)', 84, y - 30, 24, MONOB, rgb(CYAN, 1), { sp: 4 });
     c.save(); c.beginPath(); c.rect(70, y - 8, W - 140, ch + 16); c.clip();
     const n0 = Math.floor((t * speed) / (cw + gap));
     for (let k = n0 - 9; k <= n0 + 1; k++) {
@@ -669,32 +866,42 @@ export default class ArgusVideo extends Panopticon {
   /** the catch: four plates */
   plates(c: C, t: number) {
     if (t < this.tCatch - 0.1 || t > this.tEnd + 0.3) return;
-    const items: [string, string, string, number][] = [
-      ['WINDOWS ONLY', 'WINDOWS 10 22H2 OR LATER · X64 + ARM64', 'README, SYSTEM REQUIREMENTS', this.s('windows7') - 0.15],
-      ['NOT CODE-SIGNED YET', 'OFFICIAL RELEASES SHIP WITHOUT AUTHENTICODE SIGNATURES', 'README, CODE SIGNING POLICY', this.s('official') - 0.25],
-      ["THE AUTHOR'S OWN BENCHMARK", 'TWO PCS · BUILD 0.8.0+1736 · LATEST ON 18 DEC: 0.9.1', 'DOCS, COMPARISON', this.s('authors') - 0.25],
-      ['RECORDS ONLY WHILE RUNNING', 'NOT RUNNING = A GAP IN THE HISTORY', 'DOCS, HISTORY', this.s('history7') - 0.15],
+    const pt = this.plateTimes();
+    const items: [string, string, string][] = [
+      ['WINDOWS ONLY', 'WINDOWS 10 22H2 OR LATER · X64 + ARM64', 'README, SYSTEM REQUIREMENTS'],
+      ['NOT CODE-SIGNED YET', 'NO AUTHENTICODE SIGNATURE ON OFFICIAL RELEASES', 'README, CODE SIGNING POLICY'],
+      ["THE AUTHOR'S OWN BENCHMARK", 'TWO PCS · BUILD 0.8.0+1736 · 0.9.1 LATEST ON 18 DEC', 'DOCS, COMPARISON'],
+      ['RECORDS ONLY WHILE RUNNING', 'INSTALL IT BEFORE THE NEXT FREEZE', 'DOCS, HISTORY'],
     ];
     const out = pr(t, this.tEnd - 0.5, this.tEnd + 0.1, ease.inCubic);
-    const x0 = 120, wP = 1040, hP = 150, gap = 18, y0 = 196;
-    items.forEach(([h1, h2, src, ts], i) => {
-      const k = ob(pr(t, ts, ts + 0.35, ease.linear));
+    const x0 = 120, wP = 1040, hP = 160, gap = 12, y0 = 190;
+    items.forEach(([h1, h2, src], i) => {
+      const ts = pt[i]!, k = ob(pr(t, ts, ts + 0.35, ease.linear));
       if (k <= 0) return;
+      // the newest plate is the bright one: older ones keep their dark backing, their content dims
+      const dim = i < 3 ? 1 - 0.42 * pr(t, pt[i + 1]!, pt[i + 1]! + 0.25) : 1;
       c.save(); c.globalAlpha *= clamp(k) * (1 - out); c.translate(x0 - (1 - k) * 160, y0 + i * (hP + gap));
       c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
-      c.fillStyle = 'rgba(5,9,13,0.92)'; rr(c, 0, 0, wP, hP, 14); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
+      c.fillStyle = 'rgba(5,9,13,0.96)'; rr(c, 0, 0, wP, hP, 14); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
       c.strokeStyle = 'rgba(160,190,210,0.28)'; c.lineWidth = 2; rr(c, 0, 0, wP, hP, 14); c.stroke();
-      c.fillStyle = i === 3 ? REC : AMBER; rr(c, 0, 0, 16, hP, [14, 0, 0, 14]); c.fill();
-      lab(c, `CATCH ${i + 1} OF 4`, 46, 38, 21, MONOB, i === 3 ? REC : AMBER, { sp: 4 });
-      lab(c, h1, 46, 96, 58, DISPM, BONE, { sp: 1 });
-      lab(c, h2, 46, 132, 21, MONOM, rgb(ASH, 1), { sp: 2.2 });
-      lab(c, src, wP - 26, 38, 16, MONOM, rgb(ASH, 0.8), { align: 'right', sp: 2.4 });
+      c.globalAlpha *= dim;
+      const col = i === 3 ? REC : AMBER, fill = ease.outCubic(pr(t, ts + 0.05, ts + 0.45));
+      c.fillStyle = 'rgba(255,255,255,0.08)'; rr(c, 0, 0, 16, hP, [14, 0, 0, 14]); c.fill();
+      c.fillStyle = col; rr(c, 0, hP * (1 - fill), 16, hP * fill, [14, 0, 0, 14]); c.fill();
+      lab(c, `CATCH ${i + 1} OF 4`, 46, 40, 24, MONOB, col, { sp: 4 });
+      // the headline is fitted to the plate
+      lab(c, h1, 46, 102, Math.min(60, (60 * (wP - 92)) / measure(h1, DISPM, 60, 1)), DISPM, BONE, { sp: 1 });
+      lab(c, h2, 46, 142, 28, MONOM, rgb('#B4C0CA', 1), { sp: 2 });
+      lab(c, src, wP - 26, 40, 22, MONOM, rgb(ASH, 0.95), { align: 'right', sp: 2 });
       if (i === 3) {
-        // a recording track with a hole where Argus was not running
-        const bx = wP - 340, by = 104, bw = 290;
-        c.fillStyle = 'rgba(70,207,244,0.85)'; rr(c, bx, by, bw * 0.34, 22, 6); c.fill(); rr(c, bx + bw * 0.7, by, bw * 0.3, 22, 6); c.fill();
+        // a recording track with a hole where Argus was not running, right of the sub-line
+        const bx = Math.max(wP - 460, 46 + measure(h2, MONOM, 28, 2) + 40), bw = Math.min(420, wP - 32 - bx), by = 112, bh = 36;
+        c.fillStyle = 'rgba(70,207,244,0.85)'; rr(c, bx, by, bw * 0.34, bh, 7); c.fill(); rr(c, bx + bw * 0.7, by, bw * 0.3, bh, 7); c.fill();
         const fr = Math.floor(t * 30);
-        for (let q = 0; q < 24; q++) { c.fillStyle = `rgba(200,210,220,${0.15 + 0.5 * hash(q, fr, 4)})`; c.fillRect(bx + bw * 0.37 + (q % 8) * (bw * 0.3 / 8), by + Math.floor(q / 8) * 7.3, bw * 0.3 / 8 - 1, 6.3); }
+        for (let q = 0; q < 24; q++) { c.fillStyle = `rgba(200,210,220,${0.12 + 0.4 * hash(q, fr, 4)})`; c.fillRect(bx + bw * 0.37 + (q % 8) * (bw * 0.3 / 8), by + Math.floor(q / 8) * (bh / 3), bw * 0.3 / 8 - 1, bh / 3 - 1); }
+        lab(c, 'RUNNING', bx + bw * 0.17, by + 25, 18, MONOB, '#04202B', { align: 'center', sp: 0 });
+        olab(c, 'NO DATA', bx + bw * 0.52, by + 26, 20, MONOB, '#E6EEF4', { align: 'center', sp: 0 });
+        lab(c, 'RUNNING', bx + bw * 0.85, by + 25, 18, MONOB, '#04202B', { align: 'center', sp: 0 });
       }
       c.restore();
     });
@@ -716,56 +923,82 @@ export default class ArgusVideo extends Panopticon {
     c.letterSpacing = '0px'; c.restore();
   }
 
-  /** the sign-off mark: logo and name, once the wall has said "remembers" */
+  /** the sign-off: on the music's impact the name rises through a mask (as in the opening title), the chips land on the words that say them */
   endMark(c: C, t: number) {
-    const t0 = this.s('remembers') + 0.1;
+    const t0 = this.tEnd;
     if (t < t0) return;
-    const k = ob(pr(t, t0, t0 + 0.45, ease.linear));
-    c.save(); c.globalAlpha *= clamp(k); c.translate(W / 2, 190); c.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
-    const txtS = 'ARGUS', size = 150, wd = measure(txtS, DISPW, size, 5);
-    logo(c, -wd / 2 - 150, -84, 130, 1, 0.6);
-    c.font = font(DISPW, size); c.letterSpacing = '5px'; c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = 'rgba(3,6,9,0.92)'; c.strokeText(txtS, -wd / 2 + 10, 40);
-    c.shadowColor = CYAN; c.shadowBlur = 30; c.fillStyle = BONE; c.fillText(txtS, -wd / 2 + 10, 40); c.shadowBlur = 0; c.letterSpacing = '0px';
-    lab(c, 'FREE  ·  OPEN SOURCE  ·  AGPL-3.0', 0, 96, 28, MONOB, rgb(CYAN, 1), { align: 'center', sp: 6 });
-    lab(c, 'BY RAY-LEA  ·  GITHUB.COM/RAY-LEA/ARGUS', 0, 142, 22, MONOM, rgb(ASH, 1), { align: 'center', sp: 5 });
-    lab(c, 'HISTORY STAYS ON YOUR PC  ·  NO USAGE TELEMETRY (PRIVACY POLICY)', 0, 176, 20, MONOM, rgb(ASH, 0.8), { align: 'center', sp: 4 });
+    const txtS = 'ARGUS', size = 150, wd = measure(txtS, DISPW, size, 5), lk = ob(pr(t, t0, t0 + 0.4, ease.linear));
+    c.save(); c.translate(W / 2, 190);
+    c.save(); c.translate(-wd / 2 - 85, -19); c.scale(lk, lk); logo(c, -65, -65, 130, clamp((t - t0) / 0.8), 0.6); c.restore();
+    let x = -wd / 2 + 10;
+    for (let i = 0; i < txtS.length; i++) {
+      const ch = txtS[i]!, wch = measure(ch, DISPW, size, 5), k = ease.outExpo(pr(t, t0 + 0.08 + i * 0.05, t0 + 0.45 + i * 0.05, ease.linear));
+      c.save(); c.beginPath(); c.rect(x - 8, -130, wch + 16, 190); c.clip();
+      c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.translate(x, 40 + (1 - k) * 170);
+      c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = 'rgba(3,6,9,0.92)'; c.strokeText(ch, 0, 0);
+      c.shadowColor = CYAN; c.shadowBlur = 30; c.fillStyle = BONE; c.fillText(ch, 0, 0); c.restore();
+      x += wch;
+    }
+    const f8 = this.s('free8');
+    const chips: [string, string, number][] = [['FREE', '#C9D6DF', f8 - 0.05], ['OPEN SOURCE', '#C9D6DF', f8 + 0.4], ['AGPL-3.0', '#C9D6DF', f8 + 0.8], ['25K+ STARS', OSD, this.s('stars') - 0.05]];
+    const CS = 30, ws = chips.map(([s], i) => measure(s, MONOB, CS, 3) + 52 + (i === 3 ? 44 : 0));
+    const total = ws.reduce((a, b) => a + b + 16, -16);
+    let cx = -total / 2;
+    chips.forEach(([s, col, tc], i) => {
+      const k = ob(pr(t, tc, tc + 0.3, ease.linear));
+      if (k > 0) {
+        c.save(); c.translate(cx + ws[i]! / 2, 104); c.scale(k, k); c.globalAlpha *= clamp(k);
+        c.fillStyle = 'rgba(4,8,12,0.94)'; rr(c, -ws[i]! / 2, -30, ws[i]!, 60, 30); c.fill(); c.strokeStyle = col; c.lineWidth = 3; rr(c, -ws[i]! / 2, -30, ws[i]!, 60, 30); c.stroke();
+        if (i === 3) { star(c, -ws[i]! / 2 + 38, -1, 15, col); lab(c, s, 20, 11, CS, MONOB, col, { align: 'center', sp: 3 }); } else lab(c, s, 0, 11, CS, MONOB, col, { align: 'center', sp: 3 });
+        c.restore();
+      }
+      cx += ws[i]! + 16;
+    });
+    const ka = pr(t, f8, f8 + 0.4);
+    c.globalAlpha *= ka;
+    c.fillStyle = 'rgba(3,6,9,0.9)'; rr(c, -620, 150, 1240, 100, 16); c.fill();
+    lab(c, 'BY RAY-LEA  ·  GITHUB.COM/RAY-LEA/ARGUS', 0, 196, 34, MONOM, rgb('#D2DCE4', 1), { align: 'center', sp: 4 });
+    lab(c, 'HISTORY STAYS ON YOUR PC  ·  NO USAGE TELEMETRY (PRIVACY POLICY)', 0, 236, 24, MONOM, rgb('#B4C0CA', 1), { align: 'center', sp: 2 });
     c.restore();
   }
 
   /** the small source/ILLUSTRATION line above the captions */
   tagLine(c: C, t: number) {
-    const L = this.L, S = (k: string) => this.s(k);
+    const S = (k: string) => this.s(k), [bHist, bCards, bFile, bPort, bRace] = this.landings as [number, number, number, number, number];
+    // every recreated pane carries the pill from the moment it lands until the hop to the next one starts
     const spans: [number, number, string, boolean][] = [
-      [0.15, this.tMorph - 0.1, 'TIME-LAPSE · INVENTED CHART · SOURCE: ARGUS README, COMPARISON TABLE', true],
+      [0.15, this.tMorph - 0.1, 'INVENTED CHART, SPED UP (60 S IN 6 S) · SOURCE: ARGUS README (COMPARISON TABLE)', true],
       [this.tMorph + 0.35, this.tEyes - 0.2, 'INVENTED DATA · README: 30 DAYS ARE KEPT BY DEFAULT', true],
       [S('argus') + 0.95, S('windows') - 0.3, `SOURCE: GITHUB.COM/RAY-LEA/ARGUS · ${STARS} STARS ON 18 DEC 2026`, false],
-      [S('windows') + 1.0, L[2]! - 0.35, 'RECREATED FROM THE README SCREENSHOT · SAMPLE APPS AND NUMBERS, NOT OUR MEASUREMENT', true],
-      [L[2]! - 0.3, L[3]! - 0.6, 'RECREATED FROM THE README DEMOS · INVENTED SCENARIO AND DATES, NOT A REAL RECORDING', true],
-      [L[3]! - 0.1, L[4]! - 0.6, 'RECREATED FROM THE README SCREENSHOT · SAMPLE APPS AND NUMBERS, NOT OUR MEASUREMENT', true],
-      [L[4]! + 0.6, L[5]! - 0.6, 'README DEMO · RESULTS CAN BE INCOMPLETE (KNOWN ISSUES)', true],
-      [L[5]! + 0.6, L[6]! - 0.5, 'README DEMO · CAN CLOSE IPV4 TCP CONNECTIONS', true],
-      [L[6]! + 0.5, this.tCatch - 0.3, "ANIMATED FROM THE PROJECT'S MEDIANS · BUILD 0.8.0+1736 · 0.9.1 WAS LATEST ON 18 DEC · DOCS-EN/START/COMPARISON.MD", true],
+      [S('windows') + 0.5, bHist - 1.0, 'RECREATED FROM THE README SCREENSHOT · SAMPLE APPS AND NUMBERS, NOT OUR MEASUREMENT', true],
+      [bHist - 0.2, bCards - 1.0, 'RECREATED FROM THE README DEMOS · INVENTED SCENARIO AND DATES, NOT A REAL RECORDING', true],
+      [bCards - 0.2, bFile - 1.0, 'RECREATED FROM THE README SCREENSHOT · SAMPLE APPS AND NUMBERS, NOT OUR MEASUREMENT', true],
+      [bFile - 0.2, bPort - 1.0, 'README DEMO + OUR TOAST · RESULTS CAN BE INCOMPLETE (KNOWN ISSUES)', true],
+      [bPort - 0.2, bRace - 1.0, 'README DEMO + OUR TERMINAL · CAN CLOSE IPV4 TCP CONNECTIONS', true],
+      [bRace - 0.2, this.tCatch - 0.3, "ANIMATED FROM THE PROJECT'S MEDIANS · BUILD 0.8.0+1736 · 0.9.1 LATEST ON 18 DEC", true],
     ];
-    for (const [a, b, s, ill] of spans) { const k = pr(t, a, a + 0.3) * (1 - pr(t, b, b + 0.3)); if (k > 0) this.srcTag(c, s, k, ill, 948); }
+    for (const [a, b, s, ill] of spans) { const k = pr(t, a, a + 0.3) * (1 - pr(t, b, b + 0.3)); if (k > 0) this.srcTag(c, s, k, ill); }
   }
 
   /** REW and the date counter while the tape rewinds to the spike */
   rewOsd(c: C, t: number) {
     const [r0, r1] = this.tRew;
-    if (t < r0 - 0.1 || t > r1 + 2.2) return;
-    const k = clamp((t - r0 + 0.1) / 0.1) * (1 - clamp((t - r1 - 1.9) / 0.3));
+    if (t < r0 - 0.1 || t > r1 + 0.9) return;
+    const k = clamp((t - r0 + 0.1) / 0.1) * (1 - clamp((t - r1 - 0.6) / 0.28));
     c.save(); c.globalAlpha *= k;
     const eased = ease.inOutCubic(clamp((t - r0) / (r1 - r0)));
     const mins = Math.round(lerp((20 * 24 + 16) * 60 + 2, (19 * 24 + 15) * 60 + 5, eased));
     const dd = Math.floor(mins / 1440), hh = Math.floor((mins % 1440) / 60), mm = mins % 60;
     const p2 = (n: number) => String(n).padStart(2, '0');
     const rew = t < r1, col = rew ? OSD : GREEN;
+    // a dark plate keeps the counter readable over the busy picture; it sits in the empty top-right corner (inside the 54 px margin, clear of the page's own text and of the zoom chip)
+    c.fillStyle = 'rgba(3,6,9,0.9)'; rr(c, 1010, 46, 830, 74, 14); c.fill(); c.strokeStyle = 'rgba(244,170,60,0.5)'; c.lineWidth = 2; rr(c, 1010, 46, 830, 74, 14); c.stroke();
     // the transport icon is drawn (the mono font has no arrows): two triangles for REW, two bars for PAUSE
     c.fillStyle = col; c.strokeStyle = '#000'; c.lineWidth = 5; c.lineJoin = 'round';
-    if (rew) for (const dx of [0, 34]) { c.beginPath(); c.moveTo(150 + dx, 92); c.lineTo(122 + dx, 106); c.lineTo(150 + dx, 120); c.closePath(); c.stroke(); c.fill(); }
-    else for (const dx of [0, 22]) { c.beginPath(); c.rect(118 + dx, 90, 14, 32); c.stroke(); c.fill(); }
-    osd(c, rew ? 'REW' : 'PAUSE', 196, 120, 44, col);
-    osd(c, `DEC ${dd} 2026  ${p2(hh)}:${p2(mm)}`, 110, 172, 40, BONE);
+    if (rew) for (const dx of [0, 40]) { c.beginPath(); c.moveTo(1076 + dx, 66); c.lineTo(1040 + dx, 83); c.lineTo(1076 + dx, 100); c.closePath(); c.stroke(); c.fill(); }
+    else for (const dx of [0, 26]) { c.beginPath(); c.rect(1040 + dx, 64, 16, 38); c.stroke(); c.fill(); }
+    osd(c, rew ? 'REW' : 'PAUSE', 1140, 98, 42, col);
+    osd(c, `DEC ${dd} 2026  ${p2(hh)}:${p2(mm)}`, 1815, 98, 42, BONE, 'right');
     c.restore();
   }
 }

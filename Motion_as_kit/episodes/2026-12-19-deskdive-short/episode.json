@@ -24,37 +24,46 @@
   "seed": 1912,
   "downbeat_offset": 0.2,
   "file": "music_raw.wav",
-  "db": -13.5,
-  "duck": 10,
-  "fade_in": 0.3,
-  "fade_out": 1.6,
+  "db": -7.5,
+  "duck": 8,
+  "fade_in": 0.05,
+  "fade_out": 0.5,
+  "voice_dip": 1.5,
   "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
   "form": [
    {
     "name": "intro",
     "bars": 4,
     "intensity": [
-     0.35,
-     0.7
-    ]
+     0.2,
+     0.45
+    ],
+    "elements": {
+     "kick": false,
+     "snare": false
+    }
    },
    {
     "name": "drop",
-    "bars": 9,
+    "bars": 8,
     "intensity": [
-     0.75,
-     0.95
+     0.8,
+     1.0
     ]
    },
    {
     "name": "break",
     "bars": 2,
-    "intensity": 0.45
+    "intensity": 0.3,
+    "elements": {
+     "kick": false,
+     "bass": false
+    }
    },
    {
     "name": "drop2",
     "bars": 1,
-    "intensity": 0.9
+    "intensity": 1.0
    }
   ],
   "tail": 2.0

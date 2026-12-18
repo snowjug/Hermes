@@ -55,12 +55,17 @@ export function orgPos(o: Org, tm: number, cam: [number, number] = [0, 0], Pm = 
   return [x, y, rot];
 }
 
-function bodyPath(c: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, rot: number, tm: number, seed: number, wob = 1, n = 18) {
+let PERIOD = 0;
+/** the motion period of the piece (set by the plate): every phase speed below is rounded to a whole number of turns over it, so the last frame equals the first (the Short loops) */
+export function setPeriod(p: number) { PERIOD = p; }
+const sp = (m: number) => (PERIOD > 0 ? (TAU * Math.max(1, Math.round((m * PERIOD) / TAU))) / PERIOD : m);
+
+function bodyPath(c: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, rot: number, tm: number, seed: number, wob = 1, n = 18, ts = 1) {
   const pts: [number, number][] = [];
   const cr = Math.cos(rot), sr = Math.sin(rot);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
-    const w = 1 + wob * (0.07 * Math.sin(2 * a + tm * 0.9 + seed * 6.1) + 0.05 * Math.sin(3 * a - tm * 1.3 + seed * 3.7) + 0.028 * Math.sin(5 * a + tm * 1.9 + seed * 9.3));
+    const w = 1 + wob * (0.07 * Math.sin(2 * a + tm * sp(0.9 * ts) + seed * 6.1) + 0.05 * Math.sin(3 * a - tm * sp(1.3 * ts) + seed * 3.7) + 0.028 * Math.sin(5 * a + tm * sp(1.9 * ts) + seed * 9.3));
     const lx = Math.cos(a) * rx * w, ly = Math.sin(a) * ry * w;
     pts.push([cx + lx * cr - ly * sr, cy + lx * sr + ly * cr]);
   }
@@ -99,12 +104,12 @@ export function drawOrg(c: CanvasRenderingContext2D, o: Org, tm: number, pos: [n
     if (o.kind === 'cell') {
       cellBody(c, o, x, y, r, r, rot, tm, 1, 1);
       const nx = x + Math.cos(rot) * r * 0.16, ny = y + Math.sin(rot) * r * 0.16;
-      bodyPath(c, nx, ny, r * 0.38, r * 0.34, rot, tm * 0.7, o.seed + 1, 0.8, 14);
+      bodyPath(c, nx, ny, r * 0.38, r * 0.34, rot, tm, o.seed + 1, 0.8, 14, 0.7);
       c.fillStyle = rg([0, 0, 0], 0); const gg = c.createRadialGradient(nx - r * 0.08, ny - r * 0.08, 1, nx, ny, r * 0.4);
       gg.addColorStop(0, rg(S.body, 0.75)); gg.addColorStop(1, S.nuc); c.fillStyle = gg; c.globalAlpha = detail * 0.85; c.fill(); c.globalAlpha = detail;
       c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(nx - r * 0.12, ny - r * 0.14, r * 0.06, 0, TAU); c.fill();
       for (let i = 0; i < 7; i++) {
-        const ga = o.seed + i * 2.4 + tm * (0.12 + 0.05 * (i % 3)) * (i % 2 ? 1 : -1), gr = r * (0.42 + 0.42 * hash(o.seed, i));
+        const ga = o.seed + i * 2.4 + tm * sp(0.12 + 0.05 * (i % 3)) * (i % 2 ? 1 : -1), gr = r * (0.42 + 0.42 * hash(o.seed, i));
         c.fillStyle = rg(S.body, 0.6); c.beginPath(); c.arc(x + Math.cos(ga) * gr, y + Math.sin(ga) * gr, r * (0.035 + 0.04 * hash(o.seed, i + 9)), 0, TAU); c.fill();
       }
     } else if (o.kind === 'flag') {
@@ -113,7 +118,7 @@ export function drawOrg(c: CanvasRenderingContext2D, o: Org, tm: number, pos: [n
       c.beginPath();
       const L = r * 3.4;
       for (let s = 0; s <= L; s += 6) {
-        const amp = Math.min(1, s / (L * 0.45)) * r * 0.3, ph = s * 0.11 - tm * 8 + o.seed;
+        const amp = Math.min(1, s / (L * 0.45)) * r * 0.3, ph = s * 0.11 - tm * sp(8) + o.seed;
         const lx = r * 0.8 + s, ly = amp * Math.sin(ph);
         const px = x + lx * cr - ly * sr, py = y + lx * sr + ly * cr;
         if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
@@ -126,7 +131,7 @@ export function drawOrg(c: CanvasRenderingContext2D, o: Org, tm: number, pos: [n
       const cr = Math.cos(rot), sr = Math.sin(rot);
       c.strokeStyle = S.rim; c.lineWidth = 1.5; c.globalAlpha = detail * 0.7; c.beginPath();
       for (let i = 0; i < 30; i++) {
-        const a = (i / 30) * TAU, ex = Math.cos(a) * r * 1.55, ey = Math.sin(a) * r * 0.78, k = 1.0 + (0.22 + 0.06 * Math.sin(tm * 9 + i * 1.7)) * (r > 0 ? 8 / r : 0) * 4.0;
+        const a = (i / 30) * TAU, ex = Math.cos(a) * r * 1.55, ey = Math.sin(a) * r * 0.78, k = 1.0 + (0.22 + 0.06 * Math.sin(tm * sp(9) + i * 1.7)) * (r > 0 ? 8 / r : 0) * 4.0;
         const x0 = x + ex * cr - ey * sr, y0 = y + ex * sr + ey * cr, x1 = x + ex * k * cr - ey * k * sr, y1 = y + ex * k * sr + ey * k * cr;
         c.moveTo(x0, y0); c.lineTo(x1, y1);
       }
@@ -139,7 +144,7 @@ export function drawOrg(c: CanvasRenderingContext2D, o: Org, tm: number, pos: [n
       // a colony of rods
       for (let i = 0; i < 8; i++) {
         const la = o.seed + i * 0.9, lr = r * 0.9 * Math.sqrt(hash(o.seed, i + 20)), w = r * 0.26, len = r * 0.95;
-        const rx = x + Math.cos(la) * lr, ry = y + Math.sin(la) * lr, ra = rot + i * 0.8 + 0.35 * Math.sin(tm * 2.2 + i * 1.9);
+        const rx = x + Math.cos(la) * lr, ry = y + Math.sin(la) * lr, ra = rot + i * 0.8 + 0.35 * Math.sin(tm * sp(2.2) + i * 1.9);
         c.save(); c.translate(rx, ry); c.rotate(ra);
         c.beginPath(); c.roundRect(-len / 2, -w / 2, len, w, w / 2);
         c.fillStyle = rg(S.body, 0.55); c.fill(); c.lineWidth = 2; c.strokeStyle = S.rim; c.stroke();

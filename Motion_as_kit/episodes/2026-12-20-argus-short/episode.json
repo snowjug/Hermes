@@ -33,8 +33,8 @@
    {"name": "outro", "bars": "rest", "intensity": [0.5, 0.15]}
   ],
   "file": "music_raw.wav",
-  "db": -17,
-  "duck": 8,
+  "db": -12,
+  "duck": 6,
   "fade_in": 0.3,
   "fade_out": 1.6,
   "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"

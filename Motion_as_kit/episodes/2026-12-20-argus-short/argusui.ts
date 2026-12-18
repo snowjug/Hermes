@@ -138,14 +138,14 @@ export function historyWindow(c: C, x: number, y: number, s: number, st: HistSta
     const w = 20.48 * ease.outCubic(sel), cx = 229.47;
     c.fillStyle = 'rgba(76,194,255,0.12)'; c.fillRect(cx - w / 2, 62, w, 78);
     c.strokeStyle = 'rgba(76,194,255,0.7)'; c.beginPath(); c.moveTo(cx - w / 2 + 0.5, 62); c.lineTo(cx - w / 2 + 0.5, 140); c.moveTo(cx + w / 2 - 0.5, 62); c.lineTo(cx + w / 2 - 0.5, 140); c.stroke();
-    tx(c, '15:05–15:20', cx, 72.5, 10.5, U.cyan2, { b: true, align: 'center', a: clamp(sel * 2) });
+    tx(c, '15:05–15:20', cx, 74, 13, U.cyan2, { b: true, align: 'center', a: clamp(sel * 2) });
   }
   // processes card
   c.fillStyle = U.card; rr(c, 10, 168, 412, 84, 6); c.fill(); c.strokeStyle = U.line; rr(c, 10, 168, 412, 84, 6); c.stroke();
   const sw = ease.inOutCubic(clamp(st.swap ?? (list ? 1 : 0)));
   const head = (lst: number, al: number) => {
     c.save(); c.globalAlpha *= al;
-    tx(c, lst ? 'Processes from 15:05–15:20' : 'Latest processes', 22, 186, 11.5, U.text, { b: true });
+    tx(c, lst ? 'Processes from 15:05–15:20' : 'Latest processes', 22, 186, lst ? 10.6 : 11.5, U.text, { b: true });
     const sx = lst ? 176.33 : 116.72, mx = lst ? 204.74 : 145.13, rx = lst ? 252.47 : 192.86;
     c.fillStyle = U.seg; rr(c, sx, 173, 99.45, 18, 4); c.fill(); c.strokeStyle = U.line; rr(c, sx, 173, 99.45, 18, 4); c.stroke();
     const px = lst ? 231.16 : 118.72;

@@ -46,7 +46,7 @@ void main() {
   // dark field: a deep blue-black with a faint violet breath behind the specimen
   vec3 dk = C_INK * 0.9 + vec3(0.016, 0.02, 0.06) * exp(-r * r / (2.0 * 480.0 * 480.0)) + C_BLOOD * 0.05 * uGlow * exp(-r * r / (2.0 * 300.0 * 300.0));
   vec3 col = mix(lit, dk, uDark);
-  col = mix(col, col * vec3(0.80, 0.92, 1.12) + vec3(0.0, 0.015, 0.045), uCold);
+  col = mix(col, col * vec3(0.50, 0.74, 1.04) + vec3(0.0, 0.02, 0.07), uCold);
   fragColor = vec4(col, 1.0);
 }`;
 
@@ -208,7 +208,7 @@ export abstract class Lens extends Stage {
   }
 
   /** captions: a dark label plate, the spoken word stained pink */
-  captions(c: CanvasRenderingContext2D, t: number, y = 1458) {
+  captions(c: CanvasRenderingContext2D, t: number, y = 1446) {
     drawCaps(c, this.chunks, t, {
       cx: 482, y, rise: 12, lead: 0.05,
       before: (c, b) => {

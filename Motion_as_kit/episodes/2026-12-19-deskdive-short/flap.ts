@@ -113,10 +113,10 @@ export function panelFlip(c: CanvasRenderingContext2D, t: number, tLand: number,
   const mid = y + h / 2;
   const part = (top: boolean, fn: () => void, sy = 1, shade = 0) => {
     c.save();
-    c.beginPath(); c.rect(x - 6, top ? y - 6 : mid, w + 12, h / 2 + 6); c.clip();
+    c.beginPath(); c.rect(x, top ? y : mid, w, h / 2); c.clip();
     c.translate(0, mid); c.scale(1, sy); c.translate(0, -mid);
     fn();
-    if (shade > 0) { c.fillStyle = `rgba(0,0,0,${shade})`; c.fillRect(x - 6, top ? y - 6 : mid, w + 12, h / 2 + 6); }
+    if (shade > 0) { c.fillStyle = `rgba(0,0,0,${shade})`; c.fillRect(x, top ? y : mid, w, h / 2); }
     c.restore();
   };
   part(true, b); part(false, a);
@@ -126,33 +126,53 @@ export function panelFlip(c: CanvasRenderingContext2D, t: number, tLand: number,
 }
 
 const WALL_GLSL = /* glsl */ `
-uniform float uTime; uniform vec2 uRes; uniform float uHeat; uniform vec2 uDrift; uniform float uPulse;
+uniform float uTime; uniform vec2 uRes; uniform float uHeat; uniform vec2 uDrift; uniform float uPulse; uniform float uLoop;
+uniform vec4 uHA; uniform vec4 uHB; uniform vec3 uSh;   // the two housings (cx, cy, half w, half h in px) and the cast shadow (dx, dy, alpha)
+float rrect(vec2 p, vec4 h, float r) { vec2 d = abs(p - h.xy) - (h.zw - r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 void main() {
   vec2 sp = vec2(vUv.x, 1.0 - vUv.y) * uRes + uDrift; vec2 q = sp / uRes;
-  vec3 col = mix(C_INK * 0.7, C_INK2 * 1.15, smoothstep(1.0, 0.0, q.y));
-  // a warm pool of light behind the board (it breathes on the beat), and three slow shafts from the ceiling lamps in the haze
-  float pool = exp(-pow((q.y - 0.5) * 1.9, 2.0) - pow((q.x - 0.5) * 1.5, 2.0));
-  col += vec3(1.0, 0.55, 0.12) * (0.04 + 0.014 * uPulse) * pool * (1.0 + 0.7 * uHeat);
+  float lp = 6.28318 * uTime / uLoop;   // one turn per loop: every slow motion below has a whole number of turns, so the last frame meets the first
+  float up = smoothstep(1.0, 0.0, q.y);
+  vec3 col = mix(vec3(0.005, 0.008, 0.016), vec3(0.012, 0.017, 0.031), up);   // a graphite-blue wall: the amber, green and red of the board pop against it
+  // a warm pool of light behind the board (it breathes on the beat), and three slow cool shafts from the ceiling lamps in the haze
+  float pool = exp(-pow((q.y - 0.42) * 1.7, 2.0) - pow((q.x - 0.46) * 1.35, 2.0));
+  col += vec3(1.0, 0.55, 0.12) * 0.05 * (1.0 + 0.3 * uPulse) * pool * (1.0 + 0.7 * uHeat);
   float sh = 0.0;
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
-    float cx = 0.16 + 0.34 * fi + 0.02 * sin(uTime * 0.25 + fi * 2.0);
+    float cx = 0.16 + 0.34 * fi + 0.02 * sin(lp * 2.0 + fi * 2.0);
     float d = q.x - (cx + q.y * (0.22 - 0.2 * fi));
-    sh += exp(-d * d * 220.0) * smoothstep(1.0, 0.05, q.y) * (0.65 + 0.35 * snoise(vec2(q.y * 3.0 + fi * 5.0, uTime * 0.18)));
+    sh += exp(-d * d * 220.0) * smoothstep(1.0, 0.05, q.y) * (0.8 + 0.2 * sin(lp * 3.0 + q.y * 9.0 + fi * 5.0));
   }
-  col += vec3(1.0, 0.74, 0.42) * 0.035 * sh;
+  col += vec3(0.62, 0.74, 1.0) * 0.045 * sh;
+  // the housings stand off the wall: a shadow that slides opposite to the board's turn, and the light the board gives back around its edge
+  float sd = min(rrect(sp - uSh.xy, uHA, 22.0), rrect(sp - uSh.xy, uHB, 22.0));
+  col *= 1.0 - uSh.z * (1.0 - smoothstep(-14.0, 46.0, sd));
+  float sd0 = min(rrect(sp, uHA, 22.0), rrect(sp, uHB, 22.0));
+  col += vec3(1.0, 0.6, 0.22) * 0.05 * exp(-max(sd0, 0.0) / 30.0) * (0.8 + 0.4 * uPulse) * (1.0 + uHeat);
+  // dust motes drifting through the light (they move with the wall, so they parallax against the board)
+  float dust = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    float k = 1.0 + floor(hash12(vec2(fi, 1.3)) * 3.0);
+    vec2 p = vec2(hash12(vec2(fi, 3.1)) + 0.05 * sin(lp * k + fi), fract(hash12(vec2(fi, 7.7)) + (uTime / uLoop) * k));
+    vec2 dd = (q - p) * uRes;
+    float r = 2.5 + 4.5 * hash12(vec2(fi, 9.9));
+    dust += exp(-dot(dd, dd) / (r * r)) * (0.55 + 0.45 * sin(lp * 2.0 + fi * 2.0)) * smoothstep(0.0, 0.1, p.y) * smoothstep(1.0, 0.9, p.y);
+  }
+  col += vec3(1.0, 0.8, 0.5) * 0.1 * dust;
   // a faint tile grid and grain
   vec2 g = abs(fract(sp / 96.0) - 0.5) * 96.0;
   col += C_ASH * 0.012 * (1.0 - smoothstep(0.0, 1.2, min(g.x, g.y)));
   col += C_ASH * 0.008 * snoise(sp * 0.004 + uTime * 0.01);
-  col *= 1.0 - 0.6 * dot(q - 0.5, q - 0.5);
+  col *= 1.0 - 1.5 * dot(q - 0.5, q - 0.5);
   col += uHeat * vec3(1.0, 0.1, 0.05) * 0.06 * (0.5 + 0.5 * sin(uTime * 14.0));
   col += (hash12(sp + floor(uTime * 24.0)) - 0.5) * 0.005;
   fragColor = vec4(col, 1.0);
 }`;
 
 export abstract class Board extends Stage {
-  wall = new FSPass(WALL_GLSL, { uTime: { value: 0 }, uRes: { value: [W, H] }, uHeat: { value: 0 }, uDrift: { value: [0, 0] }, uPulse: { value: 0 } });
+  wall = new FSPass(WALL_GLSL, { uTime: { value: 0 }, uRes: { value: [W, H] }, uHeat: { value: 0 }, uDrift: { value: [0, 0] }, uPulse: { value: 0 }, uLoop: { value: 30 }, uHA: { value: [0, 0, 1, 1] }, uHB: { value: [0, 0, 1, 1] }, uSh: { value: [0, 0, 0] } });
   chunks: CapChunk[] = [];
   capPlan: number[][] = [];
   /** the board (housings, hero, rows, strip, cursor) is drawn by draw() into its own layer and mapped on a plane that tilts a little in perspective; the captions and the subscribe card (top()) stay flat */
@@ -198,15 +218,20 @@ export abstract class Board extends Stage {
   heat(_t: number) { return 0; }
   /** camera drift in px (the wall moves the other way: a little parallax) */
   drift(_t: number): [number, number] { return [0, 0]; }
+  /** the two housings (x, y, w, h in px) that cast a shadow on the wall */
+  housings(): [number, number, number, number][] { return []; }
   override bg(f: Frame, out: Parameters<Stage['bg']>[1]) {
-    const u = this.wall.u, d = this.drift(f.t);
-    u.uTime!.value = f.t; u.uHeat!.value = this.heat(f.t); u.uDrift!.value = [-2.2 * d[0], -2.2 * d[1]]; u.uPulse!.value = Math.pow(0.5 + 0.5 * Math.cos(TAU * f.beatPhase), 3);
+    const u = this.wall.u, d = this.drift(f.t), hs = this.housings(), k = this.tilt(f.t);
+    u.uTime!.value = f.t; u.uLoop!.value = this.ctx.end; u.uHeat!.value = this.heat(f.t); u.uDrift!.value = [-2.2 * d[0], -2.2 * d[1]]; u.uPulse!.value = Math.pow(0.5 + 0.5 * Math.cos(TAU * f.beatPhase), 3);
+    const hv = (h: [number, number, number, number] | undefined) => (h ? [h[0] + h[2] / 2, h[1] + h[3] / 2, h[2] / 2, h[3] / 2] : [0, 0, 1, 1]);
+    u.uHA!.value = hv(hs[0]); u.uHB!.value = hv(hs[1]);
+    u.uSh!.value = hs.length ? [-k.yaw * 320, 34, 0.5] : [0, 0, 0];
     this.wall.render(this.ctx.renderer, out);
   }
   /** captions: one plate per word, the spoken one amber; the plates of a chunk flip in one after another and flip away together */
   captions(c: CanvasRenderingContext2D, t: number, cx: number, base: number) {
     for (const ch of this.chunks) {
-      const t0 = ch.start - 0.12, t1 = ch.end;
+      const t0 = ch === this.chunks[0] ? -0.4 : ch.start - 0.12, t1 = ch.end;   // the first plates are already on at frame 0
       if (t < t0 || t > t1) continue;
       const x0 = cx - ch.width / 2, size = ch.size, ph = size * 1.34, py = base - size * 1.02;
       const outK = ease.inCubic(clamp((t - (t1 - 0.08)) / 0.08));

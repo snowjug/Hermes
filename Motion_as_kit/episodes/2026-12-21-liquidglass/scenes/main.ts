@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { W, makeRT } from '@engine/gl';
 import type { LineBatch } from '@engine/lines';
 import type { Frame, PostOverrides } from '@engine/scene';
-import { font, measure } from '@engine/type';
+import { font, measure, fitSize } from '@engine/type';
 import { ease, clamp, lerp, hash } from '@engine/util';
 import { subscribe } from '@kit/_subscribe';
 import { Stage } from '@kit/_stage';
@@ -25,7 +25,7 @@ import { PressDemo } from '@ep/demos3';
 import { RiseDemo, ToastDemo, ReelDemo } from '@ep/demos4';
 import { ART_C, FoilCard, makeTable, makeDust, paintBack, paintArt, tex, foilCaps, drawFoilCaps, tagChip, type CardSpec } from '@ep/foil';
 import { FoilPack } from '@ep/pack';
-import { poseAt, sortKeys, P0, eIO, eO, eOB, type Pose, type PK } from '@ep/pose';
+import { poseAt, sortKeys, P0, eIO, eO, eOB, eOQ, type Pose, type PK } from '@ep/pose';
 
 // ------------------------------------------------------------------ the set (README order; one verb each)
 const SET: CardSpec[] = [
@@ -41,7 +41,7 @@ const SET: CardSpec[] = [
   { name: 'GROW', comp: 'GlassMenu', num: '10/21', sdk: true, lines: ['Menu its button grows into,', 'on any side'] },
   { name: 'RISE', comp: 'GlassDialog', num: '11/21', sdk: true, lines: ['Pane of frosted glass that', 'rises over the page'] },
   { name: 'PART', comp: 'GlassAccordion', num: '12/21', sdk: true, lines: ['Tiles of glass that part', 'to let one open'] },
-  { name: 'ARRIVE', comp: 'GlassToaster', num: '13/21', sdk: true, lines: ['Toasts of frosted glass', 'that pile up and swipe away'] },
+  { name: 'ARRIVE', comp: 'GlassToaster', num: '13/21', sdk: true, lines: ['Toasts of frosted glass', 'that pile up and swipe away'], nameSize: 128 },
   { name: 'SPIN', comp: 'GlassDateReel', num: '14/21', sdk: true, lines: ['Date and time wheels that', 'turn like a drum'] },
   { name: 'TURN', comp: 'sweepPage', num: '15/21', sdk: false, foot: 'A FUNCTION · NO PACKAGES', lines: ['A page that turns behind', 'a wave of colour'] },
   { name: 'SLIDE', comp: 'RangeSlider', num: '16/21', sdk: true, lines: ['Range slider whose pill', 'opens into a wide lens'] },
@@ -56,18 +56,24 @@ const VERB = { press: 0, merge: 1, travel: 2, drag: 4, hold: 5 } as const;
 type VerbKey = keyof typeof VERB;
 const ORDER: VerbKey[] = ['press', 'merge', 'travel', 'drag', 'hold'];
 const POPS = [10, 12, 13]; // RISE, ARRIVE, SPIN: the wall cards that get a live mini recreation
+/** how long each pop-up card stays big (s after its 0.4 s rise) */
+const POP_HOLD = [1.1, 1.0, 0.7];
+/** issue #112 as of 18 Dec 2026 (open): flip to false, use script.json fallback_112 and re-run the voice if it closes before posting */
+const ISSUE_OPEN = true;
+/** the camera starts pulling back from the hook to the title card here (the music's first drop is bar 4 = 6.507 s) */
+const TPB = 6.4;
 
 const FAN = (i: number): Partial<Pose> => ({ x: (i - 2) * 2.15, y: -0.55 - 0.09 * Math.abs(i - 2), z: -0.3 + i * 0.02, rz: -(i - 2) * 0.085, s: 0.64, ry: 0 });
-const HAND = (i: number): Partial<Pose> => ({ x: (i - 2) * 2.0, y: -4.15, z: -0.3 + i * 0.02, rz: -(i - 2) * 0.06, s: 0.8, ry: 0 });
-const PILE = (k: number): Partial<Pose> => ({ x: -5.1 + 0.1 * k, y: -2.3 + 0.13 * k, z: -1.4 - 0.1 * k, rz: 0.28 + 0.035 * k, s: 0.5, ry: 0.1 });
-const WALL = (i: number): Partial<Pose> => ({ x: ((i % 7) - 3) * 1.76, y: (1 - Math.floor(i / 7)) * 2.42, z: 0, rx: 0, rz: 0, s: 0.5 });
-const ROW = (n: number): Partial<Pose> => ({ x: (n - 2) * 1.78, y: -1.5, z: -0.2, rx: 0, rz: 0, ry: 0, s: 0.42 });
+const HAND = (i: number): Partial<Pose> => ({ x: (i - 2) * 2.0, y: -4.6, z: -0.3 + i * 0.02, rz: -(i - 2) * 0.06, s: 0.8, ry: 0 });
+const PILE = (k: number): Partial<Pose> => ({ x: -4.6 + 0.1 * k, y: -2.15 + 0.12 * k, z: -1.4 - 0.1 * k, rz: 0.28 + 0.035 * k, s: 0.5, ry: 0.1 });
+const WALL = (i: number): Partial<Pose> => ({ x: ((i % 7) - 3) * 1.46, y: 0.13 + (1 - Math.floor(i / 7)) * 1.9, z: 0, rx: 0, rz: 0, s: 0.4 });
+const ROW = (n: number): Partial<Pose> => ({ x: (n - 2) * 1.78, y: -1.65, z: -0.2, rx: 0, rz: 0, ry: 0, s: 0.36 });
 
 // the camera looks at (x, y) of the z = 0 plane from distance z (fov 35); the art window fills the frame (slightly overscanned) at z = ART_Z
 const OS = 1.06, ART_Z = 1.4464 / (2 * Math.tan((35 / 2) * Math.PI / 180)) / OS, HERO_Z = 10, WALL_Z = 12.6;
 
 /** the terminal's glass panel (screen px) */
-const TERM = { x: 960, y: 392, w: 1580, h: 504 };
+const TERM = { x: 960, y: 398, w: 1580, h: 540 };
 
 export default class LGVideo extends Stage {
   three = new THREE.Scene();
@@ -76,8 +82,12 @@ export default class LGVideo extends Stage {
   dust!: THREE.ShaderMaterial;
   pack!: FoilPack;
   rig!: DemoRig;
+  /** a second rig for the next verb's demo, which starts while the previous one is still pulling out (they must not share a render target) */
+  rig2!: DemoRig;
   minis: DemoRig[] = [];
   hook!: HookDemo;
+  /** the title card's art during the sign-off: the same button, pressed again, melts and deploys */
+  endDemo!: ActionDemo;
   demos!: Record<VerbKey, Demo>;
   miniDemos: Demo[] = [];
   /** each verb beat: lift start, push-in (start, end), pull-out (start, end); the demo clock starts with the push-in */
@@ -94,26 +104,29 @@ export default class LGVideo extends Stage {
   camK: [number, { x: number; y: number; z: number }, ((x: number) => number)?][] = [];
   tTear = 11.1;
   tb = 11.4;
+  /** when each catch row is stamped */
+  rowT: number[] = [];
   /** word times used by the 2D layers */
   A: Record<string, number> = {};
 
   build() {
     const T = (q: string, specs: [string, string, number?][]) => this.take(q, specs.map(([k, w, n]) => [k, w, n ?? 0] as [string, string, number]));
     T('Buttons that bend light', [['bend', 'bend'], ['light', 'light'], ['twenty0', 'twenty'], ['arrow0', 'arrow'], ['melts0', 'melts']]);
-    T("It's called Liquid", [['called', 'called'], ['every', 'every'], ['named', 'named'], ['here', 'here'], ['five1', 'five']]);
+    T("It's called Liquid", [['called', 'called'], ['liquid1', 'liquid'], ['glass1', 'glass'], ['ui1', 'ui'], ['every', 'every'], ['named', 'named'], ['here', 'here'], ['five1', 'five']]);
     T('Press: the button', [['press2', 'press'], ['swells', 'swells'], ['and2', 'and'], ['behind2', 'behind']]);
     T('Merge: that arrow', [['merge', 'merge'], ['droplet', 'droplet'], ['press3', 'press'], ['melts3', 'melts'], ['deploying', 'deploying'], ['deployed', 'deployed']]);
     T('Travel: in the tabs', [['travel', 'travel'], ['slides', 'slides'], ['passes', 'passes']]);
     T('Drag: pull the glass', [['drag', 'drag'], ['pull', 'pull'], ['confirm', 'confirm'], ['let', 'let'], ['early', 'early'], ['springs', 'springs']]);
     T('Hold: a frosted card', [['hold', 'hold'], ['rim', 'rim']]);
     T('five of twenty', [['five7', 'five'], ['twenty7', 'twenty'], ['dialogs', 'dialogs'], ['toasts', 'toasts'], ['wheels', 'wheels'], ['drum', 'drum']]);
-    T("It isn't an npm", [['npm', 'npm'], ['command', 'command'], ['files', 'files'], ['yours', 'yours'], ['mit8', 'mit'], ['seven', 'seven'], ['stars', 'stars'], ['months', 'months']]);
-    T('Now the catch', [['catch', 'catch'], ['react9', 'react'], ['vue', 'vue'], ['sixteen', 'sixteen'], ['issue', 'issue'], ['switch', 'switch'], ['checkbox', 'checkbox'], ['slider', 'slider'], ['one9', 'one'], ['person', "person's"]]);
+    T("It isn't an npm", [['npm', 'npm'], ['package', 'package'], ['command', 'command'], ['files', 'files'], ['yours', 'yours'], ['mit8', 'mit'], ['seven', 'seven'], ['stars', 'stars'], ['months', 'months']]);
+    T('Now the catch', [['catch', 'catch'], ['react9', 'react'], ['tailwind9', 'tailwind'], ['vue', 'vue'], ['svelte', 'svelte'], ['solid', 'solid'], ['angular', 'angular'], ['sixteen', 'sixteen'], ['issue', 'issue'], ['switch', 'switch'], ['checkbox', 'checkbox'], ['slider', 'slider'], ['maintainer', 'maintainer'], ['agrees', 'agrees'], ['one9', 'one'], ['person', "person's"]]);
     T("that's Liquid Glass", [['p10', 'press'], ['m10', 'merge'], ['t10', 'travel'], ['d10', 'drag'], ['h10', 'hold'], ['thats10', "that's"], ['subscribe', 'subscribe'], ['day', 'day']]);
 
     this.dust = makeDust(this.three);
     this.pack = new FoilPack(this.three);
     this.rig = new DemoRig();
+    this.rig2 = new DemoRig();
     this.minis = [new DemoRig(960, 540), new DemoRig(960, 540), new DemoRig(960, 540)];
     const s = (k: string, d = 0) => this.s(k, d);
     this.tTear = s('named', -0.2);
@@ -127,7 +140,8 @@ export default class LGVideo extends Stage {
     };
     const B = this.beat;
     const tease = new ActionDemo({ cx: 960, cy: 560, s: 3.4, T: { hover: s('arrow0', -0.5), press: s('arrow0', 0.05), merged: s('melts0', 0.7), pending: 999, success: 999 } });
-    this.hook = new HookDemo(0, tease, 4.1);
+    this.hook = new HookDemo(0, tease, 4.1, s('twenty0', 0.36));
+    this.endDemo = new ActionDemo({ s: 6, T: { hover: 0.8, press: s('p10') - 78.3, merged: s('m10') + 0.45 - 78.3, pending: s('h10') - 78.3 - 0.1, success: s('thats10') + 0.1 - 78.3 } });
     this.demos = {
       press: new PressDemo({ hover: s('swells', -0.15) - B.press.push0, press: s('and2', -0.15) - B.press.push0, release: this.le(2) - 0.1 - B.press.push0 }),
       merge: new ActionDemo({ s: 3.6, T: { hover: s('droplet', -0.15) - B.merge.push0, press: s('press3') - B.merge.push0, merged: s('melts3', 0.7) - B.merge.push0, pending: s('deploying', -0.1) - B.merge.push0, success: s('deployed') - B.merge.push0 } }),
@@ -145,16 +159,17 @@ export default class LGVideo extends Stage {
       comp.draw(r, rig.render(r, comp, demo, t), rt, { mode: 'replace', premult: false });
       this.posters[name] = rt;
     };
-    poster('title', this.rig, this.hook, 6.2);
-    for (const k of ORDER) poster(k, this.rig, this.demos[k], 0);
-    POPS.forEach((idx, i) => poster(`pop${idx}`, this.minis[i]!, this.miniDemos[i]!, 0));
+    poster('title', this.rig, this.hook, 6.6);
+    const posterT: Record<VerbKey, number> = { press: 1.0, merge: 0.5, travel: 0.3, drag: 0.2, hold: 0.8 };
+    for (const k of ORDER) poster(k, this.rig, this.demos[k], posterT[k]);
+    POPS.forEach((idx, i) => poster(`pop${idx}`, this.minis[i]!, this.miniDemos[i]!, 2.4));
 
     // the cards
     const back = paintBack();
     const backT = [tex(back.back), tex(back.mask, false)];
     const cb = paintBack('THE CATCH', 'READ THIS FIRST');
     const catchT = [tex(cb.back), tex(cb.mask, false)];
-    this.title = new FoilCard(TITLE, backT, 0, this.three, this.posters.title!.texture, 1);
+    this.title = new FoilCard(TITLE, backT, 0, this.three, this.posters.title!.texture, 2);
     this.catchCard = new FoilCard(TITLE, catchT, 30, this.three, this.posters.title!.texture, 1);
     const verbOf = (i: number) => (Object.keys(VERB) as VerbKey[]).find((k) => VERB[k] === i);
     this.cards = SET.map((spec, i) => {
@@ -174,16 +189,24 @@ export default class LGVideo extends Stage {
     const end = this.ctx.end;
     // the title card: hero while the demo plays and the camera pulls back, then it leaves up and to the left; it comes back for the sign-off
     this.tr.title = sortKeys([
-      [0, { ...P0, ry: 0 }], [5.95, { ry: 0 }], [6.9, { ry: -0.22 }], [7.9, { ry: 0.14 }], [8.3, { ry: 0.0 }],
-      [8.9, { x: -3.6, y: 3.4, z: -0.6, rz: 0.35, s: 0.5, ry: 0.3 }, eIO], [9.3, { vis: false }],
-      [78.9, { x: 0, y: 6, z: 0, rz: 0.2, s: 0.8, vis: true, ry: 0 }], [79.8, { x: 0, y: 1.15, rz: 0, s: 0.72, ry: 0 }, eO], [end, { ry: -0.12 }],
+      [0, { ...P0, ry: 0 }], [TPB, { ry: 0 }], [7.2, { ry: -0.12 }], [8.0, { ry: 0.08 }], [8.4, { ry: 0.0 }],
+      // the card lights up on each word of its name
+      [s('liquid1', -0.05), { glow: 0 }], [s('liquid1', 0.15), { glow: 0.32 }, eO], [s('glass1', 0.1), { glow: 0.16 }], [s('glass1', 0.2), { glow: 0.34 }, eO],
+      [s('ui1', 0.1), { glow: 0.18 }], [s('ui1', 0.2), { glow: 0.4 }, eO], [s('ui1', 0.9), { glow: 0 }, eO],
+      [8.9, { x: -7.5, y: 3.8, z: -0.6, rz: 0.35, s: 0.5, ry: 0.3 }, eIO], [9.4, { vis: false }],
+      [78.9, { x: 0, y: 6, z: 0, rz: 0.2, s: 0.8, vis: true, ry: 0 }], [79.8, { x: 0, y: 1.0, rz: 0, s: 0.85, ry: 0 }, eO], [end, { ry: -0.12 }],
+      // the card breathes on the last bar lines of the music (83.06, 85.13, 87.20) so the sign-off never sits still
+      ...[83.06, 85.13, 87.2].flatMap((bt): PK[] => [[bt - 0.05, { glow: 0 }], [bt + 0.15, { glow: 0.3 }, eO], [bt + 0.9, { glow: 0 }, eO]]),
     ]);
-    // the catch card: drops in from above, flips to its back
+    // the catch card: drops in from above, flips to its back, and lights up each time a row is stamped
+    const rowT = [s('react9', -0.35), s('vue', -0.4), s('sixteen', -0.35), s('issue', -0.6), s('one9', -0.25)];
+    this.rowT = rowT;
     this.tr.catch = sortKeys([
-      [0, { ...P0, vis: false }], [58.9, { x: -4.15, y: 6, z: 0, rz: 0.25, s: 0.95, ry: 0, vis: true }],
-      [59.9, { x: -4.15, y: 0.1, rz: -0.04, ry: Math.PI }, eOB], [78.6, { x: -4.15, y: 0.1, rz: -0.04, ry: Math.PI + 0.12 }], [79.4, { x: -9, y: 0.1, rz: 0.3, ry: Math.PI + 0.3, vis: false }, eIO],
+      [0, { ...P0, vis: false }], [58.9, { x: -3.5, y: 6, z: 0, rz: 0.25, s: 0.95, ry: 0, vis: true }],
+      [59.9, { x: -3.5, y: 0.1, rz: -0.04, ry: Math.PI }, eOB], [78.6, { x: -3.5, y: 0.1, rz: -0.04, ry: Math.PI + 0.12 }], [79.4, { x: -9, y: 0.1, rz: 0.3, ry: Math.PI + 0.3, vis: false }, eIO],
+      ...rowT.flatMap((rt): PK[] => [[rt, { glow: 0 }], [rt + 0.2, { glow: 0.5 }, eO], [rt + 0.8, { glow: 0 }, eO]]),
     ]);
-    const dim: PK[] = [[48.2, { alpha: 1 }], [48.9, { alpha: 0.28 }], [58.9, { alpha: 0.28 }], [59.3, { alpha: 0, vis: false }]];
+    const dim: PK[] = [[48.2, { alpha: 1 }], [48.9, { alpha: 0.28 }], [55.0, { alpha: 0.28 }], [55.6, { alpha: 0.12 }], [58.9, { alpha: 0.12 }], [59.3, { alpha: 0, vis: false }]];
     // the five verb cards: burst out of the pack face down, fan out, flip face up on "Here are five", then one by one to the hero spot and onto the pile; later into the wall
     ORDER.forEach((v, n) => {
       const b = B[v], idx = VERB[v];
@@ -200,36 +223,47 @@ export default class LGVideo extends Stage {
       ks.push([b.push0 - 0.05, { x: 0, y: 0, z: 0, rz: 0, rx: 0, ry: 0, s: 1 }, eO]);
       ks.push([b.pull0, {}]);
       ks.push([b.pull1 + 0.25, PILE(n), eIO]);
-      ks.push([42.3, PILE(n)], [43.0, { ...WALL(idx), ry: 0 }, eOB]);
+      ks.push([42.1 + n * 0.04, PILE(n)], [42.8 + n * 0.04, { ...WALL(idx), ry: 0 }, eOB]);
       ks.push(...dim);
       // the sign-off: each verb card pops up in its row on its word
       const tw = s(['p10', 'm10', 't10', 'd10', 'h10'][n]!);
-      ks.push([tw - 0.5, { ...ROW(n), y: -6, alpha: 0, vis: true, s: 0.3 }], [tw, { ...ROW(n), y: -1.5, alpha: 1, s: 0.46, glow: 0.8 }, eOB], [tw + 0.45, { s: 0.42, glow: 0 }, eO]);
-      ks.push([s('subscribe', -0.35), {}], [s('subscribe', 0.2), { y: -6 }, eIO]);
+      ks.push([tw - 0.5, { ...ROW(n), y: -6, alpha: 0, vis: true, s: 0.28 }], [tw, { ...ROW(n), alpha: 1, s: 0.41, glow: 0.45 }, eOB], [tw + 0.45, { s: 0.36, glow: 0 }, eO]);
+      ks.push([s('subscribe', -0.4), {}], [s('subscribe', -0.05), { y: -1.2, s: 0.36, alpha: 0 }, eIO]);
       this.tr[v] = sortKeys(ks);
     });
-    // the other 16 + the three that pop: they appear with the wall of cards
+    // the other 16 + the three that pop: they are dealt out of the pile into the wall (the pop-ups first)
+    const rest = this.cards.map((_, i) => i).filter((i) => !Object.values(VERB).includes(i as 0));
     this.cards.forEach((c, i) => {
       void c;
       if (Object.values(VERB).includes(i as 0)) return;
-      const tf = s('twenty7', -0.25) + hash(i, 7) * 0.85;
-      const ks: PK[] = [[0, { ...P0, vis: false }], [tf - 0.01, { ...WALL(i), ry: Math.PI, s: 0.2, vis: true }], [tf + 0.5, { ...WALL(i), ry: 0 }, eOB]];
-      const pi = POPS.indexOf(i);
+      const pi = POPS.indexOf(i), rank = pi >= 0 ? pi : POPS.length + rest.filter((j) => !POPS.includes(j)).indexOf(i);
+      const t0 = 42.12 + rank * 0.028;
+      const ks: PK[] = [[0, { ...P0, vis: false }], [t0 - 0.01, { ...PILE(4), ry: Math.PI, s: 0.3, vis: true }], [t0 + 0.65, { ...WALL(i), ry: 0 }, eOB]];
       if (pi >= 0) {
-        const tp = this.popAt[pi]!;
-        ks.push([tp - 0.01, { ...WALL(i) }], [tp + 0.45, { z: 1.7, s: 0.9, rz: 0.03 * (pi - 1), ry: 0 }, eOB], [tp + 1.45, {}], [tp + 2.0, { ...WALL(i) }, eIO]);
+        const tp = this.popAt[pi]!, px = [-1.2, 1.2, 0][pi]!, hold = POP_HOLD[pi]!;
+        ks.push([tp - 0.01, { ...WALL(i) }], [tp + 0.4, { x: px, y: 0, z: 2.2, s: 1.05, rz: 0.03 * (pi - 1), ry: 0 }, eOB], [tp + 0.4 + hold, {}], [tp + 0.4 + hold + 0.45, { ...WALL(i) }, eIO]);
       }
       ks.push(...dim);
       this.tr[`w${i}`] = sortKeys(ks);
     });
     // camera
-    const heroY = 0, ART_Y = ART_C[1];
-    const ck: typeof this.camK = [[0, { x: 0, y: ART_Y, z: ART_Z }], [5.95, { x: 0, y: ART_Y, z: ART_Z }], [7.5, { x: 0, y: heroY, z: HERO_Z }, eIO]];
+    const heroY = 0, ART_Y = ART_C[1], HERO = { x: 0, y: heroY, z: HERO_Z }, ART = { x: 0, y: ART_Y, z: ART_Z };
+    // the title moment: the camera rises off the hook window onto the card's name while the voice says it, then pulls back for the pack
+    const TITLE_A = { x: 0, y: 1.31, z: 3.3 }, TITLE_B = { x: 0, y: 1.35, z: 2.95 };
+    const eSine = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * x);
+    const ck: typeof this.camK = [[0, ART], [TPB, ART], [6.95, TITLE_A, eSine], [7.95, TITLE_B, eSine], [8.55, HERO, eSine]];
+    // the pack: a slow dolly in while it turns, punched back out by the tear
+    ck.push([this.tTear - 0.05, { x: 0, y: heroY, z: 8.9 }, eSine], [this.tTear + 0.4, HERO, eO]);
+    // five pushes into the demos and five pulls out; the move is not the same every time
+    const pushE: Record<VerbKey, (x: number) => number> = { press: eSine, merge: eSine, travel: eOQ, drag: eSine, hold: eOQ };
+    const pullE: Record<VerbKey, (x: number) => number> = { press: eSine, merge: eSine, travel: eSine, drag: eOQ, hold: eSine };
     for (const v of ORDER) {
       const b = B[v];
-      ck.push([b.push0, { x: 0, y: heroY, z: HERO_Z }], [b.push1, { x: 0, y: ART_Y, z: ART_Z }, eIO], [b.pull0, { x: 0, y: ART_Y, z: ART_Z }], [b.pull1, { x: 0, y: heroY, z: HERO_Z }, eIO]);
+      ck.push([b.push0, HERO], [b.push1, ART, pushE[v]], [b.pull0, ART], [v === 'drag' ? b.pull1 - 0.15 : b.pull1, HERO, pullE[v]]);
     }
-    ck.push([43.4, { x: 0, y: 0, z: WALL_Z }], [59.0, { x: 0, y: 0, z: WALL_Z }], [60.3, { x: 0, y: 0, z: HERO_Z }, eIO]);
+    // the wall (a slow truck), the terminal (a slow dolly in behind the glass), the catch and the sign-off (a creeping push)
+    ck.push([43.0, { x: -0.35, y: 0, z: WALL_Z }], [48.2, { x: 0.35, y: 0, z: 13.1 }, eSine], [58.9, { x: -0.3, y: 0, z: 12.0 }, eSine], [60.3, HERO, eIO],
+      [78.6, { x: 0, y: 0, z: 9.7 }, eSine], [79.9, HERO, eIO], [87.4, { x: 0, y: 0, z: 9.4 }, eSine]);
     this.camK = ck.sort((p, q) => p[0] - q[0]);
   }
 
@@ -251,13 +285,14 @@ export default class LGVideo extends Stage {
   lives(t: number): { rig: DemoRig; demo: Demo; t: number; card: FoilCard }[] {
     const out: { rig: DemoRig; demo: Demo; t: number; card: FoilCard }[] = [];
     if (t < 8.95) out.push({ rig: this.rig, demo: this.hook, t, card: this.title });
-    for (const v of ORDER) {
+    if (t >= 78.2) out.push({ rig: this.rig2, demo: this.endDemo, t: t - 78.3, card: this.title });
+    ORDER.forEach((v, n) => {
       const b = this.beat[v];
-      if (t >= b.lift && t < b.pull1 + 0.35) out.push({ rig: this.rig, demo: this.demos[v], t: Math.max(0, t - b.push0), card: this.cards[VERB[v]]! });
-    }
+      if (t >= b.lift && t < b.pull1 + 0.35) out.push({ rig: n % 2 ? this.rig2 : this.rig, demo: this.demos[v], t: Math.max(0, t - b.push0), card: this.cards[VERB[v]]! });
+    });
     POPS.forEach((idx, i) => {
       const tp = this.popAt[i]!;
-      if (t >= tp - 0.05 && t < tp + 2.1) out.push({ rig: this.minis[i]!, demo: this.miniDemos[i]!, t: Math.max(0, t - tp), card: this.cards[idx]! });
+      if (t >= tp - 0.05 && t < tp + 0.4 + POP_HOLD[i]! + 0.6) out.push({ rig: this.minis[i]!, demo: this.miniDemos[i]!, t: Math.max(0, t - tp), card: this.cards[idx]! });
     });
     return out;
   }
@@ -269,9 +304,10 @@ export default class LGVideo extends Stage {
     const lives = this.lives(t);
     const texOf = new Map<FoilCard, THREE.Texture>();
     for (const l of lives) texOf.set(l.card, l.rig.render(r, comp, l.demo, l.t));
-    if (t < 5.95) {
-      // the hook is the title card's art window seen full frame (with the same slight overscan as the card view)
-      comp.draw(r, texOf.get(this.title)!, out, { mode: 'replace', premult: false, scale: [1 / OS, 1 / OS], offset: [0, 0] });
+    if (t < TPB) {
+      // the hook is the title card's art window seen full frame (with the same slight overscan as the card view), easing out from a slight push
+      const kz = lerp(0.955, 1, ease.outCubic(clamp(t / TPB))) / OS;
+      comp.draw(r, texOf.get(this.title)!, out, { mode: 'replace', premult: false, scale: [kz, kz], offset: [0, 0] });
       return;
     }
     this.table.u.uTime!.value = t;
@@ -282,10 +318,14 @@ export default class LGVideo extends Stage {
     const verbCards = ORDER.map((v) => ({ c: this.cards[VERB[v]]!, ks: this.tr[v]! }));
     const others = this.cards.map((c, i) => ({ c, ks: this.tr[`w${i}`] })).filter((o): o is { c: FoilCard; ks: PK[] } => !!o.ks);
     const all = [{ c: this.title, ks: this.tr.title! }, { c: this.catchCard, ks: this.tr.catch! }, ...verbCards, ...others];
+    // while a pop-up is big, the rest of the wall steps back
+    const popFocus = Math.max(0, ...POPS.map((_, i) => { const he = this.popAt[i]! + 0.4 + POP_HOLD[i]!; return sstep(this.popAt[i]!, this.popAt[i]! + 0.35, t) * (1 - sstep(he + 0.05, he + 0.45, t)); }));
+    const wallWin = t > 42.9 && t < 48.4;
     for (const o of all) {
       const p = poseAt(t, o.ks);
+      const back = wallWin && o.c !== this.title && o.c !== this.catchCard && !POPS.some((idx) => this.cards[idx] === o.c) ? 1 - 0.45 * popFocus : 1;
       o.c.pose({ x: p.x, y: p.y, z: p.z, rx: p.rx, ry: p.ry, rz: p.rz, s: p.s, vis: p.vis && p.alpha > 0.004 });
-      o.c.u.uTime!.value = t; o.c.u.uGlow!.value = p.glow; o.c.u.uAlpha!.value = p.alpha;
+      o.c.u.uTime!.value = t; o.c.u.uGlow!.value = p.glow; o.c.u.uAlpha!.value = p.alpha * back;
     }
     // art: the live demo on its card, the poster elsewhere
     this.title.art = texOf.get(this.title) ?? this.posters.title!.texture;
@@ -293,9 +333,10 @@ export default class LGVideo extends Stage {
     for (const v of ORDER) { const cd = this.cards[VERB[v]]!; cd.art = texOf.get(cd) ?? this.posters[v]!.texture; }
     for (const idx of POPS) { const cd = this.cards[idx]!; cd.art = texOf.get(cd) ?? this.posters[`pop${idx}`]!.texture; }
     this.packPose(t);
-    const sway = t > 7.6 ? 0.05 : 0;
+    const swayK = sstep(8.5, 9.4, t), sway = 0.12 * swayK;
     this.cam.position.set(c.x + sway * Math.sin(t * 0.4), c.y + sway * Math.cos(t * 0.33), c.z);
     this.cam.lookAt(c.x, c.y, 0);
+    this.cam.rotateZ(0.004 * swayK * Math.sin(t * 0.31));
     this.dust.uniforms.uTime!.value = t;
     r.setRenderTarget(this.sceneRT);
     r.clearDepth();
@@ -342,11 +383,17 @@ export default class LGVideo extends Stage {
     const t = f.t, s = (k: string, d = 0) => this.s(k, d);
     // ILLUSTRATION chip: on whenever recreated glass is on screen (not during the catch)
     const chipA = (t < 59.0 || t > 78.8) ? 1 : 0;
-    tagChip(c, t < 8.9 || (t > 41.9 && t < 59) || t > 78.8 ? 'ILLUSTRATION · GLASS LOOK RECREATED' : 'ILLUSTRATION · RECREATED FROM THE DOCS', 96, 56, chipA);
+    const CH_A = 'ILLUSTRATION · GLASS LOOK RECREATED', CH_B = 'ILLUSTRATION · RECREATED FROM THE DOCS', CH_C = 'ILLUSTRATION';
+    const seq: [number, string][] = [[0, CH_A], [8.9, CH_B], [41.9, CH_C], [48.4, CH_A]];
+    let ci = 0;
+    for (let i = 0; i < seq.length; i++) if (t >= seq[i]![0] - 0.15) ci = i;
+    const cu = ci === 0 ? 1 : clamp((t - (seq[ci]![0] - 0.15)) / 0.3);
+    if (ci > 0 && cu < 1) tagChip(c, seq[ci - 1]![1], 96, 56, chipA * (1 - cu));
+    tagChip(c, seq[ci]![1], 96, 56, chipA * cu);
     // the source tag above the captions
     const srcs: [number, number, string][] = [
       [this.beat.press.lift, this.beat.press.pull1, 'DOCS · /docs/button'], [this.beat.merge.lift, this.beat.merge.pull1, 'DOCS · /docs/action-button'], [this.beat.travel.lift, this.beat.travel.pull1, 'DOCS · /docs/tabs'],
-      [this.beat.drag.lift, this.beat.drag.pull1, 'DOCS · /docs/slide-to-confirm (usage example)'], [this.beat.hold.lift, this.beat.hold.pull1, 'DOCS · /docs/card'], [42.3, 48.3, 'README · THE SET: 20 COMPONENTS + THE sweepPage FUNCTION'],
+      [this.beat.drag.lift, this.beat.drag.pull1, 'DOCS · /docs/slide-to-confirm (usage example)'], [this.beat.hold.lift, this.beat.hold.pull1, 'DOCS · /docs/card'], [42.4, 48.3, 'README · THE SET: 20 COMPONENTS + THE sweepPage FUNCTION'],
     ];
     for (const [a, b, label] of srcs) { const k = sstep(a, a + 0.4, t) * (1 - sstep(b - 0.4, b, t)); if (k > 0.01) this.srcTag(c, label, k); }
     this.wallLabel(c, t);
@@ -356,16 +403,21 @@ export default class LGVideo extends Stage {
   }
 
   srcTag(c: CanvasRenderingContext2D, label: string, a: number) {
-    c.save(); c.globalAlpha = a * 0.85; c.font = font(MONO, 22); c.letterSpacing = '3px'; c.textAlign = 'center'; c.fillStyle = ASH;
-    c.fillText(label, W / 2, 920); c.letterSpacing = '0px'; c.restore();
+    c.save(); c.globalAlpha = a; c.font = font(MONO, 22); c.letterSpacing = '3px';
+    const w = measure(label, MONO, 22, 3) + 44;
+    c.fillStyle = 'rgba(15,10,24,0.5)'; c.beginPath(); c.roundRect(W / 2 - w / 2, 890, w, 40, 20); c.fill();
+    c.textAlign = 'center'; c.fillStyle = 'rgba(251,244,230,0.9)';
+    c.fillText(label, W / 2 + 1.5, 917); c.letterSpacing = '0px'; c.restore();
   }
 
   wallLabel(c: CanvasRenderingContext2D, t: number) {
     const k = sstep(43.2, 43.8, t) * (1 - sstep(47.9, 48.4, t));
     if (k < 0.01) return;
-    c.save(); c.globalAlpha = k; c.textAlign = 'center';
-    c.font = font(DISPN, 64); c.fillStyle = BONE; c.fillText('20 COMPONENTS', W / 2 - 150, 122);
-    c.font = font(DISPN, 64); c.fillStyle = GOLD; c.fillText('+ 1 FUNCTION', W / 2 + 330, 122);
+    const a = '20 COMPONENTS', b = '+ 1 FUNCTION', gap = 30;
+    const wa = measure(a, DISPN, 60), wb = measure(b, DISPN, 60), x0 = W / 2 - (wa + gap + wb) / 2;
+    c.save(); c.globalAlpha = k; c.textAlign = 'left'; c.font = font(DISPN, 60);
+    c.fillStyle = BONE; c.fillText(a, x0, 116);
+    c.fillStyle = GOLD; c.fillText(b, x0 + wa + gap, 116);
     c.restore();
   }
 
@@ -375,32 +427,51 @@ export default class LGVideo extends Stage {
     if (k < 0.01) return;
     const s = (q: string, d = 0) => this.s(q, d);
     const x0 = TERM.x - TERM.w / 2, y0 = TERM.y - TERM.h / 2 + (1 - k) * 40;
-    c.save(); c.globalAlpha = k;
+    c.save(); c.globalAlpha = k; c.textBaseline = 'alphabetic';
     // window dots and title
     [PINK, GOLD, TEAL].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(x0 + 50 + i * 34, y0 + 46, 9, 0, Math.PI * 2); c.fill(); });
     c.font = font(MONO, 22); c.letterSpacing = '4px'; c.textAlign = 'center'; c.fillStyle = ASH; c.fillText('TERMINAL', TERM.x, y0 + 54); c.letterSpacing = '0px'; c.textAlign = 'left';
-    // the command, typed on "one command copies the files"
-    const cmd = 'npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json';
+    // "It isn't an npm package": a dim "npm install" is typed, then struck out on "package" under a NO PACKAGE stamp
+    const FS = 36, npm = 'npm install';
+    const tA = s('npm', -0.15), nA = Math.ceil(npm.length * clamp((t - tA) / 0.5));
+    c.font = font(MONOB, FS);
+    c.save(); c.globalAlpha *= 0.62; c.fillStyle = GOLD; c.fillText('$', x0 + 50, y0 + 118); c.fillStyle = BONE; c.fillText(npm.slice(0, nA), x0 + 90, y0 + 118); c.restore();
+    const ks = clamp((t - s('package', -0.05)) / 0.25);
+    if (ks > 0) { c.strokeStyle = '#FF7A7A'; c.lineWidth = 6; c.beginPath(); c.moveTo(x0 + 80, y0 + 105); c.lineTo(x0 + 80 + (measure(npm, MONOB, FS) + 24) * ease.outCubic(ks), y0 + 105); c.stroke(); }
+    const tst = (t - s('package', 0.1)) / 0.3;
+    if (tst > 0) {
+      const sc = tst < 0.75 ? lerp(1.9, 0.94, ease.outCubic(tst / 0.75)) : lerp(0.94, 1, clamp((tst - 0.75) / 0.25));
+      c.save(); c.translate(x0 + 560, y0 + 100); c.rotate(-0.07); c.scale(sc, sc); c.globalAlpha *= clamp(tst * 2);
+      c.strokeStyle = '#FF7A7A'; c.lineWidth = 5; c.beginPath(); c.roundRect(-158, -36, 316, 72, 14); c.stroke();
+      c.fillStyle = '#FF7A7A'; c.font = font(DISPN, 42); c.textAlign = 'center'; c.fillText('NO PACKAGE', 0, 15); c.restore();
+    }
+    // the command, typed on "one command copies the files": the tool, then the registry address
+    const cmd1 = 'npx shadcn@4.24.1 add', cmd2 = 'https://liquidglass.onemorethink.dev/r/liquid-glass.json';
     const tk = clamp((t - (s('command', -0.15))) / (s('files', 0.2) - s('command', -0.15)));
-    const n = Math.ceil(cmd.length * tk);
-    c.font = font(MONOB, 29); c.textBaseline = 'alphabetic';
-    c.fillStyle = GOLD; c.fillText('$', x0 + 50, y0 + 150);
-    c.fillStyle = BONE; c.fillText(cmd.slice(0, n), x0 + 90, y0 + 150);
-    if (tk < 1 || Math.floor(t * 3) % 2 === 0) { c.fillStyle = GOLD; c.fillRect(x0 + 90 + measure(cmd.slice(0, n), MONOB, 29) + 4, y0 + 124, 16, 34); }
-    // what the command does (README, docs/button)
+    const n = Math.ceil((cmd1.length + 1 + cmd2.length) * tk);
+    const l1 = cmd1.slice(0, Math.min(n, cmd1.length)), l2 = cmd2.slice(0, Math.max(0, n - cmd1.length - 1));
+    c.font = font(MONOB, FS);
+    if (tk > 0) { c.fillStyle = GOLD; c.fillText('$', x0 + 50, y0 + 184); c.fillStyle = BONE; c.fillText(l1, x0 + 90, y0 + 184); if (l2) c.fillText(l2, x0 + 90, y0 + 230); }
+    if (tk > 0 && (tk < 1 || Math.floor(t * 3) % 2 === 0)) {
+      const cy = l2 ? y0 + 230 : y0 + 184, cx = x0 + 90 + measure(l2 || l1, MONOB, FS) + 4;
+      c.fillStyle = GOLD; c.fillRect(cx, cy - 28, 18, 38);
+    }
+    // what the command does (README, registry): two lines
     const a2 = sstep(s('files', 0.3), s('files', 0.7), t);
-    if (a2 > 0.01) { c.save(); c.globalAlpha *= a2; c.font = font(MONO, 25); c.fillStyle = ASH; c.fillText('also adds @ui-sdk/core + @ui-sdk/react 0.1.0-beta.13 for the components that need them (16 of 20)', x0 + 90, y0 + 204); c.restore(); }
+    if (a2 > 0.01) {
+      c.save(); c.globalAlpha *= a2; c.font = font(MONO, 28); c.fillStyle = ASH;
+      c.fillText('also adds @ui-sdk/core + @ui-sdk/react 0.1.0-beta.13', x0 + 90, y0 + 290); c.fillText('for the components that need them (16 of 20)', x0 + 90, y0 + 322); c.restore();
+    }
     // the files that land in your project
-    const files = ['engine.ts', 'dom-snapshot.ts', 'glass-button.tsx', 'glass-action-button.tsx', 'glass-card.tsx', 'glass-dialog.tsx', 'glass-badge.tsx', 'glass-date-reel.tsx'];
+    const files = ['engine.ts', 'dom-snapshot.ts', 'glass-button.tsx', 'glass-action-button.tsx', 'glass-card.tsx', '+ 33 more files (38 in all)'];
     const tf = s('yours', -0.4);
     if (t > tf) {
-      c.font = font(MONOB, 26); c.fillStyle = TEAL; c.fillText('components/liquid-glass/', x0 + 50, y0 + 290);
+      c.font = font(MONOB, 28); c.fillStyle = TEAL; c.fillText('components/liquid-glass/', x0 + 50, y0 + 372);
       files.forEach((nm, i) => {
-        const ta = clamp((t - tf - 0.08 * i) / 0.25), col = i % 2, row = Math.floor(i / 2);
-        c.save(); c.globalAlpha *= ta; c.font = font(MONO, 27); c.fillStyle = BONE;
-        c.fillText(nm, x0 + 90 + col * 520 + (1 - ta) * 30, y0 + 346 + row * 46); c.restore();
+        const ta = clamp((t - tf - 0.1 * i) / 0.25), col = i % 2, row = Math.floor(i / 2), more = i === files.length - 1;
+        c.save(); c.globalAlpha *= ta; c.font = font(MONO, 28); c.fillStyle = more ? 'rgba(184,169,217,0.85)' : BONE;
+        c.fillText(nm, x0 + 90 + col * 620 + (1 - ta) * 30, y0 + 414 + row * 38); c.restore();
       });
-      c.font = font(MONO, 22); c.fillStyle = 'rgba(184,169,217,0.75)'; c.globalAlpha *= sstep(tf + 0.6, tf + 1.0, t); c.fillText('+ the rest of the folder', x0 + 90 + 520, y0 + 346 + 3 * 46 + 46); 
     }
     c.restore();
     // the MIT stamp and the star counter below the terminal
@@ -419,11 +490,12 @@ export default class LGVideo extends Stage {
     if (t > ts && k > 0.5) {
       const val = Math.round(7217 * ease.outCubic(clamp((t - ts) / (A.stars! + 0.15 - ts))));
       c.save(); c.globalAlpha = clamp((t - ts) / 0.25) * k; c.textAlign = 'center';
+      c.fillStyle = 'rgba(15,10,24,0.62)'; c.beginPath(); c.roundRect(820, 702, 1050, 236, 36); c.fill();
       c.font = font(DISPN, 150); c.fillStyle = BONE; c.fillText(val.toLocaleString('en-US'), 1300, 818);
-      c.font = font(DISP, 90); c.fillStyle = GOLD; c.fillText('★', 880, 812);
-      c.font = font(MONOB, 24); c.letterSpacing = '5px'; c.fillStyle = ASH; c.fillText('GITHUB STARS · AS OF 18 DEC 2026', 1180, 868);
-      const a3 = sstep(A.months! - 0.5, A.months! - 0.1, t);
-      if (a3 > 0.01) { c.globalAlpha *= a3; c.fillStyle = TEAL; c.fillText('CREATED 29 OCT 2026 · 50 DAYS', 1180, 908); }
+      c.font = font(DISP, 90); c.fillStyle = GOLD; c.fillText('★', 890, 812);
+      c.font = font(MONOB, 30); c.letterSpacing = '3px'; c.fillStyle = BONE; c.fillText('GITHUB STARS · AS OF 18 DEC 2026', 1345, 869);
+      const a3 = sstep(A.stars! - 0.35, A.stars! - 0.05, t);
+      if (a3 > 0.01) { c.globalAlpha *= a3; c.fillStyle = TEAL; c.fillText('CREATED 29 OCT 2026 · 50 DAYS', 1345, 912); }
       c.letterSpacing = '0px'; c.restore();
     }
   }
@@ -433,37 +505,89 @@ export default class LGVideo extends Stage {
     const s = (q: string, d = 0) => this.s(q, d);
     const k0 = sstep(59.9, 60.5, t) * (1 - sstep(78.7, 79.2, t));
     if (k0 < 0.01) return;
-    const rows = [
-      { t: s('react9', -0.35), title: 'REACT 19 + TAILWIND V4', sub: 'and an @/ import alias', src: 'README', stamp: 'NEEDS', col: GOLD },
-      { t: s('vue', -0.4), title: 'VUE · SVELTE · SOLID · ANGULAR', sub: 'coming soon: React only for now', src: 'README', stamp: 'SOON', col: TEAL },
-      { t: s('sixteen', -0.35), title: '16 OF 20 NEED UI SDK', sub: 'a beta library, pinned 0.1.0-beta.13', src: 'README · package.json', stamp: 'BETA', col: PINK },
-      { t: s('issue', -0.6), title: 'ISSUE #112 · STILL OPEN', sub: 'Switch · Checkbox · RangeSlider draw nothing without WebGL2', src: 'GITHUB · AS OF 18 DEC 2026', stamp: 'OPEN', col: '#FF7A7A' },
-      { t: s('one9', -0.25), title: 'ONE MAINTAINER', sub: '"built and maintained by one person"', src: 'README', stamp: '× 1', col: ASH },
+    type Part = { s: string; t: number };
+    const quoteT = s('maintainer', -0.1), agreesT = s('agrees', -0.05);
+    const rows: { t: number; parts: Part[]; sub: string; sub2?: string; src: string; stamp: string; col: string }[] = [
+      { t: s('react9', -0.35), parts: [{ s: 'REACT 19', t: s('react9') }, { s: ' + TAILWIND V4', t: s('tailwind9') }], sub: 'and an @/ import alias', src: 'README', stamp: 'NEEDS', col: GOLD },
+      { t: s('vue', -0.4), parts: [{ s: 'VUE', t: s('vue') }, { s: ' · SVELTE', t: s('svelte') }, { s: ' · SOLID', t: s('solid') }, { s: ' · ANGULAR', t: s('angular') }], sub: 'React only, for now', src: 'README', stamp: 'SOON', col: TEAL },
+      { t: s('sixteen', -0.35), parts: [{ s: '16 OF 20 NEED UI SDK', t: 0 }], sub: 'beta · pinned 0.1.0-beta.13', src: 'README · package.json', stamp: 'BETA', col: PINK },
+      { t: s('issue', -0.6), parts: [{ s: ISSUE_OPEN ? 'ISSUE #112 · STILL OPEN' : 'ISSUE #112 · NOW CLOSED', t: 0 }], sub: 'nothing drawn without WebGL2', sub2: ISSUE_OPEN ? 'maintainer: “You’re right”' : 'maintainer agreed: “You’re right”', src: 'GITHUB · 18 DEC 2026', stamp: ISSUE_OPEN ? 'OPEN' : 'FIXED', col: '#FF7A7A' },
+      { t: s('one9', -0.25), parts: [{ s: 'ONE MAINTAINER', t: 0 }], sub: '“built and maintained by one person”', src: 'README', stamp: '× 1', col: ASH },
     ];
-    const x0 = 700, w = 1170, h = 150, y0 = 108, gap = 14;
+    const x0 = 660, w = 1170, h = 150, y0 = 108, gap = 14, tx = 192;
+    const titleOf = (r: (typeof rows)[number]) => r.parts.map((p) => p.s).join('');
+    // one title size for all rows: the largest at which the longest title still clears its source label
+    const titleSize = Math.min(...rows.map((r) => fitSize(titleOf(r), DISPN, w - tx - 28 - measure(r.src, MONO, 22, 3) - 36, 56)));
+    const subMax = [w - tx - 40, w - tx - 40, w - tx - 28 - 20 * 18 - 30, w - tx - 28 - 3 * 140 - 30, w - tx - 40];
+    const newest = rows.reduce((b, r, i) => (t >= r.t ? i : b), -1);
+    const pulse = (t0: number, d: number) => (t >= t0 ? 1 - clamp((t - t0) / d) : 0);
+    // empty slots wait for the rows that have not been stamped yet
+    rows.forEach((r, i) => {
+      if (t - r.t > 0.05) return;
+      c.save(); c.globalAlpha = 0.55 * k0; c.strokeStyle = 'rgba(251,244,230,0.2)'; c.lineWidth = 2; c.setLineDash([10, 12]);
+      c.beginPath(); c.roundRect(x0, y0 + i * (h + gap), w, h, 28); c.stroke(); c.setLineDash([]); c.restore();
+    });
     rows.forEach((r, i) => {
       const a = clamp((t - r.t) / 0.35) * k0;
       if (a <= 0.01) return;
       const y = y0 + i * (h + gap), slide = (1 - ease.outCubic(clamp((t - r.t) / 0.4))) * 160;
-      c.save(); c.globalAlpha = a; c.translate(slide, 0);
-      c.fillStyle = 'rgba(15,10,24,0.66)'; c.beginPath(); c.roundRect(x0, y, w, h, 28); c.fill();
+      const st = (t - r.t - 0.18) / 0.25, thud = st > 0 && st < 1 ? 3 * Math.sin(Math.PI * st) : 0;
+      c.save(); c.globalAlpha = a; c.translate(slide, thud);
+      c.fillStyle = 'rgba(15,10,24,0.7)'; c.beginPath(); c.roundRect(x0, y, w, h, 28); c.fill();
+      // a ring of the row's colour fades after the stamp; the issue row pulses again on "maintainer" and "agrees"
+      const fresh = Math.max(pulse(r.t, 1.0), i === 3 ? Math.max(pulse(quoteT, 0.8), pulse(agreesT, 0.8)) : 0);
       c.strokeStyle = 'rgba(251,244,230,0.2)'; c.lineWidth = 2; c.stroke();
-      // the stamp
-      const st = (t - r.t - 0.18) / 0.25, ss = st < 0 ? 0 : st < 1 ? lerp(1.9, 1, ease.outCubic(st)) : 1;
+      if (fresh > 0.01) { c.save(); c.globalAlpha *= fresh; c.strokeStyle = r.col; c.lineWidth = 5; c.shadowColor = r.col; c.shadowBlur = 24; c.stroke(); c.restore(); }
+      // the newest row catches a slow sheen
+      if (i === newest) {
+        const u = ((t - r.t) % 2.5) / 1.3;
+        if (u < 1) {
+          c.save(); c.beginPath(); c.roundRect(x0, y, w, h, 28); c.clip();
+          const gx = x0 - 260 + (w + 520) * u, g = c.createLinearGradient(gx - 120, y, gx + 120, y + h);
+          g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.13)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = g; c.fillRect(x0, y, w, h); c.restore();
+        }
+      }
+      // the stamp slams in with an overshoot
       if (st > 0) {
+        let ss = st < 1 ? (st < 0.75 ? lerp(1.9, 0.94, ease.outCubic(st / 0.75)) : lerp(0.94, 1, (st - 0.75) / 0.25)) : 1;
+        if (i === 3) ss *= 1 + 0.14 * (t >= quoteT ? Math.exp(-(t - quoteT) * 7) : 0) + 0.14 * (t >= agreesT ? Math.exp(-(t - agreesT) * 7) : 0);
         c.save(); c.translate(x0 + 96, y + h / 2); c.rotate(-0.1); c.scale(ss, ss); c.globalAlpha *= clamp(st * 2);
         c.strokeStyle = r.col; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 64, 0, Math.PI * 2); c.stroke();
         c.fillStyle = r.col; c.font = font(DISPN, r.stamp.length > 4 ? 34 : 40); c.textAlign = 'center'; c.fillText(r.stamp, 0, 13);
         c.restore();
       }
-      c.textAlign = 'left'; c.fillStyle = BONE; c.font = font(DISPN, r.title.length > 26 ? 44 : 54); c.fillText(r.title, x0 + 192, y + 62);
-      c.fillStyle = ASH; c.font = font(SANSM, 28); c.fillText(r.sub, x0 + 192, y + 106);
-      c.font = font(MONO, 19); c.letterSpacing = '3px'; c.fillStyle = 'rgba(184,169,217,0.7)'; c.textAlign = 'right'; c.fillText(r.src, x0 + w - 28, y + 40); c.letterSpacing = '0px'; c.textAlign = 'left';
-      if (i === 2) { for (let q = 0; q < 20; q++) { c.fillStyle = q < 16 ? PINK : 'rgba(251,244,230,0.16)'; c.beginPath(); c.roundRect(x0 + w - 28 - 20 * 22 + q * 22, y + 96, 16, 28, 5); c.fill(); } }
+      // the title, word by word: each named framework lights up on its word
+      c.textAlign = 'left'; c.font = font(DISPN, titleSize);
+      let px = x0 + tx;
+      for (const p of r.parts) {
+        c.fillStyle = BONE; c.fillText(p.s, px, y + 62);
+        if (p.t > 0 && t >= p.t) {
+          const lit = 1 - clamp((t - p.t) / 0.6);
+          if (lit > 0.01) { c.save(); c.globalAlpha *= 0.95 * lit; c.fillStyle = r.col; c.shadowColor = r.col; c.shadowBlur = 18 * lit; c.fillText(p.s, px, y + 62); c.restore(); }
+        }
+        px += measure(p.s, DISPN, titleSize);
+      }
+      // the sub line (the issue row swaps to the maintainer's own words on "maintainer")
+      const subSize = Math.min(36, fitSize(r.sub, SANSM, subMax[i]!, 36));
+      c.fillStyle = ASH;
+      if (r.sub2) {
+        const q = clamp((t - quoteT) / 0.3);
+        c.save(); c.globalAlpha *= 1 - q; c.font = font(SANSM, subSize); c.fillText(r.sub, x0 + tx, y + 112); c.restore();
+        c.save(); c.globalAlpha *= q; c.font = font(SANSM, Math.min(36, fitSize(r.sub2, SANSM, subMax[i]!, 36))); c.fillStyle = BONE; c.fillText(r.sub2, x0 + tx, y + 112 + (1 - q) * 14); c.restore();
+      } else { c.font = font(SANSM, subSize); c.fillText(r.sub, x0 + tx, y + 112); }
+      c.font = font(MONO, 22); c.letterSpacing = '3px'; c.fillStyle = 'rgba(184,169,217,0.85)'; c.textAlign = 'right'; c.fillText(r.src, x0 + w - 28, y + 40); c.letterSpacing = '0px'; c.textAlign = 'left';
+      if (i === 2) {
+        // twenty slots, sixteen of them fill in
+        for (let q = 0; q < 20; q++) {
+          const on = q < 16 && t > r.t + 0.35 + q * 0.07;
+          c.fillStyle = on ? PINK : 'rgba(251,244,230,0.16)'; c.beginPath(); c.roundRect(x0 + w - 28 - 20 * 18 + q * 18, y + 96, 13, 28, 4); c.fill();
+        }
+      }
       if (i === 3) {
         ['switch', 'checkbox', 'slider'].forEach((wk, q) => {
-          const ta = clamp((t - s(wk, -0.1)) / 0.2);
-          if (ta > 0) { c.save(); c.globalAlpha *= ta; c.strokeStyle = '#FF7A7A'; c.lineWidth = 3; c.beginPath(); c.roundRect(x0 + w - 28 - 3 * 150 + q * 150, y + 84, 138, 44, 22); c.stroke(); c.fillStyle = '#FF7A7A'; c.font = font(MONOB, 22); c.textAlign = 'center'; c.fillText(['SWITCH', 'CHECKBOX', 'SLIDER'][q]!, x0 + w - 28 - 3 * 150 + q * 150 + 69, y + 114); c.restore(); }
+          const ta = clamp((t - s(wk, -0.1)) / 0.2), cx0 = x0 + w - 28 - 3 * 140 + q * 140;
+          if (ta > 0) { c.save(); c.globalAlpha *= ta; c.strokeStyle = '#FF7A7A'; c.lineWidth = 3; c.beginPath(); c.roundRect(cx0, y + 90, 132, 44, 22); c.stroke(); c.fillStyle = '#FF7A7A'; c.font = font(MONOB, 23); c.textAlign = 'center'; c.fillText(['SWITCH', 'CHECKBOX', 'SLIDER'][q]!, cx0 + 66, y + 120); c.restore(); }
         });
       }
       c.restore();
@@ -478,7 +602,9 @@ export default class LGVideo extends Stage {
   override post(f: Frame): PostOverrides {
     const t = f.t, end = this.ctx.end;
     const pk = (t0: number, hl: number) => (t > t0 ? Math.pow(0.5, (t - t0) / hl) : 0);
-    const burst = pk(this.tTear + 0.02, 0.14), mit = pk(this.A.mit!, 0.12);
-    return { bloom: 0.5, bloomThreshold: 0.8, bloomKnee: 0.5, vignette: 0.32, grain: 0.04, ca: 0.7 + 3 * mit, halation: 0.18, flash: 0.1 * burst + 0.05 * mit, zoom: 1 + 0.03 * burst + 0.02 * mit, fade: clamp((t - (end - 0.7)) / 0.6) };
+    const burst = pk(this.tTear + 0.02, 0.1), mit = pk(this.A.mit!, 0.12);
+    // each catch row's stamp lands with a small chroma kick and a nudge of zoom
+    const stamp = Math.max(0, ...this.rowT.map((rt) => pk(rt + 0.18, 0.1)));
+    return { bloom: 0.45, bloomThreshold: 0.92, bloomKnee: 0.5, vignette: 0.32, grain: 0.04, ca: 0.7 + 3 * mit + 1.6 * stamp, halation: 0.1, flash: 0.04 * burst + 0.04 * mit, zoom: 1 + 0.03 * burst + 0.02 * mit + 0.004 * stamp, fade: clamp((t - (end - 0.7)) / 0.6) };
   }
 }

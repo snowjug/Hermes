@@ -22,8 +22,9 @@ void main() {
   // random-block reveal: blocks not yet "arrived" show the idle pattern
   float hh = fract(cell.x * 0.7548776662 + cell.y * 0.5698402910);
   float on = step(hh, uReveal);
-  float chk = mod(floor(uv.x * 44.0) + floor(uv.y * 25.0), 2.0);
-  vec3 idle = uIdle * (0.55 + 0.45 * chk) + 0.03 * h21(cell + floor(uTime * 12.0));
+  // idle: a dark screen with a slow scan sweep (not a checkerboard)
+  float sweep = pow(max(0.0, 1.0 - abs(fract(uv.y * 0.8 - uTime * 0.4) - 0.5) * 7.0), 2.0);
+  vec3 idle = uIdle * (0.42 + 0.9 * sweep) + 0.025 * h21(cell + floor(uTime * 12.0));
   col = mix(idle, col, on);
   // scanlines and a soft vignette: it is a little TV
   float sl = 1.0 - uScan * (0.5 + 0.5 * sin(uv.y * uRes.y * 3.14159));
@@ -42,7 +43,8 @@ export class Monitor {
   constructor(public three: THREE.Scene) {
     // frame: front rim (2 cells wide, 2 deep) and a back plate
     const nx = 48, ny = 29, nz = 4, xs: number[] = [], ys: number[] = [], zs: number[] = [], cols: [number, number, number][] = [];
-    const F1 = lin('#FFD166'), F2 = lin('#FF7B54'), BK = lin('#33264F');
+    const ds = (c: [number, number, number], k: number): [number, number, number] => { const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return [c[0] + (l - c[0]) * k, c[1] + (l - c[1]) * k, c[2] + (l - c[2]) * k]; };
+    const F1 = ds(lin('#FFD166'), 0.2), F2 = ds(lin('#FF7B54'), 0.2), BK = lin('#33264F');
     for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
       const border = x < 2 || x >= nx - 2 || y < 2 || y >= ny - 2;
       if (z === nz - 1) { xs.push(x); ys.push(y); zs.push(z); cols.push([BK[0], BK[1], BK[2]]); continue; }

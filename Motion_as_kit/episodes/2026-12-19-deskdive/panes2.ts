@@ -7,12 +7,12 @@ import {
   ASH, BONE, SIG, EMBER, AMBER, MONO, MONOM, MONOB, DISPW,
   clamp, ease, lerp, TAU, pr, ob, rr, lab, txt, rgb, mix,
 } from '@ep/sonar';
-import * as D from '@ep/dd_ui';
+import * as D from '@ep/ddui';
 import * as S from '@ep/ddscreen';
 import { tabular, ring, type Host } from '@ep/panes';
 
 type C = CanvasRenderingContext2D;
-const SRC_HOOK = "ILLUSTRATION · RECREATED FROM THE PROJECT'S README DEMO (GITHUB.COM/LYMVISTA/DESKDIVE)";
+const SRC_HOOK = "ILLUSTRATION · RECREATED FROM THE README DEMO (GITHUB.COM/LYMVISTA/DESKDIVE) · THE DRAWING IS OURS";
 const KEEP = '#E04A2A';
 const lerp2 = (a: [number, number], b: [number, number], k: number): [number, number] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 /** a path through [p, x, y] waypoints (p = progress 0..1), eased between them: the agent's cursor in U */
@@ -41,12 +41,12 @@ export function paneHook(P: Host, c: C, t: number) {
   glass(c, { src: SRC_HOOK, late: true });
   const e = ease.inOutCubic(pr(t, P.s('free', -0.45), P.s('free', 0.2), ease.linear));
   const sw = lerp(1400, 1010, e), sx = lerp(260, 100, e), sy = lerp(70, 215, e), k = sw / S.SW;
-  const d0 = 0.45, d1 = 4.5, p = clamp((t - d0) / (d1 - d0));
+  const d0 = -0.45, d1 = 4.5, p = clamp((t - d0) / (d1 - d0));
   const cur = trail(p, drawTrail());
   const press = [0.45, 0.7, 0.93].some((q) => p > q && p < q + 0.035) ? 1 : 0;
   const ph = S.screen(c, sx, sy, sw, {
     t, draw: p, cursor: cur, cursorScale: 1.9, press,
-    pill: { state: 'running', s: 1.25, a: pr(t, 0.05, 0.4, ease.linear) },
+    pill: { state: 'running', s: 1.25 },
     rings: p > 0.96 ? [[S.boxes().ship, pr(t, d1 - 0.15, d1 + 0.1, ease.linear), clamp((t - d1 - 0.1) / 0.6)]] : [],
   });
   void ph;
@@ -54,7 +54,7 @@ export function paneHook(P: Host, c: C, t: number) {
   for (const q of [0.45, 0.7, 0.93]) { const [bx, by] = trail(q, drawTrail()); ring(c, t, d0 + (d1 - d0) * q, sx + bx * k, sy + by * k, 120); }
   // the file card
   const a0 = P.s('app', -0.25), kk = ob(pr(t, a0, a0 + 0.5, ease.linear));
-  const away = 1 - 0.72 * pr(t, P.s('so', -0.05), P.s('so', 0.35), ease.inOutCubic);
+  const away = 1 - 0.72 * pr(t, P.s('ai', -0.25), P.s('ai', 0.15), ease.inOutCubic);
   if (kk <= 0) return;
   const x = 1150 + (1 - kk) * 190, y = 232, w = 670, h = 580;
   c.save(); c.globalAlpha *= clamp(kk * 1.6) * away;
@@ -69,8 +69,9 @@ export function paneHook(P: Host, c: C, t: number) {
   const pu = punch(t, t17 + 0.22, 0.16, 0.1);
   c.save(); c.translate(x + 44, y + 320); c.scale(pu, pu);
   c.shadowColor = SIG; c.shadowBlur = 46 * (pu - 0.85);
-  const wd = tabular(c, String(n).padStart(2, '0'), 0, 0, 226, DISPW, n >= 17 ? BONE : rgb(BONE, 0.7));
-  c.font = font(DISPW, 84); c.fillStyle = SIG; c.textAlign = 'left'; c.fillText('MB', wd + 12, 0);
+  const ghost = t < t17 - 0.55;
+  const wd = tabular(c, ghost ? '17' : String(n).padStart(2, '0'), 0, 0, 226, DISPW, ghost ? rgb(BONE, 0.1) : n >= 17 ? BONE : rgb(BONE, 0.7));
+  c.font = font(DISPW, 84); c.fillStyle = ghost ? rgb(SIG, 0.1) : SIG; c.textAlign = 'left'; c.fillText('MB', wd + 12, 0);
   c.restore();
   const chipK = (t0: number) => ob(pr(t, t0, t0 + 0.35, ease.linear));
   const kf = chipK(P.s('free', -0.05)), ko = chipK(P.s('free', 0.5));
@@ -78,7 +79,7 @@ export function paneHook(P: Host, c: C, t: number) {
   chip(c, 'OPEN SOURCE', x + 376, y + 408, { size: 30, line: rgb(EMBER, 0.9), col: EMBER, fill: 'rgba(3,9,15,0.7)', a: clamp(ko), s: 0.85 + 0.15 * clamp(ko) });
   const kn = pr(t, t17 + 0.4, t17 + 0.9);
   c.globalAlpha *= kn;
-  ['LINUX x86_64 RELEASE BINARY', '17,913,624 BYTES (README)', 'NO ELECTRON · NO CHROMIUM'].forEach((s, i) => lab(c, s, x + 34, y + 474 + i * 36, 24, MONO, rgb(i === 2 ? EMBER : BONE, 0.9), { sp: 1.4 }));
+  ['LINUX x86_64 RELEASE BINARY', '17,913,624 BYTES = 17.1 MiB (README)', 'NO ELECTRON · NO CHROMIUM'].forEach((s, i) => lab(c, s, x + 34, y + 474 + i * 36, 24, MONO, rgb(i === 2 ? EMBER : BONE, 0.9), { sp: 1.4 }));
   c.restore();
 }
 
@@ -150,7 +151,7 @@ export function paneDesktop(P: Host, c: C, t: number) {
 
 // ------------------------------------------------------------------ 2  capture: the screen is grabbed (the HUD is not in the picture); 5.74 ms against one 60 Hz frame
 export function paneCapture(P: Host, c: C, t: number) {
-  glass(c, { src: ["PROJECT'S OWN BENCHMARK · LIVE 1080p CAPTURE (MIT-SHM) · MEDIAN OF 20 RUNS · p95 8.71 ms", 'i9-14900KF + RTX 4090 · THE 60 Hz COMPARISON IS OUR ARITHMETIC: 1000 / 60 = 16.7 ms'] });
+  glass(c, { src: ["ILLUSTRATION · RECREATED SCREEN · NUMBER = PROJECT'S OWN BENCHMARK, LIVE 1080p, n = 20, p95 8.71 ms", 'MIT-SHM · TOP-END PC (i9-14900KF + RTX 4090) · 60 Hz COMPARISON = OUR ARITHMETIC: 1000 / 60 = 16.7 ms'] });
   const sw = 820, sx = 112, sy = 296, k = sw / S.SW, sh = S.SH * k;
   S.screen(c, sx, sy, sw, { t: 99, draw: 1, pill: null });
   // the HUD is left out of its own captures: a dashed ghost where it was
@@ -195,7 +196,7 @@ export function paneCapture(P: Host, c: C, t: number) {
 
 // ------------------------------------------------------------------ 4  gate: the pill freezes on "Confirm action?" until a human presses Confirm
 export function paneGate(P: Host, c: C, t: number) {
-  glass(c, { src: ["RECREATED FROM THE PROJECT'S README DEMO · THE PILL'S WORDS ARE THE REAL ONES", 'THE PROJECT SAYS MCP CALLS AND SYNTHETIC INPUTS CANNOT BYPASS THE GATE'] });
+  glass(c, { src: ["RECREATED FROM THE README DEMO · PILL WORDS ARE REAL · CONFIRM PRESS, MODEL / MCP CHIPS = ILLUSTRATION", 'THE PROJECT SAYS MCP CALLS AND SYNTHETIC INPUTS CANNOT BYPASS THE GATE'] });
   const sw = 900, sx = (1920 - sw) / 2 + 20, sy = 292, k = sw / S.SW;
   const tFreeze = P.s('destructive', 0.0), tPress = P.s('skip', 0.12), frozen = t >= tFreeze && t < tPress;
   const menuK = pr(t, P.s('clickg', -0.1), P.s('clickg', 0.35), ease.linear) * (t < tPress + 0.1 ? 1 : 1 - pr(t, tPress + 0.1, tPress + 0.4, ease.linear));
@@ -243,7 +244,7 @@ export function paneGate(P: Host, c: C, t: number) {
 
 // ------------------------------------------------------------------ 5  hands: clicks in 10-15 ms; Escape twice stops it
 export function paneHands(P: Host, c: C, t: number) {
-  glass(c, { src: ["PROJECT'S OWN NUMBERS · MEASURED IN ITS LIVE CHROME + EXCALIDRAW DEMO (1440×900, 30 fps)", 'THE SCREEN AND THE KEYCAPS ARE RECREATED · THE ESC KEYS ARE ILLUSTRATION'] });
+  glass(c, { src: ["10–15 ms = README LEAD CLAIM · 10.74 ms = HUD STOP ACK (LIVE CHROME + EXCALIDRAW, 1440×900, 30 fps)", 'THE SCREEN AND THE KEYCAPS ARE RECREATED · THE ESC KEYS ARE ILLUSTRATION'] });
   const sw = 860, sx = 108, sy = 296, k = sw / S.SW;
   const tStop = P.s('stops', 0.0), stopped = t >= tStop;
   const c1 = P.s('clicks', 0.2), step = 0.3;

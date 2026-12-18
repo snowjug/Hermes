@@ -343,16 +343,18 @@ export function paneHands(P: Host, c: C, t: number) {
 
 // ------------------------------------------------------------------ 6  the model: to scale, the model's wait dwarfs the local numbers
 export function paneModel(P: Host, c: C, t: number) {
-  glass(c, { src: ["PROJECT'S OWN NUMBERS · FIRST THREE: i9-14900KF + RTX 4090 · LAST: deepseek-chat API TEST", 'MEDIAN OF 5 · TO SCALE · STOP ACK = HUD STOP · CONTROL STEP = ISOLATED LOOP, XVFB 1280×720'], hot: 1 });
-  const tArr = P.s('seconds', 0.0), tRep = tArr + 0.35, bx = 330, bw = 1380;
+  glass(c, { src: ["PROJECT'S OWN NUMBERS · FIRST THREE: i9-14900KF + RTX 4090 · LAST: deepseek-chat API TEST", 'DEEPSEEK: MEDIAN OF 5 · TO SCALE · STOP ACK = HUD STOP · CONTROL STEP = ISOLATED LOOP, XVFB 1280×720'], hot: 1 });
+  const tArr = P.s('seconds', 0.0), tRep = tArr + 0.4, bx = 330, bw = 1380;
   const rows: [string, number, string, string][] = [
     ['CAPTURE', 5.74, '5.74 ms', SIG], ['STOP ACK', 10.74, '10.74 ms', SIG], ['CONTROL STEP', 49.32, '49.32 ms', SIG],
   ];
-  c.strokeStyle = rgb(ASH, 0.45); c.lineWidth = 2; c.beginPath(); c.moveTo(bx - 3, 310); c.lineTo(bx - 3, 530); c.stroke();
-  lab(c, 'DRAWN TO SCALE · 1 px = 1 ms', bx, 290, 26, MONOM, rgb(BONE, 0.9), { sp: 3 });
+  // the chart is built after the stopwatch has stamped its 1,358.83 ms (the overlay fades out over 0.45-0.8 s after the arrival)
+  const kc = pr(t, tArr + 0.3, tArr + 0.6, ease.linear);
+  c.strokeStyle = rgb(ASH, 0.45 * kc); c.lineWidth = 2; c.beginPath(); c.moveTo(bx - 3, 310); c.lineTo(bx - 3, 530); c.stroke();
+  lab(c, 'DRAWN TO SCALE · 1 px = 1 ms', bx, 290, 26, MONOM, rgb(BONE, 0.9 * kc), { sp: 3 });
   rows.forEach(([name, v, label, col], i) => {
-    const y = 348 + i * 76, a = pr(t, tArr - 0.2 + i * 0.12, tArr + 0.25 + i * 0.12, ease.linear);
-    c.save(); c.globalAlpha *= 0.35 + 0.65 * a;
+    const y = 348 + i * 76, a = pr(t, tArr + 0.3 + i * 0.12, tArr + 0.7 + i * 0.12, ease.linear);
+    c.save(); c.globalAlpha *= a;
     lab(c, name, bx + 12, y - 12, 28, MONOB, rgb(BONE, 0.95), { sp: 3 });
     c.fillStyle = 'rgba(23,65,79,0.45)'; c.fillRect(bx, y, bw, 26);
     const w = Math.max(4, bw * (v / 1358.83) * ease.outCubic(a));
@@ -361,8 +363,8 @@ export function paneModel(P: Host, c: C, t: number) {
     c.restore();
   });
   // the model's bar, replayed in real time: 1.36 s
-  const y3 = 606, real = clamp((t - tRep) / 1.359), ms = 1358.83 * real, a3 = pr(t, tArr - 0.4, tArr, ease.linear);
-  c.save(); c.globalAlpha *= 0.35 + 0.65 * a3;
+  const y3 = 606, real = clamp((t - tRep) / 1.359), ms = 1358.83 * real, a3 = pr(t, tArr + 0.3, tArr + 0.6, ease.linear);
+  c.save(); c.globalAlpha *= a3;
   lab(c, 'DEEPSEEK: TIME TO FIRST TOKEN', bx + 12, y3 - 16, 28, MONOB, AMBER, { sp: 3 });
   c.fillStyle = 'rgba(23,65,79,0.45)'; c.fillRect(bx, y3, bw, 64);
   const w3 = Math.max(4, bw * (ms / 1358.83));
@@ -370,8 +372,12 @@ export function paneModel(P: Host, c: C, t: number) {
   c.fillStyle = AMBER; c.shadowColor = AMBER; c.shadowBlur = 26 * br; c.fillRect(bx, y3, w3, 64); c.shadowBlur = 0;
   c.restore();
   if (t >= tRep) {
+    c.save(); c.globalAlpha *= pr(t, tArr + 0.55, tArr + 0.85, ease.linear);
     tabular(c, (real >= 1 ? 1358.83 : ms).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), bx + bw - 340, y3 - 22, 66, DISPW, AMBER, 'left'); lab(c, 'ms', bx + bw - 6, y3 - 22, 34, MONOB, AMBER, { align: 'right', sp: 2 });
+    c.restore();
     if (real < 1) lab(c, 'REAL TIME', bx + 12, y3 + 98, 26, MONOB, rgb(BONE, 0.95), { sp: 4 });
+    const kx = pr(t, tRep + 1.359, tRep + 1.659, ease.linear);
+    if (kx > 0) lab(c, 'ABOUT 237x THE CAPTURE TIME · OUR ARITHMETIC: 1,358.83 / 5.74', bx + 12, y3 + 98, 28, MONOB, rgb(AMBER, kx), { sp: 2 });
   }
   // multi-step tasks pause between turns
   const tm = P.s('multistep', -0.1), ky = pr(t, tm, tm + 0.5, ease.linear);
@@ -449,17 +455,11 @@ export function panePrivacy(P: Host, c: C, t: number) {
     }
     c.restore();
   }
-  // the small print
-  const tw = P.s('microphone', -0.4), kw2 = pr(t, tw, tw + 0.4, ease.linear);
-  if (kw2 > 0) {
-    chip(c, 'WINDOWS BUILD: NOT SIGNED YET', 480, 806, { size: 26, line: rgb(AMBER, 0.9), col: AMBER, fill: 'rgba(3,9,15,0.85)', a: kw2 });
-    chip(c, 'LINUX: MOSTLY TESTED ON X11', 1180, 806, { size: 26, line: rgb(AMBER, 0.9), col: AMBER, fill: 'rgba(3,9,15,0.85)', a: kw2 });
-  }
 }
 
 // ------------------------------------------------------------------ 8  try it: install, doctor, bench
 export function paneTry(P: Host, c: C, t: number) {
-  glass(c, { src: ["ILLUSTRATION · COMMANDS FROM THE README (ITS --json / --output FLAGS LEFT OUT)", 'THE PROJECT SAYS THEY NEED NO ACCOUNTS OR KEYS · READ THE INSTALL SCRIPT BEFORE YOU RUN IT'] });
+  glass(c, { src: ["ILLUSTRATION · COMMANDS FROM THE README (ITS --json FLAG LEFT OUT)", 'THE PROJECT SAYS THEY NEED NO ACCOUNTS OR KEYS · READ THE INSTALL SCRIPT BEFORE YOU RUN IT'] });
   const x = 170, y = 286, w = 1580, h = 470;
   panel(c, x, y, w, h, { line: rgb(SIG, 0.85), r: 18 });
   c.fillStyle = 'rgba(20,54,69,0.95)'; c.beginPath(); c.roundRect(x, y, w, 60, [18, 18, 0, 0]); c.fill();
@@ -468,7 +468,7 @@ export function paneTry(P: Host, c: C, t: number) {
   const rows: [string, number, number, string][] = [
     ['$ curl -fsSL …/lymvista/DeskDive/main/scripts/install.sh | sh', P.s('install', -0.15), P.e('command', -0.05), BONE],
     ['$ deskdive doctor', P.s('dd1', -0.05), P.e('doctor', -0.02), EMBER],
-    ['$ deskdive bench', P.s('dd2', -0.05), P.e('bench', 0.0), EMBER],
+    ['$ deskdive bench --output runs/local', P.s('dd2', -0.05), P.e('bench', 0.0), EMBER],
   ];
   rows.forEach(([s, t0, t1, col], i) => {
     const yy = y + 170 + i * 120;
@@ -479,8 +479,14 @@ export function paneTry(P: Host, c: C, t: number) {
   });
   const k1 = ob(pr(t, P.s('doctor', 0.3), P.s('doctor', 0.75), ease.linear));
   const k2 = ob(pr(t, P.s('bench', 0.2), P.s('bench', 0.65), ease.linear));
-  if (k1 > 0) chip(c, 'doctor: NO API KEY NEEDED', x + w - 360, y + 170 + 120 - 12, { size: 28, line: rgb(SIG, 0.9), col: SIG, fill: 'rgba(3,9,15,0.85)', a: clamp(k1), s: 0.9 + 0.1 * clamp(k1) });
-  if (k2 > 0) chip(c, 'bench: TIME YOUR OWN CAPTURE', x + w - 360, y + 170 + 240 - 12, { size: 28, line: rgb(SIG, 0.9), col: SIG, fill: 'rgba(3,9,15,0.85)', a: clamp(k2), s: 0.9 + 0.1 * clamp(k2) });
+  if (k1 > 0) chip(c, 'doctor: NO API KEY NEEDED', x + w - 297, y + 170 + 120 - 12, { size: 28, line: rgb(SIG, 0.9), col: SIG, fill: 'rgba(3,9,15,0.85)', a: clamp(k1), s: 0.9 + 0.1 * clamp(k1) });
+  if (k2 > 0) chip(c, 'bench: TIME YOUR OWN CAPTURE', x + w - 327, y + 170 + 240 - 12, { size: 28, line: rgb(SIG, 0.9), col: SIG, fill: 'rgba(3,9,15,0.85)', a: clamp(k2), s: 0.9 + 0.1 * clamp(k2) });
+  // before you install: the two platform caveats (not voiced), held for the whole pane
+  const kc = ob(pr(t, P.s('install', -0.25), P.s('install', 0.2), ease.linear));
+  if (kc > 0) {
+    chip(c, 'WINDOWS BUILD: NOT SIGNED YET', 958, 205, { size: 26, line: rgb(AMBER, 0.9), col: AMBER, fill: 'rgba(3,9,15,0.85)', a: clamp(kc), s: 0.9 + 0.1 * clamp(kc) });
+    chip(c, 'LINUX: MOSTLY TESTED ON X11', 1534, 205, { size: 26, line: rgb(AMBER, 0.9), col: AMBER, fill: 'rgba(3,9,15,0.85)', a: clamp(kc), s: 0.9 + 0.1 * clamp(kc) });
+  }
   lab(c, 'TO MAKE IT ACT YOU NEED A MODEL: A CLOUD KEY, OR LOCAL OLLAMA', 960, 806, 28, MONOM, rgb(BONE, 0.9 * pr(t, P.e('bench', 0.15), P.e('bench', 0.75), ease.linear)), { align: 'center', sp: 2 });
 }
 void INK; void DISP; void lerp;

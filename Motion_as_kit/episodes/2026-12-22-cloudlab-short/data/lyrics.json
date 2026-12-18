@@ -3,481 +3,491 @@
  "lines": [
   {
    "text": "One cloud. Seven lights. Watch the shape.",
-   "start": 0.32,
-   "end": 3.36,
+   "start": 0.2,
+   "end": 3.24,
    "words": [
     {
      "w": "One",
-     "start": 0.32,
-     "end": 0.5
+     "start": 0.2,
+     "end": 0.46
     },
     {
      "w": "cloud.",
-     "start": 0.5,
-     "end": 1.05
+     "start": 0.46,
+     "end": 1.02
     },
     {
      "w": "Seven",
-     "start": 1.37,
-     "end": 1.78
+     "start": 1.3,
+     "end": 1.7
     },
     {
      "w": "lights.",
-     "start": 1.78,
-     "end": 2.29
+     "start": 1.7,
+     "end": 2.22
     },
     {
      "w": "Watch",
-     "start": 2.6,
-     "end": 2.94
+     "start": 2.5,
+     "end": 2.82
     },
     {
      "w": "the",
-     "start": 2.94,
-     "end": 3.08
+     "start": 2.82,
+     "end": 2.96
     },
     {
      "w": "shape.",
-     "start": 3.08,
-     "end": 3.36
+     "start": 2.96,
+     "end": 3.24
     }
    ]
   },
   {
    "text": "High altitude.",
-   "start": 3.82,
-   "end": 4.91,
+   "start": 4.34,
+   "end": 5.43,
    "words": [
     {
      "w": "High",
-     "start": 3.82,
-     "end": 4.22
+     "start": 4.34,
+     "end": 4.74
     },
     {
      "w": "altitude.",
-     "start": 4.22,
-     "end": 4.91
+     "start": 4.74,
+     "end": 5.43
     }
    ]
   },
   {
    "text": "Silver lining.",
-   "start": 5.37,
-   "end": 6.38,
+   "start": 5.89,
+   "end": 6.86,
    "words": [
     {
      "w": "Silver",
-     "start": 5.37,
-     "end": 5.84
+     "start": 5.89,
+     "end": 6.34
     },
     {
      "w": "lining.",
-     "start": 5.84,
-     "end": 6.38
+     "start": 6.34,
+     "end": 6.86
     }
    ]
   },
   {
    "text": "Pastel dawn.",
-   "start": 6.92,
-   "end": 7.91,
+   "start": 7.44,
+   "end": 8.4,
    "words": [
     {
      "w": "Pastel",
-     "start": 6.92,
-     "end": 7.4
+     "start": 7.44,
+     "end": 7.92
     },
     {
      "w": "dawn.",
-     "start": 7.4,
-     "end": 7.91
+     "start": 7.92,
+     "end": 8.4
     }
    ]
   },
   {
    "text": "Golden hour.",
-   "start": 8.46,
-   "end": 9.36,
+   "start": 8.98,
+   "end": 9.87,
    "words": [
     {
      "w": "Golden",
-     "start": 8.46,
-     "end": 8.9
+     "start": 8.98,
+     "end": 9.42
     },
     {
      "w": "hour.",
-     "start": 8.9,
-     "end": 9.36
+     "start": 9.42,
+     "end": 9.87
     }
    ]
   },
   {
    "text": "Afterglow.",
-   "start": 10.05,
-   "end": 10.81,
+   "start": 10.57,
+   "end": 11.31,
    "words": [
     {
      "w": "Afterglow.",
-     "start": 10.05,
-     "end": 10.81
+     "start": 10.57,
+     "end": 11.31
     }
    ]
   },
   {
    "text": "Storm light.",
-   "start": 11.58,
-   "end": 12.26,
+   "start": 12.1,
+   "end": 12.76,
    "words": [
     {
      "w": "Storm",
-     "start": 11.58,
-     "end": 11.98
+     "start": 12.1,
+     "end": 12.52
     },
     {
      "w": "light.",
-     "start": 11.98,
-     "end": 12.26
+     "start": 12.52,
+     "end": 12.76
     }
    ]
   },
   {
    "text": "Moonlight.",
-   "start": 13.13,
-   "end": 13.64,
+   "start": 13.65,
+   "end": 14.16,
    "words": [
     {
      "w": "Moonlight.",
-     "start": 13.13,
-     "end": 13.64
+     "start": 13.65,
+     "end": 14.16
     }
    ]
   },
   {
    "text": "Same seed, same shape. Only the light changes.",
-   "start": 14.17,
-   "end": 17.34,
+   "start": 14.68,
+   "end": 17.79,
    "words": [
     {
      "w": "Same",
-     "start": 14.17,
-     "end": 14.52
+     "start": 14.68,
+     "end": 15.04
     },
     {
      "w": "seed,",
-     "start": 14.52,
-     "end": 14.9
+     "start": 15.04,
+     "end": 15.42
     },
     {
      "w": "same",
-     "start": 14.9,
-     "end": 15.22
+     "start": 15.42,
+     "end": 15.74
     },
     {
      "w": "shape.",
-     "start": 15.22,
-     "end": 15.48
+     "start": 15.74,
+     "end": 16.0
     },
     {
      "w": "Only",
-     "start": 15.92,
-     "end": 16.28
+     "start": 16.4,
+     "end": 16.76
     },
     {
      "w": "the",
-     "start": 16.28,
-     "end": 16.4
+     "start": 16.76,
+     "end": 16.88
     },
     {
      "w": "light",
-     "start": 16.4,
-     "end": 16.62
+     "start": 16.88,
+     "end": 17.1
     },
     {
      "w": "changes.",
-     "start": 16.62,
-     "end": 17.34
+     "start": 17.1,
+     "end": 17.79
     }
    ]
   },
   {
-   "text": "That's Cloud Lab, a free, open-source cloud renderer for your browser.",
-   "start": 17.78,
-   "end": 21.43,
+   "text": "That's Cloud Lab, a free, open-source, real-time cloud renderer for your browser.",
+   "start": 18.28,
+   "end": 22.61,
    "words": [
     {
      "w": "That's",
-     "start": 17.78,
-     "end": 18.04
+     "start": 18.28,
+     "end": 18.53
     },
     {
      "w": "Cloud",
-     "start": 18.04,
-     "end": 18.3
+     "start": 18.53,
+     "end": 18.86
     },
     {
      "w": "Lab,",
-     "start": 18.3,
-     "end": 18.62
+     "start": 18.86,
+     "end": 19.09
     },
     {
      "w": "a",
-     "start": 18.9,
-     "end": 19.04
+     "start": 19.45,
+     "end": 19.58
     },
     {
      "w": "free,",
-     "start": 19.04,
-     "end": 19.32
+     "start": 19.58,
+     "end": 19.87
     },
     {
-     "w": "open-source",
-     "start": 19.32,
-     "end": 20.02,
+     "w": "open-source,",
+     "start": 19.87,
+     "end": 20.58,
      "syl": [
       [
-       19.32,
-       19.72
+       19.87,
+       20.24
       ],
       [
-       19.72,
-       20.02
+       20.24,
+       20.58
+      ]
+     ]
+    },
+    {
+     "w": "real-time",
+     "start": 20.58,
+     "end": 21.17,
+     "syl": [
+      [
+       20.58,
+       20.85
+      ],
+      [
+       20.85,
+       21.17
       ]
      ]
     },
     {
      "w": "cloud",
-     "start": 20.02,
-     "end": 20.32
+     "start": 21.17,
+     "end": 21.54
     },
     {
      "w": "renderer",
-     "start": 20.32,
-     "end": 20.66
+     "start": 21.54,
+     "end": 21.88
     },
     {
      "w": "for",
-     "start": 20.66,
-     "end": 20.78
+     "start": 21.88,
+     "end": 22.0
     },
     {
      "w": "your",
-     "start": 20.78,
-     "end": 20.96
+     "start": 22.0,
+     "end": 22.15
     },
     {
      "w": "browser.",
-     "start": 20.96,
-     "end": 21.43
+     "start": 22.15,
+     "end": 22.61
     }
    ]
   },
   {
-   "text": "Eight kinds of cloud, no build step: copy one folder and serve it.",
-   "start": 21.92,
-   "end": 25.44,
+   "text": "Eight kinds of cloud. No build step. Copy one folder, serve it.",
+   "start": 22.96,
+   "end": 27.2,
    "words": [
     {
      "w": "Eight",
-     "start": 21.92,
-     "end": 22.16
+     "start": 22.96,
+     "end": 23.2
     },
     {
      "w": "kinds",
-     "start": 22.16,
-     "end": 22.42
+     "start": 23.2,
+     "end": 23.52
     },
     {
      "w": "of",
-     "start": 22.42,
-     "end": 22.5
+     "start": 23.52,
+     "end": 23.61
     },
     {
-     "w": "cloud,",
-     "start": 22.5,
-     "end": 22.89
+     "w": "cloud.",
+     "start": 23.61,
+     "end": 24.13
     },
     {
-     "w": "no",
-     "start": 22.89,
-     "end": 23.08
+     "w": "No",
+     "start": 24.42,
+     "end": 24.7
     },
     {
      "w": "build",
-     "start": 23.08,
-     "end": 23.28
+     "start": 24.7,
+     "end": 25.04
     },
     {
-     "w": "step:",
-     "start": 23.28,
-     "end": 23.58
+     "w": "step.",
+     "start": 25.04,
+     "end": 25.28
     },
     {
-     "w": "copy",
-     "start": 24.0,
-     "end": 24.34
+     "w": "Copy",
+     "start": 25.75,
+     "end": 26.14
     },
     {
      "w": "one",
-     "start": 24.34,
-     "end": 24.52
+     "start": 26.14,
+     "end": 26.34
     },
     {
-     "w": "folder",
-     "start": 24.52,
-     "end": 24.94
-    },
-    {
-     "w": "and",
-     "start": 24.94,
-     "end": 25.06
+     "w": "folder,",
+     "start": 26.34,
+     "end": 26.82
     },
     {
      "w": "serve",
-     "start": 25.06,
-     "end": 25.38
+     "start": 26.82,
+     "end": 27.14
     },
     {
      "w": "it.",
-     "start": 25.38,
-     "end": 25.44
+     "start": 27.14,
+     "end": 27.2
     }
    ]
   },
   {
    "text": "The catch: it needs WebGL 2, and the README gives no frame rate.",
-   "start": 26.06,
-   "end": 29.92,
+   "start": 27.6,
+   "end": 31.46,
    "words": [
     {
      "w": "The",
-     "start": 26.06,
-     "end": 26.15
+     "start": 27.6,
+     "end": 27.7
     },
     {
      "w": "catch:",
-     "start": 26.15,
-     "end": 26.56
+     "start": 27.7,
+     "end": 28.11
     },
     {
      "w": "it",
-     "start": 26.56,
-     "end": 26.72
+     "start": 28.11,
+     "end": 28.26
     },
     {
      "w": "needs",
-     "start": 26.72,
-     "end": 27.0
+     "start": 28.26,
+     "end": 28.56
     },
     {
      "w": "WebGL",
-     "start": 27.0,
-     "end": 27.69,
+     "start": 28.56,
+     "end": 29.24,
      "syl": [
       [
-       27.0,
-       27.22
+       28.56,
+       28.77
       ],
       [
-       27.22,
-       27.56
+       28.77,
+       29.12
       ],
       [
-       27.56,
-       27.69
+       29.12,
+       29.24
       ]
      ]
     },
     {
      "w": "2,",
-     "start": 27.69,
-     "end": 27.99
+     "start": 29.24,
+     "end": 29.54
     },
     {
      "w": "and",
-     "start": 28.29,
-     "end": 28.4
+     "start": 29.84,
+     "end": 29.96
     },
     {
      "w": "the",
-     "start": 28.4,
-     "end": 28.52
+     "start": 29.96,
+     "end": 30.06
     },
     {
      "w": "README",
-     "start": 28.52,
-     "end": 28.9,
+     "start": 30.06,
+     "end": 30.44,
      "syl": [
       [
-       28.52,
-       28.67
+       30.06,
+       30.28
       ],
       [
-       28.67,
-       28.9
+       30.28,
+       30.44
       ]
      ]
     },
     {
      "w": "gives",
-     "start": 28.9,
-     "end": 29.16
+     "start": 30.44,
+     "end": 30.7
     },
     {
      "w": "no",
-     "start": 29.16,
-     "end": 29.38
+     "start": 30.7,
+     "end": 30.94
     },
     {
      "w": "frame",
-     "start": 29.38,
-     "end": 29.7
+     "start": 30.94,
+     "end": 31.24
     },
     {
      "w": "rate.",
-     "start": 29.7,
-     "end": 29.92
+     "start": 31.24,
+     "end": 31.46
     }
    ]
   },
   {
    "text": "Subscribe for a new tool every day.",
-   "start": 30.72,
-   "end": 32.7,
+   "start": 31.75,
+   "end": 33.71,
    "words": [
     {
      "w": "Subscribe",
-     "start": 30.72,
-     "end": 31.29
+     "start": 31.75,
+     "end": 32.33
     },
     {
      "w": "for",
-     "start": 31.29,
-     "end": 31.48
+     "start": 32.33,
+     "end": 32.5
     },
     {
      "w": "a",
-     "start": 31.48,
-     "end": 31.56
+     "start": 32.5,
+     "end": 32.58
     },
     {
      "w": "new",
-     "start": 31.56,
-     "end": 31.74
+     "start": 32.58,
+     "end": 32.75
     },
     {
      "w": "tool",
-     "start": 31.74,
-     "end": 32.14
+     "start": 32.75,
+     "end": 33.14
     },
     {
      "w": "every",
-     "start": 32.14,
-     "end": 32.37
+     "start": 33.14,
+     "end": 33.38
     },
     {
      "w": "day.",
-     "start": 32.37,
-     "end": 32.7
+     "start": 33.38,
+     "end": 33.71
     }
    ]
   }

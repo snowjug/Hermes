@@ -142,14 +142,21 @@ export const VOX_VERT = /* glsl */ `
 attribute vec3 aCentre; attribute vec2 aUV; attribute float aAO; attribute float aDelay; attribute float aDens; attribute vec3 aAlbedo;
 attribute vec4 aSunA; attribute vec4 aSunB; attribute vec4 aSkyA; attribute vec4 aSkyB;
 uniform float uGrow; uniform float uSpread; uniform float uBack; uniform vec4 uWa; uniform vec4 uWb; uniform vec3 uShift; uniform float uTime; uniform vec3 uDrift;
+uniform float uSweep; uniform vec3 uSwOrg; uniform vec3 uSwDir; uniform float uSwFront; uniform float uSwW;
 varying vec3 vN; varying vec3 vW; varying vec2 vUV; varying float vAO; varying float vSun; varying float vSky; varying float vDens; varying vec3 vAlb; varying float vPop; varying vec3 vC;
 void main() {
   float k = clamp((uGrow - aDelay * uSpread) / max(1.0 - uSpread, 0.02), 0.0, 1.0);
   // pop with overshoot (easeOutBack), exactly 0 before and 1 after
   float s = k <= 0.0 ? 0.0 : 1.0 + (1.0 + uBack) * pow(k - 1.0, 3.0) + uBack * pow(k - 1.0, 2.0);
   vec3 c = aCentre + uShift;
-  // wind: a shear that grows with height, plus a gentle bob per voxel
-  c.x += uDrift.x * (aCentre.y) * 0.02 + uDrift.y * sin(uTime * 1.3 + aCentre.y * 0.35 + aCentre.z * 0.21) * 0.35 + uDrift.z * (uTime * 0.0);
+  // wind: a shear that grows with height, plus a gentle bob per voxel (uDrift.z: a sway of the whole cloud)
+  c.x += uDrift.x * (aCentre.y) * 0.02 + uDrift.y * sin(uTime * 1.3 + aCentre.y * 0.35 + aCentre.z * 0.21) * 0.35 + uDrift.z * sin(uTime * 0.7);
+  // the erosion front: the fine voxels pop in behind it (mode 1), the coarse ones shrink away as it passes (mode 2)
+  if (uSweep > 0.5) {
+    float a = dot((modelMatrix * vec4(c, 1.0)).xyz - uSwOrg, uSwDir);
+    if (uSweep < 1.5) { float kk = clamp((uSwFront - a) / max(uSwW, 0.01), 0.0, 1.0); s *= kk <= 0.0 ? 0.0 : 1.0 + (1.0 + uBack) * pow(kk - 1.0, 3.0) + uBack * pow(kk - 1.0, 2.0); }
+    else s *= smoothstep(uSwFront - 0.6 * uSwW, uSwFront + 0.2 * uSwW, a);
+  }
   vec3 p = c + (position - aCentre) * s;
   vec4 w = modelMatrix * vec4(p, 1.0);
   vW = w.xyz; vC = (modelMatrix * vec4(c, 1.0)).xyz;
@@ -161,6 +168,7 @@ void main() {
 export const VOX_FRAG = /* glsl */ `
 uniform vec3 uSun; uniform vec3 uSunReal; uniform vec3 uLit; uniform vec3 uAmb; uniform vec3 uShade; uniform float uStyle; uniform float uTime;
 uniform vec3 uFogCol; uniform float uFogK; uniform float uBright; uniform float uEdge; uniform vec3 uTint; uniform float uTintK; uniform float uFlash; uniform float uMixCol; uniform float uHeat;
+uniform float uSweep; uniform vec3 uSwOrg; uniform vec3 uSwDir; uniform float uSwFront; uniform float uSwW; uniform float uDensK;
 varying vec3 vN; varying vec3 vW; varying vec2 vUV; varying float vAO; varying float vSun; varying float vSky; varying float vDens; varying vec3 vAlb; varying float vPop; varying vec3 vC;
 vec3 heat(float v) {
   vec3 a = vec3(0.05, 0.03, 0.14), b = vec3(0.62, 0.12, 0.40), c = vec3(1.0, 0.42, 0.20), d = vec3(1.0, 0.92, 0.55);
@@ -168,6 +176,12 @@ vec3 heat(float v) {
 }
 void main() {
   if (vPop < 0.002) discard;
+  // the erosion front: mode 1 (the eroded cloud) shows only what the front has passed, mode 2 (the coarse scaffold) only what it has not reached
+  float swA = dot(vC - uSwOrg, uSwDir), swEdge = 0.0;
+  if (uSweep > 0.5) {
+    if (uSweep < 1.5) { if (swA > uSwFront) discard; } else { if (swA < uSwFront - 0.4 * uSwW) discard; }
+    swEdge = exp(-pow((swA - uSwFront) / uSwW, 2.0));
+  }
   vec3 N = normalize(vN);
   float nl = max(dot(N, uSun), 0.0);
   // the cache stores 1/(1+.24 tau): on the surface voxels of a dense cloud it is small even where the sun reaches, so the range is stretched
@@ -181,13 +195,13 @@ void main() {
     vec3 V = normalize(cameraPosition - vW);
     float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
     float against = pow(max(dot(-V, uSunReal), 0.0), 1.5);
-    vec3 ambient = uAmb * (0.5 + 0.5 * skyV) * topLight;
+    vec3 ambient = uAmb * (0.5 + 0.5 * skyV) * topLight * 0.85;
     vec3 direct = uLit * wrap * mix(0.4, 1.0, sunV);
     col = albedo * (ambient + direct * 0.95) * mix(1.0, vAO, 0.92);
     // a warm bounce on the undersides, and the silver lining
     col += albedo * vec3(1.0, 0.55, 0.4) * 0.2 * max(-N.y, 0.0);
     col += uLit * fres * against * 0.9 * (1.0 - 0.5 * vDens);
-    col = mix(col, col * uShade, (1.0 - sunV) * 0.18);
+    col = mix(col, col * uShade, (1.0 - sunV) * 0.42);
     // the false-colour view of the light cache (stage 3)
     col = mix(col, heat(sunV * (0.55 + 0.45 * skyV)) * (0.55 + 0.45 * vAO) * (0.8 + 0.5 * nl), uHeat);
   } else if (uStyle < 3.5) {
@@ -198,9 +212,16 @@ void main() {
     float wrap = clamp((dot(N, uSun) + 0.25) / 1.25, 0.0, 1.0);
     col = albedo * (uAmb * topLight + uLit * wrap * 0.8) * vAO;
   }
-  // hairline between voxels: a tiny darkening on each face's border
-  vec2 e = min(vUV, 1.0 - vUV); float edge = smoothstep(0.0, 0.06, min(e.x, e.y));
-  col *= mix(1.0, 0.86 + 0.14 * edge, uEdge);
+  // hairline between voxels: a darkening on each face's border, never thinner than ~1.4 px (no crawling at sub-pixel widths) and gone at a distance
+  vec2 e = min(vUV, 1.0 - vUV); float fw = max(fwidth(vUV.x), fwidth(vUV.y));
+  float edge = smoothstep(0.0, max(0.06, 1.4 * fw), min(e.x, e.y));
+  float dist = length(vW - cameraPosition);
+  col *= mix(1.0, 0.86 + 0.14 * edge, uEdge * (1.0 - smoothstep(110.0, 220.0, dist)));
+  // density view (stage 2): the density mask of each cell (the engine's volume keeps 0.5 to 1 here), cold indigo where thin, rose, then butter where thick
+  float dn = smoothstep(0.5, 0.99, vDens);
+  vec3 dcol = dn < 0.5 ? mix(vec3(0.22, 0.20, 0.62), vec3(0.92, 0.38, 0.52), dn * 2.0) : mix(vec3(0.92, 0.38, 0.52), vec3(1.0, 0.82, 0.38), dn * 2.0 - 1.0);
+  col = mix(col, dcol * (0.55 + 0.42 * vAO), uDensK);
+  col += swEdge * vec3(1.0, 0.45, 0.22) * 0.85;
   col = mix(col, col * uTint, uTintK);
   col += uFlash * vec3(1.0, 0.8, 0.5);
   float d = length(vW - cameraPosition);
@@ -213,12 +234,13 @@ export function voxMaterial(style: number) {
   return new THREE.ShaderMaterial({
     vertexShader: VOX_VERT, fragmentShader: VOX_FRAG, side: THREE.BackSide,
     uniforms: {
-      uGrow: { value: 1 }, uSpread: { value: 0.7 }, uBack: { value: 1.2 },
+      uGrow: { value: 1 }, uSpread: { value: 0.7 }, uBack: { value: 2.2 },
       uWa: { value: new THREE.Vector4(0, 0, 0, 1) }, uWb: { value: new THREE.Vector4(0, 0, 0, 0) },
       uShift: { value: new THREE.Vector3() }, uDrift: { value: new THREE.Vector3() }, uTime: { value: 0 },
       uSun: { value: new THREE.Vector3(0.5, 0.5, 0.5) }, uSunReal: { value: new THREE.Vector3(0.5, 0.5, -0.5) }, uLit: { value: new THREE.Vector3(1, 1, 1) }, uAmb: { value: new THREE.Vector3(0.3, 0.3, 0.4) }, uShade: { value: new THREE.Vector3(0.8, 0.8, 1) },
       uStyle: { value: style }, uFogCol: { value: new THREE.Vector3(0.5, 0.5, 0.6) }, uFogK: { value: 0.004 }, uBright: { value: 1 }, uEdge: { value: 1 },
       uTint: { value: new THREE.Vector3(1, 1, 1) }, uTintK: { value: 0 }, uFlash: { value: 0 }, uMixCol: { value: 0 }, uHeat: { value: 0 },
+      uSweep: { value: 0 }, uSwOrg: { value: new THREE.Vector3() }, uSwDir: { value: new THREE.Vector3(1, 0, 0) }, uSwFront: { value: 0 }, uSwW: { value: 3 }, uDensK: { value: 0 },
     },
   });
 }

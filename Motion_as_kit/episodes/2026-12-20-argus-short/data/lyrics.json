@@ -2,248 +2,268 @@
  "source": "align_vo.py (wav2vec2-base-960h CTC)",
  "lines": [
   {
-   "text": "Your PC froze yesterday afternoon. Which program did it?",
+   "text": "Which program froze your PC yesterday afternoon? Argus remembers.",
    "start": 0.22,
-   "end": 4.24,
+   "end": 4.76,
    "words": [
     {
-     "w": "Your",
+     "w": "Which",
      "start": 0.22,
-     "end": 0.48
+     "end": 0.42
+    },
+    {
+     "w": "program",
+     "start": 0.42,
+     "end": 0.88
+    },
+    {
+     "w": "froze",
+     "start": 0.88,
+     "end": 1.22
+    },
+    {
+     "w": "your",
+     "start": 1.22,
+     "end": 1.36
     },
     {
      "w": "PC",
-     "start": 0.48,
-     "end": 0.96,
+     "start": 1.36,
+     "end": 1.8,
      "syl": [
       [
-       0.48,
-       0.74
+       1.36,
+       1.62
       ],
       [
-       0.74,
-       0.96
+       1.62,
+       1.8
       ]
      ]
     },
     {
-     "w": "froze",
-     "start": 0.96,
-     "end": 1.36
-    },
-    {
      "w": "yesterday",
-     "start": 1.36,
-     "end": 1.92
+     "start": 1.8,
+     "end": 2.3
     },
     {
-     "w": "afternoon.",
-     "start": 1.92,
-     "end": 2.4
+     "w": "afternoon?",
+     "start": 2.3,
+     "end": 2.78
     },
     {
-     "w": "Which",
-     "start": 3.22,
-     "end": 3.46
+     "w": "Argus",
+     "start": 3.62,
+     "end": 4.06,
+     "syl": [
+      [
+       3.62,
+       3.74
+      ],
+      [
+       3.74,
+       4.06
+      ]
+     ]
     },
     {
-     "w": "program",
-     "start": 3.46,
-     "end": 3.98
-    },
-    {
-     "w": "did",
-     "start": 3.98,
-     "end": 4.18
-    },
-    {
-     "w": "it?",
-     "start": 4.18,
-     "end": 4.24
+     "w": "remembers.",
+     "start": 4.06,
+     "end": 4.76
     }
    ]
   },
   {
-   "text": "Task Manager's charts show 60 seconds. Argus, a free task manager, keeps 30 days.",
-   "start": 5.24,
-   "end": 11.0,
+   "text": "Task Manager's charts go back 60 seconds, but Argus, a free task manager, remembers 30 days.",
+   "start": 5.22,
+   "end": 10.78,
    "words": [
     {
      "w": "Task",
-     "start": 5.24,
-     "end": 5.58
+     "start": 5.22,
+     "end": 5.56
     },
     {
      "w": "Manager's",
-     "start": 5.58,
-     "end": 6.06
+     "start": 5.56,
+     "end": 6.0
     },
     {
      "w": "charts",
-     "start": 6.06,
-     "end": 6.42
+     "start": 6.0,
+     "end": 6.3
     },
     {
-     "w": "show",
-     "start": 6.42,
-     "end": 6.7
+     "w": "go",
+     "start": 6.3,
+     "end": 6.46
+    },
+    {
+     "w": "back",
+     "start": 6.46,
+     "end": 6.58
     },
     {
      "w": "60",
-     "start": 6.7,
-     "end": 7.06
+     "start": 6.58,
+     "end": 7.02
     },
     {
-     "w": "seconds.",
-     "start": 7.06,
-     "end": 7.52
+     "w": "seconds,",
+     "start": 7.02,
+     "end": 7.53
+    },
+    {
+     "w": "but",
+     "start": 7.53,
+     "end": 7.84
     },
     {
      "w": "Argus,",
-     "start": 8.44,
-     "end": 8.78,
+     "start": 7.84,
+     "end": 8.31,
      "syl": [
       [
-       8.44,
-       8.52
+       7.84,
+       7.98
       ],
       [
-       8.52,
-       8.78
+       7.98,
+       8.31
       ]
      ]
     },
     {
      "w": "a",
-     "start": 8.78,
-     "end": 8.86
+     "start": 8.42,
+     "end": 8.5
     },
     {
      "w": "free",
-     "start": 8.86,
-     "end": 9.02
+     "start": 8.5,
+     "end": 8.68
     },
     {
      "w": "task",
-     "start": 9.02,
-     "end": 9.32
+     "start": 8.68,
+     "end": 9.0
     },
     {
      "w": "manager,",
-     "start": 9.32,
-     "end": 9.79
+     "start": 9.0,
+     "end": 9.47
     },
     {
-     "w": "keeps",
-     "start": 9.92,
-     "end": 10.18
+     "w": "remembers",
+     "start": 9.58,
+     "end": 10.03
     },
     {
      "w": "30",
-     "start": 10.18,
-     "end": 10.5
+     "start": 10.03,
+     "end": 10.3
     },
     {
      "w": "days.",
-     "start": 10.5,
-     "end": 11.0
+     "start": 10.3,
+     "end": 10.78
     }
    ]
   },
   {
-   "text": "Every 5 seconds, it saves CPU, memory, disk, network and GPU.",
-   "start": 11.63,
-   "end": 15.79,
+   "text": "Every 5 seconds, it records CPU, memory, disk, network and GPU.",
+   "start": 11.64,
+   "end": 16.63,
    "words": [
     {
      "w": "Every",
-     "start": 11.63,
-     "end": 11.92
+     "start": 11.64,
+     "end": 11.9
     },
     {
      "w": "5",
-     "start": 11.92,
-     "end": 12.2
+     "start": 11.9,
+     "end": 12.18
     },
     {
      "w": "seconds,",
-     "start": 12.2,
-     "end": 12.58
+     "start": 12.18,
+     "end": 12.66
     },
     {
      "w": "it",
-     "start": 12.58,
-     "end": 12.71
+     "start": 12.66,
+     "end": 12.72
     },
     {
-     "w": "saves",
-     "start": 12.71,
+     "w": "records",
+     "start": 12.72,
      "end": 13.06
     },
     {
      "w": "CPU,",
      "start": 13.06,
-     "end": 13.75,
+     "end": 13.64,
      "syl": [
       [
        13.06,
-       13.2
+       13.22
       ],
       [
-       13.2,
-       13.46
+       13.22,
+       13.44
       ],
       [
-       13.46,
-       13.75
+       13.44,
+       13.64
       ]
      ]
     },
     {
      "w": "memory,",
      "start": 13.75,
-     "end": 14.22
+     "end": 14.27
     },
     {
      "w": "disk,",
-     "start": 14.22,
-     "end": 14.61
+     "start": 14.27,
+     "end": 14.66
     },
     {
      "w": "network",
-     "start": 14.61,
-     "end": 15.08
+     "start": 14.66,
+     "end": 15.1
     },
     {
      "w": "and",
-     "start": 15.08,
-     "end": 15.2
+     "start": 15.1,
+     "end": 15.22
     },
     {
      "w": "GPU.",
-     "start": 15.2,
-     "end": 15.79,
+     "start": 15.22,
+     "end": 16.63,
      "syl": [
       [
-       15.2,
-       15.37
+       15.22,
+       15.32
       ],
       [
-       15.37,
-       15.56
+       15.32,
+       15.52
       ],
       [
-       15.56,
-       15.79
+       15.52,
+       16.63
       ]
      ]
     }
    ]
   },
   {
-   "text": "Click the spike to list the busiest processes at that moment. There's your culprit.",
+   "text": "Click the spike to list the busiest processes at that moment. There's your prime suspect.",
    "start": 16.63,
-   "end": 21.44,
+   "end": 21.71,
    "words": [
     {
      "w": "Click",
@@ -258,41 +278,41 @@
     {
      "w": "spike",
      "start": 17.04,
-     "end": 17.42
+     "end": 17.4
     },
     {
      "w": "to",
-     "start": 17.42,
+     "start": 17.4,
      "end": 17.54
     },
     {
      "w": "list",
      "start": 17.54,
-     "end": 17.74
+     "end": 17.72
     },
     {
      "w": "the",
-     "start": 17.74,
-     "end": 17.86
+     "start": 17.72,
+     "end": 17.84
     },
     {
      "w": "busiest",
-     "start": 17.86,
+     "start": 17.84,
      "end": 18.23
     },
     {
      "w": "processes",
      "start": 18.23,
-     "end": 18.96
+     "end": 18.94
     },
     {
      "w": "at",
-     "start": 18.96,
-     "end": 19.04
+     "start": 18.94,
+     "end": 19.08
     },
     {
      "w": "that",
-     "start": 19.04,
+     "start": 19.08,
      "end": 19.23
     },
     {
@@ -302,177 +322,202 @@
     },
     {
      "w": "There's",
-     "start": 20.43,
-     "end": 20.78
+     "start": 20.44,
+     "end": 20.68
     },
     {
      "w": "your",
-     "start": 20.78,
-     "end": 21.04
+     "start": 20.68,
+     "end": 20.88
     },
     {
-     "w": "culprit.",
-     "start": 21.04,
-     "end": 21.44
+     "w": "prime",
+     "start": 20.88,
+     "end": 21.28
+    },
+    {
+     "w": "suspect.",
+     "start": 21.28,
+     "end": 21.71
     }
    ]
   },
   {
-   "text": "The catch: Windows only, official releases aren't code-signed yet. It only records while it's running.",
-   "start": 22.34,
-   "end": 28.27,
+   "text": "The catch: Windows only, official releases aren't code-signed yet. It only records while it's running, so leave it on.",
+   "start": 23.15,
+   "end": 29.83,
    "words": [
     {
      "w": "The",
-     "start": 22.34,
-     "end": 22.44
+     "start": 23.15,
+     "end": 23.15
     },
     {
      "w": "catch:",
-     "start": 22.44,
-     "end": 22.95
+     "start": 23.15,
+     "end": 23.66
     },
     {
      "w": "Windows",
-     "start": 22.95,
-     "end": 23.46
+     "start": 23.66,
+     "end": 24.18
     },
     {
      "w": "only,",
-     "start": 23.46,
-     "end": 23.89
+     "start": 24.18,
+     "end": 24.6
     },
     {
      "w": "official",
-     "start": 23.89,
-     "end": 24.28
+     "start": 24.6,
+     "end": 24.98
     },
     {
      "w": "releases",
-     "start": 24.28,
-     "end": 24.76
+     "start": 24.98,
+     "end": 25.54
     },
     {
      "w": "aren't",
-     "start": 24.76,
-     "end": 24.95
+     "start": 25.54,
+     "end": 25.86
     },
     {
      "w": "code-signed",
-     "start": 24.95,
-     "end": 25.62,
+     "start": 25.86,
+     "end": 26.34,
      "syl": [
       [
-       24.95,
-       25.28
+       25.86,
+       25.98
       ],
       [
-       25.28,
-       25.62
+       25.98,
+       26.34
       ]
      ]
     },
     {
      "w": "yet.",
-     "start": 25.62,
-     "end": 25.76
+     "start": 26.34,
+     "end": 27.33
     },
     {
      "w": "It",
-     "start": 26.6,
-     "end": 26.8
+     "start": 27.33,
+     "end": 27.44
     },
     {
      "w": "only",
-     "start": 26.8,
-     "end": 27.06
+     "start": 27.44,
+     "end": 27.7
     },
     {
      "w": "records",
-     "start": 27.06,
-     "end": 27.6
+     "start": 27.7,
+     "end": 28.14
     },
     {
      "w": "while",
-     "start": 27.6,
-     "end": 27.76
+     "start": 28.14,
+     "end": 28.3
     },
     {
      "w": "it's",
-     "start": 27.76,
-     "end": 27.91
+     "start": 28.3,
+     "end": 28.46
     },
     {
-     "w": "running.",
-     "start": 27.91,
-     "end": 28.27
+     "w": "running,",
+     "start": 28.46,
+     "end": 28.93
+    },
+    {
+     "w": "so",
+     "start": 28.93,
+     "end": 29.16
+    },
+    {
+     "w": "leave",
+     "start": 29.16,
+     "end": 29.34
+    },
+    {
+     "w": "it",
+     "start": 29.34,
+     "end": 29.48
+    },
+    {
+     "w": "on.",
+     "start": 29.48,
+     "end": 29.83
     }
    ]
   },
   {
    "text": "Full video on the channel. Subscribe for a new tool every day.",
-   "start": 29.49,
-   "end": 33.71,
+   "start": 30.95,
+   "end": 35.14,
    "words": [
     {
      "w": "Full",
-     "start": 29.49,
-     "end": 29.82
+     "start": 30.95,
+     "end": 31.24
     },
     {
      "w": "video",
-     "start": 29.82,
-     "end": 30.26
+     "start": 31.24,
+     "end": 31.68
     },
     {
      "w": "on",
-     "start": 30.26,
-     "end": 30.34
+     "start": 31.68,
+     "end": 31.78
     },
     {
      "w": "the",
-     "start": 30.34,
-     "end": 30.48
+     "start": 31.78,
+     "end": 31.92
     },
     {
      "w": "channel.",
-     "start": 30.48,
-     "end": 31.07
+     "start": 31.92,
+     "end": 32.54
     },
     {
      "w": "Subscribe",
-     "start": 31.66,
-     "end": 32.32
+     "start": 33.09,
+     "end": 33.74
     },
     {
      "w": "for",
-     "start": 32.32,
-     "end": 32.44
+     "start": 33.74,
+     "end": 33.86
     },
     {
      "w": "a",
-     "start": 32.44,
-     "end": 32.48
+     "start": 33.86,
+     "end": 33.9
     },
     {
      "w": "new",
-     "start": 32.48,
-     "end": 32.68
+     "start": 33.9,
+     "end": 34.12
     },
     {
      "w": "tool",
-     "start": 32.68,
-     "end": 33.05
+     "start": 34.12,
+     "end": 34.44
     },
     {
      "w": "every",
-     "start": 33.05,
-     "end": 33.38
+     "start": 34.58,
+     "end": 34.82
     },
     {
      "w": "day.",
-     "start": 33.38,
-     "end": 33.71
+     "start": 34.82,
+     "end": 35.14
     }
    ]
   }

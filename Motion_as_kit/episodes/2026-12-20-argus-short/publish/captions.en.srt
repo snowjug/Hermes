@@ -1,0 +1,59 @@
+1
+00:00:00,220 --> 00:00:03,030
+Which program froze your PC yesterday afternoon?
+
+2
+00:00:03,620 --> 00:00:05,010
+Argus remembers.
+
+3
+00:00:05,220 --> 00:00:07,510
+Task Manager's charts go back 60 seconds,
+
+4
+00:00:07,530 --> 00:00:09,560
+but Argus, a free task manager,
+
+5
+00:00:09,580 --> 00:00:11,030
+remembers 30 days.
+
+6
+00:00:11,640 --> 00:00:13,730
+Every 5 seconds, it records CPU,
+
+7
+00:00:13,750 --> 00:00:16,610
+memory, disk, network and GPU.
+
+8
+00:00:16,630 --> 00:00:19,060
+Click the spike to list the busiest processes at
+
+9
+00:00:19,080 --> 00:00:21,960
+that moment. There's your prime suspect.
+
+10
+00:00:23,150 --> 00:00:24,580
+The catch: Windows only,
+
+11
+00:00:24,600 --> 00:00:27,310
+official releases aren't code-signed yet.
+
+12
+00:00:27,330 --> 00:00:28,910
+It only records while it's running,
+
+13
+00:00:28,930 --> 00:00:30,080
+so leave it on.
+
+14
+00:00:30,950 --> 00:00:32,790
+Full video on the channel.
+
+15
+00:00:33,090 --> 00:00:35,390
+Subscribe for a new tool every day.

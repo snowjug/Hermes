@@ -43,9 +43,7 @@
   27.042105,
   27.831579,
   28.621053,
-  29.410526,
-  30.2,
-  30.989474
+  29.410526
  ],
  "downbeats": [
   0.2,
@@ -121,7 +119,7 @@
   {
    "name": "build2",
    "start": 25.463158,
-   "end": 31.07,
+   "end": 29.781,
    "kind": "build",
    "bars": 1,
    "bar0": 8,
@@ -140,9 +138,9 @@
  "beat_len": 0.789474,
  "swing": 0.0,
  "swing_level": "16",
- "duration": 31.07,
+ "duration": 29.781,
  "last_bar_line": 28.621053,
- "tail": 2.0,
+ "tail": 1.1,
  "events": [
   {
    "type": "riser",
@@ -184,7 +182,7 @@
   }
  ],
  "lufs": -14.0,
- "true_peak_db": -4.6,
+ "true_peak_db": -4.63,
  "engine": 3,
  "voice_dip_db": 3.0
 }

@@ -4,7 +4,7 @@ import { GLSL_COMMON } from '@engine/glsl/common';
 import { font, measure } from '@engine/type';
 import { hash } from '@engine/util';
 import { DISP, MONOB } from './demos';
-import { tex } from './foil';
+import { tex, PRISM_GLSL } from './foil';
 
 export const PW = 2.5, PH = 4.2, STRIP = 0.075;       // pack size (world units) and the strip's share of the height
 const CW = 640, CH = Math.round(CW * PH / PW);          // canvas
@@ -68,6 +68,7 @@ void main() {
 }`;
 const PACK_FRAG = /* glsl */ `
 ${GLSL_COMMON}
+${PRISM_GLSL}
 uniform sampler2D uFace; uniform sampler2D uMask; uniform float uTime; uniform float uAlpha; uniform float uSeed;
 varying vec2 vUv; varying vec3 vWorld; varying vec3 vN;
 void main() {
@@ -78,9 +79,9 @@ void main() {
   float fm = texture2D(uMask, vUv).r;
   float t = uTime + uSeed * 7.0;
   float ph = dot(vUv - 0.5, vec2(1.2, 1.0)) * 2.6 + n.x * 2.6 + n.y * 1.8 + t * 0.06 + 0.15 * snoise(vUv * 4.0 + t * 0.06);
-  vec3 rainbow = 0.5 + 0.5 * cos(TAU * (ph + vec3(0.0, 0.33, 0.67)));
+  vec3 rainbow = prism(ph * 0.5);
   vec3 gold = toLinear(vec3(1.0, 0.78, 0.34));
-  vec3 foil = mix(gold, toLinear(rainbow), 0.55);
+  vec3 foil = mix(gold, toLinear(rainbow), 0.7);
   float sw = dot(vUv - 0.5, normalize(vec2(0.8, 1.0))) * 1.5 - (n.x * 1.7 + n.y * 1.1 + 0.4 * sin(t * 0.5));
   float band = exp(-sw * sw * 20.0);
   foil *= 0.5 + 1.45 * band;

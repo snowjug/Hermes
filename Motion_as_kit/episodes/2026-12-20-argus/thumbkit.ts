@@ -38,15 +38,17 @@ export function chartEye(c: C, cx: number, cy: number, rw: number, o: { spike?: 
   const ir = rh * 1.02, ix = lx * rw * 0.12, iy = ly * rh * 0.12;
   const g = c.createRadialGradient(ix, iy, ir * 0.25, ix, iy, ir); g.addColorStop(0, '#0B1B26'); g.addColorStop(0.55, '#0F3A4C'); g.addColorStop(1, CYAN);
   c.fillStyle = g; c.beginPath(); c.arc(ix, iy, ir, 0, TAU); c.fill();
-  // the polar chart: a ring of spokes whose length follows a CPU trace; one spoke is the freeze
-  const spokes = 120, spike = o.spike ?? 0.25;
+  // the polar chart: a ring of spokes whose length follows a CPU trace; one spoke is the freeze (72 thick spokes: 120 hairlines turn into a sunburst at feed sizes)
+  const spokes = 72, spike = o.spike ?? 0.25;
   for (let i = 0; i < spokes; i++) {
-    const a = (i / spokes) * TAU - Math.PI / 2, base = 0.52 + 0.1 * hash(i, 3) + 0.05 * Math.sin(i * 0.5);
-    const hot = Math.abs(i / spokes - spike) < 0.012;
-    const rr1 = ir * (hot ? 1.0 : base + 0.12 * hash(i, 9)), r0 = ir * 0.4;
-    c.strokeStyle = hot ? REC : 'rgba(190,245,255,0.85)'; c.lineWidth = hot ? 12 : 5; c.lineCap = 'round';
-    if (hot) { c.shadowColor = REC; c.shadowBlur = 30; }
+    const a = (i / spokes) * TAU - Math.PI / 2, base = 0.52 + 0.1 * hash(i, 3) + 0.05 * Math.sin(i * 0.8);
+    const hot = Math.abs(i / spokes - spike) < 0.004;
+    const rr1 = ir * (hot ? 1.62 : base + 0.12 * hash(i, 9)), r0 = ir * 0.4;
+    c.strokeStyle = hot ? REC : 'rgba(190,245,255,0.88)'; c.lineWidth = hot ? 26 : 9; c.lineCap = 'round';
+    if (hot) { c.shadowColor = REC; c.shadowBlur = 36; }
     c.beginPath(); c.moveTo(ix + Math.cos(a) * r0, iy + Math.sin(a) * r0); c.lineTo(ix + Math.cos(a) * rr1, iy + Math.sin(a) * rr1); c.stroke(); c.shadowBlur = 0;
+    // the freeze is marked with a ring at the end of its spoke
+    if (hot) { c.lineWidth = 14; c.shadowColor = REC; c.shadowBlur = 28; c.beginPath(); c.arc(ix + Math.cos(a) * rr1, iy + Math.sin(a) * rr1, ir * 0.15, 0, TAU); c.stroke(); c.shadowBlur = 0; }
   }
   c.fillStyle = '#000'; c.beginPath(); c.arc(ix, iy, ir * 0.36, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(ix - ir * 0.14, iy - ir * 0.16, ir * 0.07, 0, TAU); c.fill();

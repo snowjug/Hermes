@@ -1,0 +1,2 @@
+Facts checked 18 Dec 2026 against the project's README and docs. The speed numbers are the project's own (idle PC, build 0.8.0+1736), not an independent test. History only records while Argus is running, so install it before the next freeze. Not affiliated with the Argus project; the Argus screens in the video are recreated illustrations with demo data. Repo: https://github.com/Ray-lea/Argus
+What's the last thing that froze your PC?

@@ -46,6 +46,9 @@ export const RIGS: Rig[] = [
   { id: 'moon', name: 'MOONLIGHT', brg: 21, el: 11.5, zen: '#0d1630', hor: '#2f4766', bel: '#14233f', lit: '#9ecbff', amb: '#4d6788', acc: '#9ecbff', glow: 0.55 },
 ];
 const lin3 = (hex: string, s = 1): THREE.Vector3 => { const c = lin(hex, s); return new THREE.Vector3(c[0], c[1], c[2]); };
+/** how much deeper the sky behind the cloud is, per rig (alpine silver dawn gold ember storm moon): the pale golden-hour voxels need a darker ground to stand out of */
+export const HK = [1, 1, 0.82, 0.7, 1, 1, 1];
+export const hkOf = (rs: { i: number; j: number; k: number }) => lerp(HK[rs.i]!, HK[rs.j]!, rs.k);
 /** the sun direction (three.js space: the engine looks along +z, this scene along -z) */
 export function sunDir(brg: number, el: number): THREE.Vector3 {
   const b = (brg * Math.PI) / 180, e = (el * Math.PI) / 180;
@@ -70,7 +73,7 @@ export function rigState(i: number, j: number, k: number, litK = 1.6): RigState 
 // ------------------------------------------------------------------------------------------------ sky
 const SKY_GLSL = /* glsl */ `
 uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uFwd; uniform float uTan; uniform float uAsp; uniform float uTime;
-uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uBel; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uGlow; uniform float uPix; uniform float uClouds; uniform float uFlash;
+uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uBel; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uGlow; uniform float uPix; uniform float uClouds; uniform float uFlash; uniform float uStars; uniform float uHorK;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 float fb(vec2 p) { return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 3.7) + 0.15 * vn(p * 4.3 + 9.1); }
@@ -79,7 +82,9 @@ void main() {
   vec3 d = normalize(uFwd + q.x * uAsp * uTan * uRight + q.y * uTan * uUp);
   float el = asin(clamp(d.y, -1.0, 1.0));
   float h = smoothstep(0.0, 0.42, el);
-  vec3 col = mix(uHor, uZen, pow(h, 0.8));
+  // the horizon behind the cloud is deeper and more saturated than the engine's pastel, so the pale voxels stand out of it
+  vec3 hor = uHor; float hl = dot(hor, vec3(0.2126, 0.7152, 0.0722)); hor = mix(vec3(hl), hor, 1.25) * 0.66 * uHorK;
+  vec3 col = mix(hor, uZen, pow(h, 0.8));
   col = mix(col, uBel, smoothstep(0.0, -0.45, el));
   // the top of the frame always deepens toward the zenith colour, so a pale cloud keeps its contrast even when the camera looks down
   col = mix(col, uZen, smoothstep(0.30, 1.0, vUv.y) * 0.55);
@@ -91,7 +96,7 @@ void main() {
   vec2 da = vec2(mod(az - saz + 3.14159265, 6.2831853) - 3.14159265, el - sel);
   vec2 cell = floor(da / 0.018 + 0.5);
   float disc = step(max(abs(cell.x), abs(cell.y)), 3.0) * step(length(cell), 3.6);
-  col = mix(col, uSunCol * 2.2 + vec3(0.25), disc * step(-0.05, sel) * 0.95);
+  col = mix(col, uSunCol * 2.2 + vec3(0.25), disc * step(-0.05, sel) * 0.95 * smoothstep(0.02, 0.11, min(vUv.x, 1.0 - vUv.x)) * smoothstep(0.02, 0.11, min(vUv.y, 1.0 - vUv.y)));
   // pixel clouds: one faint layer, blocky in (azimuth, elevation)
   if (uClouds > 0.001) {
     float cs = 0.015;
@@ -105,6 +110,12 @@ void main() {
     col = mix(col, cc, inC * 0.38);
   }
   col += uFlash * 0.5;
+  // stars (moonlight): sparse square pixels in the upper sky, each twinkling at its own pace
+  if (uStars > 0.001) {
+    vec2 sg = floor(vUv * vec2(210.0, 118.0));
+    float hs = h2(sg + 17.0), tw = 0.55 + 0.45 * sin(uTime * (1.5 + 3.0 * h2(sg)) + hs * 40.0);
+    col += uStars * step(0.9935, hs) * smoothstep(0.3, 0.75, vUv.y) * tw * vec3(0.9, 0.95, 1.0);
+  }
   col += (h2(gl_FragCoord.xy + floor(uTime * 24.0)) - 0.5) * 0.004;
   fragColor = vec4(col, 1.0);
 }`;
@@ -114,6 +125,8 @@ void main() {
 export interface CamKey { t: number; p: THREE.Vector3; l: THREE.Vector3; f: number; roll?: number; stop?: boolean }
 export const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const SHADOW_SPAN = 168;
+/** the width of a family model on the platform (world units: the cumulus cloud is about 80) */
+export const FAM_W = 30;
 
 export interface Fam { id: string; name: string; pack: VoxPack }
 export const FAMS: Fam[] = [
@@ -142,10 +155,13 @@ export abstract class VoxLook extends Stage {
   meshEro!: THREE.Mesh; meshSca!: THREE.Mesh; meshPlat!: THREE.Mesh;
   fam: { built: Built; mesh: THREE.Mesh; f: Fam; scale: number }[] = [];
   shadowTex!: THREE.CanvasTexture; shadowCv!: HTMLCanvasElement; shadowMesh!: THREE.Mesh;
+  monShadow!: THREE.Mesh; monGlow!: THREE.Mesh; famShadow: THREE.Mesh[] = [];
   /** the cloud's world position (its centre-bottom), the platform's top, the monitor's place */
   readonly CLOUD = V3(-22, 14, 0);
   readonly PLATE_Y = 0;
-  readonly MON_AT = V3(36, 0, -6);
+  readonly MON_AT = V3(34, 0, -6);
+  /** the cloud meshes' resting position (the beat script lifts them for the "lift" input) */
+  cloudBase = V3(0, 0, 0);
   monitor!: Monitor;
   /** every voxel material (the light state is pushed into all of them) */
   mats: THREE.ShaderMaterial[] = [];
@@ -173,6 +189,7 @@ export abstract class VoxLook extends Stage {
     // both grids share the engine's uv box, so one offset puts the eroded cloud's body at CLOUD (centre x/z, lowest voxel at y)
     const off = V3(this.CLOUD.x - this.mEro.centre.x, this.CLOUD.y - this.mEro.min.y, this.CLOUD.z - this.mEro.centre.z);
     for (const m of [this.meshEro, this.meshSca]) { m.frustumCulled = false; m.position.copy(off); this.three.add(m); }
+    this.cloudBase.copy(off);
     // platform: a slab of voxels, checkerboard top, striped edge
     const plat = this.platform();
     this.mPlat = buildVoxMesh(plat.vox, { size: 2, albedo: plat.albedo, lights: 1, ao: 1 });
@@ -187,7 +204,7 @@ export abstract class VoxLook extends Stage {
       const built = buildVoxMesh(v, { size: 1, delay: (_i, x, y, z) => clamp((y / 28) * 0.7 + hash(x, y, z, 9) * 0.3, 0, 1), lights: 1, centre: 'bbox' });
       const mesh = new THREE.Mesh(built.geo, voxMaterial(1)); mesh.frustumCulled = false; mesh.visible = false; this.three.add(mesh);
       const w = Math.max(built.max.x - built.min.x, built.max.z - built.min.z, 1);
-      this.fam.push({ built, mesh, f, scale: 18 / w });
+      this.fam.push({ built, mesh, f, scale: FAM_W / w });
     }
     // shadow decal on the platform
     this.shadowCv = document.createElement('canvas'); this.shadowCv.width = 256; this.shadowCv.height = 256;
@@ -195,10 +212,20 @@ export abstract class VoxLook extends Stage {
     this.shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW_SPAN, SHADOW_SPAN), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, color: 0x120a24, opacity: 0.55 }));
     this.shadowMesh.rotation.x = -Math.PI / 2; this.shadowMesh.position.set(this.CLOUD.x, this.PLATE_Y + 0.06, 0); this.shadowMesh.renderOrder = 2;
     this.three.add(this.shadowMesh);
+    // soft contact shadows under the props and the glow of the screen on the floor (one radial gradient, scaled per prop)
+    const gcv = document.createElement('canvas'); gcv.width = 128; gcv.height = 128;
+    { const g = gcv.getContext('2d')!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+    const gtex = new THREE.CanvasTexture(gcv); gtex.minFilter = THREE.LinearFilter; gtex.generateMipmaps = false;
+    const blob = (color: number, additive: boolean) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: gtex, transparent: true, depthWrite: false, color, opacity: 0, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+      m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; this.three.add(m); return m;
+    };
+    this.monShadow = blob(0x120a24, false); this.monGlow = blob(0xffd9a8, true);
+    this.famShadow = FAMS.map(() => blob(0x120a24, false));
     this.lb3 = new LineBatch(6000, { screen2D: false, worldWidth: false, depthTest: true, blend: 'add' });
     this.sky = new FSPass(SKY_GLSL, {
       uRight: { value: V3(1, 0, 0) }, uUp: { value: V3(0, 1, 0) }, uFwd: { value: V3(0, 0, -1) }, uTan: { value: 0.36 }, uAsp: { value: W / H }, uTime: { value: 0 },
-      uZen: { value: V3(0, 0, 0) }, uHor: { value: V3(0, 0, 0) }, uBel: { value: V3(0, 0, 0) }, uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3(1, 1, 1) }, uGlow: { value: 1 }, uPix: { value: 1 }, uClouds: { value: 1 }, uFlash: { value: 0 },
+      uZen: { value: V3(0, 0, 0) }, uHor: { value: V3(0, 0, 0) }, uBel: { value: V3(0, 0, 0) }, uSunDir: { value: V3(0, 1, 0) }, uSunCol: { value: V3(1, 1, 1) }, uGlow: { value: 1 }, uPix: { value: 1 }, uClouds: { value: 1 }, uFlash: { value: 0 }, uStars: { value: 0 }, uHorK: { value: 1 },
     });
     this.chunks = makeChunks(this.ctx.lyrics.lines, this.ctx.end, { fam: MONOB, size: 10 * 6, maxW: 1640, maxWords: 4, upper: true, gap: 6 * 6 + 10, plan: this.capPlan() });
     await this.load();
@@ -210,7 +237,9 @@ export abstract class VoxLook extends Stage {
   platform(): { vox: Vox; albedo: (i: number) => [number, number, number] } {
     const nx = 96, ny = 4, nz = 56, xs: number[] = [], ys: number[] = [], zs: number[] = [];
     const cols: [number, number, number][] = [];
-    const A = lin('#5f4f9a'), B = lin('#6e5eac'), C = lin('#4a3a78'), D = lin('#E5667F'), E = lin('#FFD166'), G = lin('#6B5B95'), MN = lin('#6EE7D8');
+    // the stripes round the slab are a quarter greyer than the palette (the colour script: one warm key, the machine layer in mint)
+    const ds = (c: ArrayLike<number>, k: number): [number, number, number] => { const l = 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!; return [c[0]! + (l - c[0]!) * k, c[1]! + (l - c[1]!) * k, c[2]! + (l - c[2]!) * k]; };
+    const A = lin('#5f4f9a'), B = lin('#6e5eac'), C = lin('#4a3a78'), D = ds(lin('#E5667F'), 0.25), E = ds(lin('#FFD166'), 0.25), G = lin('#6B5B95'), MN = lin('#7A86C4');
     for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) {
       const cx = x - (nx - 1) / 2, cz = z - (nz - 1) / 2, ex = (nx - 1) / 2, ez = (nz - 1) / 2;
       // round the corners a little
@@ -278,10 +307,11 @@ export abstract class VoxLook extends Stage {
     u.uTan!.value = Math.tan((c.fov * Math.PI) / 360); u.uTime!.value = t;
     (u.uZen!.value as THREE.Vector3).copy(rs.zen); (u.uHor!.value as THREE.Vector3).copy(rs.hor); (u.uBel!.value as THREE.Vector3).copy(rs.bel);
     (u.uSunDir!.value as THREE.Vector3).copy(rs.sun); (u.uSunCol!.value as THREE.Vector3).copy(rs.lit);
-    u.uGlow!.value = lerp(RIGS[rs.i]!.glow, RIGS[rs.j]!.glow, rs.k); u.uClouds!.value = this.skyClouds(t); u.uFlash!.value = this.flash(t);
+    u.uGlow!.value = lerp(RIGS[rs.i]!.glow, RIGS[rs.j]!.glow, rs.k); u.uClouds!.value = this.skyClouds(t); u.uFlash!.value = this.flash(t); u.uStars!.value = this.skyStars(t); u.uHorK!.value = hkOf(rs);
     this.sky.render(this.ctx.renderer, out);
   }
   skyClouds(_t: number) { return 0; }
+  skyStars(_t: number) { return 0; }
   flash(_t: number) { return 0; }
 
   /** push the light state into every voxel material */
@@ -292,18 +322,38 @@ export abstract class VoxLook extends Stage {
       const u = mat.uniforms;
       (u.uSun!.value as THREE.Vector3).copy(rs.key); (u.uSunReal!.value as THREE.Vector3).copy(rs.sun); (u.uLit!.value as THREE.Vector3).copy(rs.lit); (u.uAmb!.value as THREE.Vector3).copy(rs.amb);
       (u.uShade!.value as THREE.Vector3).set(0.7, 0.64, 0.92);
-      (u.uFogCol!.value as THREE.Vector3).copy(rs.hor).multiplyScalar(0.85); u.uFogK!.value = fogK;
+      (u.uFogCol!.value as THREE.Vector3).copy(rs.hor).multiplyScalar(0.66 * hkOf(rs)); u.uFogK!.value = fogK;
     }
     for (const m of [this.meshEro, this.meshSca]) {
       const u = (m.material as THREE.ShaderMaterial).uniforms;
       (u.uWa!.value as THREE.Vector4).copy(rs.wa); (u.uWb!.value as THREE.Vector4).copy(rs.wb);
+      u.uFogK!.value = fogK * 0.55;
     }
+    // the floor fades into the haze toward the horizon, the cloud keeps its contrast
+    (this.meshPlat.material as THREE.ShaderMaterial).uniforms.uFogK!.value = fogK * 2.2;
     // the family models, the platform and the monitor carry one light slot (gold / none): weight 1 on slot 0
     for (const m of [...this.fam.map((f) => f.mesh), this.meshPlat]) { const u = (m.material as THREE.ShaderMaterial).uniforms; (u.uWa!.value as THREE.Vector4).set(1, 0, 0, 0); (u.uWb!.value as THREE.Vector4).set(0, 0, 0, 0); }
   }
 
+  /** contact shadows under the monitor and the family models, and the glow of the screen on the floor (monK, famK: 0..1 visibility) */
+  placeProps(monK: number, famK: number[], glow: THREE.Vector3) {
+    const y = this.PLATE_Y + 0.07, m = this.monitor.group, sc = m.scale.x, yaw = m.rotation.y;
+    const put = (mesh: THREE.Mesh, x: number, z: number, w: number, d: number, op: number, rot = 0) => {
+      mesh.visible = op > 0.01; mesh.rotation.order = 'YXZ'; mesh.rotation.set(-Math.PI / 2, rot, 0);
+      mesh.position.set(x, y, z); mesh.scale.set(w, d, 1); (mesh.material as THREE.MeshBasicMaterial).opacity = op;
+    };
+    put(this.monShadow, m.position.x, m.position.z, 62 * sc, 26 * sc, 0.55 * clamp(monK * 2), yaw);
+    const n = V3(Math.sin(yaw), 0, Math.cos(yaw));
+    put(this.monGlow, m.position.x + n.x * 20 * sc, m.position.z + n.z * 20 * sc, 96 * sc, 46 * sc, 0.2 * clamp(monK * 2), yaw);
+    (this.monGlow.material as THREE.MeshBasicMaterial).color.setRGB(glow.x, glow.y, glow.z);
+    this.fam.forEach((f, i) => {
+      const bw = (f.built.max.x - f.built.min.x) * f.scale, bd = (f.built.max.z - f.built.min.z) * f.scale;
+      put(this.famShadow[i]!, f.mesh.position.x, f.mesh.position.z, bw * 1.45, bd * 1.45, 0.5 * clamp((famK[i] ?? 0) * 2));
+    });
+  }
+
   /** the pop-in CPU twin of the vertex shader, for the shadow */
-  popOf(grow: number, delay: number, spread = 0.7, back = 1.2) {
+  popOf(grow: number, delay: number, spread = 0.7, back = 2.2) {
     const k = clamp((grow - delay * spread) / Math.max(1 - spread, 0.02));
     return k <= 0 ? 0 : 1 + (1 + back) * Math.pow(k - 1, 3) + back * Math.pow(k - 1, 2);
   }
@@ -335,7 +385,8 @@ export abstract class VoxLook extends Stage {
     const E: [number, number, number, number, number, number][] = [
       [0, 0, 0, 1, 0, 0], [0, 1, 0, 1, 1, 0], [0, 0, 1, 1, 0, 1], [0, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 0], [1, 0, 0, 1, 1, 0], [0, 0, 1, 0, 1, 1], [1, 0, 1, 1, 1, 1], [0, 0, 0, 0, 0, 1], [1, 0, 0, 1, 0, 1], [0, 1, 0, 0, 1, 1], [1, 1, 0, 1, 1, 1],
     ];
-    for (const e of E) { const p = P(e[0], e[1], e[2]), q = P(e[3], e[4], e[5]); this.lb3.seg(p[0], p[1], p[2], q[0], q[1], q[2], w, col[0], col[1], col[2], alpha); }
+    // the near-right vertical edge is left out: it would slice across the monitor
+    E.forEach((e, k) => { if (k === 7) return; const p = P(e[0], e[1], e[2]), q = P(e[3], e[4], e[5]); this.lb3.seg(p[0], p[1], p[2], q[0], q[1], q[2], w, col[0], col[1], col[2], alpha); });
   }
 
   /** the 3D pass of a frame: lights, shadow, meshes, lines */
@@ -345,16 +396,19 @@ export abstract class VoxLook extends Stage {
 
   // ------------------------------------------------------------------ captions: the pixel font, the said word in butter yellow
   captions(c: CanvasRenderingContext2D, t: number, y = this.capY) {
-    const cell = 6;
+    // the last caption holds a moment after the last word, then goes as the closing picture grows (the frame ends clean, like the first)
+    const out = 1 - clamp((t - (this.ctx.end - 2.15)) / 0.5);
+    if (out <= 0) return;
+    const cell = 6, fade = this.capFade(t) * out;
     drawCaps(c, this.chunks, t, {
       cx: W / 2, y, rise: 12,
       before: (c, b) => {
         const g = c.createLinearGradient(0, b.y - 120, 0, b.y + 40);
-        g.addColorStop(0, 'rgba(36,27,58,0)'); g.addColorStop(1, `rgba(36,27,58,${0.78 * b.a})`);
-        c.fillStyle = g; c.fillRect(0, b.y - 120, W, 170);
+        g.addColorStop(0, 'rgba(36,27,58,0)'); g.addColorStop(1, `rgba(36,27,58,${0.78 * b.a * out})`);
+        c.fillStyle = g; c.fillRect(0, b.y - 120, W, H - (b.y - 120));
       },
       word: (c, d) => {
-        const top = d.y - 7 * cell, a = d.a;
+        const top = d.y - 7 * cell, a = d.a * fade;
         c.globalAlpha = a;
         const on = d.state === 'on';
         const col = on ? BUTTER : d.state === 'past' ? BONE : 'rgba(255,244,230,0.45)';
@@ -365,6 +419,8 @@ export abstract class VoxLook extends Stage {
       },
     });
   }
+  /** a beat can quiet the captions (the light names are on the picture panel already) */
+  capFade(_t: number) { return 1; }
 
   override post(f: Frame): PostOverrides {
     return { bloom: 0.5, bloomThreshold: 0.78, bloomKnee: 0.5, vignette: 0.32, grain: 0.022, halation: 0.1, ca: 0.45, ...this.postX(f) };

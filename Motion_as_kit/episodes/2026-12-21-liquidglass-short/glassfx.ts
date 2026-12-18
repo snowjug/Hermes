@@ -23,14 +23,14 @@ vec2 lp(float a, float r) { return r * vec2(cos(uPh + a), sin(uPh + a)); }
 // one curtain: returns its colour contribution
 vec3 curtain(vec2 p, float y0, float amp, float k1, float k2, float seed, float wid, vec3 low, vec3 mid, vec3 top, float n1, float n2) {
   float x = p.x;
-  float wob = 0.30 * sin(x * k1 + n1 * uPh + seed) + 0.16 * sin(x * k2 - n2 * uPh + seed * 2.3) + 0.62 * snoise(vec2(x * 1.25 + seed, 0.0) + lp(seed, 1.1));
+  float wob = 0.30 * sin(x * k1 + n1 * uPh + seed) + 0.16 * sin(x * k2 - n2 * uPh + seed * 2.3) + 0.62 * snoise(vec2(x * 1.25 + seed, 0.0) + lp(seed, 0.55));
   float yc = y0 + amp * wob;
   float t = (p.y - yc) / wid;                       // >0 below the centre line
   float lower = exp(-t * t * 4.2);
   float upper = exp(min(t, 0.0) * 1.35);
   float I = t > 0.0 ? lower : upper;
   // fine vertical rays, longer in the plume
-  float rays = 0.40 + 0.60 * snoise(vec2(x * 46.0 + seed * 7.0, p.y * 1.6) + lp(seed * 3.0, 0.5));
+  float rays = 0.60 + 0.40 * snoise(vec2(x * 46.0 + seed * 7.0, p.y * 1.6) + lp(seed * 3.0, 0.3));
   rays = mix(1.0, rays, smoothstep(0.1, -0.5, t));
   float body = I * (0.28 + 0.80 * rays);
   float h = clamp(-t, 0.0, 1.8);
@@ -51,7 +51,7 @@ void main() {
   vec3 mintW = mix(mint, C_EMBER * 0.9, uMood * 0.65), vioW = mix(vio, C_BLOOD, uMood * 0.55);
   vec3 a = curtain(p, 0.46, 0.17, 5.2, 11.0, 1.3, 0.38, mix(mintW, vioW, 0.35) * 0.9, vioW * 1.0, lpink * 0.8, 1.0, 2.0);
   vec3 b = curtain(p + vec2(0.0, -0.10), 1.02, 0.20, 4.1, 9.0, 4.1, 0.42, vio * 1.0, mix(pink, vio, 0.4) * 0.95, mint * 0.5, 1.0, 1.0);
-  vec3 c = curtain(p + vec2(0.0, 0.18), 1.42, 0.22, 3.4, 8.0, 7.7, 0.46, mintW * 0.7, vioW * 0.85, pink * 0.7, 2.0, 1.0);
+  vec3 c = curtain(p + vec2(0.0, 0.18), 1.30, 0.22, 3.4, 8.0, 7.7, 0.46, mintW * 0.7, vioW * 0.85, pink * 0.7, 2.0, 1.0);
   col += (a * 0.64 + b * 0.66 + c * 0.44) * uGain;
   // bottom and top falloff so captions and tags sit on calm colour
   col *= 1.0 - 0.38 * smoothstep(0.74, 1.0, q.y);
@@ -62,7 +62,7 @@ void main() {
   float hh = hash12(cell);
   vec2 ctr = cell + 0.5 + 0.32 * vec2(sin(uPh + hh * 6.28), cos(uPh * 1.0 + hh * 9.0));
   float dd = length(gp - ctr);
-  col += step(0.74, hh) * (1.0 - smoothstep(0.0, 0.10 + 0.07 * hash12(cell + 3.0), dd)) * 0.07 * mix(C_BONE, lpink, 0.5);
+  col += step(0.74, hh) * (1.0 - smoothstep(0.0, 0.10 + 0.07 * hash12(cell + 3.0), dd)) * 0.05 * mix(C_BONE, lpink, 0.5);
   fragColor = vec4(max(col, 0.0), 1.0);
 }`;
 

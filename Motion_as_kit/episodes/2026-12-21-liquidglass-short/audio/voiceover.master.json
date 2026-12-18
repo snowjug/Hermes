@@ -18,26 +18,26 @@
   "ceiling_dbtp": -1.5,
   "fade_ms": 8.0
  },
- "src_sha1": "d8cb4e292d5f8bb1209e90d469974e50aa920e4d",
- "out_sha1": "0a5f8353cdb413d4ffd238fd6e3186d11c53467d",
+ "src_sha1": "822a39b9219b3f596db4e696412ca82c4f2802da",
+ "out_sha1": "1d6d1c2460d21814e74a4cf5a32136846b41e61f",
  "stats": {
   "before": {
-   "rms_db": -18.58,
+   "rms_db": -18.66,
    "peak_db": -1.01,
-   "true_peak_db": -0.85
+   "true_peak_db": -0.84
   },
   "after": {
-   "rms_db": -18.61,
+   "rms_db": -18.68,
    "peak_db": -1.75,
    "true_peak_db": -1.75
   },
   "compressor": {
-   "threshold_db": -17.7,
-   "gr_max_db": 5.1,
-   "gr_mean_db": 1.4
+   "threshold_db": -17.8,
+   "gr_max_db": 5.2,
+   "gr_mean_db": 1.5
   },
   "deess_gr_db": 6.0,
-  "limiter_samples": 37259,
-  "limiter_gr_db": 1.83
+  "limiter_samples": 28487,
+  "limiter_gr_db": 1.63
  }
 }

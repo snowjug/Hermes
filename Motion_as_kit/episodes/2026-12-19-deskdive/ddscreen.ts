@@ -2,7 +2,7 @@
 // the Excalidraw page with the "Release plan" diagram that can be drawn on, DeskDive's click-target ring, the HUD pill in its real states, the cursor.
 // Everything is in "U" (the GIF's pixels): the desktop is 821 x 513 U; screen() draws it at (x, y) with width w.
 import { rr, rgb, clamp, lerp, ease } from '@ep/sonar';
-import * as D from '@ep/dd_ui';
+import * as D from '@ep/ddui';
 
 type C = CanvasRenderingContext2D;
 export type Rect = D.Rect;
@@ -50,7 +50,7 @@ export function screen(c: C, x: number, y: number, w: number, o: ScreenOpts): D.
   c.save(); c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 60 / k; c.shadowOffsetY = 20 / k;
   c.fillStyle = D.DESK; rr(c, 0, 0, SW, SH, 9); c.fill(); c.restore();
   c.save(); rr(c, 0, 0, SW, SH, 9); c.clip();
-  const g = c.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, D.DESK); g.addColorStop(1, D.DESK_LOW);
+  const g = c.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, D.DESK); g.addColorStop(1, '#D6D0C1');
   c.fillStyle = g; c.fillRect(0, 0, SW, SH);
   const hit = D.drawChromeWindow(c, CHROME.x, CHROME.y, CHROME.w, CHROME.h, {});
   const lay = D.drawExcalidraw(c, hit.content, o.t, { draw0: 0, draw1: o.draw ?? 1, select: o.select ?? null, menu: o.menu ?? 0, menuHover: o.menuHover ?? null });

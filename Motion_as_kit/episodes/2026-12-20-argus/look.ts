@@ -119,7 +119,7 @@ void main() {
   float d = uv.y - bandY;
   float inBand = uBand * amt * smoothstep(-0.012, 0.0, d) * (1.0 - smoothstep(0.0, 0.06, d));
   float tear = (hash12(vec2(floor(y / 3.0), fr + 7.0)) - 0.5) * 0.06 * inBand;
-  float rew = uRew * (hash12(vec2(floor(y / 6.0), fr)) - 0.45) * 0.022;
+  float rew = uRew * (hash12(vec2(floor(y / 12.0), fr)) - 0.45) * 0.010;
   uv.x += lj + tear + rew;
   float cb = (0.0006 + 0.007 * uGlitch) * (0.2 + amt);
   vec3 col = vec3(samp(uv + vec2(cb, 0.0)).r, samp(uv).g, samp(uv - vec2(cb * 1.7, 0.0)).b);
@@ -135,15 +135,6 @@ void main() {
   col = mix(col, vec3(sn * 0.55), clamp(uSnow, 0.0, 1.0));
   fragColor = vec4(col, 1.0);
 }`;
-
-const SPILL_TEX = (() => {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  const x = c.getContext('2d')!;
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
 
 const BEZEL_TEX = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 160;
@@ -167,10 +158,16 @@ export abstract class Panopticon extends Stage {
   protected tapePass = new FSPass(TAPE_GLSL, { src: { value: null }, uTime: { value: 0 }, uRes: { value: [W, H] }, uAmt: { value: 0 }, uGlitch: { value: 0 }, uTrack: { value: 0 }, uRew: { value: 0 }, uNoise: { value: 0 }, uBand: { value: 1 }, uSnow: { value: 0 } });
   protected room = new FSPass(ROOM_GLSL, { uTime: { value: 0 }, uRes: { value: [W, H] }, uBreath: { value: 0 }, uWarm: { value: 0 } });
   protected screens!: THREE.InstancedMesh;
-  protected spill!: THREE.InstancedMesh;
+  protected spill!: THREE.Mesh;
   protected dust!: THREE.Points;
   private atlasT = NaN;
-  private spillCol = new THREE.Color();
+  /** the glow of every screen (x4, 8 bit), one texel per tile, row 0 = the bottom row of the wall */
+  private glowMap = new Uint8Array(COLS * ROWS * 4);
+  private glowTex = (() => {
+    const t = new THREE.DataTexture(this.glowMap, COLS, ROWS, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+    return t;
+  })();
 
   // ---- the plate fills these in
   /** paints the tile i (col, row) into a w x h cell (0,0 top-left) */
@@ -191,6 +188,9 @@ export abstract class Panopticon extends Stage {
 
   override init() {
     this.build();
+    // the wall is minified up to 3x in the wide shots: mip-map it, or the 12 px labels and the lids shimmer
+    this.atlas.texture.generateMipmaps = true;
+    this.atlas.texture.minFilter = THREE.LinearMipmapLinearFilter;
     this.buildWall();
     const defs = this.panes_();
     for (const d of defs) this.panes.push(new Pane(d, this.three));
@@ -215,18 +215,40 @@ export abstract class Panopticon extends Stage {
         uniform sampler2D map; uniform float uGain; uniform float uTime; varying vec2 vUv; varying vec2 vLoc; varying float vSeed;
         void main() {
           vec4 t = texture2D(map, vUv);
-          float sl = 0.9 + 0.1 * sin(vLoc.y * 135.0 * 3.14159);
+          // the scanlines fade out when they get too fine for the screen's size on the frame (moire in the wide shots)
+          float aa = clamp((0.8 - fwidth(vLoc.y * 135.0)) / 0.47, 0.0, 1.0);
+          float sl = 0.9 + 0.1 * aa * sin(vLoc.y * 135.0 * 3.14159);
           vec2 q = vLoc - 0.5; float vg = 1.0 - 0.7 * dot(q, q);
           // a soft refresh band rolls down every screen, each with its own phase
           float ph = fract(uTime * (0.16 + 0.07 * vSeed) + vSeed * 7.0);
-          float band = exp(-pow((1.0 - vLoc.y - ph) * 7.0, 2.0)) + exp(-pow((1.0 - vLoc.y - ph + 1.0) * 7.0, 2.0));
+          float b1 = (1.0 - vLoc.y - ph) * 7.0, b2 = b1 + 7.0;
+          float band = exp(-b1 * b1) + exp(-b2 * b2);
           gl_FragColor = vec4(t.rgb * uGain * sl * vg * (1.0 + 0.22 * band), 1.0);
         }`,
     });
     this.screens = new THREE.InstancedMesh(geo, mat, N_TILES);
     const bez = new THREE.InstancedMesh(new THREE.PlaneGeometry(TW + 0.2, TH + 0.2), new THREE.MeshBasicMaterial({ map: BEZEL_TEX, toneMapped: false }), N_TILES);
-    // the light the wall throws into the room: ONE big soft plane behind it (96 overlapping additive quads cost seconds per frame in software GL)
-    this.spill = new THREE.InstancedMesh(new THREE.PlaneGeometry(40, 18), new THREE.MeshBasicMaterial({ map: SPILL_TEX, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 1);
+    // the light the wall throws into the room: ONE soft plane behind it that reads a 12 x 8 map of the screens' glow (linear filtering: a smooth, coloured haze that is
+    // strongest next to the lit screens and falls off with the distance from the wall; 96 overlapping additive quads cost seconds per frame in software GL)
+    this.spill = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.ShaderMaterial({
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
+      uniforms: { map: { value: this.glowTex }, uK: { value: 0.05 }, uHalf: { value: new THREE.Vector2((COLS * PX) / 2, (ROWS * PY) / 2) } },
+      vertexShader: /* glsl */ `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D map; uniform float uK; uniform vec2 uHalf; varying vec2 vP;
+        void main() {
+          vec2 q = clamp(vP, -uHalf, uHalf);
+          float d = length(vP - q);
+          vec2 uv = (q + uHalf) / (2.0 * uHalf);
+          vec3 g = texture2D(map, uv).rgb * 0.36;
+          g += texture2D(map, clamp(uv + vec2(0.085, 0.0), 0.0, 1.0)).rgb * 0.16;
+          g += texture2D(map, clamp(uv - vec2(0.085, 0.0), 0.0, 1.0)).rgb * 0.16;
+          g += texture2D(map, clamp(uv + vec2(0.0, 0.125), 0.0, 1.0)).rgb * 0.16;
+          g += texture2D(map, clamp(uv - vec2(0.0, 0.125), 0.0, 1.0)).rgb * 0.16;
+          float a = 0.7 * exp(-d / 0.9) + 0.3 * exp(-d / 3.6);
+          gl_FragColor = vec4(g * (uK * a), 1.0);
+        }`,
+    }));
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const i = r * COLS + c, pl = place(c, r);
@@ -234,8 +256,7 @@ export abstract class Panopticon extends Stage {
       m.compose(p.set(pl.x, pl.y, pl.z), q, s); this.screens.setMatrixAt(i, m);
       m.compose(p.set(pl.x - pl.n.x * 0.006, pl.y, pl.z - pl.n.z * 0.006), q, s); bez.setMatrixAt(i, m);
     }
-    m.compose(p.set(0, 0, -0.4), q.identity(), s); this.spill.setMatrixAt(0, m);
-    this.spill.setColorAt(0, this.spillCol.setRGB(0, 0, 0));
+    this.spill.position.set(0, 0, -0.4);
     this.screens.frustumCulled = false; bez.frustumCulled = false; this.spill.frustumCulled = false;
     this.screens.renderOrder = 2; bez.renderOrder = 1; this.spill.renderOrder = 0;
     this.three.add(bez, this.screens, this.spill);
@@ -313,13 +334,12 @@ export abstract class Panopticon extends Stage {
     this.applyRig(this.rig(t), t, this.sway(t));
     this.paintAtlas(t);
     const tc = Math.round(t * 30) / 30;
-    // the light the wall throws into the room: the mean glow of its screens tints the one soft plane behind it
-    const sc = this.spill.instanceColor!;
-    let gr = 0, gg = 0, gb = 0;
-    for (let rw = 0; rw < ROWS; rw++) for (let cl = 0; cl < COLS; cl++) { const g = this.glow(rw * COLS + cl, cl, rw, tc); gr += g[0]; gg += g[1]; gb += g[2]; }
-    const k = 5 / N_TILES;
-    sc.setXYZ(0, gr * k, gg * k, gb * k);
-    sc.needsUpdate = true;
+    // the light the wall throws into the room: every screen's glow goes into the 12 x 8 map that the one soft plane behind the wall reads
+    for (let rw = 0; rw < ROWS; rw++) for (let cl = 0; cl < COLS; cl++) {
+      const g = this.glow(rw * COLS + cl, cl, rw, tc), o = ((ROWS - 1 - rw) * COLS + cl) * 4;
+      this.glowMap[o] = Math.min(255, Math.round(g[0] * 1020)); this.glowMap[o + 1] = Math.min(255, Math.round(g[1] * 1020)); this.glowMap[o + 2] = Math.min(255, Math.round(g[2] * 1020)); this.glowMap[o + 3] = 255;
+    }
+    this.glowTex.needsUpdate = true;
     (this.screens.material as THREE.ShaderMaterial).uniforms.uGain!.value = 1.2 * this.wallGain(t);
     (this.screens.material as THREE.ShaderMaterial).uniforms.uTime!.value = t;
     (this.dust.material as THREE.ShaderMaterial).uniforms.uTime!.value = t;
@@ -400,22 +420,23 @@ export abstract class Panopticon extends Stage {
     });
   }
 
-  /** a source line above the captions: an optional ILLUSTRATION pill and a mono text */
-  srcTag(c: CanvasRenderingContext2D, s: string, a: number, illus = false, y = 944) {
+  /** a source line above the captions: an optional ILLUSTRATION pill and a mono text, on a solid plate so it never sits on UI text */
+  srcTag(c: CanvasRenderingContext2D, s: string, a: number, illus = false, y = 934) {
     if (a <= 0.01) return;
     c.save(); c.globalAlpha *= a;
-    const size = 19, sp = 2.4;
+    const size = 23, sp = 2.2;
     c.font = font(MONOM, size); c.letterSpacing = `${sp}px`;
-    const tw = c.measureText(s).width, pill = illus ? 190 : 0, total = tw + pill + (illus ? 18 : 0);
+    const tw = c.measureText(s).width, pill = illus ? 232 : 0, gap = illus ? 18 : 0, total = tw + pill + gap, pad = 22;
     let x = W / 2 - total / 2;
+    c.fillStyle = 'rgba(3,6,9,0.88)'; rr(c, x - pad, y - 31, total + 2 * pad, 46, 23); c.fill();
+    c.strokeStyle = 'rgba(160,190,210,0.2)'; c.lineWidth = 2; rr(c, x - pad, y - 31, total + 2 * pad, 46, 23); c.stroke();
     if (illus) {
-      c.fillStyle = 'rgba(244,170,60,0.16)'; rr(c, x, y - 21, pill, 32, 16); c.fill();
-      c.strokeStyle = 'rgba(244,170,60,0.85)'; c.lineWidth = 2; rr(c, x, y - 21, pill, 32, 16); c.stroke();
+      c.fillStyle = 'rgba(244,170,60,0.18)'; rr(c, x, y - 26, pill, 36, 18); c.fill();
+      c.strokeStyle = 'rgba(244,170,60,0.9)'; c.lineWidth = 2; rr(c, x, y - 26, pill, 36, 18); c.stroke();
       c.fillStyle = AMBER; c.textAlign = 'center'; c.fillText('ILLUSTRATION', x + pill / 2 + sp / 2, y + 1);
-      x += pill + 18;
+      x += pill + gap;
     }
-    c.textAlign = 'left'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.85)'; c.strokeText(s, x, y + 1);
-    c.fillStyle = 'rgba(190,205,215,0.95)'; c.fillText(s, x, y + 1);
+    c.textAlign = 'left'; c.fillStyle = 'rgba(205,218,226,0.97)'; c.fillText(s, x, y + 1);
     c.letterSpacing = '0px'; c.restore();
   }
 }

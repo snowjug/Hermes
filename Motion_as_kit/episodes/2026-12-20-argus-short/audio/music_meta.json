@@ -55,7 +55,9 @@
   33.057143,
   33.771429,
   34.485714,
-  35.2
+  35.2,
+  35.914286,
+  36.628571
  ],
  "downbeats": [
   0.2,
@@ -146,9 +148,9 @@
   {
    "name": "drop2",
    "start": 28.771429,
-   "end": 35.597,
+   "end": 37.025,
    "kind": "drop2",
-   "bars": 1,
+   "bars": 2,
    "bar0": 10,
    "bar_start": 28.771429,
    "intensity": [
@@ -160,13 +162,13 @@
  ],
  "drop_at": 20.2,
  "seed": 2012,
- "bars": 11,
+ "bars": 12,
  "bar_len": 2.857143,
  "beat_len": 0.714286,
  "swing": 0.55,
  "swing_level": "16",
- "duration": 35.597,
- "last_bar_line": 31.628571,
+ "duration": 37.025,
+ "last_bar_line": 34.485714,
  "tail": 2.0,
  "events": [
   {
@@ -227,12 +229,12 @@
   },
   {
    "type": "button",
-   "t": 31.628571,
-   "bar": 11
+   "t": 34.485714,
+   "bar": 12
   }
  ],
  "lufs": -13.99,
- "true_peak_db": -3.88,
+ "true_peak_db": -4.23,
  "engine": 3,
  "voice_dip_db": 3.0
 }

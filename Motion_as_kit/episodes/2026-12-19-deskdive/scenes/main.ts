@@ -13,7 +13,7 @@ import { keys, type Key } from '@engine/util';
 import { subscribe } from '@kit/_subscribe';
 import {
   Sonar, FOCUS, ASH, BONE, SIG, EMBER, AMBER, MONO, MONOM, MONOB, DISPW,
-  clamp, ease, lerp, TAU, pr, ob, win, lab, rgb, type PaneDef,
+  clamp, ease, lerp, TAU, pr, ob, win, lab, rgb, chip, type PaneDef,
 } from '@ep/sonar';
 import * as S from '@ep/ddscreen';
 import { PANE_Y, tabular, ring, paneBrain, paneModel, panePrivacy, paneTry, type Host } from '@ep/panes';
@@ -26,7 +26,7 @@ const TITLES: Record<number, [string, string]> = {
   2: ['LAYER 1', 'CAPTURE'], 3: ['LAYER 2', 'BRAIN'], 4: ['LAYER 3', 'GATE'], 5: ['LAYER 4', 'HANDS'],
   6: ['THE CATCH', 'THE MODEL'], 7: ['THE SMALL PRINT', 'WHAT LEAVES YOUR PC'], 8: ['FIRST DIVE', 'TRY IT'],
 };
-const REC = "RECREATED FROM README DEMO", BENCH = "PROJECT'S OWN BENCHMARK", NUMS = "PROJECT'S OWN NUMBERS", ILL = 'ILLUSTRATION';
+const REC = "RECREATED FROM README DEMO", BENCH = "RECREATED SCREEN · PROJECT'S NUMBER", NUMS = "PROJECT'S OWN NUMBERS · TOP-END PC", ILL = 'ILLUSTRATION';
 
 export default class DeskDiveVideo extends Sonar implements Host {
   override gaugeMax = 175;
@@ -80,7 +80,7 @@ export default class DeskDiveVideo extends Sonar implements Host {
   override camOff(t: number): [number, number] {
     return [0.55 * Math.sin(t * 0.23 + 0.8) + 0.25 * Math.sin(t * 0.41 + 2.1), 0.12 * Math.sin(t * 0.17)];
   }
-  override paneAlpha(t: number) { return 1 - clamp((t - (this.L[9]! - 0.2)) / 1.2); }
+  override paneAlpha(t: number) { return 1 - clamp((t - (this.L[9]! - 0.2)) / 0.8); }
   override rollAt(t: number) {
     const v = (this.camY(t + 0.05) - this.camY(t - 0.05)) / 0.1;
     const kick = t > this.s('any1') ? 0.14 * Math.pow(0.5, (t - this.s('any1')) / 0.16) * Math.cos((t - this.s('any1')) * 22) : 0;
@@ -118,6 +118,7 @@ export default class DeskDiveVideo extends Sonar implements Host {
     const t = f.t;
     this.hookTop(c, t);
     this.logoReveal(c, t);
+    this.slamLayers(c, t);
     this.titles(c, t);
     this.slamAny(c, t);
     this.gaugeLayers(c, t);
@@ -156,6 +157,30 @@ export default class DeskDiveVideo extends Sonar implements Host {
     c.restore();
     ring(c, t, t0 + 0.05, W / 2 - 150, 520, 360, SIG, 6, 1.0);
     if (fly < 1) lab(c, 'OPEN-SOURCE DESKTOP AGENT · RUST · MIT OR APACHE-2.0', W / 2, cy + 150, 28, MONOB, rgb(BONE, 0.9 * clamp(big) * (1 - fly)), { align: 'center', sp: 4 });
+    if (fly < 1) lab(c, '2,948 GITHUB STARS ON 18 DEC · CREATED 15 DEC 2026 · v0.3.0', W / 2, cy + 200, 26, MONOM, rgb(BONE, 0.8 * clamp(big - 0.3) * (1 - fly)), { align: 'center', sp: 3 });
+  }
+
+  /** the open loop, planted in the silent beat between "click." and "Layer one": the dive to the capture pane starts under it */
+  slamLayers(c: C, t: number) {
+    const t0 = this.dep[1]! - 0.1, age = t - t0;
+    if (age < 0 || age > 1.05) return;
+    const out = 1 - pr(t, t0 + 0.75, t0 + 1.05, ease.linear), dim = clamp(age / 0.15) * out;
+    c.save(); c.fillStyle = `rgba(3,9,15,${0.55 * dim})`; c.fillRect(0, 0, W, 1080);
+    const line = (s: string, ta: number, y: number, col: string) => {
+      const k = ease.outExpo(clamp((t - ta) / 0.18)), a = clamp((t - ta) / 0.05) * out;
+      if (a <= 0) return;
+      c.save(); c.globalAlpha = a; c.translate(W / 2, y); c.scale(1 + 0.3 * (1 - k), 1 + 0.3 * (1 - k)); c.rotate(-0.015 * (1 - k));
+      c.font = font(DISPW, 150); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 44; c.fillText(s, 0, 0);
+      c.restore();
+    };
+    line('FOUR LAYERS.', t0 + 0.02, 500, BONE);
+    line('ONE CATCH.', t0 + 0.34, 670, AMBER);
+    c.restore();
+  }
+
+  override capPlan(): number[][] {
+    return [[], [3, 4, 2, 3, 3, 4], [3, 3, 4, 4, 3], [4, 3, 2, 4, 4, 2, 3, 2, 5], [4, 4, 3, 4, 3, 5, 3],
+      [4, 3, 3, 4, 4, 2, 4], [3, 4, 4, 2, 5, 3, 3, 4, 2, 2], [3, 2, 3, 4, 3, 2, 4, 3, 3], [], []];
   }
 
   /** layer title top left: the kicker types on, the name rises letter by letter through a baseline mask while its tracking settles */
@@ -174,7 +199,7 @@ export default class DeskDiveVideo extends Sonar implements Host {
       c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = BONE;
       [...name].forEach((ch, j) => {
         const p = clamp((age - 0.08 - j * 0.04) / 0.5), dy = (1 - ease.outExpo(p)) * size * 1.05;
-        c.fillText(ch, 112 + measure(name.slice(0, j), DISPW, size, tr), 248 + dy);
+        c.fillText(ch, 112 + measure(name.slice(0, j), DISPW, size, tr) + size * 0.12 * (name.slice(0, j).split(' ').length - 1), 248 + dy);
       });
       c.restore();
     }
@@ -206,13 +231,13 @@ export default class DeskDiveVideo extends Sonar implements Host {
   /** the model's wait as a dive: depth = time. A stopwatch in fixed-width digits runs to 1,358.83 ms while the ruler turns into a to-scale millisecond ruler. */
   diveK(t: number) {
     const y = this.camY(t), yA = PANE_Y[5]! + FOCUS - 0.9, yB = PANE_Y[6]! + FOCUS;
-    if (t < this.dep[5]! || t > this.arr[6]! + 0.5) return 0;
+    if (t < this.dep[5]! || t > this.arr[6]! + 1.2) return 0;
     return clamp((yA - y) / (yA - yB));
   }
   diveHud(c: C, t: number) {
     const k = this.diveK(t), t0 = this.dep[5]!, t1 = this.arr[6]!;
-    if (t < t0 || t > t1 + 0.6) return;
-    const a = pr(t, t0 + 0.15, t0 + 0.6, ease.linear) * (1 - pr(t, t1 + 0.05, t1 + 0.4, ease.linear));
+    if (t < t0 || t > t1 + 1.0) return;
+    const a = pr(t, t0 + 0.15, t0 + 0.6, ease.linear) * (1 - pr(t, t1 + 0.45, t1 + 0.8, ease.linear));
     if (a <= 0.01) return;
     const ms = 1358.83 * k;
     c.save(); c.globalAlpha = a;
@@ -243,6 +268,11 @@ export default class DeskDiveVideo extends Sonar implements Host {
     c.fillStyle = AMBER; c.shadowColor = AMBER; c.shadowBlur = 18;
     c.beginPath(); c.moveTo(x - 3, my); c.lineTo(x - 26, my - 13); c.lineTo(x - 26, my + 13); c.closePath(); c.fill(); c.shadowBlur = 0;
     lab(c, 'MS', x - 26, y0 - 22, 20, MONOM, rgb(ASH, 1), { sp: 3 });
+    // "Those speeds are local": the three numbers to remember, big, popped in one after the other
+    ['5.74 ms · CAPTURE', '10–15 ms · CLICKS', '10.74 ms · STOP ACK'].forEach((s, i) => {
+      const k = ob(pr(t, this.s('local6', -0.1) + i * 0.15, this.s('local6', -0.1) + i * 0.15 + 0.35, ease.linear)) * (1 - pr(t, t1 - 0.6, t1 - 0.2, ease.linear));
+      if (k > 0) chip(c, s, [815, 1185, 1574][i]!, 300, { size: 26, line: rgb(SIG, 0.9), col: BONE, fill: 'rgba(3,9,15,0.85)', a: clamp(k), s: 0.9 + 0.1 * clamp(k) });
+    });
     c.restore();
   }
 
@@ -288,7 +318,7 @@ export default class DeskDiveVideo extends Sonar implements Host {
         c.font = font(DISPW, 78); c.textAlign = 'center'; c.fillStyle = SIG; c.shadowColor = SIG; c.shadowBlur = 36; c.fillText('YOU BRING THE BRAIN', 0, 0); c.restore();
       }
       lab(c, 'GITHUB.COM/LYMVISTA/DESKDIVE', W / 2, 568, 42, MONOB, BONE, { align: 'center', sp: 4 });
-      lab(c, '17 MB · FREE · OPEN SOURCE · MIT OR APACHE-2.0', W / 2, 626, 28, MONOM, rgb(EMBER, 1), { align: 'center', sp: 4 });
+      lab(c, 'ABOUT 17 MB (LINUX) · FREE · OPEN SOURCE · MIT OR APACHE-2.0', W / 2, 626, 28, MONOM, rgb(EMBER, 1), { align: 'center', sp: 4 });
       c.restore();
     }
     const ts = this.s('subscribe', -0.1);

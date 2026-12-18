@@ -2,1176 +2,1228 @@
  "source": "align_vo.py (wav2vec2-base-960h CTC)",
  "lines": [
   {
-   "text": "Why did your PC freeze yesterday afternoon? Task Manager's charts only show the last sixty seconds. This free app keeps thirty days by default.",
-   "start": 0.33,
-   "end": 10.18,
+   "text": "Your PC froze at five past three yesterday. Why? Task Manager's charts only show the last sixty seconds. This free app remembers thirty days by default.",
+   "start": 0.34,
+   "end": 10.46,
    "words": [
     {
-     "w": "Why",
-     "start": 0.33,
-     "end": 0.52
-    },
-    {
-     "w": "did",
-     "start": 0.52,
-     "end": 0.66
-    },
-    {
-     "w": "your",
-     "start": 0.66,
-     "end": 0.86
+     "w": "Your",
+     "start": 0.34,
+     "end": 0.54
     },
     {
      "w": "PC",
-     "start": 0.86,
-     "end": 1.38,
+     "start": 0.54,
+     "end": 0.98,
      "syl": [
       [
-       0.86,
-       1.04
+       0.54,
+       0.7
       ],
       [
-       1.04,
-       1.38
+       0.7,
+       0.98
       ]
      ]
     },
     {
-     "w": "freeze",
+     "w": "froze",
+     "start": 0.98,
+     "end": 1.28
+    },
+    {
+     "w": "at",
+     "start": 1.28,
+     "end": 1.38
+    },
+    {
+     "w": "five",
      "start": 1.38,
-     "end": 1.9
+     "end": 1.72
     },
     {
-     "w": "yesterday",
-     "start": 1.9,
-     "end": 2.46
+     "w": "past",
+     "start": 1.72,
+     "end": 1.99
     },
     {
-     "w": "afternoon?",
-     "start": 2.46,
-     "end": 2.98
+     "w": "three",
+     "start": 1.99,
+     "end": 2.28
+    },
+    {
+     "w": "yesterday.",
+     "start": 2.28,
+     "end": 2.8
+    },
+    {
+     "w": "Why?",
+     "start": 3.23,
+     "end": 3.74
     },
     {
      "w": "Task",
-     "start": 3.92,
-     "end": 4.28
+     "start": 4.23,
+     "end": 4.6
     },
     {
      "w": "Manager's",
-     "start": 4.28,
-     "end": 4.78
+     "start": 4.6,
+     "end": 5.08
     },
     {
      "w": "charts",
-     "start": 4.78,
-     "end": 5.17
-    },
-    {
-     "w": "only",
-     "start": 5.17,
+     "start": 5.08,
      "end": 5.48
     },
     {
-     "w": "show",
+     "w": "only",
      "start": 5.48,
-     "end": 5.74
+     "end": 5.8
+    },
+    {
+     "w": "show",
+     "start": 5.8,
+     "end": 6.04
     },
     {
      "w": "the",
-     "start": 5.74,
-     "end": 5.86
+     "start": 6.04,
+     "end": 6.16
     },
     {
      "w": "last",
-     "start": 5.86,
-     "end": 6.18
+     "start": 6.16,
+     "end": 6.52
     },
     {
      "w": "sixty",
-     "start": 6.18,
-     "end": 6.6
+     "start": 6.52,
+     "end": 6.88
     },
     {
      "w": "seconds.",
-     "start": 6.6,
-     "end": 7.1
+     "start": 6.88,
+     "end": 7.35
     },
     {
      "w": "This",
-     "start": 8.01,
-     "end": 8.28
+     "start": 8.11,
+     "end": 8.34
     },
     {
      "w": "free",
-     "start": 8.28,
-     "end": 8.54
+     "start": 8.34,
+     "end": 8.6
     },
     {
      "w": "app",
-     "start": 8.54,
-     "end": 8.74
+     "start": 8.6,
+     "end": 8.82
     },
     {
-     "w": "keeps",
-     "start": 8.74,
-     "end": 9.0
+     "w": "remembers",
+     "start": 8.82,
+     "end": 9.26
     },
     {
      "w": "thirty",
-     "start": 9.0,
-     "end": 9.32
+     "start": 9.26,
+     "end": 9.6
     },
     {
      "w": "days",
-     "start": 9.32,
-     "end": 9.64
+     "start": 9.6,
+     "end": 9.89
     },
     {
      "w": "by",
-     "start": 9.64,
-     "end": 9.82
+     "start": 9.89,
+     "end": 10.02
     },
     {
      "w": "default.",
-     "start": 9.82,
-     "end": 10.18
+     "start": 10.02,
+     "end": 10.46
     }
    ]
   },
   {
    "text": "It's called Argus, after the hundred-eyed giant of Greek myth: a Windows task manager written in Rust.",
    "start": 11.84,
-   "end": 17.48,
+   "end": 17.31,
    "words": [
     {
      "w": "It's",
      "start": 11.84,
-     "end": 12.06
+     "end": 12.02
     },
     {
      "w": "called",
-     "start": 12.06,
-     "end": 12.35
+     "start": 12.02,
+     "end": 12.42
     },
     {
      "w": "Argus,",
-     "start": 12.35,
-     "end": 12.88
+     "start": 12.42,
+     "end": 12.91
     },
     {
      "w": "after",
-     "start": 12.99,
-     "end": 13.24
+     "start": 12.91,
+     "end": 13.16
     },
     {
      "w": "the",
-     "start": 13.24,
-     "end": 13.36
+     "start": 13.16,
+     "end": 13.28
     },
     {
      "w": "hundred-eyed",
-     "start": 13.36,
-     "end": 13.98,
+     "start": 13.28,
+     "end": 13.9,
      "syl": [
       [
-       13.36,
-       13.66
+       13.28,
+       13.6
       ],
       [
-       13.66,
-       13.98
+       13.6,
+       13.9
       ]
      ]
     },
     {
      "w": "giant",
-     "start": 13.98,
-     "end": 14.32
+     "start": 13.9,
+     "end": 14.24
     },
     {
      "w": "of",
-     "start": 14.32,
-     "end": 14.46
+     "start": 14.24,
+     "end": 14.39
     },
     {
      "w": "Greek",
-     "start": 14.46,
-     "end": 14.73
+     "start": 14.39,
+     "end": 14.63
     },
     {
      "w": "myth:",
-     "start": 14.73,
-     "end": 14.97
+     "start": 14.63,
+     "end": 15.28
     },
     {
      "w": "a",
-     "start": 15.37,
-     "end": 15.48
+     "start": 15.28,
+     "end": 15.36
     },
     {
      "w": "Windows",
-     "start": 15.48,
-     "end": 15.86
+     "start": 15.36,
+     "end": 15.74
     },
     {
      "w": "task",
-     "start": 15.86,
-     "end": 16.23
+     "start": 15.74,
+     "end": 16.08
     },
     {
      "w": "manager",
-     "start": 16.23,
-     "end": 16.68
+     "start": 16.08,
+     "end": 16.52
     },
     {
      "w": "written",
-     "start": 16.68,
-     "end": 17.02
+     "start": 16.52,
+     "end": 16.86
     },
     {
      "w": "in",
-     "start": 17.02,
-     "end": 17.16
+     "start": 16.86,
+     "end": 17.0
     },
     {
      "w": "Rust.",
-     "start": 17.16,
-     "end": 17.48
+     "start": 17.0,
+     "end": 17.31
     }
    ]
   },
   {
-   "text": "Open History and pick a time range. Click any moment on the chart, and it shows the busiest processes at that time.",
-   "start": 18.83,
-   "end": 25.99,
+   "text": "Open History and pick a time range. Click any moment, and it shows the likely culprit: the busiest processes at that time.",
+   "start": 18.32,
+   "end": 25.66,
    "words": [
     {
      "w": "Open",
-     "start": 18.83,
-     "end": 19.22
+     "start": 18.32,
+     "end": 18.62
     },
     {
      "w": "History",
-     "start": 19.22,
-     "end": 19.78
+     "start": 18.62,
+     "end": 19.07
     },
     {
      "w": "and",
-     "start": 19.78,
-     "end": 19.89
+     "start": 19.07,
+     "end": 19.22
     },
     {
      "w": "pick",
-     "start": 19.89,
-     "end": 20.14
+     "start": 19.22,
+     "end": 19.42
     },
     {
      "w": "a",
-     "start": 20.14,
-     "end": 20.18
+     "start": 19.42,
+     "end": 19.46
     },
     {
      "w": "time",
-     "start": 20.18,
-     "end": 20.58
+     "start": 19.46,
+     "end": 19.86
     },
     {
      "w": "range.",
-     "start": 20.58,
-     "end": 21.03
+     "start": 19.86,
+     "end": 20.32
     },
     {
      "w": "Click",
-     "start": 21.92,
-     "end": 22.22
+     "start": 21.08,
+     "end": 21.3
     },
     {
      "w": "any",
-     "start": 22.22,
-     "end": 22.42
+     "start": 21.3,
+     "end": 21.5
     },
     {
-     "w": "moment",
-     "start": 22.42,
-     "end": 22.78
-    },
-    {
-     "w": "on",
-     "start": 22.78,
-     "end": 22.88
-    },
-    {
-     "w": "the",
-     "start": 22.88,
-     "end": 23.0
-    },
-    {
-     "w": "chart,",
-     "start": 23.0,
-     "end": 23.29
+     "w": "moment,",
+     "start": 21.5,
+     "end": 21.92
     },
     {
      "w": "and",
-     "start": 23.58,
-     "end": 23.76
+     "start": 21.92,
+     "end": 22.1
     },
     {
      "w": "it",
-     "start": 23.76,
-     "end": 23.88
+     "start": 22.1,
+     "end": 22.22
     },
     {
      "w": "shows",
-     "start": 23.88,
-     "end": 24.14
+     "start": 22.22,
+     "end": 22.53
     },
     {
      "w": "the",
-     "start": 24.14,
-     "end": 24.26
+     "start": 22.53,
+     "end": 22.68
+    },
+    {
+     "w": "likely",
+     "start": 22.68,
+     "end": 23.01
+    },
+    {
+     "w": "culprit:",
+     "start": 23.01,
+     "end": 23.44
+    },
+    {
+     "w": "the",
+     "start": 23.78,
+     "end": 23.88
     },
     {
      "w": "busiest",
-     "start": 24.26,
-     "end": 24.69
+     "start": 23.88,
+     "end": 24.32
     },
     {
      "w": "processes",
-     "start": 24.69,
-     "end": 25.32
+     "start": 24.32,
+     "end": 24.94
     },
     {
      "w": "at",
-     "start": 25.32,
-     "end": 25.43
+     "start": 24.94,
+     "end": 25.06
     },
     {
      "w": "that",
-     "start": 25.43,
-     "end": 25.64
+     "start": 25.06,
+     "end": 25.24
     },
     {
      "w": "time.",
-     "start": 25.64,
-     "end": 25.99
+     "start": 25.24,
+     "end": 25.66
     }
    ]
   },
   {
-   "text": "Every five seconds it records CPU, memory, disk, network and GPU readings, plus the busiest processes.",
-   "start": 27.45,
-   "end": 33.76,
+   "text": "Every five seconds it records CPU, memory, disk, network and GPU, plus the busiest processes.",
+   "start": 26.84,
+   "end": 32.72,
    "words": [
     {
      "w": "Every",
-     "start": 27.45,
-     "end": 27.7
+     "start": 26.84,
+     "end": 27.1
     },
     {
      "w": "five",
-     "start": 27.7,
-     "end": 28.0
+     "start": 27.1,
+     "end": 27.4
     },
     {
      "w": "seconds",
-     "start": 28.0,
-     "end": 28.36
+     "start": 27.4,
+     "end": 27.76
     },
     {
      "w": "it",
-     "start": 28.36,
-     "end": 28.42
+     "start": 27.76,
+     "end": 27.84
     },
     {
      "w": "records",
-     "start": 28.42,
-     "end": 28.84
+     "start": 27.84,
+     "end": 28.24
     },
     {
      "w": "CPU,",
-     "start": 28.84,
-     "end": 29.46,
+     "start": 28.24,
+     "end": 28.86,
      "syl": [
       [
-       28.84,
-       29.04
+       28.24,
+       28.44
       ],
       [
-       29.04,
-       29.34
+       28.44,
+       28.72
       ],
       [
-       29.34,
-       29.46
+       28.72,
+       28.86
       ]
      ]
     },
     {
      "w": "memory,",
-     "start": 29.66,
-     "end": 30.11
+     "start": 29.04,
+     "end": 29.57
     },
     {
      "w": "disk,",
-     "start": 30.22,
-     "end": 30.6
+     "start": 29.57,
+     "end": 29.93
     },
     {
      "w": "network",
-     "start": 30.6,
-     "end": 31.12
+     "start": 29.93,
+     "end": 30.4
     },
     {
      "w": "and",
-     "start": 31.12,
-     "end": 31.32
+     "start": 30.4,
+     "end": 30.5
     },
     {
-     "w": "GPU",
-     "start": 31.32,
-     "end": 31.76,
+     "w": "GPU,",
+     "start": 30.5,
+     "end": 31.11,
      "syl": [
       [
-       31.32,
-       31.39
+       30.5,
+       30.67
       ],
       [
-       31.39,
-       31.66
+       30.67,
+       30.96
       ],
       [
-       31.66,
-       31.76
+       30.96,
+       31.11
       ]
      ]
     },
     {
-     "w": "readings,",
-     "start": 31.76,
-     "end": 32.22
-    },
-    {
      "w": "plus",
-     "start": 32.37,
-     "end": 32.59
+     "start": 31.24,
+     "end": 31.5
     },
     {
      "w": "the",
-     "start": 32.59,
-     "end": 32.7
+     "start": 31.5,
+     "end": 31.6
     },
     {
      "w": "busiest",
-     "start": 32.7,
-     "end": 33.1
+     "start": 31.6,
+     "end": 32.0
     },
     {
      "w": "processes.",
-     "start": 33.1,
-     "end": 33.76
+     "start": 32.0,
+     "end": 32.72
     }
    ]
   },
   {
    "text": "A file won't delete? Drag it onto the window, and Argus lists the processes holding it open.",
-   "start": 34.92,
-   "end": 40.9,
+   "start": 33.76,
+   "end": 39.3,
    "words": [
     {
      "w": "A",
-     "start": 34.92,
-     "end": 35.12
+     "start": 33.76,
+     "end": 33.92
     },
     {
      "w": "file",
-     "start": 35.12,
-     "end": 35.46
+     "start": 33.92,
+     "end": 34.26
     },
     {
      "w": "won't",
-     "start": 35.46,
-     "end": 35.74
+     "start": 34.26,
+     "end": 34.54
     },
     {
      "w": "delete?",
-     "start": 35.74,
-     "end": 36.1
+     "start": 34.54,
+     "end": 34.86
     },
     {
      "w": "Drag",
-     "start": 37.08,
-     "end": 37.4
+     "start": 35.62,
+     "end": 35.92
     },
     {
      "w": "it",
-     "start": 37.4,
-     "end": 37.48
+     "start": 35.92,
+     "end": 36.0
     },
     {
      "w": "onto",
-     "start": 37.48,
-     "end": 37.66
+     "start": 36.0,
+     "end": 36.18
     },
     {
      "w": "the",
-     "start": 37.66,
-     "end": 37.76
+     "start": 36.18,
+     "end": 36.28
     },
     {
      "w": "window,",
-     "start": 37.76,
-     "end": 38.13
+     "start": 36.28,
+     "end": 36.68
     },
     {
      "w": "and",
-     "start": 38.39,
-     "end": 38.62
+     "start": 36.93,
+     "end": 37.1
     },
     {
      "w": "Argus",
-     "start": 38.62,
-     "end": 38.94
+     "start": 37.1,
+     "end": 37.4
     },
     {
      "w": "lists",
-     "start": 38.94,
-     "end": 39.2
+     "start": 37.4,
+     "end": 37.7
     },
     {
      "w": "the",
-     "start": 39.2,
-     "end": 39.34
+     "start": 37.7,
+     "end": 37.8
     },
     {
      "w": "processes",
-     "start": 39.34,
-     "end": 39.98
+     "start": 37.8,
+     "end": 38.42
     },
     {
      "w": "holding",
-     "start": 39.98,
-     "end": 40.3
+     "start": 38.42,
+     "end": 38.78
     },
     {
      "w": "it",
-     "start": 40.3,
-     "end": 40.42
+     "start": 38.78,
+     "end": 38.84
     },
     {
      "w": "open.",
-     "start": 40.42,
-     "end": 40.9
+     "start": 38.84,
+     "end": 39.3
     }
    ]
   },
   {
-   "text": "Port 8080 already in use? Search it, see which process owns it, and close the connection.",
-   "start": 41.87,
-   "end": 48.04,
+   "text": "Port 8080 already in use? Search it, see which process owns it, and end it or close the connection.",
+   "start": 40.11,
+   "end": 46.26,
    "words": [
     {
      "w": "Port",
-     "start": 41.87,
-     "end": 42.16
+     "start": 40.11,
+     "end": 40.4
     },
     {
      "w": "8080",
-     "start": 42.16,
-     "end": 42.96,
+     "start": 40.4,
+     "end": 41.16,
      "syl": [
       [
-       42.16,
-       42.5
+       40.4,
+       40.72
       ],
       [
-       42.5,
-       42.96
+       40.72,
+       41.16
       ]
      ]
     },
     {
      "w": "already",
-     "start": 42.96,
-     "end": 43.32
+     "start": 41.16,
+     "end": 41.56
     },
     {
      "w": "in",
-     "start": 43.32,
-     "end": 43.54
+     "start": 41.56,
+     "end": 41.7
     },
     {
      "w": "use?",
-     "start": 43.54,
-     "end": 43.99
+     "start": 41.7,
+     "end": 42.11
     },
     {
      "w": "Search",
-     "start": 44.71,
-     "end": 45.14
+     "start": 42.7,
+     "end": 43.1
     },
     {
      "w": "it,",
-     "start": 45.14,
-     "end": 45.32
+     "start": 43.1,
+     "end": 43.28
     },
     {
      "w": "see",
-     "start": 45.32,
-     "end": 45.46
+     "start": 43.28,
+     "end": 43.42
     },
     {
      "w": "which",
-     "start": 45.46,
-     "end": 45.68
+     "start": 43.42,
+     "end": 43.64
     },
     {
      "w": "process",
-     "start": 45.68,
-     "end": 46.22
+     "start": 43.64,
+     "end": 44.14
     },
     {
      "w": "owns",
-     "start": 46.22,
-     "end": 46.48
+     "start": 44.14,
+     "end": 44.32
     },
     {
      "w": "it,",
-     "start": 46.48,
-     "end": 46.56
+     "start": 44.32,
+     "end": 44.76
     },
     {
      "w": "and",
-     "start": 46.77,
-     "end": 46.92
+     "start": 44.76,
+     "end": 44.92
+    },
+    {
+     "w": "end",
+     "start": 44.92,
+     "end": 45.1
+    },
+    {
+     "w": "it",
+     "start": 45.1,
+     "end": 45.22
+    },
+    {
+     "w": "or",
+     "start": 45.22,
+     "end": 45.36
     },
     {
      "w": "close",
-     "start": 46.92,
-     "end": 47.18
+     "start": 45.36,
+     "end": 45.6
     },
     {
      "w": "the",
-     "start": 47.18,
-     "end": 47.28
+     "start": 45.6,
+     "end": 45.72
     },
     {
      "w": "connection.",
-     "start": 47.28,
-     "end": 48.04
+     "start": 45.72,
+     "end": 46.26
     }
    ]
   },
   {
-   "text": "By the project's own benchmark, a cold start takes 739 milliseconds, against almost three seconds for Task Manager. Sorting by process ID takes 52 milliseconds against 871.",
-   "start": 48.8,
-   "end": 61.95,
+   "text": "By the project's own benchmark, a cold start takes 739 milliseconds, against almost three seconds for Task Manager. Sorting by process ID takes 52 against 871.",
+   "start": 47.61,
+   "end": 59.64,
    "words": [
     {
      "w": "By",
-     "start": 48.8,
-     "end": 48.92
+     "start": 47.61,
+     "end": 47.78
     },
     {
      "w": "the",
-     "start": 48.92,
-     "end": 49.04
+     "start": 47.78,
+     "end": 47.9
     },
     {
      "w": "project's",
-     "start": 49.04,
-     "end": 49.54
+     "start": 47.9,
+     "end": 48.36
     },
     {
      "w": "own",
-     "start": 49.54,
-     "end": 49.74
+     "start": 48.36,
+     "end": 48.56
     },
     {
      "w": "benchmark,",
-     "start": 49.74,
-     "end": 50.25
+     "start": 48.56,
+     "end": 49.07
     },
     {
      "w": "a",
-     "start": 50.61,
-     "end": 50.68
+     "start": 49.41,
+     "end": 49.47
     },
     {
      "w": "cold",
-     "start": 50.68,
-     "end": 51.1
+     "start": 49.47,
+     "end": 49.9
     },
     {
      "w": "start",
-     "start": 51.1,
-     "end": 51.41
+     "start": 49.9,
+     "end": 50.2
     },
     {
      "w": "takes",
-     "start": 51.41,
-     "end": 51.7
+     "start": 50.2,
+     "end": 50.5
     },
     {
      "w": "739",
-     "start": 51.7,
-     "end": 52.8,
+     "start": 50.5,
+     "end": 51.58,
      "syl": [
       [
-       51.7,
-       51.98
+       50.5,
+       50.76
       ],
       [
-       51.98,
-       52.26
+       50.76,
+       51.06
       ],
       [
-       52.26,
-       52.56
+       51.06,
+       51.34
       ],
       [
-       52.56,
-       52.8
+       51.34,
+       51.58
       ]
      ]
     },
     {
      "w": "milliseconds,",
-     "start": 52.8,
-     "end": 53.46
+     "start": 51.58,
+     "end": 52.25
     },
     {
      "w": "against",
-     "start": 53.74,
-     "end": 54.12
+     "start": 52.51,
+     "end": 52.88
     },
     {
      "w": "almost",
-     "start": 54.12,
-     "end": 54.46
+     "start": 52.88,
+     "end": 53.19
     },
     {
      "w": "three",
-     "start": 54.46,
-     "end": 54.68
+     "start": 53.19,
+     "end": 53.42
     },
     {
      "w": "seconds",
-     "start": 54.68,
-     "end": 55.06
+     "start": 53.42,
+     "end": 53.8
     },
     {
      "w": "for",
-     "start": 55.06,
-     "end": 55.19
+     "start": 53.8,
+     "end": 53.93
     },
     {
      "w": "Task",
-     "start": 55.19,
-     "end": 55.54
+     "start": 53.93,
+     "end": 54.27
     },
     {
      "w": "Manager.",
-     "start": 55.54,
-     "end": 56.0
+     "start": 54.27,
+     "end": 54.72
     },
     {
      "w": "Sorting",
-     "start": 56.89,
-     "end": 57.32
+     "start": 55.44,
+     "end": 55.84
     },
     {
      "w": "by",
-     "start": 57.32,
-     "end": 57.52
+     "start": 55.84,
+     "end": 56.04
     },
     {
      "w": "process",
-     "start": 57.52,
-     "end": 58.17
+     "start": 56.04,
+     "end": 56.65
     },
     {
      "w": "ID",
-     "start": 58.17,
-     "end": 58.72,
+     "start": 56.65,
+     "end": 57.14,
      "syl": [
       [
-       58.17,
-       58.34
+       56.65,
+       56.82
       ],
       [
-       58.34,
-       58.72
+       56.82,
+       57.14
       ]
      ]
     },
     {
      "w": "takes",
-     "start": 58.72,
-     "end": 59.04
+     "start": 57.14,
+     "end": 57.46
     },
     {
      "w": "52",
-     "start": 59.04,
-     "end": 59.54,
+     "start": 57.46,
+     "end": 58.14,
      "syl": [
       [
-       59.04,
-       59.33
+       57.46,
+       57.77
       ],
       [
-       59.33,
-       59.54
+       57.77,
+       58.14
       ]
      ]
     },
     {
-     "w": "milliseconds",
-     "start": 59.54,
-     "end": 60.32
-    },
-    {
      "w": "against",
-     "start": 60.32,
-     "end": 60.77
+     "start": 58.14,
+     "end": 58.52
     },
     {
      "w": "871.",
-     "start": 60.77,
-     "end": 61.95,
+     "start": 58.52,
+     "end": 59.64,
      "syl": [
       [
-       60.77,
-       61.0
+       58.52,
+       58.74
       ],
       [
-       61.0,
-       61.29
+       58.74,
+       59.02
       ],
       [
-       61.29,
-       61.66
+       59.02,
+       59.38
       ],
       [
-       61.66,
-       61.95
+       59.38,
+       59.64
       ]
      ]
     }
    ]
   },
   {
-   "text": "Now the catch. It's Windows only, and the official releases aren't code-signed yet. The benchmark is the author's own, on two PCs and an older build. And history only records while Argus is running.",
-   "start": 63.19,
-   "end": 76.72,
+   "text": "Now the catch. It's Windows only, and the official releases aren't code-signed yet. The benchmark is the author's own, on two PCs and an older build. And history only records while Argus is running, so install it before the next freeze.",
+   "start": 60.88,
+   "end": 75.28,
    "words": [
     {
      "w": "Now",
-     "start": 63.19,
-     "end": 63.54
+     "start": 60.88,
+     "end": 61.2
     },
     {
      "w": "the",
-     "start": 63.54,
-     "end": 63.66
+     "start": 61.2,
+     "end": 61.32
     },
     {
      "w": "catch.",
-     "start": 63.66,
-     "end": 64.54
+     "start": 61.32,
+     "end": 62.16
     },
     {
      "w": "It's",
-     "start": 64.95,
-     "end": 65.14
+     "start": 62.41,
+     "end": 62.62
     },
     {
      "w": "Windows",
-     "start": 65.14,
-     "end": 65.62
+     "start": 62.62,
+     "end": 63.1
     },
     {
      "w": "only,",
-     "start": 65.62,
-     "end": 66.07
+     "start": 63.1,
+     "end": 63.53
     },
     {
      "w": "and",
-     "start": 66.07,
-     "end": 66.22
+     "start": 63.53,
+     "end": 63.66
     },
     {
      "w": "the",
-     "start": 66.22,
-     "end": 66.34
+     "start": 63.66,
+     "end": 63.76
     },
     {
      "w": "official",
-     "start": 66.34,
-     "end": 66.7
+     "start": 63.76,
+     "end": 64.12
     },
     {
      "w": "releases",
-     "start": 66.7,
-     "end": 67.24
+     "start": 64.12,
+     "end": 64.62
     },
     {
      "w": "aren't",
-     "start": 67.24,
-     "end": 67.52
+     "start": 64.62,
+     "end": 64.85
     },
     {
      "w": "code-signed",
-     "start": 67.52,
-     "end": 68.12,
+     "start": 64.85,
+     "end": 65.49,
      "syl": [
       [
-       67.52,
-       67.76
+       64.85,
+       65.16
       ],
       [
-       67.76,
-       68.12
+       65.16,
+       65.49
       ]
      ]
     },
     {
      "w": "yet.",
-     "start": 68.12,
-     "end": 68.31
+     "start": 65.49,
+     "end": 65.69
     },
     {
      "w": "The",
-     "start": 69.34,
-     "end": 69.5
+     "start": 66.55,
+     "end": 66.7
     },
     {
      "w": "benchmark",
-     "start": 69.5,
-     "end": 70.04
+     "start": 66.7,
+     "end": 67.26
     },
     {
      "w": "is",
-     "start": 70.04,
-     "end": 70.13
+     "start": 67.26,
+     "end": 67.32
     },
     {
      "w": "the",
-     "start": 70.13,
-     "end": 70.3
+     "start": 67.32,
+     "end": 67.48
     },
     {
      "w": "author's",
-     "start": 70.3,
-     "end": 70.62
+     "start": 67.48,
+     "end": 67.8
     },
     {
      "w": "own,",
-     "start": 70.62,
-     "end": 70.89
+     "start": 67.8,
+     "end": 68.1
     },
     {
      "w": "on",
-     "start": 71.1,
-     "end": 71.28
+     "start": 68.21,
+     "end": 68.36
     },
     {
      "w": "two",
-     "start": 71.28,
-     "end": 71.48
+     "start": 68.36,
+     "end": 68.6
     },
     {
      "w": "PCs",
-     "start": 71.48,
-     "end": 72.3,
+     "start": 68.6,
+     "end": 69.38,
      "syl": [
       [
-       71.48,
-       71.78
+       68.6,
+       68.88
       ],
       [
-       71.78,
-       72.12
+       68.88,
+       69.2
       ],
       [
-       72.12,
-       72.3
+       69.2,
+       69.38
       ]
      ]
     },
     {
      "w": "and",
-     "start": 72.3,
-     "end": 72.4
+     "start": 69.38,
+     "end": 69.48
     },
     {
      "w": "an",
-     "start": 72.4,
-     "end": 72.54
+     "start": 69.48,
+     "end": 69.58
     },
     {
      "w": "older",
-     "start": 72.54,
-     "end": 72.8
+     "start": 69.58,
+     "end": 69.86
     },
     {
      "w": "build.",
-     "start": 72.8,
-     "end": 73.13
+     "start": 69.86,
+     "end": 70.19
     },
     {
      "w": "And",
-     "start": 74.09,
-     "end": 74.24
+     "start": 70.95,
+     "end": 71.06
     },
     {
      "w": "history",
-     "start": 74.24,
-     "end": 74.68
+     "start": 71.06,
+     "end": 71.46
     },
     {
      "w": "only",
-     "start": 74.68,
-     "end": 74.98
+     "start": 71.46,
+     "end": 71.76
     },
     {
      "w": "records",
-     "start": 74.98,
-     "end": 75.54
+     "start": 71.76,
+     "end": 72.2
     },
     {
      "w": "while",
-     "start": 75.54,
-     "end": 75.88
+     "start": 72.2,
+     "end": 72.44
     },
     {
      "w": "Argus",
-     "start": 75.88,
-     "end": 76.22
+     "start": 72.44,
+     "end": 72.74
     },
     {
      "w": "is",
-     "start": 76.22,
-     "end": 76.36
+     "start": 72.74,
+     "end": 72.88
     },
     {
-     "w": "running.",
-     "start": 76.36,
-     "end": 76.72
+     "w": "running,",
+     "start": 72.88,
+     "end": 73.25
+    },
+    {
+     "w": "so",
+     "start": 73.44,
+     "end": 73.66
+    },
+    {
+     "w": "install",
+     "start": 73.66,
+     "end": 74.08
+    },
+    {
+     "w": "it",
+     "start": 74.08,
+     "end": 74.15
+    },
+    {
+     "w": "before",
+     "start": 74.15,
+     "end": 74.46
+    },
+    {
+     "w": "the",
+     "start": 74.46,
+     "end": 74.56
+    },
+    {
+     "w": "next",
+     "start": 74.56,
+     "end": 74.86
+    },
+    {
+     "w": "freeze.",
+     "start": 74.86,
+     "end": 75.28
     }
    ]
   },
   {
-   "text": "That's Argus: free, open source under the AGPL, and it remembers. Subscribe for a new tool every day.",
-   "start": 78.18,
-   "end": 85.2,
+   "text": "That's Argus: free, open source, over twenty-five thousand GitHub stars, and it remembers. Subscribe for a new tool every day.",
+   "start": 76.45,
+   "end": 84.11,
    "words": [
     {
      "w": "That's",
-     "start": 78.18,
-     "end": 78.54
+     "start": 76.45,
+     "end": 76.76
     },
     {
      "w": "Argus:",
-     "start": 78.54,
-     "end": 78.97
+     "start": 76.76,
+     "end": 77.22
     },
     {
      "w": "free,",
-     "start": 78.97,
-     "end": 79.34
+     "start": 77.22,
+     "end": 77.51
     },
     {
      "w": "open",
-     "start": 79.34,
-     "end": 79.74
+     "start": 77.51,
+     "end": 77.9
     },
     {
-     "w": "source",
-     "start": 79.74,
-     "end": 80.06
+     "w": "source,",
+     "start": 77.9,
+     "end": 78.41
     },
     {
-     "w": "under",
-     "start": 80.06,
-     "end": 80.36
+     "w": "over",
+     "start": 78.41,
+     "end": 78.66
     },
     {
-     "w": "the",
-     "start": 80.36,
-     "end": 80.44
-    },
-    {
-     "w": "AGPL,",
-     "start": 80.44,
-     "end": 81.09,
+     "w": "twenty-five",
+     "start": 78.66,
+     "end": 79.22,
      "syl": [
       [
-       80.44,
-       80.5
+       78.66,
+       78.93
       ],
       [
-       80.5,
-       80.6
-      ],
-      [
-       80.6,
-       80.86
-      ],
-      [
-       80.86,
-       81.09
+       78.93,
+       79.22
       ]
      ]
     },
     {
+     "w": "thousand",
+     "start": 79.22,
+     "end": 79.58
+    },
+    {
+     "w": "GitHub",
+     "start": 79.58,
+     "end": 79.94
+    },
+    {
+     "w": "stars,",
+     "start": 79.94,
+     "end": 80.39
+    },
+    {
      "w": "and",
-     "start": 81.22,
-     "end": 81.36
+     "start": 80.39,
+     "end": 80.61
     },
     {
      "w": "it",
-     "start": 81.36,
-     "end": 81.42
+     "start": 80.61,
+     "end": 80.72
     },
     {
      "w": "remembers.",
-     "start": 81.42,
-     "end": 82.1
+     "start": 80.72,
+     "end": 81.36
     },
     {
      "w": "Subscribe",
-     "start": 82.95,
-     "end": 83.62
+     "start": 82.06,
+     "end": 82.72
     },
     {
      "w": "for",
-     "start": 83.62,
-     "end": 83.74
+     "start": 82.72,
+     "end": 82.84
     },
     {
      "w": "a",
-     "start": 83.74,
-     "end": 83.78
+     "start": 82.84,
+     "end": 82.88
     },
     {
      "w": "new",
-     "start": 83.78,
-     "end": 83.98
+     "start": 82.88,
+     "end": 83.04
     },
     {
      "w": "tool",
-     "start": 83.98,
-     "end": 84.44
+     "start": 83.04,
+     "end": 83.54
     },
     {
      "w": "every",
-     "start": 84.44,
-     "end": 84.7
+     "start": 83.54,
+     "end": 83.78
     },
     {
      "w": "day.",
-     "start": 84.7,
-     "end": 85.2
+     "start": 83.78,
+     "end": 84.11
     }
    ]
   }

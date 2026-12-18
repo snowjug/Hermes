@@ -1,0 +1,16 @@
+{
+  "title": "Liquid Glass UI: Free React Buttons That Bend Light",
+  "description": "Liquid Glass UI: 20 free React components made of glass. Buttons that bend light, and one has an arrow that melts.\nRepo (MIT): https://github.com/bilalgursen/liquid-glass · Docs and demos: https://liquidglass.onemorethink.dev\n\nLiquid Glass UI is an MIT-licensed kit where every component is drawn in WebGL and named for the single thing it does. This video shows five of the twenty from the project's own docs, how you install it, and the catches.\n\nWhat you see\n• Press (GlassButton): swells under your pointer and bends the page behind it.\n• Merge (GlassActionButton): the arrow is a separate droplet of glass that melts into the button.\n• Travel (GlassTabs): the selection is a lens that slides across, bending every label it passes.\n• Drag (GlassSlideToConfirm): pull the glass thumb to the end to confirm; let go early and it springs back.\n• Hold (GlassCard): a frosted card whose rim bends whatever slides behind it.\n• Also in the set: dialogs, toasts, date wheels and more (20 components plus one function, per the README).\n\nInstall\nIt is not an npm package: one command copies the files into your project and they are yours (MIT). The command also adds @ui-sdk/core and @ui-sdk/react, pinned at 0.1.0-beta.13.\nnpx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json\n\nThe catch\n• It needs React 19 and Tailwind CSS 4 (plus an @/ import alias). Vue, Svelte, Solid and Angular are listed as coming soon.\n• 16 of the 20 components need UI SDK, which the project's own docs call a beta.\n• Open issue 112 (as of 18 Dec 2026): without WebGL2 the Switch, Checkbox and RangeSlider draw no control at all, and the maintainer agrees.\n• Other open reports, not independently checked: no visible keyboard focus on a few controls (issue 159) and high GPU use on one Mac (issue 128).\n• It is one person's project.\n\nChapters\n0:00 Buttons that bend light\n0:14 Press and Merge\n0:25 Travel, Drag and Hold\n0:42 Install with one shadcn command\n0:59 The catch: React 19, Tailwind 4, beta SDK\n\nSource: https://github.com/bilalgursen/liquid-glass (MIT, 7,217 GitHub stars on 18 Dec 2026)\nWebsite: https://liquidglass.onemorethink.dev (docs and demos)\nFacts from the project's README, docs and open issues, checked 18 Dec 2026.\nAI voice (Kokoro), AI music. Animated in code: every glass component in this video is an illustration recreated from the project's docs, not the project's own footage. Not affiliated with Liquid Glass UI or its author.\n\nSubscribe for a new tool every day.\n\n#LiquidGlassUI #React #OpenSource",
+  "tags": [
+    "Liquid Glass UI",
+    "liquid glass react",
+    "liquid glass",
+    "React components",
+    "React 19",
+    "Tailwind CSS 4",
+    "WebGL",
+    "glassmorphism",
+    "shadcn",
+    "open source UI kit"
+  ]
+}

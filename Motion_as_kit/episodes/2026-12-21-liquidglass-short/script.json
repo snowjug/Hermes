@@ -1,6 +1,6 @@
 {
- "title": "Watch This Free React Button Melt: Liquid Glass UI",
- "notes": "SCRIPT v2 (builder b-lg-short, Sat 19 Dec 2026 ~00:40 IST; v1 by b-lg is kept in batch/liquidglass/short-work/script.v1.json). ONE idea: this UI is made of real glass, and glass bends what is behind it; the Short shows it three ways (the droplet that melts, the lens that travels, the thumb that is a bead) and loops: the last line 'Watch it melt again.' and the last frame (the droplet splits off again) feed the first line and the first frame. Facts (full table with source URLs: batch/liquidglass/FACTS.md, rows re-checked live 19 Dec 2026): G1 README 'Glass components for React, drawn in WebGL2, with behaviour from UI SDK ... MIT' and 'built and maintained by one person' (= 'free', 'drawn in WebGL', 'one person's project'); G4 README table = 20 components + the sweepPage function ('twenty ... components'); G6 'Requirements: React 19, Tailwind CSS v4, an @/ alias. Vue, Svelte, Solid and Angular are coming soon.'; G7 16 of the 20 components are marked 'Needs @ui-sdk/core and @ui-sdk/react' and the docs say 'UI SDK is in beta and its API may still change' (= 'most parts lean on a beta SDK'); G12 docs/action-button: 'Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.' / 'The droplet stretches back on a gooey bridge and melts into the body' / pendingLabel 'Deploying', successLabel 'Deployed' / 'Start over: change resetKey and the droplet splits off again'; G13 docs/tabs: 'the highlight leaves its option, becomes clear glass that bends the labels it passes'; G14 docs/slide-to-confirm: 'Drag its glass thumb to the end to run one deliberate action; let go early and it springs back'; G8 open issue #112 (Switch, Checkbox and RangeSlider draw nothing without WebGL2, the maintainer agrees) and G9 open issue #159 (no visible keyboard focus on GlassButton, GlassSelect, GlassDropdownMenu; the reporter's own check, not independently reproduced) are on the catch card, attributed. NOT claimed: any fps/GPU figure, 'the only gooey effect', 'every control has a CSS fallback', 'all keyboard focus is visible', anything about other products. Everything on screen is an ILLUSTRATION recreated from the docs' descriptions and demo labels (Deploy to production / Deploying / Deployed, Day Week Month Year, Slide to send $240), not the project's own footage.",
+ "title": "Liquid Glass UI: a Free React Button That Melts",
+ "notes": "SCRIPT v3 (builder b-lg-short, Sat 19 Dec 2026 ~02:00 IST, after the round-1 critics: L3 now says what the docs say, the SELECTION travels as a lens, and the catch line is 15 words; v1 by b-lg is kept in batch/liquidglass/short-work/script.v1.json, v2 as script.v2.json). ONE idea: this UI is made of real glass, and glass bends what is behind it; the Short shows it three ways (the droplet that melts, the lens that travels, the thumb that is a bead) and loops: the last line 'Watch it melt again.' and the last frame (the droplet splits off again) feed the first line and the first frame. Facts (full table with source URLs: batch/liquidglass/FACTS.md, rows re-checked live 19 Dec 2026): G1 README 'Glass components for React, drawn in WebGL2, with behaviour from UI SDK ... MIT' and 'built and maintained by one person' (= 'free', 'drawn in WebGL', 'one maintainer'); G4 README table = 20 components + the sweepPage function ('twenty ... components'); G6 'Requirements: React 19, Tailwind CSS v4, an @/ alias. Vue, Svelte, Solid and Angular are coming soon.'; G7 16 of the 20 components are marked 'Needs @ui-sdk/core and @ui-sdk/react' and the docs say 'UI SDK is in beta and its API may still change' (= 'a beta SDK behind most parts'); G12 docs/action-button: 'Its arrow floats apart as a glass droplet; press it and the droplet melts into the body, and stays.' / 'The droplet stretches back on a gooey bridge and melts into the body' / pendingLabel 'Deploying', successLabel 'Deployed' / 'Start over: change resetKey and the droplet splits off again'; G13 docs/tabs: 'the highlight leaves its option, becomes clear glass that bends the labels it passes'; G14 docs/slide-to-confirm: 'Drag its glass thumb to the end to run one deliberate action; let go early and it springs back'; G8 open issue #112 (Switch, Checkbox and RangeSlider draw nothing without WebGL2, the maintainer agrees) and G9 open issue #159 (no visible keyboard focus on GlassButton, GlassSelect, GlassDropdownMenu; the reporter's own check, not independently reproduced) are in the description only (dated 18 Dec 2026, attributed), not on the catch card. NOT claimed: any fps/GPU figure, 'the only gooey effect', 'every control has a CSS fallback', 'all keyboard focus is visible', anything about other products. Everything on screen is an ILLUSTRATION recreated from the docs' descriptions and demo labels (Deploy to production / Deploying / Deployed, Day Week Month Year, Slide to send $240), not the project's own footage.",
  "hooks": {
   "A": "Watch this button melt.",
   "B": "That arrow isn't an icon. It's a separate droplet of glass.",
@@ -24,17 +24,17 @@
    "say": ["That's Liquid Glass U I: twenty free React components, drawn in web G L."]
   },
   {
-   "text": "Tabs slide as a lens that bends each label it passes.",
-   "say": ["Tabs slide as a lens that bends each label it passes."]
+   "text": "The selection travels as a lens that bends each label it passes.",
+   "say": ["The selection travels as a lens that bends each label it passes."]
   },
   {
    "text": "Drag to confirm. Let go early, and it springs back.",
    "say": ["Drag to confirm.", "Let go early, and it springs back."]
   },
   {
-   "text": "The catch: it needs React 19 and Tailwind 4, most parts lean on a beta SDK, and it's one person's project.",
+   "text": "The catch: React 19 and Tailwind 4, a beta SDK behind most parts, one maintainer.",
    "say": [
-    "The catch: it needs React nineteen and Tailwind four, most parts lean on a beta S D K, and it's one person's project."
+    "The catch: React nineteen and Tailwind four, a beta S D K behind most parts, one maintainer."
    ]
   },
   {
@@ -49,7 +49,7 @@
  "spoken": {
   "UI:": ["YOU", "EYE"],
   "WebGL.": ["WEB", "GEE", "ELL"],
-  "SDK,": ["ESS", "DEE", "KAY"],
+  "SDK": ["ESS", "DEE", "KAY"],
   "19": ["NINETEEN"],
   "4,": ["FOUR"]
  },

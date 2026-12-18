@@ -51,11 +51,11 @@ export function giant(c: CanvasRenderingContext2D, s: string, cx: number, baseli
 // ------------------------------------------------------------------ the hook: a glass button that turns into a lens
 export class HookDemo implements Demo {
   /** the pill rests here; the pointer arrives and presses it; then it turns into a big lens that drifts over the giant word */
-  static PILL = { x: 960, y: 655, w: 600, h: 156 };
+  static PILL = { x: 960, y: 612, w: 600, h: 156 };
   tPress = 1.0;
   path: Key[][] = [];
   /** `tease`: a MERGE demo (blue pill + arrow droplet) that takes over from the lens at tTease and melts at the end of the hook ("... one has an arrow that melts") */
-  constructor(public t0 = 0, public tease: Demo | null = null, public tTease = 4.1) {}
+  constructor(public t0 = 0, public tease: Demo | null = null, public tTease = 4.1, public tFree = 2.36) {}
   /** lens centre over time: the pill rests low, then the lens goes along the import line and up over the giant word */
   centre(t: number): [number, number] {
     const P = HookDemo.PILL;
@@ -67,7 +67,14 @@ export class HookDemo implements Demo {
   paintUnder(c: CanvasRenderingContext2D, t: number) {
     const tt = t - this.t0, ta = sstep(this.tTease, this.tTease + 0.5, tt);
     grid(c, 960, 540, 60, 900, 520, 0.12);
-    giant(c, 'GLASS', 960, 600, 1560, `rgba(251,244,230,${0.96 - 0.62 * ta})`);
+    // a finer, brighter grid that follows the glass: wherever the lens is, you see the page bend
+    const [gx, gy] = this.centre(t);
+    grid(c, gx, gy, 36, 380, 250, 0.4 * (1 - ta));
+    // the giant word; a glint crosses it while the voice says "buttons that bend light"
+    const u = clamp01((tt - 0.25) / 1.1), bx = 180 - 300 + (1560 + 600) * u, wa = 0.96 - 0.62 * ta;
+    const gl = c.createLinearGradient(bx - 170, 0, bx + 170, 0);
+    gl.addColorStop(0, `rgba(251,244,230,${wa})`); gl.addColorStop(0.5, `rgba(255,255,255,${wa})`); gl.addColorStop(1, `rgba(251,244,230,${wa})`);
+    giant(c, 'GLASS', 960, 600, 1560, gl as unknown as string);
     // the import line from the README, typed in as the voice says "React components"
     const code = "import { GlassButton } from '@/components/liquid-glass'", k = clamp01((tt - 2.55) / 0.75);
     if (k > 0 && ta < 0.99) {
@@ -80,7 +87,7 @@ export class HookDemo implements Demo {
   }
   pointerAt(t: number): [number, number] {
     const P = HookDemo.PILL, tt = t - this.t0;
-    return [keys(tt, [[0, 1700], [0.55, P.x + 90], [1.5, P.x + 90], [2.2, P.x + 330]]), keys(tt, [[0, 1000], [0.55, P.y + 40], [1.5, P.y + 40], [2.2, P.y + 120]])];
+    return [keys(tt, [[0, 2050], [0.55, P.x + 90], [1.5, P.x + 90], [2.2, P.x + 330]]), keys(tt, [[0, 1150], [0.55, P.y + 40], [1.5, P.y + 40], [2.2, P.y + 120]])];
   }
   shapes(t: number): GlassShape[] {
     const P = HookDemo.PILL, tt = t - this.t0;
@@ -96,7 +103,7 @@ export class HookDemo implements Demo {
     const out: GlassShape[] = [];
     if (la > 0.002) out.push({
       x: mx, y: my, w: w * breathe, h: h * breathe, alpha: la,
-      bezel: mixN(48, 96, m), thick: mixN(84, 190, m), mag: mixN(1.0, 1.28, m), disp: mixN(0.07, 0.11, m),
+      bezel: mixN(56, 96, m), thick: mixN(104, 190, m), mag: mixN(1.12 + 0.1 * hov + 0.1 * bump, 1.3, m), disp: mixN(0.1, 0.12, m),
       spec: 1.0, fres: 0.28, mirror: 0.5, shadow: 0.35, glow: down * 0.12, glowCol: [1, 0.9, 1],
     });
     const ta = sstep(this.tTease + 0.05, this.tTease + 0.5, tt);
@@ -123,6 +130,16 @@ export class HookDemo implements Demo {
     if (pa > 0.01) { c.save(); c.globalAlpha = pa; pointer(c, px, py, 1.5, '#FFFFFF', '#1B1328', sstep(this.tPress - 0.06, this.tPress + 0.04, tt) * (1 - sstep(this.tPress + 0.12, this.tPress + 0.3, tt))); c.restore(); }
     const ta = sstep(this.tTease + 0.05, this.tTease + 0.5, tt);
     if (this.tease?.paintOver && ta > 0.01) { c.save(); c.globalAlpha = ta; this.tease.paintOver(c, tt); c.restore(); }
+    // a FREE chip pops in on the word "free" (the thumbnail's own chip), and leaves before the pull-back
+    const fa = clamp01((tt - this.tFree) / 0.1) * (1 - sstep(5.6, 5.95, tt));
+    if (fa > 0.01) {
+      const sp = spring(tt, this.tFree, 3.2, 0.5), sc = 0.55 + 0.45 * sp;
+      c.save(); c.globalAlpha = fa; c.translate(1700, 130); c.rotate(0.04); c.scale(sc, sc);
+      c.shadowColor = 'rgba(15,10,24,0.45)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
+      c.fillStyle = GOLD; c.beginPath(); c.roundRect(-135, -56, 270, 112, 28); c.fill();
+      c.shadowColor = 'transparent'; c.fillStyle = '#1B1328'; c.font = font(DISPN, 88); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('FREE', 0, 30);
+      c.restore();
+    }
     void DW; void DH;
   }
 }
@@ -187,8 +204,8 @@ export class ActionDemo implements Demo {
   shapes(t: number): GlassShape[] {
     const g = this.geom(t), T = this.T;
     const done = t >= T.merged;
-    const glow = 0.1 + 0.9 * sstep(T.press, T.press + 0.35, t) * (1 - sstep(T.merged + 0.1, T.pending + 0.6, t)) + 1.0 * spring(t, T.success, 3.0, 0.5) * (1 - sstep(T.success + 0.4, T.success + 1.4, t)) * 0 + 0.7 * Math.exp(-Math.max(0, t - T.success) * 2.4) * (t >= T.success ? 1 : 0);
-    const common = { bezel: g.h * 0.34, thick: g.h * 0.62, mag: 1.0, disp: 0.06, tint: L('#0a6cff'), tintA: 0.9, spec: 1.1, fres: 0.2, mirror: 0.5, shadow: 0.4, glow, glowCol: L('#27E3FF') as [number, number, number] };
+    const glow = 0.04 + 0.9 * sstep(T.press, T.press + 0.35, t) * (1 - sstep(T.merged + 0.1, T.pending + 0.6, t)) + 1.0 * spring(t, T.success, 3.0, 0.5) * (1 - sstep(T.success + 0.4, T.success + 1.4, t)) * 0 + 0.7 * Math.exp(-Math.max(0, t - T.success) * 2.4) * (t >= T.success ? 1 : 0);
+    const common = { bezel: g.h * 0.34, thick: g.h * 0.62, mag: 1.0, disp: 0.06, tint: L('#0a6cff'), tintA: 0.97, spec: 1.0, fres: 0.2, mirror: 0.5, shadow: 0.4, glow, glowCol: L('#27E3FF') as [number, number, number] };
     const w = g.full * g.swell, h = g.h * g.swell;
     if (done) return [{ ...common, x: this.cx, y: this.cy, w, h }];
     const bx = g.left + g.bodyW / 2;

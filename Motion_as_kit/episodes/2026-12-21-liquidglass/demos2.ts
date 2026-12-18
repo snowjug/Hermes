@@ -52,9 +52,11 @@ export class TabsDemo implements Demo {
     TAB_OPTS.forEach((o, i) => {
       const sel = (i === this.from && t < T.arrive - 0.25) || (i === this.to && t >= T.arrive - 0.25);
       const onPill = (sel && pillA > 0.5);
-      c.fillStyle = onPill ? '#1B1328' : sel ? BONE : 'rgba(251,244,230,0.62)';
+      c.fillStyle = onPill ? '#1B1328' : sel ? BONE : 'rgba(251,244,230,0.92)';
+      c.shadowColor = 'rgba(15,10,24,0.55)'; c.shadowBlur = onPill ? 0 : 8;
       c.fillText(o.l, this.optX(i), this.cy + 16);
     });
+    c.shadowBlur = 0;
     void kk;
   }
   /** the figure rolls like a drum: the old digits leave upward and the new ones come up from below, blurred while they move. Right-aligned to the unit. */
@@ -161,7 +163,7 @@ export class SlideDemo implements Demo {
       gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(0.5, 'rgba(255,255,255,0.9)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = gg; c.globalCompositeOperation = 'source-atop'; c.fillText(label, lx, this.cy + 18); c.restore();
     } else if (label === 'Sending') typeIn(c, label, x0 + 90, this.cy + 18, 52, SANS, '#FFFFFF', t - T.end - 0.25, 0.03);
-    else typeIn(c, label, x0 + 90, this.cy + 18, 52, SANS, '#FFFFFF', t - T.sent, 0.04);
+    else typeIn(c, label, x0 + 90, this.cy + 18, 52, SANS, '#FFFFFF', t - T.sent + 0.14, 0.04);
   }
   shapes(t: number): GlassShape[] {
     const T = this.T, h = this.h;
@@ -250,7 +252,7 @@ export class CardDemo implements Demo {
     c.font = font(SANS, 34); c.fillText('Istanbul', ax, ay + 34); arrowIcon(c, ax + 190, ay + 23, 12, '#1B1328', 4);
     c.font = font(F_LIGHT, 130); c.fillText('16°', ax - 4, ay + 160);
     c.font = font(SANS, 34); c.fillText('Cloudy', ax, A!.y + A!.h / 2 - 90 + (1 - a) * 40);
-    c.font = font(SANSM, 30); c.fillStyle = 'rgba(27,19,40,0.62)'; c.fillText('H:19°  L:15°', ax, A!.y + A!.h / 2 - 44 + (1 - a) * 40);
+    c.font = font(SANSM, 30); c.fillStyle = 'rgba(27,19,40,0.82)'; c.fillText('H:19°  L:15°', ax, A!.y + A!.h / 2 - 44 + (1 - a) * 40);
     c.fillStyle = '#1B1328';
     const bx = B!.x - B!.w / 2 + 44, by = B!.y - B!.h / 2 + 44 + (1 - a) * 40;
     c.font = font(SANS, 36); c.fillText('Friday', bx, by + 36);
@@ -260,7 +262,7 @@ export class CardDemo implements Demo {
       const y = by + 138 + i * 112;
       c.fillStyle = col; rrp(c, bx, y - 6, 10, 84, 5); c.fill();
       c.fillStyle = '#1B1328'; c.font = font(SANS, 38); c.fillText(ti, bx + 34, y + 30);
-      c.fillStyle = 'rgba(27,19,40,0.62)'; c.font = font(SANSM, 30); c.fillText(no, bx + 34, y + 72);
+      c.fillStyle = 'rgba(27,19,40,0.82)'; c.font = font(SANSM, 30); c.fillText(no, bx + 34, y + 72);
     });
     c.restore();
   }

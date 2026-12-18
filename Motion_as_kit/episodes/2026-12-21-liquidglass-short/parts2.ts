@@ -23,10 +23,15 @@ export class Tabs {
     }
     return x;
   }
-  /** 0 flat pill .. 1 clear travelling lens */
+  /** 0 flat pill .. 1 clear travelling lens; it stays clear through chained moves and relaxes only when no other move starts within 0.9 s of its end */
   lens(t: number) {
     let a = 0;
-    for (const m of this.moves) a = Math.max(a, sstep(t, m.t0 - 0.05, m.t0 + 0.12) * (1 - sstep(t, m.t1 - 0.02, m.t1 + 0.3)));
+    const mv = this.moves;
+    mv.forEach((m, i) => {
+      let end = m.t1;
+      for (let j = i + 1; j < mv.length && mv[j]!.t0 - end < 0.9; j++) end = mv[j]!.t1;
+      a = Math.max(a, sstep(t, m.t0 - 0.05, m.t0 + 0.12) * (1 - sstep(t, end - 0.02, end + 0.3)));
+    });
     return a;
   }
   /** the option the selection belongs to (the last move that has started... arrived) */
@@ -39,12 +44,12 @@ export class Tabs {
   shapes(t: number, oy = 0): GlassShape[] {
     const lens = this.lens(t), x = this.x(t), v = this.vel(t);
     const stretch = clamp(Math.abs(v) * 0.045, 0, 70);
-    const w = 190 + 44 * lens + stretch, h = 108 + 24 * lens - stretch * 0.12;
+    const w = 190 + 130 * lens + stretch, h = 108 + 40 * lens - stretch * 0.12;
     const flat = 1 - lens;
     return [{
       x, y: this.cy + oy, w, h,
-      bezel: mixN(20, 0.36 * h, lens), thick: mixN(26, 0.86 * h, lens), ior: 1.52, disp: mixN(0.02, 0.075, lens), mag: mixN(1, 1.3, lens),
-      tint: [1, 1, 1], tintA: 0.94 * flat, spec: mixN(0.55, 1.25, lens), fres: mixN(0.1, 0.5, lens), mirror: mixN(0.2, 0.95, lens), gloss: 1,
+      bezel: mixN(20, 0.36 * h, lens), thick: mixN(26, 0.86 * h, lens), ior: 1.52, disp: mixN(0.02, 0.075, lens), mag: mixN(1, 1.45, lens),
+      tint: [1, 1, 1], tintA: 0.94 * flat, spec: mixN(0.55, 1.25, lens), fres: mixN(0.1, 0.5, lens), mirror: mixN(0.2, 0.6, lens), gloss: 1,
       shadow: mixN(0.22, 0.34, lens), shadowBlur: 40, shadowDy: mixN(14, 24, lens),
     }];
   }
@@ -57,7 +62,7 @@ export class Tabs {
     c.font = font(UI, 46); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     TAB_OPTS.forEach((o, i) => {
       const covered = (1 - lens) * Math.exp(-Math.pow((x - this.xOf(i)) / 70, 2));
-      c.fillStyle = `rgba(255,255,255,${0.88 * (1 - covered)})`;
+      c.fillStyle = `rgba(255,255,255,${0.96 * (1 - covered)})`;
       c.fillText(o.l, this.xOf(i), this.cy + oy + 16);
     });
     c.restore();
@@ -73,37 +78,36 @@ export class Tabs {
     c.fillText(o.l, x, this.cy + oy + 16);
     c.restore();
   }
-  /** the figure above the tabs (a drum that rolls): value of the selected option and its caption */
+  /** the figure above the tabs: a drum the lens turns. p is the (fractional) option under the selection, the figures sit `win` px apart and roll up as it moves on */
   figure(c: C, t: number, oy = 0, a = 1) {
-    // each move starts a roll when the lens has covered half the way: the old figure rolls up out of a window, the new one rolls in from below (a drum)
-    const cx = this.cx, base = 640 + oy, win = 250;
-    let prev = this.start, cur = this.start, tr = -9;
-    for (const m of this.moves) { const tt = m.t0 + (m.t1 - m.t0) * 0.5; if (t >= tt) { prev = cur; cur = m.to; tr = tt; } }
-    const u = clamp((t - tr) / 0.6), e = ease.inOutCubic(u);
-    const drawNum = (s: string, dy: number, al: number, blur: number) => {
+    const cx = this.cx, base = 640 + oy, win = 225;
+    const p = (this.x(t) - this.xOf(0)) / this.seg, v = clamp(Math.abs(this.vel(t)) / this.seg * 0.45);
+    const drawNum = (s: string, dy: number, al: number) => {
       if (al <= 0.01) return;
-      c.save(); c.font = font(UIX, 236); c.textAlign = 'left'; c.fillStyle = '#FFFFFF';
-      const wn = measure(s, UIX, 236), wk = measure('km', UIB, 80);
+      c.save(); c.font = font(UIX, 190); c.textAlign = 'left'; c.fillStyle = '#FFFFFF';
+      const wn = measure(s, UIX, 190), wk = measure('km', UIB, 66);
       const x0 = cx - (wn + 18 + wk) / 2;
-      for (const g of blur > 0.05 ? [-1, 0, 1] : [0]) {
+      for (const g of v > 0.05 ? [-1, 0, 1] : [0]) {
         c.globalAlpha = al * a * (g === 0 ? 1 : 0.28);
-        c.fillText(s, x0, base + dy + g * blur * 16);
+        c.fillText(s, x0, base + dy + g * v * 18);
       }
-      c.globalAlpha = al * a; c.font = font(UIB, 80); c.fillStyle = 'rgba(255,255,255,0.72)';
+      c.globalAlpha = al * a; c.font = font(UIB, 66); c.fillStyle = 'rgba(255,255,255,0.72)';
       c.fillText('km', x0 + wn + 18, base + dy);
       c.restore();
     };
-    const blur = u < 1 ? Math.sin(Math.PI * u) : 0, dirn = cur > prev ? 1 : -1;
-    c.save(); c.beginPath(); c.rect(0, base - 215, 1080, 215 + 34); c.clip();
-    if (u >= 1 || tr < -8) drawNum(TAB_OPTS[cur]!.n, 0, 1, 0);
-    else {
-      drawNum(TAB_OPTS[prev]!.n, -win * e * dirn, 1 - sstep(e, 0.0, 0.65), blur);
-      drawNum(TAB_OPTS[cur]!.n, win * (1 - e) * dirn, sstep(e, 0.3, 0.9), blur);
-    }
+    c.save(); c.beginPath(); c.rect(0, base - 190, 1080, 190 + 34); c.clip();
+    TAB_OPTS.forEach((o, k) => {
+      const d = k - p;
+      if (Math.abs(d) < 1) drawNum(o.n, d * win, 1 - sstep(Math.abs(d), 0.35, 0.95));
+    });
     c.restore();
-    c.save(); c.globalAlpha *= a;
-    c.font = font(UIM, 46); c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,0.8)';
-    c.fillText(`Distance this ${TAB_OPTS[u > 0.5 ? cur : prev]!.cap}`, cx, 726 + oy);
+    c.save(); c.font = font(UIM, 46); c.textAlign = 'center'; c.fillStyle = '#FFFFFF';
+    TAB_OPTS.forEach((o, k) => {
+      const al = sstep(1 - Math.abs(k - p), 0.45, 1.0);
+      if (al <= 0.01) return;
+      c.globalAlpha = al * a * 0.8;
+      c.fillText(`Distance this ${o.cap}`, cx, 726 + oy);
+    });
     c.restore();
   }
 }
@@ -118,8 +122,8 @@ export interface Slide1 {
   send?: number; sent?: number; reset?: number;
 }
 export class Slide {
-  readonly y = 880; readonly h = 150; readonly x0 = 82; readonly x1 = 882; readonly d = 138;
-  readonly xmin = 82 + 8 + 69; readonly xmax = 882 - 8 - 69;
+  readonly y = 880; readonly h = 160; readonly x0 = 82; readonly x1 = 882; readonly d = 160;
+  readonly xmin = 82 + 8 + 80; readonly xmax = 882 - 8 - 80;
   constructor(public at: Slide1[]) {}
   private pos(t: number) {
     // returns the thumb x and the grab amount
@@ -133,13 +137,13 @@ export class Slide {
       if (a.to >= 0.9) {
         // confirmed: stays at the end until the reset, then glides home
         if (a.reset === undefined || t < a.reset) { x = tx; continue; }
-        const u = (t - a.reset) / 0.5;
+        const u = (t - a.reset) / 0.36;
         x = u >= 1 ? this.xmin : lerp(tx, this.xmin, ease.inOutCubic(u));
       } else {
-        // let go early: it springs back with a little rebound
+        // let go early: it springs back, bounces off the end of the track twice and settles
         const u = Math.max(0, t - a.rel);
-        const dsp = (tx - this.xmin) * Math.exp(-7.2 * u) * Math.cos(TAU * 1.5 * u + 0.0);
-        x = this.xmin + Math.max(0, dsp);
+        const dsp = (tx - this.xmin) * Math.exp(-4.5 * u) * Math.cos(TAU * 1.4 * u);
+        x = this.xmin + Math.abs(dsp);
         if (t < a.rel) x = tx;
       }
     }
@@ -158,12 +162,28 @@ export class Slide {
     return { st, since };
   }
   progress(t: number) { return clamp((this.x(t) - this.xmin) / (this.xmax - this.xmin)); }
+  /** how hard the bead presses the end of the track while it bounces back (0..1): it flattens a little on every contact */
+  squash(t: number) {
+    let q = 0;
+    for (const a of this.at) {
+      if (a.to >= 0.9 || t < a.rel) continue;
+      for (let k = 0; k < 3; k++) { const uk = a.rel + (0.5 + k) / 2.8; q = Math.max(q, Math.exp(-4.5 * (uk - a.rel)) * 2.2 * pulse(t, uk - 0.015, 0.05)); }
+    }
+    return Math.min(1, q);
+  }
+  /** the glow ring when a drag reaches the end (a confirm) */
+  burst(t: number) {
+    let q = 0;
+    for (const a of this.at) if (a.to >= 0.9) q = Math.max(q, pulse(t, a.d1, 0.22));
+    return q;
+  }
   shapes(t: number, oy = 0): GlassShape[] {
-    const { x, grab } = this.pos(t);
+    const { x, grab } = this.pos(t), q = this.squash(t), bu = this.burst(t);
     const dd = this.d * (1 + 0.13 * grab);
     return [{
-      x, y: this.y + oy, w: dd, h: dd, bezel: dd * 0.42, thick: dd * 0.78, ior: 1.5, disp: 0.09, mag: 1.06 + 0.1 * grab,
+      x: x - 0.07 * dd * q, y: this.y + oy, w: dd * (1 - 0.14 * q), h: dd * (1 + 0.07 * q), bezel: dd * 0.42, thick: dd * 0.78, ior: 1.5, disp: 0.09, mag: 1.06 + 0.1 * grab,
       tint: [1, 1, 1], tintA: 0.1 * (1 - grab), spec: 1.3, fres: 0.55, mirror: 1.0, gloss: 1,
+      glow: [0.2, 0.9, 1], glowA: 0.6 * bu, glowX: x, glowY: this.y + oy, glowR: 190,
       shadow: 0.36, shadowBlur: 42, shadowDy: 24,
     }];
   }
@@ -182,7 +202,7 @@ export class Slide {
     const lx = 548;
     if (s.st === 'idle') {
       const lab = 'Slide to send $240', wl = measure(lab, UIM, 48);
-      c.fillStyle = 'rgba(255,255,255,0.62)'; c.fillText(lab, lx, y + 17);
+      c.fillStyle = 'rgba(255,255,255,0.9)'; c.fillText(lab, lx, y + 17);
       const sh = ((t * 0.9) % 1.6) / 1.6 * (wl + 260) - 130;     // the shimmer: one pass per 1.8 s
       c.save(); c.beginPath(); c.rect(lx - wl / 2, y - 40, wl, 80); c.clip();
       const g2 = c.createLinearGradient(lx - wl / 2 + sh - 90, 0, lx - wl / 2 + sh + 90, 0);

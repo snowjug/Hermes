@@ -1,0 +1,159 @@
+1
+00:00:00,300 --> 00:00:01,720
+Buttons that bend light.
+
+2
+00:00:02,000 --> 00:00:03,860
+Twenty free React components made of
+
+3
+00:00:03,880 --> 00:00:06,270
+glass, and one has an arrow that melts.
+
+4
+00:00:06,510 --> 00:00:08,420
+It's called Liquid Glass UI.
+
+5
+00:00:08,550 --> 00:00:11,260
+Every component is drawn in WebGL and
+
+6
+00:00:11,280 --> 00:00:13,120
+named for the single thing it does.
+
+7
+00:00:13,230 --> 00:00:14,380
+Here are five.
+
+8
+00:00:14,780 --> 00:00:16,350
+Press: the button swells under your
+
+9
+00:00:16,370 --> 00:00:18,720
+pointer and bends the page behind it.
+
+10
+00:00:18,920 --> 00:00:21,140
+Merge: that arrow is a separate droplet of
+
+11
+00:00:21,160 --> 00:00:23,130
+glass. Press, and it melts into the
+
+12
+00:00:23,150 --> 00:00:25,490
+button, and Deploying becomes Deployed.
+
+13
+00:00:25,650 --> 00:00:26,960
+Travel: in the tabs,
+
+14
+00:00:26,980 --> 00:00:28,840
+the selection is a lens that slides
+
+15
+00:00:28,860 --> 00:00:31,570
+across, bending every label it passes.
+
+16
+00:00:31,850 --> 00:00:33,970
+Drag: pull the glass thumb to confirm.
+
+17
+00:00:34,110 --> 00:00:35,980
+Let go early, and it springs back.
+
+18
+00:00:36,510 --> 00:00:39,010
+Hold: a frosted card holds your content,
+
+19
+00:00:39,140 --> 00:00:41,720
+and its rim bends whatever slides behind.
+
+20
+00:00:42,200 --> 00:00:43,660
+That's five of twenty.
+
+21
+00:00:43,780 --> 00:00:45,880
+Dialogs rise, toasts arrive,
+
+22
+00:00:45,900 --> 00:00:47,510
+and a date picker's wheels turn like a
+
+23
+00:00:47,530 --> 00:00:48,090
+drum.
+
+24
+00:00:48,400 --> 00:00:50,340
+It isn't an npm package:
+
+25
+00:00:50,410 --> 00:00:52,250
+one command copies the files into your
+
+26
+00:00:52,270 --> 00:00:54,010
+project, and they're yours.
+
+27
+00:00:54,110 --> 00:00:56,560
+It's MIT licensed, with over seven
+
+28
+00:00:56,580 --> 00:00:59,050
+thousand GitHub stars in under two months.
+
+29
+00:00:59,270 --> 00:01:00,380
+Now the catch.
+
+30
+00:01:00,510 --> 00:01:02,930
+It needs React 19 and Tailwind 4:
+
+31
+00:01:03,070 --> 00:01:05,610
+Vue, Svelte, Solid and Angular are only
+
+32
+00:01:05,630 --> 00:01:07,980
+coming soon. Sixteen of the twenty lean on
+
+33
+00:01:08,000 --> 00:01:10,490
+a beta library, UI SDK.
+
+34
+00:01:10,630 --> 00:01:12,450
+An open issue says the switch,
+
+35
+00:01:12,470 --> 00:01:14,290
+checkbox and slider don't appear without
+
+36
+00:01:14,310 --> 00:01:17,020
+WebGL, and the maintainer agrees.
+
+37
+00:01:17,130 --> 00:01:18,950
+And it's one person's project.
+
+38
+00:01:19,420 --> 00:01:20,920
+Press, merge, travel, drag,
+
+39
+00:01:20,940 --> 00:01:23,020
+hold: that's Liquid Glass UI.
+
+40
+00:01:23,140 --> 00:01:25,350
+Subscribe for a new tool every day.

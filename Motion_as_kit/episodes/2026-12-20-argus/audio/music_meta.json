@@ -156,9 +156,7 @@
   85.107692,
   85.684615,
   86.261538,
-  86.838462,
-  87.415385,
-  87.992308
+  86.838462
  ],
  "downbeats": [
   0.3,
@@ -198,8 +196,7 @@
   78.761538,
   81.069231,
   83.376923,
-  85.684615,
-  87.992308
+  85.684615
  ],
  "sections": [
   {
@@ -211,8 +208,8 @@
    "bar0": 0,
    "bar_start": 0.3,
    "intensity": [
-    0.28,
-    0.28
+    0.3,
+    0.42
    ],
    "elements": {}
   },
@@ -226,16 +223,19 @@
    "bar_start": 11.838462,
    "intensity": [
     0.4,
-    0.95
+    0.9
    ],
-   "elements": {}
+   "elements": {
+    "kick": false,
+    "snare": false
+   }
   },
   {
    "name": "drop",
    "start": 23.376923,
-   "end": 34.915385,
+   "end": 32.607692,
    "kind": "drop",
-   "bars": 5,
+   "bars": 4,
    "bar0": 10,
    "bar_start": 23.376923,
    "intensity": [
@@ -246,12 +246,12 @@
   },
   {
    "name": "drop2",
-   "start": 34.915385,
-   "end": 46.453846,
+   "start": 32.607692,
+   "end": 44.146154,
    "kind": "drop2",
    "bars": 5,
-   "bar0": 15,
-   "bar_start": 34.915385,
+   "bar0": 14,
+   "bar_start": 32.607692,
    "intensity": [
     1.0,
     1.0
@@ -260,12 +260,12 @@
   },
   {
    "name": "drop",
-   "start": 46.453846,
-   "end": 62.607692,
+   "start": 44.146154,
+   "end": 60.3,
    "kind": "drop",
    "bars": 7,
-   "bar0": 20,
-   "bar_start": 46.453846,
+   "bar0": 19,
+   "bar_start": 44.146154,
    "intensity": [
     0.9,
     0.9
@@ -274,12 +274,12 @@
   },
   {
    "name": "break",
-   "start": 62.607692,
-   "end": 78.761538,
+   "start": 60.3,
+   "end": 76.453846,
    "kind": "breakdown",
    "bars": 7,
-   "bar0": 27,
-   "bar_start": 62.607692,
+   "bar0": 26,
+   "bar_start": 60.3,
    "intensity": [
     0.35,
     0.35
@@ -288,12 +288,12 @@
   },
   {
    "name": "outro",
-   "start": 78.761538,
-   "end": 88.06,
+   "start": 76.453846,
+   "end": 87.138,
    "kind": "outro",
    "bars": 3,
-   "bar0": 34,
-   "bar_start": 78.761538,
+   "bar0": 33,
+   "bar_start": 76.453846,
    "intensity": [
     0.6,
     0.15
@@ -303,13 +303,13 @@
  ],
  "drop_at": 23.376923,
  "seed": 2007,
- "bars": 37,
+ "bars": 36,
  "bar_len": 2.307692,
  "beat_len": 0.576923,
  "swing": 0.0,
  "swing_level": "16",
- "duration": 88.06,
- "last_bar_line": 85.684615,
+ "duration": 87.138,
+ "last_bar_line": 83.376923,
  "tail": 2.2,
  "events": [
   {
@@ -337,91 +337,91 @@
   },
   {
    "type": "riser",
-   "t": 30.3,
-   "bar": 15,
+   "t": 27.992308,
+   "bar": 14,
    "bars": 2,
-   "ends": 34.915385
+   "ends": 32.607692
   },
   {
    "type": "reverse_cymbal",
-   "t": 33.115385,
-   "bar": 15,
-   "ends": 34.915385
+   "t": 30.807692,
+   "bar": 14,
+   "ends": 32.607692
   },
   {
    "type": "impact",
-   "t": 34.915385,
-   "bar": 15
-  },
-  {
-   "type": "fill",
    "t": 32.607692,
    "bar": 14
   },
   {
+   "type": "fill",
+   "t": 30.3,
+   "bar": 13
+  },
+  {
    "type": "riser",
-   "t": 41.838462,
-   "bar": 20,
+   "t": 39.530769,
+   "bar": 19,
    "bars": 2,
-   "ends": 46.453846
+   "ends": 44.146154
   },
   {
    "type": "reverse_cymbal",
-   "t": 44.653846,
-   "bar": 20,
-   "ends": 46.453846
+   "t": 42.346154,
+   "bar": 19,
+   "ends": 44.146154
   },
   {
    "type": "impact",
-   "t": 46.453846,
-   "bar": 20
-  },
-  {
-   "type": "fill",
    "t": 44.146154,
    "bar": 19
   },
   {
    "type": "fill",
+   "t": 41.838462,
+   "bar": 18
+  },
+  {
+   "type": "fill",
+   "t": 57.992308,
+   "bar": 25
+  },
+  {
+   "type": "downlifter",
    "t": 60.3,
    "bar": 26
   },
   {
-   "type": "downlifter",
-   "t": 62.607692,
-   "bar": 27
-  },
-  {
    "type": "riser",
-   "t": 74.146154,
-   "bar": 34,
+   "t": 71.838462,
+   "bar": 33,
    "bars": 2,
-   "ends": 78.761538
+   "ends": 76.453846
   },
   {
    "type": "reverse_cymbal",
-   "t": 76.961538,
-   "bar": 34,
-   "ends": 78.761538
+   "t": 74.653846,
+   "bar": 33,
+   "ends": 76.453846
   },
   {
    "type": "impact",
-   "t": 78.761538,
-   "bar": 34
-  },
-  {
-   "type": "fill",
    "t": 76.453846,
    "bar": 33
   },
   {
+   "type": "fill",
+   "t": 74.146154,
+   "bar": 32
+  },
+  {
    "type": "button",
-   "t": 85.684615,
-   "bar": 37
+   "t": 83.376923,
+   "bar": 36
   }
  ],
  "lufs": -13.98,
- "true_peak_db": -2.72,
+ "true_peak_db": -2.67,
  "engine": 3,
- "voice_dip_db": 3.0
+ "voice_dip_db": 4.5
 }

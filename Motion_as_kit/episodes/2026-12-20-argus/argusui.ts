@@ -333,8 +333,10 @@ export interface ConnState {
   typed: number; caret: number;
   /** the list filters to the two rows (0..1) */
   filter: number;
-  /** the row highlight (0..1) and the context menu (scale-in) with its hovered item (-1 none) */
+  /** the row highlight on the connection row (0..1) and the context menu (scale-in) with its hovered item (-1 none) */
   rowHi: number; menu: number; item: number;
+  /** the highlight on the listening row, the process that owns the port (0..1) */
+  ownerHi?: number;
   /** the connection row has been closed (0..1) */
   closed: number;
 }
@@ -377,6 +379,7 @@ export function connSvg(c: C, p: ConnState, chrome = true) {
     else c.save();
     c.globalAlpha *= a;
     if (r.name === 'curl.exe' && p.rowHi > 0) { c.fillStyle = `rgba(255,255,255,${0.08 * p.rowHi})`; rr(c, 8, y - 1, 424, 26, 4); c.fill(); }
+    if (r.name === 'java.exe' && (p.ownerHi ?? 0) > 0) { c.fillStyle = `rgba(255,255,255,${0.08 * p.ownerHi!})`; rr(c, 8, y - 1, 424, 26, 4); c.fill(); }
     icon(c, r.ic, 18, y);
     const hot = keep && p.filter > 0.5;
     st(c, r.name, 42, y + 12.5, 12, U.text); st(c, r.lp, 178, y + 12.5, 12, hot && r.lp === '8080' ? U.accent : U.text, { a: 'end', w: hot && r.lp === '8080' ? 600 : 500 });
@@ -418,6 +421,12 @@ const PROC: { ic: IconKind; name: string; exe: string; pid: string; cpu: string;
   { ic: 'argus', name: 'Argus', exe: 'argus.exe', pid: '16071', cpu: '0.2%', mem: '17.8 MB', heat: 0 },
   { ic: 'node', name: 'Node.js JavaScript Runtime', exe: 'node.exe', pid: '13729', cpu: '0.4%', mem: '84.1 MB', heat: 0 },
   { ic: 'explorer', name: 'Windows Explorer', exe: 'explorer.exe', pid: '8844', cpu: '0.2%', mem: '167.5 MB', heat: 0 },
+  { ic: 'term', name: 'Git Bash', exe: 'bash.exe', pid: '11212', cpu: '0%', mem: '9.4 MB', heat: 0 },
+  { ic: 'doc', name: 'Notepad++', exe: 'notepad++.exe', pid: '7360', cpu: '0%', mem: '38.6 MB', heat: 0 },
+  { ic: 'svc', name: 'Windows Search', exe: 'SearchHost.exe', pid: '5504', cpu: '0%', mem: '61.2 MB', heat: 0 },
+  { ic: 'term', name: 'Console Window Host', exe: 'conhost.exe', pid: '9988', cpu: '0%', mem: '6.1 MB', heat: 0 },
+  { ic: 'svc', name: 'Service Host', exe: 'svchost.exe', pid: '1204', cpu: '0.1%', mem: '12.8 MB', heat: 0 },
+  { ic: 'svc', name: 'Windows Audio Device Graph', exe: 'audiodg.exe', pid: '3920', cpu: '0%', mem: '18.3 MB', heat: 0 },
 ];
 /** a sparkline in px: noise shaped like a live meter; `t` moves it left */
 export function spark(c: C, x: number, y: number, w: number, h: number, col: string, seed: number, t: number, base: number, amp: number, a = 1) {
@@ -500,6 +509,7 @@ export function cardsPage(c: C, p: CardsState) {
   });
   c.fillStyle = 'rgba(76,194,255,0.1)'; c.fillRect(18, 362, 1116, 36);
   ut(c, 'Apps', 76, 388, 19, U.text, { w: 500 }); c.fillStyle = U.accent; c.fillRect(56, 375, 10, 10);
+  ut(c, '8', 76 + measure('Apps', fam(500), 19) + 12, 388, 15, U.text3);
   PROC.forEach((r, i) => {
     const y = 402 + i * 37;
     if (r.heat > 0) { c.fillStyle = `rgba(244,170,60,${r.heat})`; c.fillRect(476, y, 90, 36); c.fillRect(556, y, 110, 36); }
@@ -508,7 +518,7 @@ export function cardsPage(c: C, p: CardsState) {
     ut(c, r.exe, 82 + measure(r.name, fam(500), 17) + 14, y + 25, 15, U.text3);
     ut(c, r.pid, 466, y + 25, 15, U.text3, { a: 'right' });
     ut(c, r.cpu, 546, y + 25, 17, U.text, { a: 'right' }); ut(c, r.mem, 656, y + 25, 17, U.text, { a: 'right' });
-    ut(c, i < 3 ? '0' : '0', 776, y + 25, 17, U.text3, { a: 'right' });
+    ut(c, '0', 776, y + 25, 17, U.text3, { a: 'right' }); ut(c, '0', 896, y + 25, 17, U.text3, { a: 'right' }); ut(c, '0', 1016, y + 25, 17, U.text3, { a: 'right' }); ut(c, '0%', 1096, y + 25, 17, U.text3, { a: 'right' });
   });
   c.restore();
   // the right panel: This PC
@@ -519,8 +529,18 @@ export function cardsPage(c: C, p: CardsState) {
   [['Processor', 'Intel Core i5-13500HX', '14 cores (6 P + 8 E), 20 threads'], ['Memory', '32 GB DDR5', '5600 MT/s, 2 / 2 slots'], ['Storage', 'Samsung SSD 990 PRO 2TB', '1.8 TB SSD (NVMe), C:'], ['Wi-Fi', 'Intel Wi-Fi 6E AX211 160MHz', 'WLAN, 1.2 Gbps']].forEach(([h, a, b], i) => {
     const y = 388 + i * 130;
     c.fillStyle = 'rgba(70,207,244,0.14)'; rr(c, 1172, y, 44, 44, 9); c.fill();
+    // a plain glyph in each square: chip, memory stick, drive, Wi-Fi
+    c.save(); c.translate(1194, y + 22); c.strokeStyle = U.accent; c.fillStyle = U.accent; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round';
+    if (i === 0) { rr(c, -8, -8, 16, 16, 2); c.stroke(); for (const p of [-4, 4]) { c.beginPath(); c.moveTo(p, -12); c.lineTo(p, -8); c.moveTo(p, 8); c.lineTo(p, 12); c.moveTo(-12, p); c.lineTo(-8, p); c.moveTo(8, p); c.lineTo(12, p); c.stroke(); } }
+    else if (i === 1) { rr(c, -13, -6, 26, 12, 2); c.stroke(); for (const p of [-8, -2, 4]) c.fillRect(p, -3, 3.5, 6); }
+    else if (i === 2) { rr(c, -12, -8, 24, 16, 3); c.stroke(); c.beginPath(); c.arc(7, 0, 1.6, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-8, 0); c.lineTo(-1, 0); c.stroke(); }
+    else { for (const r of [5, 10, 15]) { c.beginPath(); c.arc(0, 8, r, -Math.PI * 0.8, -Math.PI * 0.2); c.stroke(); } c.beginPath(); c.arc(0, 8, 1.8, 0, TAU); c.fill(); }
+    c.restore();
     ut(c, h as string, 1236, y + 14, 14, U.text2); ut(c, a as string, 1236, y + 38, 18, U.text, { w: 500 }); ut(c, b as string, 1236, y + 62, 14, U.text2);
   });
   c.restore();
   c.restore();
+  // the page fades into the monitor's dark at the bottom, so that the source tag and the captions never sit on table text
+  const sh = c.createLinearGradient(0, PANE_H * 0.6, 0, PANE_H * 0.8); sh.addColorStop(0, 'rgba(4,7,10,0)'); sh.addColorStop(1, 'rgba(4,7,10,0.97)');
+  c.fillStyle = sh; c.fillRect(0, PANE_H * 0.6, PANE_W, PANE_H * 0.4);
 }

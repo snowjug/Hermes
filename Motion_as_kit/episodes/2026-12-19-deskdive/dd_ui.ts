@@ -1,65 +1,84 @@
-// dd_ui.ts: the DeskDive interface, redrawn as vector Canvas2D (offline, pure functions of time, no state between frames).
+// dd_ui.ts: the DeskDive interface redrawn as vector Canvas2D for the DeskDive plates. Every function is a pure function of its arguments and of time
+// (no Date, no Math.random, no state kept between frames: the module-level caches only memoise geometry that depends on nothing but constants).
 //
-// REFERENCE: the README demo of github.com/lymvista/DeskDive (assets/deskdive-demo.gif, 1280x720, 10.5 s): a Linux desktop (OS top bar
-// "DeskDive · Google Chrome"), a dark Google Chrome window with the Excalidraw whiteboard ("Release plan": Build -> Test -> Ship), and the
-// DeskDive HUD pill hanging from the top bar. Everything here is measured from that GIF; the GIF's own pixels are never used.
+// REFERENCE. The README demo of github.com/lymvista/DeskDive (assets/deskdive-demo.gif, 1280x720 at 12 fps): a desktop with an OS top bar
+// ("DeskDive . Google Chrome", clock "Tue 09:41"), a dark Google Chrome window with Excalidraw ("Release plan": Build -> Test -> Ship) and the
+// DeskDive HUD pill hanging from the top bar. Everything was measured on that GIF (positions, sizes, colours, timing); none of its pixels are used.
 //
-// UNITS. Geometry is authored in "U" = GIF pixels of the 1280-px-wide demo (the desktop is 821 x 513 U, 16:10). Every component takes
-// `o.s` = canvas px per U (default 1) and positions in the caller's canvas space, so it stays sharp at any size and at 4x zoom.
-// Shadows are the only thing that cannot follow a transform, so they are sized from `o.s`.
+// UNITS. Geometry is authored in U = GIF pixels (the desktop is 821 x 513 U, 16:10; the Chrome window 680 x 412 U). Every component takes `o.s` =
+// canvas px per U (default 1; drawChromeWindow and drawExcalidraw derive it from the rect they are given) and positions in the caller's canvas space,
+// so it stays sharp at any size and at 4x zoom. Colours are exported below (sampled from the GIF frames).
 //
-// API (all pure; `t` is always seconds)
-//   drawTopBar(c, x, y, w, o?)         OS top bar: black strip, "DeskDive" (bold) . "Google Chrome", clock "Tue 09:41" at the right.
-//                                      o: { s, r (top corner radius U), name, app, clock, a }.          returns the bar Rect.
-//   drawPill(c, cx, y, o)              THE HUD pill, top edge at y, centred on cx. States 'ready' | 'running' | 'confirm' | 'paused' |
-//                                      'stopped' (the GIF's first frame shows "Ready"), with smooth morphs between them (width and height
-//                                      eased, dot colour, text and buttons cross-faded).
-//                                      o: { t, state | keys:[{t,state}...], s, a (appear 0..1: slides down 12 px + fades), countdown (s, default
-//                                      10), sub (confirm sub-line), hover + hoverT (button id + time the hover began), press + pressT (click
-//                                      flash), morph (s, default 0.26) }.
-//                                      returns PillHit { x,y,w,h (current box), rects: {confirm,cancel,stop,resume,input}: Rect for the buttons
-//                                      of the state being shown (settled positions: aim a cursor at them), state, from, k }.
-//   pillRects(state, cx, y, s?, sub?)  the same hit rectangles without drawing (settled, no appear offset).
-//   drawChromeWindow(c, x, y, w, h, o?) dark Google Chrome window (tab "Excalidraw Whiteboard", back/forward/reload, omnibox, blue "Install"
-//                                      chip, window buttons). o: { s (default w/680), title, url, install (0..1), shadow, a }.
-//                                      returns { content: Rect (where the page goes), s, ... }.
-//   drawExcalidraw(c, rect, t, o?)     the Excalidraw page: cream canvas, hamburger, tool island, Share, zoom/undo, the left property panel,
-//                                      the main menu with the "Reset the canvas" row, and the "Release plan" diagram, all hand-drawn
-//                                      (rough double strokes from fixed seeds, single-stroke hand lettering of our own) and animatable:
-//                                      o: { draw0, draw1 (stroke draw-on window 0..1 over the whole diagram: heading, underline, ticks, Build,
-//                                      Test, Ship, arrows, icons), select ('build'|'test'|'ship'|'label'|null), menu (open 0..1), menuHover
-//                                      ('reset' | row id), tooltip (0..1), cleared (0..1), tool ('select'|'text'), hover (element id), panel
-//                                      (0..1) + panelKind ('text'|'actions'), hint, label (0..1 of "Ship" typed), editing, caret }.
-//                                      returns ExLayout with the rects of everything a cursor/ring may target, in the caller's space.
-//   layoutExcalidraw(rect)             the same rects without drawing.
-//   drawRing(c, rect, o?)              DeskDive's click-target marker as seen in the GIF (dark-brown rounded ring with an orange core).
-//   drawCursor(c, x, y, kind, o?)      arrow (the kit's pointer() in the GIF's navy), hand, crosshair, ibeam.
-//   drawLogo(c, x, y, size, col?)      the DeskDive mark (two-facet paper-plane arrowhead), (x, y) = top-left of its size x size box.
-//   drawWordmark(c, x, y, size, col?)  "DeskDive" in heavy sans, (x, y) = left edge at the lockup's vertical centre; `size` = mark size.
-//   drawLockup(c, cx, cy, size, o?)    mark + wordmark centred.
-//   drawDemoScreen(c, x, y, w, h, t, o?) the whole scripted screen (desktop + top bar + Chrome + Excalidraw + HUD + cursor + ring) playing
-//                                      the GIF's sequence in 10 s of local time t. o: { ending: 'stop'|'confirm'|'cancel', speed, countdown,
-//                                      sub, shadow, cursor, hud }. returns { rect, k, cursor, pill, moments, ... }.
-//   T_* constants and demoMoments(ending, speed): the key moments in seconds of local time, for syncing narration.
-//   Palette: BRAND, PILL, FIELD, STOP_RED, CONFIRM_WHITE, CANCEL_GREY, AMBER, GREEN, COUNTDOWN, CREAM, DESK, BAR, CANVAS, SHIP_FILL, VIOLET ...
+// API (t is always seconds; every `o` is optional unless noted)
+//   drawTopBar(c, x, y, w, o?)           the OS bar: black strip, bold "DeskDive", a dot, "Google Chrome", the clock at the right.
+//                                        o: { s, r (top corner radius, U), name, app, clock, a }. Returns its Rect.
+//   drawPill(c, cx, y, o)                THE HUD pill: centred on cx, top edge at y. States 'ready' | 'running' | 'confirm' | 'paused' | 'stopped'
+//                                        ('ready' is only the GIF's first 0.25 s). Morphs: width and height eased, dot colour, text and buttons
+//                                        cross-faded; the green dot pings; the amber gate counts down.
+//                                        o: { state } or { keys: [{t, state}...] (sorted) } with t (the clock for keys, pulses and the countdown),
+//                                        s, a (appear 0..1: slides down 12 U + fades; 0 = gone), slide, countdown (s, default 10), gateT (when
+//                                        no keys: when the gate opened), sub (the gate's grey line), hover + hoverT or hoverK, press + pressT
+//                                        (click flash), morph (s, default 0.26). Returns PillHit: { x, y, w, h, cx, cy, dot, state, from, k,
+//                                        rects: { confirm, cancel, stop, resume, input } } where rects are the button hit rectangles of the state
+//                                        being shown, at their settled places (aim a pointer at them), in caller px.
+//   pillRects(state, cx, y, s?, sub?)    the same rectangles without drawing.
+//   drawChromeWindow(c, x, y, w, h, o?)  the dark Google Chrome window: tab "Excalidraw Whiteboard" with its favicon, close x, new-tab +, back /
+//                                        forward / reload, the omnibox "excalidraw.com", the blue "Install" chip, star, profile, menu, window
+//                                        buttons. o: { s (default w / 680), title, url, install (0..1), shadow, a }. Returns { content: Rect
+//                                        (draw the page into it), outer, tab, omnibox, install, s }.
+//   drawExcalidraw(c, rect, t, o?)       the page: cream canvas, hamburger, tool island, Share, zoom / undo, bottom-right widgets, the text-tool
+//                                        property panel, the main menu with its "Reset the canvas" row and tooltip, and the "Release plan" diagram,
+//                                        all hand-drawn (double rough strokes from fixed seeds, our own single-stroke hand lettering).
+//                                        o: { draw0, draw1: the draw-on window over the whole diagram (heading, underline, ticks, Build, </>,
+//                                        "Build", arrow, Test, check, "Test", arrow, Ship, plane, "Ship"), 0..1, default 0..1 = fully drawn;
+//                                        select: 'build' | 'test' | 'ship' (Excalidraw's selection frame) | 'label' | null; menu (open 0..1);
+//                                        menuHover ('reset' | any row id); tooltip (0..1); cleared (0..1: the drawing dissolves); tool: 'select' |
+//                                        'text'; hover: a tool id | 'menuBtn'; panel (0..1) + panelKind 'text' | 'actions'; hint 'default' |
+//                                        'text' | 'editing' | 'selected'; label (0..1 of "Ship" typed, centred; omitted: drawn on with the rest),
+//                                        editing + caret }. Returns ExLayout: the rects of the tools, the menu rows, the three boxes, the label...
+//   layoutExcalidraw(rect)               the same layout without drawing.
+//   drawRing(c, rect, o?)                DeskDive's click-target marker (brown / orange / brown ring in white halos) around `rect`.
+//                                        o: { s, a (appear 0..1: pops from 1.16x), pad, r, ping (0..1 click ripple) }.
+//   drawCursor(c, x, y, kind, o?)        'arrow' (the kit's pointer(), in the GIF's navy) | 'hand' | 'cross' | 'ibeam'; (x, y) is the hot spot.
+//   drawLogo(c, x, y, size, col?)        the DeskDive mark (a folded paper-plane arrowhead, two facets): (x, y) = top-left of its size x size box.
+//   drawWordmark(c, x, y, size, col?)    "DeskDive" in heavy sans set for a mark of `size`: x = left edge, y = centre of the cap height.
+//   drawLockup(c, cx, cy, size, o?)      mark + wordmark, centred on (cx, cy); returns its Rect. wordmarkWidth(size) measures the text.
+//   drawDemoScreen(c, x, y, w, h, t, o?) the whole scripted screen fitted (16:10) and centred in the box (x, y, w, h): desktop, top bar, Chrome,
+//                                        Excalidraw, HUD, ring and pointer playing the GIF's sequence in 10 s of local time t (seconds since the
+//                                        demo started). o: { ending: 'stop' | 'confirm' | 'cancel', speed (the 10 s play in 10 / speed s),
+//                                        countdown, sub, cursor (size multiplier, default 1.25; false hides it), hud, shadow }. Returns
+//                                        { rect, s, tl, cursor, pill (a PillHit), ex (an ExLayout), chrome, ring, moments }.
+//   The key moments as constants for narration: T_APPEAR, T_RUNNING, T_RING, T_GLIDE, T_TOOL, T_CLICK, T_PANEL, T_RING_BOX, T_BOX_IN, T_BOX, T_TYPE,
+//   T_TYPED, T_SELECT, T_PANEL_OFF, T_PARK, T_RING_MENU, T_AT_MENU, T_MENU, T_RING_RESET, T_RESET, T_CONFIRM, T_TIP, T_LEAVE, T_HOVER, T_PRESS,
+//   T_STOP_HOVER, T_STOP_PRESS, T_END (speed 1; see the block above them), and demoMoments(ending, speed) for the ones that depend on the ending
+//   (paused, resumed, clearStart / clearEnd, stopped...) and on the speed.
+//   Palette: BRAND, BRAND_DARK, CREAM, DESK, INK, PILL, FIELD, STOP_RED, CONFIRM_WHITE, CANCEL_GREY, RESUME, AMBER, GREEN, GREY_DOT, READY_DOT,
+//   COUNTDOWN, BAR, WIN_STRIP, WIN_BAR, WIN_OMNI, INSTALL_BG, CANVAS, SHIP_FILL, VIOLET, ISLAND, BTN_BG, SEL_BG, EX_INK, TARGET, TARGET_EDGE.
 //
-// WHAT IS NOT FAITHFUL (see also the bottom of this header):
-//   - the GIF's UI type is Noto/Assistant; we set Archivo at the GIF's measured widths. The Excalidraw lettering is a single-stroke hand of
-//     our own that only knows the letters of "Release plan", "Build", "Test", "Ship" (other characters are skipped).
-//   - transitions between HUD states are instantaneous in the GIF (12 fps); ours are eased, as asked.
-//   - the cleared canvas is plain cream (real Excalidraw would show its welcome screen); the menu icons are simplified line icons.
+// NOT FAITHFUL / NOT LEGIBLE IN THE GIF (so approximated)
+//   - Type: the GIF's UI is a Noto-like humanist sans; Archivo is set to the GIF's measured text widths. Excalidraw's own hand font is replaced by single
+//     strokes of our own that only know the letters of "Release plan", "Build", "Test" and "Ship" (anything else is skipped like a space).
+//   - The icons (menu rows, tools, property panel) are simplified line icons; the colour swatches and font-family glyphs of the panel are guesses. The
+//     labels, rows, shortcuts ("Ctrl+O", "Ctrl+Shift+E", "Ctrl+/", "Ctrl+F", "?") and the Theme / English rows of the menu are what the GIF shows.
+//   - The GIF cuts between HUD states (12 fps); ours eases, as asked. The GIF has no Confirm press: ending 'confirm' is an extrapolation (the gate
+//     opens, the pointer presses Confirm, the menu closes and the drawing dissolves; the real Excalidraw would ask once more).
+//   - A cleared canvas is plain cream. The pointer's path is sampled from the GIF at 12 fps and the arrow is the kit's pointer(), not the X11 cursor.
+//   - The GIF's own 0.7 s slide-in of the screen and the slide's text (OpenAI Skydive...) are not part of the screen.
+//
+// COST. One drawDemoScreen call at 1600 x 1000 px in a CpuLayer takes about 7-8 ms in the software renderer on a quiet CPU (10-15 ms when the machine
+// is busy): the page 2.7-3.5, Chrome 0.9, HUD 0.5, desktop and shadows 2. Nothing is rasterised to a bitmap and cached: the strokes are few-segment
+// cubic splines (a stroker pays per segment), the shadows are short-gradient strips (no shadowBlur on big areas) and there are no rounded clips.
 import { F, font, measure } from '@engine/type';
 import { clamp, ease, hash, lerp, noise1, TAU } from '@engine/util';
-import { rr, rgb, mix, pr, pointer } from '@kit/_ui';
+import { rr, rgb, mix, pointer } from '@kit/_ui';
 
 type C = CanvasRenderingContext2D;
 export interface Rect { x: number; y: number; w: number; h: number }
 const R = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
-const inset = (r: Rect, d: number): Rect => R(r.x + d, r.y + d, r.w - 2 * d, r.h - 2 * d);
 
 // ------------------------------------------------------------------ palette (sampled by eye / pixel from the GIF frames)
 export const BRAND = '#D94E28', BRAND_DARK = '#AE371C';
-export const CREAM = '#F4F1E9', DESK = '#E7E2D6', DESK_LOW = '#DCD6CA', INK = '#151512';
+export const CREAM = '#F4F1E9', DESK = '#E7E2D6', INK = '#151512';
 /** the HUD */
 export const PILL = '#121214', FIELD = '#1B2223';
 export const STOP_RED = '#D4301B', CONFIRM_WHITE = '#F5EFE9', CANCEL_GREY = '#2A2B2B', RESUME = '#D94E28';
@@ -73,7 +92,7 @@ export const CANVAS = '#F5EFE8', SHIP_FILL = '#FEE7D7', VIOLET = '#6965DB', ISLA
 /** DeskDive's click-target ring */
 export const TARGET = '#D2552D', TARGET_EDGE = '#46190A';
 
-const SB = F.archivo(100, 700), SM = F.archivo(100, 500), SL = F.archivo(100, 300), MONO = F.mono(400);
+const SB = F.archivo(100, 700), SM = F.archivo(100, 500), MONO = F.mono(400);
 
 /** The demo screen is 821 x 513 U. */
 export const SCREEN_W = 821, SCREEN_H = 513;
@@ -149,10 +168,16 @@ const hx = (a: string, b: string, k: number) => {
 const dot = (c: C, x: number, y: number, r: number, col: string) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 
 
-/** a soft box shadow from gradient strips and corner fans (no shadowBlur, no full-size fills): rect (x, y, w, h) shifted by (dx, dy), `blur` U of falloff */
+/**
+ * A soft box shadow from gradient strips and corner fans (no shadowBlur, no full-size fills): the rect (x, y, w, h) shifted by (dx, dy), `blur` px of
+ * falloff. Draw the casting thing over it afterwards: only the part of the shifted shape that sticks out of the rect gets a fill of its own.
+ * Four-stop gradients: software rasterisers run few-stop gradients several times faster than long ones.
+ */
 function boxShadow(c: C, x: number, y: number, w: number, h: number, blur: number, alpha: number, o: { dx?: number; dy?: number; r?: number; rgb?: string } = {}) {
-  const x0 = x + (o.dx ?? 0), y0 = y + (o.dy ?? 0), r = Math.min(o.r ?? 4, w / 2, h / 2), col = o.rgb ?? '60,48,34';
-  const stops = (g: CanvasGradient) => { for (const [p, k] of [[0, 0.5], [0.2, 0.34], [0.4, 0.18], [0.6, 0.075], [0.8, 0.02], [1, 0]] as const) g.addColorStop(p, `rgba(${col},${alpha * k})`); };
+  const dx = o.dx ?? 0, dy = o.dy ?? 0, x0 = x + dx, y0 = y + dy, r = Math.min(o.r ?? 4, w / 2, h / 2), col = o.rgb ?? '60,48,34';
+  const stops = (g: CanvasGradient) => {
+    g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.28, `rgba(${col},${alpha * 0.4})`); g.addColorStop(0.62, `rgba(${col},${alpha * 0.1})`); g.addColorStop(1, `rgba(${col},0)`);
+  };
   const strip = (rx: number, ry: number, rw: number, rh: number, gx0: number, gy0: number, gx1: number, gy1: number) => {
     const g = c.createLinearGradient(gx0, gy0, gx1, gy1); stops(g); c.fillStyle = g; c.fillRect(rx, ry, rw, rh);
   };
@@ -165,6 +190,8 @@ function boxShadow(c: C, x: number, y: number, w: number, h: number, blur: numbe
   };
   fan(x0 + r, y0 + r, x0 - blur, y0 - blur); fan(x0 + w - r, y0 + r, x0 + w - r, y0 - blur);
   fan(x0 + r, y0 + h - r, x0 - blur, y0 + h - r); fan(x0 + w - r, y0 + h - r, x0 + w - r, y0 + h - r);
+  c.fillStyle = `rgba(${col},${alpha})`;
+  if (dy > 0) { rr(c, x0, y + h - r, w, dy + r, r); c.fill(); } else if (dy < 0) { rr(c, x0, y0, w, -dy + r, r); c.fill(); }
 }
 
 // ------------------------------------------------------------------ the OS top bar
@@ -253,6 +280,8 @@ const BTN_BASE: Record<PillBtn, { bg: string; fg: string; label: string }> = {
   resume: { bg: RESUME, fg: '#FFF1EA', label: 'Resume' },
 };
 const PILL_R = 12.5, BTN_H = 20.5, BTN_R = 6.2;
+/** where the status dot is along its way: out to the left before the new text appears, in to the right only after the old text has faded */
+const dotAt = (LA: PL, LB: PL, k: number) => lerp(LA.dot, LB.dot, LB.dot < LA.dot ? clamp(k / 0.42) : clamp((k - 0.5) / 0.5));
 
 /** the settled hit rectangles of a state (caller px) */
 export function pillRects(state: PillState, cx: number, y: number, s = 1, sub = SUB_DEFAULT): { box: Rect; rects: Partial<Record<PillBtn | 'input', Rect>> } {
@@ -289,7 +318,7 @@ function pillHit(A: PillState, B: PillState, k: number, cx: number, y: number, s
   const { rects } = pillRects(B, cx, y, s, sub);
   // buttons ride the pill's vertical centre while it grows
   for (const key of Object.keys(rects) as (PillBtn | 'input')[]) rects[key]!.y = cyy - (BTN_H / 2) * s;
-  return { x: cx - w / 2, y, w, h, cx, cy: cyy, rects, state: B, from: A, k, dot: { x: cx + lerp(LA.dot, LB.dot, k) * s, y: cyy } };
+  return { x: cx - w / 2, y, w, h, cx, cy: cyy, rects, state: B, from: A, k, dot: { x: cx + dotAt(LA, LB, k) * s, y: cyy } };
 }
 
 /** the pill in U, origin at (centre, top) */
@@ -298,7 +327,7 @@ function pillU(c: C, o: PillOpts, sc: number) {
   const { A, B, k, tc } = pillState(o);
   const ex = subExtra(sub), LA = lay(A, ex), LB = lay(B, ex);
   const w = lerp(LA.w, LB.w, k), h = lerp(LA.h, LB.h, k), cy = h / 2;
-  const kin = ease.outCubic(clamp((k - 0.28) / 0.72)), kout = 1 - ease.outCubic(clamp(k / 0.55));
+  const kin = ease.outCubic(clamp((k - 0.42) / 0.58)), kout = 1 - ease.outCubic(clamp(k / 0.5));
   const same = A === B;
   // body: soft shadow, fill, hairline rim
   c.save();
@@ -309,7 +338,7 @@ function pillU(c: C, o: PillOpts, sc: number) {
   c.save(); rr(c, -w / 2, 0, w, h, PILL_R); c.clip();
 
   // status dot (green pings; the others sit still)
-  const kk = same ? 1 : k, dx = lerp(LA.dot, LB.dot, k);
+  const kk = same ? 1 : k, dx = dotAt(LA, LB, k);
   const runW = same ? (B === 'running' ? 1 : 0) : (A === 'running' ? 1 - k : 0) + (B === 'running' ? k : 0);
   dot(c, dx, cy, 6.6, mix(haloCol(A), haloCol(B), kk));
   dot(c, dx, cy, 4.15, mix(dotCol(A), dotCol(B), kk));
@@ -400,7 +429,7 @@ export function drawChromeWindow(c: C, x: number, y: number, w: number, h: numbe
   };
 }
 function chromeU(c: C, W: number, H: number, o: ChromeOpts) {
-  if (o.shadow !== false) boxShadow(c, 0, 0, W, H, 20, 0.3, { dy: 6, r: 5 });
+  if (o.shadow !== false) boxShadow(c, 0, 0, W, H, 10, 0.15, { dy: 3.5, r: 3 });
   // frame + tab strip, toolbar band, page backing
   c.fillStyle = WIN_STRIP; c.beginPath(); c.roundRect(0, 0, W, H, [5, 5, 2, 2]); c.fill();
   c.fillStyle = WIN_BAR; c.fillRect(0, CH_STRIP, W, CH_TOP - CH_STRIP);
@@ -447,59 +476,58 @@ function chromeU(c: C, W: number, H: number, o: ChromeOpts) {
 // ------------------------------------------------------------------ rough, hand-drawn strokes (built once, cached; drawn with dash windows)
 interface St { p: Path2D; len: number }
 const jn = (seed: number, i: number, amp: number) => (noise1(i * 0.5 + seed * 0.37, seed) * 0.75 + (hash(i, seed, 5) - 0.5) * 0.5) * amp;
+/**
+ * A stroke through flat control points as a Catmull-Rom spline of cubic Beziers (or a polyline when `sharp`), with its length. Few control points on
+ * purpose: a stroker pays per segment, and thick strokes of hundreds of tiny quads were the costliest thing in the whole screen.
+ */
 function pathOf(pts: number[], sharp = false): St {
   const p = new Path2D(), n = pts.length >> 1;
   let len = 0;
-  for (let i = 1; i < n; i++) len += Math.hypot(pts[2 * i]! - pts[2 * i - 2]!, pts[2 * i + 1]! - pts[2 * i - 1]!);
   p.moveTo(pts[0]!, pts[1]!);
-  if (sharp || n < 3) for (let i = 1; i < n; i++) p.lineTo(pts[2 * i]!, pts[2 * i + 1]!);
-  else {
-    for (let i = 1; i < n - 1; i++) p.quadraticCurveTo(pts[2 * i]!, pts[2 * i + 1]!, (pts[2 * i]! + pts[2 * i + 2]!) / 2, (pts[2 * i + 1]! + pts[2 * i + 3]!) / 2);
-    p.lineTo(pts[2 * n - 2]!, pts[2 * n - 1]!);
-  }
-  return { p, len: Math.max(len, 0.001) };
-}
-/** Catmull-Rom through flat points, n samples per segment */
-function cr(pts: number[], n = 7): number[] {
-  const m = pts.length >> 1, out: number[] = [pts[0]!, pts[1]!];
-  for (let i = 0; i < m - 1; i++) {
-    const p0 = Math.max(0, i - 1), p1 = i, p2 = i + 1, p3 = Math.min(m - 1, i + 2);
-    for (let j = 1; j <= n; j++) {
-      const u = j / n, u2 = u * u, u3 = u2 * u;
-      for (let a = 0; a < 2; a++) {
-        const v0 = pts[2 * p0 + a]!, v1 = pts[2 * p1 + a]!, v2 = pts[2 * p2 + a]!, v3 = pts[2 * p3 + a]!;
-        out.push(0.5 * (2 * v1 + (-v0 + v2) * u + (2 * v0 - 5 * v1 + 4 * v2 - v3) * u2 + (-v0 + 3 * v1 - 3 * v2 + v3) * u3));
+  if (sharp || n < 3) {
+    for (let i = 1; i < n; i++) { p.lineTo(pts[2 * i]!, pts[2 * i + 1]!); len += Math.hypot(pts[2 * i]! - pts[2 * i - 2]!, pts[2 * i + 1]! - pts[2 * i - 1]!); }
+  } else {
+    for (let i = 0; i < n - 1; i++) {
+      const i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
+      const x1 = pts[2 * i]!, y1 = pts[2 * i + 1]!, x2 = pts[2 * i + 2]!, y2 = pts[2 * i + 3]!;
+      const c1x = x1 + (x2 - pts[2 * i0]!) / 6, c1y = y1 + (y2 - pts[2 * i0 + 1]!) / 6, c2x = x2 - (pts[2 * i3]! - x1) / 6, c2y = y2 - (pts[2 * i3 + 1]! - y1) / 6;
+      p.bezierCurveTo(c1x, c1y, c2x, c2y, x2, y2);
+      let ax = x1, ay = y1;
+      for (let j = 1; j <= 5; j++) {
+        const u = j / 5, v = 1 - u, bx = v * v * v * x1 + 3 * v * v * u * c1x + 3 * v * u * u * c2x + u * u * u * x2, by = v * v * v * y1 + 3 * v * v * u * c1y + 3 * v * u * u * c2y + u * u * u * y2;
+        len += Math.hypot(bx - ax, by - ay); ax = bx; ay = by;
       }
     }
   }
-  return out;
+  return { p, len: Math.max(len, 0.001) };
 }
-function roughLine(x0: number, y0: number, x1: number, y1: number, seed: number, amp = 0.75, step = 3.4): number[] {
+/** a hand-drawn line: a few control points a long way apart, so it bows and wobbles instead of trembling */
+function roughLine(x0: number, y0: number, x1: number, y1: number, seed: number, amp = 0.75, step = 12): number[] {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, n = Math.max(2, Math.round(L / step));
   const nx = -dy / L, ny = dx / L, bow = (hash(seed, 11) - 0.5) * Math.min(L * 0.03, 1.8), out: number[] = [];
   for (let i = 0; i <= n; i++) {
-    const u = i / n, o = jn(seed, i, amp) + bow * Math.sin(Math.PI * u), e = i === 0 || i === n ? (hash(seed, i, 2) - 0.5) * 1.2 : 0;
+    const u = i / n, o = (jn(seed, i, amp) * (i === 0 || i === n ? 0.5 : 1)) + bow * Math.sin(Math.PI * u), e = i === 0 || i === n ? (hash(seed, i, 2) - 0.5) * 1.2 : 0;
     out.push(x0 + dx * u + nx * o + (dx / L) * e, y0 + dy * u + ny * o + (dy / L) * e);
   }
   return out;
 }
 function roughRR(x: number, y: number, w: number, h: number, r: number, seed: number, amp: number): number[] {
-  const loop: number[] = [], step = 3.3;
+  const loop: number[] = [], step = 12;
   const edge = (x0: number, y0: number, x1: number, y1: number) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)); for (let i = 1; i < n; i++) loop.push(lerp(x0, x1, i / n), lerp(y0, y1, i / n)); };
-  const arc = (cx: number, cy: number, a0: number) => { const n = Math.max(3, Math.ceil((r * Math.PI) / 2 / step)); for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * (Math.PI / 2); loop.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } };
+  const arc = (cx: number, cy: number, a0: number) => { for (let i = 0; i <= 3; i++) { const a = a0 + (i / 3) * (Math.PI / 2); loop.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } };
   edge(x + r, y, x + w - r, y); arc(x + w - r, y + r, -Math.PI / 2); edge(x + w, y + r, x + w, y + h - r); arc(x + w - r, y + h - r, 0);
   edge(x + w - r, y + h, x + r, y + h); arc(x + r, y + h - r, Math.PI / 2); edge(x, y + h - r, x, y + r); arc(x + r, y + r, Math.PI);
   const n = loop.length >> 1, shift = Math.floor(hash(seed, 3) * n), out: number[] = [];
-  for (let j = 0; j < n + 5; j++) {
-    const i = (shift + j) % n, extra = j >= n ? 0.9 + 0.5 * (j - n) / 5 : 0;
+  for (let j = 0; j < n + 3; j++) {
+    const i = (shift + j) % n, extra = j >= n ? 0.9 + 0.6 * (j - n) / 3 : 0;
     out.push(loop[2 * i]! + jn(seed, j, amp) + extra * (hash(seed, j, 8) - 0.3), loop[2 * i + 1]! + jn(seed + 77, j, amp) + extra * (hash(seed, j, 9) - 0.3));
   }
   return out;
 }
 function roughEllipse(cx: number, cy: number, rx: number, ry: number, seed: number, amp: number): number[] {
-  const n = Math.ceil((TAU * Math.max(rx, ry)) / 3.2), a0 = hash(seed, 4) * TAU, out: number[] = [];
-  for (let i = 0; i <= n + 3; i++) {
-    const a = a0 + (i / n) * TAU, k = 1 + 0.025 * noise1(i * 0.4, seed) + (i > n ? 0.035 * (i - n) : 0);
+  const n = Math.max(10, Math.ceil((TAU * Math.max(rx, ry)) / 9)), a0 = hash(seed, 4) * TAU, out: number[] = [];
+  for (let i = 0; i <= n + 2; i++) {
+    const a = a0 + (i / n) * TAU, k = 1 + 0.025 * noise1(i * 0.7, seed) + (i > n ? 0.035 * (i - n) : 0);
     out.push(cx + Math.cos(a) * rx * k + jn(seed, i, amp) * 0.5, cy + Math.sin(a) * ry * k + jn(seed + 5, i, amp) * 0.5);
   }
   return out;
@@ -556,11 +584,11 @@ function handText(txt: string, seed: number): HText {
     if (!g) { x += 0.4; continue; }
     const wob = (hash(seed, ci, 1) - 0.5) * 0.035, rot = (hash(seed, ci, 2) - 0.5) * 0.07, cs = Math.cos(rot), sn = Math.sin(rot);
     g.s.forEach((pts, si) => {
-      const d = cr(pts, 8);
+      const d = pts.slice();
       for (let i = 0; i < d.length; i += 2) {
         const px = d[i]!, py = d[i + 1]!;
-        d[i] = x + px * cs - py * sn + noise1(i * 0.25 + ci * 5, seed + si) * 0.012;
-        d[i + 1] = wob + px * sn + py * cs + noise1(i * 0.25 + ci * 5, seed + si + 50) * 0.012;
+        d[i] = x + px * cs - py * sn + (hash(ci, i, seed + si) - 0.5) * 0.03;
+        d[i + 1] = wob + px * sn + py * cs + (hash(ci, i, seed + si + 50) - 0.5) * 0.03;
       }
       strokes.push(pathOf(d));
     });
@@ -695,14 +723,14 @@ function diagram(c: C, o: ExOpts, t: number) {
   { const [a, b] = W(0, 0.2); hand(c, handText('Release plan', 3), 295, 111, 20, 2.5, EX_INK, a, b); }
   {
     const [a, b] = W(0.2, 0.26);
-    const g = geo('under', () => [pathOf([...roughLine(298, 126.9, 377, 125.6, 21, 0.3, 4), ...roughLine(377, 125.6, 455, 126.7, 23, 0.3, 4).slice(2)]), pathOf(roughLine(304, 127.7, 450, 127.1, 22, 0.35, 4))]);
+    const g = geo('under', () => [pathOf([...roughLine(298, 126.9, 377, 125.6, 21, 0.3), ...roughLine(377, 125.6, 455, 126.7, 23, 0.3).slice(2)]), pathOf(roughLine(304, 127.7, 450, 127.1, 22, 0.35))]);
     runStrokes(c, [g[0]!], OR, 1.55, a, b); runStrokes(c, [g[1]!], OR, 0.8, a, b);
   }
   for (const side of ['L', 'R'] as const) {
     const [a, b] = side === 'L' ? W(0.26, 0.3) : W(0.3, 0.34);
     const g = geo(`ticks${side}`, () => (side === 'L'
       ? [[277.1, 91.4, 286.7, 98.5], [275.2, 105.4, 287.1, 105.4], [277.5, 118.9, 286.9, 112]]
-      : [[469, 91.4, 479, 98.3], [467.3, 105.4, 479, 105.4], [469, 118, 478.9, 112]]).map((p, i) => pathOf(roughLine(p[0]!, p[1]!, p[2]!, p[3]!, 30 + i + (side === 'R' ? 7 : 0), 0.3, 4))));
+      : [[469, 91.4, 479, 98.3], [467.3, 105.4, 479, 105.4], [469, 118, 478.9, 112]]).map((p, i) => pathOf(roughLine(p[0]!, p[1]!, p[2]!, p[3]!, 30 + i + (side === 'R' ? 7 : 0), 0.3))));
     runStrokes(c, g, OR, 1.5, a, b);
   }
   // boxes (Build/Test white, Ship light orange)
@@ -721,7 +749,7 @@ function diagram(c: C, o: ExOpts, t: number) {
       const out: St[] = [];
       for (let p = 0; p < 2; p++) {
         const j = (i: number) => (hash(seed, p, i) - 0.5) * 0.9;
-        out.push(pathOf(roughLine(x0 + p, y + p * 0.4, x1, y + p * 0.3, seed + p * 9, 0.45, 4)));
+        out.push(pathOf(roughLine(x0 + p, y + p * 0.4, x1, y + p * 0.3, seed + p * 9, 0.45)));
         out.push(pathOf([x1 - 9.2 + j(1), y - 5.4 + p + j(2), x1 + j(3), y + p * 0.3 + j(4), x1 - 9.2 + j(5), y + 5.2 + p + j(6)], true));
       }
       return out;
@@ -733,21 +761,21 @@ function diagram(c: C, o: ExOpts, t: number) {
   { // </>
     const [a, b] = W(0.45, 0.5), cx = 211, cy = 193.5;
     const g = geo('icon:code', () => {
-      const L = (x0: number, y0: number, x1: number, y1: number, s: number) => pathOf(roughLine(cx + x0, cy + y0, cx + x1, cy + y1, s, 0.3, 4));
+      const L = (x0: number, y0: number, x1: number, y1: number, s: number) => pathOf(roughLine(cx + x0, cy + y0, cx + x1, cy + y1, s, 0.3));
       return [L(-8.5, -12, -20.5, 0, 61), L(-20.5, 0, -8.5, 12.2, 62), L(5.5, -16.2, -5, 16.5, 63), L(9.25, -12, 21.75, 0, 64), L(21.75, 0, 9.25, 12, 65)];
     });
     runStrokes(c, g, OR, 1.95, a, b);
   }
   { // circled check
     const [a, b] = W(0.7, 0.76), cx = 376.7, cy = 192.7;
-    const g = geo('icon:check', () => [pathOf(roughEllipse(cx, cy, 17.2, 16.6, 71, 0.5)), pathOf(roughLine(cx - 9.2, cy, cx - 0.9, cy + 7.9, 72, 0.25, 4)), pathOf(roughLine(cx - 0.9, cy + 7.9, cx + 12.5, cy - 10.9, 73, 0.25, 4))]);
+    const g = geo('icon:check', () => [pathOf(roughEllipse(cx, cy, 17.2, 16.6, 71, 0.5)), pathOf(roughLine(cx - 9.2, cy, cx - 0.9, cy + 7.9, 72, 0.25)), pathOf(roughLine(cx - 0.9, cy + 7.9, cx + 12.5, cy - 10.9, 73, 0.25))]);
     runStrokes(c, g, OR, 2.0, a, b);
   }
   { // paper plane
     const [a, b] = W(0.93, 0.975), cx = 541.5, cy = 209;
     const g = geo('icon:plane', () => {
       const P: Record<string, [number, number]> = { A: [-22.2, -19.1], T: [21.8, -34.3], C: [12.8, 1.8], B: [-0.9, -12.2], F1: [-3.5, -1.1], F2: [4.9, -6.3] };
-      const e = (p: string, q: string, s: number) => pathOf(roughLine(cx + P[p]![0], cy + P[p]![1], cx + P[q]![0], cy + P[q]![1], s, 0.3, 4));
+      const e = (p: string, q: string, s: number) => pathOf(roughLine(cx + P[p]![0], cy + P[p]![1], cx + P[q]![0], cy + P[q]![1], s, 0.3));
       return [e('A', 'T', 81), e('T', 'C', 82), e('C', 'B', 83), e('B', 'A', 84), e('T', 'B', 85), e('B', 'F1', 86), e('F1', 'F2', 87), e('F2', 'B', 88)];
     });
     runStrokes(c, g, OR, 1.9, a, b);
@@ -859,7 +887,6 @@ function menuU(c: C, o: ExOpts, a: number) {
   sheen(c, X, Y, Wd, H, 6.5, 1.2);
   c.fillStyle = '#FFFFFF'; rr(c, X, Y, Wd, H, 6.5); c.fill();
   c.strokeStyle = '#E9E8EE'; c.lineWidth = 0.6; rr(c, X + 0.3, Y + 0.3, Wd - 0.6, H - 0.6, 6.2); c.stroke();
-  c.save(); rr(c, X, Y, Wd, H, 6.5); c.clip();
   for (const r of MENU_ROWS) {
     const hv = o.menuHover === r.id;
     if (hv) { c.fillStyle = '#ECECF4'; rr(c, 16, r.cy - 7, 113, 14, 3.6); c.fill(); }
@@ -875,10 +902,10 @@ function menuU(c: C, o: ExOpts, a: number) {
   c.fillStyle = '#F6F5F9'; rr(c, 66.3, 318.2, 60.7, 17.6, 5); c.fill(); c.strokeStyle = '#ECEBF2'; c.lineWidth = 0.6; rr(c, 66.5, 318.4, 60.3, 17.2, 4.8); c.stroke();
   c.fillStyle = VIOLET; rr(c, 67.7, 319.8, 18.4, 14.4, 4); c.fill();
   ic(c, 'sun', 76.9, 327, 8.2, '#FFFFFF', 2); ic(c, 'moon', 96.4, 327, 8, '#8584D4', 2); ic(c, 'monitor', 115.4, 327, 8.2, '#6F6DC8', 2);
-  c.strokeStyle = '#DEDDE6'; c.lineWidth = 0.8; rr(c, 18.7, 343.3, 107.8, 20, 4.5); c.stroke();
+  // the language box runs off the menu's bottom edge: an open outline
+  c.strokeStyle = '#DEDDE6'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(18.7, Y + H); c.lineTo(18.7, 347.8); c.arcTo(18.7, 343.3, 23.2, 343.3, 4.5); c.lineTo(122, 343.3); c.arcTo(126.5, 343.3, 126.5, 347.8, 4.5); c.lineTo(126.5, Y + H); c.stroke();
   TXT_BASE(c, 'English', 24.8, 353.1, 6.8, SM, '#4C4C57'); ic(c, 'chevU', 117.3, 350.6, 6, '#3D3D46', 3);
   c.fillStyle = '#D2D2E8'; rr(c, 133.7, 36.2, 1.6, 276, 0.8); c.fill();
-  c.restore();
   const tp = clamp(o.tooltip ?? 0);
   if (tp > 0.01) {
     c.globalAlpha *= tp;
@@ -959,7 +986,8 @@ export function drawLogo(c: C, x: number, y: number, size: number, col = BRAND) 
   const P = (p: readonly number[]) => [x + p[0]! * size, y + p[1]! * size] as const;
   const T = P(LOGO.top), L = P(LOGO.left), B = P(LOGO.br), F = P(LOGO.fold);
   c.save(); c.lineJoin = 'miter';
-  c.fillStyle = col; c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(F[0], F[1]); c.lineTo(B[0], B[1]); c.closePath(); c.fill();
+  // the whole arrowhead in the light colour first, the dark facet over it: no hairline along the fold
+  c.fillStyle = col; c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(F[0], F[1]); c.lineTo(T[0], T[1]); c.lineTo(B[0], B[1]); c.closePath(); c.fill();
   c.fillStyle = col === BRAND ? BRAND_DARK : mix(col, '#000000', 0.22); c.beginPath(); c.moveTo(F[0], F[1]); c.lineTo(T[0], T[1]); c.lineTo(B[0], B[1]); c.closePath(); c.fill();
   c.restore();
 }
@@ -975,9 +1003,9 @@ export function drawWordmark(c: C, x: number, y: number, size: number, col = INK
 export function wordmarkWidth(size: number) { return measure('DeskDive', WM, size * 0.958, size * 0.0141); }
 /** mark + wordmark, the pair centred on (cx, cy); returns the lockup's box */
 export function drawLockup(c: C, cx: number, cy: number, size: number, o: { col?: string; ink?: string; gap?: number } = {}): Rect {
-  const gap = (o.gap ?? 0.303) * size, ww = wordmarkWidth(size), total = size + gap + ww, x0 = cx - total / 2;
+  const gap = (o.gap ?? 0.318) * size, ww = wordmarkWidth(size), total = size + gap + ww, x0 = cx - total / 2;
   drawLogo(c, x0, cy - size / 2, size, o.col);
-  drawWordmark(c, x0 + size + gap, cy, size, o.ink);
+  drawWordmark(c, x0 + size + gap, cy + 0.027 * size, size, o.ink);
   return R(x0, cy - size / 2, total, size);
 }
 
@@ -1014,9 +1042,12 @@ export interface Moments {
   stopHover: number; stopPress: number; stopped: number;
   menuClose: number; end: number; speed: number; ending: Ending;
 }
-export function demoMoments(ending: Ending = 'stop', speed = 1): Moments {
+let LASTM: Readonly<Moments> | null = null;
+export function demoMoments(ending: Ending = 'stop', speed = 1): Readonly<Moments> {
+  speed = Math.max(0.05, speed);
+  if (LASTM && LASTM.ending === ending && LASTM.speed === speed) return LASTM;
   const k = 1 / speed, m = (v: number) => v * k, conf = ending === 'confirm', stop = ending === 'stop';
-  return {
+  return LASTM = {
     appear: m(T_APPEAR), running: m(T_RUNNING), ring: m(T_RING), glide: m(T_GLIDE), tool: m(T_TOOL), click: m(T_CLICK), panel: m(T_PANEL), ringBox: m(T_RING_BOX), boxIn: m(T_BOX_IN), box: m(T_BOX),
     type: m(T_TYPE), typed: m(T_TYPED), select: m(T_SELECT), panelOff: m(T_PANEL_OFF), park: m(T_PARK), ringMenu: m(T_RING_MENU), atMenu: m(T_AT_MENU), menu: m(T_MENU),
     ringReset: m(T_RING_RESET), reset: m(T_RESET), confirm: m(T_CONFIRM), tip: m(T_TIP), leave: m(T_LEAVE), hover: m(T_HOVER), press: m(T_PRESS),
@@ -1047,7 +1078,7 @@ export interface DemoHit {
   pill: PillHit; ex: ExLayout; chrome: ChromeHit;
   /** the target ring currently shown (null when hidden) */
   ring: Rect | null;
-  moments: Moments;
+  moments: Readonly<Moments>;
 }
 
 interface WP { t: number; x: number; y: number; k: CursorKind }
@@ -1058,10 +1089,12 @@ const PLANS = new Map<string, Plan>();
 /** the whole screen is 821 x 513 U; the window 680 x 412 at (70, 60); the HUD hangs 10 U from the top, centred */
 const WIN_X = 70, WIN_Y = 60, PILL_CX = 410.5, PILL_Y = 10;
 
+let LAST: { ending: Ending; speed: number; sub: string; M: Moments; P: Plan } | null = null;
 function planFor(M: Moments, sub: string): Plan {
+  if (LAST && LAST.ending === M.ending && LAST.speed === M.speed && LAST.sub === sub) return LAST.P;
   const key = `${M.ending}|${M.speed}|${sub}`;
   let P = PLANS.get(key);
-  if (P) return P;
+  if (P) { LAST = { ending: M.ending, speed: M.speed, sub, M, P }; return P; }
   if (PLANS.size > 24) PLANS.clear();
   const LU = layoutExcalidraw(R(WIN_X + CH_FRAME, WIN_Y + CH_TOP, 676, 360));
   const confirmP = pillRects('confirm', PILL_CX, PILL_Y, 1, sub), pausedP = pillRects('paused', PILL_CX, PILL_Y, 1, sub);
@@ -1092,6 +1125,7 @@ function planFor(M: Moments, sub: string): Plan {
   ];
   P = { LU, confirmP, pausedP, wp, rings };
   PLANS.set(key, P);
+  LAST = { ending: M.ending, speed: M.speed, sub, M, P };
   return P;
 }
 
@@ -1113,7 +1147,7 @@ function cursorAt(tl: number, wp: WP[]): { x: number; y: number; kind: CursorKin
 }
 
 export function drawDemoScreen(c: C, x: number, y: number, w: number, h: number, t: number, o: DemoOpts = {}): DemoHit {
-  const ending = o.ending ?? 'stop', speed = o.speed ?? 1, sub = o.sub ?? SUB_DEFAULT, cd = o.countdown ?? 10;
+  const ending = o.ending ?? 'stop', speed = Math.max(0.05, o.speed ?? 1), sub = o.sub ?? SUB_DEFAULT, cd = o.countdown ?? 10;
   const M = demoMoments(ending, speed), tl = clamp(t, 0, M.end), P = planFor(M, sub), conf = ending === 'confirm';
   const s = Math.min(w / SCREEN_W, h / SCREEN_H), ox = x + (w - SCREEN_W * s) / 2, oy = y + (h - SCREEN_H * s) / 2;
   const rect = R(ox, oy, SCREEN_W * s, SCREEN_H * s);
@@ -1121,8 +1155,15 @@ export function drawDemoScreen(c: C, x: number, y: number, w: number, h: number,
   const fd = (v: number) => v / speed;
 
   // ---- desktop, top bar
-  if (o.shadow !== false) boxShadow(c, ox, oy, rect.w, rect.h, 34 * s, 0.34, { dy: 9 * s, r: 12 * s });
-  { const g = c.createLinearGradient(0, oy, 0, oy + rect.h); g.addColorStop(0, '#EAE6DD'); g.addColorStop(0.16, '#E6E1D6'); g.addColorStop(0.62, '#E3DED2'); g.addColorStop(1, '#DDD7CB'); c.fillStyle = g; rr(c, ox, oy, rect.w, rect.h, 12 * s); c.fill(); }
+  if (o.shadow !== false) boxShadow(c, ox, oy, rect.w, rect.h, 28 * s, 0.17, { dy: 8 * s, r: 12 * s });
+  // the desktop: a soft vertical gradient in four bands around the window (which is opaque and covers the overlaps), not one big fill
+  {
+    const g = c.createLinearGradient(0, oy, 0, oy + rect.h); g.addColorStop(0, '#EAE6DD'); g.addColorStop(0.6, '#E3DED2'); g.addColorStop(1, '#DCD6CA');
+    const wx0 = X(WIN_X + 1.5), wx1 = X(WIN_X + 678.5), wy0 = Y(WIN_Y + 1.5), wy1 = Y(WIN_Y + 410.5), top = Y(13);
+    c.fillStyle = g;
+    c.fillRect(ox, top, rect.w, wy0 - top); c.fillRect(ox, wy0, wx0 - ox, wy1 - wy0); c.fillRect(wx1, wy0, ox + rect.w - wx1, wy1 - wy0);
+    c.beginPath(); c.roundRect(ox, wy1, rect.w, oy + rect.h - wy1, [0, 0, 12 * s, 12 * s]); c.fill();
+  }
   drawTopBar(c, ox, oy, rect.w, { s, r: 12 });
 
   // ---- window and page

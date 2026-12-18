@@ -5,17 +5,18 @@
  "voice": {
   "engine": "kokoro",
   "voice": "bf_emma",
-  "speed": 1.03,
+  "speed": 1.05,
   "lead": 0.2,
   "line_gap": 0.3,
-  "sentence_gap": 0.18,
-  "tail": 1.4,
+  "sentence_gap": 0.14,
+  "tail": 1.2,
   "snap": {
    "mode": "beat",
    "min_gap": 0.2,
    "max_gap": 0.8,
    "fallback": "finer"
-  }
+  },
+  "master": {"presence_db": 1.0, "deess": 1.3, "ceiling_dbtp": -3.5}
  },
  "music": {
   "mood": "paper-folk",
@@ -23,19 +24,49 @@
   "key": "D major",
   "seed": 1223,
   "downbeat_offset": 0.2,
- "form": [
-  {"name": "intro", "bars": 2, "intensity": 0.3},
-  {"name": "drop", "bars": 5, "intensity": 1.0, "riser": 1},
-  {"name": "break", "bars": 2, "intensity": 0.35, "stop": true},
-  {"name": "drop2", "bars": 4, "intensity": 0.8},
-  {"name": "break", "bars": 1, "intensity": 0.3, "stop": true},
-  {"name": "drop", "bars": 1, "intensity": 0.75}
- ],
-  "file": "music_raw.wav",
+  "form": [
+   {
+    "name": "intro",
+    "bars": 2,
+    "intensity": 0.5
+   },
+   {
+    "name": "drop",
+    "bars": 5,
+    "intensity": 1.0,
+    "riser": 1
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.2,
+    "stop": true,
+    "elements": {"drums": false}
+   },
+   {
+    "name": "drop2",
+    "bars": 4,
+    "intensity": 0.8
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.2,
+    "stop": true,
+    "elements": {"drums": false, "bass": false}
+   },
+   {
+    "name": "drop",
+    "bars": 1,
+    "intensity": 0.75
+   }
+  ],
+  "file": "music_lift.wav",
   "db": -14,
   "duck": 9,
   "fade_in": 0.3,
-  "fade_out": 1.4,
-  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+  "fade_out": 0.4,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "tail": 1.5
  }
 }

@@ -42,6 +42,8 @@ export interface Assets {
   J: LooksJson; outline: Outline;
   sky: Record<string, Img>; hills: Record<string, Img[]>; sheets: Record<string, Img[]>;
   fam: Img[]; famMeta: { name: string; w: number; h: number }[];
+  /** the project's own render of the same seed (offline, gold light), for the "real thing" print */
+  real: Img | null;
 }
 const bmp = async (src: string) => { const r = await fetch(src); if (!r.ok) throw new Error(`missing ${src}`); return createImg(await r.blob()); };
 
@@ -62,8 +64,10 @@ export async function loadAssets(): Promise<Assets> {
     famMeta = await fr.json();
     famMeta.forEach((m, i) => jobs.push(bmp(`data/cut/fam_${i}.png`).then((b) => { fam[i] = b; })));
   }
+  let real: Img | null = null;
+  jobs.push(bmp('data/cut/real_gold.jpg').then((b) => { real = b; }).catch(() => { real = null; }));
   await Promise.all(jobs);
-  return { J, outline, sky, hills, sheets, fam, famMeta };
+  return { J, outline, sky, hills, sheets, fam, famMeta, real };
 }
 
 // ------------------------------------------------------------------ camera and layers
@@ -77,6 +81,11 @@ function place(c: C, b: Img, x: number, y: number, p: number, q: number, cam: Ca
   const s = 1 + cam.z * q;
   c.drawImage(b, CX + (x - CX) * s - cam.x * p, CY + (y - CY) * s - cam.y * p, b.width * s, b.height * s);
 }
+/** like place, with the picture stretched about the centre by sx (the near hills get more margin for the camera to travel) */
+function placeX(c: C, b: Img, x: number, y: number, p: number, q: number, cam: Cam, sx: number) {
+  const s = 1 + cam.z * q;
+  c.drawImage(b, CX + (x - CX) * s * sx - cam.x * p, CY + (y - CY) * s - cam.y * p, b.width * s * sx, b.height * s);
+}
 const bump = (u: number) => (u <= 0 || u >= 1 ? 0 : Math.pow(Math.sin(Math.PI * u), 2));
 
 export interface LookStep { t: number; look: string; dur: number; cx: number; cy: number; mode?: 'grow' | 'shrink' }
@@ -87,17 +96,28 @@ export abstract class PaperStage extends Stage {
   chunks: CapChunk[] = [];
   capPlan: number[][] = [];
   steps: LookStep[] = [];
-  /** extra spread between the sheets (1 = rest); the plate may animate it */
-  /** a bump that peaks at the loop point (t = 0 and t = the end, equal and smooth there) and is gone after ~2 widths */
-  loopBump(t: number, w: number) { const d = Math.min(t, this.ctx.end - t) / w; return Math.exp(-d * d); }
-  /** the sheets sit far apart in depth at the loop point and gather into the cloud over the first second (and part again at the end) */
-  spread(t: number) { return 1 + 1.25 * this.loopBump(t, 0.9); }
+  /** the opening: the layers sit far apart and fanned out (the poster frame) and slam together on the first beat */
+  openG(t: number) { return 1 - ease.inOutCubic(clamp((t - 0.08) / 0.64)); }
+  /** the ending: they part again over the last second, so the last frame is the first frame (the Short loops) */
+  endG(t: number) { return ease.inOutCubic(clamp((t - (this.ctx.end - 1.25)) / 1.1)); }
+  /** 1 at t = 0 and at t = the end, 0 in between (apart from the opening and ending moves) */
+  gAt(t: number) { return Math.max(this.openG(t), this.endG(t)); }
+  /** the sheets sit far apart in depth at the loop point and gather into the cloud on the first beat (and part again at the end) */
+  spread(t: number) { return 1 + 2.0 * this.gAt(t); }
 
   override async init() {
     this.A = await loadAssets();
     this.fibrePat = this.makeFibre();
     this.build();
     this.chunks = makeChunks(this.ctx.lyrics.lines, this.ctx.end, { fam: HEAD, size: 66, maxW: 835, maxWords: 4, upper: true, plan: this.capPlan, gap: 24 });
+    const lc = this.chunks[this.chunks.length - 1];
+    if (lc) lc.end = Math.min(lc.end, lc.words[lc.words.length - 1]!.end + 0.55);        // the last caption is gone before the loop point
+    // the hook's own words are a little larger than the rest
+    for (const ch of this.chunks) {
+      if (ch.words[0]!.line !== 0) continue;
+      const k = Math.min(1.2, 830 / ch.width);
+      ch.xs = ch.xs.map((v) => v * k); ch.ws = ch.ws.map((v) => v * k); ch.width *= k; ch.size *= k;
+    }
   }
 
   /** a tile of paper fibre (specks and short streaks), laid over the cards so they are made of the same stuff as the sheets */
@@ -115,13 +135,13 @@ export abstract class PaperStage extends Stage {
     return g.createPattern(cv, 'repeat');
   }
 
-  /** the periodic camera: one slow lissajous per clip, so frame 0 = the last frame; an opening sweep that is zero at both ends */
+  /** the periodic camera: slow harmonics of the clip length, so frame 0 = the last frame (the Short loops); the sheets drift against each other at a pace a phone can show */
   camAt(t: number): Cam {
-    const T = this.ctx.end, ph = (TAU * t) / T, g = this.loopBump(t, 0.75);
+    const T = this.ctx.end, ph = (TAU * t) / T, g = this.gAt(t);
     return {
-      x: 17 * Math.sin(ph) + 8 * Math.sin(2 * ph + 1.1) - 30 * g,
-      y: 6 * Math.sin(2 * ph + 0.4) + 3 * Math.sin(3 * ph + 2.0) + 9 * g,
-      z: 0.011 * (0.5 - 0.5 * Math.cos(ph)) + 0.003 * Math.sin(4 * ph + 0.3) + 0.012 * g,
+      x: 13 * Math.sin(ph + 0.35) + 15 * Math.sin(4 * ph + 0.6) + 5 * Math.sin(7 * ph + 2.0) - 30 * g,
+      y: 5 * Math.sin(3 * ph + 0.4) + 4 * Math.sin(5 * ph + 2.0) + 9 * g,
+      z: 0.010 * (0.5 - 0.5 * Math.cos(ph)) + 0.004 * Math.sin(4 * ph + 0.3) + 0.012 * g,
     };
   }
 
@@ -134,22 +154,23 @@ export abstract class PaperStage extends Stage {
   }
 
   // ---------------------------------------------------------------- the world
-  /** one look's whole stack: sky, sun, far hills, the cloud's sheets, near hills */
-  drawLook(c: C, nm: string, t: number, cam: Cam) {
+  /** one look's whole stack: sky, sun, far hills, the cloud's sheets, near hills (o.sun / o.accents off for the light strips) */
+  drawLook(c: C, nm: string, t: number, cam: Cam, o: { sun?: boolean; accents?: boolean } = {}) {
     const A = this.A, J = A.J, lk = J.looks[nm]!, N = J.N, S = J.sheet;
+    const sun = o.sun ?? true, acc = o.accents ?? true;
     place(c, A.sky[nm]!, -J.skym, -J.skym, 0.12, 0.2, cam);
-    this.drawSun(c, lk, t, cam);
-    this.accentsBack(c, nm, t, cam);
-    place(c, A.hills[nm]![0]!, -J.skym, J.hill_y[0]!, 0.45, 1.0, cam);
-    const sp = this.spread(t), T = this.ctx.end;
+    if (sun) this.drawSun(c, lk, t, cam);
+    if (acc) this.accentsBack(c, nm, t, cam);
+    placeX(c, A.hills[nm]![0]!, -J.skym, J.hill_y[0]!, 0.45, 1.0, cam, 1.14);
+    const sp = this.spread(t), T = this.ctx.end, g = this.gAt(t);
     for (let k = N - 1; k >= 0; k--) {
       const f = (N - 1 - k) / (N - 1);            // 0 = back sheet .. 1 = front sheet
-      const p = 0.73 + 0.77 * f * sp, q = 0.7 + 0.6 * f;
-      const sx = 1.2 * Math.sin((TAU * 12 * t) / T + 0.8 * k), sy = 0.9 * Math.sin((TAU * 11 * t) / T + 1.3 * k);
+      const p = 0.62 + 1.0 * f * sp, q = 0.7 + 0.6 * f;
+      const sx = 2.4 * Math.sin((TAU * 12 * t) / T + 0.8 * k), sy = 2.6 * Math.sin((TAU * 11 * t) / T + 1.3 * k) + (f - 0.5) * 64 * g;
       place(c, A.sheets[nm]![k]!, S.ox + sx, S.oy + sy, p, q, cam);
     }
-    place(c, A.hills[nm]![1]!, -J.skym, J.hill_y[1]!, 2.1, 1.7, cam);
-    this.accentsFront(c, nm, t, cam);
+    placeX(c, A.hills[nm]![1]!, -J.skym, J.hill_y[1]!, 2.1, 1.7, cam, 1.14);
+    if (acc) this.accentsFront(c, nm, t, cam);
   }
   /** small things that belong to one look (stars, a lightning bolt, rain, embers ...): behind the cloud / in front of everything */
   accentsBack(_c: C, _nm: string, _t: number, _cam: Cam) {}
@@ -198,7 +219,7 @@ export abstract class PaperStage extends Stage {
     const o = this.tmp, m = o.ctx;
     o.clear();
     this.drawLook(m, shrink ? st.prev.look : st.cur.look, t, cam);
-    const e = shrink ? 1 - ease.inOutCubic(st.p) : ease.outQuart(st.p), R = 2250 * e + 2, fe = 240;
+    const e = shrink ? 1 - ease.inOutCubic(st.p) : ease.outCubic(st.p), R = 2250 * e + 2, fe = 320;
     const g = m.createRadialGradient(st.cur.cx, st.cur.cy, 0, st.cur.cx, st.cur.cy, R);
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(Math.max(0, (R - fe) / R), 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     m.globalCompositeOperation = 'destination-in'; m.fillStyle = g; m.fillRect(0, 0, W, H); m.globalCompositeOperation = 'source-over';
@@ -210,11 +231,48 @@ export abstract class PaperStage extends Stage {
     c.restore();
   }
 
+  // ---------------------------------------------------------------- the seven lights side by side, one cloud across them
+  /** seven paper strips, each a whole look (sky, hills, the cloud's sheets): the same cloud in every light at once.
+   *  v[i] is how far strip i has dropped from the top of the frame (0 = away, 1 = in place) */
+  strips(c: C, t: number, cam: Cam, order: string[], v: number[]) {
+    const n = order.length, w = W / n;
+    for (let i = 0; i < n; i++) {
+      const vi = v[i]!; if (vi <= 0.002) continue;
+      const x0 = Math.round(i * w), x1 = Math.round((i + 1) * w), h = Math.round(H * vi);
+      c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip();
+      this.drawLook(c, order[i]!, t, cam, { sun: false, accents: false });
+      c.restore();
+      c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip();
+      if (vi < 0.999) {                                                   // the lower cut edge, and the shadow it throws on what is behind
+        const g = c.createLinearGradient(0, h, 0, h + 26); g.addColorStop(0, 'rgba(6,10,30,0.34)'); g.addColorStop(1, 'rgba(6,10,30,0)');
+        c.fillStyle = g; c.fillRect(x0, h, x1 - x0, 26);
+        c.fillStyle = 'rgba(247,243,234,0.92)'; c.fillRect(x0, h - 3, x1 - x0, 3);
+      }
+      c.restore();
+      if (i > 0) {                                                        // the left cut edge: a bone line, with the strip's shadow on its neighbour
+        const g = c.createLinearGradient(x0 - 18, 0, x0, 0); g.addColorStop(0, 'rgba(6,10,30,0)'); g.addColorStop(1, 'rgba(6,10,30,0.34)');
+        c.fillStyle = g; c.fillRect(x0 - 18, 0, 18, h);
+        c.fillStyle = 'rgba(247,243,234,0.92)'; c.fillRect(x0, 0, 3, h);
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- the cut line around the cloud, drawn by scissors
   /** polyline of the cut line in frame px (on the back sheet's plane) */
   outlinePts(cam: Cam, loop = 0): [number, number][] {
     const S = this.A.J.sheet, L = this.A.outline.loops[loop]!;
-    return L.pts.map(([x, y]) => warp(S.ox + x, S.oy + y, 0.73, 0.7, cam));
+    return L.pts.map(([x, y]) => warp(S.ox + x, S.oy + y, 0.62, 0.7, cam));
+  }
+  /** the point of the cut line at progress prog (0..1 of the whole line), in frame px */
+  outlineAt(cam: Cam, prog: number): [number, number] {
+    const loops = this.A.outline.loops, total = loops.reduce((s, l) => s + l.len, 0);
+    let left = clamp(prog) * total;
+    for (let li = 0; li < loops.length; li++) {
+      const L = loops[li]!;
+      if (left <= L.len || li === loops.length - 1) { const P = this.outlinePts(cam, li); return P[Math.min(P.length - 1, Math.floor(P.length * clamp(left / L.len)))]!; }
+      left -= L.len;
+    }
+    return [CX, CY];
   }
   drawOutline(c: C, t: number, cam: Cam, prog: number, a: number, march = 0, col = BONE) {
     if (a <= 0.003 || prog <= 0) return;
@@ -241,8 +299,8 @@ export abstract class PaperStage extends Stage {
     c.restore();
     return head;
   }
-  scissors(c: C, x: number, y: number, ang: number, open: number, a = 1) {
-    c.save(); c.translate(x, y); c.rotate(ang); c.scale(1.55, 1.55); c.globalAlpha = a;
+  scissors(c: C, x: number, y: number, ang: number, open: number, a = 1, sc = 2.0) {
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(sc, sc); c.globalAlpha = a;
     // the blades point along the cut; the handles trail behind; both blades swing about the pivot
     const blade = (sgn: number, shadow: boolean) => {
       c.save(); c.rotate(sgn * (0.06 + 0.34 * open));
@@ -265,7 +323,7 @@ export abstract class PaperStage extends Stage {
   /** a card of paper centred at (x, y): two soft offset shadows, the face, a lit edge */
   card(c: C, x: number, y: number, w: number, h: number, o: { rot?: number; fill?: string; r?: number; a?: number; lift?: number; edge?: string } = {}) {
     const r = o.r ?? 14, lift = o.lift ?? 1, a = o.a ?? 1;
-    c.save(); c.translate(x, y); c.rotate(o.rot ?? 0); c.globalAlpha = a;
+    c.save(); c.translate(x, y); c.rotate(o.rot ?? 0); c.globalAlpha *= a;
     c.fillStyle = 'rgba(6,10,30,0.26)'; rr(c, -w / 2 + 5 * lift, -h / 2 + 9 * lift, w, h, r); c.fill();
     c.fillStyle = 'rgba(6,10,30,0.12)'; rr(c, -w / 2 + 11 * lift, -h / 2 + 19 * lift, w + 4, h + 4, r + 2); c.fill();
     c.fillStyle = o.fill ?? BONE; rr(c, -w / 2, -h / 2, w, h, r); c.fill();
@@ -286,7 +344,7 @@ export abstract class PaperStage extends Stage {
   }
 
   // ---------------------------------------------------------------- captions: one paper tag per word
-  captions(c: C, t: number, y = 1460, cx = SAFE_CX) {
+  captions(c: C, t: number, y = 1432, cx = SAFE_CX) {
     drawCaps(c, this.chunks, t, {
       cx, y, rise: 14, lead: 0.1,
       word: (c, d) => {

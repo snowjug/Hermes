@@ -1,24 +1,27 @@
 {
- "title": "Cloud Lab: Free Volumetric Clouds That Run in Your Browser",
- "notes": "Facts checked 2026-12-18 18:00-18:20 UTC by fetching the live files (full table with source URLs and line numbers: batch/cloudlab/FACTS.md, rows C1-C27; copies of the README, engine README, library.mjs and the code in batch/cloudlab/src/). github.com/lovisdotio/cloud-lab: 'A real-time volumetric cloud renderer for WebGL 2' by Lovis Odin, MIT, created 2026-12-12, 887 stars / 94 forks on 18 Dec (so 'under two weeks old' is true on 22 Dec), 5 commits. Eight cloud families (cumulus, cumulonimbus, cirrus, lenticular, mammatus, stratocumulus, supercell, sea) x seven lighting rigs (alpine, silver, dawn, gold, ember, storm, moon): 'The form is independent of the light'. Same seed reproduces the same form (small pixel differences across GPU drivers). Pipeline (README 'Inside a frame'): Scaffold = seeded ellipsoids -> 112x80x112 distance field; Erosion = family-specific functions + tileable 3D noise -> 160x112x160 volume (= 2,867,200 cells, 'almost three million'); Visibility = 96x72x96 cache (optical depth, upper and lower visibility, illuminated mass); Ray march = local extinction, forward scattering, diffuse light integrated along the view ray; Finish = air shafts, temporal accumulation, tone mapping, bloom, grain. 'Seed 18 drops in 225 ellipsoids' = the project's own forms.mjs run in Node (batch/cloudlab/bin/forms_stats.mjs 18). Motion: wind/shear/lift/swirl; 'Motion uses a time-varying coordinate field, with no fluid solver.' Catches: WebGL 2 only (engine throws 'Cloud Lab needs WebGL 2. Enable graphics acceleration and reload.'); output is opaque display-referred RGB with the sky, haze and tone mapping already in it; multiple scattering is approximated; no frame-rate figure is published anywhere in the README / engine README. Integration: copy the engine folder, serve over HTTP, no build step, createCloudRenderer(canvas) / scene({cloud, lighting, seed}) / renderer.draw(sky, camera, seconds). Pictures of clouds in the video are rendered with the project's own engine (credit: Cloud Lab by Lovis Odin, MIT) or are its preview.jpg; the voxel diorama is an ILLUSTRATION of the project's real data (the scaffold, the density volume and the light cache dumped from the engine, shown at 1/4 resolution).\n\nHOOK OPTIONS (first 10 s): A (picked) 'This cloud isn't a photo. It's almost three million numbers, drawn in a web browser by a free, open-source tool called Cloud Lab.' (a contradiction + a real number + an open loop; the picture is the real cloud at frame 0, it voxelises on 'numbers'). B 'Seed eighteen. That one number is the whole shape of this cloud, and a free tool turns it into this.' (weaker: abstract, the viewer has no stake). C 'Eight kinds of cloud. Seven kinds of light. Fifty-six skies, and not one of them is a picture.' (rhythmic, but the number is a product of two README lists and nothing is shown yet; it becomes the beat of line 2 instead).",
+ "title": "Cloud Lab: Free Volumetric Clouds From 3 Million Numbers",
+ "notes": "Facts checked 2026-12-18 18:00-18:20 UTC by fetching the live files (full table with source URLs and line numbers: batch/cloudlab/FACTS.md, rows C1-C27; copies of the README, engine README, library.mjs and the code in batch/cloudlab/src/). github.com/lovisdotio/cloud-lab: 'A real-time volumetric cloud renderer for WebGL 2' by Lovis Odin, MIT, created 2026-12-12, 887 stars / 94 forks on 18 Dec (so 'under two weeks old' is true on 22 Dec), 5 commits. Eight cloud families (cumulus, cumulonimbus, cirrus, lenticular, mammatus, stratocumulus, supercell, sea) x seven lighting rigs (alpine, silver, dawn, gold, ember, storm, moon): 'The form is independent of the light'. Same seed reproduces the same form (small pixel differences across GPU drivers). Pipeline (README 'Inside a frame'): Scaffold = seeded ellipsoids -> 112x80x112 distance field; Erosion = family-specific functions + tileable 3D noise -> 160x112x160 volume (= 2,867,200 cells, 'almost three million'); Visibility = 96x72x96 cache (optical depth, upper and lower visibility, illuminated mass); Ray march = local extinction, forward scattering, diffuse light integrated along the view ray; Finish = air shafts, temporal accumulation, tone mapping, bloom, grain. 'Seed 18 drops in 225 ellipsoids' = the project's own forms.mjs run in Node (batch/cloudlab/bin/forms_stats.mjs 18). Motion: wind/shear/lift/swirl; 'Motion uses a time-varying coordinate field, with no fluid solver.' Catches: WebGL 2 only (engine throws 'Cloud Lab needs WebGL 2. Enable graphics acceleration and reload.'); output is opaque display-referred RGB with the sky, haze and tone mapping already in it; multiple scattering is approximated; no frame-rate figure is published anywhere in the README / engine README. Integration: copy the engine folder, serve over HTTP, no build step, createCloudRenderer(canvas) / scene({cloud, lighting, seed}) / renderer.draw(sky, camera, seconds). Pictures of clouds in the video are rendered with the project's own engine (credit: Cloud Lab by Lovis Odin, MIT) or are its preview.jpg; the voxel diorama is an ILLUSTRATION of the project's real data (the scaffold, the density volume and the light cache dumped from the engine, shown at reduced resolution: half per axis for the main cumulus, the scaffold and the cirrus model, a quarter for the other seven family models).\n\nHOOK OPTIONS (first 10 s): A (picked; v2 after the script critic: active voice, 'your browser', name off the line end) 'This cloud isn't a photo. It's almost three million numbers, and a free, open-source tool called Cloud Lab draws it in your browser.' (a contradiction + a real number + an open loop; the picture is the real cloud at frame 0, it voxelises on 'numbers'). B 'Seed eighteen. That one number is the whole shape of this cloud, and a free tool turns it into this.' (weaker: abstract, the viewer has no stake). C 'Eight kinds of cloud. Seven kinds of light. Fifty-six skies, and not one of them is a picture.' (rhythmic, but the number is a product of two README lists and nothing is shown yet; it becomes the beat of line 2 instead).",
  "lines": [
   {
-   "text": "This cloud isn't a photo. It's almost three million numbers, drawn in a web browser by a free, open-source tool called Cloud Lab.",
+   "text": "This cloud isn't a photo. It's almost three million numbers, and a free, open-source tool called Cloud Lab draws it in your browser.",
    "say": [
     "This cloud isn't a photo.",
-    "It's almost three million numbers, drawn in a web browser by a free, open-source tool called Cloud Lab."
+    "It's almost three million numbers, and a free, open-source tool called Cloud Lab draws it in your browser."
    ]
   },
   {
-   "text": "Pick one of eight kinds of cloud, one of seven kinds of light, and a seed number.",
+   "text": "Eight kinds of cloud. Seven kinds of light. One seed number.",
    "say": [
-    "Pick one of eight kinds of cloud, one of seven kinds of light, and a seed number."
+    "Eight kinds of cloud.",
+    "Seven kinds of light.",
+    "One seed number."
    ]
   },
   {
-   "text": "Watch one cloud change light. High altitude. Silver lining. Pastel dawn. Golden hour. Afterglow. Storm light. Moonlight. The shape stays put.",
+   "text": "Keep the seed. Change the light. High altitude. Silver lining. Pastel dawn. Golden hour. Afterglow. Storm light. Moonlight. The shape stays put.",
    "say": [
-    "Watch one cloud change light.",
+    "Keep the seed.",
+    "Change the light.",
     "High altitude.",
     "Silver lining.",
     "Pastel dawn.",
@@ -30,9 +33,9 @@
    ]
   },
   {
-   "text": "So how does a browser build that? In five stages.",
+   "text": "So how do three million numbers become that? In five stages.",
    "say": [
-    "So how does a browser build that?",
+    "So how do three million numbers become that?",
     "In five stages."
    ]
   },
@@ -44,10 +47,11 @@
    ]
   },
   {
-   "text": "Two, erosion. Noise carves a volume of 160 by 112 by 160, nearly three million cells.",
+   "text": "Two, erosion. Noise carves it into nearly three million cells. Each one stores how dense the cloud is there.",
    "say": [
     "Two, erosion.",
-    "Noise carves a volume of a hundred and sixty by a hundred and twelve by a hundred and sixty, nearly three million cells."
+    "Noise carves it into nearly three million cells.",
+    "Each one stores how dense the cloud is there."
    ]
   },
   {
@@ -72,33 +76,32 @@
    ]
   },
   {
-   "text": "It moves, too. Wind, shear, lift and swirl bend the clouds over time. The README is upfront: no fluid solver, just a time-varying coordinate field.",
+   "text": "It moves, too. Wind, shear, lift and swirl bend the clouds. The README is upfront: no fluid solver, just a warp over time.",
    "say": [
     "It moves, too.",
-    "Wind, shear, lift and swirl bend the clouds over time.",
-    "The README is upfront: no fluid solver, just a time-varying coordinate field."
+    "Wind, shear, lift and swirl bend the clouds.",
+    "The README is upfront: no fluid solver, just a warp over time."
    ]
   },
   {
-   "text": "Now the catch. It needs WebGL 2. The image is opaque, sky included, so it's a background, not a layer. And the README gives no frame rate.",
+   "text": "Now the catch: it needs WebGL 2. The image is opaque, sky included, so it's a background, not a layer. The README calls it real-time, but gives no frame rate.",
    "say": [
-    "Now the catch.",
-    "It needs Web G L two.",
+    "Now the catch: it needs Web G L two.",
     "The image is opaque, sky included, so it's a background, not a layer.",
-    "And the README gives no frame rate."
+    "The README calls it real-time, but gives no frame rate."
    ]
   },
   {
-   "text": "To try it, copy the engine folder, serve it over HTTP, and call a few functions. No build step.",
+   "text": "Open the live demo, or copy the engine folder, serve it over HTTP, and call a few functions. No build step.",
    "say": [
-    "To try it, copy the engine folder, serve it over H T T P, and call a few functions.",
+    "Open the live demo, or copy the engine folder, serve it over H T T P, and call a few functions.",
     "No build step."
    ]
   },
   {
-   "text": "That's Cloud Lab. Subscribe for a new tool every day.",
+   "text": "That's Cloud Lab: a sky that isn't a photo, in a folder you can copy. Subscribe for a new tool every day.",
    "say": [
-    "That's Cloud Lab.",
+    "That's Cloud Lab: a sky that isn't a photo, in a folder you can copy.",
     "Subscribe for a new tool every day."
    ]
   }
@@ -114,18 +117,6 @@
    "AND",
    "TWENTY",
    "FIVE"
-  ],
-  "160": [
-   "A",
-   "HUNDRED",
-   "AND",
-   "SIXTY"
-  ],
-  "112": [
-   "A",
-   "HUNDRED",
-   "AND",
-   "TWELVE"
   ],
   "WebGL": [
    "WEB",
@@ -145,9 +136,9 @@
    "T",
    "P"
   ],
-  "time-varying": [
-   "TIME",
-   "VARYING"
+  "real-time,": [
+   "REAL",
+   "TIME"
   ],
   "Afterglow.": [
    "AFTER",
@@ -163,11 +154,10 @@
   "ellipsoid's": "ellipsoids",
   "afterglove": "after glow",
   "afterglow": "after glow",
-  "a hundred and sixty": "160",
-  "a hundred and twelve": "112",
   "golden hours": "golden hour",
   "the catchy": "the catch",
   "it moves to a": "it moves too",
-  "labbe": "lab"
+  "labbe": "lab",
+  "real time": "realtime"
  }
 }

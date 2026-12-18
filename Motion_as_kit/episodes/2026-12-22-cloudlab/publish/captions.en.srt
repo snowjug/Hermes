@@ -1,0 +1,191 @@
+1
+00:00:00,280 --> 00:00:01,720
+This cloud isn't a photo.
+
+2
+00:00:01,900 --> 00:00:03,760
+It's almost three million numbers,
+
+3
+00:00:03,890 --> 00:00:06,800
+and a free, open-source tool called Cloud Lab
+
+4
+00:00:06,820 --> 00:00:08,130
+draws it in your browser.
+
+5
+00:00:08,480 --> 00:00:09,670
+Eight kinds of cloud.
+
+6
+00:00:09,820 --> 00:00:11,070
+Seven kinds of light.
+
+7
+00:00:11,280 --> 00:00:12,330
+One seed number.
+
+8
+00:00:12,560 --> 00:00:13,500
+Keep the seed.
+
+9
+00:00:13,630 --> 00:00:14,490
+Change the light.
+
+10
+00:00:14,730 --> 00:00:16,920
+High altitude. Silver lining.
+
+11
+00:00:17,100 --> 00:00:19,200
+Pastel dawn. Golden hour.
+
+12
+00:00:19,320 --> 00:00:21,240
+Afterglow. Storm light.
+
+13
+00:00:21,450 --> 00:00:23,580
+Moonlight. The shape stays put.
+
+14
+00:00:23,940 --> 00:00:26,500
+So how do three million numbers become that?
+
+15
+00:00:26,520 --> 00:00:27,760
+In five stages.
+
+16
+00:00:28,030 --> 00:00:31,420
+One, scaffold. The seed drops in 225
+
+17
+00:00:31,440 --> 00:00:34,240
+ellipsoids and blends them into a coarse grid.
+
+18
+00:00:34,390 --> 00:00:37,020
+Two, erosion. Noise carves it into nearly
+
+19
+00:00:37,040 --> 00:00:38,320
+three million cells.
+
+20
+00:00:38,420 --> 00:00:40,870
+Each one stores how dense the cloud is there.
+
+21
+00:00:41,210 --> 00:00:43,660
+Three, light. A smaller grid stores how much
+
+22
+00:00:43,680 --> 00:00:45,120
+sun reaches each spot.
+
+23
+00:00:45,320 --> 00:00:46,660
+Four, the ray march.
+
+24
+00:00:46,760 --> 00:00:49,350
+Every pixel sends a ray through the volume and
+
+25
+00:00:49,370 --> 00:00:50,360
+adds up the light.
+
+26
+00:00:50,780 --> 00:00:51,880
+Five, the finish:
+
+27
+00:00:52,010 --> 00:00:53,850
+light shafts, bloom and grain.
+
+28
+00:00:54,020 --> 00:00:55,230
+And that's the picture.
+
+29
+00:00:55,300 --> 00:00:56,250
+It moves, too.
+
+30
+00:00:56,470 --> 00:00:59,200
+Wind, shear, lift and swirl bend the clouds.
+
+31
+00:00:59,500 --> 00:01:00,810
+The README is upfront:
+
+32
+00:01:01,070 --> 00:01:03,680
+no fluid solver, just a warp over time.
+
+33
+00:01:03,940 --> 00:01:04,880
+Now the catch:
+
+34
+00:01:04,900 --> 00:01:06,400
+it needs WebGL 2.
+
+35
+00:01:06,590 --> 00:01:07,820
+The image is opaque,
+
+36
+00:01:07,930 --> 00:01:09,960
+sky included, so it's a background,
+
+37
+00:01:09,980 --> 00:01:10,670
+not a layer.
+
+38
+00:01:10,860 --> 00:01:12,660
+The README calls it real-time,
+
+39
+00:01:12,760 --> 00:01:14,250
+but gives no frame rate.
+
+40
+00:01:14,840 --> 00:01:16,240
+Open the live demo,
+
+41
+00:01:16,320 --> 00:01:17,940
+or copy the engine folder,
+
+42
+00:01:17,960 --> 00:01:19,970
+serve it over HTTP,
+
+43
+00:01:20,320 --> 00:01:21,610
+and call a few functions.
+
+44
+00:01:21,900 --> 00:01:22,900
+No build step.
+
+45
+00:01:23,480 --> 00:01:24,650
+That's Cloud Lab:
+
+46
+00:01:24,900 --> 00:01:26,280
+a sky that isn't a photo,
+
+47
+00:01:26,300 --> 00:01:27,720
+in a folder you can copy.
+
+48
+00:01:27,930 --> 00:01:29,870
+Subscribe for a new tool every day.

@@ -24,7 +24,7 @@ export default class Thumb extends Panopticon {
     slam(c, 'DAYS', 78, 640, 250, { fam: DISPM, sp: 2 });
     slam(c, 'OF HISTORY', 84, 722, 76, { fam: DISPM, col: BONE, glow: REC, sp: 6, out: 0.14 });
     wordmark(c, 84, 960, 118);
-    freeChip(c, 1560, 930);
+    freeChip(c, 1530, 900);
   }
   override post(f: Frame) { return { ...super.post(f), flash: 0, bloom: 0.55, vignette: 0.4, grain: 0.02 }; }
 }

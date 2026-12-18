@@ -43,7 +43,7 @@ export function typeIn(c: C, s: string, x: number, y: number, size: number, fam:
   for (let i = 0; i < s.length; i++) {
     const k = clamp((age - i * per) / 0.2);
     const adv = measure(s.slice(0, i + 1), fam, size) - measure(s.slice(0, i), fam, size);
-    if (k > 0) { c.save(); c.globalAlpha *= k; c.fillStyle = col; c.fillText(s[i]!, px, y + (1 - k) * size * 0.35); c.restore(); }
+    if (k > 0) { c.save(); c.globalAlpha *= k; c.fillStyle = col; c.fillText(s[i]!, px, y + (1 - ease.outCubic(k)) * size * 0.35); c.restore(); }
     px += adv;
   }
   return w;

@@ -34,10 +34,10 @@
   ],
   "downbeat_offset": 0.3,
   "file": "music_raw.wav",
-  "db": -13.5,
+  "db": -12,
   "duck": 7,
   "fade_in": 0.5,
-  "fade_out": 2.0,
+  "fade_out": 0.8,
   "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
  }
 }

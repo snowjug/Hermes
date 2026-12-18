@@ -16,17 +16,18 @@ export class PressDemo implements Demo {
   backdrop(t: number): Backdrop { return { base: INK, base2: INK2, blobs: blobs(t, 0.62), vignette: 0.5 }; }
   paintUnder(c: CanvasRenderingContext2D, t: number) {
     // a fine grid centred on the glass, and thin vertical stripes: the rim bends both
-    grid(c, 960, 520, 64, 760, 420, 0.2);
-    c.save(); c.fillStyle = 'rgba(251,244,230,0.07)';
+    grid(c, 960, 520, 48, 780, 420, 0.34);
+    c.save(); c.fillStyle = 'rgba(251,244,230,0.12)';
     for (let x = 160; x < 1760; x += 40) c.fillRect(x, 130, 14, 800);
     c.restore();
     void t;
   }
-  /** pointer position */
+  /** pointer position: it arrives, drags the button right on "bends the page", sweeps it back left across the stripes, and lets go */
   ptr(t: number): [number, number] {
     const T = this.T, cx = this.cx, cy = this.cy;
-    const x = keys(t, [[0, cx + 760], [T.hover, cx + 70], [T.press + 0.25, cx + 70], [T.press + 1.0, cx + 330], [T.release - 0.5, cx - 260], [T.release, cx - 260], [T.release + 1.1, cx + 700]]);
-    const y = keys(t, [[0, cy + 560], [T.hover, cy + 40], [T.press + 0.25, cy + 40], [T.press + 1.0, cy + 30], [T.release - 0.5, cy + 70], [T.release, cy + 70], [T.release + 1.1, cy + 420]]);
+    const tl = Math.max(T.press + 0.95, T.release - 0.12);
+    const x = keys(t, [[0, cx + 760], [T.hover, cx + 70], [T.press + 0.2, cx + 70], [T.press + 0.75, cx + 330], [tl, cx - 260], [T.release, cx - 260], [T.release + 1.1, cx + 700]]);
+    const y = keys(t, [[0, cy + 560], [T.hover, cy + 40], [T.press + 0.2, cy + 40], [T.press + 0.75, cy + 30], [tl, cy + 70], [T.release, cy + 70], [T.release + 1.1, cy + 420]]);
     return [x, y];
   }
   down(t: number) { const T = this.T; return sstep(T.press - 0.06, T.press, t) * (1 - sstep(T.release, T.release + 0.12, t)); }
@@ -53,7 +54,7 @@ export class PressDemo implements Demo {
     const [x, y] = this.pos(t);
     return [{
       x, y, w: this.w * sc * (1 + 0.04 * down), h: this.h * sc * (1 - 0.05 * down),
-      bezel: this.h * 0.36, thick: this.h * (0.7 + 0.3 * hov), mag: 1.0, disp: 0.09, spec: 1.1, fres: 0.2, mirror: 0.5, shadow: 0.36, glow: 0.18 * down, glowCol: [1, 0.85, 0.95],
+      bezel: this.h * 0.4, thick: this.h * (0.75 + 0.3 * hov), mag: 1.0 + 0.2 * hov, disp: 0.1, spec: 1.1, fres: 0.2, mirror: 0.5, shadow: 0.36, glow: 0.18 * down, glowCol: [1, 0.85, 0.95],
     }];
   }
   paintOver(c: CanvasRenderingContext2D, t: number) {

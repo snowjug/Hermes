@@ -21,7 +21,7 @@ export function pxPanel(c: CanvasRenderingContext2D, x: number, y: number, w: nu
 }
 /** label + value readout in a panel; returns the panel width */
 export function readout(c: CanvasRenderingContext2D, label: string, value: string, x: number, y: number, o: { cell?: number; lcell?: number; col?: string; fill?: string; line?: string; a?: number; align?: 'left' | 'right' | 'center'; padX?: number; sub?: string; punch?: number } = {}) {
-  const cell = o.cell ?? 7, lc = o.lcell ?? 3, padX = o.padX ?? 20;
+  const cell = o.cell ?? 7, lc = o.lcell ?? 4, padX = o.padX ?? 20;
   const w = Math.max(pxWidth(value, cell), pxWidth(label, lc, 2), o.sub ? pxWidth(o.sub, lc, 2) : 0) + 2 * padX, h = 7 * cell + 7 * lc + (o.sub ? 7 * lc + 18 : 0) + 46;
   const x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
   c.save();
@@ -32,15 +32,14 @@ export function readout(c: CanvasRenderingContext2D, label: string, value: strin
   pxText(c, value, x0 + padX, y + 18 + 7 * lc + 10, cell, o.col ?? BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7 });
   if (o.sub) pxText(c, o.sub, x0 + padX, y + 18 + 7 * lc + 10 + 7 * cell + 12, lc, ASH, { tracking: 2 });
   c.restore();
-  return w;
+  return { w, h };
 }
-/** segmented bar of little squares */
 export function pxBar(c: CanvasRenderingContext2D, x: number, y: number, n: number, cell: number, v: number, col: string, bg = 'rgba(255,244,230,0.18)') {
   for (let i = 0; i < n; i++) { c.fillStyle = i < Math.round(v * n) ? col : bg; c.fillRect(x + i * (cell + 3), y, cell, cell * 1.6); }
 }
-/** a tag: text in a small panel (source tags, ILLUSTRATION tags). cell 3 = ~21 px text */
+/** a tag: text in a small panel (source tags, ILLUSTRATION tags). cell 4 = 28 px text */
 export function pxTag(c: CanvasRenderingContext2D, s: string, x: number, y: number, o: { cell?: number; col?: string; fill?: string; line?: string; a?: number; align?: 'left' | 'right' | 'center' } = {}) {
-  const cell = o.cell ?? 3, w = pxWidth(s, cell, 1) + 2 * 12, h = 7 * cell + 2 * 9;
+  const cell = o.cell ?? 4, w = pxWidth(s, cell, 1) + 2 * 12, h = 7 * cell + 2 * 9;
   const x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
   c.save();
   if (o.a !== undefined) c.globalAlpha *= o.a;
