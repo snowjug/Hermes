@@ -1,6 +1,12 @@
 """data/audio.json for the voiceover: the engine's audio API (envelopes, onsets, a beat grid). The envelopes are the voice's
 loudness (rms, vocal) and three bands; the 'vocal' onsets are the word starts from data/lyrics.json.
 
+Before anything else the voice is mastered (master_vo.py: high-pass, presence, de-ess, 3:1 compression, -1.5 dBTP limiter; no change in
+timing, so data/lyrics.json stays valid): audio/voiceover.wav/.mp3 are replaced by the mastered voice and the TTS take is kept as
+audio/voiceover.raw.wav; a second run changes nothing. episode.json "voice": {"master": false} skips it (and puts the unmastered take back if the
+voice was mastered before), {"master": {"presence_db": 3}} sets options; an episode with an "edit" block (edit_vo.py's own chain) is not
+mastered unless "master" is set explicitly.
+
 The beat grid, in order of preference:
   1. audio/music_meta.json (written by make_music.py): its beats, downbeats, sections, bpm and drop_at are used as they are;
   2. episode.json "music": {"bpm": 100, "downbeat_offset": 0.25}: beat 0 at downbeat_offset (default: voice.lead), a beat every
@@ -19,6 +25,16 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep import EP, CONFIG  # noqa: E402
+
+_voice_master = (CONFIG.get("voice") or {}).get("master")
+_master = ("edit" not in CONFIG) if _voice_master is None else _voice_master
+if _master or _voice_master is False:
+    import master_vo  # noqa: E402
+
+    if _master:
+        master_vo.master_episode(EP, _master if isinstance(_master, dict) else True, log=lambda m: print(m, flush=True))
+    else:
+        master_vo.restore_episode(EP, log=lambda m: print(m, flush=True))
 SR, FPS = 16000, 100
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(EP / "audio" / "voiceover.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
 y = np.frombuffer(raw, dtype=np.float32)

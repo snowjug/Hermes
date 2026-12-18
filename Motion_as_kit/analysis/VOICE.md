@@ -1,66 +1,78 @@
-VOICE.md - voice on the beat, the grid, cue sheets and the audio gate  (Motion_as_kit/analysis)
+VOICE.md - voice picking, mastering, the beat grid, cue sheets and the audio gate  (Motion_as_kit/analysis)
+
+RUN THIS  (from Motion_as_kit/, PY=~/hermes-run/venv-media/bin/python; every voice job takes ~/hermes-run/.tts.lock itself, runs nice 10: expect to queue)
+  1 Pick the voice by numbers on your own script (measured on DeskDive under load 20-30: 9.3 min of reading, 16.7 min with the lock waits; ~4 min quiet):
+      $PY analysis/bakeoff.py episodes/<id>/script.json --lines 0-4 --out ~/hermes-run/batch/voices/<pair> [--target 105] [--exclude af_heart,bm_fable]
+    Short: the same on its script with --lines all. Own list: --candidates "af_kore@1.08,am_michael:0.5+am_onyx:0.5@1.03" (NAME[:W][+..][@SPEED]).
+    Passes: the 10 default candidates read the first ~36 words, the best 3 read the whole sample (<= 100 words), the best one again at speed -/+0.06.
+    One read at a time under the lock, released between reads (chains interleave); --budget-min 9 caps the reading; outputs are rewritten after every
+    read and a rerun with the same text is instant (cache/; --cached-only re-ranks without reading). It takes the lock, nice 10 and cores 4-6 itself.
+    -> <out>/summary.md (FINAL and FIRST PASS tables, the RECOMMENDED episode.json voice block, clearly different alternates for when another piece took
+       the pick, speed variants, takes whisper missed) and ranking.json (every number). Score = 100 x weighted components: whisper match .30, pitch
+       liveliness .20, pace .12, pace variation .06, pauses .10, crest .04, loudness range .05, brightness .05, hexgrad's training grade .08 (+ duration
+       fit .10 with --target SECONDS). No naturalness model is installed: the numbers rule out bad reads and rank the rest; check one take by ear when
+       it matters. Weights and formulas: top of bakeoff.py, bottom of summary.md.
+  2 Make the voice (TTS, alignment, mastering, audio data), episodes one after the other:
+      ~/hermes-run/bin/voice_chain.sh <id> [<id> ...]
+    = per episode under the lock: EPISODE=<id> $PY analysis/tts_kokoro.py ; $PY analysis/align_vo.py ; $PY analysis/audio_vo.py (masters the voice first).
+    The three by hand are safe too: tts_kokoro.py and align_vo.py take the lock themselves (voicelock.py). Wrapping any of these in `flock
+    ~/hermes-run/.tts.lock` is harmless (a process that inherited the lock does not take it again); VOICE_LOCK=0 turns the lock off.
+  3 Check the finished piece:  $PY analysis/qa_audio.py out/final.mp4   (AUDIO GATE below)
+
+MASTERING (master_vo.py; audio_vo.py runs it before it reads the voice)
+  "voice": {"master": true}  is the default; false = off (an earlier mastering is undone); {"presence_db": 3, "ratio": 2.5, "deess": 0.7, "makeup_db": 1}
+  sets options (DEFAULTS at the top of master_vo.py). An episode with an "edit" block (edit_vo.py has its own chain) is left alone unless "master" is set.
+  Chain: high-pass 80 Hz, +2.5 dB at 4 kHz, de-ess 5-8 kHz (3:1, at most 6 dB), 3:1 compression (threshold at the 65th percentile of the speech levels,
+  8 dB knee, 6 ms attack, 140 ms release, 4 ms look-ahead), the take's speech level restored (cue-sheet dB and music.db keep their meaning), true-peak
+  limiter at -1.5 dBTP (0.25 dB margin), 8 ms fades, mono. Zero-phase filters and in-place gains: same length, every word on the same sample, so
+  data/lyrics.json and the beat-snapped onsets stay valid (cross-correlation lag per 1 s window: 0 samples, 9 at worst = 0.4 ms).
+  Files: audio/voiceover.raw.wav = the TTS take, voiceover.wav/.mp3 = mastered, voiceover.master.json = options + sha1 + stats. A second run changes
+  nothing; a new TTS take is mastered afresh. One file: master_vo.py in.wav out.wav --report [--script script.json] (before/after table, whisper).
+  Four real takes (DeskDive, Argus, their Shorts), before -> after: crest 21.3/23.4/20.0/22.2 -> 17.0/18.8/17.7/18.9 dB; LRA 4.0/4.8/3.0/3.5 -> 2.2/3.3/
+  1.8/2.6 LU; true peak -1.0/-0.7/-1.0/-0.8 -> -5.3/-5.3/-3.3/-3.9 dBTP; speech level unchanged; whisper match 0.9958/0.9916/1.0/0.9956 -> 0.9958/
+  0.9912/1.0/1.0. BS.1770 loudness moves -0.2..+0.2 LU for DeskDive and about -1 LU for the sibilant bm_fable voice (the de-esser; add makeup_db 1).
 
 episode.json
-  "voice": {"engine": "kokoro", "voice": "am_michael", "speed": 1.08, "lead": 0.25, "sentence_gap": 0.26, "line_gap": 0.4,
-            "tail": 0.9, "tempo": 1.0,                     <- unchanged; "voice" may still be {"am_michael": .7, "am_fenrir": .3}
+  "voice": {"engine": "kokoro", "voice": "am_michael", "speed": 1.08, "lead": 0.25, "sentence_gap": 0.26, "line_gap": 0.4, "tail": 0.9, "tempo": 1.0,
             "blend": {"af_heart": 0.6, "am_adam": 0.4},    style vectors mixed by weight (normalised); wins over "voice"
             "lang": "en-gb",                               phonemiser; default en-gb for b* voices (a blend: its heaviest voice)
             "threads": 4,                                  onnxruntime + whisper threads ($KOKORO_THREADS)
             "snap": {"mode": "beat", "min_gap": 0.25, "max_gap": 1.0, "fallback": "none"}}   (true = these defaults)
   "music": {"bpm": 100, "downbeat_offset": 0.25,           the grid; offset defaults to voice.lead
             "file": "music_raw.wav", "db": -17, "duck": 8}  a block without "file" only declares the grid (sfx_mix skips the bed)
-script.json
-  lines[].speed 1.15       read this line at its own speed (cached per speed)
-  lines[].pause_after 0.7  silence before the next line (replaces line_gap; with snap it replaces min_gap for that break)
-  "fix": {"zog": "zod"}    whisper mishearings to fold before the match check (tts_kokoro.py and qa_audio.py)
+script.json: lines[].speed 1.15 (this line's speed), lines[].pause_after 0.7 (silence before the next line; with snap it replaces min_gap),
+  "fix": {"zog": "zod"} (whisper mishearings folded before the match check, tts_kokoro.py and qa_audio.py)
 
 SNAPPING (tts_kokoro.py)
-  Grid: beat 0 at downbeat_offset, a beat every 60/bpm s, 4 beats a bar. mode "beat" = every beat, "halfbar" = beats 1 and 3, "bar" =
-  downbeats. With no music.bpm the beats in audio/music_meta.json are used.
-  A line's first-word ONSET is the first moment the 3 ms power of its take is within 34 dB of the file's 99th-percentile 10 ms level: the
-  voiced test align_vo.py uses. Against lyrics.json's first-word starts (26 sentence starts, 2 episodes) that onset is within a median
-  1 ms, std 7 ms, worst 30 ms (CTC starts a soft "th" early). A 6-line test (blend, 100 bpm, beat snap) came out of align_vo.py with its
-  line starts 0-30 ms (mean 8 ms) off the beat.
-  Line 1 goes on the first grid point at or after max(lead, the take's ~0.03 s pre-roll). Line n goes on the first grid point that leaves
-  min_gap seconds between the previous line's last voiced moment and this onset (takes never overlap). Silence is inserted, speech is
-  never stretched; sentence_gap inside a line and tail are unchanged; tempo is applied before the onset is measured.
-  If that gap would pass max_gap (pause_after + max_gap - min_gap when pause_after is set) the point is kept and the line is flagged
-  LONG; fallback "finer" first tries halfbar, then beat (marked * in the table). Use mode beat/halfbar for a 100 bpm bed: a bar
-  (2.4 s) leaves a gap over 1 s most of the time.
-  Final table: line, take start, measured onset, gap, grid point (bar.beat), onset-to-grid error (ms, measured on the written file),
-  whisper match, text; then total length. --list prints voice, accent, sex, hexgrad grade, measured median f0, pitch spread, words/s.
-  Takes are cached with a match score (work/vo_kokoro/*.json); --no-check skips whisper on takes cached without one.
+  Grid: beat 0 at downbeat_offset, a beat every 60/bpm s, 4 beats a bar; mode beat = every beat, halfbar = beats 1 and 3, bar = downbeats (no music.bpm:
+  the beats of audio/music_meta.json). A line's first-word ONSET is the first moment the 3 ms power of its take is within 34 dB of the file's 99th-percentile
+  10 ms level (align_vo.py's voiced test): against lyrics.json starts median 1 ms off, worst 30 ms. Line 1 goes on the first grid point at or after
+  max(lead, pre-roll); line n on the first grid point that leaves min_gap seconds after the previous line's last voiced moment. Silence is inserted, speech
+  never stretched. A gap past max_gap flags the line LONG (fallback "finer" tries halfbar, then beat first, marked *). Use beat/halfbar for a 100 bpm bed.
+  The final table: line, start, onset, gap, grid point, onset-to-grid error (ms), whisper match, text; --list: voice, accent, sex, grade, median f0, spread.
 
-VOICES (voices_catalog.py)
-  Every voice (54) and 13 blends read one fixed 2-sentence test (a number, an acronym) at speed 1.0 and 1.08; whisper match, median
-  f0, pitch spread (semitones), words/s, peak. No wav is kept: scores live in analysis/voices_scores.json, the table is rebuilt with
-  `python analysis/voices_catalog.py --report-only --out ~/hermes-run/batch/voices.md` (VM copy: ~/hermes-run/batch/voices.md). It
-  ranks for energetic explainer narration, gives a use note per voice and eight well-separated picks with a starting speed each.
-  Numbers rule out bad reads; they cannot say which of two good voices is nicer: check one take by ear.
+VOICES (voices_catalog.py, bakeoff.py)
+  Every voice (54) and 13 blends read one 2-sentence test at speeds 1.0 and 1.08 (analysis/voices_scores.json; table: ~/hermes-run/batch/voices.md, rebuilt
+  with `python analysis/voices_catalog.py --report-only --out ~/hermes-run/batch/voices.md`), eight well-separated picks with a starting speed each.
 
 GRID FOR THE SCENES (audio_vo.py -> data/audio.json)
-  1 audio/music_meta.json {beats[], downbeats[], sections[{name,start,end}], bpm, drop_at, time_signature?} is used as it is.
-  2 else music.bpm: beats at downbeat_offset + k*60/bpm over the whole duration, downbeats every 4th.   3 else nominal 120 bpm.
-  onsets.kick = downbeats, onsets.snare = beats 2 and 4 (with 1 or 2; with 3 kick stays the line starts), onsets.vocal = word starts,
-  onsets.line = line starts. `sections` = the music's, `line_sections` = one per line (the old `sections`). Fields audio.ts reads are kept.
+  1 audio/music_meta.json {beats[], downbeats[], sections[{name,start,end}], bpm, drop_at} as it is;  2 else music.bpm (beats at downbeat_offset + k*60/bpm,
+  downbeats every 4th);  3 else nominal 120 bpm. onsets.kick = downbeats, onsets.snare = beats 2 and 4 (1 or 2; with 3 kick = line starts), onsets.vocal =
+  word starts, onsets.line = line starts. `sections` = the music's, `line_sections` = one per line. Everything audio.ts reads is kept.
 
-CUE SHEETS (cues_lib.py, used from episodes/<id>/sfx_cues.py)
+CUE SHEETS (cues_lib.py, from episodes/<id>/sfx_cues.py)
     from cues_lib import Sheet
-    S = Sheet(globals())                                   # binds sfx_mix's cue(), LY, DUR; every builder also keeps S.cues
+    S = Sheet(globals())                                   # binds sfx_mix's cue(), LY, DUR
     S.at_cuts("whoosh_soft", -24, dt=0.04, snap=True)       # a whoosh at each cut; snap = nearest beat in the pause or on the line's own beat
     S.on_line("Meet Pixel", "impact_small", -20)            # first word of a line;  S.t(line, word, nth=0, end=False) = a time
     S.on_words("One command", ["500", ("the", 1)], "ui_blip", -23)    # a cue per word; (word, nth) picks a repeat
     S.hit(S.bar_after(S.t("The catch", "PNG")), "stamp", -22)         # beat_after, bar_after, beat_near, beats_between
     S.on_beats(S.t("Install it"), DUR - 1.2, "ui_tick", -30, every=2);  S.ticks(t0, t1, 6, "ui_tick", -30, 0.9, 1.4)
-  Sheet.load(<episode dir>) collects without sfx_mix (tests). A failed query lists the lines. All 24 old cue sheets still give identical cue lists.
-  sfx_mix.py --dry: cues per sound, cues outside 0..DUR, sounds missing from audio/sfx.  A mix with a music bed writes out/stems/
-  {voice,sfx,music}.wav by itself (--stems: also for a voice-only mix, --no-stems: none).
+  Sheet.load(<episode dir>) collects without sfx_mix. sfx_mix.py --dry lists cues per sound and any outside 0..DUR; a mix with a music bed writes
+  out/stems/{voice,sfx,music}.wav (--stems: also voice-only, --no-stems: none).
 
 AUDIO GATE (qa_audio.py)
     nice -n 10 python analysis/qa_audio.py out/final.mp4 [--script script.json] [--episode <id>] [--video v.mp4] [--stems DIR] [--no-whisper]
-  PASS/FAIL per check, exit 0 / 1 (a check failed) / 2 (unreadable); the last stdout line is JSON {pass, lufs, true_peak_db, lra,
-  silence_max_s, similarity, voice_over_music_db, checks}. Checks: loudness -14 +/-0.7 LUFS (own BS.1770-4, agrees with ffmpeg ebur128 to
-  0.01 LU; both printed), true peak <= -1.0 dBTP, no clipping run > 3 samples at >= 0.999, no silence > 1.5 s (first 0.3 s and last 1.0 s
-  left out), voice >= 10 dB (median) and 6 dB (10th percentile) over the music stem while speaking (needs out/stems from sfx_mix.py, else SKIP),
-  audio = video length within 0.1 s (final.mp4 or --video), whisper base.en round trip of the FINAL mix against the script's `say`
-  text and its displayed text through `spoken`: letters similarity >= 0.95 (misheard names: add them to script.json "fix"). 110 s file: 12 s.
+  PASS/FAIL per check, exit 0 / 1 (failed) / 2 (unreadable), last stdout line JSON. Checks: -14 +/-0.7 LUFS, true peak <= -1.0 dBTP, no clipping run > 3 samples,
+  no silence > 1.5 s, voice >= 10 dB (median) / 6 dB (10th pct) over the music stem (needs out/stems, else SKIP), audio = video length within 0.1 s, whisper
+  round trip of the FINAL mix against the script (letters similarity >= 0.95; misheard names go in script.json "fix"). 110 s file: 12 s.

@@ -348,8 +348,9 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=0)
     args = ap.parse_args()
     if not args.report_only:
-        if os.nice(0) < 10:
-            os.nice(10 - os.nice(0))  # one TTS job on a shared machine: never above nice 10
+        import voicelock
+
+        voicelock.acquire()  # one voice job at a time on this machine; also nice 10
         scores = T.load_scores()
         scores["text"], scores["speeds"] = list(T.TEST), list(SPEEDS)
         kokoro, wm = T.load_kokoro(args.threads or None), T.load_whisper(args.threads or None)

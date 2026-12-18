@@ -106,6 +106,9 @@ def envelope_db(y):
 
 
 def main():
+    import voicelock
+
+    voicelock.acquire()  # one voice job at a time on this machine (a no-op under voice_chain.sh or `flock ~/hermes-run/.tts.lock`)
     vocab = json.loads(VOCAB.read_text())
     blank, sep = vocab["<pad>"], vocab["|"]
     y = load_audio()

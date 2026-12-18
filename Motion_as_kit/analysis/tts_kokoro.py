@@ -465,6 +465,10 @@ def main() -> int:
     ap.add_argument("--measure", action="store_true", help="with --list: measure every voice again")
     ap.add_argument("--no-check", action="store_true", help="do not run whisper over cached takes that have no match score yet")
     args = ap.parse_args()
+    if not args.list or args.measure:
+        import voicelock
+
+        voicelock.acquire()  # one voice job at a time on this machine (a no-op under voice_chain.sh or `flock ~/hermes-run/.tts.lock`)
     if args.list:
         return list_voices(args)
     EP, CONFIG = episode()
