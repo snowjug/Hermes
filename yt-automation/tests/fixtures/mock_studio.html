@@ -67,14 +67,24 @@
   <ytcp-video-upload-progress><span class="progress-label"></span></ytcp-video-upload-progress>
   <div id="next-button">Next</div>
   <div id="done-button">Save</div>
+  <!-- The dialog's own X shares its id with the confirmation dialogs' close buttons, like in Studio. -->
+  <div id="close-button" class="dialog-x">X</div>
 </ytcp-uploads-dialog>
 
+<ytcp-video-share-dialog hidden><h2 id="share-title">Video published</h2><div id="close-button">Close</div></ytcp-video-share-dialog>
 <ytcp-uploads-still-processing-dialog hidden><div id="close-button">Close</div></ytcp-uploads-still-processing-dialog>
 
 <script>
   const $ = (s) => document.querySelector(s);
   const state = { step: 0, kids: null, visibility: null, scheduled: false };
   const radios = (group) => document.querySelectorAll(group);
+  const query = new URLSearchParams(location.search);
+  // ?confirm=share (default) | processing | closes | none: what the page does after the final click.
+  // ?label=Publish forces a misleading final-button label.
+  const refreshLabel = () => {
+    $('#done-button').textContent = query.get('label') ||
+      (state.scheduled ? 'Schedule' : state.visibility === 'PUBLIC' ? 'Publish' : 'Save');
+  };
 
   $('#picker').addEventListener('change', (e) => {
     const name = e.target.files[0].name;
@@ -94,6 +104,7 @@
     radios(group).forEach((o) => o.setAttribute('aria-checked', 'false'));
     r.setAttribute('aria-checked', 'true');
     if (group.startsWith('[name')) state.kids = name; else { state.visibility = name; state.scheduled = false; }
+    refreshLabel();
   }));
 
   $('#thumb-file').addEventListener('change', (e) => state.thumbnail = e.target.files[0].name);
@@ -110,6 +121,7 @@
   });
   $('#second-container-expand-button').addEventListener('click', () => {
     $('#schedule').hidden = false; state.scheduled = true; state.visibility = null;
+    refreshLabel();
   });
   $('#datepicker-trigger').addEventListener('click', () => $('ytcp-date-picker').hidden = false);
 
@@ -128,10 +140,23 @@
       altered: state.altered || false,
     };
     localStorage.setItem('mockStudioResult', JSON.stringify(result));
+    const mode = query.get('confirm') || 'share';
+    if (mode === 'none') return;  // Studio swallows the click: the dialog just stays
     $('#dialog').hidden = true;
-    $('ytcp-uploads-still-processing-dialog').hidden = false;
+    if (mode === 'closes') return;
+    if (mode === 'processing') { $('ytcp-uploads-still-processing-dialog').hidden = false; return; }
+    $('#share-title').textContent = state.scheduled ? 'Video scheduled' : 'Video published';
+    $('ytcp-video-share-dialog').hidden = false;
   });
-  $('#close-button').addEventListener('click', () => $('ytcp-uploads-still-processing-dialog').hidden = true);
+  document.querySelectorAll('#close-button').forEach((button) => button.addEventListener('click', () => {
+    if (button.classList.contains('dialog-x')) {  // a robot must never click this: it throws the wizard away
+      localStorage.setItem('mockStudioXClicked', '1');
+      $('#dialog').hidden = true;
+    } else {
+      button.parentElement.hidden = true;
+    }
+  }));
+  refreshLabel();
 </script>
 </body>
 </html>

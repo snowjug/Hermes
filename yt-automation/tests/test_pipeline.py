@@ -1,6 +1,7 @@
 import json
 import os
 import time
+from argparse import Namespace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -8,10 +9,11 @@ from zoneinfo import ZoneInfo
 import pytest
 import yaml
 
+from ytauto import cli
 from ytauto import uploader as uploader_mod
 from ytauto.config import load_config
 from ytauto.db import Store
-from ytauto.pipeline import Pipeline
+from ytauto.pipeline import Pipeline, possibly_uploaded, upload_info
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -163,8 +165,88 @@ def test_interrupted_upload_is_flagged_not_repeated(tmp_path):
     job = p.store.list()[0]
     p.store.update(job.id, status="uploading")
     p.tick()
-    assert p.store.get(job.id).status == "failed"
+    failed = p.store.get(job.id)
+    assert failed.status == "failed"
     assert calls["upload"] == []
+    assert possibly_uploaded(failed) == "interrupted" and f"ytauto verify --job {job.id}" in failed.last_error
+
+
+def test_unconfirmed_upload_fails_the_job_and_is_never_uploaded_again(tmp_path):
+    clock = Clock(datetime(2026, 9, 28, 17, 0, tzinfo=IST).astimezone(timezone.utc))
+    attempts = []
+
+    def unconfirmed(*a, **kw):
+        attempts.append(kw)
+        raise uploader_mod.UploadUnconfirmed("Studio showed no confirmation within 60s of the final click",
+                                             [Path("/work/x/final-1-after-click-170000.png")])
+
+    p, _ = make(tmp_path, clock, uploader=unconfirmed, min_lead_minutes=30)
+    drop(p, "x.mp4")
+    p.tick()
+    job = p.store.list()[0]
+    # not "ready with a backoff" like other failures: nothing may upload it again by itself
+    assert job.status == "failed" and job.next_attempt_at is None and job.attempts == 1
+    assert possibly_uploaded(job) == "unconfirmed"
+    assert f"ytauto verify --job {job.id}" in job.last_error and "final-1-after-click-170000.png" in job.last_error
+    assert "twice" in job.last_error
+    for _ in range(4):
+        clock.dt += timedelta(hours=6)
+        p.tick()
+    assert len(attempts) == 1 and p.store.get(job.id).status == "failed"
+
+
+def test_upload_records_what_it_asked_studio_for(tmp_path):
+    clock = Clock(datetime(2026, 9, 28, 10, 0, tzinfo=IST).astimezone(timezone.utc))
+    p, _ = make(tmp_path, clock)
+    drop(p, "x.mp4")
+    p.tick()
+    job = p.store.list()[0]
+    assert job.status == "done"
+    assert upload_info(job) == {"visibility": "public", "schedule_at": job.publish_at.isoformat()}
+
+    p.store.update(job.id, status="ready")
+    job = p.upload_job(p.store.get(job.id), draft=True)
+    assert upload_info(job) == {"visibility": "private", "draft": True}
+
+
+def test_a_new_upload_attempt_clears_the_possibly_uploaded_flag(tmp_path):
+    clock = Clock(datetime(2026, 9, 28, 10, 0, tzinfo=IST).astimezone(timezone.utc))
+    p, calls = make(tmp_path, clock, upload_ahead_hours=0.1)
+    drop(p, "x.mp4")
+    p.tick()
+    job = p.store.list()[0]
+    p.store.update(job.id, status="uploading")
+    p.tick()
+    assert possibly_uploaded(p.store.get(job.id)) == "interrupted"
+    cli.cmd_retry(p.cfg, Namespace(job=job.id))
+    job = p.upload_job(p.store.get(job.id))  # the operator asked for it
+    assert job.status == "done" and possibly_uploaded(job) is None and len(calls["upload"]) == 1
+
+
+def test_retry_warns_about_a_video_that_may_be_in_studio(tmp_path, capsys):
+    clock = Clock(datetime(2026, 9, 28, 10, 0, tzinfo=IST).astimezone(timezone.utc))
+    p, _ = make(tmp_path, clock, upload_ahead_hours=0.1)
+    drop(p, "x.mp4")
+    p.tick()
+    job = p.store.list()[0]
+    p.store.update(job.id, status="uploading")
+    p.tick()
+    cli.cmd_retry(p.cfg, Namespace(job=job.id))
+    out = capsys.readouterr().out
+    assert "may already be in Studio" in out and f"ytauto verify --job {job.id}" in out
+    assert p.store.get(job.id).status == "ready"  # the warning does not stop an operator who means it
+
+
+def test_publish_now_updates_what_verify_expects(tmp_path, monkeypatch):
+    clock = Clock(datetime(2026, 9, 28, 10, 0, tzinfo=IST).astimezone(timezone.utc))
+    p, _ = make(tmp_path, clock)
+    drop(p, "x.mp4")
+    p.tick()
+    job = p.store.list()[0]
+    p.upload_job(p.store.update(job.id, status="ready"), draft=True)  # a private test upload
+    monkeypatch.setattr(cli.uploader, "set_visibility", lambda *a, **kw: "Public")
+    assert cli.cmd_publish(p.cfg, Namespace(job=job.id)) == 0
+    assert upload_info(p.store.get(job.id)) == {"visibility": "public"}
 
 
 def test_approval_gate(tmp_path):

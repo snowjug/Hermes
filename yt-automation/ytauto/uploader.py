@@ -17,10 +17,12 @@ import shutil
 import subprocess
 import time
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Iterator
 from zoneinfo import ZoneInfo
+
+from . import studio
 
 log = logging.getLogger(__name__)
 
@@ -48,13 +50,34 @@ SEL = {
     "progress": ["ytcp-video-upload-progress .progress-label", "span.progress-label", ".progress-label"],
     "video_link": ["span.video-url-fadeable a", "a.ytcp-video-info", "ytcp-video-info a[href*='youtu']"],
     "done": ["#done-button"],
-    "close_dialog": ["ytcp-uploads-still-processing-dialog #close-button", "ytcp-video-share-dialog #close-button",
-                     "#close-button"],
+    # Only the confirmation dialogs' own buttons: a bare "#close-button" would also match the upload dialog's X.
+    "close_dialog": ["ytcp-video-share-dialog #close-button", "ytcp-uploads-still-processing-dialog #close-button"],
+    "share_dialog": ["ytcp-video-share-dialog"],
+    "processing_dialog": ["ytcp-uploads-still-processing-dialog"],
     "upload_dialog": ["ytcp-uploads-dialog"],
     "error_text": ["ytcp-uploads-dialog .error-area", "ytcp-uploads-dialog #error-message"],
+    # A draft opens as a full page; this button starts the usual upload wizard on top of it.
+    "review_publish": ["#review-and-publish", "ytcp-button#review-and-publish"],
+    # Studio's Content list.
+    "row": "ytcp-video-row",
+    "row_title": "a#video-title",
+    "edit_draft": [".edit-draft-button", "ytcp-button.edit-draft-button"],
+    "next_page": ["ytcp-table-footer #navigate-after", 'ytcp-table-footer [aria-label="Navigate to the next page"]'],
+    "list_empty": re.compile(r"No (content|videos|shorts|results)", re.I),
 }
 
 LIMIT_PATTERNS = re.compile(r"daily upload limit|upload limit reached|limit reached", re.I)
+# What Studio's confirmation dialog says after the final click: "Video published", "Video scheduled", ...
+CONFIRMED = re.compile(r"video\s+(published|scheduled|saved|updated)|\b(published|scheduled)\b", re.I)
+
+STUDIO_ORIGIN = "https://studio.youtube.com"
+CONTENT_TABS = ("short", "upload")  # Studio's names for the Shorts and Videos tabs of the Content list
+LIST_PAUSE_MS = 1500  # let Studio start rendering the Content list before looking at it
+LIST_STEADY_S = 1.5  # the list counts as loaded once its row count has stopped changing this long
+UPLOAD_POLL_S = 5.0  # how often the upload's progress label is read
+DRAFT_IDLE_S = 8.0  # a draft's wizard that shows no progress label this long has nothing left to upload
+STEP_PAUSE_MS = 800  # let the wizard settle after each Next
+CLOSE_PAUSE_MS = 2000  # let Studio finish saving after its confirmation dialog is closed
 
 # One-time Studio popups that cover the page. Only these are dismissed, and only with a harmless button.
 INTERSTITIALS = [
@@ -68,6 +91,34 @@ class NeedsLogin(RuntimeError):
 
 class UploadError(RuntimeError):
     pass
+
+
+class UploadUnconfirmed(UploadError):
+    """The final Publish/Schedule/Save click was made, but Studio never confirmed it.
+
+    The video may already be in Studio (as a draft, scheduled or live), so it must not be uploaded again.
+    The message names the screenshots and the page dump saved for a post-mortem."""
+
+    def __init__(self, message: str, evidence: list | None = None):
+        self.evidence = [str(path) for path in (evidence or []) if path]
+        super().__init__(message + (f" [evidence: {', '.join(self.evidence)}]" if self.evidence else ""))
+
+
+def debug_shots() -> bool:
+    """YTAUTO_DEBUG_SHOTS=1 saves a screenshot after every step, not just after a failure."""
+    return os.environ.get("YTAUTO_DEBUG_SHOTS") == "1"
+
+
+def _shot(page, shots: Path, name: str, *, stamp: bool = False) -> Path | None:
+    """Save a full-page screenshot into the job folder; a clock stamp keeps each attempt's evidence. Never raises."""
+    try:
+        shots.mkdir(parents=True, exist_ok=True)
+        path = shots / (f"{name}-{time.strftime('%H%M%S')}.png" if stamp else f"{name}.png")
+        page.screenshot(path=str(path), full_page=True)
+        return path
+    except Exception as exc:  # noqa: BLE001 - evidence is best effort
+        log.warning("could not save screenshot %s: %s", name, exc)
+        return None
 
 
 def _launch(pw, cfg: dict, profile_dir: Path, tz: ZoneInfo, headless: bool | None = None):
@@ -205,9 +256,13 @@ def _progress_text(page) -> str:
     return ""
 
 
-def _wait_upload_finished(page, timeout_s: float) -> str:
-    """Block until the file has finished transferring. Closing the browser earlier would cancel the upload."""
-    deadline = time.monotonic() + timeout_s
+def _wait_upload_finished(page, timeout_s: float, draft: bool = False) -> str:
+    """Block until the file has finished transferring. Closing the browser earlier would cancel the upload.
+
+    A draft's wizard shows no progress label once its file is in; `draft` accepts that instead of waiting
+    for a label that never comes."""
+    start = time.monotonic()
+    deadline = start + timeout_s
     last = ""
     while time.monotonic() < deadline:
         text = _progress_text(page)
@@ -218,7 +273,9 @@ def _wait_upload_finished(page, timeout_s: float) -> str:
             raise UploadError(f"YouTube refused the upload: {text}")
         if text and not re.search(r"uploading|\d+\s*%|queued|waiting|starting|preparing", text, re.I):
             return text
-        time.sleep(5)
+        if draft and not text and time.monotonic() - start >= DRAFT_IDLE_S:
+            return "draft: no upload in progress"
+        time.sleep(1 if draft else UPLOAD_POLL_S)
     raise UploadError(f"upload did not finish within {timeout_s:.0f}s (last status: {last!r})")
 
 
@@ -257,16 +314,16 @@ def _set_thumbnail(page, path: Path, timeout_ms: int) -> None:
     page.wait_for_timeout(2500)
 
 
-def _mark_altered_content(page, timeout_ms: int) -> None:
+def _mark_altered_content(scope, timeout_ms: int) -> None:
     """Answer YouTube's "Altered content" question with Yes (realistic synthetic voice or visuals)."""
     for sel in SEL["altered_yes"]:
-        loc = page.locator(sel).locator("visible=true").first
+        loc = scope.locator(sel).locator("visible=true").first
         if loc.count():
             loc.click()
             return
     # Fallback by label text, in case the radio's name attribute changes.
-    section = page.locator("xpath=//*[contains(normalize-space(text()), 'Altered content')]"
-                           "/ancestor::*[.//tp-yt-paper-radio-button][1]").first
+    section = scope.locator("xpath=//*[contains(normalize-space(text()), 'Altered content')]"
+                            "/ancestor::*[.//tp-yt-paper-radio-button][1]").first
     section.wait_for(state="visible", timeout=timeout_ms)
     section.locator("tp-yt-paper-radio-button", has_text=re.compile(r"^\s*Yes")).first.click()
 
@@ -290,15 +347,13 @@ def _step(page, shots: Path, name: str) -> Iterator[None]:
     log.info("studio step: %s", name)
     try:
         yield
-    except NeedsLogin:
+    except (NeedsLogin, UploadUnconfirmed):
         raise
     except Exception as exc:
-        try:
-            shots.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(shots / f"failed-{name}.png"), full_page=True)
-        except Exception:  # noqa: BLE001
-            pass
+        _shot(page, shots, f"failed-{name}")
         raise UploadError(f"step '{name}' failed: {exc}") from exc
+    if debug_shots():
+        _shot(page, shots, f"step-{time.strftime('%H%M%S')}-{name}")
 
 
 def video_id(url: str) -> str:
@@ -434,30 +489,410 @@ def set_details(url: str, title: str, description: str, *, cfg: dict, profile_di
                 pass
 
 
-def _open_draft(page, title: str, timeout_ms: int):
-    """Open Studio's upload dialog for an existing draft (Shorts or Videos tab) and return its title box."""
-    page.goto("https://studio.youtube.com", wait_until="domcontentloaded")
-    page.wait_for_timeout(4000)
-    _check_signed_in(page)
-    m = re.search(r"/channel/([\w-]+)", page.url)
-    if not m:
-        raise UploadError("could not find the channel id in Studio")
-    for tab in ("videos/short", "videos/upload"):
-        page.goto(f"https://studio.youtube.com/channel/{m.group(1)}/{tab}", wait_until="domcontentloaded")
-        page.wait_for_timeout(5000)
-        _dismiss_interstitials(page)
-        row = page.locator("ytcp-video-row", has_text=title).first
+# ---- Studio's Content list -------------------------------------------------------------------
+
+# Run inside the page for every row: the cells' text stays apart, so a title or description that
+# happens to say "public" can never be mistaken for the Visibility cell.
+ROW_JS = """row => {
+  const q = (sels) => { for (const s of sels) { const el = row.querySelector(s); if (el) return el; } return null; };
+  const title = q(['a#video-title', '#video-title']);
+  const cell = (sels) => { const el = q(sels); return el ? el.innerText : null; };
+  return {
+    title: title ? title.textContent : '',
+    href: title ? (title.getAttribute('href') || '') : '',
+    visibility: cell(['.tablecell-visibility']),
+    date: cell(['.tablecell-date']),
+    text: row.innerText || '',
+  };
+}"""
+
+
+def _visible(scope, names: list[str]):
+    """The first locator from `names` that is visible right now (no waiting), else None."""
+    for sel in names:
+        loc = scope.locator(sel).locator("visible=true").first
         try:
-            row.wait_for(state="attached", timeout=40_000)  # the list loads slowly on a busy machine
-        except Exception:  # noqa: BLE001
+            if loc.count():
+                return loc
+        except Exception:  # noqa: BLE001 - try the next fallback
             continue
-        row.hover()
-        button = row.get_by_text("Edit draft", exact=False).first
-        if not button.count():
-            raise UploadError(f"'{title}' exists but is not a draft")
-        button.click()
-        return _first(page, SEL["title"], timeout_ms)
-    raise UploadError(f"no draft titled {title!r} in Studio")
+    return None
+
+
+def studio_channel_id(page, timeout_s: float = 30) -> str:
+    """Open Studio and return the id of the channel it lands on. Raises NeedsLogin when signed out."""
+    page.goto(STUDIO_ORIGIN, wait_until="domcontentloaded")
+    deadline = time.monotonic() + timeout_s
+    while True:
+        _check_signed_in(page)
+        match = re.search(r"/channel/([\w-]+)", page.url)
+        if match:
+            return match.group(1)
+        if time.monotonic() >= deadline:
+            raise UploadError(f"could not find the channel id in Studio (stuck on {page.url})")
+        page.wait_for_timeout(1000)
+
+
+def _list_signature(page) -> tuple:
+    """Which rows the list shows right now, to notice when the pager has moved on."""
+    return tuple(page.locator(SEL["row"]).evaluate_all(
+        "rows => rows.map(r => { const a = r.querySelector('a#video-title'); "
+        "return a ? a.getAttribute('href') : r.innerText.slice(0, 60); })"))
+
+
+def _wait_rows(page, timeout_ms: int) -> bool:
+    """Wait for the Content list to show its rows, or to say it is empty. False when it never loads."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    rows = page.locator(SEL["row"])
+    last, steady_since = -1, time.monotonic()
+    while True:
+        count = rows.count()
+        now = time.monotonic()
+        if count:
+            if count != last:
+                last, steady_since = count, now
+            elif now - steady_since >= LIST_STEADY_S:
+                return True
+        elif page.get_by_text(SEL["list_empty"]).locator("visible=true").count():
+            return True
+        if now >= deadline:
+            return count > 0
+        page.wait_for_timeout(500)
+
+
+def open_content_tab(page, channel: str, tab: str, timeout_ms: int) -> bool:
+    """Open one tab of Studio's Content list. True once its rows (or its empty-list message) show."""
+    page.goto(f"{STUDIO_ORIGIN}/channel/{channel}/videos/{tab}", wait_until="domcontentloaded")
+    page.wait_for_timeout(LIST_PAUSE_MS)
+    _check_signed_in(page)
+    _dismiss_interstitials(page)
+    return _wait_rows(page, timeout_ms)
+
+
+def _next_page(page):
+    """The enabled 'next page' arrow in the list's footer, or None on the last page."""
+    for sel in SEL["next_page"]:
+        button = page.locator(sel).first
+        try:
+            if (button.count() and button.is_visible() and button.get_attribute("aria-disabled") != "true"
+                    and button.get_attribute("disabled") is None):
+                return button
+        except Exception:  # noqa: BLE001 - try the next fallback
+            continue
+    return None
+
+
+def _turn_page(page, button, timeout_ms: int) -> bool:
+    """Click 'next page' and wait for the next page's rows to show (not merely for the old ones to go)."""
+    before = _list_signature(page)
+    button.click()
+    deadline = time.monotonic() + timeout_ms / 1000
+    while time.monotonic() < deadline:
+        page.wait_for_timeout(300)
+        signature = _list_signature(page)
+        if signature and signature != before:
+            return _wait_rows(page, max(1000, int((deadline - time.monotonic()) * 1000)))
+    return False
+
+
+def read_rows(page, tab: str, page_no: int, today: date) -> list[studio.Row]:
+    dumps = page.locator(SEL["row"]).evaluate_all(f"rows => rows.map({ROW_JS})")
+    return [studio.build_row(d, tab=tab, page=page_no, index=i, today=today) for i, d in enumerate(dumps)]
+
+
+def scan_content_tab(page, channel: str, tab: str, *, today: date, timeout_ms: int, max_pages: int = 40,
+                     shots: Path | None = None, deadline: float | None = None) -> tuple[list[studio.Row], str | None]:
+    """Every row of one Content tab, page by page. The second value says why the result may be incomplete.
+
+    `deadline` (a time.monotonic() value) stops a scan that runs past the caller's time budget."""
+    if not open_content_tab(page, channel, tab, timeout_ms):
+        return [], "the list showed no rows (and no empty-list message) in time"
+    if shots is not None:
+        _shot(page, shots, f"verify-{tab}")
+    rows: list[studio.Row] = []
+    for page_no in range(1, max_pages + 1):
+        if deadline is not None and time.monotonic() > deadline:
+            raise UploadError("the scan ran out of its time budget")
+        rows += read_rows(page, tab, page_no, today)
+        button = _next_page(page)
+        if button is None:
+            return rows, None
+        if not _turn_page(page, button, timeout_ms):
+            return rows, f"the pager did not move on after page {page_no}"
+    return rows, f"stopped after {max_pages} pages"
+
+
+def locate_row(page, channel: str, row: studio.Row, *, today: date, timeout_ms: int):
+    """Go back to the list page holding `row`; return its locator once it is confirmed to be the same row."""
+    if not open_content_tab(page, channel, row.tab, timeout_ms):
+        raise UploadError(f"the {row.tab} list did not load again")
+    for _ in range(row.page - 1):
+        button = _next_page(page)
+        if button is None or not _turn_page(page, button, timeout_ms):
+            raise UploadError("could not get back to the list page that holds the row")
+    rows = page.locator(SEL["row"])
+    if row.video_id:
+        loc = rows.filter(has=page.locator(f'{SEL["row_title"]}[href*="/video/{row.video_id}/"]'))
+    else:
+        loc = rows.nth(row.index)
+    if loc.count() != 1:
+        raise UploadError(f"the row {row.title!r} is gone or no longer unique")
+    now = studio.build_row(loc.evaluate(ROW_JS), tab=row.tab, page=row.page, index=row.index, today=today)
+    if now.title != row.title or now.state != row.state:
+        raise UploadError(f"the row changed under us: it was {row.label()}, it is now {now.label()}")
+    return loc
+
+
+def _click_edit_draft(row) -> None:
+    row.hover()
+    for sel in SEL["edit_draft"]:
+        button = row.locator(sel).first
+        if button.count():
+            button.click()
+            return
+    button = row.get_by_text("Edit draft", exact=False).first
+    if not button.count():
+        raise UploadError("the row has no 'Edit draft' button")
+    button.click()
+
+
+def _wizard(page):
+    """Where the wizard's controls live: its dialog when one is open (a draft's full page has the same fields
+    behind it), else the whole page."""
+    dialog = page.locator(f"{SEL['upload_dialog'][0]}:visible").first
+    try:
+        return dialog if dialog.count() else page
+    except Exception:  # noqa: BLE001
+        return page
+
+
+def _enter_wizard(page, timeout_ms: int) -> None:
+    """After 'Edit draft', Studio shows either the upload wizard or a full page with 'Review and publish'.
+    Leave the wizard open on its first step."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    while time.monotonic() < deadline:
+        _check_signed_in(page)
+        if _visible(_wizard(page), SEL["next"]) is not None:  # already open; a button behind it must not be clicked
+            return
+        review = _visible(page, SEL["review_publish"])
+        if review is not None:
+            review.click()
+            _first(_wizard(page), SEL["next"], timeout_ms)
+            return
+        page.wait_for_timeout(500)
+    raise UploadError("Studio showed neither the upload wizard nor a 'Review and publish' button for the draft")
+
+
+def _open_draft(page, title: str, tz: ZoneInfo, timeout_ms: int = 40_000):
+    """Open the one Studio draft titled exactly `title` in the upload wizard. Returns (wizard scope, video id)."""
+    channel = studio_channel_id(page)
+    today = datetime.now(tz).date()
+    found: list[studio.Row] = []
+    gaps: list[str] = []
+    for tab in CONTENT_TABS:
+        rows, why = scan_content_tab(page, channel, tab, today=today, timeout_ms=timeout_ms)
+        found += studio.rows_titled(rows, title)
+        if why:
+            gaps.append(f"{tab} tab: {why}")
+    if not found:
+        raise UploadError(f"no draft titled {title!r} in Studio" + (f" ({'; '.join(gaps)})" if gaps else ""))
+    if len(found) > 1:
+        raise UploadError(f"{len(found)} rows in Studio are titled {title!r} ({', '.join(r.label() for r in found)}); "
+                          "delete the extra ones and try again")
+    row = found[0]
+    if row.state != "Draft":
+        raise UploadError(f"'{title}' exists but is not a draft (Studio shows {row.label()})")
+    _click_edit_draft(locate_row(page, channel, row, today=today, timeout_ms=timeout_ms))
+    _enter_wizard(page, timeout_ms)
+    return _wizard(page), row.video_id
+
+
+# ---- the wizard's last steps and the final click ----------------------------------------------
+
+
+def _to_visibility(page, scope, step_ms: int) -> None:
+    visibility_sel = SEL["visibility_radio"].format(name="PUBLIC")
+    for _ in range(3):
+        _first(scope, SEL["next"], step_ms).click()
+        page.wait_for_timeout(STEP_PAUSE_MS)
+    scope.locator(visibility_sel).first.wait_for(state="visible", timeout=step_ms)
+
+
+def _set_visibility(page, scope, shots: Path, step_ms: int, visibility: str, schedule_at: datetime | None,
+                    tz: ZoneInfo) -> None:
+    if schedule_at is not None:
+        local = schedule_at.astimezone(tz)
+        with _step(page, shots, "schedule"):
+            _first(scope, SEL["schedule_expand"], step_ms).click()
+            _first(scope, SEL["date_trigger"], step_ms).click()
+            date_input = _first(scope, SEL["date_input"], step_ms)
+            date_input.fill(_studio_date(local))
+            date_input.press("Enter")
+            time_input = _first(scope, SEL["time_input"], step_ms)
+            time_input.fill(_studio_time(local))
+            time_input.press("Enter")
+    else:
+        with _step(page, shots, "visibility"):
+            scope.locator(SEL["visibility_radio"].format(name=visibility.upper())).first.click()
+
+
+def _expected_button(visibility: str, schedule_at: datetime | None) -> str:
+    return "schedule" if schedule_at is not None else "publish" if visibility == "public" else "save"
+
+
+def _guard_button_label(done, expect: str | None) -> None:
+    """Refuse to click a final button whose label contradicts what we asked for: a 'Publish' button where a
+    schedule was meant would put the video live early, and a private video must never meet 'Publish'."""
+    if not expect:
+        return
+    try:
+        label = studio.clean(done.inner_text(timeout=3000)).lower()
+    except Exception:  # noqa: BLE001 - an unreadable label is not a reason to stop
+        return
+    contradicts = {"schedule": ("publish",), "publish": ("schedule",), "save": ("publish", "schedule")}[expect]
+    if any(word in label for word in contradicts):
+        raise UploadError(f"the final button says {label!r} but we want to {expect}; not clicking it")
+
+
+def _wait_enabled(page, button, timeout_ms: int) -> None:
+    deadline = time.monotonic() + timeout_ms / 1000
+    while True:
+        if button.get_attribute("aria-disabled") != "true" and button.get_attribute("disabled") is None:
+            return
+        if time.monotonic() >= deadline:
+            raise UploadError("the final button stays disabled: Studio is not ready to publish this video")
+        page.wait_for_timeout(1000)
+
+
+def _confirmation_now(page) -> str | None:
+    """What Studio shows right now as proof of the final click, if anything."""
+    for sel in SEL["share_dialog"]:
+        dialog = page.locator(sel).locator("visible=true").first
+        if dialog.count():
+            text = studio.clean(dialog.inner_text(timeout=2000))
+            if CONFIRMED.search(text):
+                return f"Studio says {text[:60]!r}"
+    if _visible(page, SEL["processing_dialog"]) is not None:
+        return "Studio shows its 'still processing' dialog"
+    return None
+
+
+def _wait_confirmation(page, done, timeout_s: float) -> str | None:
+    """After the final click: what Studio shows as proof, or None when nothing came within `timeout_s`."""
+    deadline = time.monotonic() + timeout_s
+    gone_since: float | None = None
+    while True:
+        _check_signed_in(page)
+        try:
+            seen = _confirmation_now(page)
+        except Exception as exc:  # noqa: BLE001 - a dialog that closes mid-read is not a reason to give up
+            log.debug("confirmation probe failed: %s", exc)
+            seen = None
+        if seen:
+            return seen
+        if done.is_visible():
+            gone_since = None
+        else:
+            gone_since = gone_since or time.monotonic()
+            if time.monotonic() - gone_since >= 1.5:
+                return "the upload dialog closed"
+        if time.monotonic() >= deadline:
+            return None
+        page.wait_for_timeout(500)
+
+
+def _dump_evidence(page, shots: Path, done) -> Path | None:
+    """Write down what the page looked like after an unconfirmed final click, for the post-mortem."""
+    try:
+        lines = [f"time: {time.strftime('%Y-%m-%d %H:%M:%S')}", f"url: {page.url}"]
+        try:
+            lines.append(f"final button: text={studio.clean(done.inner_text(timeout=2000))!r} "
+                         f"aria-disabled={done.get_attribute('aria-disabled', timeout=2000)!r} "
+                         f"disabled={done.get_attribute('disabled', timeout=2000) is not None}")
+        except Exception as exc:  # noqa: BLE001
+            lines.append(f"final button: unreadable ({type(exc).__name__})")
+        for sel in SEL["error_text"]:
+            for text in page.locator(sel).locator("visible=true").all_inner_texts():
+                lines.append(f"error text: {studio.clean(text)[:300]}")
+        dialogs = page.evaluate(
+            "() => Array.from(document.querySelectorAll('[role=dialog], ytcp-uploads-dialog, ytcp-video-share-dialog,"
+            " ytcp-uploads-still-processing-dialog')).filter(e => e.getClientRects().length)"
+            ".map(e => e.tagName.toLowerCase() + ': ' + (e.innerText || '').replace(/\\s+/g, ' ').slice(0, 300))")
+        lines += [f"dialog {text}" for text in dialogs] or ["dialogs: none visible"]
+        lines.append("page text:\n" + page.locator("body").inner_text(timeout=3000)[:3000])
+        path = shots / f"final-evidence-{time.strftime('%H%M%S')}.txt"
+        shots.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(lines), encoding="utf-8")
+        return path
+    except Exception as exc:  # noqa: BLE001 - evidence is best effort
+        log.warning("could not save the page dump: %s", exc)
+        return None
+
+
+def _close_confirmation(page) -> None:
+    """Close Studio's own confirmation dialog. Never anything else: a stray click must not close the wizard."""
+    for sel in SEL["close_dialog"]:
+        button = page.locator(sel).locator("visible=true").first
+        try:
+            if button.count():
+                button.click(timeout=5000)
+                break
+        except Exception as exc:  # noqa: BLE001 - the video is already confirmed
+            log.warning("could not close Studio's confirmation dialog: %s", exc)
+    page.wait_for_timeout(CLOSE_PAUSE_MS)
+
+
+def _final_click(page, scope, shots: Path, step_ms: int, confirm_s: float, expect: str | None) -> str:
+    """Click Publish/Schedule/Save and wait for Studio to confirm it. Returns what confirmed it.
+
+    Once the click may have gone through, anything that goes wrong raises UploadUnconfirmed: the video could
+    be in Studio already, so nothing may upload it again. Screenshots from just after the click and after
+    the wait are always saved; they are the evidence that was missing the first time."""
+    done = _first(scope, SEL["done"], step_ms)
+    _guard_button_label(done, expect)
+    _wait_enabled(page, done, step_ms)
+    if debug_shots():
+        _shot(page, shots, "final-0-before-click", stamp=True)
+    evidence: list[Path | None] = []
+    try:
+        done.click()
+    except Exception as exc:  # noqa: BLE001 - the click may have gone through anyway
+        evidence.append(_shot(page, shots, "final-1-click-error", stamp=True))
+        raise UploadUnconfirmed(f"the final click raised {type(exc).__name__}: "
+                                f"{(str(exc).splitlines() or [''])[0][:200]}", evidence) from exc
+    evidence.append(_shot(page, shots, "final-1-after-click", stamp=True))
+    try:
+        seen = _wait_confirmation(page, done, confirm_s)
+    except Exception as exc:  # noqa: BLE001 - signed out, page closed, ...
+        evidence.append(_shot(page, shots, "final-2-after-wait", stamp=True))
+        raise UploadUnconfirmed(f"lost the page after the final click ({type(exc).__name__}: "
+                                f"{(str(exc).splitlines() or [''])[0][:200]})", evidence) from exc
+    evidence.append(_shot(page, shots, "final-2-after-wait", stamp=True))
+    if seen is None:
+        evidence.append(_dump_evidence(page, shots, done))
+        raise UploadUnconfirmed(f"Studio showed no confirmation within {confirm_s:.0f}s of the final click", evidence)
+    log.info("final click confirmed: %s", seen)
+    _close_confirmation(page)
+    return seen
+
+
+def finish_draft(page, row_locator, *, shots: Path, cfg: dict, tz: ZoneInfo, visibility: str,
+                 schedule_at: datetime | None) -> str:
+    """Finish the Studio draft in the list row `row_locator`: Edit draft, Review and publish, then Schedule or
+    Publish (or Save, for a private or unlisted video).
+
+    Returns what Studio confirmed; raises UploadError, or UploadUnconfirmed once the final click was made."""
+    step_ms = int(cfg["step_timeout_seconds"]) * 1000
+    confirm_s = float(cfg.get("confirm_timeout_seconds") or 60)
+    with _step(page, shots, "open-draft"):
+        _click_edit_draft(row_locator)
+        _enter_wizard(page, step_ms)
+    scope = _wizard(page)
+    with _step(page, shots, "to-visibility"):
+        _to_visibility(page, scope, step_ms)
+    _set_visibility(page, scope, shots, step_ms, visibility, schedule_at, tz)
+    with _step(page, shots, "save"):
+        return _final_click(page, scope, shots, step_ms, confirm_s, _expected_button(visibility, schedule_at))
 
 
 def upload(
@@ -476,22 +911,32 @@ def upload(
     warnings: list[str] | None = None,
     draft_title: str | None = None,
 ) -> str:
-    """Upload `video` and return its URL. With draft_title, finish that existing draft instead of uploading again.
+    """Upload `video` and return its URL.
+
+    With draft_title, finish that existing Studio draft instead of uploading again: the one draft whose title is
+    exactly draft_title (Edit draft, then Review and publish when Studio shows that button). Several rows with
+    that title, or one that is not a draft, is an error.
 
     schedule_at: when set, the video is scheduled to go public at that moment (Studio's Schedule
     option). When None, `visibility` applies immediately ("private" makes a safe test draft).
+
+    After the final click Studio must confirm it (UploadUnconfirmed otherwise): the video may exist by then.
     """
     from playwright.sync_api import sync_playwright
 
     step_ms = int(cfg["step_timeout_seconds"]) * 1000
+    confirm_s = float(cfg.get("confirm_timeout_seconds") or 60)
     with sync_playwright() as pw:
         ctx = _launch(pw, cfg, profile_dir, tz)
         ctx.set_default_timeout(step_ms)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        scope = page  # where the wizard's controls are; a draft's full page keeps its own fields behind the dialog
+        draft_id = None
         try:
             if draft_title:
                 with _step(page, shots_dir, "open-draft"):
-                    title_box = _open_draft(page, draft_title, step_ms)
+                    scope, draft_id = _open_draft(page, draft_title, tz)
+                    title_box = _first(scope, SEL["title"], step_ms)
             else:
                 with _step(page, shots_dir, "open-studio"):
                     page.goto(cfg["studio_url"], wait_until="domcontentloaded")
@@ -514,7 +959,7 @@ def upload(
                     raise UploadError(f"title did not stick (got {got!r})")
 
             with _step(page, shots_dir, "description"):
-                desc_box = _first(page, SEL["description"], step_ms)
+                desc_box = _first(scope, SEL["description"], step_ms)
                 _set_text(page, desc_box, meta["description"], multiline=True)
                 # Close the hashtag suggestion popup by focusing the title box. Never press Escape here:
                 # in the upload dialog, Escape closes the whole dialog.
@@ -532,64 +977,49 @@ def upload(
                 _soft(page, shots_dir, "thumbnail", warnings, lambda: _set_thumbnail(page, Path(thumbnail), step_ms))
 
             with _step(page, shots_dir, "audience"):
-                _first(page, SEL["for_kids" if made_for_kids else "not_for_kids"], step_ms).click()
+                _first(scope, SEL["for_kids" if made_for_kids else "not_for_kids"], step_ms).click()
 
             if meta.get("tags") or altered_content:
                 with _step(page, shots_dir, "show-more"):
-                    _first(page, SEL["show_more"], step_ms).click()
+                    _first(scope, SEL["show_more"], step_ms).click()
                     page.wait_for_timeout(800)
 
             if meta.get("tags"):
                 with _step(page, shots_dir, "tags"):
-                    tags_input = _first(page, SEL["tags_input"], step_ms)
+                    tags_input = _first(scope, SEL["tags_input"], step_ms)
                     tags_input.click()
                     page.keyboard.insert_text(",".join(meta["tags"]) + ",")
 
             if altered_content:
                 _soft(page, shots_dir, "altered-content disclosure", warnings,
-                      lambda: _mark_altered_content(page, step_ms))
+                      lambda: _mark_altered_content(scope, step_ms))
 
             with _step(page, shots_dir, "to-visibility"):
-                visibility_sel = SEL["visibility_radio"].format(name="PUBLIC")
-                for _ in range(3):
-                    _first(page, SEL["next"], step_ms).click()
-                    page.wait_for_timeout(800)
-                page.locator(visibility_sel).first.wait_for(state="visible", timeout=step_ms)
+                _to_visibility(page, scope, step_ms)
 
-            if schedule_at is not None:
-                local = schedule_at.astimezone(tz)
-                with _step(page, shots_dir, "schedule"):
-                    _first(page, SEL["schedule_expand"], step_ms).click()
-                    _first(page, SEL["date_trigger"], step_ms).click()
-                    date_input = _first(page, SEL["date_input"], step_ms)
-                    date_input.fill(_studio_date(local))
-                    date_input.press("Enter")
-                    time_input = _first(page, SEL["time_input"], step_ms)
-                    time_input.fill(_studio_time(local))
-                    time_input.press("Enter")
-            else:
-                with _step(page, shots_dir, "visibility"):
-                    radio = SEL["visibility_radio"].format(name=visibility.upper())
-                    page.locator(radio).first.click()
+            _set_visibility(page, scope, shots_dir, step_ms, visibility, schedule_at, tz)
 
             with _step(page, shots_dir, "wait-upload"):
-                status = _wait_upload_finished(page, float(cfg["upload_timeout_minutes"]) * 60)
+                status = _wait_upload_finished(page, float(cfg["upload_timeout_minutes"]) * 60,
+                                               draft=bool(draft_title))
                 log.info("upload transferred: %s", status)
 
             with _step(page, shots_dir, "video-link"):
-                link = _first(page, SEL["video_link"], step_ms)
-                url = (link.get_attribute("href") or link.inner_text()).strip()
+                url = ""
+                try:
+                    link = _first(scope, SEL["video_link"], 15_000 if draft_id else step_ms)
+                    url = (link.get_attribute("href") or link.inner_text()).strip()
+                except UploadError:
+                    if not draft_id:
+                        raise
+                if not url and draft_id:
+                    # a draft's wizard may not show the link; the list row has the id
+                    url = f"https://youtu.be/{draft_id}"
                 if not url:
                     raise UploadError("Studio showed no video link")
 
             with _step(page, shots_dir, "save"):
-                _first(page, SEL["done"], step_ms).click()
-                # Studio then shows a "published/scheduled" or "still processing" dialog; close it.
-                try:
-                    _first(page, SEL["close_dialog"], 20_000).click()
-                except UploadError:
-                    pass
-                page.wait_for_timeout(2000)
+                _final_click(page, scope, shots_dir, step_ms, confirm_s, _expected_button(visibility, schedule_at))
 
             log.info("uploaded %s -> %s", video.name, url)
             return url

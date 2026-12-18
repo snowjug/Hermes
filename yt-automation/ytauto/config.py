@@ -55,6 +55,16 @@ DEFAULTS: dict[str, Any] = {
         "slow_mo_ms": 120,
         "step_timeout_seconds": 90,
         "upload_timeout_minutes": 90,
+        "confirm_timeout_seconds": 60,
+    },
+    "verify": {
+        "list_timeout_seconds": 40,  # how long Studio's Content list may take to show its rows
+        "max_pages": 40,
+        "max_fix_attempts": 3,  # tries to finish one Draft before only reporting it
+        "time_tolerance_minutes": 1,  # a Scheduled row may differ from the job's slot by this much
+        "slot_grace_minutes": 15,  # a row still Scheduled this long after its slot is a problem
+        "recheck_after_slot_minutes": 10,  # a right Scheduled row is looked at again this long after its slot
+        "max_minutes": 20,  # time budget of one run (it holds the tick's lock meanwhile)
     },
     "retry": {"max_attempts": 3, "backoff_minutes": [10, 60, 240]},
     "notify": {"hermes_target": None},

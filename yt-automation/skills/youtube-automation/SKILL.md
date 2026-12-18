@@ -29,6 +29,7 @@ A Hermes cron job (`ytauto-tick`, no-agent) runs `ytauto tick` every 10 minutes.
 | Hold or approve | set `publish.require_approval: true`; then `ytauto approve <id>` |
 | Upload right now | `ytauto upload <id>`; `--draft` uploads as private for a safe test |
 | Make an uploaded video public now | `ytauto publish <id>` (works on private, unlisted or scheduled uploads) |
+| Check that uploads really are Scheduled or Public in Studio | `ytauto verify` (add `--dry-run` to only look, `--job <id>` for one job); it also finishes a Draft |
 | Fix title/description after upload | edit `work\<id>\metadata.json`, then `ytauto update-details <id>` |
 | Add or replace a thumbnail after upload | `ytauto set-thumbnail <id> [--image file.jpg]` |
 | Stop one | `ytauto cancel <id>` |
@@ -98,9 +99,16 @@ Episode files live in `tech-daily\episodes\<date>\` (plan, sources, factcheck, m
   window. Never type or ask for their password.
 - A failed Studio step saves `work\<id>\failed-<step>.png`. Look at it. If Studio's layout changed,
   fix the matching entry in `SEL` in `ytauto\uploader.py`, then `ytauto retry <id>`.
-- "previous upload was interrupted": check YouTube Studio for a leftover draft, have the user delete
-  it, then `ytauto retry <id>`, so the channel does not get a duplicate. A failed upload that already
-  reached Studio can be finished with `ytauto upload <id> --resume-draft` instead of uploading again.
+- "previous upload was interrupted": check YouTube Studio for a leftover draft (`ytauto verify --job <id>`
+  looks for it), have the user delete it, then `ytauto retry <id>`, so the channel does not get a
+  duplicate. A failed upload that already reached Studio can be finished with
+  `ytauto upload <id> --resume-draft` instead of uploading again.
+- "upload not confirmed by Studio": the final click was made but Studio showed no confirmation, so the
+  video may already be a draft (or live) in Studio. Never `ytauto retry` first; run `ytauto verify
+  --job <id>`: it finishes the draft, or marks the job done when the video is already Scheduled or
+  Public. The screenshots `final-1-after-click-*.png`, `final-2-after-wait-*.png` and the page dump
+  `final-evidence-*.txt` in `work\<id>\` show what Studio did. A cron entry runs `ytauto verify` every
+  25 minutes; `logs\verify_last.json` has the result of its last run.
 - A failed Reel saves `work\<id>\failed-ig-<step>.png`. If Instagram's layout changed, fix `SEL` in
   `ytauto\instagram.py` and check with `--dry-run`. "Reel posting was interrupted": look at the
   profile first; only run `ytauto instagram <id> --now` if the Reel is not there.

@@ -12,10 +12,10 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from . import instagram, scheduling, uploader
+from . import instagram, scheduling, uploader, verify as verify_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import Store
-from .pipeline import AlreadyRunning, Pipeline, lock_path, single_instance
+from .pipeline import AlreadyRunning, Pipeline, lock_path, possibly_uploaded, single_instance, with_upload_info
 
 log = logging.getLogger("ytauto")
 
@@ -162,6 +162,10 @@ def cmd_approve(cfg: Config, args) -> int:
 def cmd_retry(cfg: Config, args) -> int:
     p = _pipeline(cfg)
     job = p.store.get(args.job)
+    if possibly_uploaded(job):
+        print(f"note: {job.id} may already be in Studio, and a retry uploads the file again. "
+              f"`ytauto verify --job {job.id}` shows what Studio has and finishes a draft; "
+              f"`ytauto upload {job.id} --resume-draft` finishes an existing draft after this retry.")
     meta_ready = (job.work_dir / "metadata.json").exists()
     transcribed = (job.work_dir / "transcript.json").exists() or not cfg.transcription.get("enabled", True)
     status = "ready" if meta_ready else "transcribed" if transcribed else "queued"
@@ -242,7 +246,8 @@ def cmd_publish(cfg: Config, args) -> int:
         p.set_needs_login(str(exc))
         print(exc)
         return 1
-    p.store.update(job.id, log=f"published now: {shown}")
+    p.store.update(job.id, hints=with_upload_info(job, visibility="public", schedule_at=None, draft=None),
+                   log=f"published now: {shown}")
     print(f"{job.id}: {shown} {job.video_url}")
     return 0
 
@@ -288,6 +293,29 @@ def cmd_set_thumbnail(cfg: Config, args) -> int:
     p.store.update(job.id, log=f"custom thumbnail set from {image.name}")
     print(f"{job.id}: thumbnail set {job.video_url}")
     return 0
+
+
+def cmd_verify(cfg: Config, args) -> int:
+    """Look in Studio's Content list: is every uploaded video what its job asked for? Finishes a Draft.
+
+    Exit code: 0 all as intended (or nothing to check, or a tick holds the lock), 1 something needs a
+    person, 2 signed out."""
+    p = _pipeline(cfg)
+    if args.job:
+        try:
+            p.store.get(args.job)
+        except KeyError as exc:
+            print(exc.args[0] if exc.args else exc)
+            return 1
+    try:
+        with single_instance(lock_path(cfg)):
+            report = verify_mod.run(p, job_id=args.job, dry_run=args.dry_run, check_all=args.all)
+    except AlreadyRunning:
+        log.info("verify skipped: another ytauto run holds the lock")
+        return 0
+    for line in report.lines:
+        print(line)
+    return report.exit_code
 
 
 def cmd_instagram(cfg: Config, args) -> int:
@@ -467,6 +495,13 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--resume-draft", action="store_true",
                    help="finish the Studio draft with this job's title instead of uploading the file again")
     u.set_defaults(fn=cmd_upload)
+
+    v = sub.add_parser("verify", help="check in Studio that uploaded videos are as intended (finishes a Draft)")
+    v.add_argument("--job", help="check only this job (any uploaded, failed or interrupted one)")
+    v.add_argument("--dry-run", action="store_true",
+                   help="report only (on every uploaded job): never finish a draft or change the job database")
+    v.add_argument("--all", action="store_true", help="also look again at jobs that already verified fine")
+    v.set_defaults(fn=cmd_verify)
 
     g = sub.add_parser("instagram", help="post a job's video as an Instagram Reel (at its publish time by default)")
     g.add_argument("job")

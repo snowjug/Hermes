@@ -24,7 +24,7 @@ from . import instagram as instagram_mod
 from . import metadata as metadata_mod
 from . import scheduling, transcribe as transcribe_mod, uploader as uploader_mod
 from .config import VIDEO_EXTENSIONS, Config
-from .db import Job, Reel, Store, utcnow
+from .db import Job, Reel, Store, to_iso, utcnow
 from .notify import notify
 
 log = logging.getLogger(__name__)
@@ -33,6 +33,29 @@ STABLE_AFTER = timedelta(seconds=30)  # ignore inbox files modified more recentl
 LATE_GRACE = timedelta(hours=3)  # a slot missed by more than this is moved to the next free slot
 PREPARE_PER_TICK = 2
 REEL_CAPTION = "instagram_caption.txt"  # in the job folder; edit it before the Reel posts
+
+# Bookkeeping the pipeline keeps in a job's hints (the underscore marks them as not the user's):
+#   _upload: what the upload asked Studio for ("visibility", "schedule_at", "draft") and, once the video may
+#            already be in Studio but the job is not done, "possibly_uploaded": "unconfirmed" (the final click
+#            was never confirmed; the draft is complete) or "interrupted" (the tick died mid-upload).
+#   _verify: what the last `ytauto verify` saw (see verify.py).
+UPLOAD_KEY = "_upload"
+VERIFY_KEY = "_verify"
+
+
+def upload_info(job: Job) -> dict:
+    return dict(job.hints.get(UPLOAD_KEY) or {})
+
+
+def possibly_uploaded(job: Job) -> str | None:
+    """Why this job may already be in Studio although it is not done ('unconfirmed' / 'interrupted')."""
+    return upload_info(job).get("possibly_uploaded")
+
+
+def with_upload_info(job: Job, **changes) -> dict:
+    """The job's hints with `changes` merged into the _upload bookkeeping; a None value removes the key."""
+    info = {**upload_info(job), **changes}
+    return {**job.hints, UPLOAD_KEY: {k: v for k, v in info.items() if v is not None}}
 
 
 class AlreadyRunning(RuntimeError):
@@ -259,9 +282,10 @@ class Pipeline:
         elif visibility == "public" and scheduling.schedule_on_youtube(now, job.publish_at, self.cfg.publish):
             schedule_at = job.publish_at
 
-        job = self.store.update(job.id, status="uploading", log=(
-            "uploading as private draft" if draft else
-            f"uploading, scheduled for {self.fmt(schedule_at)}" if schedule_at else f"uploading as {visibility}"))
+        job = self.store.update(job.id, status="uploading", hints=with_upload_info(
+            job, visibility=visibility, schedule_at=to_iso(schedule_at), draft=draft or None, possibly_uploaded=None),
+            log=("uploading as private draft" if draft else
+                 f"uploading, scheduled for {self.fmt(schedule_at)}" if schedule_at else f"uploading as {visibility}"))
         thumb = job.hints.get("thumbnail")
         warnings: list[str] = []
         try:
@@ -278,6 +302,8 @@ class Pipeline:
         except uploader_mod.NeedsLogin as exc:
             self.set_needs_login(str(exc))
             return self.store.update(job.id, status="ready", log=f"upload paused: {exc}")
+        except uploader_mod.UploadUnconfirmed as exc:
+            return self._unconfirmed(job, exc)
         except Exception as exc:  # noqa: BLE001
             job = self.store.update(job.id, status="ready")
             return self._retry_or_fail(job, "upload", exc)
@@ -290,6 +316,22 @@ class Pipeline:
             self.store.log(job.id, "done", f"warning: {warning}")
         notify(self.cfg.notify, "YouTube upload done", "\n".join(
             [meta["title"], when, url] + [f"Check in Studio: {w}" for w in warnings]))
+        return job
+
+    def _unconfirmed(self, job: Job, exc: Exception) -> Job:
+        """The final click was made but Studio never confirmed it. The video may already be in Studio (as a
+        complete draft, scheduled or live), so the job is not retried on its own: `ytauto verify` finishes or
+        adopts it."""
+        msg = (f"upload not confirmed by Studio: {exc}. The video may already be in Studio (a draft, scheduled "
+               f"or live): run `ytauto verify --job {job.id}`, which finishes a draft or marks the job done. "
+               f"Do not run `ytauto retry` before that: it would upload the video twice.")
+        job = self.store.update(job.id, status="failed", attempts=job.attempts + 1, last_error=msg,
+                                next_attempt_at=None, hints=with_upload_info(job, possibly_uploaded="unconfirmed"),
+                                log=msg)
+        log.error("job %s: %s", job.id, msg)
+        notify(self.cfg.notify, "YouTube upload not confirmed",
+               f"{job.source_name}\nStudio did not confirm the final click. It may be a draft in Studio.\n"
+               f"Check with: ytauto verify --job {job.id}")
         return job
 
     def _upload_eligible(self, job: Job) -> bool:
@@ -384,9 +426,10 @@ class Pipeline:
 
     def recover_interrupted(self) -> None:
         for job in self.store.list(("uploading",)):
-            msg = ("previous upload was interrupted; check YouTube Studio for a leftover draft, "
-                   "delete it, then run `ytauto retry`")
-            self.store.update(job.id, status="failed", last_error=msg, log=msg)
+            msg = ("previous upload was interrupted; check YouTube Studio for a leftover draft "
+                   f"(`ytauto verify --job {job.id}` looks for it), delete it, then run `ytauto retry`")
+            self.store.update(job.id, status="failed", last_error=msg,
+                              hints=with_upload_info(job, possibly_uploaded="interrupted"), log=msg)
             notify(self.cfg.notify, "YouTube upload interrupted", f"{job.source_name}\n{msg} {job.id}")
         for reel in self.store.reels(("posting",)):
             # Never re-post blindly: the Reel may have gone out before the tick died.

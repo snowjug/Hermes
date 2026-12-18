@@ -1,0 +1,225 @@
+<!doctype html>
+<!--
+  A stand-in for YouTube Studio's Content list, a draft's full-page editor with "Review and publish", and the
+  upload wizard that button opens. It reuses Studio's element names (the list's markup follows what Studio's
+  own list serves) so ytauto's selectors and step order can be exercised offline. It is not a copy of Studio.
+
+  tests/studio_mock.py serves this file for every https://studio.youtube.com/... URL through Playwright's request
+  routing and keeps the videos (and the behaviour switches) in Python: the page reads them from /__mock/state and
+  reports a finished wizard to /__mock/finish.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Mock Studio</title>
+<style>
+  body { font-family: sans-serif; margin: 24px; }
+  [hidden] { display: none !important; }
+  [contenteditable] { border: 1px solid #999; min-height: 1.5em; padding: 4px; white-space: pre-wrap; }
+  ytcp-video-row { display: flex; gap: 12px; border-bottom: 1px solid #ccc; padding: 6px 0; }
+  .cell-body { padding: 0 8px; min-width: 90px; }
+  .tablecell-video { flex: 1; }
+  .cell-description { color: #666; font-size: 12px; }
+  tp-yt-paper-radio-button, #toggle-button, #next-button, #done-button, #close-button, #save, #review-and-publish,
+  #second-container-expand-button, #datepicker-trigger, #navigate-before, #navigate-after, .edit-draft-button button {
+    display: inline-block; border: 1px solid #555; padding: 4px 8px; margin: 4px; cursor: pointer; }
+  tp-yt-paper-radio-button[aria-checked="true"] { background: #cde; }
+  ytcp-uploads-dialog, ytcp-video-share-dialog { display: block; position: fixed; inset: 60px; background: #fff;
+    border: 2px solid #333; padding: 16px; z-index: 5; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<!-- The draft's full page. Its fields share their ids with the wizard's, as in Studio, so a robot that does
+     not scope itself to the wizard would type into the page behind it. -->
+<div id="editor" hidden>
+  <h1>Video details</h1>
+  <ytcp-social-suggestions-textbox id="title-textarea"><div id="textbox" contenteditable="true"></div></ytcp-social-suggestions-textbox>
+  <ytcp-social-suggestions-textbox id="description-textarea"><div id="textbox" contenteditable="true"></div></ytcp-social-suggestions-textbox>
+  <tp-yt-paper-radio-button name="VIDEO_MADE_FOR_KIDS_MFK" role="radio">Yes, made for kids</tp-yt-paper-radio-button>
+  <tp-yt-paper-radio-button name="VIDEO_MADE_FOR_KIDS_NOT_MFK" role="radio">No, not made for kids</tp-yt-paper-radio-button>
+  <div id="toggle-button">Show more</div>
+  <div id="save">Save</div>
+  <div id="review-and-publish">Review and publish</div>
+</div>
+
+<ytcp-uploads-dialog id="dialog" hidden>
+  <section id="step-0">
+    <ytcp-social-suggestions-textbox id="title-textarea"><div id="textbox" contenteditable="true"></div></ytcp-social-suggestions-textbox>
+    <ytcp-social-suggestions-textbox id="description-textarea"><div id="textbox" contenteditable="true"></div></ytcp-social-suggestions-textbox>
+    <tp-yt-paper-radio-button name="VIDEO_MADE_FOR_KIDS_MFK" role="radio">Yes, made for kids</tp-yt-paper-radio-button>
+    <tp-yt-paper-radio-button name="VIDEO_MADE_FOR_KIDS_NOT_MFK" role="radio">No, not made for kids</tp-yt-paper-radio-button>
+    <div id="toggle-button">Show more</div>
+    <div id="more" hidden>
+      <div id="tags-container"><input id="text-input" aria-label="Tags"></div>
+      <div id="altered">
+        <span>Altered content</span>
+        <tp-yt-paper-radio-button name="VIDEO_HAS_ALTERED_CONTENT_YES" role="radio">Yes</tp-yt-paper-radio-button>
+        <tp-yt-paper-radio-button name="VIDEO_HAS_ALTERED_CONTENT_NO" role="radio">No</tp-yt-paper-radio-button>
+      </div>
+    </div>
+  </section>
+  <section id="step-1" hidden>Video elements</section>
+  <section id="step-2" hidden>Checks</section>
+  <section id="step-3" hidden>
+    <div id="privacy-radios">
+      <tp-yt-paper-radio-button name="PRIVATE" role="radio">Private</tp-yt-paper-radio-button>
+      <tp-yt-paper-radio-button name="UNLISTED" role="radio">Unlisted</tp-yt-paper-radio-button>
+      <tp-yt-paper-radio-button name="PUBLIC" role="radio">Public</tp-yt-paper-radio-button>
+    </div>
+    <div id="second-container-expand-button">Schedule</div>
+    <div id="schedule" hidden>
+      <div id="datepicker-trigger">pick date</div>
+      <ytcp-date-picker hidden><tp-yt-paper-input><input id="date"></tp-yt-paper-input></ytcp-date-picker>
+      <div id="time-of-day-container"><tp-yt-paper-input><input id="time"></tp-yt-paper-input></div>
+    </div>
+  </section>
+  <ytcp-video-info><span class="video-url-fadeable"><a id="video-link" href="">link</a></span></ytcp-video-info>
+  <div id="next-button">Next</div>
+  <div id="done-button">Save</div>
+  <div id="close-button" class="dialog-x">X</div>
+</ytcp-uploads-dialog>
+
+<ytcp-video-share-dialog hidden><h2 id="share-title">Video published</h2><div id="close-button">Close</div></ytcp-video-share-dialog>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wiz = { step: 0, kids: null, visibility: null, scheduled: false };
+  let mock = null;
+  let current = null;
+
+  function renderList(tab, pageNo) {
+    const all = mock.videos.filter((v) => v.tab === tab);
+    const size = mock.config.page_size;
+    const first = (pageNo - 1) * size;
+    const rows = all.slice(first, first + size).map((v) => `
+      <ytcp-video-row role="row" data-id="${v.id}">
+        <div class="cell-body tablecell-selection"></div>
+        <div class="cell-body tablecell-video">
+          <ytcp-video-list-cell-video>
+            <div class="duration">${v.duration}</div>
+            <div class="video-title-wrapper">
+              <a id="video-title" href="/video/${v.id}/edit" aria-label="${esc(v.title)}">
+                <span>
+                  ${esc(v.title)}
+                </span>
+              </a>
+              <div class="description">${esc(v.description)}</div>
+            </div>
+          </ytcp-video-list-cell-video>
+        </div>
+        <div class="cell-body tablecell-restrictions">—</div>
+        <div class="cell-body tablecell-visibility"><div><span class="label-span">${v.visibility}</span></div></div>
+        <div class="cell-body tablecell-date">${esc(v.date)}${v.note ? `<div class="cell-description">${v.note}</div>` : ''}</div>
+        ${v.visibility === 'Draft' ? `<div class="cell-body"><ytcp-video-list-cell-actions><ytcp-button class="edit-draft-button"><button>Edit draft</button></ytcp-button></ytcp-video-list-cell-actions></div>` : ''}
+        <div class="cell-body tablecell-views">${v.visibility === 'Draft' ? '' : '12'}</div>
+      </ytcp-video-row>`).join('');
+    const last = Math.min(first + size, all.length);
+    const more = last < all.length;
+    const less = pageNo > 1;
+    $('#view').innerHTML = `
+      <h1>Channel content</h1>
+      <ytcp-video-section-content>
+        ${all.length ? rows : '<div id="empty">No content available</div>'}
+        <ytcp-table-footer id="footer">
+          <span>Rows per page:</span>
+          <span class="page-description">${all.length ? first + 1 : 0}–${last} of ${all.length}</span>
+          <ytcp-icon-button id="navigate-before" aria-label="Navigate to the previous page" ${less ? '' : 'disabled aria-disabled="true"'} role="button">&lt;</ytcp-icon-button>
+          <ytcp-icon-button id="navigate-after" aria-label="Navigate to the next page" ${more ? '' : 'disabled aria-disabled="true"'} role="button">&gt;</ytcp-icon-button>
+        </ytcp-table-footer>
+      </ytcp-video-section-content>`;
+    $('#navigate-after').addEventListener('click', () => { if (more) renderList(tab, pageNo + 1); });
+    $('#navigate-before').addEventListener('click', () => { if (less) renderList(tab, pageNo - 1); });
+    document.querySelectorAll('.edit-draft-button').forEach((b) => b.addEventListener('click', () => {
+      location.href = '/video/' + b.closest('ytcp-video-row').dataset.id + '/edit';
+    }));
+  }
+
+  const refreshLabel = () => {
+    $('#done-button').textContent = mock.config.force_label ||
+      (wiz.scheduled ? 'Schedule' : wiz.visibility === 'PUBLIC' ? 'Publish' : 'Save');
+  };
+
+  function openWizard() {
+    $('#dialog').hidden = false;  // an editor page, when there is one, stays behind the dialog
+    $('#dialog #title-textarea #textbox').textContent = current.title;
+    $('#dialog #description-textarea #textbox').textContent = current.description;
+    $('#video-link').href = $('#video-link').textContent = 'https://youtube.com/shorts/' + current.id;
+    refreshLabel();
+  }
+
+  function renderEditor(id) {
+    current = mock.videos.find((v) => v.id === id);
+    $('#view').innerHTML = '';
+    $('#editor #title-textarea #textbox').textContent = current.title;
+    $('#editor #description-textarea #textbox').textContent = current.description;
+    $('#review-and-publish').hidden = current.visibility !== 'Draft';
+    if (mock.config.legacy_wizard) openWizard();  // older Studio: the dialog at once, no page behind it
+    else $('#editor').hidden = false;
+  }
+
+  $('#review-and-publish').addEventListener('click', openWizard);
+
+  document.querySelectorAll('tp-yt-paper-radio-button').forEach((r) => r.addEventListener('click', () => {
+    const name = r.getAttribute('name');
+    if (name.startsWith('VIDEO_HAS_ALTERED')) { wiz.altered = name.endsWith('YES'); return; }
+    const group = name.startsWith('VIDEO_MADE_FOR_KIDS') ? '[name^="VIDEO_MADE_FOR_KIDS"]' : '#privacy-radios tp-yt-paper-radio-button';
+    r.parentElement.querySelectorAll(group).forEach((o) => o.setAttribute('aria-checked', 'false'));
+    r.setAttribute('aria-checked', 'true');
+    if (group.startsWith('[name')) wiz.kids = name; else { wiz.visibility = name; wiz.scheduled = false; }
+    refreshLabel();
+  }));
+  $('#dialog #toggle-button').addEventListener('click', () => $('#more').hidden = false);
+  $('#next-button').addEventListener('click', () => {
+    if (wiz.step === 0) {
+      // innerText only keeps line breaks while the box is rendered, so read it before hiding the step.
+      wiz.title = $('#dialog #title-textarea #textbox').innerText;
+      wiz.description = $('#dialog #description-textarea #textbox').innerText;
+    }
+    $('#step-' + wiz.step).hidden = true;
+    wiz.step = Math.min(wiz.step + 1, 3);
+    $('#step-' + wiz.step).hidden = false;
+  });
+  $('#second-container-expand-button').addEventListener('click', () => {
+    $('#schedule').hidden = false; wiz.scheduled = true; wiz.visibility = null; refreshLabel();
+  });
+  $('#datepicker-trigger').addEventListener('click', () => $('ytcp-date-picker').hidden = false);
+
+  $('#done-button').addEventListener('click', async () => {
+    await fetch('/__mock/finish', { method: 'POST', body: JSON.stringify({
+      id: current.id, visibility: wiz.visibility, scheduled: wiz.scheduled, date: $('#date').value,
+      time: $('#time').value, label: $('#done-button').textContent,
+      title: wiz.title, description: wiz.description,
+      kids: wiz.kids, altered: wiz.altered || false, tags: $('#text-input').value,
+    }) });
+    const mode = mock.config.confirm;
+    if (mode === 'none') return;  // Studio swallows the click: the dialog just stays
+    $('#dialog').hidden = true;
+    if (mode === 'closes') return;
+    $('#share-title').textContent = wiz.scheduled ? 'Video scheduled' : 'Video published';
+    $('ytcp-video-share-dialog').hidden = false;
+  });
+  document.querySelectorAll('#close-button').forEach((button) => button.addEventListener('click', () => {
+    if (button.classList.contains('dialog-x')) {  // a robot must never click this: it throws the wizard away
+      fetch('/__mock/x-clicked', { method: 'POST', body: '{}' });
+      $('#dialog').hidden = true;
+    } else {
+      button.parentElement.hidden = true;
+    }
+  }));
+
+  (async () => {
+    mock = await (await fetch('/__mock/state')).json();
+    if (!mock.config.signed_in) { location.replace('https://accounts.google.com/ServiceLogin?continue=studio'); return; }
+    if (location.pathname === '/') history.replaceState(null, '', '/channel/' + mock.config.channel);  // Studio redirects in the page
+    const list = location.pathname.match(/\/channel\/[^/]+\/videos\/(short|upload)/);
+    const edit = location.pathname.match(/^\/video\/([^/]+)\/edit/);
+    if (list) renderList(list[1], 1);
+    else if (edit) renderEditor(edit[1]);
+    else $('#view').textContent = 'Channel dashboard';
+  })();
+</script>
+</body>
+</html>
