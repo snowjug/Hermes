@@ -161,6 +161,8 @@ What the numbers say so far:
 - **Background jobs stop after 30 minutes.** Long steps are resumable: voice takes are cached, and renders resume at the next unfinished part.
 - **Choose the voice by ear, not by brand.** A premium ElevenLabs voice sounded like every other AI channel; the free Chatterbox voice, made on this laptop, sounded natural.
 - **Don't edit a plate while its episode renders.** Vite reloads the page, and the render dies with "Failed to fetch". Render one episode at a time and leave its files alone until it finishes.
+- **Vite 8 allows one dev server per project.** `render-node.mjs` starts its own Vite for every run and hides its output, so a second `render-node.mjs stills` run, or a preview started during a long `parts` render, fails with only `ERR_CONNECTION_REFUSED`. Wait for the render, or start the second server with `--bypass-lock` and its own `cacheDir`.
+- **A word that appears on two script lines needs two keys.** `take()` keeps its words in one dictionary keyed by the word, so the second "tests" silently replaces the first and the animation anchored on it fires at the wrong time (or never). Write `['tests3', 'tests']` and `['tests5', 'tests']`.
 - **Don't mux with `-shortest`.** With a WAV mix that ends a few milliseconds before the picture, ffmpeg cut the last four frames of a Short. The voice and the picture are the same length by construction, so the plain mux is right.
 - **Chatterbox needs `setuptools<80`.** Its audio watermarker still imports `pkg_resources`.
 - **Whisper mishears tech names.** It hears "Claude" as "cloud", "Codex" as "codecs" and numbers as digits. The voice check compares letters through a fix-up table, so good takes aren't thrown away.
