@@ -130,6 +130,48 @@ const THEMES = {
     ink: '#0B0E12', ink2: '#131820', graphite: '#2B3340', ash: '#8B96A6', bone: '#EEF2F7',
     signal: '#FF5C1A', ember: '#FFB020', blood: '#FF4D6A', acid: '#35E08A', halation: [1.0, 0.45, 0.2],
   },
+  // sonar: a descent through the deep sea: abyss black-teal, sonar teal pings, caustic light from above, sodium amber for warnings
+  // and what is deep (plates set `paper` for the water shader)
+  sonar: {
+    ink: '#03090F', ink2: '#071A24', graphite: '#17414F', ash: '#6B9DAA', bone: '#DDF6F4',
+    signal: '#1BE0C6', ember: '#A8FFF1', blood: '#0B6E7A', acid: '#FFB347', halation: [0.15, 0.85, 0.8],
+  },
+  // flap: a split-flap departure board: charcoal flaps, warm-white characters, amber header, green ON TIME, red DELAYED (plates set `paper`)
+  flap: {
+    ink: '#0D0E10', ink2: '#1A1B1F', graphite: '#3A3C42', ash: '#8E8F96', bone: '#F4EDE0',
+    signal: '#FFB300', ember: '#FFD866', blood: '#FF4D3D', acid: '#38D977', halation: [1.0, 0.7, 0.3],
+  },
+  // vhs: a CCTV / VHS camcorder wall: cold grey-blue phosphor, burned-in timecode, REC red, OSD yellow and green (plates set `paper`)
+  vhs: {
+    ink: '#07090B', ink2: '#10161A', graphite: '#3B4650', ash: '#9AA7B0', bone: '#E8EEF0',
+    signal: '#FF2D2D', ember: '#FFD84A', blood: '#8A0F18', acid: '#6DFFB0', halation: [1.0, 0.3, 0.3],
+  },
+  // lens: a microscope slide: a bright transmitted-light field inside a dark eyepiece, eosin pink and hematoxylin purple stains,
+  // fluorescent green (plates set `paper` for the field shader)
+  lens: {
+    ink: '#0B1020', ink2: '#141B33', graphite: '#3A476E', ash: '#A8B3D6', bone: '#F3F0FA',
+    signal: '#E6368F', ember: '#FF9AC8', blood: '#7A1F6B', acid: '#31D6B0', halation: [0.9, 0.5, 0.9],
+  },
+  // foil: a trading-card pack on a dark plum table: cream card stock, gold foil, hot-pink and teal holographic glints (plates set `paper`)
+  foil: {
+    ink: '#0F0A18', ink2: '#1B1328', graphite: '#4B3B6B', ash: '#B8A9D9', bone: '#FBF4E6',
+    signal: '#FF4FA3', ember: '#FFC857', blood: '#C2185B', acid: '#3FE0D0', halation: [1.0, 0.6, 0.8],
+  },
+  // aurora: frosted glass over an aurora-gradient wallpaper: deep indigo ground, violet, pink and mint light (plates set `paper`)
+  aurora: {
+    ink: '#0A0B1E', ink2: '#15173A', graphite: '#4A4F8F', ash: '#B5BCF0', bone: '#F4F6FF',
+    signal: '#7B61FF', ember: '#FFA6F6', blood: '#FF5FA2', acid: '#3BF0C0', halation: [0.7, 0.7, 1.0],
+  },
+  // voxel: a voxel diorama at a pastel sunrise: indigo shadows, coral, butter yellow, mint, cream clouds (plates set `paper` for the sky shader)
+  voxel: {
+    ink: '#241B3A', ink2: '#33264F', graphite: '#6B5B95', ash: '#C7B8E6', bone: '#FFF4E6',
+    signal: '#FF7B54', ember: '#FFD166', blood: '#C9485B', acid: '#6EE7D8', halation: [1.0, 0.7, 0.5],
+  },
+  // papercut: layers of cut paper with soft shadows: dusk-blue sheets, gold light, rose and ice-blue accents (plates set `paper`)
+  papercut: {
+    ink: '#14213D', ink2: '#1F3260', graphite: '#4F6BA8', ash: '#9DB4E0', bone: '#F7F3EA',
+    signal: '#FCA311', ember: '#FFD27A', blood: '#E5446D', acid: '#7BDFF2', halation: [1.0, 0.85, 0.6],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
