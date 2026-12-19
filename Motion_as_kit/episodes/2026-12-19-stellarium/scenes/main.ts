@@ -1,0 +1,320 @@
+// The Stellarium video (theme zenith). One continuous plate; every beat is keyed to the spoken lines (this.L = line starts).
+//   0  hook        the sky above Atacama, the date rolls back ("the night you were born"), three observatory sites ("from anywhere on Earth")
+//   1  the dome    the sky folds into a dome-master disc, STELLARIUM, then a zoom ride: eyes -> binoculars -> telescope
+// Everything is a pure function of time. The stars are ESA Hipparcos (sky.ts); the figures are drawn by the channel (tagged ILLUSTRATION).
+import type * as THREE from 'three';
+import { clearRT, W, H } from '@engine/gl';
+import { LIN } from '@engine/palette';
+import type { Frame, PostOverrides } from '@engine/scene';
+import type { LineBatch } from '@engine/lines';
+import { Stage } from '@kit/_stage';
+import {
+  loadSky, SkyRenderer, skyFrame, defaultState, julianDay, eqVec, type SkyData, type SkyState, type SkyFrame,
+} from '@ep/sky';
+import {
+  ASH, BONE, GOLD, ICE, SERIF, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, txt, font, measure, sine,
+  corners, tagText, illus, glint, drawLine, makeCaps, capShade, drawCaptions, type CapChunk,
+} from '@ep/zlook';
+import { SITES, type Site, fmtLat, fmtLon, MON, pad2, hash, lookAt, type Plate } from '@ep/plate';
+import { timeState, drawTime, trailsTime } from '@ep/beat_time';
+import { dipperState, drawDipper, linesDipper } from '@ep/beat_dipper';
+import { sightsState, drawSights, linesSights } from '@ep/beat_sights';
+import { catalogState, drawCatalog } from '@ep/beat_catalog';
+import { culturesState, drawCultures, linesCultures } from '@ep/beat_cultures';
+import { domeMid, drawDome, domeEnd } from '@ep/beat_dome';
+import { scriptState, drawScript } from '@ep/beat_script';
+
+type C = CanvasRenderingContext2D;
+
+export default class StellariumVideo extends Stage {
+  data!: SkyData;
+  sky!: SkyRenderer;
+  fr!: SkyFrame;
+  L: number[] = [];
+  Le: number[] = [];
+  chunks: CapChunk[] = [];
+  /** the date the hook lands on: "the night you were born" (local time at Atacama) */
+  born = { y: 1998, m: 7, d: 14, h: 23 };
+
+  override async init() {
+    this.data = await loadSky();
+    this.sky = new SkyRenderer(this.data);
+    this.build();
+  }
+
+  build() {
+    this.take('What did the sky', ['sky', ['nightB', 'night'], 'born', 'free', 'app', 'draw', 'from', 'anywhere', 'earth']);
+    this.take("It's called", ['called', 'stellarium', 'free', ['open', 'open-source'], 'planetarium', 'eyes', 'binoculars', 'telescope']);
+    this.take('Now drag the clock', ['drag', 'clock', 'day', 'night', 'stars', 'wheel', 'overhead', 'jump', ['n200', '200,000'], 'years', 'either', 'way']);
+    this.take('Run it far enough', ['far', 'dipper', 'bends', 'shape']);
+    this.take('Its default catalogue', ['default', 'catalogue', 'holds', 'about', ['n600', '600,000'], 'optional', 'downloads', ['the2', 'the'], 'biggest', ['n18', '1.8'], 'gigabytes', ['n200c', '200'], 'million']);
+    this.take('It simulates', ['simulates', 'shooting', ['starsS', 'stars'], 'comet', 'tails', 'eclipses', 'too']);
+    this.take("The sky isn't only Greek", ['greek', 'offers', ['forty', 'forty-plus'], ['heres', "Here's"], ['orionW', 'Orion'], 'ways', 'newest', 'potawatomi']);
+    this.take('It can fill a real', [['planetariumD', 'planetarium'], 'dome', 'fisheye', 'spherical', 'mirror', ['andY', 'And'], 'script', 'javascript', ['driveW', 'drive'], 'web', 'api']);
+    this.L = this.ctx.lyrics.lines.map((l) => l.start);
+    this.Le = this.ctx.lyrics.lines.map((l) => l.end);
+    this.chunks = makeCaps(this.ctx.lyrics.lines, this.ctx.end, { size: 60, maxW: 1560, maxWords: 4 });
+  }
+
+  // ------------------------------------------------------------------ sky states
+  base(site: Site, y: number, m: number, d: number, hLocal: number): SkyState {
+    const st = defaultState();
+    st.lat = site.lat; st.lon = site.lon;
+    st.jd = julianDay(y, m, d, hLocal - site.utc, 0);
+    st.mwGain = 4.6; st.starGain = 1.12; st.groundAmt = 1;
+    return st;
+  }
+  /** which part of the video */
+  beat(t: number) { let k = 0; for (let i = 0; i < this.L.length; i++) if (t >= this.L[i]! - 1e-6) k = i; return k; }
+
+  hookState(t: number): { st: SkyState; site: Site } {
+    const b = this.born;
+    const tAny = this.s('anywhere'), tEarth = this.s('earth');
+    let site = SITES.atacama!;
+    if (t >= tEarth - 0.04) site = SITES.lapalma!; else if (t >= tAny - 0.04) site = SITES.maunakea!;
+    const st = this.base(site, b.y, b.m, b.d, b.h);
+    st.time = t;
+    st.sunAlt = -30;
+    // the rewind: the sky spins in from 1.4 days ahead and lands on the date at "born"
+    const t0 = this.s('nightB') - 0.1, t1 = this.e('born') - 0.05;
+    const k = 1 - ease.outCubic(clamp((t - t0) / (t1 - t0)));
+    st.jd += (t < t0 ? 1.45 : 1.45 * k);
+    st.jd += t * 0.00006;
+    if (site === SITES.atacama) {
+      st.yaw = 172 + 5 * sine(t / 6); st.pitch = 30 + 12 * sine(clamp(t / 4.6)); st.fpx = 700 + 40 * sine(t / 6);
+    } else if (site === SITES.maunakea) {
+      st.yaw = 205; st.pitch = 30; st.fpx = 720;
+    } else {
+      st.yaw = 0; st.pitch = 38; st.fpx = 700;
+    }
+    return { st, site };
+  }
+
+  /** the dome and the zoom ride (6.9 .. 17.1) */
+  domeState(t: number): { st: SkyState; disc: number; ride: number } {
+    const t0 = this.L[1]!;
+    const st = this.base(SITES.lapalma!, 2026, 12, 20, 0.5);
+    st.time = t; st.sunAlt = -30;
+    const fold = ease.inOutCubic(clamp((t - (t0 - 0.2)) / 2.0));
+    const hold = clamp((t - 8.9) / 2.7);
+    const R = 400;
+    // the ride is keyed to the spoken words: "eyes" (wide), "binoculars" (7 degrees), "telescope" (under one degree)
+    const tEyes = this.s('eyes'), tBin = this.s('binoculars'), tTel = this.s('telescope');
+    const m42 = eqVec(83.82, -5.39);
+    let ride = 0;
+    if (t > tEyes - 0.3) ride = clamp((t - (tEyes - 0.3)) / (tBin - (tEyes - 0.3)), 0, 1) * 0.5 + clamp((t - tBin) / (tTel + 0.6 - tBin), 0, 1) * 0.5;
+    const rz = ease.inOutCubic(ride);
+    const fDome = R / (Math.PI / 2);
+    const pose = { ...st };
+    pose.s = 0; pose.fpx = fDome; pose.pitch = 90; pose.yaw = 180;
+    const domeYaw = 180 + 20 * sine(hold);
+    lookAt(pose, m42);
+    const k1 = ease.inOutCubic(clamp(ride * 1.6));
+    st.fpx = Math.exp(lerp(Math.log(fDome), Math.log(14000), rz));
+    st.s = ease.inOutCubic(clamp(ride * 2.2));
+    st.yaw = lerp(domeYaw, pose.yaw, k1);
+    st.pitch = lerp(90, pose.pitch, k1);
+    st.groundAmt = 1 - clamp(ride * 3);
+    st.mwGain = 4.8 * (1 - 0.92 * clamp(ride * 1.6));
+    st.deep = clamp((ride - 0.4) / 0.3);
+    const eye = ride > 0.5 ? lerp(1, 0.86, clamp((ride - 0.5) / 0.5)) : 1;
+    st.maskR = lerp(0, R, ease.outCubic(clamp((t - (t0 - 0.2)) / 1.1))) * eye;
+    const centerX = lerp(390, 0, ease.inOutCubic(clamp((t - (tEyes - 0.6)) / 1.4)));
+    st.cen = [centerX * fold, 44 * (1 - clamp(ride * 1.4))];
+    return { st, disc: fold, ride: rz };
+  }
+
+  // ------------------------------------------------------------------ the 3D / sky layer
+  override bg(_f: Frame, out: THREE.WebGLRenderTarget) { clearRT(this.ctx.renderer, out, LIN.ink); }
+  override mid(f: Frame, out: THREE.WebGLRenderTarget) {
+    const t = f.t, k = this.beat(t);
+    let st: SkyState;
+    if (k === 0) st = this.hookState(t).st;
+    else if (k === 1) st = this.domeState(t).st;
+    else if (k === 2) st = timeState(this as unknown as Plate, t).st;
+    else if (k === 3) st = dipperState(this as unknown as Plate, t).st;
+    else if (k === 4) st = sightsState(this as unknown as Plate, t);
+    else if (k === 5) st = catalogState(this as unknown as Plate, t);
+    else if (k === 6) st = culturesState(this as unknown as Plate, t);
+    else if (k === 7) {
+      const P = this as unknown as Plate;
+      if (t < domeEnd(P)) { domeMid(P, t, out); return; }
+      st = scriptState(P, t);
+    }
+    else { st = this.base(SITES.lapalma!, 2026, 12, 20, 0.5); st.time = t; st.sunAlt = -30; }
+    this.fr = skyFrame(st);
+    this.sky.render(this.ctx.renderer, out, this.fr);
+  }
+
+  // ------------------------------------------------------------------ the 2D layer
+  override draw(c: C, f: Frame) {
+    const t = f.t, k = this.beat(t);
+    if (k === 0) this.drawHook(c, t);
+    else if (k === 1) this.drawDome(c, t);
+    else if (k === 2) drawTime(this as unknown as Plate, c, t);
+    else if (k === 3) drawDipper(this as unknown as Plate, c, t);
+    else if (k === 4) drawSights(this as unknown as Plate, c, t);
+    else if (k === 5) drawCatalog(this as unknown as Plate, c, t);
+    else if (k === 6) drawCultures(this as unknown as Plate, c, t);
+    else if (k === 7) { if (t < domeEnd(this as unknown as Plate)) drawDome(this as unknown as Plate, c, t); else drawScript(this as unknown as Plate, c, t); }
+  }
+  override top(c: C, f: Frame) {
+    const t = f.t;
+    capShade(c, 0.9);
+    corners(c, 0.55);
+    illus(c);
+    drawCaptions(c, this.chunks, t, 962);
+  }
+  override lines(X: LineBatch, f: Frame) {
+    const k = this.beat(f.t);
+    if (k === 2) trailsTime(this as unknown as Plate, X, f.t);
+    else if (k === 3) linesDipper(this as unknown as Plate, X, f.t);
+    else if (k === 4) linesSights(this as unknown as Plate, X, f.t);
+    else if (k === 6) linesCultures(this as unknown as Plate, X, f.t);
+  }
+  override post(_f: Frame): PostOverrides {
+    return { bloom: 0.62, bloomThreshold: 1.0, bloomKnee: 0.55, bloomRadius: 0.8, halation: 0.07, grain: 0.03, vignette: 0.4, ca: 0.8 };
+  }
+
+  // ------------------------------------------------------------------ hook
+  /** the date readout: digits spin until `land`, then settle (a small overshoot) */
+  rollDate(c: C, x: number, y: number, t: number, t0: number, land: number, now: { y: number; m: number; d: number; h: number }) {
+    const fmt = (yy: number, m: number, d: number, h: number, mi: number) => `${pad2(d)} ${MON[m - 1]} ${yy}   ${pad2(h)}:${pad2(mi)}`;
+    const full = fmt(now.y, now.m, now.d, now.h, 0);
+    const step = Math.floor(t * 24);
+    const fake = fmt(1950 + Math.floor(hash(step * 1.7) * 76), 1 + Math.floor(hash(step * 2.3) * 12), 1 + Math.floor(hash(step * 3.1) * 28), Math.floor(hash(step * 4.9) * 24), Math.floor(hash(step * 5.3) * 60));
+    c.save(); c.font = font(MONOB, 44); c.textBaseline = 'alphabetic';
+    let cx = x;
+    const cw = measure('0', MONOB, 44);
+    for (let i = 0; i < full.length; i++) {
+      const ch = full[i]!;
+      const settle = land - 0.35 + i * 0.03;
+      const g = t < settle && t >= t0 ? fake[i]! : t < t0 ? ch : ch;
+      const landed = clamp((t - settle) / 0.18);
+      const dy = t >= settle ? -10 * (1 - ease.outBack(landed)) : 0;
+      c.fillStyle = t >= settle ? BONE : GOLD;
+      c.fillText(g, cx, y + dy);
+      cx += ch === ' ' ? cw * 0.6 : cw;
+    }
+    c.restore();
+    return cx - x;
+  }
+  drawHook(c: C, t: number) {
+    const { site } = this.hookState(t);
+    const a = clamp(t / 0.4);
+    tagText(c, 'OBSERVER', 70, 86, { size: 18, col: ASH, a: 0.9 * a });
+    c.save(); c.globalAlpha = a;
+    const tCut = site === SITES.atacama ? 0 : site === SITES.maunakea ? this.s('anywhere') - 0.04 : this.s('earth') - 0.04;
+    const u = clamp((t - tCut) / 0.28);
+    const name = site.name.slice(0, Math.ceil(site.name.length * (tCut === 0 ? 1 : u)));
+    txt(c, name, 70, 126, 36, SERIFI, BONE);
+    tagText(c, `${fmtLat(site.lat)}  ${fmtLon(site.lon)}`, 70, 158, { size: 20, col: GOLD, a: 0.95 });
+    c.restore();
+    const t0 = this.s('nightB') - 0.1, land = this.e('born');
+    const hx = 1920 - 70;
+    tagText(c, 'LOCAL DATE AND TIME', hx, 86, { size: 18, col: ASH, a: 0.9 * a, align: 'right' });
+    const cw = measure('0', MONOB, 44);
+    const wDate = (13 * cw) + (3 * 0.6 * cw) + 5 * cw;
+    this.rollDate(c, hx - wDate, 134, t, t0, land, this.born);
+    const us = clamp((t - (land - 0.2)) / 0.5);
+    drawLine(c, hx - wDate, 150, hx, 150, ease.outCubic(us), GOLD, 2, 0.8);
+  }
+
+  // ------------------------------------------------------------------ the dome and the ride
+  drawDome(c: C, t: number) {
+    const { st, disc, ride } = this.domeState(t);
+    const cx = W / 2 + st.cen[0], cy = H / 2 - st.cen[1], R = st.maskR;
+    const ringA = disc * (1 - clamp((ride - 0.35) / 0.3));
+    if (ringA > 0.01 && R > 4) {
+      c.save(); c.globalAlpha = ringA;
+      c.strokeStyle = GOLD; c.lineWidth = 2.4; c.beginPath(); c.arc(cx, cy, R + 8, 0, TAU); c.stroke();
+      c.strokeStyle = rgb(ASH, 0.6); c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R + 22, 0, TAU); c.stroke();
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * TAU, r0 = R + 8, r1 = R + (i % 6 === 0 ? 26 : i % 2 === 0 ? 18 : 14);
+        c.strokeStyle = i % 6 === 0 ? GOLD : rgb(ASH, 0.7); c.lineWidth = i % 6 === 0 ? 2 : 1.3;
+        c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.stroke();
+      }
+      c.strokeStyle = rgb(ICE, 0.22); c.lineWidth = 1.2; c.setLineDash([3, 7]);
+      for (const alt of [30, 60]) { c.beginPath(); c.arc(cx, cy, R * (1 - alt / 90), 0, TAU); c.stroke(); }
+      c.setLineDash([]);
+      const lab4: [string, number][] = [['N', -Math.PI / 2], ['E', Math.PI], ['S', Math.PI / 2], ['W', 0]];
+      for (const [s, a] of lab4) txt(c, s, cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30) + 13, 38, SERIFI, s === 'N' ? GOLD : BONE, 'center');
+      c.restore();
+    }
+    // the title lockup on the left (6.9 -> the ride)
+    const tt = t - this.L[1]!;
+    const out = clamp((t - (this.s('eyes') - 0.5)) / 0.7);
+    const A = clamp(tt / 0.3) * (1 - out);
+    if (A > 0.01) {
+      const name = 'STELLARIUM', size = 88, sp = 9;
+      c.save(); c.font = font(SERIF, size); c.textBaseline = 'alphabetic'; c.letterSpacing = `${sp}px`;
+      let x = 96;
+      for (let i = 0; i < name.length; i++) {
+        const ch = name[i]!, w = measure(ch, SERIF, size, sp);
+        const u = clamp((tt - 0.55 - i * 0.045) / 0.45), e = ease.outCubic(u);
+        c.save(); c.globalAlpha = A * e;
+        c.fillStyle = BONE; c.shadowColor = rgb(GOLD, 0.35 * (1 - u)); c.shadowBlur = 30 * (1 - u);
+        c.fillText(ch, x, 560 + (1 - e) * 40); c.restore(); x += w;
+      }
+      c.letterSpacing = '0px'; c.restore();
+      drawLine(c, 100, 596, 100 + 690, 596, ease.outCubic(clamp((tt - 1.0) / 0.9)), GOLD, 2.2, 0.9 * A);
+      const chips: [string, number][] = [['FREE', this.s('free', -0.08)], ['OPEN SOURCE', this.s('open', -0.08)], ['GPL-2.0', this.s('planetarium', 0.05)]];
+      let cxp = 100;
+      for (const [s, t0] of chips) {
+        const u = ease.outBack(clamp((t - t0) / 0.35));
+        if (u <= 0) continue;
+        c.save(); c.globalAlpha = A * clamp(u * 1.5);
+        c.font = font(MONOB, 24); c.letterSpacing = '3.5px';
+        const w = measure(s, MONOB, 24, 3.5) + 40;
+        c.translate(cxp + w / 2, 652); c.scale(u, u); c.translate(-(cxp + w / 2), -652);
+        c.fillStyle = rgb(GOLD, 0.12); c.strokeStyle = GOLD; c.lineWidth = 2;
+        c.beginPath(); c.roundRect(cxp, 628, w, 48, 24); c.fill(); c.stroke();
+        c.fillStyle = GOLD; c.fillText(s, cxp + 20, 661);
+        c.restore(); cxp += w + 16;
+      }
+      tagText(c, 'WINDOWS  \u00B7  MACOS  \u00B7  LINUX', 100, 722, { size: 20, col: ASH, a: A * clamp((tt - 3.4) / 0.4) });
+      glint(c, 790, 596, 54, GOLD, 0.9 * A * clamp((tt - 1.7) / 0.3), 0);
+    }
+    // the zoom ride: the three field-of-view labels as the zoom passes them
+    if (ride > 0.3) this.nebula(c, clamp((ride - 0.3) / 0.35));
+    if (ride > 0.02) {
+      const L = [['NAKED EYE', 0.0, 0.36], ['BINOCULARS', 0.36, 0.7], ['TELESCOPE', 0.7, 1.2]] as const;
+      for (const [s, a0, a1] of L) {
+        const u = clamp((ride - a0) / 0.1) * (1 - clamp((ride - a1) / 0.1));
+        if (u <= 0.01) continue;
+        const fov = s === 'NAKED EYE' ? '~60\u00B0' : s === 'BINOCULARS' ? '~7\u00B0' : '<1\u00B0';
+        c.save(); c.globalAlpha = u;
+        tagText(c, 'FIELD OF VIEW', 96, 530, { size: 20, col: ASH });
+        txt(c, s, 96, 600, 64, SERIFI, BONE);
+        tagText(c, fov, 100, 646, { size: 30, col: GOLD, sp: 4 });
+        c.restore();
+      }
+    }
+  }
+
+  /** the Orion Nebula as the eyepiece shows it: a soft drawn glow at the real position (M42, M43, NGC 1977), tagged ILLUSTRATION */
+  nebula(c: C, a: number) {
+    const fr = this.fr, ppd = (fr.st.fpx * Math.PI) / 180;
+    const at = (ra: number, de: number) => fr.proj(eqVec(ra, de));
+    const blobs: [number, number, number, string, number][] = [
+      [83.82, -5.39, 0.75, '#5B6BD8', 0.16], [83.82, -5.39, 0.34, '#C23D8E', 0.42], [83.80, -5.42, 0.17, '#FF86B6', 0.55], [83.79, -5.39, 0.07, '#FFF0F5', 0.95],
+      [83.90, -5.28, 0.06, '#BFD2FF', 0.6], [83.86, -4.85, 0.30, '#4D7CD8', 0.20], [83.76, -5.55, 0.22, '#9C3BA8', 0.28],
+    ];
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const [ra, de, rad, col, al] of blobs) {
+      const p = at(ra, de);
+      if (!p) continue;
+      const r = rad * ppd;
+      if (r < 3 || p.x < -r || p.x > W + r) continue;
+      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, rgb(col, al * a)); g.addColorStop(0.45, rgb(col, al * a * 0.45)); g.addColorStop(1, rgb(col, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill();
+    }
+    c.restore();
+    // the Trapezium: four stars in the core
+    const core = at(83.81, -5.39);
+    if (core && ppd > 3000) {
+      for (const [dx, dy, m] of [[0, 0, 1], [0.012, -0.006, 0.8], [-0.01, 0.005, 0.7], [0.004, 0.012, 0.6]] as const) glint(c, core.x + dx * ppd, core.y + dy * ppd, 26 * m, BONE, 0.85 * a * clamp((ppd - 3000) / 3000), 0);
+    }
+  }
+}

@@ -1,0 +1,602 @@
+{
+ "source": "ESA Hipparcos (CDS VizieR I/239); figures: the channel's own stick figures; cultures: Stellarium sky-culture files (project data)",
+ "names": {
+  "677": "Alpheratz",
+  "746": "Caph",
+  "1067": "Algenib",
+  "3179": "Schedar",
+  "3419": "Diphda",
+  "4427": "Gamma Cas",
+  "5447": "Mirach",
+  "6686": "Ruchbah",
+  "7588": "Achernar",
+  "8886": "Segin",
+  "9884": "Hamal",
+  "11767": "Polaris",
+  "14576": "Algol",
+  "15863": "Mirfak",
+  "17499": "Electra",
+  "17531": "Taygeta",
+  "17573": "Maia",
+  "17608": "Merope",
+  "17702": "Alcyone",
+  "17847": "Atlas",
+  "17851": "Pleione",
+  "20205": "Gamma Tau",
+  "20455": "Delta1 Tau",
+  "20889": "Epsilon Tau",
+  "20894": "Theta2 Tau",
+  "21421": "Aldebaran",
+  "24436": "Rigel",
+  "24608": "Capella",
+  "25336": "Bellatrix",
+  "25428": "Elnath",
+  "25930": "Mintaka",
+  "26207": "Meissa",
+  "26311": "Alnilam",
+  "26451": "Zeta Tauri",
+  "26727": "Alnitak",
+  "27366": "Saiph",
+  "27989": "Betelgeuse",
+  "28360": "Menkalinan",
+  "30122": "Furud",
+  "30324": "Mirzam",
+  "30343": "Mu Gem",
+  "30438": "Canopus",
+  "31681": "Alhena",
+  "32246": "Mebsuta",
+  "32349": "Sirius",
+  "33579": "Adhara",
+  "34444": "Wezen",
+  "35550": "Wasat",
+  "35904": "Aludra",
+  "36188": "Gomeisa",
+  "36850": "Castor",
+  "37279": "Procyon",
+  "37826": "Pollux",
+  "45238": "Miaplacidus",
+  "46390": "Alphard",
+  "47908": "Algenubi",
+  "48455": "Rasalas",
+  "49583": "Eta Leo",
+  "49669": "Regulus",
+  "50335": "Adhafera",
+  "50583": "Algieba",
+  "53910": "Merak",
+  "54061": "Dubhe",
+  "54872": "Zosma",
+  "54879": "Chertan",
+  "57632": "Denebola",
+  "58001": "Phecda",
+  "59747": "Delta Crucis",
+  "59774": "Megrez",
+  "59803": "Gienah",
+  "60718": "Acrux",
+  "61084": "Gacrux",
+  "62434": "Mimosa",
+  "62956": "Alioth",
+  "65378": "Mizar",
+  "65474": "Spica",
+  "67301": "Alkaid",
+  "67927": "Muphrid",
+  "68702": "Hadar",
+  "68756": "Thuban",
+  "68933": "Menkent",
+  "69673": "Arcturus",
+  "71075": "Seginus",
+  "71683": "Rigil Kentaurus",
+  "72105": "Izar",
+  "72607": "Kochab",
+  "73555": "Nekkar",
+  "75097": "Pherkad",
+  "76267": "Alphecca",
+  "77055": "Zeta UMi",
+  "78265": "Pi Sco",
+  "78401": "Dschubba",
+  "78820": "Graffias",
+  "79822": "Eta UMi",
+  "79992": "Tau Herculis",
+  "80112": "Sigma Sco",
+  "80763": "Antares",
+  "80816": "Kornephoros",
+  "81266": "Tau Sco",
+  "82080": "Epsilon UMi",
+  "82273": "Atria",
+  "82396": "Larawag",
+  "82514": "Mu1 Sco",
+  "82729": "Zeta2 Sco",
+  "84143": "Eta Sco",
+  "84345": "Rasalgethi",
+  "85696": "Lesath",
+  "85822": "Yildun",
+  "85927": "Shaula",
+  "86032": "Rasalhague",
+  "86228": "Sargas",
+  "86670": "Kappa Sco",
+  "87073": "Iota1 Sco",
+  "87833": "Eltanin",
+  "89931": "Kaus Media",
+  "90185": "Kaus Australis",
+  "90496": "Kaus Borealis",
+  "91262": "Vega",
+  "91971": "Zeta1 Lyr",
+  "92420": "Sheliak",
+  "92791": "Delta2 Lyr",
+  "92855": "Nunki",
+  "93194": "Sulafat",
+  "93506": "Ascella",
+  "95947": "Albireo",
+  "97165": "Delta Cygni",
+  "97278": "Tarazed",
+  "97649": "Altair",
+  "98036": "Alshain",
+  "100453": "Sadr",
+  "100751": "Peacock",
+  "102098": "Deneb",
+  "102488": "Gienah Cygni",
+  "105199": "Alderamin",
+  "106032": "Alfirk",
+  "112724": "Iota Cephei",
+  "113368": "Fomalhaut",
+  "113881": "Scheat",
+  "113963": "Markab",
+  "116727": "Errai"
+ },
+ "western": {
+  "Orion": [
+   [
+    27989,
+    25336,
+    26207,
+    27989
+   ],
+   [
+    27989,
+    26727,
+    26311,
+    25930,
+    25336
+   ],
+   [
+    26727,
+    27366
+   ],
+   [
+    25930,
+    24436
+   ],
+   [
+    26727,
+    27366,
+    24436,
+    25930
+   ]
+  ],
+  "Ursa Major": [
+   [
+    54061,
+    53910,
+    58001,
+    59774,
+    54061
+   ],
+   [
+    59774,
+    62956,
+    65378,
+    67301
+   ]
+  ],
+  "Ursa Minor": [
+   [
+    11767,
+    85822,
+    82080,
+    77055,
+    79822,
+    75097,
+    72607,
+    77055
+   ]
+  ],
+  "Cassiopeia": [
+   [
+    746,
+    3179,
+    4427,
+    6686,
+    8886
+   ]
+  ],
+  "Cygnus": [
+   [
+    102098,
+    100453,
+    95947
+   ],
+   [
+    97165,
+    100453,
+    102488
+   ]
+  ],
+  "Lyra": [
+   [
+    91262,
+    91971,
+    92791,
+    93194,
+    92420,
+    91971
+   ]
+  ],
+  "Scorpius": [
+   [
+    78820,
+    78401,
+    80112,
+    80763,
+    81266,
+    82396,
+    82514,
+    82729,
+    84143,
+    86228,
+    87073,
+    86670,
+    85927,
+    85696
+   ]
+  ],
+  "Crux": [
+   [
+    60718,
+    61084
+   ],
+   [
+    62434,
+    59747
+   ]
+  ],
+  "Leo": [
+   [
+    49669,
+    49583,
+    50583,
+    50335,
+    48455,
+    47908
+   ],
+   [
+    50583,
+    54872,
+    57632,
+    54879,
+    49669
+   ]
+  ],
+  "Taurus": [
+   [
+    21421,
+    20889,
+    20455,
+    20205,
+    20894,
+    21421
+   ],
+   [
+    21421,
+    25428
+   ],
+   [
+    20889,
+    26451
+   ]
+  ],
+  "Gemini": [
+   [
+    36850,
+    37826
+   ],
+   [
+    36850,
+    32246,
+    30343
+   ],
+   [
+    37826,
+    35550,
+    31681
+   ]
+  ],
+  "Canis Major": [
+   [
+    32349,
+    30324
+   ],
+   [
+    32349,
+    34444,
+    33579
+   ],
+   [
+    34444,
+    35904
+   ]
+  ],
+  "Pegasus": [
+   [
+    113963,
+    113881,
+    677,
+    1067,
+    113963
+   ]
+  ],
+  "Aquila": [
+   [
+    97278,
+    97649,
+    98036
+   ]
+  ],
+  "Boötes": [
+   [
+    69673,
+    72105,
+    71075,
+    73555,
+    69673
+   ]
+  ]
+ },
+ "orion_cultures": [
+  {
+   "culture": "Modern (IAU)",
+   "english": "Orion",
+   "native": "Orion",
+   "pron": null,
+   "licence": "CC BY-SA 4.0",
+   "source": "skycultures/modern/index.json",
+   "id": "CON modern Ori",
+   "lines": [
+    [
+     26727,
+     26311,
+     25930
+    ],
+    [
+     29434,
+     29426
+    ],
+    [
+     29434,
+     28716,
+     27913
+    ],
+    [
+     29426,
+     29038,
+     27913
+    ],
+    [
+     29426,
+     28614,
+     27989,
+     26727,
+     27366,
+     24436,
+     25930,
+     25336,
+     26207,
+     27989
+    ],
+    [
+     25336,
+     22449,
+     22549,
+     22730,
+     22797,
+     23123
+    ],
+    [
+     22449,
+     22509,
+     22845
+    ],
+    [
+     29038,
+     28614
+    ]
+   ]
+  },
+  {
+   "culture": "Hawaiian Starlines",
+   "english": "The Cat's Cradle",
+   "native": "Ka Hei-Hei o Na Keiki",
+   "pron": null,
+   "licence": "CC BY-SA 4.0",
+   "source": "skycultures/hawaiian_starlines/index.json",
+   "id": "CON hawaiian_starlines KHK",
+   "lines": [
+    [
+     27989,
+     26727,
+     27366,
+     24436,
+     25930,
+     25336,
+     27989
+    ],
+    [
+     26727,
+     26311,
+     25930
+    ]
+   ]
+  },
+  {
+   "culture": "Chinese",
+   "english": "Three Stars",
+   "native": "参宿",
+   "pron": "Shēn Xiù",
+   "licence": "CC BY-SA 4.0",
+   "source": "skycultures/chinese/index.json",
+   "id": "CON chinese 003",
+   "lines": [
+    [
+     27989,
+     26727,
+     26311,
+     25930,
+     24436
+    ],
+    [
+     25930,
+     25336
+    ],
+    [
+     26727,
+     27366
+    ]
+   ]
+  },
+  {
+   "culture": "Egyptian",
+   "english": "Sah",
+   "native": null,
+   "pron": null,
+   "licence": "GNU GPL v2.0",
+   "source": "skycultures/egyptian/index.json",
+   "id": "CON egyptian 005",
+   "lines": [
+    [
+     27072,
+     28103,
+     29651,
+     30867
+    ],
+    [
+     28103,
+     27366,
+     26234,
+     26727,
+     27989,
+     26594,
+     25930,
+     26311,
+     26727
+    ],
+    [
+     25930,
+     25281,
+     25247,
+     24436,
+     23875,
+     22797,
+     22549,
+     22449
+    ],
+    [
+     23875,
+     24244,
+     24327,
+     24305,
+     23685,
+     21393
+    ],
+    [
+     24305,
+     25985
+    ],
+    [
+     23685,
+     25606
+    ],
+    [
+     25859,
+     25606,
+     25985,
+     27366
+    ]
+   ]
+  },
+  {
+   "culture": "Maori",
+   "english": "Tau-toro",
+   "native": "Tau-toro",
+   "pron": null,
+   "licence": "CC BY-SA 4.0",
+   "source": "skycultures/maori/index.json",
+   "id": "CON maori 003",
+   "lines": [
+    [
+     26727,
+     26311,
+     25930
+    ]
+   ]
+  },
+  {
+   "culture": "Tongan",
+   "english": "String of fishes",
+   "native": "Tuinga ika",
+   "pron": null,
+   "licence": "CC BY-SA 4.0",
+   "source": "skycultures/tongan/index.json",
+   "id": "CON tongan 007",
+   "lines": [
+    [
+     25281,
+     25930,
+     26311,
+     26727,
+     26549,
+     26263,
+     26237,
+     26258,
+     26241
+    ]
+   ]
+  }
+ ],
+ "potawatomi_fisher": {
+  "culture": "Potawatomi",
+  "english": "Fisher",
+  "native": "Wthik",
+  "licence": "CC BY-SA 4.0 (data); the project team: Potawatomi Star Knowledge, Pokagon Band of Potawatomi",
+  "source": "skycultures/potawatomi/index.json",
+  "id": "CON potawatomi Fisher",
+  "lines": [
+   [
+    67301,
+    65378,
+    62956,
+    59774,
+    54061,
+    53910,
+    58001,
+    59774
+   ],
+   [
+    54061,
+    46733,
+    41704,
+    48319,
+    53910
+   ],
+   [
+    58001,
+    57399
+   ],
+   [
+    48319,
+    46853
+   ],
+   [
+    65378,
+    68756
+   ]
+  ]
+ }
+}

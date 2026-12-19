@@ -4,11 +4,13 @@
   "title": "Stellarium",
   "voice": {
     "engine": "kokoro",
-    "speed": 1.04,
+    "voice": "bm_lewis",
+    "speed": 1.02,
     "lead": 0.3,
-    "line_gap": 0.45,
-    "sentence_gap": 0.24,
-    "tail": 2.0,
+    "line_gap": 0.5,
+    "sentence_gap": 0.26,
+    "tail": 2.2,
+    "master": {"presence_db": 2.5, "deess": 1.0},
     "snap": {
       "mode": "beat",
       "min_gap": 0.3,

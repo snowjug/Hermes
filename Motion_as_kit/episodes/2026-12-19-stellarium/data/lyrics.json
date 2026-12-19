@@ -1,0 +1,1259 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "What did the sky look like the night you were born? This free app can draw it, from anywhere on Earth.",
+   "start": 0.3,
+   "end": 6.01,
+   "words": [
+    {
+     "w": "What",
+     "start": 0.3,
+     "end": 0.44
+    },
+    {
+     "w": "did",
+     "start": 0.44,
+     "end": 0.58
+    },
+    {
+     "w": "the",
+     "start": 0.58,
+     "end": 0.74
+    },
+    {
+     "w": "sky",
+     "start": 0.74,
+     "end": 1.08
+    },
+    {
+     "w": "look",
+     "start": 1.08,
+     "end": 1.28
+    },
+    {
+     "w": "like",
+     "start": 1.62,
+     "end": 1.78
+    },
+    {
+     "w": "the",
+     "start": 1.78,
+     "end": 1.9
+    },
+    {
+     "w": "night",
+     "start": 1.9,
+     "end": 2.12
+    },
+    {
+     "w": "you",
+     "start": 2.12,
+     "end": 2.3
+    },
+    {
+     "w": "were",
+     "start": 2.3,
+     "end": 2.44
+    },
+    {
+     "w": "born?",
+     "start": 2.44,
+     "end": 2.73
+    },
+    {
+     "w": "This",
+     "start": 3.18,
+     "end": 3.4
+    },
+    {
+     "w": "free",
+     "start": 3.4,
+     "end": 3.68
+    },
+    {
+     "w": "app",
+     "start": 3.68,
+     "end": 3.86
+    },
+    {
+     "w": "can",
+     "start": 3.86,
+     "end": 4.08
+    },
+    {
+     "w": "draw",
+     "start": 4.08,
+     "end": 4.32
+    },
+    {
+     "w": "it,",
+     "start": 4.32,
+     "end": 4.43
+    },
+    {
+     "w": "from",
+     "start": 4.8,
+     "end": 5.01
+    },
+    {
+     "w": "anywhere",
+     "start": 5.01,
+     "end": 5.5
+    },
+    {
+     "w": "on",
+     "start": 5.5,
+     "end": 5.78
+    },
+    {
+     "w": "Earth.",
+     "start": 5.78,
+     "end": 6.01
+    }
+   ]
+  },
+  {
+   "text": "It's called Stellarium: a free, open-source planetarium. The project says it shows the sky as your eyes, binoculars, or a telescope would see it.",
+   "start": 6.9,
+   "end": 16.45,
+   "words": [
+    {
+     "w": "It's",
+     "start": 6.9,
+     "end": 7.1
+    },
+    {
+     "w": "called",
+     "start": 7.1,
+     "end": 7.4
+    },
+    {
+     "w": "Stellarium:",
+     "start": 7.4,
+     "end": 8.05
+    },
+    {
+     "w": "a",
+     "start": 8.48,
+     "end": 8.66
+    },
+    {
+     "w": "free,",
+     "start": 8.66,
+     "end": 9.02
+    },
+    {
+     "w": "open-source",
+     "start": 9.2,
+     "end": 9.99,
+     "syl": [
+      [
+       9.2,
+       9.6
+      ],
+      [
+       9.6,
+       9.99
+      ]
+     ]
+    },
+    {
+     "w": "planetarium.",
+     "start": 9.99,
+     "end": 10.7
+    },
+    {
+     "w": "The",
+     "start": 11.06,
+     "end": 11.17
+    },
+    {
+     "w": "project",
+     "start": 11.17,
+     "end": 11.64
+    },
+    {
+     "w": "says",
+     "start": 11.64,
+     "end": 11.86
+    },
+    {
+     "w": "it",
+     "start": 11.86,
+     "end": 11.91
+    },
+    {
+     "w": "shows",
+     "start": 11.91,
+     "end": 12.33
+    },
+    {
+     "w": "the",
+     "start": 12.33,
+     "end": 12.48
+    },
+    {
+     "w": "sky",
+     "start": 12.48,
+     "end": 12.98
+    },
+    {
+     "w": "as",
+     "start": 12.98,
+     "end": 13.1
+    },
+    {
+     "w": "your",
+     "start": 13.1,
+     "end": 13.32
+    },
+    {
+     "w": "eyes,",
+     "start": 13.52,
+     "end": 13.77
+    },
+    {
+     "w": "binoculars,",
+     "start": 14.04,
+     "end": 14.71
+    },
+    {
+     "w": "or",
+     "start": 15.07,
+     "end": 15.24
+    },
+    {
+     "w": "a",
+     "start": 15.24,
+     "end": 15.29
+    },
+    {
+     "w": "telescope",
+     "start": 15.29,
+     "end": 15.85
+    },
+    {
+     "w": "would",
+     "start": 15.96,
+     "end": 16.12
+    },
+    {
+     "w": "see",
+     "start": 16.12,
+     "end": 16.34
+    },
+    {
+     "w": "it.",
+     "start": 16.34,
+     "end": 16.45
+    }
+   ]
+  },
+  {
+   "text": "Now drag the clock. Day races into night, the stars wheel overhead, and you can jump 200,000 years either way.",
+   "start": 17.1,
+   "end": 24.7,
+   "words": [
+    {
+     "w": "Now",
+     "start": 17.1,
+     "end": 17.48
+    },
+    {
+     "w": "drag",
+     "start": 17.48,
+     "end": 17.84
+    },
+    {
+     "w": "the",
+     "start": 17.84,
+     "end": 17.96
+    },
+    {
+     "w": "clock.",
+     "start": 17.96,
+     "end": 18.18
+    },
+    {
+     "w": "Day",
+     "start": 18.68,
+     "end": 18.92
+    },
+    {
+     "w": "races",
+     "start": 18.92,
+     "end": 19.36
+    },
+    {
+     "w": "into",
+     "start": 19.36,
+     "end": 19.62
+    },
+    {
+     "w": "night,",
+     "start": 19.62,
+     "end": 19.83
+    },
+    {
+     "w": "the",
+     "start": 20.24,
+     "end": 20.38
+    },
+    {
+     "w": "stars",
+     "start": 20.38,
+     "end": 20.86
+    },
+    {
+     "w": "wheel",
+     "start": 20.86,
+     "end": 21.22
+    },
+    {
+     "w": "overhead,",
+     "start": 21.22,
+     "end": 21.61
+    },
+    {
+     "w": "and",
+     "start": 22.04,
+     "end": 22.12
+    },
+    {
+     "w": "you",
+     "start": 22.12,
+     "end": 22.22
+    },
+    {
+     "w": "can",
+     "start": 22.22,
+     "end": 22.42
+    },
+    {
+     "w": "jump",
+     "start": 22.42,
+     "end": 22.65
+    },
+    {
+     "w": "200,000",
+     "start": 22.78,
+     "end": 23.78,
+     "syl": [
+      [
+       22.78,
+       23.0
+      ],
+      [
+       23.0,
+       23.33
+      ],
+      [
+       23.33,
+       23.78
+      ]
+     ]
+    },
+    {
+     "w": "years",
+     "start": 23.78,
+     "end": 24.18
+    },
+    {
+     "w": "either",
+     "start": 24.18,
+     "end": 24.4
+    },
+    {
+     "w": "way.",
+     "start": 24.4,
+     "end": 24.7
+    }
+   ]
+  },
+  {
+   "text": "Run it far enough, and even the Big Dipper bends out of shape.",
+   "start": 25.5,
+   "end": 28.99,
+   "words": [
+    {
+     "w": "Run",
+     "start": 25.5,
+     "end": 25.76
+    },
+    {
+     "w": "it",
+     "start": 25.76,
+     "end": 25.83
+    },
+    {
+     "w": "far",
+     "start": 25.83,
+     "end": 26.22
+    },
+    {
+     "w": "enough,",
+     "start": 26.22,
+     "end": 26.49
+    },
+    {
+     "w": "and",
+     "start": 26.88,
+     "end": 27.04
+    },
+    {
+     "w": "even",
+     "start": 27.04,
+     "end": 27.28
+    },
+    {
+     "w": "the",
+     "start": 27.28,
+     "end": 27.42
+    },
+    {
+     "w": "Big",
+     "start": 27.42,
+     "end": 27.72
+    },
+    {
+     "w": "Dipper",
+     "start": 27.72,
+     "end": 28.1
+    },
+    {
+     "w": "bends",
+     "start": 28.1,
+     "end": 28.44
+    },
+    {
+     "w": "out",
+     "start": 28.44,
+     "end": 28.54
+    },
+    {
+     "w": "of",
+     "start": 28.54,
+     "end": 28.76
+    },
+    {
+     "w": "shape.",
+     "start": 28.76,
+     "end": 28.99
+    }
+   ]
+  },
+  {
+   "text": "It simulates shooting stars, comet tails, and eclipses, too.",
+   "start": 29.7,
+   "end": 33.47,
+   "words": [
+    {
+     "w": "It",
+     "start": 29.7,
+     "end": 29.84
+    },
+    {
+     "w": "simulates",
+     "start": 29.84,
+     "end": 30.36
+    },
+    {
+     "w": "shooting",
+     "start": 30.36,
+     "end": 30.76
+    },
+    {
+     "w": "stars,",
+     "start": 30.76,
+     "end": 31.16
+    },
+    {
+     "w": "comet",
+     "start": 31.46,
+     "end": 31.76
+    },
+    {
+     "w": "tails,",
+     "start": 31.76,
+     "end": 32.15
+    },
+    {
+     "w": "and",
+     "start": 32.35,
+     "end": 32.48
+    },
+    {
+     "w": "eclipses,",
+     "start": 32.48,
+     "end": 33.08
+    },
+    {
+     "w": "too.",
+     "start": 33.18,
+     "end": 33.47
+    }
+   ]
+  },
+  {
+   "text": "Its default catalogue holds about 600,000 stars. Optional downloads, the biggest 1.8 gigabytes, take it past 200 million.",
+   "start": 33.9,
+   "end": 43.4,
+   "words": [
+    {
+     "w": "Its",
+     "start": 33.9,
+     "end": 34.1
+    },
+    {
+     "w": "default",
+     "start": 34.1,
+     "end": 34.48
+    },
+    {
+     "w": "catalogue",
+     "start": 34.61,
+     "end": 35.11
+    },
+    {
+     "w": "holds",
+     "start": 35.5,
+     "end": 35.8
+    },
+    {
+     "w": "about",
+     "start": 35.8,
+     "end": 36.03
+    },
+    {
+     "w": "600,000",
+     "start": 36.16,
+     "end": 37.28,
+     "syl": [
+      [
+       36.16,
+       36.32
+      ],
+      [
+       36.48,
+       36.82
+      ],
+      [
+       36.82,
+       37.28
+      ]
+     ]
+    },
+    {
+     "w": "stars.",
+     "start": 37.28,
+     "end": 37.74
+    },
+    {
+     "w": "Optional",
+     "start": 38.1,
+     "end": 38.6
+    },
+    {
+     "w": "downloads,",
+     "start": 38.6,
+     "end": 39.15
+    },
+    {
+     "w": "the",
+     "start": 39.56,
+     "end": 39.68
+    },
+    {
+     "w": "biggest",
+     "start": 39.68,
+     "end": 39.96
+    },
+    {
+     "w": "1.8",
+     "start": 40.12,
+     "end": 40.94,
+     "syl": [
+      [
+       40.12,
+       40.32
+      ],
+      [
+       40.32,
+       40.67
+      ],
+      [
+       40.67,
+       40.94
+      ]
+     ]
+    },
+    {
+     "w": "gigabytes,",
+     "start": 40.94,
+     "end": 41.48
+    },
+    {
+     "w": "take",
+     "start": 41.84,
+     "end": 42.06
+    },
+    {
+     "w": "it",
+     "start": 42.06,
+     "end": 42.13
+    },
+    {
+     "w": "past",
+     "start": 42.13,
+     "end": 42.54
+    },
+    {
+     "w": "200",
+     "start": 42.54,
+     "end": 43.1,
+     "syl": [
+      [
+       42.54,
+       42.76
+      ],
+      [
+       42.76,
+       43.1
+      ]
+     ]
+    },
+    {
+     "w": "million.",
+     "start": 43.1,
+     "end": 43.4
+    }
+   ]
+  },
+  {
+   "text": "The sky isn't only Greek, either. Stellarium offers constellations from forty-plus cultures. Here's Orion, drawn six ways. The newest release adds a Potawatomi sky.",
+   "start": 44.08,
+   "end": 56.05,
+   "words": [
+    {
+     "w": "The",
+     "start": 44.08,
+     "end": 44.22
+    },
+    {
+     "w": "sky",
+     "start": 44.22,
+     "end": 44.8
+    },
+    {
+     "w": "isn't",
+     "start": 44.8,
+     "end": 45.1
+    },
+    {
+     "w": "only",
+     "start": 45.1,
+     "end": 45.36
+    },
+    {
+     "w": "Greek,",
+     "start": 45.36,
+     "end": 45.6
+    },
+    {
+     "w": "either.",
+     "start": 45.91,
+     "end": 46.25
+    },
+    {
+     "w": "Stellarium",
+     "start": 46.61,
+     "end": 47.29
+    },
+    {
+     "w": "offers",
+     "start": 47.38,
+     "end": 47.79
+    },
+    {
+     "w": "constellations",
+     "start": 47.79,
+     "end": 48.63
+    },
+    {
+     "w": "from",
+     "start": 48.92,
+     "end": 49.16
+    },
+    {
+     "w": "forty-plus",
+     "start": 49.16,
+     "end": 49.84,
+     "syl": [
+      [
+       49.16,
+       49.56
+      ],
+      [
+       49.56,
+       49.84
+      ]
+     ]
+    },
+    {
+     "w": "cultures.",
+     "start": 49.84,
+     "end": 50.34
+    },
+    {
+     "w": "Here's",
+     "start": 50.73,
+     "end": 51.08
+    },
+    {
+     "w": "Orion,",
+     "start": 51.08,
+     "end": 51.52
+    },
+    {
+     "w": "drawn",
+     "start": 51.8,
+     "end": 52.2
+    },
+    {
+     "w": "six",
+     "start": 52.2,
+     "end": 52.34
+    },
+    {
+     "w": "ways.",
+     "start": 52.47,
+     "end": 52.83
+    },
+    {
+     "w": "The",
+     "start": 53.2,
+     "end": 53.34
+    },
+    {
+     "w": "newest",
+     "start": 53.34,
+     "end": 53.67
+    },
+    {
+     "w": "release",
+     "start": 53.67,
+     "end": 54.09
+    },
+    {
+     "w": "adds",
+     "start": 54.39,
+     "end": 54.64
+    },
+    {
+     "w": "a",
+     "start": 54.64,
+     "end": 54.74
+    },
+    {
+     "w": "Potawatomi",
+     "start": 54.74,
+     "end": 55.62
+    },
+    {
+     "w": "sky.",
+     "start": 55.62,
+     "end": 56.05
+    }
+   ]
+  },
+  {
+   "text": "It can fill a real planetarium dome, with fisheye or a spherical mirror. And you can script it in JavaScript, or drive it over a web API.",
+   "start": 56.7,
+   "end": 65.88,
+   "words": [
+    {
+     "w": "It",
+     "start": 56.7,
+     "end": 56.8
+    },
+    {
+     "w": "can",
+     "start": 56.8,
+     "end": 57.02
+    },
+    {
+     "w": "fill",
+     "start": 57.02,
+     "end": 57.28
+    },
+    {
+     "w": "a",
+     "start": 57.28,
+     "end": 57.4
+    },
+    {
+     "w": "real",
+     "start": 57.4,
+     "end": 57.72
+    },
+    {
+     "w": "planetarium",
+     "start": 57.72,
+     "end": 58.44
+    },
+    {
+     "w": "dome,",
+     "start": 58.44,
+     "end": 58.72
+    },
+    {
+     "w": "with",
+     "start": 59.08,
+     "end": 59.28
+    },
+    {
+     "w": "fisheye",
+     "start": 59.28,
+     "end": 59.73
+    },
+    {
+     "w": "or",
+     "start": 60.02,
+     "end": 60.2
+    },
+    {
+     "w": "a",
+     "start": 60.2,
+     "end": 60.3
+    },
+    {
+     "w": "spherical",
+     "start": 60.3,
+     "end": 60.82
+    },
+    {
+     "w": "mirror.",
+     "start": 60.82,
+     "end": 61.08
+    },
+    {
+     "w": "And",
+     "start": 61.42,
+     "end": 61.52
+    },
+    {
+     "w": "you",
+     "start": 61.52,
+     "end": 61.66
+    },
+    {
+     "w": "can",
+     "start": 61.66,
+     "end": 61.84
+    },
+    {
+     "w": "script",
+     "start": 61.84,
+     "end": 62.19
+    },
+    {
+     "w": "it",
+     "start": 62.19,
+     "end": 62.35
+    },
+    {
+     "w": "in",
+     "start": 62.35,
+     "end": 62.6
+    },
+    {
+     "w": "JavaScript,",
+     "start": 62.6,
+     "end": 63.28
+    },
+    {
+     "w": "or",
+     "start": 63.79,
+     "end": 63.98
+    },
+    {
+     "w": "drive",
+     "start": 63.98,
+     "end": 64.32
+    },
+    {
+     "w": "it",
+     "start": 64.32,
+     "end": 64.44
+    },
+    {
+     "w": "over",
+     "start": 64.44,
+     "end": 64.66
+    },
+    {
+     "w": "a",
+     "start": 64.66,
+     "end": 64.78
+    },
+    {
+     "w": "web",
+     "start": 64.78,
+     "end": 65.01
+    },
+    {
+     "w": "API.",
+     "start": 65.26,
+     "end": 65.88,
+     "syl": [
+      [
+       65.26,
+       65.34
+      ],
+      [
+       65.34,
+       65.66
+      ],
+      [
+       65.66,
+       65.88
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The catch? The Windows installer is about 490 megabytes, and its own guide warns it's not for planning spacecraft missions. Dates far from now only work for drifting stars and Earth's wobble. Ask for the Moon that far out, and the guide calls it nonsense.",
+   "start": 66.3,
+   "end": 83.72,
+   "words": [
+    {
+     "w": "The",
+     "start": 66.3,
+     "end": 66.48
+    },
+    {
+     "w": "catch?",
+     "start": 66.48,
+     "end": 66.96
+    },
+    {
+     "w": "The",
+     "start": 67.32,
+     "end": 67.46
+    },
+    {
+     "w": "Windows",
+     "start": 67.46,
+     "end": 67.86
+    },
+    {
+     "w": "installer",
+     "start": 67.86,
+     "end": 68.5
+    },
+    {
+     "w": "is",
+     "start": 68.5,
+     "end": 68.64
+    },
+    {
+     "w": "about",
+     "start": 68.64,
+     "end": 68.91
+    },
+    {
+     "w": "490",
+     "start": 68.91,
+     "end": 70.04,
+     "syl": [
+      [
+       68.91,
+       69.3
+      ],
+      [
+       69.3,
+       69.58
+      ],
+      [
+       69.58,
+       69.74
+      ],
+      [
+       69.74,
+       70.04
+      ]
+     ]
+    },
+    {
+     "w": "megabytes,",
+     "start": 70.04,
+     "end": 70.46
+    },
+    {
+     "w": "and",
+     "start": 71.02,
+     "end": 71.12
+    },
+    {
+     "w": "its",
+     "start": 71.12,
+     "end": 71.3
+    },
+    {
+     "w": "own",
+     "start": 71.3,
+     "end": 71.52
+    },
+    {
+     "w": "guide",
+     "start": 71.52,
+     "end": 71.99
+    },
+    {
+     "w": "warns",
+     "start": 71.99,
+     "end": 72.46
+    },
+    {
+     "w": "it's",
+     "start": 72.46,
+     "end": 72.64
+    },
+    {
+     "w": "not",
+     "start": 72.64,
+     "end": 72.84
+    },
+    {
+     "w": "for",
+     "start": 72.84,
+     "end": 73.02
+    },
+    {
+     "w": "planning",
+     "start": 73.02,
+     "end": 73.42
+    },
+    {
+     "w": "spacecraft",
+     "start": 73.42,
+     "end": 74.05
+    },
+    {
+     "w": "missions.",
+     "start": 74.14,
+     "end": 74.46
+    },
+    {
+     "w": "Dates",
+     "start": 74.9,
+     "end": 75.2
+    },
+    {
+     "w": "far",
+     "start": 75.2,
+     "end": 75.46
+    },
+    {
+     "w": "from",
+     "start": 75.46,
+     "end": 75.66
+    },
+    {
+     "w": "now",
+     "start": 75.66,
+     "end": 75.93
+    },
+    {
+     "w": "only",
+     "start": 76.27,
+     "end": 76.62
+    },
+    {
+     "w": "work",
+     "start": 76.62,
+     "end": 76.85
+    },
+    {
+     "w": "for",
+     "start": 76.85,
+     "end": 77.02
+    },
+    {
+     "w": "drifting",
+     "start": 77.02,
+     "end": 77.44
+    },
+    {
+     "w": "stars",
+     "start": 77.44,
+     "end": 77.94
+    },
+    {
+     "w": "and",
+     "start": 78.17,
+     "end": 78.32
+    },
+    {
+     "w": "Earth's",
+     "start": 78.32,
+     "end": 78.72
+    },
+    {
+     "w": "wobble.",
+     "start": 78.72,
+     "end": 79.0
+    },
+    {
+     "w": "Ask",
+     "start": 79.5,
+     "end": 79.69
+    },
+    {
+     "w": "for",
+     "start": 79.69,
+     "end": 79.84
+    },
+    {
+     "w": "the",
+     "start": 79.84,
+     "end": 79.96
+    },
+    {
+     "w": "Moon",
+     "start": 79.96,
+     "end": 80.24
+    },
+    {
+     "w": "that",
+     "start": 80.24,
+     "end": 80.38
+    },
+    {
+     "w": "far",
+     "start": 80.38,
+     "end": 80.82
+    },
+    {
+     "w": "out,",
+     "start": 80.82,
+     "end": 80.95
+    },
+    {
+     "w": "and",
+     "start": 81.38,
+     "end": 81.48
+    },
+    {
+     "w": "the",
+     "start": 81.48,
+     "end": 81.6
+    },
+    {
+     "w": "guide",
+     "start": 81.6,
+     "end": 81.92
+    },
+    {
+     "w": "calls",
+     "start": 82.01,
+     "end": 82.36
+    },
+    {
+     "w": "it",
+     "start": 82.36,
+     "end": 82.46
+    },
+    {
+     "w": "nonsense.",
+     "start": 82.46,
+     "end": 83.72
+    }
+   ]
+  },
+  {
+   "text": "Stellarium: free, open source, and funded by donations. Subscribe for a new tool every day.",
+   "start": 83.72,
+   "end": 90.46,
+   "words": [
+    {
+     "w": "Stellarium:",
+     "start": 83.72,
+     "end": 84.39
+    },
+    {
+     "w": "free,",
+     "start": 84.76,
+     "end": 85.18
+    },
+    {
+     "w": "open",
+     "start": 85.31,
+     "end": 85.74
+    },
+    {
+     "w": "source,",
+     "start": 85.74,
+     "end": 86.1
+    },
+    {
+     "w": "and",
+     "start": 86.31,
+     "end": 86.48
+    },
+    {
+     "w": "funded",
+     "start": 86.48,
+     "end": 86.86
+    },
+    {
+     "w": "by",
+     "start": 86.86,
+     "end": 87.06
+    },
+    {
+     "w": "donations.",
+     "start": 87.06,
+     "end": 87.65
+    },
+    {
+     "w": "Subscribe",
+     "start": 88.11,
+     "end": 88.73
+    },
+    {
+     "w": "for",
+     "start": 88.89,
+     "end": 88.98
+    },
+    {
+     "w": "a",
+     "start": 88.98,
+     "end": 89.08
+    },
+    {
+     "w": "new",
+     "start": 89.08,
+     "end": 89.31
+    },
+    {
+     "w": "tool",
+     "start": 89.31,
+     "end": 89.65
+    },
+    {
+     "w": "every",
+     "start": 89.89,
+     "end": 90.18
+    },
+    {
+     "w": "day.",
+     "start": 90.18,
+     "end": 90.46
+    }
+   ]
+  }
+ ]
+}
