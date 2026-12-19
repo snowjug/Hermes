@@ -42,12 +42,12 @@ export const RIGS: Rig[] = [
   { id: 'dawn', name: 'PASTEL DAWN', brg: -54, el: 7, zen: '#566096', hor: '#c4a6a8', bel: '#917785', lit: '#ffb497', amb: '#b9afd2', acc: '#FF9EB5', glow: 0.8 },
   { id: 'gold', name: 'GOLDEN HOUR', brg: 56, el: 13, zen: '#27346e', hor: '#e9a68a', bel: '#6a6283', lit: '#ffb978', amb: '#8ea3c2', acc: '#FFD166', glow: 0.9 },
   { id: 'ember', name: 'AFTERGLOW', brg: -19, el: 2, zen: '#3d2230', hor: '#d67d48', bel: '#7a3a2e', lit: '#ff743d', amb: '#8f7aa4', acc: '#FF7B54', glow: 1.1 },
-  { id: 'storm', name: 'STORM LIGHT', brg: 32, el: 9, zen: '#2b3438', hor: '#566264', bel: '#434d4f', lit: '#f5f2d8', amb: '#6e8794', acc: '#9fc7b8', glow: 0.7 },
+  { id: 'storm', name: 'STORM LIGHT', brg: 32, el: 9, zen: '#2b3346', hor: '#566078', bel: '#434d4f', lit: '#f5f2d8', amb: '#6e8794', acc: '#9fc7b8', glow: 0.7 },
   { id: 'moon', name: 'MOONLIGHT', brg: 21, el: 11.5, zen: '#0d1630', hor: '#2f4766', bel: '#14233f', lit: '#9ecbff', amb: '#4d6788', acc: '#9ecbff', glow: 0.55 },
 ];
 const lin3 = (hex: string, s = 1): THREE.Vector3 => { const c = lin(hex, s); return new THREE.Vector3(c[0], c[1], c[2]); };
 /** how much deeper the sky behind the cloud is, per rig (alpine silver dawn gold ember storm moon): the pale golden-hour voxels need a darker ground to stand out of */
-export const HK = [1, 1, 0.82, 0.7, 1, 1, 1];
+export const HK = [1, 1, 0.77, 0.7, 0.72, 1, 1];
 export const hkOf = (rs: { i: number; j: number; k: number }) => lerp(HK[rs.i]!, HK[rs.j]!, rs.k);
 /** the sun direction (three.js space: the engine looks along +z, this scene along -z) */
 export function sunDir(brg: number, el: number): THREE.Vector3 {
@@ -397,21 +397,21 @@ export abstract class VoxLook extends Stage {
   // ------------------------------------------------------------------ captions: the pixel font, the said word in butter yellow
   captions(c: CanvasRenderingContext2D, t: number, y = this.capY) {
     // the last caption holds a moment after the last word, then goes as the closing picture grows (the frame ends clean, like the first)
-    const out = 1 - clamp((t - (this.ctx.end - 2.15)) / 0.5);
+    const out = 1 - clamp((t - (this.ctx.end - 2.35)) / 0.3);
     if (out <= 0) return;
     const cell = 6, fade = this.capFade(t) * out;
     drawCaps(c, this.chunks, t, {
       cx: W / 2, y, rise: 12,
       before: (c, b) => {
         const g = c.createLinearGradient(0, b.y - 120, 0, b.y + 40);
-        g.addColorStop(0, 'rgba(36,27,58,0)'); g.addColorStop(1, `rgba(36,27,58,${0.78 * b.a * out})`);
+        g.addColorStop(0, 'rgba(36,27,58,0)'); g.addColorStop(1, `rgba(36,27,58,${0.78 * b.a * out * (0.4 + 0.6 * this.capFade(t))})`);
         c.fillStyle = g; c.fillRect(0, b.y - 120, W, H - (b.y - 120));
       },
       word: (c, d) => {
         const top = d.y - 7 * cell, a = d.a * fade;
         c.globalAlpha = a;
         const on = d.state === 'on';
-        const col = on ? BUTTER : d.state === 'past' ? BONE : 'rgba(255,244,230,0.45)';
+        const col = on ? BUTTER : d.state === 'past' ? BONE : 'rgba(255,244,230,0.62)';
         const lift = on ? -Math.sin(Math.min(1, d.age / 0.12) * Math.PI) * 0.6 : 0;
         pxText(c, d.s, d.x, top + lift * cell, cell, col, { shadow: 'rgba(20,12,40,0.95)', gap: 0.12 });
         if (on) { c.fillStyle = MINT; c.fillRect(d.x, d.y + 9, d.w * Math.min(1, d.k * 1.2 + 0.08), 5); }

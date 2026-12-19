@@ -33,7 +33,7 @@ for p in (0.4176, 0.611):
 H(W(0, "million") + 0.11, "impact_small", g("impact_small", -2))
 H(W(0, "million") + 0.13, "coin_pickup", g("coin_pickup", 1.5))
 for w in ("photo", "almost"):
-    H(W(0, w) - 0.1, "whoosh_soft", g("whoosh_soft", -3), rate=1.15 if w == "photo" else 0.95)
+    H(W(0, w) + 0.3, "whoosh_soft", g("whoosh_soft", -3), rate=1.15 if w == "photo" else 0.95)
     H(W(0, w) + 0.3, "ui_blip", g("ui_blip", -4), rate=1.3 if w == "photo" else 1.0)
 nm = W(0, "numbers")
 for dt, rate in ((0.0, 1.0), (0.1, 1.12), (0.22, 1.26), (0.36, 1.45), (0.5, 1.6)):
@@ -43,7 +43,7 @@ bed("falling_pieces", nm + 0.6, nm + 1.8, g("falling_pieces", -2), fin=0.05, fou
 H(nm + 0.3, "voxel_stack", g("voxel_stack", 0))
 H(nm + 0.8, "voxel_stack", g("voxel_stack", 0), rate=1.1)
 H(nm + 1.4, "block_thud", g("block_thud", -2))
-H(nm + 1.6, "whoosh_soft", g("whoosh_soft", 0), rate=0.9)
+H(nm + 1.85, "whoosh_soft", g("whoosh_soft", 0), rate=0.9)
 H(W(0, "free") - 0.3, "power_up", g("power_up", -3), rate=1.25)
 H(W(0, "free") + 0.6, "ui_blip", g("ui_blip", -3), rate=1.2)
 tt = W(0, "cloud", 1)
@@ -51,7 +51,7 @@ S.ticks(tt, tt + 0.42, 9, "ui_blip", g("ui_blip", -3), 0.9, 1.5)
 H(W(0, "lab") + 0.12, "level_up", g("level_up", -1))
 
 # ---- 1 eight kinds, seven lights, a seed
-H(L[1] - 0.15, "whoosh_soft", g("whoosh_soft", -1), rate=1.05)
+H(L[1] + 0.1, "whoosh_soft", g("whoosh_soft", -1), rate=1.05)
 te = W(1, "eight")
 H(te - 0.05, "ui_blip", g("ui_blip", 0), rate=0.9)
 for i in range(8):
@@ -63,10 +63,12 @@ for i in range(7):
 td = W(1, "seed")
 H(td - 0.05, "ui_blip", g("ui_blip", 0), rate=1.2)
 S.ticks(td, td + 0.68, 12, "ui_tick", g("ui_tick", 0), 0.9, 1.4)
-H(td + 0.72, "pickup", g("pickup", -1))
+tl1 = W(1, "number", 0, True)           # the line ends: the seed digits lock to 18 with a punch (plate: le(1)-0.12) and the cloud starts to grow (le(1)+0.05)
+H(tl1 - 0.12, "pickup", g("pickup", -1))
+H(tl1 + 0.05, "voxel_stack", g("voxel_stack", -3), rate=0.9)
 
 # ---- 2 keep the seed (the cloud returns, the picture panel pops up), change the light: a riser into the drop on the first rig, one arpeggio note per rig
-H(L[2] - 0.1, "whoosh_soft", g("whoosh_soft", -2), rate=0.9)
+H(L[2] + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.9)
 H(W(2, "keep") + 0.05, "ui_pop", g("ui_pop", 2), rate=0.9)
 H(W(2, "seed") + 0.1, "key_enter", g("key_enter", 2), rate=0.8)
 S.ticks(W(2, "keep") + 0.2, W(2, "change") - 0.1, 8, "voxel_place", g("voxel_place", -2), 0.9, 1.3)
@@ -94,7 +96,7 @@ H(tb, "glitch_burst", g("glitch_burst", -3))
 H(tb + 0.2, "ui_blip", g("ui_blip", -2), rate=1.4)
 H(tb + 0.7, "block_break", g("block_break", -3), rate=1.2)
 ts3 = W(3, "stages") - 0.35
-H(ts3 - 0.1, "whoosh_soft", g("whoosh_soft", -2), rate=0.95)
+H(ts3 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.95)
 for i in range(5):
     H(ts3 + 0.11 * i + 0.12, "voxel_place", g("voxel_place", 1), rate=0.95 + 0.08 * i)
 
@@ -132,7 +134,7 @@ H(L[7] - 0.35, "pickup", g("pickup", -3))
 
 # ---- 7 ray march: the monitor turns, 144 rays arrive on its pixels
 H(L[7] - 0.12, "ui_tick", g("ui_tick", 1), rate=1.1)
-H(L[7] + 0.05, "whoosh_soft", g("whoosh_soft", 0), rate=0.85)
+H(L[7] + 0.25, "whoosh_soft", g("whoosh_soft", 0), rate=0.85)
 tr0, tr1 = W(7, "every") + 0.1, W(7, "adds") + 0.9
 bed("data_stream", W(7, "every") - 0.5, tr1, g("data_stream", 2), fin=0.2, fout=0.5)
 S.ticks(tr0, tr1, 40, "ui_tick", g("ui_tick", -2), 0.85, 1.7)
@@ -142,9 +144,9 @@ for k, (tw, rate) in enumerate([(W(8, "finish") - 0.05, 0.8), (W(8, "light"), 0.
     H(tw, "ui_blip", g("ui_blip", -1), rate=rate)
 for w in ["shafts", "bloom", "grain"]:
     H(W(8, w) + 0.03, "coin_pickup", g("coin_pickup", -1), rate=1.2)
-tp = W(8, "thats") + 0.5
-H(tp - 0.02, "rise_short", g("rise_short", 0))
-H(W(8, "thats") + 0.02, "whoosh_soft", g("whoosh_soft", -1), rate=0.9)
+tp = W(8, "thats") + 0.05    # the picture lands on "that's" (hero2: grows from thats-0.25, lands at thats+0.05)
+H(tp, "rise_short", g("rise_short", 0))
+H(W(8, "thats") - 0.1, "whoosh_soft", g("whoosh_soft", -1), rate=0.9)
 H(tp, "impact_small", g("impact_small", 0))
 H(tp + 0.02, "level_up", g("level_up", 1))
 
@@ -159,12 +161,19 @@ H(tu - 0.12, "block_break", g("block_break", -3), rate=1.2)
 H(tu + 0.1, "ui_pop", g("ui_pop", 0))
 H(W(9, "solver") - 0.1, "laser_zap", g("laser_zap", -2), rate=0.8)
 H(W(9, "warp") - 0.05, "ui_blip", g("ui_blip", -2), rate=1.1)
+# the small mid-video subscribe reminder (plate: subscribe(m0 = swirl - 0.3, s 0.42, top left)): the kit's own soft cues, no boost; the bell chime lands in the pause after "clouds."
+tmid = W(9, "swirl") - 0.3
+for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+    H(tmid + dt, name, db)
 
 # ---- 10 the catch: the light goes to storm; three cards land, the fine print
 H(L[10] - 0.25, "power_down", g("power_down", -1))
 tc = W(10, "catch")
 H(tc - 0.08, "thump", g("thump", 0))
 H(tc - 0.05, "block_thud", g("block_thud", 0), rate=0.85)
+# the storm light flashes on each card as it thumps in (the plate's flash(): catch-0.08, webgl-0.1, opaque-0.15, realtime-0.15)
+for tz, dbz, rz in ((tc - 0.08, -7, 0.8), (W(10, "webgl") - 0.1, -10, 0.9), (W(10, "opaque") - 0.15, -10, 0.85), (W(10, "realtime") - 0.15, -9, 0.75)):
+    H(tz, "zap_short", g("zap_short", dbz), rate=rz)
 H(W(10, "webgl") - 0.1, "block_thud", g("block_thud", -1), rate=1.0)
 H(W(10, "opaque") - 0.15, "block_thud", g("block_thud", -1), rate=0.95)
 H(W(10, "realtime") - 0.15, "block_thud", g("block_thud", -1), rate=0.9)
@@ -174,9 +183,10 @@ for b in S.beats_between(W(10, "frame"), L[11] - 0.4, every=2):
     H(b, "ui_tick", g("ui_tick", -2), rate=0.8)
 
 # ---- 11 try it: the live demo and the code chips, the terminal on the monitor (two commands typed, the README's lines pop in), the stamp
-H(L[11] - 0.1, "whoosh_soft", g("whoosh_soft", -2), rate=1.1)
+H(L[11] + 0.6, "whoosh_soft", g("whoosh_soft", -2), rate=1.1)
 H(L[11] + 0.12, "power_up", g("power_up", -4), rate=1.3)
 H(W(11, "demo") - 0.1, "ui_pop", g("ui_pop", 1), rate=1.1)
+H(W(11, "demo") + 0.25, "voxel_stack", g("voxel_stack", -6), rate=0.7)     # the catch cloud packs away as the camera leaves it (plate: eroGrow demo+0.2 -> copy)
 H(W(11, "copy") - 0.1, "ui_pop", g("ui_pop", 1), rate=0.95)
 for a, b in [(W(11, "copy") - 0.05, W(11, "folder") + 0.3), (W(11, "serve") - 0.05, W(11, "http") + 0.5)]:
     typing("key_mech", a, b, -26)
@@ -191,11 +201,13 @@ H(tb11 + 0.22, "block_thud", g("block_thud", -2), rate=0.8)
 
 # ---- 12 outro: the title with the addresses, the subscribe card, the picture grows out of the monitor and holds
 tt2 = W(12, "cloud")
+H(L[12] + 1.0, "whoosh_soft", g("whoosh_soft", -4), rate=0.8)      # the dolly out from the monitor (82.98 -> 86.08)
+H(L[12] + 0.3, "voxel_stack", g("voxel_stack", -5), rate=0.95)     # the cloud grows back behind the title (plate: eroGrow L(12)+0.1 -> +1.0)
 S.ticks(tt2, tt2 + 0.42, 9, "ui_blip", g("ui_blip", -3), 0.9, 1.5)
 H(W(12, "lab") + 0.12, "level_up", g("level_up", -2))
 tsub = W(12, "subscribe") - 0.1
-for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+for dt, name, db in [(0.2, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
     H(tsub + dt, name, db + 3)
-H(DUR - 2.35, "whoosh_soft", g("whoosh_soft", -2), rate=0.85)
-H(DUR - 1.6, "rise_tone", g("rise_tone", -2))
-H(DUR - 0.12, "power_down", g("power_down", -6), rate=1.2)
+H(DUR - 1.65, "whoosh_soft", g("whoosh_soft", -2), rate=0.85)
+H(DUR - 1.3, "rise_tone", g("rise_tone", -2))
+H(DUR - 1.1, "power_down", g("power_down", -6), rate=1.2)

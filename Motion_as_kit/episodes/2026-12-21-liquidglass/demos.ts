@@ -1,6 +1,6 @@
 // demos.ts: the glass demos of the video (recreated from the Liquid Glass UI docs; every one is tagged ILLUSTRATION on screen).
 import { font, measure, F } from '@engine/type';
-import { hexToLinear, keys, type Key } from '@engine/util';
+import { hexToLinear, keys, hash, type Key } from '@engine/util';
 import { pointer } from '@kit/_ui';
 import { spring, sstep, mixN, type GlassShape } from './glass';
 import { DW, DH, type Backdrop, type Demo } from './demo';
@@ -48,6 +48,36 @@ export function giant(c: CanvasRenderingContext2D, s: string, cx: number, baseli
   return { size, x0: cx - width / 2, x1: cx + width / 2, top: baseline - size * 0.72, bottom: baseline };
 }
 
+/** like giant(), but the letters rise in one after the other (out-back), each starting a little low, small and faint; solid fill (no gradient: a gradient would follow each letter's transform) */
+export function giantIn(c: CanvasRenderingContext2D, s: string, cx: number, baseline: number, width: number, fill: string, age: number, fam = DISP, per = 0.07, dur = 0.38) {
+  const w0 = measure(s, fam, 400), size = 400 * width / w0, x0 = cx - width / 2;
+  c.font = font(fam, size); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = fill;
+  for (let i = 0; i < s.length; i++) {
+    const k = Math.min(1, Math.max(0, (age - i * per) / dur)), u = k - 1, e = 1 + 2.5 * u * u * u + 1.5 * u * u; // outBack, overshoot 1.5
+    const ch = s[i]!, wi = measure(ch, fam, size), px = x0 + measure(s.slice(0, i + 1), fam, size) - wi; // same layout as the whole word, kerning included
+    c.save(); c.globalAlpha *= 0.3 + 0.7 * Math.min(1, k * 1.5);
+    c.translate(px + wi / 2, baseline + (1 - e) * 0.3 * size); c.scale(0.92 + 0.08 * e, 0.92 + 0.08 * e);
+    c.fillText(ch, -wi / 2, 0); c.restore();
+  }
+  c.textAlign = 'left';
+}
+
+/** soft out-of-focus motes in three layers that drift at different speeds (the near ones bigger and faster): depth in front of the word and the glass, in the colours of the table's dust */
+function motes(c: CanvasRenderingContext2D, tt: number, k: number) {
+  if (k <= 0.01) return;
+  const cols = ['255,79,163', '255,200,87', '63,224,208'];
+  c.save();
+  for (let i = 0; i < 28; i++) {
+    const layer = i % 3, sp = [16, 28, 44][layer]!, r = [7 + 5 * hash(i, 3), 12 + 6 * hash(i, 3), 18 + 8 * hash(i, 3)][layer]!;
+    const x = ((hash(i, 1) * 2100 - sp * 0.5 * tt) % 2100 + 2100) % 2100 - 90, y = ((hash(i, 2) * 1260 - sp * tt) % 1260 + 1260) % 1260 - 90;
+    const a = (0.08 + 0.14 * hash(i, 4)) * k * (0.65 + 0.35 * Math.sin(tt * (0.8 + hash(i, 5)) + i)), col = cols[i % 3]!;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.6, `rgba(${col},${a * 0.6})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
 // ------------------------------------------------------------------ the hook: a glass button that turns into a lens
 export class HookDemo implements Demo {
   /** the pill rests here; the pointer arrives and presses it; then it turns into a big lens that drifts over the giant word */
@@ -59,14 +89,14 @@ export class HookDemo implements Demo {
   /** lens centre over time: the pill rests low, then the lens goes along the import line and up over the giant word */
   centre(t: number): [number, number] {
     const P = HookDemo.PILL;
-    const x = keys(t - this.t0, [[0, P.x], [1.35, P.x], [2.45, 820], [3.5, 1150], [4.2, 1130], [9, 1130]]);
-    const y = keys(t - this.t0, [[0, P.y], [1.35, P.y], [2.45, 770], [3.5, 775], [4.2, 440], [9, 440]]);
+    const x = keys(t - this.t0, [[0, P.x], [1.35, P.x], [2.3, 700], [3.2, 1200], [3.9, 1130], [9, 1130]]);
+    const y = keys(t - this.t0, [[0, P.y], [1.35, P.y], [2.3, 470], [3.2, 470], [3.9, 440], [9, 440]]);
     return [x, y];
   }
   backdrop(t: number): Backdrop { return { base: INK, base2: INK2, blobs: blobs(t), vignette: 0.5 }; }
   paintUnder(c: CanvasRenderingContext2D, t: number) {
     const tt = t - this.t0, ta = sstep(this.tTease, this.tTease + 0.5, tt);
-    grid(c, 960, 540, 60, 900, 520, 0.12);
+    grid(c, 960 + ((tt * 10) % 60), 540, 60, 900, 520, 0.12);
     // a finer, brighter grid that follows the glass: wherever the lens is, you see the page bend
     const [gx, gy] = this.centre(t);
     grid(c, gx, gy, 36, 380, 250, 0.4 * (1 - ta));
@@ -74,13 +104,15 @@ export class HookDemo implements Demo {
     const u = clamp01((tt - 0.25) / 1.1), bx = 180 - 300 + (1560 + 600) * u, wa = 0.96 - 0.62 * ta;
     const gl = c.createLinearGradient(bx - 170, 0, bx + 170, 0);
     gl.addColorStop(0, `rgba(251,244,230,${wa})`); gl.addColorStop(0.5, `rgba(255,255,255,${wa})`); gl.addColorStop(1, `rgba(251,244,230,${wa})`);
-    giant(c, 'GLASS', 960, 600, 1560, gl as unknown as string);
+    if (tt < 0.52) giantIn(c, 'GLASS', 960, 600, 1560, `rgba(251,244,230,${wa})`, tt + 0.15);
+    else giant(c, 'GLASS', 960, 600, 1560, gl as unknown as string);
     // the import line from the README, typed in as the voice says "React components"
     const code = "import { GlassButton } from '@/components/liquid-glass'", k = clamp01((tt - 2.55) / 0.75);
     if (k > 0 && ta < 0.99) {
       c.font = font(MONOB, 42); c.textBaseline = 'alphabetic';
       const w = measure(code, MONOB, 42), x0 = 960 - w / 2;
       c.save(); c.globalAlpha = 1 - ta; c.beginPath(); c.rect(x0 - 4, 700, w * k + 8, 140); c.clip();
+      c.shadowColor = 'rgba(15,10,24,0.55)'; c.shadowBlur = 14;
       c.fillStyle = 'rgba(251,244,230,0.95)'; c.fillText(code, x0, 786); c.restore();
       if (k < 1 || Math.floor(tt * 3) % 2 === 0) { c.save(); c.globalAlpha = 1 - ta; c.fillStyle = GOLD; c.fillRect(x0 + w * k + 4, 750, 20, 46); c.restore(); }
     }
@@ -103,7 +135,7 @@ export class HookDemo implements Demo {
     const out: GlassShape[] = [];
     if (la > 0.002) out.push({
       x: mx, y: my, w: w * breathe, h: h * breathe, alpha: la,
-      bezel: mixN(56, 96, m), thick: mixN(104, 190, m), mag: mixN(1.12 + 0.1 * hov + 0.1 * bump, 1.3, m), disp: mixN(0.1, 0.12, m),
+      bezel: mixN(64, 96, m), thick: mixN(104, 190, m), mag: mixN(1.32 + 0.1 * hov + 0.1 * bump, 1.3, m), disp: mixN(0.1, 0.12, m),
       spec: 1.0, fres: 0.28, mirror: 0.5, shadow: 0.35, glow: down * 0.12, glowCol: [1, 0.9, 1],
     });
     const ta = sstep(this.tTease + 0.05, this.tTease + 0.5, tt);
@@ -112,6 +144,7 @@ export class HookDemo implements Demo {
   }
   paintOver(c: CanvasRenderingContext2D, t: number) {
     const P = HookDemo.PILL, tt = t - this.t0;
+    motes(c, tt, 1 - sstep(5.6, 6.3, tt));
     const a = 1 - sstep(1.3, 1.75, tt);
     if (a > 0.01) {
       const hov = spring(tt, 0.5, 3.0, 0.5);
@@ -120,8 +153,8 @@ export class HookDemo implements Demo {
       const sc = 1 + 0.05 * hov - 0.07 * down + 0.05 * bump;
       const [lx, ly] = this.centre(t);
       c.save(); c.globalAlpha = a; c.translate(lx, ly); c.scale(sc, sc);
-      c.font = font(SANS, 52); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = BONE;
-      c.shadowColor = 'rgba(15,10,24,0.55)'; c.shadowBlur = 14;
+      c.font = font(SANS, 52); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(15,10,24,0.9)';
+      c.shadowColor = 'rgba(251,244,230,0.4)'; c.shadowBlur = 10;
       c.fillText('Get started', 0, 18);
       c.restore();
     }
@@ -134,7 +167,7 @@ export class HookDemo implements Demo {
     const fa = clamp01((tt - this.tFree) / 0.1) * (1 - sstep(5.6, 5.95, tt));
     if (fa > 0.01) {
       const sp = spring(tt, this.tFree, 3.2, 0.5), sc = 0.55 + 0.45 * sp;
-      c.save(); c.globalAlpha = fa; c.translate(1700, 130); c.rotate(0.04); c.scale(sc, sc);
+      c.save(); c.globalAlpha = fa; c.translate(1620, 168); c.rotate(0.04); c.scale(sc, sc);
       c.shadowColor = 'rgba(15,10,24,0.45)'; c.shadowBlur = 22; c.shadowOffsetY = 8;
       c.fillStyle = GOLD; c.beginPath(); c.roundRect(-135, -56, 270, 112, 28); c.fill();
       c.shadowColor = 'transparent'; c.fillStyle = '#1B1328'; c.font = font(DISPN, 88); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('FREE', 0, 30);

@@ -80,8 +80,8 @@ S.hit(t(L1, "30") - 0.35 + 0.15, "paper_rustle", g("paper_rustle", -7), length=0
 S.hit(t(L1, "30") - 0.35 + 0.55, "ui_pop", g("ui_pop", -2), rate=0.9)
 
 # ---- the slide leaves, the logo scrolls: a column (a sample) on every eighth note, the fifth one on "CPU"
-S.hit(strip_out + 0.06, "whoosh_soft", g("whoosh_soft", -2))
-S.hit(strip_out - 0.1 + 0.25, "ui_swipe", g("ui_swipe", 1))
+S.hit(strip_out + 0.35, "whoosh_soft", g("whoosh_soft", -2))      # peak: the slide is fastest as it leaves
+S.hit(strip_out + 0.20, "ui_swipe", g("ui_swipe", 1))             # peak: the logo flies to the centre
 for k in range(5):
     S.hit(tick0 + 0.357 * k, "ticker_tick", g("ticker_tick", 3), rate=1.0 + 0.05 * k)
 S.hit(t(L2, "every") + 0.0, "paper_rustle", g("paper_rustle", -7), length=1.0, fade=0.25, pan=0.2)
@@ -90,13 +90,13 @@ for i, w in enumerate(["CPU,", "memory,", "disk,", "network", "GPU."]):
     tw = t(L2, w)
     S.hit(tw - 0.02, "ui_pop", g("ui_pop", 1), rate=0.9 + 0.1 * i, pan=0.0)
     S.hit(tw + 0.10, "card_flip", g("card_flip", 0), rate=0.95 + 0.07 * i)
-S.hit(t(L2, "CPU,") - 0.40, "ui_swipe", g("ui_swipe", 0), rate=1.1)
+S.hit(t(L2, "CPU,") - 0.10, "ui_swipe", g("ui_swipe", 0), rate=1.1)   # peak: the logo flies to the corner
 S.hit(t(L2, "GPU.") + 0.38, "success_ding", g("success_ding", -4), rate=1.19)
 
 # ---- the History page: the window rises, the pointer glides, the click on the spike, the spike and "15:05" are ringed
-S.hit(cards_out + 0.10, "whoosh_soft", g("whoosh_soft", 0))
+S.hit(hist_in + 0.05, "whoosh_soft", g("whoosh_soft", 0))        # peak: the cards leave and the window rises
 S.hit(hist_in + 0.55, "slide_click", g("slide_click", 1))
-S.hit(t_click - 0.35 + 0.2, "ui_swipe", g("ui_swipe", 1), rate=0.9)
+S.hit(t_click + 0.05, "ui_swipe", g("ui_swipe", 1), rate=0.9)      # peak: the pointer is fastest mid-glide
 S.hit(t_sel - 0.04, "mouse_click", g("mouse_click", 2))
 S.hit(t_sel + 0.03, "ui_confirm", g("ui_confirm", 0))
 S.hit(t_sel + 0.05, "paper_rustle", g("paper_rustle", -7), length=0.5, fade=0.15, pan=0.1)
@@ -108,7 +108,7 @@ for k, (w, d) in enumerate([("busiest", -0.10), ("processes", -0.05), ("at", -0.
 # tension under "moment" (the heartbeat of the picture is 0.8 s), then the music's drop: the lamp goes out
 S.hit(t(L3, "moment") - 0.10, "heartbeat", g("heartbeat", 0), length=1.5, fade=0.3)
 S.hit(drop - 0.02, "power_down", g("power_down", 0))
-S.hit(hero_in - 0.02, "rise_mid", g("rise_mid", 0), length=0.5, fade=0.15)
+S.hit(drop, "rise_mid", g("rise_mid", -1))                      # end: builds into the music's drop, then power_down takes over
 # the suspect lands: the name types in, the share counts up, the label gets its tick
 S.hit(hero_in, "impact_medium", g("impact_medium", 1))
 S.hit(hero_in, "sub_drop", g("sub_drop", 0))
@@ -137,7 +137,7 @@ S.hit(imp2, "ui_toggle_on", g("ui_toggle_on", 2))
 S.hit(imp2 + 0.02, "ui_confirm", g("ui_confirm", -1), rate=0.9)
 
 # ---- the slides leave, the video card arrives (the music is already in its drop2)
-S.hit(slides_out + 0.06, "whoosh_soft", g("whoosh_soft", 1))
+S.hit(slides_out + 0.06, "whoosh_soft", g("whoosh_soft", 1), mode="onset")
 S.hit(fun_in + 0.10, "paper_slide", g("paper_slide", 1), pan=0.3)
 for k in range(5):
     S.hit(fun_in + 0.2 + 0.045 * k, "ui_tick", g("ui_tick", 0), rate=0.9 + 0.08 * k)
@@ -146,10 +146,10 @@ S.hit(t(L5, "Full") + 0.05, "paper_rustle", g("paper_rustle", -7), length=0.8, f
 S.hit(t(L5, "channel") - 0.2, "ui_pop", g("ui_pop", -1), rate=1.05)       # the github pill
 
 # ---- the subscribe graphic (scenes/main.ts: subscribe() from sub0)
-for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+for dt, name, db in [(0.10, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
     S.hit(sub0 + dt, name, db + 3)
 
 # ---- the loop: the iris closes and the field goes soft again, the label peels away
 S.hit(close2 + 0.10, "focus_whirr", g("focus_whirr", 0))
 S.hit(close2 + 0.95, "lens_clink", g("lens_clink", -3))
-S.hit(END - 0.55 + 0.10, "paper_flip", g("paper_flip", -2))
+S.hit(END - 0.12, "paper_flip", g("paper_flip", -2))              # peak: the label peels away fastest at the very end

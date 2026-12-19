@@ -22,19 +22,21 @@ const IMGS = import.meta.glob('../img/*.jpg', { eager: true, query: '?url', impo
 const imgUrl = (name: string) => IMGS[`../img/${name}.jpg`];
 type C = CanvasRenderingContext2D;
 const RIG_IDS = RIGS.map((r) => r.id);
-/** the engine's own motion frames (batch/cloudlab/assets/jobs_motion_*.json: wind 14, lift 1.2, shear .8, swirl 1, 0.25 s apart), played through the motion beat; mv_0 is the first picture */
-const MV = ['mv_0', ...Array.from({ length: 20 }, (_, i) => `mvB_${String(i + 1).padStart(2, '0')}`)];
+/** the engine's own motion frames (batch/cloudlab/assets/jobs_motion_c.json: wind 24, lift 1.2, shear 2, swirl 1, 0.2 s apart), played through the motion beat; mv_0 is the first picture */
+const MV = ['mv_0', ...Array.from({ length: 20 }, (_, i) => `mvC_${String(i + 1).padStart(2, '0')}`)];
 const TEXKEYS = ['hero', ...RIG_IDS.map((i) => `v_light_${i}_1280`), 'p5_ellipsoids_a1', 'p5_ellipsoids_a05', 'p1_distance', 'p6_voxels', 'p2_erosion', 'p3_shadows', 'p4_reveal', ...MV,
   'v_fam_cumulus_gold_960', 'v_fam_cumulonimbus_dawn_960', 'v_fam_cirrus_alpine_960', 'v_fam_lenticular_moon_960', 'v_fam_mammatus_gold_960', 'v_fam_stratocumulus_silver_960', 'v_fam_supercell_storm_960', 'v_fam_sea_ember_960'];
 const FAM_IMG = ['v_fam_cumulus_gold_960', 'v_fam_cumulonimbus_dawn_960', 'v_fam_cirrus_alpine_960', 'v_fam_lenticular_moon_960', 'v_fam_mammatus_gold_960', 'v_fam_stratocumulus_silver_960', 'v_fam_supercell_storm_960', 'v_fam_sea_ember_960'];
 const M = 64;
 /** the eight family models: two rows of four on the platform (x, z) */
 const FAM_POS: [number, number][] = [[-60, -56], [-20, -56], [20, -56], [60, -56], [-60, 14], [-20, 14], [20, 14], [60, 14]];
+/** the family models lean a little toward the colour of their own render (the card above each one): a 45 % tint on the clay, in FAMS order */
+const FAM_TINT: [number, number, number][] = [[1.0, 0.94, 0.82], [1.0, 0.8, 0.88], [0.78, 0.92, 1.12], [0.74, 0.8, 1.08], [1.1, 0.94, 0.7], [0.9, 0.95, 1.02], [0.76, 0.9, 0.86], [1.14, 0.8, 0.66]];
 /** the picture panel of the lights and motion beats (16:9) */
 const PANEL = { x: 1016, y: 210, w: 840, h: 473 };
 /** the engine inputs the monitor's motion frames were rendered with (batch/cloudlab/assets/jobs_*.json), and the label under them */
-const MOT = { wind: 14, shear: 0.8, lift: 1.2, swirl: 1.0 };
-const MOT_TAG = 'ENGINE STILLS, 0.25 SECONDS APART';
+const MOT = { wind: 24, shear: 2, lift: 1.2, swirl: 1.0 };
+const MOT_TAG = 'ENGINE STILLS, 0.2 SECONDS APART';
 
 interface St {
   heroA: number; heroBlk: number; heroDis: number; heroPush: number;
@@ -80,14 +82,17 @@ export default class CloudVideo extends VoxLook {
       [this.ls(4) - 0.1, 'p5_ellipsoids_a1'], [T('blends', 0), 'p1_distance'], [this.ls(5) - 0.1, 'p6_voxels'], [T('carves', 0), 'p2_erosion'],
       [this.ls(6) - 0.1, 'p3_shadows'], [this.ls(7) - 0.1, 'p4_reveal'], [T('finish', 0), 'v_light_gold_1280'],
     ];
-    this.capY = 985;
+    this.capY = 1000;
   }
 
-  override capPlan(): number[][] { return []; }
-  /** the seven light names are on the picture panel already: the captions step back while they are said */
+  /** the caption cards cut on phrases (word counts per card, one list per spoken line; [] = the chunker's own cut): never "CLOUD | LAB", "THREE | MILLION", "NO | FRAME RATE" */
+  override capPlan(): number[][] {
+    return [[5, 5, 5, 3, 5], [], [], [3, 5, 3], [2, 4, 2, 3, 4], [2, 4, 4, 3, 6], [2, 4, 3, 3], [4, 5, 3, 5], [], [3, 5, 3, 4, 3, 5], [3, 4, 4, 2, 4, 3, 5, 5], [4, 5, 4, 5, 3], [3, 6, 6, 7]];
+  }
+  /** the seven light names are on the picture panel already (big, in the card): the captions step out of the way while they are said */
   override capFade(t: number) {
     const a = this.s('high') - 0.3, b = this.s('moonlight') + 0.9;
-    return 1 - 0.65 * clamp((t - a) / 0.25) * (1 - clamp((t - b) / 0.25));
+    return 1 - clamp((t - a) / 0.25) * (1 - clamp((t - b) / 0.25));
   }
 
   /** one faint layer of pixel clouds far behind the diorama: the sky is never an empty gradient (less under storm light) */
@@ -102,7 +107,8 @@ export default class CloudVideo extends VoxLook {
   }
   override flash(t: number) {
     const s0 = this.s('storm'), pk = (t0: number, a: number) => (t > t0 ? a * Math.pow(0.5, (t - t0) / 0.06) : 0);
-    return pk(s0 + 0.05, 1) + pk(s0 + 0.3, 0.7);
+    // two flashes in the lights beat, and one on each catch card as it thumps in
+    return pk(s0 + 0.05, 1) + pk(s0 + 0.3, 0.7) + pk(this.s('catch', -0.08), 0.6) + pk(this.s('webgl') - 0.1, 0.4) + pk(this.s('opaque') - 0.15, 0.4) + pk(this.s('realtime') - 0.15, 0.5);
   }
 
   async load() {
@@ -148,24 +154,35 @@ export default class CloudVideo extends VoxLook {
   }
 
   // ------------------------------------------------------------------ the light
-  rigAt(t: number): [number, number, number] {
-    // [time the new rig is fully "arrived" on the word, rig]; the change runs from 0.12 s before to 0.38 s after
-    const sched: [number, number][] = [
-      [0, 3], [this.s('high'), 0], [this.s('silver'), 1], [this.s('pastel'), 2], [this.s('golden'), 3], [this.s('afterglow'), 4], [this.s('storm'), 5], [this.s('moonlight'), 6], [this.s('stays'), 3],
+  rigSched(): [number, number][] {
+    // [time the new rig is fully "arrived", rig]; the change runs from 0.12 s before to 0.38 s after, so its midpoint is 0.13 s later. The word times are nudged so the midpoints
+    // fall on the eighth-note grid of the music (132 bpm, downbeat 0.3 s): the first one is the drop
+    return [
+      [0, 3], [this.s('high'), 0], [this.s('silver', -0.09), 1], [this.s('pastel', -0.11), 2], [this.s('golden', 0.07), 3], [this.s('afterglow', -0.06), 4], [this.s('storm', 0.04), 5], [this.s('moonlight', 0.08), 6], [this.s('stays', -0.05), 3],
       [this.s('catch', -0.2), 5], [this.ls(11) - 0.2, 3],
     ];
+  }
+  rigAt(t: number): [number, number, number] {
+    const sched = this.rigSched();
     let i = 0;
     for (let k = 1; k < sched.length; k++) if (t >= sched[k]![0] - 0.12) i = k;
     if (i === 0) return [3, 3, 0];
     const k = ease.inOutCubic(clamp((t - (sched[i]![0] - 0.12)) / 0.5));
     return [sched[i - 1]![1], sched[i]![1], k];
   }
+  /** when the rig showing at t arrived (the middle of its change): the name's letters ease in from there */
+  rigT(t: number): number {
+    const sched = this.rigSched();
+    let i = 0;
+    for (let k = 1; k < sched.length; k++) if (t >= sched[k]![0] - 0.12) i = k;
+    return sched[i]![0] + 0.13;
+  }
 
   // ------------------------------------------------------------------ the camera
   /** the lights / motion framing: an orbit around the cloud that keeps it in the left half (the picture panel owns the right) */
-  orbKey(t: number, deg: number, R = 108): CamKey {
+  orbKey(t: number, deg: number, R = 108, dx = -6): CamKey {
     const a = (deg * Math.PI) / 180, cx = -22, cy = 27, off = 34;
-    return { t, p: V3(cx + R * Math.sin(a), 42, R * Math.cos(a)), l: V3(cx + off * Math.cos(a), cy, -off * Math.sin(a)), f: 38, stop: false, roll: 0 };
+    return { t, p: V3(cx + R * Math.sin(a), 42, R * Math.cos(a)), l: V3(cx + off * Math.cos(a) + dx, cy, -off * Math.sin(a)), f: 38, stop: false, roll: 0 };
   }
   override shots(): CamKey[] {
     const L = (i: number) => this.ls(i), s = (k: string, d = 0) => this.s(k, d), nm = s('numbers');
@@ -177,29 +194,29 @@ export default class CloudVideo extends VoxLook {
       K(nm + 1.5, [-22, 31.4, 57.5], [-22, 30.3, 0], 40.5, true),
       // the pull-back to the diorama (the families), drifting on toward the lights orbit
       K(L(1) + 0.7, [2, 78, 150], [0, 4, -20], 40),
-      this.orbKey(s('keep') + 0.4, -10),
+      this.orbKey(s('keep') + 0.9, -10),
       this.orbKey(s('silver'), 0),
       this.orbKey(s('golden'), 8),
       this.orbKey(s('moonlight') - 0.3, 16),
-      this.orbKey(this.le(2) + 0.3, 22),
+      this.orbKey(this.le(2) + 0.3, 22, 108, -3),
       // the five stages
-      K(L(3) + 1.5, [8, 46, 96], [-2, 26, 0], 38),
+      K(L(3) + 1.5, [8, 46, 96], [1, 26, 0], 38),
       K(L(4) + 0.3, [-20, 38, 100], [-2, 26, 0], 38),
       K(L(5) + 0.3, [2, 40, 92], [2, 26, 0], 37),
       K(L(6) + 0.3, [-46, 34, 92], [-6, 26, 0], 38),
-      K(L(7) + 0.4, [-58, 34, 78], [14, 24, -8], 40),
+      K(L(7) + 0.4, [-63.8, 34.8, 84.9], [14, 24, -8], 40),
       K(L(8) + 0.2, [30, 36, 98], [16, 24, -2], 36),
       // "picture" covers the frame; the camera slips to the motion framing underneath
       this.orbKey(s('thats') + 0.6, -22),
       this.orbKey(s('swirl') + 1.0, -8),
-      // the catch: the cards own the left, the storm-lit cloud sits right of centre
-      K(L(10), [-46, 36, 96], [-48, 26, 0], 38),
-      K(s('open') - 0.3, [-44, 36, 98], [-46, 26, 0], 38),
-      // try it: the camera comes to the monitor, the terminal is on its screen
-      K(s('copy') + 0.3, [34, 23, 56], [34, 22, -6], 36, true),
-      K(L(12) - 0.2, [34, 23, 56], [34, 22, -6], 36, true),
-      K(L(12) + 3.2, [6, 44, 150], [4, 34, -4], 38),
-      K(this.ctx.end, [-2, 48, 164], [2, 38, -4], 38),
+      // the catch: the cards own the left 45 %, the storm-lit cloud sits in the right 55 % inside the margins (the camera is far enough back for its 80-unit width), a slow 6 % push
+      K(L(10), [-50, 36, 126], [-54, 26, 0], 38, true),
+      K(s('open') - 0.5, [-47, 36, 118], [-51, 26, 0], 38, true),
+      // try it: the camera comes to the monitor, the terminal is on its screen, a slow push through the beat
+      K(s('copy') + 0.3, [34, 23, 61], [34, 22, -6], 36, true),
+      K(L(12) - 0.5, [34, 23, 58], [34, 22, -6], 35, true),
+      K(L(12) + 2.6, [6, 44, 150], [10, 34, -4], 38),
+      K(this.ctx.end, [-2, 48, 164], [8, 38, -4], 38),
     ];
   }
 
@@ -213,11 +230,11 @@ export default class CloudVideo extends VoxLook {
     let blk = 1; for (const [d, b] of steps) if (t >= nm + d) blk = b;
     const dis = clamp((t - (nm + 0.55)) / 1.0);
     const le2 = this.le(2), sweepEnd = s('cells') + 0.5;
-    const eroGrow = keys(t, [[0, 0], [nm + 0.1, 0], [nm + 1.4, 1, ease.outCubic], [L(1), 1], [L(1) + 0.7, 0, ease.inCubic], [L(2), 0], [L(2) + 1.3, 1, ease.outCubic], [L(4) - 0.1, 1], [L(4) + 0.7, 0, ease.inCubic], [L(5), 0], [L(5) + 0.05, 1]]);
+    const eroGrow = keys(t, [[0, 0], [nm + 0.1, 0], [nm + 1.4, 1, ease.outCubic], [L(1), 1], [L(1) + 0.7, 0, ease.inCubic], [this.le(1) + 0.05, 0], [L(2) + 1.3, 1, ease.outCubic], [L(4) - 0.1, 1], [L(4) + 0.7, 0, ease.inCubic], [L(5), 0], [L(5) + 0.05, 1], [s('demo') + 0.2, 1], [s('copy'), 0, ease.inCubic], [L(12) + 0.1, 0], [L(12) + 1.0, 1, ease.outCubic]]);
     const scaGrow = keys(t, [[0, 0], [L(4) - 0.05, 0], [L(4) + 3.1, 1, ease.outCubic], [sweepEnd, 1], [sweepEnd + 0.01, 0]]);
     const mixCol = keys(t, [[0, 1], [s('blends'), 1], [s('blends') + 1.1, 0]]);
     const heat = keys(t, [[0, 0], [s('smaller') - 0.3, 0], [s('smaller') + 0.4, 1, ease.outCubic], [L(7) - 0.4, 1], [L(7) + 0.3, 0]]);
-    const fam = FAMS.map((_, i) => keys(t, [[0, 0], [s('eight') + 0.18 * i, 0], [s('eight') + 0.18 * i + 0.8, 1, ease.outCubic], [this.le(1) + 0.2, 1], [this.le(1) + 0.7, 0, ease.inCubic]]));
+    const fam = FAMS.map((_, i) => keys(t, [[0, 0], [s('eight') + 0.18 * i, 0], [s('eight') + 0.18 * i + 0.8, 1, ease.outCubic], [this.le(1) - 0.2, 1], [this.le(1) + 0.2, 0, ease.inOutCubic]]));
     const orbs = RIGS.map((_, i) => keys(t, [[0, 0], [s('seven') + 0.14 * i, 0], [s('seven') + 0.14 * i + 0.5, 1, ease.outBack], [this.le(1) + 0.1, 1], [this.le(1) + 0.5, 0, ease.inCubic]]));
     // the four inputs, each one a visible motion of the voxel cloud within 0.3 s of its word: wind sways it, shear leans the top, lift bobs it, swirl turns it
     const upf = s('upfront');
@@ -262,7 +279,7 @@ export default class CloudVideo extends VoxLook {
     if (t >= L(4) && t < s('blends')) { a = 'p5_ellipsoids_a05'; b = 'p5_ellipsoids_a1'; mix = ease.inOutCubic(clamp((t - L(4) - 0.5) / 3.2)); pix = i > 0 && t - L(4) < 0.3 ? pix : 1; }
     // stage 4: the monitor turns toward the cloud and becomes the pixel grid the rays go through: 16 x 9 blocks arrive in random order
     const r0 = s('every') - 0.5, r1 = s('adds') + 0.9;
-    rot = keys(t, [[0, -0.2], [L(7) - 0.2, -0.2], [L(7) + 0.7, -1.05, ease.inOutCubic], [s('thats') + 0.5, -1.05], [s('open') - 0.4, 0]]);
+    rot = keys(t, [[0, -0.2], [L(7) - 0.2, -0.2], [L(7) + 0.7, -1.05, ease.inOutCubic], [s('light8'), -1.05], [s('thats') - 0.4, -0.3, ease.inOutCubic], [s('thats') + 0.5, -0.3], [s('open') - 0.4, 0]]);
     if (t >= r0 && t < s('thats')) {
       a = b = 'v_light_gold_1280'; mix = 0; reveal = clamp((t - (s('every') + 0.1)) / (r1 - s('every') - 0.1));
       pix = 60;
@@ -286,7 +303,10 @@ export default class CloudVideo extends VoxLook {
       const dp2 = t - (this.ls(12) + 0.3);
       pix = dp2 < 0.26 ? 1 + 47 * Math.pow(1 - dp2 / 0.26, 2) : 1;
     }
-    return { a, b, mix, pix, reveal, crop, bright: 1.15, flash, rot, scan };
+    // the terminal's screen glows for a moment as each command ends and each line of the README's code pops in
+    let glow = 0;
+    if (a === 'term') for (const tt of [s('folder') + 0.3, s('http') + 0.5, s('call') - 0.1, s('call') + 0.02, s('call') + 0.25, s('call') + 0.55, s('functions') - 0.05, s('functions') + 0.3]) if (t > tt) glow = Math.max(glow, Math.pow(0.5, (t - tt) / 0.07));
+    return { a, b, mix, pix, reveal, crop, bright: 1.15 + 0.15 * glow, flash, rot, scan };
   }
 
   // ------------------------------------------------------------------ 3D
@@ -301,7 +321,9 @@ export default class CloudVideo extends VoxLook {
     // the four inputs move the cloud: shear leans the top, wind sways it, lift raises and bobs it, swirl turns it
     for (const m of [E, S]) { m.uniforms.uTime!.value = t; (m.uniforms.uDrift!.value as THREE.Vector3).set(st.drift[0] * 10, 0.22 + st.drift[1] * 1.2, st.wind * 5); }
     const sw = st.swirl * 0.5 * Math.sin(t * 0.9), lift = st.drift[1] * 3 * (0.5 + 0.5 * Math.sin(t * 1.2));
-    for (const m of [this.meshEro, this.meshSca]) { m.rotation.y = sw; m.position.y = this.cloudBase.y + lift; }
+    // the catch: the storm-lit cloud turns slowly on its base, so the ten seconds of cards are not a still life
+    const cat = 0.07 * Math.sin(0.5 * (t - this.s('catch'))) * clamp((t - (this.s('catch') - 0.2)) / 0.6) * (1 - clamp((t - (this.s('open') - 0.5)) / 0.6));
+    for (const m of [this.meshEro, this.meshSca]) { m.rotation.y = sw + cat; m.position.y = this.cloudBase.y + lift; }
     // the erosion front (stage 2): the coarse blocks are carved into the fine voxels along a travelling edge
     const e0 = this.s('erosion') + 0.2, e1 = this.s('cells') + 0.4, swOn = t >= this.ls(5) - 0.2 && t < e1 + 0.4;
     const front = lerp(this.swRange[0] - 4, this.swRange[1] + 4, ease.inOutCubic(clamp((t - e0) / (e1 - e0))));
@@ -311,13 +333,15 @@ export default class CloudVideo extends VoxLook {
       u.uDensK!.value = mode === 1 ? st.densK : 0;
       u.uFlash!.value = this.flash(t) * 0.45;
     }
-    // family models: two rows of four on the platform
+    // family models: two rows of four on the platform; on the way out they shrink as whole models (no voxel collapse), the cards having gone first
+    const famExit = t > this.le(1) - 0.3;
     this.fam.forEach((f, i) => {
       const g = st.fam[i]!;
       f.mesh.visible = g > 0.002;
-      f.mesh.scale.setScalar(f.scale);
+      f.mesh.scale.setScalar(f.scale * (famExit ? Math.max(0.001, g) : 1));
       f.mesh.position.set(FAM_POS[i]![0], 0, FAM_POS[i]![1]);
-      const u = (f.mesh.material as THREE.ShaderMaterial).uniforms; u.uGrow!.value = g; u.uTime!.value = t;
+      const u = (f.mesh.material as THREE.ShaderMaterial).uniforms; u.uGrow!.value = famExit ? 1 : g; u.uTime!.value = t;
+      (u.uTint!.value as THREE.Vector3).set(...FAM_TINT[i]!); u.uTintK!.value = 0.45;
     });
     // the shadow of whichever cloud is showing: painted once per frame time (the sub-frames of a frame share it)
     const tc = Math.round(t * 30) / 30;
@@ -351,8 +375,8 @@ export default class CloudVideo extends VoxLook {
   covered(t: number) {
     const nm = this.s('numbers');
     if (t < nm + 0.5) return true;
-    if (t > this.s('thats') + 0.33 && t < this.s('moves') - 0.05) return true;
-    if (t > this.ctx.end - 1.5) return true;
+    if (t > this.s('thats') + 0.12 && t < this.s('moves') - 0.05) return true;
+    if (t > this.ctx.end - 1.3) return true;
     return false;
   }
   /** 3D line work: the volume's box, the sun beams of stage 3, the rays of stage 4 */
@@ -434,18 +458,25 @@ export default class CloudVideo extends VoxLook {
     this.captions(c, t);
     this.tags(c, t);
     const s = (k: string) => this.s(k);
-    subscribe(c, t, s('subscribe') - 0.1, Math.min(s('subscribe') + 3.3, this.ctx.end - 2.3), { x: W / 2, y: 770, s: 0.92, dark: true });
+    subscribe(c, t, s('subscribe') - 0.1, Math.min(s('subscribe') + 3.3, this.ctx.end - 2.45), { x: W - M - 280, y: 882, s: 0.65, dark: true });
+    // the channel's small mid-video reminder: top-left, the one quiet corner after the picture has landed and the four sliders have settled (the bell chime falls in the pause after "clouds.")
+    const m0 = s('swirl') - 0.3;
+    subscribe(c, t, m0, m0 + 2.5, { x: M + 181, y: 100, s: 0.42, dark: true });
   }
 
   /** a few pixel sparkles drifting up: the air is never still */
   sparkles(c: C, t: number) {
-    if (t < this.s('numbers') + 1.0 || t > this.ctx.end - 2.3 || t > this.s('open') - 0.4 || this.covered(t)) return;
+    // none over a real picture (the growing / shrinking full-frame render) or on the terminal; they ramp out and in (0.2 s) around those, and come back with the outro
+    const gaps: [number, number][] = [[this.s('thats') - 0.25, this.s('moves') + 0.9], [this.s('open') - 0.4, this.ls(12) + 0.3]];
+    let sa = clamp((t - (this.s('numbers') + 1.0)) / 0.4) * (1 - clamp((t - (this.ctx.end - 2.4)) / 0.3));
+    for (const [g0, g1] of gaps) { if (t >= g1) sa *= clamp((t - g1) / 0.25); else if (t > g0 - 0.2) sa *= 1 - clamp((t - (g0 - 0.2)) / 0.2); }
+    if (sa <= 0.01 || this.covered(t)) return;
     c.save();
     const cols = [BUTTER, MINT, BONE, CORAL];
     for (let i = 0; i < 46; i++) {
       const sp = 14 + 22 * hash(i, 1), x = (hash(i, 2) * W + t * (6 + 10 * hash(i, 3))) % W, y = (H + 40 - ((hash(i, 4) * H + t * sp) % (H + 80)));
       const tw = 0.5 + 0.5 * Math.sin(t * (1.5 + 2 * hash(i, 5)) + i), sz = 3 + Math.floor(hash(i, 6) * 3) * 2;
-      c.globalAlpha = 0.18 + 0.4 * tw * hash(i, 7);
+      c.globalAlpha = (0.18 + 0.4 * tw * hash(i, 7)) * sa;
       c.fillStyle = cols[i % 4]!;
       c.fillRect(Math.round(x), Math.round(y), sz, sz);
     }
@@ -465,27 +496,35 @@ export default class CloudVideo extends VoxLook {
   /** "that's the picture": the real render grows out of the monitor to fill the frame, holds for a second, then shrinks into the picture panel on "It moves, too" */
   hero2(c: C, t: number) {
     const img = this.heroImg, s = (k: string) => this.s(k);
-    const g0 = s('thats') - 0.25, g1 = s('thats') + 0.3, h0 = s('moves') - 0.1, h1 = s('moves') + 0.9;
+    const g0 = s('thats') - 0.25, g1 = s('thats') + 0.05, h0 = s('moves') - 0.1, h1 = s('moves') + 0.9;
     if (!img || t < g0 || t > h1) return;
     const grow = t < h0, k = grow ? ease.inOutCubic(clamp((t - g0) / (g1 - g0))) : 1 - ease.inOutCubic(clamp((t - h0) / (h1 - h0)));
     const from = grow ? this.monRect() : PANEL;
-    const rx = lerp(from.x, 0, k), ry = lerp(from.y, 0, k), rw = lerp(from.w, W, k), rh = lerp(from.h, H, k);
+    // the picture lands on "that's" and holds for just over a second, pushing in 2.5% so it is never dead; the shrink starts from the pushed frame
+    const push = 0.025 * ease.inOutQuad(clamp((t - g1) / (h0 - g1)));
+    // the landing is drawn 2 px oversize so no hairline of the diorama shows at the picture's edges
+    const full = { x: (-push * W) / 2 - 2, y: (-push * H) / 2 - 2, w: W * (1 + push) + 4, h: H * (1 + push) + 4 };
+    const rx = lerp(from.x, full.x, k), ry = lerp(from.y, full.y, k), rw = lerp(from.w, full.w, k), rh = lerp(from.h, full.h, k);
     c.save();
     // a picture frame around it while it is small; the shrink lands on the panel's own frame
     if (k < 0.97) { c.globalAlpha = 1 - k; pxPanel(c, rx - 10, ry - 10, rw + 20, rh + 20, { fill: INK, line: grow ? BUTTER : MINT, g: 6 }); c.globalAlpha = 1; }
     c.drawImage(img, rx, ry, rw, rh);
     // the landing: a flash
-    const fl = grow && t > g1 - 0.1 ? Math.pow(0.5, Math.max(0, t - (g1 - 0.1)) / 0.09) : 0;
+    const fl = grow && t > g1 - 0.03 ? Math.pow(0.5, Math.max(0, t - (g1 - 0.03)) / 0.09) : 0;
     if (fl > 0.02) { c.globalAlpha = 0.35 * fl; c.fillStyle = '#FFF4E6'; c.fillRect(0, 0, W, H); }
     c.restore();
   }
 
   /** the last picture is the first one: the real cloud grows out of the monitor, fills the frame and holds, clean (the bookend of the hook) */
   heroEnd(c: C, t: number) {
-    const img = this.heroImg, end = this.ctx.end, t0 = end - 2.2;
+    // title, pill, tags and captions are gone by end-2.1: the picture grows out of a clean diorama and holds for the last 1.3 s
+    const img = this.heroImg, end = this.ctx.end, t0 = end - 1.95;
     if (!img || t < t0) return;
-    const k = ease.inOutCubic(clamp((t - t0) / 0.7)), from = this.monRect();
-    const rx = lerp(from.x, 0, k), ry = lerp(from.y, 0, k), rw = lerp(from.w, W, k), rh = lerp(from.h, H, k);
+    const k = ease.inOutCubic(clamp((t - t0) / 0.65)), from = this.monRect();
+    // a slow settle through the hold (1.5% -> 0): the picture is never frozen and the very last frame is exactly the first one
+    const push = 0.015 * (1 - ease.inOutQuad(clamp((t - (t0 + 0.4)) / (end - (t0 + 0.4)))));
+    const full = { x: (-push * W) / 2, y: (-push * H) / 2, w: W * (1 + push), h: H * (1 + push) };
+    const rx = lerp(from.x, full.x, k), ry = lerp(from.y, full.y, k), rw = lerp(from.w, full.w, k), rh = lerp(from.h, full.h, k);
     c.save(); c.globalAlpha = clamp((t - t0) / 0.15);
     c.drawImage(img, rx, ry, rw, rh);
     c.restore();
@@ -494,9 +533,10 @@ export default class CloudVideo extends VoxLook {
   /** five tabs, the stage readouts, the project's own pass label under the monitor */
   hudStages(c: C, t: number) {
     const L = (i: number) => this.ls(i), s = (k: string) => this.s(k);
-    const t0 = s('stages') - 0.35, t1 = s('thats') - 0.15;
-    if (t < t0 || t > t1 + 0.4) return;
-    const out = 1 - clamp((t - t1) / 0.4);
+    const t0 = s('stages') - 0.35, t1 = s('thats') - 0.3;
+    if (t < t0 || t > t1 + 0.2) return;
+    // the HUD is gone before the picture slams in (it lands at thats+0.05): eased out over 0.2 s
+    const out = 1 - ease.inCubic(clamp((t - t1) / 0.2));
     const names = ['SCAFFOLD', 'EROSION', 'LIGHT', 'RAY MARCH', 'FINISH'], st = this.st.stage;
     const gap = 10, cw = (W - 2 * M - gap * 4) / 5;
     c.save(); c.globalAlpha = out;
@@ -508,8 +548,12 @@ export default class CloudVideo extends VoxLook {
       pxPanel(c, x, y, cw, 84, { fill: active ? BUTTER : done ? 'rgba(110,231,216,0.2)' : 'rgba(36,27,58,0.88)', line: active ? BONE : done ? MINT : GRAPH });
       const ink = active ? INK : done ? MINT : ASH;
       pxText(c, String(i + 1), x + 24, y + 22, 6, ink);
-      pxText(c, n, x + 24 + 6 * 6 + 14, y + 29, 4, ink, { tracking: 1 });
-      if (done) pxText(c, '✓', x + cw - 52, y + 22, 5, MINT);
+      pxText(c, n, x + 24 + 6 * 6 + 14, y + 29, 4, ink, {
+        tracking: 1,
+        // the active tab's name types its letters in when its stage begins
+        per: active ? (j) => { const kk = clamp((t - L(4 + i) - j * 0.025) / 0.18); return { dy: (1 - ease.outBack(kk)) * -1.2, a: clamp(kk * 3) }; } : undefined,
+      });
+      if (done) pxText(c, '✓', x + cw - 40, y + 22, 5, MINT);
       c.restore();
     });
     // the readout of the stage
@@ -518,8 +562,9 @@ export default class CloudVideo extends VoxLook {
     type RO = { label: string; value: string; cell: number; col: string; sub?: string; a?: number; punch?: number };
     const strip = (items: RO[]) => {
       let x = W - M;
+      const swap = 1 - this.numeralHide(t);
       for (const it of [...items].reverse()) {
-        const r = readout(c, it.label, it.value, x, 168, { cell: it.cell, align: 'right', col: it.col, sub: it.sub, a: it.a, punch: it.punch, fill: A });
+        const r = readout(c, it.label, it.value, x, 168, { cell: it.cell, align: 'right', col: it.col, sub: it.sub, a: (it.a ?? 1) * swap, punch: it.punch, fill: A });
         x -= r.w + 14;
       }
     };
@@ -533,7 +578,7 @@ export default class CloudVideo extends VoxLook {
     } else if (st === 3) {
       strip([{ label: 'LIGHT CACHE', value: '96 × 72 × 96', cell: 6, col: BUTTER }, { label: 'CELLS', value: '663,552', cell: 6, col: BONE }]);
     } else if (st === 4) {
-      strip([{ label: 'ONE RAY PER PIXEL', value: '16 × 9', cell: 6, col: MINT, sub: 'ILLUSTRATION: 144 RAYS' }]);
+      strip([{ label: 'RAY GRID (ILLUSTRATION)', value: '16 × 9 = 144', cell: 6, col: MINT, sub: 'REAL FRAME: ONE PER PIXEL' }]);
     } else if (st === 5) {
       const items: [string, number][] = [['LIGHT SHAFTS', s('shafts')], ['BLOOM', s('bloom')], ['GRAIN', s('grain')]];
       const live: RO[] = [];
@@ -543,6 +588,20 @@ export default class CloudVideo extends VoxLook {
       });
       strip(live);
     }
+    // colour keys for the two false-colour views (the same ramps as the shader): the density mask, then the sun reaching each cell
+    const key = (lab: [string, string], stops: string[], ka: number) => {
+      if (ka <= 0.01) return;
+      c.save(); c.globalAlpha *= ka;
+      const w = 240, x = M, y = 160, g = c.createLinearGradient(x, 0, x + w, 0);
+      stops.forEach((col, i) => g.addColorStop(i / (stops.length - 1), col));
+      pxPanel(c, x - 10, y - 10, w + 20, 70, { fill: 'rgba(36,27,58,0.9)', line: GRAPH, g: 4 });
+      c.fillStyle = g; c.fillRect(x, y, w, 16);
+      pxText(c, lab[0], x, y + 26, 4, ASH, { tracking: 1 });
+      pxText(c, lab[1], x + w, y + 26, 4, ASH, { align: 'right', tracking: 1 });
+      c.restore();
+    };
+    key(['THIN', 'DENSE'], ['#38339E', '#EB6185', '#FFD161'], ease.outCubic(clamp((t - (s('dense') - 0.1)) / 0.3)) * (1 - clamp((t - (s('dense') + 2.2)) / 0.4)));
+    key(['SHADE', 'SUN'], ['#0D0824', '#9E1F66', '#FF6B33', '#FFEB8C'], ease.outCubic(clamp((t - (s('smaller') - 0.1)) / 0.3)) * (1 - clamp((t - (L(7) - 0.3)) / 0.3)));
     c.restore();
     // the engine's own pass label (the studio panel's names, examples/experiences.mjs)
     const lab: [number, string][] = [
@@ -552,64 +611,82 @@ export default class CloudVideo extends VoxLook {
     let cur = -1; lab.forEach((l, i) => { if (t >= l[0] - 0.1) cur = i; });
     if (cur >= 0 && t < s('every') - 0.4) {
       const [t00, name] = lab[cur]!;
-      const k = clamp((t - t00 + 0.1) / 0.25);
+      const k = clamp((t - t00 + 0.1) / 0.25) * (1 - clamp((t - (s('every') - 0.6)) / 0.2));
       c.save(); c.globalAlpha = k * out;
       pxTag(c, `ENGINE ${name}`, W - M, 892, { align: 'right', col: BUTTER });
       c.restore();
     }
   }
 
-  /** hero numerals: the number being said pops big for about a second (stages 1 to 4), then settles into the small readout */
-  hudNumerals(c: C, t: number) {
+  /** hero numerals: the number being said pops big for about a second (stages 1 to 4) in the place of the small readouts, then those come back: [time, value, label, colour, cell, sub] */
+  numerals(): [number, string, string, string, number, string?][] {
     const s = (k: string) => this.s(k);
-    const items: [number, string, string, string, string?][] = [
-      [s('225') - 0.05, '225', 'ELLIPSOIDS', CORAL, 'CUMULUS · SEED 18'], [s('cells') - 0.1, '2,867,200', 'DENSITY CELLS', BUTTER, '160 × 112 × 160'],
-      [s('smaller') + 0.15, '96 × 72 × 96', 'LIGHT CACHE', BONE, '663,552 CELLS'], [s('pixel') - 0.05, '16 × 9 = 144', 'RAYS', MINT, 'ONE PER PIXEL (ILLUSTRATION)'],
+    return [
+      [s('225') - 0.05, '225', 'ELLIPSOIDS', CORAL, 14, 'CUMULUS · SEED 18'], [s('cells') - 0.1, '2,867,200', 'DENSITY CELLS', BUTTER, 14],
+      [s('smaller') + 0.15, '96 × 72 × 96', 'LIGHT CACHE', BONE, 11], [s('pixel') - 0.05, '16 × 9 = 144', 'RAYS (ILLUSTRATION)', MINT, 11, 'REAL FRAME: ONE PER PIXEL'],
     ];
-    for (const [t0, v, label, col, sub] of items) {
+  }
+  /** 0..1: how much of the small stage readouts a hero numeral replaces right now (they swap, never stack) */
+  numeralHide(t: number) {
+    let h = 0;
+    for (const [t0] of this.numerals()) { const u = t - t0; h = Math.max(h, clamp(u / 0.08) * (1 - clamp((u - 1.1) / 0.1))); }
+    return h;
+  }
+  hudNumerals(c: C, t: number) {
+    this.numerals().forEach(([t0, v, label, col, cell, sub], i) => {
       const u = t - t0;
-      if (u < 0 || u > 1.3) continue;
-      const k = ease.outBack(clamp(u / 0.3)), out = 1 - clamp((u - 0.9) / 0.4);
-      readout(c, label, v, M, 300, { cell: 14, lcell: 4, col, sub, a: clamp(k * 2) * out, punch: 0.8 + 0.2 * k, fill: 'rgba(36,27,58,0.9)' });
-    }
+      if (u < 0 || u > 1.25) return;
+      const k = ease.outBack(clamp(u / 0.3)), out = 1 - clamp((u - 0.95) / 0.2);
+      // top right, where the small readouts sit (over sky, clear of the carving cloud); the ray-march one top left, clear of the monitor and its rays
+      readout(c, label, v, i === 3 ? M : W - M, 168, {
+        cell, lcell: 4, align: i === 3 ? 'left' : 'right', col, sub, a: clamp(k * 2) * out, punch: 0.8 + 0.2 * k, fill: 'rgba(36,27,58,0.92)',
+        // the digits arrive one after another (a roll, not a block)
+        per: (j) => { const kk = clamp((u - 0.03 * j - 0.02) / 0.22); return { dy: (1 - ease.outBack(kk)) * -0.9, a: clamp(kk * 3), s: 0.7 + 0.3 * ease.outBack(kk) }; },
+      });
+    });
   }
 
   /** wind / shear / lift / swirl sliders under the picture panel (the README's ranges, the values the engine frames were rendered with) and the "no fluid solver" card */
   hudMoves(c: C, t: number) {
     const s = (k: string) => this.s(k);
-    const t0 = s('moves') - 0.1, t1 = this.le(9) + 0.3;
+    // the sliders arrive once the shrinking picture has landed in the panel
+    const t0 = s('moves') + 0.85, t1 = this.le(9) + 0.3;
     if (t < t0 || t > t1) return;
     const a = clamp((t - t0) / 0.25) * (1 - clamp((t - (t1 - 0.4)) / 0.4));
     c.save(); c.globalAlpha = a;
     const rows: [string, [string, string], number, number, number, number][] = [
       ['WIND', ['0', '24'], s('wind'), 0, 24, MOT.wind], ['SHEAR', ['-2', '2'], s('shear'), -2, 2, MOT.shear], ['LIFT', ['0', '2'], s('lift'), 0, 2, MOT.lift], ['SWIRL', ['0', '2'], s('swirl'), 0, 2, MOT.swirl],
     ];
-    const P = PANEL, y0 = P.y + P.h + 16, colW = 200, gap = 13;
-    pxPanel(c, P.x - 10, y0, P.w + 20, 146, { fill: 'rgba(36,27,58,0.92)', line: GRAPH });
-    pxText(c, 'ILLUSTRATION: UI MOCK-UP · REAL SETTINGS', P.x + 6, y0 + 12, 3, BUTTER, { tracking: 1 });
+    const P = PANEL, y0 = P.y + P.h + 16, colW = 184, gap = 34;
+    pxPanel(c, P.x - 10, y0, P.w + 20, 150, { fill: 'rgba(36,27,58,0.92)', line: GRAPH });
+    pxText(c, 'ILLUSTRATION: UI MOCK-UP · REAL SETTINGS', P.x + 6, y0 + 10, 3, BUTTER, { tracking: 1 });
+    // each slider breathes with the motion of the voxel cloud it drives (the same phases as mid())
+    const phase = [Math.sin(t * 0.7), 0, 0.5 + 0.5 * Math.sin(t * 1.2), Math.sin(t * 0.9)];
     rows.forEach(([n, rg, tt, lo, hi, val], i) => {
-      const x = P.x + 6 + i * (colW + gap), k = ease.outCubic(clamp((t - tt + 0.1) / 0.5)), on = t >= tt - 0.1, v = (val - lo) / (hi - lo), r = x + colW - 6;
-      pxText(c, n, x, y0 + 44, 4, on ? BONE : ASH, { tracking: 1 });
-      c.fillStyle = 'rgba(255,244,230,0.18)'; c.fillRect(x, y0 + 84, colW - 6, 12);
-      c.fillStyle = on ? [CORAL, MINT, BUTTER, ROSE][i]! : GRAPH; c.fillRect(x, y0 + 84, (colW - 6) * v * k, 12);
-      c.fillStyle = BONE; c.fillRect(x + (colW - 6) * v * k - 7, y0 + 76, 14, 28);
-      // the range under the ends of the slider, the value between them
-      pxText(c, rg[0], x, y0 + 112, 3, ASH);
-      pxText(c, rg[1], r, y0 + 112, 3, ASH, { align: 'right' });
-      if (on) pxText(c, String(val), (x + r) / 2, y0 + 108, 4, BUTTER, { align: 'center' });
+      const x = P.x + 6 + i * (colW + gap), k = ease.outCubic(clamp((t - tt + 0.1) / 0.5)), on = t >= tt - 0.1, v = (val - lo) / (hi - lo), r = x + colW - 6, w = colW - 6;
+      const live = on ? phase[i]! : 0;
+      pxText(c, n, x, y0 + 38, 5, on ? BONE : ASH, { tracking: 1 });
+      c.fillStyle = 'rgba(255,244,230,0.18)'; c.fillRect(x, y0 + 84, w, 12);
+      c.fillStyle = on ? [CORAL, MINT, BUTTER, ROSE][i]! : GRAPH; c.globalAlpha = a * (0.82 + 0.18 * Math.abs(live)); c.fillRect(x, y0 + 84, w * v * k, 12); c.globalAlpha = a;
+      c.fillStyle = BONE; c.fillRect(x + w * v * k - 7, y0 + 76 + Math.round(live * 3), 14, 28);
+      // the range under the ends of the slider (small), the value between them
+      pxText(c, rg[0], x, y0 + 114, 3, ASH);
+      pxText(c, rg[1], r, y0 + 114, 3, ASH, { align: 'right' });
+      if (on) pxText(c, String(val), (x + r) / 2, y0 + 110, 4, BUTTER, { align: 'center' });
     });
-    // "no fluid solver": a coordinate grid warped by a time-varying field
+    // "no fluid solver": a coordinate mesh warped by a time-varying field (lines, so the distortion reads)
     const k2 = clamp((t - s('upfront') + 0.1) / 0.3);
     if (k2 > 0) {
       c.globalAlpha = a * k2;
-      const px = W - M - 700, py = 200, ph = 470;
+      const px = W - M - 700, py = 82, ph = 372;
       pxPanel(c, px, py, 700, ph, { fill: 'rgba(36,27,58,0.93)', line: ROSE });
-      const cols = 20, rws = 9, gx = px + 60, gy = py + 196, cw = 29, ch = 24;
-      for (let j = 0; j <= rws; j++) for (let i = 0; i <= cols; i++) {
-        const wx = Math.sin(t * 1.3 + j * 0.55 + i * 0.12) * 7 * k2, wy = Math.sin(t * 1.1 + i * 0.5 + j * 0.2) * 6 * k2;
-        c.fillStyle = (i + j) % 7 === 0 ? BUTTER : MINT; c.globalAlpha = a * k2 * ((i + j) % 7 === 0 ? 1 : 0.55);
-        c.fillRect(gx + i * cw + wx - 2, gy + j * ch + wy - 2, 5, 5);
-      }
+      const cols = 20, rws = 6, gx = px + 60, gy = py + 196, cw = 29, ch = 25;
+      const pt = (i: number, j: number): [number, number] => [gx + i * cw + Math.sin(t * 1.3 + j * 0.55 + i * 0.12) * 11 * k2, gy + j * ch + Math.sin(t * 1.1 + i * 0.5 + j * 0.2) * 9 * k2];
+      c.lineWidth = 2; c.strokeStyle = MINT; c.globalAlpha = a * k2 * 0.6;
+      for (let j = 0; j <= rws; j++) { c.beginPath(); for (let i = 0; i <= cols; i++) { const [x, y] = pt(i, j); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+      for (let i = 0; i <= cols; i++) { c.beginPath(); for (let j = 0; j <= rws; j++) { const [x, y] = pt(i, j); if (j) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+      c.fillStyle = BUTTER; c.globalAlpha = a * k2;
+      for (let j = 0; j <= rws; j++) for (let i = 0; i <= cols; i++) if ((i + j) % 7 === 0) { const [x, y] = pt(i, j); c.fillRect(x - 3, y - 3, 7, 7); }
       c.globalAlpha = a * k2;
       pxText(c, 'NO FLUID SOLVER', px + 30, py + 28, 5, BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7 });
       // the strike through "FLUID SOLVER"
@@ -618,17 +695,17 @@ export default class CloudVideo extends VoxLook {
       const kw = clamp((t - s('warp') + 0.1) / 0.3);
       pxText(c, 'README: TIME-VARYING', px + 30, py + 100, 4, MINT, { alpha: kw });
       pxText(c, 'COORDINATE FIELD', px + 30, py + 142, 4, MINT, { alpha: kw });
-      pxTag(c, 'ILLUSTRATION', px + 700 - 18, py + ph - 52, { align: 'right', col: BUTTER });
+      pxTag(c, 'ILLUSTRATION', px + 700 - 18, py - 18, { align: 'right', col: BUTTER, cell: 3 });
     }
     // the picture panel's pictures are real engine renders, a fraction of a second apart
-    if (this.st.panel > 0.5) pxTag(c, MOT_TAG, W - M, 70, { align: 'right', col: BUTTER });
+    if (this.st.panel > 0.5) pxTag(c, MOT_TAG, W - M, 70, { align: 'right', col: BUTTER, a: clamp((t - (s('moves') + 0.85)) / 0.2) });
     c.restore();
   }
 
   /** the catch: the engine's own error text, an opaque picture on a checkerboard, no frame rate */
   hudCatch(c: C, t: number) {
     const s = (k: string) => this.s(k), L = (i: number) => this.ls(i);
-    const t0 = s('catch') - 0.1, t1 = L(11) - 0.2;
+    const t0 = s('catch') - 0.1, t1 = L(11) + 0.1;
     if (t < t0 || t > t1 + 0.4) return;
     const out = 1 - clamp((t - t1) / 0.4);
     c.save(); c.globalAlpha = out;
@@ -644,7 +721,7 @@ export default class CloudVideo extends VoxLook {
     };
     // 1: WebGL 2 only: the engine's own error text
     {
-      const x = M, y = 168, w = 800, h = 206, end = card(x, y, w, h, s('webgl') - 0.1, CORAL);
+      const x = M, y = 168, w = 800, h = 198, end = card(x, y, w, h, s('webgl') - 0.1, CORAL);
       if (end) {
         pxText(c, 'WEBGL 2 ONLY', x + 26, y + 22, 6, CORAL, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7 });
         c.font = font(F.mono(500), 25); c.fillStyle = BONE; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
@@ -656,7 +733,7 @@ export default class CloudVideo extends VoxLook {
     }
     // 2: opaque, sky included: the picture over a transparency checkerboard hides it
     {
-      const x = M, y = 392, w = 800, h = 232, end = card(x, y, w, h, s('opaque') - 0.15, MINT);
+      const x = M, y = 392, w = 800, h = 224, end = card(x, y, w, h, s('opaque') - 0.15, MINT);
       if (end) {
         pxText(c, 'OPAQUE RGB, SKY INCLUDED', x + 26, y + 24, 5, MINT, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7 });
         const bx = x + 26, by = y + 84, bw = 304, bh = 128;
@@ -673,32 +750,35 @@ export default class CloudVideo extends VoxLook {
         pxText(c, 'NO ALPHA:', bx + bw + 30, by + 6, 4, ASH);
         pxText(c, 'A BACKGROUND,', bx + bw + 30, by + 6 + 46, 4, BONE);
         pxText(c, 'NOT A LAYER', bx + bw + 30, by + 6 + 92, 4, BONE);
+        pxTag(c, 'ILLUSTRATION', x + w - 18, y - 18, { align: 'right', col: BUTTER, cell: 3 });
         end();
       }
     }
     // 3: the README says real-time, and gives no frame rate
     {
-      const x = M, y = 642, w = 800, h = 168, end = card(x, y, w, h, s('realtime') - 0.15, BUTTER);
+      const x = M, y = 642, w = 800, h = 186, end = card(x, y, w, h, s('realtime') - 0.15, BUTTER);
       if (end) {
         const blink = Math.floor(t * 3) % 2 === 0, kf = clamp((t - s('frame') + 0.1) / 0.25);
-        pxText(c, 'THE README SAYS "REAL-TIME"', x + 26, y + 20, 4, ASH, { tracking: 1 });
-        pxText(c, 'FPS:', x + 26, y + 64, 8, BUTTER, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8, alpha: kf });
+        pxText(c, 'THE README SAYS "REAL-TIME"', x + 26, y + 28, 4, ASH, { tracking: 1 });
+        pxText(c, 'FPS:', x + 26, y + 64, 8, BUTTER, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8 });
         pxText(c, blink ? '???_' : '???', x + 26 + 5 * 6 * 8 + 10, y + 64, 8, BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8, alpha: kf });
-        pxText(c, 'THE README GIVES NO FRAME RATE', x + 26, y + 142, 3, ASH, { tracking: 1, alpha: kf });
+        pxText(c, 'THE README GIVES NO FRAME RATE', x + 26, y + 146, 3, ASH, { tracking: 1, alpha: kf });
+        pxTag(c, 'ILLUSTRATION', x + w - 18, y - 18, { align: 'right', col: BUTTER, cell: 3 });
         end();
       }
     }
     // the fine print of the engine README and the repository, dated
     {
       const A = 'rgba(36,27,58,0.9)', items: [number, string, string, string, string][] = [
-        [s('realtime') + 0.1, 'LIGHTING', 'APPROXIMATED', 'SAYS THE ENGINE README', BUTTER], [s('frame') - 0.1, 'YOUNG PROJECT', '5 COMMITS', '12 TO 14 DEC 2026', CORAL],
+        [s('realtime') + 0.1, 'LIGHTING', 'APPROXIMATED', 'PER ENGINE README', BUTTER], [s('realtime') + 1.1, 'YOUNG PROJECT', '5 COMMITS', 'AT 18 DEC 2026', CORAL],
       ];
-      let y = 190;
+      let x = W - M;
       for (const [tt, label, value, sub, col] of items) {
         const k = ease.outBack(clamp((t - tt) / 0.35));
         if (k <= 0) continue;
-        const r = readout(c, label, value, W - M, y, { cell: 6, align: 'right', col, sub, a: clamp(k * 2), punch: 0.86 + 0.14 * k, fill: A });
-        y += r.h + 14;
+        // one row in the empty sky at the top right, so the cloud's head stays free
+        const r = readout(c, label, value, x, 64, { cell: 6, align: 'right', col, sub, a: clamp(k * 2), punch: 0.86 + 0.14 * k, fill: A });
+        x -= r.w + 14;
       }
     }
     c.restore();
@@ -714,18 +794,20 @@ export default class CloudVideo extends VoxLook {
     c.save(); c.globalAlpha = out;
     const A = 'rgba(36,27,58,0.92)', cellV = 4, padX = 20;
     const chips: [number, string, string, string][] = [[s('demo') - 0.1, 'LIVE DEMO', 'CLOUD-LAB-LOVIS.VERCEL.APP', MINT], [s('copy') - 0.1, 'CODE · MIT', 'GITHUB.COM/LOVISDOTIO/CLOUD-LAB', BUTTER]];
-    let cx = 150;
-    chips.forEach(([tc, label, value, col]) => {
-      const k = ease.outBack(clamp((t - tc) / 0.35)), w = Math.max(pxWidth(value, cellV, 1), pxWidth(label, 4, 2)) + 2 * padX;
-      if (k > 0) readout(c, label, value, cx, 56, { cell: cellV, lcell: 4, col, a: clamp(k * 2), punch: 0.86 + 0.14 * k, fill: A, padX });
-      cx += w + 16;
+    // the two chips sit centred over the monitor; their widths are the readout's own
+    const ws = chips.map(([, label, value]) => Math.max(pxWidth(value, cellV), pxWidth(label, 4, 2)) + 2 * padX);
+    let cx = (W - ws[0]! - ws[1]! - 16) / 2;
+    chips.forEach(([tc, label, value, col], i) => {
+      const k = ease.outBack(clamp((t - tc) / 0.35));
+      if (k > 0) readout(c, label, value, cx, 44, { cell: cellV, lcell: 4, col, a: clamp(k * 2), punch: 0.86 + 0.14 * k, fill: A, padX });
+      cx += ws[i]! + 16;
     });
     c.restore();
     // "no build step" stamp
     const ts = s('build11') - 0.05;
     if (t >= ts) {
       const k = clamp((t - ts) / 0.22), pop = 1 + 0.5 * (1 - ease.outCubic(k));
-      c.save(); c.globalAlpha = out * clamp(k * 3); c.translate(W - M - 360, 790); c.rotate(-0.07); c.scale(pop, pop);
+      c.save(); c.globalAlpha = out * clamp(k * 3); c.translate(W - M - 410, 772); c.rotate(-0.07); c.scale(pop, pop);
       pxPanel(c, -330, -64, 660, 128, { fill: 'rgba(36,27,58,0.95)', line: MINT, g: 8 });
       pxText(c, 'NO BUILD STEP', 0, -30, 8, MINT, { align: 'center', shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8 });
       c.restore();
@@ -739,22 +821,24 @@ export default class CloudVideo extends VoxLook {
     c.fillStyle = '#18112C'; c.fillRect(0, 0, Wt, 720);
     c.fillStyle = 'rgba(255,244,230,0.12)'; c.fillRect(0, 0, Wt, 60);
     for (let i = 0; i < 3; i++) { c.fillStyle = [ROSE, BUTTER, MINT][i]!; c.fillRect(26 + i * 38, 19, 22, 22); }
-    pxText(c, 'TERMINAL · ILLUSTRATION · README CODE, ILLUSTRATIVE COMMANDS', 150, 20, 3, ASH);
-    c.font = font(F.mono(500), 31); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    const cw = 18.6, cl = s('call'), f = s('functions');
+    pxText(c, 'ILLUSTRATION · README CODE (EXCERPT), ILLUSTRATIVE COMMANDS', 150, 20, 3, ASH);
+    c.font = font(F.mono(500), 30); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    // the advance is measured, not assumed: the widest line (61 characters) must stay inside the 1280-px screen
+    const cw = c.measureText('M').width, cl = s('call'), f = s('functions');
     type Seg = [string, string];
     const typed: { segs: Seg[]; t0: number; t1: number }[] = [
       { segs: [['$ ', ASH], ['cp -r cloud-lab/engine ./site/engine', BONE]], t0: s('copy') - 0.05, t1: s('folder') + 0.3 },
       { segs: [['$ ', ASH], ['python3 -m http.server 8765 --bind 127.0.0.1', BONE]], t0: s('serve') - 0.05, t1: s('http') + 0.5 },
     ];
     const pops: { segs: Seg[]; t: number }[] = [
-      { segs: [['import ', CORAL], ['{ createCloudRenderer, scene, frame } ', BONE], ['from ', CORAL], ["'./engine/index.mjs'", BUTTER]], t: cl - 0.1 },
+      { segs: [['import ', CORAL], ['{ createCloudRenderer, scene, frame }', BONE]], t: cl - 0.1 },
+      { segs: [['  from ', CORAL], ["'./engine/index.mjs'", BUTTER]], t: cl },
       { segs: [['const ', CORAL], ['renderer = await createCloudRenderer(canvas)', BONE]], t: cl + 0.25 },
       { segs: [['const ', CORAL], ['sky = scene({ cloud: ', BONE], ["'cumulus'", CORAL], [', lighting: ', BONE], ["'gold'", BUTTER], [', seed: ', BONE], ['18', MINT], [' })', BONE]], t: cl + 0.55 },
       { segs: [['const ', CORAL], ['camera = frame(sky.cloud, canvas.width / canvas.height)', BONE]], t: f - 0.05 },
       { segs: [['renderer', BONE], ['.draw(sky, camera, ms / 1000)', BONE]], t: f + 0.3 },
     ];
-    const rowY = (r: number) => 134 + r * 70, x0 = 36;
+    const rowY = (r: number) => 134 + r * 62, x0 = 40;
     typed.forEach((ln, li) => {
       const total = ln.segs.reduce((a, [tx]) => a + tx.length, 0), p = clamp((t - ln.t0) / Math.max(0.2, ln.t1 - ln.t0)), shown = Math.ceil(total * p);
       if (p <= 0) return;
@@ -764,7 +848,7 @@ export default class CloudVideo extends VoxLook {
         c.fillStyle = col; c.fillText(tx.slice(0, n), cx, rowY(li));
         cx += tx.length * cw; used += tx.length;
       }
-      if (p < 1) { c.fillStyle = BUTTER; c.fillRect(x0 + shown * cw + 3, rowY(li) - 26, 14, 33); }
+      if (p < 1) { c.fillStyle = BUTTER; c.fillRect(x0 + shown * cw + 3, rowY(li) - 25, 14, 32); }
     });
     pops.forEach((ln, li) => {
       const k = ease.outBack(clamp((t - ln.t) / 0.3));
@@ -774,7 +858,7 @@ export default class CloudVideo extends VoxLook {
       for (const [tx, col] of ln.segs) { c.fillStyle = col; c.fillText(tx, cx, rowY(li + 2)); cx += tx.length * cw; }
       c.restore();
     });
-    if (Math.floor(t * 3) % 2 === 0 && t > pops[pops.length - 1]!.t) { c.fillStyle = BUTTER; c.fillRect(x0 + 38 * cw + 3, rowY(6) - 26, 14, 33); }
+    if (Math.floor(t * 3) % 2 === 0 && t > pops[pops.length - 1]!.t) { c.fillStyle = BUTTER; c.fillRect(x0 + 38 * cw + 3, rowY(7) - 25, 14, 32); }
   }
 
   /** the real picture: the hook's pixelation and dissolve, and a flicker of it on "become that" */
@@ -836,27 +920,29 @@ export default class CloudVideo extends VoxLook {
     const tm = s('million') + 0.1 - 0.08, clicks = a2 > a1 ? [s('million3') + 0.2] : [0.08 + 0.4176 * tm, 0.08 + 0.611 * tm, s('million') + 0.1];
     let hit = 0; for (const tc of clicks) if (t > tc) hit = Math.max(hit, Math.pow(0.5, (t - tc) / 0.12));
     const v = t < s('million') - 0.15 && a2 <= a1 ? Math.round(st.counter / 1111) * 1111 : st.counter;
-    readout(c, 'DENSITY CELLS', thousands(v), W - M, 56, { cell: 13, lcell: 4, align: 'right', a, punch: 1 + 0.07 * hit, col: hit > 0.05 ? BUTTER : BONE, sub: '160 × 112 × 160' });
+    // the counter is called NUMBERS (what the voice says) until stage 2 gives the same count its proper name, DENSITY CELLS
+    readout(c, 'NUMBERS', thousands(v), W - M, 56, { cell: 13, lcell: 5, align: 'right', a, punch: 1 + 0.07 * hit, col: hit > 0.05 ? BUTTER : BONE, sub: '160 × 112 × 160' });
   }
 
   /** the title lockup on "Cloud Lab" (at the start and again at the end, with the addresses) */
   hudTitle(c: C, t: number) {
-    this.title(c, t, this.s('cloudlab'), this.ls(1) + 0.3, 'A REAL-TIME VOLUMETRIC CLOUD RENDERER FOR WEBGL 2', '', 128);
-    this.title(c, t, this.s('cloud12'), this.ctx.end - 2.3, 'FREE · OPEN SOURCE · MIT LICENSE', 'BY LOVIS ODIN', 150, 'GITHUB.COM/LOVISDOTIO/CLOUD-LAB · CLOUD-LAB-LOVIS.VERCEL.APP');
+    // the first lockup is gone before the first family card pops (8.5 s); the end one is gone before the closing picture grows
+    this.title(c, t, this.s('cloudlab'), this.s('eight') - 0.15, 'REAL-TIME VOLUMETRIC CLOUDS, WEBGL 2', '', 64, undefined, 0.15);
+    this.title(c, t, this.s('cloud12'), this.ctx.end - 2.45, 'FREE · OPEN SOURCE · MIT LICENSE', 'BY LOVIS ODIN', 64, 'GITHUB.COM/LOVISDOTIO/CLOUD-LAB · CLOUD-LAB-LOVIS.VERCEL.APP');
   }
-  title(c: C, t: number, t0: number, t1: number, l1: string, l2: string, y0: number, l3?: string) {
-    const a = clamp((t - t0 + 0.1) / 0.2) * (1 - clamp((t - t1) / 0.35));
+  title(c: C, t: number, t0: number, t1: number, l1: string, l2: string, y0: number, l3?: string, subDelay = 0.5) {
+    const a = clamp((t - t0 + 0.1) / 0.2) * (1 - clamp((t - t1) / 0.3));
     if (a <= 0) return;
     c.save(); c.globalAlpha = a;
-    const bh = l3 ? 500 : 420, band = c.createLinearGradient(0, 0, 0, bh);
-    band.addColorStop(0, 'rgba(36,27,58,0.72)'); if (l3) band.addColorStop(0.75, 'rgba(36,27,58,0.46)'); band.addColorStop(1, 'rgba(36,27,58,0)');
+    const bh = l3 ? 400 : 420, band = c.createLinearGradient(0, 0, 0, bh);
+    band.addColorStop(0, 'rgba(36,27,58,0.85)'); if (l3) band.addColorStop(0.75, 'rgba(36,27,58,0.46)'); band.addColorStop(1, 'rgba(36,27,58,0)');
     c.fillStyle = band; c.fillRect(0, 0, W, bh);
     const title = 'CLOUD LAB', cell = 15;
     pxText(c, title, W / 2, y0, cell, BONE, {
       align: 'center', shadow: 'rgba(20,12,40,0.9)', shadowK: 1.0, gap: 0.08,
       per: (i) => { const k = clamp((t - t0 - i * 0.045) / 0.22); return { dy: (1 - ease.outBack(k)) * -6, a: clamp(k * 3), s: 0.7 + 0.3 * ease.outBack(k) }; },
     });
-    const k2 = clamp((t - t0 - 0.5) / 0.4);
+    const k2 = clamp((t - t0 - subDelay) / 0.4);
     // the sub lines sit on a dark plate: they stay legible over a pale sky
     const rows: [string, string][] = [[l1, BONE]]; if (l2) rows.push([l2, BUTTER]); if (l3) rows.push([l3, MINT]);
     const pw = Math.max(...rows.map(([r]) => pxWidth(r, 4, 1))) + 70, ph = rows.length * 52 + 14;
@@ -876,17 +962,21 @@ export default class CloudVideo extends VoxLook {
     chips.forEach(([l, v, t1], i) => {
       const k = ease.outBack(clamp((t - t1 + 0.05) / 0.3));
       if (k <= 0) return;
-      const val = i === 2 && t < t1 + 0.7 ? String(Math.floor(hash(Math.floor(t * 18), 3) * 90) + 10) : v;
-      readout(c, l, val, M + i * 250, 56, { cell: 8, lcell: 4, a: clamp(k * 2), punch: 0.85 + 0.15 * k, col: i === 0 ? CORAL : i === 1 ? BUTTER : MINT });
+      // the seed's digits roll until the line ends, then lock to 18 with a punch: the beat that fills the clear platform before "Keep the seed"
+      const lock = this.le(1) - 0.12, rolling = i === 2 && t < lock;
+      const val = rolling ? String(Math.floor(hash(Math.floor(t * 18), 3) * 90) + 10) : v;
+      const bump = i === 2 && t >= lock ? Math.sin(clamp((t - lock) / 0.32) * Math.PI) : 0;
+      readout(c, l, val, M + i * 250, 56, { cell: 8, lcell: 4, a: clamp(k * 2), punch: (0.85 + 0.15 * k) * (1 + 0.45 * bump), col: i === 0 ? CORAL : i === 1 ? BUTTER : bump > 0.05 ? BUTTER : MINT });
     });
-    // each model gets the engine's real render of that family on a card above it, and its name between the two
+    // each model gets the engine's real render of that family on a card above it, and its name between the two; on the way out the cards pop away (full opacity to the last moment), then the models shrink
+    const exitK = clamp((t - (this.le(1) - 0.35)) / 0.18);
     FAMS.forEach((fm, i) => {
       const g = st.fam[i]!;
-      if (g < 0.4) return;
+      if (g < (i < 4 ? 0.5 : 0.4) || exitK >= 1) return;
       const k = ease.outBack(clamp((g - 0.4) / 0.6)), f = this.fam[i]!;
       const p = this.proj(V3(FAM_POS[i]![0], f.built.max.y * f.scale + 3, FAM_POS[i]![1])), im = this.tex[FAM_IMG[i]!]?.image as HTMLImageElement | undefined;
-      const cw = 196, ch = 110;
-      c.save(); c.translate(p.x, p.y); c.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k); c.globalAlpha *= clamp(k * 2);
+      const cw = 196, ch = 110, px = Math.max(110, Math.min(W - 110, p.x)), sc = (0.7 + 0.3 * k) * (1 - 0.5 * exitK * exitK);
+      c.save(); c.translate(px, p.y); c.scale(sc, sc); c.globalAlpha *= clamp(k * 2) * clamp((1 - exitK) * 6);
       pxText(c, fm.name, 0, -32, 3, BONE, { align: 'center', shadow: 'rgba(20,12,40,0.9)', tracking: 1 });
       pxPanel(c, -cw / 2 - 6, -ch - 46 - 6, cw + 12, ch + 12, { fill: INK, line: i % 2 ? BUTTER : CORAL, g: 4 });
       if (im) c.drawImage(im, -cw / 2, -ch - 46, cw, ch);
@@ -912,7 +1002,12 @@ export default class CloudVideo extends VoxLook {
     const f = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
     c.save(); c.globalAlpha = clamp(k * 2.5);
     pxPanel(c, P.x - 10, 52, P.w + 20, 134, { fill: 'rgba(36,27,58,0.92)', line: r.acc });
-    pxText(c, r.name, P.x + 16, 52 + 22, 9, BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8 });
+    // the name's letters ease in one after another each time the rig changes (the one 63-px type that used to hard-cut)
+    const tSw = this.rigT(t);
+    pxText(c, r.name, P.x + 16, 52 + 22, 9, BONE, {
+      shadow: 'rgba(20,12,40,0.9)', shadowK: 0.8,
+      per: (i) => { const kk = clamp((t - tSw - i * 0.03) / 0.2); return { dy: (1 - ease.outBack(kk)) * -1.2, a: clamp(kk * 3), s: 0.75 + 0.25 * ease.outBack(kk) }; },
+    });
     pxText(c, `BEARING ${f(r.brg)}°   ELEVATION ${f(r.el)}°`, P.x + 16, 52 + 22 + 63 + 12, 4, ASH, { tracking: 1 });
     for (let i = 0; i < 7; i++) {
       c.fillStyle = i === ri ? RIGS[i]!.acc : 'rgba(255,244,230,0.28)';
@@ -961,17 +1056,27 @@ export default class CloudVideo extends VoxLook {
     c.restore();
   }
 
-  /** credit / illustration chips above the captions: bright when they arrive, quieter after */
+  /** credit / illustration chips above the captions, kept quiet: the credit shows for a few seconds wherever the project's own render is a picture (the hook, the lights panel,
+   *  the full-frame picture, the motion panel); the illustration tag stays while the diorama is the picture, bright on arrival, then at 38% */
   tags(c: C, t: number) {
     const s = (k: string) => this.s(k), end = this.ctx.end;
-    if (t >= end - 2.3) return;
-    const out = 1 - clamp((t - (end - 2.6)) / 0.3);
-    const arrive = (t0: number, hold = 2.5) => clamp((t - t0) / 0.3) * (0.62 + 0.38 * (1 - clamp((t - t0 - hold) / 0.8))) * out;
-    // the first picture is the project's own render: the credit is on from the first frames
-    pxTag(c, 'CLOUD LAB BY LOVIS ODIN · MIT', M, 892, { a: arrive(0.4) });
-    // the diorama is engine data at reduced resolution: tagged while it is the picture, not while a real render fills the frame
-    const nm = s('numbers') + 0.4, p0 = s('thats') + 0.4, p1 = s('moves') + 0.9;
-    if (t > nm && !(t > p0 && t < p1)) pxTag(c, 'ILLUSTRATION: ENGINE DATA, REDUCED RESOLUTION', M, 846, { a: arrive(t >= p1 ? p1 : nm), col: BUTTER });
+    if (t >= end - 2.1) return;
+    const out = 1 - clamp((t - (end - 2.4)) / 0.3);
+    const arrive = (t0: number, hold = 2.5) => clamp((t - t0) / 0.3) * (0.55 + 0.45 * (1 - clamp((t - t0 - hold) / 0.8))) * out;
+    const nm = s('numbers') + 0.4, thats = s('thats'), moves = s('moves');
+    const win = (a: number, b: number) => clamp((t - a) / 0.25) * (1 - clamp((t - b) / 0.3));
+    const credit = Math.max(win(0.4, nm), win(s('keep') - 0.05, s('keep') + 2.8), win(thats - 0.1, moves + 3.4)) * out;
+    if (credit > 0.01) pxTag(c, 'CLOUD LAB BY LOVIS ODIN · MIT', M, 892, { a: credit });
+    // the diorama is engine data at reduced resolution: tagged while it is the picture, not while a real render fills the frame or the terminal is the screen.
+    // The full wording shows for 2.5 s after each arrival, then it collapses to a short quiet chip.
+    const gaps: [number, number][] = [[thats - 0.25, moves + 0.9], [s('open') - 0.4, this.ls(12) + 1.5]];
+    let t0 = nm, vis = 1;
+    for (const [a, b] of gaps) { if (t >= b) t0 = b; else if (t >= a) vis = 1 - clamp((t - a) / 0.15); }
+    if (t > nm && vis > 0.01) {
+      const x = clamp((t - t0 - 2.4) / 0.3), A = arrive(t0) * vis;
+      if (x < 1) pxTag(c, 'ILLUSTRATION: ENGINE DATA, REDUCED RES.', M, 846, { a: A * (1 - x), col: BUTTER });
+      if (x > 0) pxTag(c, 'ILLUSTRATION · ENGINE DATA', M, 846, { a: A * x, col: BUTTER, cell: 3 });
+    }
   }
 
   /** the finish stage: "light shafts" are a fan of pale beams from the top right, soft and additive */

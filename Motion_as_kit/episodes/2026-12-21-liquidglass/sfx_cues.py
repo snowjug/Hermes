@@ -22,14 +22,14 @@ W = lambda i, w, n=0, end=False: t(Q[i], w, n, end)
 CH = {"G5": 0.667, "A5": 0.749, "B5": 0.841, "D6": 1.0, "E6": 1.122, "F#6": 1.26, "G6": 1.335, "A6": 1.498}
 VERBS = ["press", "merge", "travel", "drag", "hold"]
 # lift (the card leaves the hand), push0 / push1 (the camera pushes into its glass), pull0 / pull1 (it pulls out)
-B = {"press": (14.0, 14.85, 15.5, 18.5, 19.1), "merge": (18.55, 19.1, 19.75, 25.5, 26.1), "travel": (25.65, 26.15, 26.75, 31.45, 32.0),
+B = {"press": (14.3, 14.85, 15.5, 18.5, 19.1), "merge": (18.55, 19.1, 19.75, 25.5, 26.1), "travel": (25.65, 26.15, 26.75, 31.45, 32.0),
      "drag": (31.75, 32.2, 32.75, 35.85, 36.4), "hold": (36.1, 36.6, 37.15, 41.55, 42.1)}
 tTear = W(1, "named") - 0.2
 tb = tTear + 0.3
 
 # ---- 0 hook: the pill, the pointer, the lens over the giant word, the typed import line, the blue pill whose arrow melts
 H(0.03, "glass_chime_mid", g("glass_chime_mid", 0), rate=CH["D6"])
-H(0.22, "refraction_swoosh", g("refraction_swoosh", 3), rate=1.05)
+H(0.45, "refraction_swoosh", g("refraction_swoosh", 3), rate=1.05)
 H(0.62, "soft_tap", g("soft_tap", 5), rate=1.25)
 H(1.0, "mouse_click", g("mouse_click", 2))
 H(1.0, "glass_chime_low", g("glass_chime_low", 0), rate=CH["G5"] * 1.5)
@@ -39,7 +39,7 @@ H(W(0, "twenty") + 0.36, "ui_pop", g("ui_pop", 3), rate=1.35)
 H(W(0, "twenty") + 0.38, "soft_tap", g("soft_tap", 5), rate=1.5)
 typing("key_click", 2.55, 3.3, g("key_click", 3), step=0.042)
 H(3.0, "glass_chime_high", g("glass_chime_high", -3), rate=CH["B5"] * 1.25)
-H(3.62, "whoosh_soft", g("whoosh_soft", 2), rate=1.15)
+H(3.85, "whoosh_soft", g("whoosh_soft", 2), rate=1.15)
 H(4.2, "glass_chime_high", g("glass_chime_high", -1), rate=CH["D6"] * 0.75)
 H(W(0, "arrow") - 0.5, "soft_tap", g("soft_tap", 5), rate=1.1)
 H(W(0, "arrow") + 0.05, "mouse_click", g("mouse_click", 2), rate=1.05)
@@ -50,18 +50,18 @@ H(tm0 + 0.05, "ui_bubble", g("ui_bubble", 4), rate=0.85)
 
 # ---- 1 the title card: pull-back, "It's called Liquid Glass UI", the card leaves, the pack arrives, glints, shakes and tears open
 L1 = t(Q[1])
-H(6.4, "whoosh_soft", g("whoosh_soft", 2), rate=1.1)
+H(6.65, "whoosh_soft", g("whoosh_soft", 2), rate=1.1)
 H(L1 + 0.0, "sub_drop", g("sub_drop", 1))
 H(L1 + 0.02, "glass_chime_mid", g("glass_chime_mid", 1), rate=CH["G5"] * 1.5)
 H(L1 + 0.04, "impact_small", g("impact_small", 0), rate=0.8)
 H(W(1, "liquid") - 0.02, "ui_ping", g("ui_ping", 0), rate=1.2)
-H(7.95, "whoosh_long", g("whoosh_long", 3), rate=1.1)
-H(8.62, "paper_slide", g("paper_slide", 3), rate=0.9)
+H(8.3, "whoosh_long", g("whoosh_long", 3), rate=1.1)
+H(8.74, "paper_slide", g("paper_slide", 3), rate=0.9)
 H(8.97, "thump", g("thump", 3), rate=1.1)
 H(8.99, "foil_crinkle", g("foil_crinkle", 3), rate=0.95)
 H(9.9, "glass_chime_high", g("glass_chime_high", -4), rate=CH["E6"])
 H(10.3, "glass_chime_high", g("glass_chime_high", -5), rate=CH["G6"])
-H(tTear - 0.45, "rise_short", g("rise_short", 2))
+H(tTear - 0.03, "rise_short", g("rise_short", 2))
 H(tTear - 0.22, "foil_crinkle", g("foil_crinkle", 4), rate=1.2)
 H(tTear - 0.02, "paper_rip", g("paper_rip", 5), rate=1.0)
 H(tTear + 0.02, "impact_medium", g("impact_medium", 2))
@@ -74,17 +74,18 @@ for n in range(5):
     H(tb + 1.2 + n * 0.05, "card_deal", g("card_deal", 5), rate=0.95 + 0.05 * n)
 # the five cards flip face up on "Here are five" (0.22 s apart, the snap is a fifth into each turn)
 for n in range(5):
-    H(W(1, "here") - 0.05 + n * 0.22 + 0.15, "card_flip", g("card_flip", 5), rate=0.95 + 0.04 * n)
-    H(W(1, "here") - 0.05 + n * 0.22 + 0.17, "soft_tap", g("soft_tap", 4), rate=1.2 + 0.1 * n)
+    H(W(1, "here") - 0.30 + n * 0.10 + 0.2, "card_flip", g("card_flip", 5), rate=0.95 + 0.04 * n)
+    H(W(1, "here") - 0.30 + n * 0.10 + 0.22, "soft_tap", g("soft_tap", 4), rate=1.2 + 0.1 * n)
 
 # ---- 2-6 the five verb cards
 for n, v in enumerate(VERBS):
     lift, p0, p1, q0, q1 = B[v]
     H(lift + 0.2, "ui_swipe", g("ui_swipe", 5), rate=1.0 + 0.03 * n)
     H(p0 - 0.05, "card_deal", g("card_deal", 6), rate=1.0 + 0.04 * n)
-    H((p0 + p1) / 2, "refraction_swoosh", g("refraction_swoosh", 4), rate=0.88 + 0.04 * n)
+    # the sine moves peak at their middle; the out-sine ones (TRAVEL and HOLD push, DRAG pull) are fastest right at the start
+    H(p0 + 0.14 if v in ("travel", "hold") else (p0 + p1) / 2, "refraction_swoosh", g("refraction_swoosh", 4), rate=0.88 + 0.04 * n)
     H(p1 + 0.03, "lens_clink", g("lens_clink", 2), rate=0.9 + 0.06 * n)
-    H((q0 + q1) / 2, "whoosh_soft", g("whoosh_soft", 3), rate=1.05)
+    H(q0 + 0.14 if v == "drag" else (q0 + q1) / 2, "whoosh_soft", g("whoosh_soft", 3), rate=1.05)
     H(q1 + 0.25, "card_deal", g("card_deal", 4), rate=0.8 + 0.03 * n)
 
 # PRESS: the pill swells under the pointer, goes down on the press, springs back
@@ -106,7 +107,7 @@ tpr = W(3, "press")
 H(tpr, "mouse_click", g("mouse_click", 3))
 H(tpr + 0.03, "ui_bubble", g("ui_bubble", 4), rate=0.9)
 tme = W(3, "melts")
-H(tme - 0.05, "refraction_swoosh", g("refraction_swoosh", 2), rate=1.3)
+H(tme + 0.4, "refraction_swoosh", g("refraction_swoosh", 2), rate=1.3)
 H(tme + 0.05, "glass_chime_mid", g("glass_chime_mid", 0), rate=CH["A5"])
 H(tme + 0.7, "ui_pop", g("ui_pop", 2), rate=0.75)
 H(tme + 0.72, "glass_chime_low", g("glass_chime_low", -1), rate=CH["G5"] * 1.5)
@@ -121,7 +122,7 @@ H(tdp + 0.05, "glass_cascade", g("glass_cascade", -3), rate=1.2)
 tcl = W(4, "slides") - 0.2
 H(tcl, "mouse_click", g("mouse_click", 3), rate=1.05)
 H(tcl + 0.02, "soft_tap", g("soft_tap", 5), rate=1.2)
-H(W(4, "slides") - 0.02, "refraction_swoosh", g("refraction_swoosh", 5), rate=0.8)
+H(W(4, "slides") + 0.6, "refraction_swoosh", g("refraction_swoosh", 5), rate=0.8)
 bed("count_roll", W(4, "slides") - 0.05, W(4, "slides") + 1.25, g("count_roll", 3), fin=0.04, fout=0.12)
 H(W(4, "slides") + 1.3, "ticker_tick", g("ticker_tick", 4))
 H(W(4, "passes") - 0.18, "glass_chime_high", g("glass_chime_high", -2), rate=CH["E6"])
@@ -143,9 +144,9 @@ H(d0 + 3.0, "glass_chime_low", g("glass_chime_low", -2), rate=CH["A5"])
 
 # HOLD: the frosted card over the sliding pills, the rim bends them
 h0 = W(6, "rim") - 0.6
-H(h0, "refraction_swoosh", g("refraction_swoosh", 2), rate=0.7)
+H(h0 + 0.65, "refraction_swoosh", g("refraction_swoosh", 2), rate=0.7)
 H(W(6, "rim") - 0.05, "glass_chime_low", g("glass_chime_low", 0), rate=CH["G5"])
-H(W(6, "rim") + 0.7, "refraction_swoosh", g("refraction_swoosh", 1), rate=0.8)
+H(W(6, "rim") + 1.3, "refraction_swoosh", g("refraction_swoosh", 1), rate=0.8)
 H(W(6, "rim") + 1.8, "glass_chime_mid", g("glass_chime_mid", -4), rate=CH["A5"])
 
 # ---- 7 the wall: the pile spreads into 21 cards, three of them pop up with a live mini demo
@@ -156,10 +157,10 @@ H(43.45, "glass_chime_mid", g("glass_chime_mid", -1), rate=CH["D6"])
 tpops = [W(7, "dialogs") - 0.15, W(7, "toasts") - 0.15, W(7, "wheels") - 0.3]
 for i, tpop in enumerate(tpops):
     H(tpop + 0.05, "ui_swipe", g("ui_swipe", 6), rate=0.95 + 0.1 * i)
-    H(tpop + 0.4, "thump", g("thump", 1), rate=1.2)
-    H(tpop + 0.42, "glass_chime_mid", g("glass_chime_mid", -2), rate=[CH["B5"], CH["D6"], CH["E6"]][i])
+    H(tpop + 0.22, "thump", g("thump", 1), rate=1.2)
+    H(tpop + 0.24, "glass_chime_mid", g("glass_chime_mid", -2), rate=[CH["B5"], CH["D6"], CH["E6"]][i])
 # RISE: the pane rises; ARRIVE: two toasts; SPIN: three wheels turn
-H(tpops[0] + 0.35, "rise_tone", g("rise_tone", 2))
+H(tpops[0] - 0.02, "rise_tone", g("rise_tone", 2))
 H(tpops[1] + 0.45, "ui_pop", g("ui_pop", 3), rate=1.0)
 H(tpops[1] + 0.95, "ui_pop", g("ui_pop", 3), rate=1.2)
 H(tpops[1] + 0.47, "ui_ping", g("ui_ping", 0), rate=1.15)
@@ -195,10 +196,10 @@ H(te7 + 0.04, "glass_chime_high", g("glass_chime_high", -1), rate=CH["G6"])
 H(W(8, "months") - 0.45, "ui_blip", g("ui_blip", 0), rate=0.95)
 
 # ---- 9 the catch: the card drops from above and turns to its back, five rows stamp in on their words; no chimes here
-H(58.95, "whoosh_soft", g("whoosh_soft", 3), rate=0.85)
+H(59.15, "whoosh_soft", g("whoosh_soft", 3), rate=0.85)
 H(59.45, "card_flip", g("card_flip", 5), rate=0.8)
-H(59.9, "thump", g("thump", 3), rate=0.85)
-H(59.95, "heavy_stamp", g("heavy_stamp", -2), rate=0.9)
+H(59.48, "thump", g("thump", 3), rate=0.85)
+H(59.52, "heavy_stamp", g("heavy_stamp", -2), rate=0.9)
 catch_rows = [(W(9, "react") - 0.35, "thunk_stamp", 0), (W(9, "vue") - 0.4, "thunk_stamp", 0), (W(9, "sixteen") - 0.35, "thunk_stamp", 0),
               (W(9, "issue") - 0.6, "heavy_stamp", -1), (W(9, "one") - 0.25, "thunk_stamp", 1)]
 for i, (tr, nm, d) in enumerate(catch_rows):
@@ -215,6 +216,12 @@ for j, wk in enumerate(("react", "tailwind", "vue", "svelte", "solid", "angular"
 for wk in ("maintainer", "agrees"):
     H(W(9, wk) - 0.05, "thump", g("thump", 0), rate=1.3)
     H(W(9, wk) - 0.04, "ui_pop", g("ui_pop", 2), rate=0.8)
+# the BETA stamp is slammed again on "beta", "UI SDK" and "WebGL" light up
+H(W(9, "beta") - 0.05, "thump", g("thump", -2), rate=1.25)
+H(W(9, "beta") - 0.04, "ui_blip", g("ui_blip", -2), rate=0.9)
+H(W(9, "ui"), "ui_blip", g("ui_blip", -2), rate=1.05)
+H(W(9, "webgl") - 0.05, "thump", g("thump", -2), rate=1.3)
+H(W(9, "webgl") - 0.04, "ui_blip", g("ui_blip", -1), rate=0.95)
 
 # ---- 10 sign-off: the title card returns, the five cards pop on their words, the subscribe card
 H(78.95, "whoosh_soft", g("whoosh_soft", 3), rate=0.9)
@@ -233,4 +240,8 @@ H(W(10, "that's") + 0.1, "success_ding", g("success_ding", 0), rate=1.0)
 tsub = W(10, "subscribe") - 0.1
 for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
     H(tsub + dt, name, db + 3)
+# the small mid-video subscribe reminder (top right while the terminal sits still, from 'files' - 0.6): the same cues, 6 dB softer than the end card, under the voice
+tmid = W(8, "files") - 0.6
+for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+    H(tmid + dt, name, db - 3)
 H(DUR - 2.4, "glass_chime_high", g("glass_chime_high", -3), rate=CH["D6"] * 0.75)

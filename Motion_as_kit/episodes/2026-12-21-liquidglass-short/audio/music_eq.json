@@ -1,0 +1,26 @@
+{
+ "static": "lowshelf=f=140:g=3:t=q:w=0.7,equalizer=f=1900:t=q:w=0.7:g=-2.5",
+ "shelf": "highshelf=f=4000:g=11:t=q:w=0.7",
+ "windows": [
+  [
+   0.35,
+   0.5,
+   3.2,
+   3.36
+  ],
+  [
+   6.55,
+   6.7,
+   18.95,
+   19.1
+  ],
+  [
+   25.55,
+   25.7,
+   28.45,
+   28.6
+  ]
+ ],
+ "src_sha1": "617c2baa1aad53ed61ea313fe74460d148fec491",
+ "out_sha1": "04b9c09ad3045ee5363c28cb69e5e0fb8cfd63d9"
+}

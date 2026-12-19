@@ -42,8 +42,10 @@ export interface Assets {
   J: LooksJson; outline: Outline;
   sky: Record<string, Img>; hills: Record<string, Img[]>; sheets: Record<string, Img[]>;
   fam: Img[]; famMeta: { name: string; w: number; h: number }[];
-  /** the project's own render of the same seed (offline, gold light), for the "real thing" print */
-  real: Img | null;
+  /** the project's own offline renders of its eight cloud families (seed 18), in the order of fam.json, for the eight small prints */
+  famReal: Img[];
+  /** the project's own offline renders of the same seed in the seven lights (by look name), for the "real thing" print */
+  real: Record<string, Img>;
 }
 const bmp = async (src: string) => { const r = await fetch(src); if (!r.ok) throw new Error(`missing ${src}`); return createImg(await r.blob()); };
 
@@ -64,10 +66,12 @@ export async function loadAssets(): Promise<Assets> {
     famMeta = await fr.json();
     famMeta.forEach((m, i) => jobs.push(bmp(`data/cut/fam_${i}.png`).then((b) => { fam[i] = b; })));
   }
-  let real: Img | null = null;
-  jobs.push(bmp('data/cut/real_gold.jpg').then((b) => { real = b; }).catch(() => { real = null; }));
+  const famReal: Img[] = [];
+  for (let i = 0; i < 8; i++) jobs.push(bmp(`data/cut/famreal_${i}.jpg`).then((b) => { famReal[i] = b; }).catch(() => undefined));
+  const real: Assets['real'] = {};
+  for (const nm of J.order.filter((n) => n !== 'neutral')) jobs.push(bmp(`data/cut/real_${nm}.jpg`).then((b) => { real[nm] = b; }).catch(() => undefined));
   await Promise.all(jobs);
-  return { J, outline, sky, hills, sheets, fam, famMeta, real };
+  return { J, outline, sky, hills, sheets, fam, famMeta, famReal, real };
 }
 
 // ------------------------------------------------------------------ camera and layers
@@ -96,6 +100,8 @@ export abstract class PaperStage extends Stage {
   chunks: CapChunk[] = [];
   capPlan: number[][] = [];
   steps: LookStep[] = [];
+  /** [time, strength] of the beat kicks: each is a short dolly toward the lens (the layers move by different amounts, so the paper "pops") */
+  kicks: [number, number][] = [];
   /** the opening: the layers sit far apart and fanned out (the poster frame) and slam together on the first beat */
   openG(t: number) { return 1 - ease.inOutCubic(clamp((t - 0.08) / 0.64)); }
   /** the ending: they part again over the last second, so the last frame is the first frame (the Short loops) */
@@ -109,7 +115,7 @@ export abstract class PaperStage extends Stage {
     this.A = await loadAssets();
     this.fibrePat = this.makeFibre();
     this.build();
-    this.chunks = makeChunks(this.ctx.lyrics.lines, this.ctx.end, { fam: HEAD, size: 66, maxW: 835, maxWords: 4, upper: true, plan: this.capPlan, gap: 24 });
+    this.chunks = makeChunks(this.ctx.lyrics.lines, this.ctx.end, { fam: HEAD, size: 66, maxW: 835, maxWords: 4, upper: true, plan: this.capPlan, gap: 30 });
     const lc = this.chunks[this.chunks.length - 1];
     if (lc) lc.end = Math.min(lc.end, lc.words[lc.words.length - 1]!.end + 0.55);        // the last caption is gone before the loop point
     // the hook's own words are a little larger than the rest
@@ -138,10 +144,12 @@ export abstract class PaperStage extends Stage {
   /** the periodic camera: slow harmonics of the clip length, so frame 0 = the last frame (the Short loops); the sheets drift against each other at a pace a phone can show */
   camAt(t: number): Cam {
     const T = this.ctx.end, ph = (TAU * t) / T, g = this.gAt(t);
+    let kz = 0;
+    for (const [kt, ks] of this.kicks) { const d = t - kt; if (d > 0 && d < 1.2) kz += ks * 2.0 * Math.pow(0.5, d / 0.14); }
     return {
       x: 13 * Math.sin(ph + 0.35) + 15 * Math.sin(4 * ph + 0.6) + 5 * Math.sin(7 * ph + 2.0) - 30 * g,
       y: 5 * Math.sin(3 * ph + 0.4) + 4 * Math.sin(5 * ph + 2.0) + 9 * g,
-      z: 0.010 * (0.5 - 0.5 * Math.cos(ph)) + 0.004 * Math.sin(4 * ph + 0.3) + 0.012 * g,
+      z: 0.010 * (0.5 - 0.5 * Math.cos(ph)) + 0.004 * Math.sin(4 * ph + 0.3) + 0.012 * g + kz,
     };
   }
 
@@ -181,13 +189,14 @@ export abstract class PaperStage extends Stage {
     const [x0, y0] = lk.sun_xy, [sx, sy] = warp(x0, y0 + 3 * Math.sin(t * 1.7), 0.2, 0.2, cam), hl = lk.halo;
     c.save();
     c.globalAlpha = a;
-    if (hl >= 0.6) {                               // paper sunburst: translucent wedges that turn slowly
-      const n = 9, rot = t * 0.05 + 0.3, R = 1500;
+    const alpine = lk.title === 'High altitude';
+    if (hl >= 0.6 || alpine) {                     // paper sunburst: translucent wedges that turn slowly (the alpine sun gets slimmer, fainter ones)
+      const n = 9, rot = t * 0.05 + 0.3, R = 1500, wk = alpine ? 0.5 : 1;
       const g = c.createRadialGradient(sx, sy, 30, sx, sy, R);
-      g.addColorStop(0, rgb(lk.glow, 0.20)); g.addColorStop(0.5, rgb(lk.glow, 0.07)); g.addColorStop(1, rgb(lk.glow, 0));
+      g.addColorStop(0, rgb(lk.glow, 0.20 * (alpine ? 0.8 : 1))); g.addColorStop(0.5, rgb(lk.glow, 0.07 * (alpine ? 0.8 : 1))); g.addColorStop(1, rgb(lk.glow, 0));
       c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath();
       for (let i = 0; i < n; i++) {
-        const an = rot + (i * TAU) / n, w = 0.05;
+        const an = rot + (i * TAU) / n, w = 0.05 * wk;
         c.moveTo(sx, sy); c.lineTo(sx + R * Math.cos(an - w), sy + R * Math.sin(an - w)); c.lineTo(sx + R * Math.cos(an + w), sy + R * Math.sin(an + w)); c.closePath();
       }
       c.fill();
@@ -226,7 +235,8 @@ export abstract class PaperStage extends Stage {
     c.drawImage(o.canvas, 0, 0, W, H);
     // a ring of light rides the iris edge
     const lk = this.A.J.looks[shrink ? st.prev.look : st.cur.look]!, fade = shrink ? Math.pow(Math.sin(Math.PI * st.p), 0.8) : Math.pow(1 - st.p, 1.3);
-    c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = 9; c.strokeStyle = rgb(lk.glow, 0.5 * fade);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = 9; c.strokeStyle = rgb(lk.glow, 0.3 * fade);
+    c.beginPath(); c.rect(0, 0, W, 1100); c.clip();                                     // the ring stays out of the caption and card zone
     c.beginPath(); c.arc(st.cur.cx, st.cur.cy, Math.max(1, R - fe * 0.55), 0, TAU); c.stroke();
     c.restore();
   }
@@ -235,10 +245,12 @@ export abstract class PaperStage extends Stage {
   /** seven paper strips, each a whole look (sky, hills, the cloud's sheets): the same cloud in every light at once.
    *  v[i] is how far strip i has dropped from the top of the frame (0 = away, 1 = in place) */
   strips(c: C, t: number, cam: Cam, order: string[], v: number[]) {
-    const n = order.length, w = W / n;
+    const n = order.length;
+    // the strip edges follow the cloud (its box is x 44..909, centred on 482), the outer two bleed to the frame edges: every strip holds a piece of the cloud
+    const xs = [0, 168, 291, 415, 538, 662, 785, W];
     for (let i = 0; i < n; i++) {
       const vi = v[i]!; if (vi <= 0.002) continue;
-      const x0 = Math.round(i * w), x1 = Math.round((i + 1) * w), h = Math.round(H * vi);
+      const x0 = xs[i]!, x1 = xs[i + 1]!, h = Math.round(H * vi);
       c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip();
       this.drawLook(c, order[i]!, t, cam, { sun: false, accents: false });
       c.restore();
@@ -349,7 +361,7 @@ export abstract class PaperStage extends Stage {
       cx, y, rise: 14, lead: 0.1,
       word: (c, d) => {
         const on = d.state === 'on', fut = d.state === 'future';
-        const padX = 20, h = d.size * 1.3, w = d.w + padX * 2, seed = d.index * 7.31 + d.x * 0.013;
+        const padX = 14, h = d.size * 1.3, w = d.w + padX * 2, seed = d.index * 7.31 + d.x * 0.013;
         const rot = (hash(seed, 1) - 0.5) * 0.05, dy = (hash(seed, 2) - 0.5) * 6;
         const x = d.x - padX + w / 2, yc = d.y - d.size * 0.98 + h / 2 + dy;
         const sc = on ? punch(t, t - d.age, 0.07, 0.09) : 1;

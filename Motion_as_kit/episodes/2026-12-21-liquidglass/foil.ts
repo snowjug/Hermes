@@ -87,8 +87,9 @@ export function paintBack(title = 'LIQUID GLASS', sub = 'UI') {
   };
   const lg = c.createLinearGradient(dx - 180, dy - 200, dx + 180, dy + 280); lg.addColorStop(0, 'rgba(255,79,163,0.35)'); lg.addColorStop(1, 'rgba(63,224,208,0.25)');
   drop(c, lg); drop(m, '#fff');
-  c.font = font(DISP, 86); c.fillStyle = '#FBF4E6'; c.textAlign = 'center'; c.fillText(title, FW / 2, 930);
-  m.font = font(DISP, 86); m.fillStyle = '#fff'; m.textAlign = 'center'; m.fillText(title, FW / 2, 930);
+  const ts = Math.min(86, 86 * (FW - 150) / measure(title, DISP, 86));
+  c.font = font(DISP, ts); c.fillStyle = '#FBF4E6'; c.textAlign = 'center'; c.fillText(title, FW / 2, 930);
+  m.font = font(DISP, ts); m.fillStyle = '#fff'; m.textAlign = 'center'; m.fillText(title, FW / 2, 930);
   c.font = font(MONOB, 40); c.fillStyle = '#B8A9D9'; c.fillText(sub, FW / 2, 1000);
   return { back, mask: bm };
 }
@@ -154,7 +155,7 @@ const CARD_FRAG = /* glsl */ `
 ${GLSL_COMMON}
 ${PRISM_GLSL}
 uniform sampler2D uFace; uniform sampler2D uMask; uniform sampler2D uArt; uniform sampler2D uBack; uniform sampler2D uBackMask;
-uniform vec4 uArtRect; uniform vec2 uSize; uniform float uTime; uniform float uFoil; uniform float uArtOn; uniform float uAlpha; uniform float uGlow; uniform float uSeed;
+uniform vec4 uArtRect; uniform vec2 uSize; uniform float uTime; uniform float uFoil; uniform float uArtOn; uniform float uAlpha; uniform float uGlow; uniform float uSeed; uniform float uBandK;
 varying vec2 vUv; varying vec3 vWorld; varying vec3 vN;
 float sdRR(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 void main() {
@@ -186,24 +187,40 @@ void main() {
   vec3 foil = mix(gold, toLinear(rainbow), 0.72);
   float sw = dot(vUv - 0.5, normalize(vec2(1.0, 0.55))) * 1.5 - (n.x * 1.6 + n.y * 1.0 + 0.3 * sin(t * 0.45));
   float band = exp(-sw * sw * 26.0);
-  foil *= 0.62 + 1.25 * band;
+  foil *= 0.62 + 1.25 * band * uBandK;
   vec2 gcell = floor(vUv * vec2(380.0, 532.0));
   float h = hash12(gcell + floor(t * 5.0 + n.x * 18.0));
   foil += step(0.9962, h) * (0.5 + 1.4 * band) * vec3(1.0, 0.95, 0.9);
   col = mix(col, foil * uFoil, clamp(fm, 0.0, 1.0) * 0.94);
   // a faint sheen over the whole stock, and a pulse of light (uGlow) when the card is picked
   col += band * 0.05 * vec3(1.0, 0.92, 0.9);
-  col += uGlow * toLinear(vec3(1.0, 0.7, 0.85)) * (0.25 + 0.75 * band);
+  col += uGlow * toLinear(vec3(1.0, 0.7, 0.85)) * (0.25 + 0.75 * band * uBandK);
   gl_FragColor = vec4(col * a, a);
 }`;
+
+/** a soft shadow behind each card (a plane a little larger than the card, offset down and to the right): it falls on whatever lies behind the card, so overlaps in the fan, the pile and under the pop-ups read as depth */
+const SHADOW_FRAG = /* glsl */ `
+uniform vec2 uSize; uniform float uAlpha; uniform float uK;
+varying vec2 vUv; varying vec3 vWorld; varying vec3 vN;
+float sdRR(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main() {
+  vec2 p = (vUv - 0.5) * uSize * 1.3;
+  float d = sdRR(p, uSize * 0.5 * 0.96, 0.17);
+  float a = (d < 0.0 ? 1.0 : exp(-d * 6.5)) * 0.5 * uK * uAlpha;
+  if (a < 0.002) discard;
+  gl_FragColor = vec4(vec3(0.010, 0.004, 0.020) * a, a);
+}`;
+export const CARD_SHADOWS = true;
 
 export class FoilCard {
   mesh: THREE.Mesh;
   mat: THREE.ShaderMaterial;
+  shadow: THREE.Mesh;
+  shadowMat: THREE.ShaderMaterial;
   constructor(public spec: CardSpec | null, back: { back: HTMLCanvasElement; mask: HTMLCanvasElement } | THREE.Texture[], seed: number, scene: THREE.Scene, art: THREE.Texture | null = null, res = 1) {
     const u: Record<string, THREE.IUniform> = {
       uFace: { value: null }, uMask: { value: null }, uArt: { value: art }, uBack: { value: null }, uBackMask: { value: null },
-      uArtRect: { value: new THREE.Vector4(...ART_UV) }, uSize: { value: new THREE.Vector2(CW, CH) }, uTime: { value: 0 }, uFoil: { value: 1.0 }, uArtOn: { value: 1 }, uAlpha: { value: 1 }, uGlow: { value: 0 }, uSeed: { value: seed },
+      uArtRect: { value: new THREE.Vector4(...ART_UV) }, uSize: { value: new THREE.Vector2(CW, CH) }, uTime: { value: 0 }, uFoil: { value: 1.0 }, uArtOn: { value: 1 }, uAlpha: { value: 1 }, uGlow: { value: 0 }, uSeed: { value: seed }, uBandK: { value: 1.0 },
     };
     if (spec) { const f = paintFace(spec, res); u.uFace!.value = tex(f.face); u.uMask!.value = tex(f.mask, false); }
     if (Array.isArray(back)) { u.uBack!.value = back[0]; u.uBackMask!.value = back[1]; }
@@ -215,15 +232,31 @@ export class FoilCard {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), this.mat);
     this.mesh.frustumCulled = false;
     scene.add(this.mesh);
+    // the shadow plane shares the card's size and alpha uniforms
+    this.shadowMat = new THREE.ShaderMaterial({ vertexShader: CARD_VERT, fragmentShader: SHADOW_FRAG, uniforms: { uSize: u.uSize!, uAlpha: u.uAlpha!, uK: { value: 0.35 } }, side: THREE.DoubleSide, transparent: true, depthWrite: false });
+    this.shadowMat.premultipliedAlpha = true;
+    this.shadowMat.blending = THREE.CustomBlending;
+    this.shadowMat.blendEquation = THREE.AddEquation; this.shadowMat.blendSrc = THREE.OneFactor; this.shadowMat.blendDst = THREE.OneMinusSrcAlphaFactor; this.shadowMat.blendSrcAlpha = THREE.OneFactor; this.shadowMat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(CW * 1.3, CH * 1.3), this.shadowMat);
+    this.shadow.frustumCulled = false;
+    scene.add(this.shadow);
   }
   get u() { return this.mat.uniforms; }
   set art(t: THREE.Texture | null) { this.mat.uniforms.uArt!.value = t; }
+  /** shadow strength 0..1 (more when the card is high above what lies behind it) */
+  set shadowK(k: number) { this.shadowMat.uniforms.uK!.value = k; }
   pose(o: { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; s?: number; vis?: boolean }) {
     const m = this.mesh;
     m.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     m.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ');
     m.scale.setScalar(o.s ?? 1);
     m.visible = o.vis ?? true;
+    // the shadow lies just behind the card, shifted down and to the right in the card's own (in-plane) rotation
+    const s = o.s ?? 1, rz = o.rz ?? 0, cs = Math.cos(rz), sn = Math.sin(rz), sh = this.shadow;
+    sh.position.set((o.x ?? 0) + (0.09 * cs + 0.13 * sn) * s, (o.y ?? 0) + (0.09 * sn - 0.13 * cs) * s, (o.z ?? 0) - 0.008);
+    sh.rotation.set(o.rx ?? 0, o.ry ?? 0, rz, 'YXZ');
+    sh.scale.setScalar(s);
+    sh.visible = CARD_SHADOWS && m.visible;
   }
 }
 
@@ -288,14 +321,24 @@ export function foilCaps(lines: Line[], to: number, plan: number[][] = []): CapC
   return makeChunks(lines, to, { fam: DISPN, size: 54, maxW: 1500, maxWords: 4, gap: 18, plan });
 }
 export function drawFoilCaps(c: CanvasRenderingContext2D, chunks: CapChunk[], t: number, y = 986, a0 = 1) {
+  // a plum plate under the words. It is fully solid under the glyph row (the 2D layer is blended in linear light, so anything
+  // below ~0.995 lets a bright card show through) and fades up into the picture. It does not blink between chunks: it comes up
+  // 0.2 s before the first word of a chunk and goes 0.3 s after the last one.
+  let sa = 0;
+  for (const ch of chunks) {
+    const u = Math.min(1, Math.max(0, (t - (ch.start - 0.2)) / 0.2)) * Math.min(1, Math.max(0, (ch.end + 0.3 - t) / 0.3));
+    if (u > sa) sa = u;
+  }
+  if (sa > 0.002) {
+    const k = sa * a0, y0 = y - 160;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    const g = c.createLinearGradient(0, y0, 0, y + 60);
+    g.addColorStop(0, 'rgba(15,10,24,0)'); g.addColorStop(0.27, `rgba(15,10,24,${0.5 * k})`); g.addColorStop(0.52, `rgba(15,10,24,${0.995 * k})`); g.addColorStop(1, `rgba(15,10,24,${k})`);
+    c.fillStyle = g; c.fillRect(0, y0, W, 1080 - y0);
+    c.restore();
+  }
   drawCaps(c, chunks, t, {
     cx: W / 2, y, rise: 14,
-    before: (c, b) => {
-      // a plum plate under the words: solid where the glyphs sit, fading up into the picture
-      const g = c.createLinearGradient(0, b.y - 150, 0, b.y + 60), k = b.a * a0;
-      g.addColorStop(0, 'rgba(15,10,24,0)'); g.addColorStop(0.3, `rgba(15,10,24,${0.6 * k})`); g.addColorStop(0.5, `rgba(15,10,24,${0.9 * k})`); g.addColorStop(1, `rgba(15,10,24,${0.97 * k})`);
-      c.fillStyle = g; c.fillRect(0, b.y - 150, W, 1080 - (b.y - 150));
-    },
     word: (c, d) => {
       c.font = font(DISPN, d.size); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.globalAlpha = d.a * a0;

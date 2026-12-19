@@ -730,7 +730,11 @@ export default class ArgusVideo extends Panopticon {
   override top(c: C, f: Frame) {
     const t = f.t;
     this.captions(c, t, 1010);
-    // the subscribe card comes once, at the end (a prompt in the middle of the honest caveats would undercut them)
+    // the channel's small subscribe reminder (videos show it mid-way): the catch is the only part with a free half of the frame, so it sits to the right of the plates,
+    // in the pause between catches 2 and 3 (its clicks land after "yet."), and is gone as plate 3 lands
+    const tm0 = this.s('yet') - 0.8, tm1 = this.s('authors') - 0.3;
+    if (t >= tm0 && t < tm1) subscribe(c, t, tm0, tm1, { x: 1530, y: 330, s: 0.42, dark: true });
+    // the full card at the end
     const t0 = this.s('subscribe') - 0.1;
     if (t >= t0) subscribe(c, t, t0, this.ctx.end + 1, { x: W / 2, y: 740, s: 1.0, dark: true });
   }

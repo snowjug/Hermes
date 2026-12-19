@@ -8,7 +8,7 @@ renderer integrates) cut along 8 contour levels = 8 nested sheets of paper, the 
 seven lighting rigs, colours from engine/library.mjs and the project's own renders) bakes the same shapes with its own face colours, rim light,
 cut-edge bevel, paper fibre and drop shadow. Output (gitignored, served as data/cut/*.png|jpg): sheets, sky, hills; data/looks.json.
 
-    ~/hermes-run/venv-media/bin/python papergen.py [--looks neutral,alpine,...] [--preview]
+    ~/hermes-run/venv-media/bin/python papergen.py [--looks neutral,alpine,...] [--preview] | --families | --real
 """
 import json, sys, time
 from pathlib import Path
@@ -403,6 +403,24 @@ class Mini:
             self.sdf.append(d); self.alpha.append(np.clip(0.5 + d / 1.1, 0, 1).astype(np.float32))
 
 
+FAMILY_LOOK = {'cumulus': 'gold', 'cumulonimbus': 'dawn', 'cirrus': 'alpine', 'lenticular': 'moon', 'mammatus': 'gold', 'stratocumulus': 'silver',
+               'supercell': 'storm', 'sea': 'ember'}
+
+
+def write_real():
+    """data/cut/real_<look>.jpg: the project's own offline renders of the same seed (cumulus 18) in the seven lights, for the framed print;
+    data/cut/famreal_<i>.jpg: its renders of the eight cloud families (seed 18, one light each), for the eight small prints (jobs_video1.json)"""
+    src = Path('/home/tgdev/hermes-run/batch/cloudlab/assets/real')
+    for nm in [n for n in ORDER if n != 'neutral']:
+        im = Image.open(src / f'v_light_{nm}_1280.png').convert('RGB').resize((960, 540), Image.LANCZOS)
+        im.save(OUT / f'real_{nm}.jpg', quality=90, subsampling=0)
+        print('real', nm)
+    for i, fam in enumerate(FAMILIES):
+        im = Image.open(src / f'v_fam_{fam}_{FAMILY_LOOK[fam]}_960.png').convert('RGB').resize((384, 216), Image.LANCZOS)
+        im.save(OUT / f'famreal_{i}.jpg', quality=92, subsampling=0)
+        print('famreal', i, fam)
+
+
 def write_families():
     """data/cut/fam_i.png + fam.json: the eight kinds of cloud as small white paper clouds"""
     look = LOOKS['neutral']
@@ -442,6 +460,8 @@ if __name__ == '__main__':
     t0 = time.time()
     if '--families' in args:
         write_families(); sys.exit(0)
+    if '--real' in args:
+        write_real(); sys.exit(0)
     S = Sheets()
     write_looks(S)
     write_outline(S)

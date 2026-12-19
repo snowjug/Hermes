@@ -1,5 +1,5 @@
 // Pixel UI helpers for the Cloud Lab video (chunky panels, chips, segmented bars). Colour comes from the voxel palette.
-import { pxText, pxWidth } from '@ep/pxfont';
+import { pxText, pxWidth, type PxOpts } from '@ep/pxfont';
 import { BONE, INK, INK2, BUTTER, CORAL, MINT, ASH, GRAPH, ROSE, rgb } from '@ep/vox';
 
 /** a rect with its four corner cells removed (pixel-art corners) */
@@ -20,7 +20,7 @@ export function pxPanel(c: CanvasRenderingContext2D, x: number, y: number, w: nu
   c.restore();
 }
 /** label + value readout in a panel; returns the panel width */
-export function readout(c: CanvasRenderingContext2D, label: string, value: string, x: number, y: number, o: { cell?: number; lcell?: number; col?: string; fill?: string; line?: string; a?: number; align?: 'left' | 'right' | 'center'; padX?: number; sub?: string; punch?: number } = {}) {
+export function readout(c: CanvasRenderingContext2D, label: string, value: string, x: number, y: number, o: { cell?: number; lcell?: number; col?: string; fill?: string; line?: string; a?: number; align?: 'left' | 'right' | 'center'; padX?: number; sub?: string; punch?: number; per?: PxOpts['per'] } = {}) {
   const cell = o.cell ?? 7, lc = o.lcell ?? 4, padX = o.padX ?? 20;
   const w = Math.max(pxWidth(value, cell), pxWidth(label, lc, 2), o.sub ? pxWidth(o.sub, lc, 2) : 0) + 2 * padX, h = 7 * cell + 7 * lc + (o.sub ? 7 * lc + 18 : 0) + 46;
   const x0 = o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x;
@@ -29,7 +29,7 @@ export function readout(c: CanvasRenderingContext2D, label: string, value: strin
   if (o.punch && o.punch !== 1) { c.translate(x0 + w / 2, y + h / 2); c.scale(o.punch, o.punch); c.translate(-(x0 + w / 2), -(y + h / 2)); }
   pxPanel(c, x0, y, w, h, { fill: o.fill ?? INK, line: o.line ?? GRAPH });
   pxText(c, label, x0 + padX, y + 18, lc, ASH, { tracking: 2 });
-  pxText(c, value, x0 + padX, y + 18 + 7 * lc + 10, cell, o.col ?? BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7 });
+  pxText(c, value, x0 + padX, y + 18 + 7 * lc + 10, cell, o.col ?? BONE, { shadow: 'rgba(20,12,40,0.9)', shadowK: 0.7, per: o.per });
   if (o.sub) pxText(c, o.sub, x0 + padX, y + 18 + 7 * lc + 10 + 7 * cell + 12, lc, ASH, { tracking: 2 });
   c.restore();
   return { w, h };

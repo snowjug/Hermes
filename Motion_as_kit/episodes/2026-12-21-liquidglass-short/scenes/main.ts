@@ -52,6 +52,8 @@ export default class LiquidGlassShort extends Stage {
   act!: ActionBtn; tabs!: Tabs; slide!: Slide; chips!: Wall; card!: CatchCard; caps!: Caps;
   camKeys: Key[] = [];
   zoomKeys: Key[] = [];
+  /** the punch-in on the first press: a zoom that does not pan */
+  punchKeys: Key[] = [];
   /** the windows between whips in which the camera rests (it pushes in a little and drifts on each) */
   holds: [number, number][] = [];
   /** per-whip arcs: sideways swing and a zoom change that peak mid-whip and are 0 at both ends */
@@ -89,8 +91,9 @@ export default class LiquidGlassShort extends Stage {
       { reset: resetC, resetEnd: resetC + 0.8 },
     ];
     this.act = new ActionBtn(cyc, D);
-    // the camera: a small punch-in on the first press; the macro of the slow melt creeps in through the build, holds through the drop (bar line 6.52) and snaps out ON it
-    this.zoomKeys = [[0, 0], [press1 - 0.05, 0], [press1 + 0.2, 0.05, io], [m1a + 0.4, 0, io], [s('glass1'), 0], [press2 + 0.02, 1, io], [succB - 0.03, 1.1], [succB + 0.3, 0, ease.outExpo]];
+    // the camera: a punch-in on the first press (zoom only, no pan, so the pill's ends stay inside the frame); the macro of the slow melt creeps in through the build, holds through the drop (bar line 6.52) and snaps out ON it
+    this.punchKeys = [[0, 0], [press1 - 0.06, 0], [press1 + 0.16, 0.1, io], [m1a + 0.5, 0, io]];
+    this.zoomKeys = [[0, 0], [s('glass1'), 0], [press2 + 0.02, 1, io], [succB - 0.03, 1.1], [succB + 0.3, 0, ease.outExpo]];
 
     // ---- B: the wall (the counter lands on 20 on the word "twenty")
     this.chips = new Wall(s('twenty') - 19 * 0.04, 0.04, s('drawn'), D);
@@ -174,7 +177,7 @@ export default class LiquidGlassShort extends Stage {
       const k = sstep(t, d.i0, d.i1) * (1 - sstep(t, d.o0, d.o1));
       if (k > 0) { dz = Math.max(dz, d.z * k); fx += d.f * (d.x(t) - 482) * k; }
     }
-    return { x: 482 + (705 - 482) * env + 5 * Math.sin(ph * 3 + 0.4) + drift + ax + fx, y, z: 1 + 1.05 * env + push + az + dz };
+    return { x: 482 + (705 - 482) * env + 5 * Math.sin(ph * 3 + 0.4) + drift + ax + fx, y, z: 1 + 1.05 * env + keys(t, this.punchKeys) + push + az + dz };
   }
   /** how visible beat i is (1 when the camera rests on it, 0 a screen away) */
   env(i: number, cam: Cam) { return 1 - sstep(Math.abs(cam.y - Y(i)), 380, 800); }

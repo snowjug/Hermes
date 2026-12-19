@@ -2,7 +2,7 @@
 # sits on something scenes/main.ts draws (the same anchors, the same offsets): the poster's seven strips lifting away and the layers slamming together, the
 # seven discs popping in, the scissors cutting the dotted line, an iris of light per light (a glass swoosh + a chime in the key of the music + a paper texture
 # + the call's word flipping), the lights collapsing into the cloud and the one-line card unfolding, the seven strips dropping in one by one, the wordmark's
-# letters landing on the drop, the print of the real render, the eight small clouds dealt like cards, the scissors cutting `npm run build`, the folder, the hang
+# letters landing on the drop, the print of the real render, the eight small real prints dealt like cards, the scissors cutting `npm run build`, the folder, the hang
 # tags, the subscribe card's clicks, the strips dropping back in for the loop. Round-2 sound review: batch/cloudlab/reviews/r2-short-sound_engineer.md.
 # flake8: noqa
 import json
@@ -27,9 +27,10 @@ bed("room_tone", 0.0, DUR, _cat["room_tone"]["gain_db"] - 4)
 
 # ---- the opening: the poster's layers hang apart, the seven strips lift away on "One cloud" (0.045 s apart), the layers slam together on the first beat
 S.hit(0.04, "paper_rustle", g("paper_rustle", 0.5))
-t_o0 = t(L_HOOK, "cloud") - 0.1
-S.ticks(t_o0 + 0.12, t_o0 + 0.12 + 6 * 0.045, 7, "paper_flip", g("paper_flip", -4), 0.85, 1.3)
-S.hit(t_o0 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=1.2)
+t_o0 = t(L_HOOK, "watch") - 0.30          # the poster stays through "One cloud. Seven lights." and lifts on "Watch the shape." (strips 0.07 s apart, 0.7 s each)
+for k, dt in enumerate((0.15, 0.30, 0.45, 0.60)):
+    S.hit(t_o0 + dt, "paper_flip", g("paper_flip", -4), rate=0.85 + 0.15 * k)
+S.hit(t_o0 + 0.55, "whoosh_soft", g("whoosh_soft", -2), rate=1.2)
 t_slam = S.beat_after(0.5)
 S.hit(t_slam, "paper_slap", g("paper_slap", 1.5), rate=0.8)
 S.hit(t_slam + 0.01, "thump", g("thump", -7), rate=1.1)
@@ -117,14 +118,16 @@ S.hit(S.bar_after(L9), "thunk_stamp", g("thunk_stamp", 0), take=1)
 S.hit(t(L_REV, "lab", end=True) + 0.02 + 0.1, "ui_pop", g("ui_pop", 0.5), rate=1.25)    # the source card
 
 # ---- "real-time": the print of the project's own render lands, tilted, and develops (shutter at first contact, the slap as it settles); it leaves before
-#      the eight small clouds
+#      the eight small prints
 t_r0 = t(L_REV, "real-time") - 0.15
 S.hit(t_r0 + 0.02, "whoosh_soft", g("whoosh_soft", -2.5), rate=0.9, pan=0.2)
 S.hit(t_r0 + 0.12, "camera_shutter", g("camera_shutter", -2), rate=1.0)
 S.hit(t_r0 + 0.19, "paper_slap", g("paper_slap", 0.5), rate=0.75)
+for k in range(6):                                                                                  # the print flips through the real lights (every 0.2 s from 0.7 s)
+    S.hit(t_r0 + 0.7 + 0.2 * k, "paper_flip", g("paper_flip", -8), rate=0.95 + 0.04 * k, pan=0.15)
 S.hit(L10 - 0.3 + 0.05, "paper_slide", g("paper_slide", -1.5), rate=0.9)
 
-# ---- "Eight kinds of cloud": eight small clouds dealt like cards (the two over "of" a little softer)
+# ---- "Eight kinds of cloud": eight small real prints dealt like cards (the two over "of" a little softer)
 t_f0 = t(L_FEAT, "eight") + 0.1
 for i in range(8):
     S.hit(t_f0 + 0.105 * i + 0.08, "card_deal", g("card_deal", 1.5 - (3.0 if i in (3, 4) else 0.0)), rate=0.9 + 0.045 * i, pan=-0.4 + 0.115 * i, take=i % 2 + 1)
@@ -155,14 +158,14 @@ S.hit(t_tag2 + 0.22, "impact_small", g("impact_small", -2), rate=0.98)
 S.hit(t_tag2 + 0.22, "thunk_stamp", -16.0, rate=1.4, take=3)
 S.hit(t_tag2 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.74, pan=0.3)
 S.hit(t_tag2 + 0.3, "ui_error", g("ui_error", -4), rate=0.9)
-S.hit(t(L_SUB, "subscribe") - 0.35 + 0.1, "whoosh_soft", g("whoosh_soft", -3), rate=1.2)              # the tags leave
+S.hit(t(L_CATCH, "rate", end=True) + 0.10 + 0.1, "whoosh_soft", g("whoosh_soft", -3), rate=1.2)         # the tags leave
 S.hit(L12 - 0.25 + 0.8, "whoosh_reverse", g("whoosh_reverse", -3))                                    # the storm goes out (the swell ends at 32.3 s)
 
 # ---- the subscribe card (scenes/main.ts: subscribe() from t0 = "Subscribe" - 0.9, its first click lands on the word), the pointer to the full video
 t0 = t(L_SUB, "subscribe") - 0.9
 for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.67, "confirm_chime", -21)]:
     S.hit(t0 + dt, name, db + 6)
-S.hit(t0 + 0.7 + 0.1, "ui_pop", g("ui_pop", 0.5), rate=1.1)
+S.hit(t0 + 0.9 + 0.1, "ui_pop", g("ui_pop", 0.5), rate=1.1)
 
 # ---- the card leaves, the seven strips drop back in (0.07 s apart): the plate is the opening poster again (a loop): a last rustle, and a reverse swell
 #      that ends on the first frame's rustle

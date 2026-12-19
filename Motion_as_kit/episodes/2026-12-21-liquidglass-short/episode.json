@@ -14,6 +14,7 @@
   "line_gap": 0.3,
   "sentence_gap": 0.2,
   "tail": 0.8,
+  "master": {"deess": 4.0, "deess_lo": 6000, "deess_hi": 11000, "deess_pct": 70, "presence_db": 1.5},
   "snap": {
    "mode": "beat",
    "min_gap": 0.2,
@@ -31,16 +32,16 @@
   {"name": "intro", "bars": 1, "intensity": 0.3},
   {"name": "build", "bars": 1, "intensity": [0.4, 0.9]},
   {"name": "drop", "bars": 4, "intensity": 0.8, "elements": {"snare": false}},
-  {"name": "break", "bars": 2, "intensity": 0.4, "stop": true},
-  {"name": "build2", "kind": "build", "bars": 1, "intensity": [0.45, 0.8]},
+  {"name": "break", "bars": 2, "intensity": 0.25, "stop": true},
+  {"name": "build2", "kind": "drop2", "bars": 1, "intensity": [0.5, 1.0], "riser": 0},
   {"name": "outro", "bars": "rest", "intensity": [0.6, 0.15]}
  ],
   "tail": 1.1,
   "file": "music_raw.wav",
-  "db": -12,
-  "duck": 7,
+  "db": -11.5,
+  "duck": 12,
   "fade_in": 0.3,
-  "fade_out": 0.9,
+  "fade_out": 0.3,
   "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
  }
 }

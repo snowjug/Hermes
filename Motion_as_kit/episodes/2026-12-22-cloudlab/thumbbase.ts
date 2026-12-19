@@ -19,5 +19,5 @@ export default class ThumbBase extends CloudVideo {
     st.eroGrow = 1; st.scaGrow = 0; st.heat = 0; st.densK = 0; st.fam = st.fam.map(() => 0); st.orbs = st.orbs.map(() => 0);
     st.monScale = 0; st.drift = [0, 0]; st.swirl = 0; st.wind = 0; st.panel = 0;
   }
-  override postX(_f: Frame): PostOverrides { return { fade: 0, flash: 0, zoom: 1, bloom: 0.45, vignette: 0.22, grain: 0.012, ca: 0.15 }; }
+  override postX(_f: Frame): PostOverrides { return { fade: 0, flash: 0, zoom: 1, bloom: 0.45, vignette: 0.36, grain: 0.012, ca: 0.15 }; }
 }

@@ -111,8 +111,8 @@
    "bar0": 6,
    "bar_start": 19.147368,
    "intensity": [
-    0.4,
-    0.4
+    0.25,
+    0.25
    ],
    "elements": {}
   },
@@ -120,13 +120,13 @@
    "name": "build2",
    "start": 25.463158,
    "end": 29.781,
-   "kind": "build",
+   "kind": "drop2",
    "bars": 1,
    "bar0": 8,
    "bar_start": 25.463158,
    "intensity": [
-    0.45,
-    0.8
+    0.5,
+    1.0
    ],
    "elements": {}
   }
@@ -176,13 +176,29 @@
    "bar": 6
   },
   {
+   "type": "reverse_cymbal",
+   "t": 23.663158,
+   "bar": 8,
+   "ends": 25.463158
+  },
+  {
+   "type": "impact",
+   "t": 25.463158,
+   "bar": 8
+  },
+  {
+   "type": "fill",
+   "t": 22.305263,
+   "bar": 7
+  },
+  {
    "type": "button",
    "t": 28.621053,
    "bar": 9
   }
  ],
  "lufs": -14.0,
- "true_peak_db": -4.63,
+ "true_peak_db": -3.91,
  "engine": 3,
  "voice_dip_db": 3.0
 }

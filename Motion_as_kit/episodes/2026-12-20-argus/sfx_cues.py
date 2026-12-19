@@ -210,3 +210,8 @@ H(tr_ + 0.22, "ui_chime", g("ui_chime", -9))
 t_sub = w(8, "subscribe") - 0.1
 for dt, n, d in SUB:
     H(t_sub + dt, n, d, **({"take": 1, "rate": 1.2852} if n == "ui_blip" else {}))  # the blip on A6
+
+# the channel's small subscribe reminder, in the pause between catches 2 and 3 (its clicks land at the end of "yet."; soft, it must not touch the voice: the chime is cut before "The")
+t_mini = w(7, "yet") - 0.8
+for dt, n, d in SUB:
+    H(t_mini + dt, n, d, **({"take": 1, "rate": 1.2852} if n == "ui_blip" else {"length": 0.35, "fade": 0.12} if n == "confirm_chime" else {}))
