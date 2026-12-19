@@ -1,0 +1,26 @@
+{
+  "fmt": "main",
+  "theme": "zenith",
+  "title": "Stellarium",
+  "voice": {
+    "engine": "kokoro",
+    "speed": 1.04,
+    "lead": 0.3,
+    "line_gap": 0.45,
+    "sentence_gap": 0.24,
+    "tail": 2.0,
+    "snap": {
+      "mode": "beat",
+      "min_gap": 0.3,
+      "max_gap": 1.0,
+      "fallback": "finer"
+    }
+  },
+  "music": {
+    "mood": "glitch-idm",
+    "bpm": 100,
+    "key": "E phrygian",
+    "seed": 1220,
+    "downbeat_offset": 0.3
+  }
+}

@@ -182,6 +182,16 @@ const THEMES = {
     ink: '#101624', ink2: '#1B2438', graphite: '#566074', ash: '#9AA2B1', bone: '#F3EEE3',
     signal: '#FF4A28', ember: '#FFB627', blood: '#D61F3F', acid: '#1E63FF', halation: [1.0, 0.45, 0.25],
   },
+  // zenith: a planetarium dome at night: blue-black sky, starlight-white type, warm star-gold accent, dusk-orange horizon, night-vision red for cautions, ice-blue for guides (the Stellarium video)
+  zenith: {
+    ink: '#02040C', ink2: '#070D20', graphite: '#1B2644', ash: '#7E8DB0', bone: '#EDF2FF',
+    signal: '#FFC76B', ember: '#FF7A45', blood: '#E0344F', acid: '#7FE7FF', halation: [0.55, 0.65, 1.0],
+  },
+  // planisphere: a brass-and-paper star wheel (planisphere) on a dark desk under a warm lamp: cream stock, navy ink, vermilion, brass, verdigris (the Stellarium Short; plates set paper for the chart discs)
+  planisphere: {
+    ink: '#0B0F1E', ink2: '#1B2547', graphite: '#4B5170', ash: '#A89C80', bone: '#F1E7CF',
+    signal: '#D4492A', ember: '#E2A93B', blood: '#8E2433', acid: '#2F8F8A', halation: [1.0, 0.78, 0.5],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

@@ -1,0 +1,26 @@
+{
+  "fmt": "short",
+  "theme": "planisphere",
+  "title": "Stellarium Short",
+  "voice": {
+    "engine": "kokoro",
+    "speed": 1.06,
+    "lead": 0.2,
+    "line_gap": 0.3,
+    "sentence_gap": 0.2,
+    "tail": 1.4,
+    "snap": {
+      "mode": "beat",
+      "min_gap": 0.2,
+      "max_gap": 0.8,
+      "fallback": "finer"
+    }
+  },
+  "music": {
+    "mood": "industrial-lab",
+    "bpm": 108,
+    "key": "F# phrygian",
+    "seed": 1221,
+    "downbeat_offset": 0.2
+  }
+}

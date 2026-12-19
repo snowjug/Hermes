@@ -1,0 +1,34 @@
+{
+  "title": "The North Star Won't Always Be North (Free App Shows It)",
+  "notes": "SCRIPT v1 (Sat 19 Dec 2026 ~23:55 IST). ONE IDEA: Stellarium's own guide says the North Star changes. HOOK OPTIONS (first second): (1) 'The North Star won't be the North Star forever. This free app shows you why.' (PICKED: a surprising true claim + the promise); (2) 'In fourteen thousand years, Polaris will be nearly forty-seven degrees from the pole.' (the guide's own sentence, saved as the payoff); (3) 'Which star is the North Star in the year 14,000?' Facts checked 19 Dec 2026 (table with source URLs: daily/runs/r20261219-2319-2/FACTS.md, rows in brackets). Guide section 18.8: 'The axis of rotation twists through a full 360 degrees about once every 26,000 years' and 'Polaris, the Pole Star, won't stay a good indicator of the location of the Northern Celestial Pole. In 14,000 years time Polaris will be nearly 47 degrees away from the celestial pole!' [C3]; the guide shows the 'Precession Circles' (View menu F4, Markings tab) [C4]; Stellarium's calendar range is -200,000 to +200,000 years [C1]; 'The extended date range is only useful to visualize the effect of stellar proper motions and the wobbling motion of Earth's axis known as precession. All other components of Stellarium have not made for this extended date range' [C2]. The picture of the pole drifting (a 23.44 degree circle around the ecliptic pole, 25,772-year period, Hipparcos stars) is the channel's own simplified model and is tagged ILLUSTRATION [F2]; the stars it passes (Thuban about 3000 BC within 0.1 degrees; Vega within 5 degrees around 14,500 AD) are from Wikipedia 'Pole star' / Norton's Star Atlas, on-screen labels only [F1]. GPL-2.0 [A2]; free [A1].",
+  "lines": [
+    {
+      "text": "The North Star won't be the North Star forever. This free app shows you why.",
+      "say": ["The North Star won't be the North Star forever.", "This free app shows you why."]
+    },
+    {
+      "text": "Earth's axis wobbles in a circle every 26,000 years. Slide the clock forward, and the pole leaves Polaris behind.",
+      "say": ["Earth's axis wobbles in a circle every twenty-six thousand years.", "Slide the clock forward, and the pole leaves Polaris behind."]
+    },
+    {
+      "text": "The project's own guide says: in 14,000 years, Polaris will be nearly 47 degrees from the pole.",
+      "say": ["The project's own guide says: in fourteen thousand years, Polaris will be nearly forty-seven degrees from the pole."]
+    },
+    {
+      "text": "The catch: that far out, only the stars and Earth's wobble are trustworthy.",
+      "say": ["The catch: that far out, only the stars and Earth's wobble are trustworthy."]
+    },
+    {
+      "text": "Stellarium: free, open source. Subscribe for a new tool every day.",
+      "say": ["Stellarium: free, open source.", "Subscribe for a new tool every day."]
+    }
+  ],
+  "spoken": {
+    "26,000": ["TWENTY", "SIX", "THOUSAND"],
+    "14,000": ["FOURTEEN", "THOUSAND"],
+    "47": ["FORTY", "SEVEN"],
+    "open-source": ["OPEN", "SOURCE"],
+    "open-source.": ["OPEN", "SOURCE"]
+  },
+  "fix": {}
+}
