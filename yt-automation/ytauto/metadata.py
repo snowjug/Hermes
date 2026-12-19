@@ -236,6 +236,8 @@ def fit_limits(meta: dict) -> dict:
     encoded = description.encode("utf-8")
     if len(encoded) > DESCRIPTION_MAX_BYTES:
         description = encoded[:DESCRIPTION_MAX_BYTES].decode("utf-8", errors="ignore").rsplit("\n", 1)[0]
+        log.warning("description cut from %d to %d UTF-8 bytes (limit %d): everything after the last full line that fits was dropped",
+                    len(encoded), len(description.encode("utf-8")), DESCRIPTION_MAX_BYTES)
     return {**meta, "title": title, "description": description, "tags": _fit_tags(list(meta.get("tags") or []))}
 
 

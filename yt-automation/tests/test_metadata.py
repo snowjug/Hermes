@@ -38,6 +38,21 @@ def test_hints_override_title_and_description_is_capped():
     assert len(meta["description"].encode()) <= metadata.DESCRIPTION_MAX_BYTES
 
 
+def test_supplied_description_over_the_limit_is_cut_at_a_line_and_warns(caplog):
+    body = "\n".join(f"line {i} " + "y" * 90 for i in range(60))
+    tail = "Subscribe for a new tool every day.\n\n#One #Two #Three"
+    full = f"{body}\n\n{tail}"
+    assert len(full.encode()) > metadata.DESCRIPTION_MAX_BYTES
+    with caplog.at_level("WARNING", logger=metadata.log.name):
+        meta = metadata.fit_limits({"title": "T", "description": full, "tags": []})
+    assert len(meta["description"].encode()) <= metadata.DESCRIPTION_MAX_BYTES
+    assert "#One" not in meta["description"]
+    assert any("description cut from" in r.getMessage() for r in caplog.records)
+    caplog.clear()
+    short = metadata.fit_limits({"title": "T", "description": f"hello\n\n{tail}", "tags": []})
+    assert short["description"].endswith("#Three") and not caplog.records
+
+
 def test_prompt_mentions_missing_transcript():
     prompt = metadata.build_user_prompt("clip.mp4", {"notes": "unboxing"}, None)
     assert "No transcript is available" in prompt and "unboxing" in prompt
