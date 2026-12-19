@@ -286,17 +286,23 @@
    "bar0": 6,
    "bar_start": 11.209091,
    "intensity": [
-    0.5,
-    0.95
+    0.38,
+    0.5
    ],
-   "elements": {}
+   "elements": {
+    "lead": false,
+    "counter": false,
+    "kick": false,
+    "snare": false,
+    "stab": false
+   }
   },
   {
    "name": "drop",
    "start": 14.845455,
-   "end": 43.936364,
+   "end": 29.390909,
    "kind": "drop",
-   "bars": 16,
+   "bars": 8,
    "bar0": 8,
    "bar_start": 14.845455,
    "intensity": [
@@ -304,6 +310,22 @@
     1.0
    ],
    "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 29.390909,
+   "end": 43.936364,
+   "kind": "drop",
+   "bars": 8,
+   "bar0": 16,
+   "bar_start": 29.390909,
+   "intensity": [
+    1.0,
+    1.0
+   ],
+   "elements": {
+    "lead": false
+   }
   },
   {
    "name": "break",
@@ -383,6 +405,29 @@
    "bar": 7
   },
   {
+   "type": "riser",
+   "t": 25.754545,
+   "bar": 16,
+   "bars": 2,
+   "ends": 29.390909
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 27.590909,
+   "bar": 16,
+   "ends": 29.390909
+  },
+  {
+   "type": "impact",
+   "t": 29.390909,
+   "bar": 16
+  },
+  {
+   "type": "fill",
+   "t": 27.572727,
+   "bar": 15
+  },
+  {
    "type": "fill",
    "t": 42.118182,
    "bar": 23
@@ -432,7 +477,7 @@
   }
  ],
  "lufs": -14.0,
- "true_peak_db": -2.18,
+ "true_peak_db": -2.13,
  "engine": 3,
- "voice_dip_db": 3.0
+ "voice_dip_db": 6.0
 }

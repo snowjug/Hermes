@@ -16,7 +16,7 @@
    "max_gap": 0.8,
    "fallback": "finer"
   },
-  "master": {"presence_db": 1.0, "deess": 1.3, "ceiling_dbtp": -3.5}
+  "master": {"presence_db": 0.0, "deess": 1.3, "ceiling_dbtp": -3.5}
  },
  "music": {
   "mood": "paper-folk",
@@ -26,9 +26,9 @@
   "downbeat_offset": 0.2,
   "form": [
    {
-    "name": "intro",
+    "name": "build",
     "bars": 2,
-    "intensity": 0.5
+    "intensity": [0.65, 0.9]
    },
    {
     "name": "drop",

@@ -87,8 +87,8 @@ export default class CloudLabShort extends PaperStage {
 
     // the beat kicks (a short dolly toward the lens: the layers move by different amounts, so the paper pops): the slam, the seven names, the end of the
     // collapse, the strips landing, the wordmark, the print, the tags, the click
-    this.kicks = [[this.beatAfter(0.5), 0.012], [this.sameT + 0.78, 0.012], [this.cycT0 - 0.02, 0.008], [this.barAfter(L9), 0.012], [this.tReal0 + 0.4, 0.010],
-      [this.tTag1 + 0.4, 0.010], [this.tTag2 + 0.4, 0.010], [this.s('s_sub'), 0.008]];
+    this.kicks = [[this.beatAfter(0.5), 0.012], [this.sameT + 0.78, 0.012], [this.cycT0 - 0.02, 0.008], [this.barAfter(L9), 0.012], [this.barAfter(this.tReal0 + 0.2), 0.010],
+      [this.tTag1 + 0.204, 0.010], [this.tTag2 + 0.204, 0.010], [this.s('s_sub'), 0.008]];
     for (const nt of this.nameT) this.kicks.push([nt, 0.012]);
     for (let i = 0; i < 7; i++) { this.kicks.push([this.cycT0 + i * this.cycDt - 0.05 + 0.28, 0.004]); this.kicks.push([this.tEnd0 + i * 0.07 + 0.4, 0.004]); }
   }
@@ -120,7 +120,7 @@ export default class CloudLabShort extends PaperStage {
     const t = f.t, cam = this.camAt(t);
     this.drawWorld(c, t, cam);
     const v = this.stripV(t);
-    if (v.some((x) => x > 0.002)) this.strips(c, t, cam, ORDER, v);
+    if (v.some((x) => x > 0.002)) this.strips(c, t, cam, ORDER, v, this.stripV(t - 1 / 60));
     this.cutLine(c, t, cam);
   }
 
@@ -180,9 +180,9 @@ export default class CloudLabShort extends PaperStage {
 
   /** the tag that says what the picture is: on for the whole clip, on top of everything; while the framed print of the real render is up, its second line says so */
   illustration(c: C, t: number) {
-    const l1 = 'ILLUSTRATION · NOT A RENDER', l2 = "paper cut from Cloud Lab's data", l3 = 'the framed prints are real renders';
+    const l1 = 'ILLUSTRATION · NOT A RENDER', l2 = "paper cut from Cloud Lab's data", l3 = 'but the framed prints are real renders';
     const w0 = Math.max(measure(l1, MONOB, 34, 1), measure(l2, MONO, 32, 0.5)) + 52, w3 = Math.max(w0, measure(l3, MONO, 32, 0.5) + 52);
-    const kp = pr(t, this.tReal0 + 0.1, this.tReal0 + 0.3) * (1 - pr(t, this.tFam1 + 0.35, this.tFam1 + 0.55)), w = lerp(w0, w3, kp);        // from the framed print to the last small print
+    const kp = pr(t, this.tReal0 - 0.05, this.tReal0 + 0.15) * (1 - pr(t, this.tFam1 + 0.35, this.tFam1 + 0.55)), w = lerp(w0, w3, kp);        // from the framed print to the last small print
     this.card(c, 70 + w / 2, 192, w, 98, { r: 10 });
     lab(c, l1, 96, 187, 34, MONOB, INK, { sp: 1 });
     lab(c, l2, 96, 225, 32, MONO, GRAPH, { sp: 0.5, a: 1 - kp });
@@ -213,8 +213,8 @@ export default class CloudLabShort extends PaperStage {
 
   /** for the viewer who has the sound off: what this is, until the first light */
   kicker(c: C, t: number) {
-    if (t < this.tKick0 || t > this.tKick1 + 0.4) return;
-    const k = ob(clamp((t - this.tKick0) / 0.4)), out = ease.inCubic(clamp((t - this.tKick1) / 0.3));
+    if (t > this.tKick1 + 0.4) return;
+    const k = 1, out = ease.inCubic(clamp((t - this.tKick1) / 0.3));                              // on from frame 0: the tool's name is in the first frame (the feed's thumbnail)
     const s = 'CLOUD LAB · FREE · OPEN SOURCE', size = 36, w = measure(s, MONOB, size, 1) + 56, y = CODE_Y + 6 + (1 - k) * 60 + out * 40 + 2.2 * Math.sin(t * 1.3);
     c.save(); c.globalAlpha = clamp(k * 3) * (1 - out);
     this.card(c, SAFE_CX, y, w, 78, { r: 12, rot: -0.014 });
@@ -230,12 +230,17 @@ export default class CloudLabShort extends PaperStage {
     const kin = clamp((t - t0) / 0.55), kout = ease.inCubic(clamp((t - t1) / 0.3));
     const u = ease.inOutCubic(clamp((t - this.tUnfold) / 0.5));
     const w = 610, lh = 50 - 4 * u, size = 40, adv = size * 0.6, h = lerp(lh + 44, 5 * lh + 46, u);          // the unfolded card is 4 px a line tighter and 8 px lower: clear of the cloud and the captions
-    const cy = CODE_Y - 8 + 8 * u + (1 - ob(kin)) * 130 + 2.6 * Math.sin(t * 1.15);
+    const cy = CODE_Y - 8 + 2 * u + (1 - ob(kin)) * 130 + 2.6 * Math.sin(t * 1.15);
     const rot = -0.02 + (1 - ob(kin)) * 0.05 + kout * 0.04 + 0.005 * Math.sin(t * 0.9 + 1), sc = 1 - 0.08 * kout;
     const act = this.activeAt(t), A0 = 1 - kout;
     c.save(); c.globalAlpha = A0; c.translate(SAFE_CX, cy); c.rotate(rot); c.scale(sc, sc);
-    this.card(c, -w / 2 + 138, -h / 2 - 20, 276, 56, { r: 10, lift: 0.6 });                  // the README tab
-    lab(c, 'README call', -w / 2 + 138, -h / 2 - 8, 36, MONOB, INK, { align: 'center', sp: 0.5 });
+    const ta = 1 - clamp(2 * u - 1);                                                           // the README tab leaves while the whole call is unfolded (it sat on the cut line)
+    if (ta > 0.003) {
+      c.save(); c.globalAlpha *= ta;
+      this.card(c, -w / 2 + 138, -h / 2 - 20, 276, 56, { r: 10, lift: 0.6 });                  // the README tab
+      lab(c, 'README call', -w / 2 + 138, -h / 2 - 8, 36, MONOB, INK, { align: 'center', sp: 0.5 });
+      c.restore();
+    }
     this.card(c, 0, 0, w, h);
     c.save(); rr(c, -w / 2, -h / 2, w, h, 14); c.clip();
     const lx = -w / 2 + 36, base = (row: number) => (row - 2) * lh + 14;
@@ -298,8 +303,8 @@ export default class CloudLabShort extends PaperStage {
     const R = this.A.real;
     if (!R['alpine'] || t < this.tReal0 || t > this.tReal1 + 0.5) return;
     const age = t - this.tReal0, k = ob(clamp(age / 0.5)), out = ease.inCubic(clamp((t - this.tReal1) / 0.35));
-    const w = 808, h = 590, y = 905 - (1 - k) * 330 + out * 90 + 3 * Math.sin(t * 1.2), rot = -0.03 + (1 - k) * 0.12 + 0.004 * Math.sin(t * 0.8), sc = 1 - 0.06 * out;
-    c.save(); c.globalAlpha = clamp(k * 4) * (1 - out); c.translate(SAFE_CX, y); c.rotate(rot); c.scale(sc, sc);
+    const w = 808, h = 590, y = 905 + (1 - k) * 300 + out * 90 + 3 * Math.sin(t * 1.2), rot = -0.03 + (1 - k) * 0.12 + 0.004 * Math.sin(t * 0.8), sc = 1 - 0.06 * out;
+    c.save(); c.globalAlpha = clamp(k * 8) * (1 - out); c.translate(SAFE_CX, y); c.rotate(rot); c.scale(sc, sc);
     this.card(c, 0, 0, w, h, { r: 8, lift: 1.3 });
     const pw = 760, ph = 428, px = -pw / 2, py = -h / 2 + 24, kb = 1 + 0.05 * clamp(age / 2.4);
     c.save(); rr(c, px, py, pw, ph, 4); c.clip();
@@ -334,7 +339,7 @@ export default class CloudLabShort extends PaperStage {
       if (k <= 0 || out >= 1) continue;
       const col = i % 4, row = (i / 4) | 0, x1 = SAFE_CX + (col - 1.5) * 214, y1 = 340 + row * 144, s = (0.62 + 0.38 * ob(k)) * (1 - 0.3 * out);
       // dealt like cards: each flies in from the upper right, turning, and lands with a little overshoot
-      const f = ob(k), x = x1 + (1 - f) * 640, y = y1 - (1 - f) * 300;
+      const f = ob(k), x = x1 + (1 - f) * 420, y = y1 - (1 - f) * 300;
       const rot = Math.sin(t * 1.3 + i * 1.7) * 0.012 + (1 - ease.outCubic(k)) * (0.9 + 0.1 * hash(i, 9));
       c.save(); c.globalAlpha = clamp(k * 5) * (1 - out); c.translate(x, y); c.rotate(rot); c.scale(s, s);
       if (im) {
@@ -363,9 +368,9 @@ export default class CloudLabShort extends PaperStage {
     };
     draw(false); draw(true);
     if (pc > 0 && pc < 1) {                                                                                      // the scissors cut down through the card
-      const y = lerp(cy - 150, cy + 130, pc), open = 0.5 + 0.5 * Math.sin(TAU * 5 * t);
+      const y = lerp(cy - 150, cy + 60, pc), open = 0.5 + 0.5 * Math.sin(TAU * 5 * t);
       c.save(); c.strokeStyle = rgb(BONE, 0.9); c.lineWidth = 3.5; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(cx + xc, cy - 150); c.lineTo(cx + xc, y); c.stroke(); c.restore();
-      this.scissors(c, cx + xc, y, Math.PI / 2, open, 1, 1.5);
+      this.scissors(c, cx + xc, y, Math.PI / 2, open, 1, 1.15);
     }
   }
 
@@ -403,7 +408,7 @@ export default class CloudLabShort extends PaperStage {
       const out = ease.inCubic(clamp((t - this.tTagOut) / 0.4)); if (out >= 1) return;
       const drop = ob(clamp(age / 0.55)), w = 372, h = 200, L = 322 + dy;                 // hung well below the ILLUSTRATION tag; the second one lower, so the pair reads as a mobile
       const ang = 0.11 * Math.exp(-age * 0.7) * Math.cos(TAU * 0.95 * age + ph) * clamp(age / 0.2);
-      c.save(); c.translate(ax, -10 - (1 - drop) * 420 - out * 520); c.rotate(ang);
+      c.save(); c.translate(ax, -10 - (1 - drop) * 300 - out * 520); c.rotate(ang);
       c.strokeStyle = rgb(BONE, 0.9); c.lineWidth = 3.5; c.beginPath(); c.moveTo(0, -90); c.lineTo(0, L + 24); c.stroke();
       this.card(c, 0, L + h / 2, w, h, { r: 16 });
       c.fillStyle = ROSE_D; rr(c, -w / 2, L, w, 16, [16, 16, 0, 0]); c.fill();
@@ -494,7 +499,7 @@ export default class CloudLabShort extends PaperStage {
   flash(c: C, t: number) {
     const age = t - this.boltT;
     if (age < 0 || age > 0.4) return;
-    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(190,215,255,${0.26 * Math.exp(-age / 0.07)})`; c.fillRect(0, 0, W, H); c.restore();
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(190,215,255,${0.16 * Math.exp(-age / 0.07)})`; c.fillRect(0, 0, W, H); c.restore();
   }
   /** rain as thin paper strips, leaning with the wind */
   rain(c: C, t: number) {
@@ -536,7 +541,7 @@ export default class CloudLabShort extends PaperStage {
     const t = f.t;
     let zoom = 1;
     for (const [kt, ks] of this.kicks) { const d = t - kt; if (d > 0) zoom += ks * 0.4 * Math.pow(0.5, d / 0.12); }          // the rest of each kick is a dolly (papercut.ts camAt)
-    const df = t - (this.sameT + 0.78), flash = df > 0 ? 0.09 * Math.exp(-df / 0.05) : 0;             // the lights are out: one soft white tick
+    const df = t - (this.sameT + 0.78), flash = df > 0 ? 0.045 * Math.exp(-df / 0.04) : 0;             // the lights are out: one soft white tick
     return { zoom, flash };
   }
 }

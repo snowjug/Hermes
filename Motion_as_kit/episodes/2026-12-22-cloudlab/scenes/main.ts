@@ -154,6 +154,8 @@ export default class CloudVideo extends VoxLook {
   }
 
   // ------------------------------------------------------------------ the light
+  /** the drop of the music (14.845 s) = the middle of the first rig change: the hook's punch comes back here and the first rig's card lands big */
+  dropT(): number { return this.s('high') + 0.115; }
   rigSched(): [number, number][] {
     // [time the new rig is fully "arrived", rig]; the change runs from 0.12 s before to 0.38 s after, so its midpoint is 0.13 s later. The word times are nudged so the midpoints
     // fall on the eighth-note grid of the music (132 bpm, downbeat 0.3 s): the first one is the drop
@@ -303,10 +305,11 @@ export default class CloudVideo extends VoxLook {
       const dp2 = t - (this.ls(12) + 0.3);
       pix = dp2 < 0.26 ? 1 + 47 * Math.pow(1 - dp2 / 0.26, 2) : 1;
     }
-    // the terminal's screen glows for a moment as each command ends and each line of the README's code pops in
-    let glow = 0;
-    if (a === 'term') for (const tt of [s('folder') + 0.3, s('http') + 0.5, s('call') - 0.1, s('call') + 0.02, s('call') + 0.25, s('call') + 0.55, s('functions') - 0.05, s('functions') + 0.3]) if (t > tt) glow = Math.max(glow, Math.pow(0.5, (t - tt) / 0.07));
-    return { a, b, mix, pix, reveal, crop, bright: 1.15 + 0.15 * glow, flash, rot, scan };
+    // the terminal's screen glows for a moment as each line of the README's code pops in, and flares as each command is entered (the enter key: +0.40, decaying in 0.09 s)
+    let glow = 0, enter = 0;
+    if (a === 'term') for (const tt of [s('call') - 0.1, s('call') + 0.02, s('call') + 0.25, s('call') + 0.55, s('functions') - 0.05, s('functions') + 0.3]) if (t > tt) glow = Math.max(glow, Math.pow(0.5, (t - tt) / 0.07));
+    if (a === 'term') for (const tt of [s('folder') + 0.3, s('http') + 0.5]) if (t > tt) enter = Math.max(enter, Math.pow(0.5, (t - tt) / 0.09));
+    return { a, b, mix, pix, reveal, crop, bright: 1.15 + 0.15 * glow + 0.4 * enter, flash, rot, scan };
   }
 
   // ------------------------------------------------------------------ 3D
@@ -458,7 +461,7 @@ export default class CloudVideo extends VoxLook {
     this.captions(c, t);
     this.tags(c, t);
     const s = (k: string) => this.s(k);
-    subscribe(c, t, s('subscribe') - 0.1, Math.min(s('subscribe') + 3.3, this.ctx.end - 2.45), { x: W - M - 280, y: 882, s: 0.65, dark: true });
+    subscribe(c, t, s('subscribe') - 0.1, Math.min(s('subscribe') + 3.3, this.ctx.end - 2.45), { x: W - M - 258, y: 882, s: 0.6, dark: true });
     // the channel's small mid-video reminder: top-left, the one quiet corner after the picture has landed and the four sliders have settled (the bell chime falls in the pause after "clouds.")
     const m0 = s('swirl') - 0.3;
     subscribe(c, t, m0, m0 + 2.5, { x: M + 181, y: 100, s: 0.42, dark: true });
@@ -849,6 +852,9 @@ export default class CloudVideo extends VoxLook {
         cx += tx.length * cw; used += tx.length;
       }
       if (p < 1) { c.fillStyle = BUTTER; c.fillRect(x0 + shown * cw + 3, rowY(li) - 25, 14, 32); }
+      // the enter key: the entered row flashes a 4-px butter underline for 0.12 s
+      const u = (t - ln.t1) / 0.12;
+      if (u >= 0 && u < 1) { c.save(); c.globalAlpha = 1 - u; c.fillStyle = BUTTER; c.fillRect(x0, rowY(li) + 8, total * cw, 4); c.restore(); }
     });
     pops.forEach((ln, li) => {
       const k = ease.outBack(clamp((t - ln.t) / 0.3));
@@ -1001,6 +1007,10 @@ export default class CloudVideo extends VoxLook {
     const [ra, rb, rk] = this.rigAt(t), ri = rk > 0.5 ? rb : ra, r = RIGS[ri]!, P = PANEL;
     const f = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
     c.save(); c.globalAlpha = clamp(k * 2.5);
+    // the drop: the first rig's card lands 6 % big and settles over 0.15 s (the hook's punch again); later rigs change without it
+    const dr = this.dropT(), dpop = t >= dr ? 1 + 0.06 * (1 - ease.outCubic(clamp((t - dr) / 0.15))) : 1;
+    c.save();
+    if (dpop !== 1) { c.translate(P.x + P.w / 2, 52 + 67); c.scale(dpop, dpop); c.translate(-(P.x + P.w / 2), -(52 + 67)); }
     pxPanel(c, P.x - 10, 52, P.w + 20, 134, { fill: 'rgba(36,27,58,0.92)', line: r.acc });
     // the name's letters ease in one after another each time the rig changes (the one 63-px type that used to hard-cut)
     const tSw = this.rigT(t);
@@ -1009,6 +1019,7 @@ export default class CloudVideo extends VoxLook {
       per: (i) => { const kk = clamp((t - tSw - i * 0.03) / 0.2); return { dy: (1 - ease.outBack(kk)) * -1.2, a: clamp(kk * 3), s: 0.75 + 0.25 * ease.outBack(kk) }; },
     });
     pxText(c, `BEARING ${f(r.brg)}°   ELEVATION ${f(r.el)}°`, P.x + 16, 52 + 22 + 63 + 12, 4, ASH, { tracking: 1 });
+    c.restore();
     for (let i = 0; i < 7; i++) {
       c.fillStyle = i === ri ? RIGS[i]!.acc : 'rgba(255,244,230,0.28)';
       c.fillRect(P.x + i * 54, P.y + P.h + 34, 40, i === ri ? 18 : 10);
@@ -1095,7 +1106,8 @@ export default class CloudVideo extends VoxLook {
   override postX(f: Frame): PostOverrides {
     const t = f.t, nm = this.s('million');
     const pk = (t0: number, hl: number) => (t > t0 ? Math.pow(0.5, (t - t0) / hl) : 0);
-    const a = pk(nm + 0.3, 0.1);
+    // the hook's punch (zoom + flash) on "million", and again on the drop (the first rig, 14.845 s)
+    const a = pk(nm + 0.3, 0.1) + pk(this.dropT(), 0.1);
     // the finish: bloom and grain each get a pulse on their word
     return { zoom: 1 + 0.03 * a, flash: 0.1 * a, bloom: 0.5 + 0.7 * pk(this.s('bloom'), 0.4), grain: 0.022 + 0.07 * pk(this.s('grain'), 0.3) };
   }

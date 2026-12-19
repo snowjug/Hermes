@@ -1,7 +1,7 @@
 {
  "opts": {
   "hp": 80.0,
-  "presence_db": 1.0,
+  "presence_db": 0.0,
   "presence_hz": 4000.0,
   "presence_q": 0.8,
   "deess": 1.3,
@@ -18,26 +18,26 @@
   "ceiling_dbtp": -3.5,
   "fade_ms": 8.0
  },
- "src_sha1": "54fca43772a10c576a90d0066d35251b412619de",
- "out_sha1": "02ac1fbb8cfdfd4f1e60bf5d2db9b5f5e1fe39ae",
+ "src_sha1": "76463df308d7938fc4989aaf20141217cb0a97be",
+ "out_sha1": "a2d45fd948c764de6b78843aefe95a8f04cfebd3",
  "stats": {
   "before": {
-   "rms_db": -18.73,
-   "peak_db": -1.01,
-   "true_peak_db": -0.56
+   "rms_db": -19.01,
+   "peak_db": -2.26,
+   "true_peak_db": -2.05
   },
   "after": {
-   "rms_db": -18.77,
+   "rms_db": -19.03,
    "peak_db": -3.75,
    "true_peak_db": -3.75
   },
   "compressor": {
-   "threshold_db": -18.4,
+   "threshold_db": -18.6,
    "gr_max_db": 5.5,
    "gr_mean_db": 1.5
   },
   "deess_gr_db": 7.8,
-  "limiter_samples": 51668,
-  "limiter_gr_db": 3.21
+  "limiter_samples": 27565,
+  "limiter_gr_db": 1.5
  }
 }

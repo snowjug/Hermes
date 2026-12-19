@@ -244,29 +244,54 @@ export abstract class PaperStage extends Stage {
   // ---------------------------------------------------------------- the seven lights side by side, one cloud across them
   /** seven paper strips, each a whole look (sky, hills, the cloud's sheets): the same cloud in every light at once.
    *  v[i] is how far strip i has dropped from the top of the frame (0 = away, 1 = in place) */
-  strips(c: C, t: number, cam: Cam, order: string[], v: number[]) {
+  strips(c: C, t: number, cam: Cam, order: string[], v: number[], vp: number[]) {
     const n = order.length;
     // the strip edges follow the cloud (its box is x 44..909, centred on 482), the outer two bleed to the frame edges: every strip holds a piece of the cloud
     const xs = [0, 168, 291, 415, 538, 662, 785, W];
     for (let i = 0; i < n; i++) {
       const vi = v[i]!; if (vi <= 0.002) continue;
-      const x0 = xs[i]!, x1 = xs[i + 1]!, h = Math.round(H * vi);
-      c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, h); c.clip();
-      this.drawLook(c, order[i]!, t, cam, { sun: false, accents: false });
-      c.restore();
-      c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip();
-      if (vi < 0.999) {                                                   // the lower cut edge, and the shadow it throws on what is behind
+      const x0 = xs[i]!, x1 = xs[i + 1]!, h = Math.round(H * vi), w = x1 - x0;
+      const sp = Math.abs(vi - (vp[i] ?? vi)) * H * 2;                      // px per frame the lower edge moves
+      const L = sp < 48 || vi >= 0.999 ? 0 : Math.min(160, 0.5 * sp);       // fast: the edge is blurred analytically (4 samples would draw a comb of hairlines)
+      if (L === 0) {
+        c.save(); c.beginPath(); c.rect(x0, 0, w, h); c.clip();
+        this.drawLook(c, order[i]!, t, cam, { sun: false, accents: false });
+        c.restore();
+      } else {
+        const oc = this.scratch(w, H);                                       // the strip's picture with a soft lower edge
+        oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, w, H);
+        oc.save(); oc.translate(-x0, 0); this.drawLook(oc, order[i]!, t, cam, { sun: false, accents: false }); oc.restore();
+        oc.globalCompositeOperation = 'destination-in';
+        const m = oc.createLinearGradient(0, h - L / 2, 0, h + L / 2); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        oc.fillStyle = m; oc.fillRect(0, 0, w, H); oc.globalCompositeOperation = 'source-over';
+        c.drawImage(oc.canvas, x0, 0);
+      }
+      c.save(); c.beginPath(); c.rect(x0, 0, w, H); c.clip();
+      if (vi < 0.999 && L === 0) {                                          // the lower cut edge, and the shadow it throws on what is behind
         const g = c.createLinearGradient(0, h, 0, h + 26); g.addColorStop(0, 'rgba(6,10,30,0.34)'); g.addColorStop(1, 'rgba(6,10,30,0)');
-        c.fillStyle = g; c.fillRect(x0, h, x1 - x0, 26);
-        c.fillStyle = 'rgba(247,243,234,0.92)'; c.fillRect(x0, h - 3, x1 - x0, 3);
+        c.fillStyle = g; c.fillRect(x0, h, w, 26);
+        c.fillStyle = 'rgba(247,243,234,0.92)'; c.fillRect(x0, h - 3, w, 3);
+      } else if (vi < 0.999) {                                              // the same edge smeared over L px: a bone band and a longer shadow
+        const g = c.createLinearGradient(0, h, 0, h + 26 + L / 2); g.addColorStop(0, 'rgba(6,10,30,0.30)'); g.addColorStop(1, 'rgba(6,10,30,0)');
+        c.fillStyle = g; c.fillRect(x0, h, w, 26 + L / 2);
+        const b = c.createLinearGradient(0, h - L / 2, 0, h + L / 2), pk = Math.max(0.45, 0.92 - (L - 24) * 0.012);
+        b.addColorStop(0, 'rgba(247,243,234,0)'); b.addColorStop(0.5, `rgba(247,243,234,${pk})`); b.addColorStop(1, 'rgba(247,243,234,0)');
+        c.fillStyle = b; c.fillRect(x0, h - L / 2, w, L);
       }
       c.restore();
-      if (i > 0) {                                                        // the left cut edge: a bone line, with the strip's shadow on its neighbour
+      if (i > 0) {                                                          // the left cut edge: a bone line, with the strip's shadow on its neighbour
         const g = c.createLinearGradient(x0 - 18, 0, x0, 0); g.addColorStop(0, 'rgba(6,10,30,0)'); g.addColorStop(1, 'rgba(6,10,30,0.34)');
         c.fillStyle = g; c.fillRect(x0 - 18, 0, 18, h);
         c.fillStyle = 'rgba(247,243,234,0.92)'; c.fillRect(x0, 0, 3, h);
       }
     }
+  }
+  private scratchCv = new Map<number, CanvasRenderingContext2D>();
+  /** a reused CPU canvas of the given size, cleared by the caller */
+  scratch(w: number, h: number): CanvasRenderingContext2D {
+    let cx = this.scratchCv.get(w);
+    if (!cx) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cx = cv.getContext('2d', { willReadFrequently: true })!; this.scratchCv.set(w, cx); }
+    return cx;
   }
 
   // ---------------------------------------------------------------- the cut line around the cloud, drawn by scissors
@@ -356,7 +381,8 @@ export abstract class PaperStage extends Stage {
   }
 
   // ---------------------------------------------------------------- captions: one paper tag per word
-  captions(c: C, t: number, y = 1432, cx = SAFE_CX) {
+  captions(c: C, t0: number, y = 1432, cx = SAFE_CX) {
+    const t = Math.max(t0, 0.3);                                                                   // frame 0 already carries the hook: the first chunk stands in its first state (settled, 'One' lit) until its time comes
     drawCaps(c, this.chunks, t, {
       cx, y, rise: 14, lead: 0.1,
       word: (c, d) => {

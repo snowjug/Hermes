@@ -96,16 +96,16 @@
  ],
  "sections": [
   {
-   "name": "intro",
+   "name": "build",
    "start": 0.0,
    "end": 4.337931,
-   "kind": "intro",
+   "kind": "build",
    "bars": 2,
    "bar0": 0,
    "bar_start": 0.2,
    "intensity": [
-    0.5,
-    0.5
+    0.65,
+    0.9
    ],
    "elements": {}
   },
@@ -292,7 +292,7 @@
   }
  ],
  "lufs": -14.0,
- "true_peak_db": -3.0,
+ "true_peak_db": -3.16,
  "engine": 3,
  "voice_dip_db": 3.0
 }
