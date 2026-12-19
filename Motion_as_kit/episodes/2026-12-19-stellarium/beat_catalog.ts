@@ -20,6 +20,8 @@ const ROWS: [string, string, number, string, string][] = [
   ['stars8', '16.75 \u2192 18', 122.9, '122.9 M', '1,830 MB'],
 ];
 interface K { t0: number; rows: number[]; tBig: number; tGig: number; t200: number; tEnd: number }
+/** the limiting magnitude with 0..9 catalogue rows on screen: the bottom of each row's magnitude range */
+const LIM = [5.2, 6, 7.5, 9, 10.5, 12, 13.75, 15.5, 16.75, 18];
 function keysOf(P: Plate): K {
   const t0 = P.L[5]!;
   // rows 0-3 on the words "default catalogue holds over", rows 4-8 on "optional downloads, the biggest"
@@ -29,15 +31,17 @@ function keysOf(P: Plate): K {
 export function catalogState(P: Plate, t: number): SkyState {
   const k = keysOf(P);
   const st = P.base(SITE, 2026, 12, 21, 3.0);
-  st.time = t; st.sunAlt = -30; st.groundAmt = 0; st.mwGain = 2.4; st.starGain = 1.15;
+  st.time = t; st.sunAlt = -30; st.groundAmt = 0; st.mwGain = 2.4;
   lookAt(st, eqVec(84.0, -1.2));
   const z = ease.inOutCubic(clamp((t - k.t0) / (k.tEnd - k.t0)));
   st.fpx = Math.exp(lerp(Math.log(1500), Math.log(6200), z));
-  // the limiting magnitude: 6 with stars0, 10.5 with stars3, the deep field with the optional downloads
+  // every catalogue row that lands pushes the limiting magnitude to the bottom of that row's range (and the sky flashes a little); the optional rows thicken the deep field
   const n = k.rows.filter((r) => t >= r).length;
-  const lim = n <= 0 ? 5.2 : n <= 4 ? lerp(6, 10.8, ease.outCubic(clamp((t - k.rows[0]!) / (k.rows[3]! + 0.6 - k.rows[0]!)))) : 12.6;
-  st.limMag = lim;
-  st.deep = clamp((t - k.rows[4]!) / 2.0);
+  const u = n > 0 ? ease.outCubic(clamp((t - k.rows[n - 1]!) / 0.45)) : 1;
+  const deepOf = (i: number) => clamp((i - 4) / 5);
+  st.limMag = n > 0 ? lerp(LIM[n - 1]!, LIM[n]!, u) : LIM[0]!;
+  st.deep = n > 0 ? lerp(deepOf(n - 1), deepOf(n), u) : 0;
+  st.starGain = 1.15 + (n > 0 ? 0.45 * Math.exp(-(t - k.rows[n - 1]!) * 7) : 0);
   return st;
 }
 
@@ -47,12 +51,21 @@ export function drawCatalog(P: Plate, c: C, t: number) {
   // the right-hand card
   const X0 = 1010, X1 = 1850, Y0 = 210, RH = 66;
   c.save(); c.globalAlpha = a;
+  // the slab: feathered on every side (the left and right by the gradient, the top and bottom by an eraser)
   const g = c.createLinearGradient(X0 - 60, 0, X1 + 40, 0);
   g.addColorStop(0, 'rgba(2,4,12,0)'); g.addColorStop(0.14, 'rgba(2,4,12,0.78)'); g.addColorStop(1, 'rgba(2,4,12,0.86)');
-  c.fillStyle = g; c.fillRect(X0 - 60, 120, 1920 - X0 + 60, 800);
-  tagText(c, 'THE PROJECT\u2019S OWN STAR CATALOGUES  \u00B7  V26.3', X0 + 30, 170, { size: 19, col: ASH });
-  tagText(c, 'ID', X0 + 30, 206, { size: 16, col: ASH, a: 0.7 }); tagText(c, 'MAGNITUDE', X0 + 150, 206, { size: 16, col: ASH, a: 0.7 });
-  tagText(c, 'STARS (LOG SCALE)', X0 + 330, 206, { size: 16, col: ASH, a: 0.7 }); tagText(c, 'DOWNLOAD', X1, 206, { size: 16, col: ASH, a: 0.7, align: 'right' });
+  const SY0 = 100, SY1 = 940, SX = X0 - 60, SW = 1920 - SX;
+  c.fillStyle = g; c.fillRect(SX, SY0, SW, SY1 - SY0);
+  c.globalCompositeOperation = 'destination-out';
+  for (const [y0, y1, up] of [[SY0, SY0 + 120, true], [SY1 - 120, SY1, false]] as const) {
+    const f = c.createLinearGradient(0, y0, 0, y1);
+    f.addColorStop(0, `rgba(0,0,0,${up ? 1 : 0})`); f.addColorStop(1, `rgba(0,0,0,${up ? 0 : 1})`);
+    c.fillStyle = f; c.fillRect(SX, y0, SW, y1 - y0);
+  }
+  c.globalCompositeOperation = 'source-over';
+  tagText(c, 'THE PROJECT\u2019S OWN STAR CATALOGUES  \u00B7  V26.3', X0 + 30, 170, { size: 22, col: ASH });
+  tagText(c, 'ID', X0 + 30, 208, { size: 20, col: ASH, a: 0.75 }); tagText(c, 'MAGNITUDE', X0 + 150, 208, { size: 20, col: ASH, a: 0.75 });
+  tagText(c, 'STARS (LOG SCALE)', X0 + 330, 208, { size: 20, col: ASH, a: 0.75 }); tagText(c, 'DOWNLOAD', X1, 208, { size: 20, col: ASH, a: 0.75, align: 'right' });
   const bx0 = X0 + 330, bw = 300, lo = Math.log10(3000), hi = Math.log10(2.6e8);
   ROWS.forEach(([id, mag, cnt, lab, size], i) => {
     const y = Y0 + 20 + i * RH;
@@ -67,7 +80,7 @@ export function drawCatalog(P: Plate, c: C, t: number) {
     c.font = font(MONOM, 22); c.fillStyle = BONE; c.fillText(mag, X0 + 150, y + 8);
     const len = bw * clamp((Math.log10(cnt * 1e6) - lo) / (hi - lo)) * u;
     c.fillStyle = rgb(col, 0.9); c.fillRect(bx0, y - 12, Math.max(4, len), 22);
-    c.font = font(MONOB, 21); c.fillStyle = BONE; c.fillText(lab, bx0 + Math.max(4, len) + 12, y + 7);
+    c.font = font(MONOB, 22); c.fillStyle = BONE; c.fillText(lab, bx0 + Math.max(4, len) + 12, y + 7);
     c.textAlign = 'right'; c.font = font(MONOM, 22); c.fillStyle = i === 8 ? GOLD : ASH; c.fillText(size, X1, y + 8); c.textAlign = 'left';
     c.restore();
   });
@@ -75,26 +88,28 @@ export function drawCatalog(P: Plate, c: C, t: number) {
   const yD = Y0 + 20 + 1.5 * RH, yO = Y0 + 20 + 6 * RH;
   const gD = clamp((t - k.rows[3]!) / 0.5), gO = clamp((t - k.rows[8]!) / 0.5);
   c.save(); c.globalAlpha = a;
-  if (gD > 0) { c.globalAlpha = a * gD; c.save(); c.translate(X0 - 8, yD); c.rotate(-Math.PI / 2); tagText(c, 'ON BY DEFAULT', 0, 0, { size: 17, col: GOLD, align: 'center', sp: 3 }); c.restore(); }
-  if (gO > 0) { c.globalAlpha = a * gO; c.save(); c.translate(X0 - 8, yO); c.rotate(-Math.PI / 2); tagText(c, 'OPTIONAL DOWNLOADS', 0, 0, { size: 17, col: ICE, align: 'center', sp: 3 }); c.restore(); }
+  if (gD > 0) { c.globalAlpha = a * gD; c.save(); c.translate(X0 - 8, yD); c.rotate(-Math.PI / 2); tagText(c, 'ON BY DEFAULT', 0, 0, { size: 22, col: GOLD, align: 'center', sp: 2.6 }); c.restore(); }
+  if (gO > 0) { c.globalAlpha = a * gO; c.save(); c.translate(X0 - 8, yO); c.rotate(-Math.PI / 2); tagText(c, 'OPTIONAL DOWNLOADS', 0, 0, { size: 22, col: ICE, align: 'center', sp: 2.6 }); c.restore(); }
   c.restore();
   c.restore();
-  // the big numbers on the left: 600,000 -> 1.8 GB -> 220 million
-  const big = (txt: string, sub: string, t0: number, t1: number, col: string) => {
+  // the big numbers on the left: 600,000 -> 1.8 GB -> 220 million, each counting up as it lands
+  const commas = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const big = (fin: string, make: (p: number) => string, sub: string, t0: number, t1: number, col: string) => {
     const u = ease.outCubic(clamp((t - t0) / 0.4)) * (1 - clamp((t - t1) / 0.3));
     if (u <= 0.01) return;
+    const p = ease.outExpo(clamp((t - t0) / 0.95)), sz = Math.min(200, (840 * 100) / measure(fin, SERIF, 100));
     c.save(); c.globalAlpha = u; c.translate(0, (1 - u) * 24);
-    c.font = font(SERIF, 138); c.fillStyle = BONE; c.shadowColor = rgb(col, 0.55); c.shadowBlur = 36; c.fillText(txt, 96, 560);
-    c.shadowBlur = 0; c.font = font(MONOB, 26); c.letterSpacing = '5px'; c.fillStyle = col; c.fillText(sub, 100, 612);
+    c.font = font(SERIF, sz); c.fillStyle = BONE; c.shadowColor = rgb(col, 0.55); c.shadowBlur = 36; c.fillText(make(p), 96, 560);
+    c.shadowBlur = 0; c.font = font(MONOB, 26); c.letterSpacing = '3.5px'; c.fillStyle = col; c.fillText(sub, 100, 616);
     c.letterSpacing = '0px'; c.restore();
-    glint(c, 96 + measure(txt, SERIF, 138) + 18, 470, 58, col, 0.85 * u);
+    glint(c, 96 + measure(fin, SERIF, sz) + 18, 560 - sz * 0.72 - 12, 58, col, 0.85 * u * clamp((p - 0.9) * 10));
   };
-  big('\u2248 600,000', 'STARS IN THE DEFAULT CATALOGUE', k.tBig - 0.05, k.rows[4]! - 0.1, GOLD);
-  big('1.8 GB', 'THE BIGGEST OPTIONAL DOWNLOAD (stars8)', k.tGig - 0.05, k.t200 - 0.05, ICE);
-  big('220,000,000+', 'STARS WITH ALL FIVE', k.t200, 1e9, GOLD);
+  big('\u2248 600,000', (p) => `\u2248 ${commas(Math.round(600000 * p))}`, 'STARS IN THE DEFAULT CATALOGUE', k.tBig - 0.05, k.rows[4]! - 0.1, GOLD);
+  big('1.8 GB', (p) => `${(1.8 * p).toFixed(1)} GB`, 'THE BIGGEST OPTIONAL STAR CATALOGUE', k.tGig - 0.05, k.t200 - 0.05, ICE);
+  big('\u2248 220,000,000', (p) => `\u2248 ${commas(Math.round(220000000 * p))}`, 'STARS WITH ALL FIVE \u00B7 SITE: 220 MILLION+', k.t200, 1e9, GOLD);
   // footnotes
   const fa = clamp((t - k.rows[3]!) / 0.5);
-  tagText(c, 'FOUR DEFAULT CATALOGUES: \u2248 587,000 STARS (THE CONFIG)  \u00B7  THE SITE SAYS \u201COVER 600,000\u201D', 96, 800, { size: 16, col: ASH, a: 0.9 * fa });
-  tagText(c, 'ILLUSTRATION: THE FIELD IS HIPPARCOS (118,218 STARS) PLUS A SYNTHETIC DEEP FIELD, NOT STELLARIUM\u2019S OWN RENDER', 96, 826, { size: 16, col: ASH, a: 0.9 * fa });
+  tagText(c, '4 DEFAULTS = 587,000 (CONFIG) \u00B7 THE SITE SAYS \u201COVER 600,000\u201D', 96, 796, { size: 22, col: ASH, a: 0.95 * fa, sp: 1.2 });
+  tagText(c, 'ILLUSTRATION: HIPPARCOS STARS + A SYNTHETIC DEEP FIELD', 96, 832, { size: 22, col: ASH, a: 0.95 * fa, sp: 1.2 });
   void SERIFI;
 }

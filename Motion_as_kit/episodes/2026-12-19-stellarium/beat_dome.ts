@@ -3,7 +3,6 @@
 //   that picture and seen from below, then from the front with the near half cut away. A projector rig is drawn on top: first a fisheye lens in the middle,
 //   then a projector aimed at a spherical mirror. The dome and the rigs are the channel's drawing (ILLUSTRATION); the wording is the project website's.
 import * as THREE from 'three';
-import { subscribe } from '@kit/_subscribe';
 import { makeRT, W, H } from '@engine/gl';
 import { skyFrame, type SkyState } from '@ep/sky';
 import { ASH, BONE, GOLD, ICE, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, font, tagText, measure, sine } from '@ep/zlook';
@@ -95,7 +94,8 @@ function gear(): Gear {
 interface Ks { t0: number; tFold: number; tDome: number; tPlan: number; tFish: number; tMirror: number; tEnd: number }
 function ks(P: Plate): Ks {
   const t0 = P.L[7]!;
-  return { t0, tFold: t0 + 0.25, tDome: t0 + 1.75, tPlan: P.s('planetariumD'), tFish: P.s('fisheye') - 0.05, tMirror: P.s('spherical') - 0.05, tEnd: P.s('andY') - 0.04 };
+  // the dome stands on the music's hit (t0 + 1.2); the picture then slides right and the title lands
+  return { t0, tFold: t0 + 0.05, tDome: t0 + 1.2, tPlan: P.s('planetariumD'), tFish: P.s('fisheye') - 0.05, tMirror: P.s('spherical') - 0.05, tEnd: P.s('andY') - 0.04 };
 }
 export const domeEnd = (P: Plate) => ks(P).tEnd;
 
@@ -109,8 +109,8 @@ function fisheye(P: Plate, t: number): SkyState {
 /** camera and fold at time t */
 function pose(P: Plate, t: number) {
   const k = ks(P);
-  const fold = ease.inOutCubic(clamp((t - k.tFold) / 1.5));
-  const el = lerp(-88, 16, ease.inOutCubic(clamp((t - (k.t0 + 0.1)) / 2.0)));
+  const fold = ease.inOutCubic(clamp((t - k.tFold) / 1.15));
+  const el = lerp(-88, 16, ease.inOutCubic(clamp((t - k.t0) / 1.2)));
   const orbit = 22 * sine((t - (k.tDome + 0.2)) / 3.3);
   const dist = lerp(3.9, 3.35, ease.inOutCubic(clamp((t - k.t0) / 2.4)));
   return { fold, el, az: orbit, dist };
@@ -122,8 +122,8 @@ function aim(P: Plate, t: number) {
   // the up vector turns with the elevation, in the camera's vertical plane: no flip when the camera passes under the floor
   g.cam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a));
   g.cam.lookAt(0, 0.15, 0);
-  // the picture starts in the middle of the frame and slides right to make room for the words
-  const shift = 300 * ease.inOutCubic(clamp((t - (ks(P).tPlan - 0.5)) / 0.9));
+  // the picture starts in the middle of the frame and slides right to make room for the words, once the dome stands
+  const shift = 300 * ease.inOutCubic(clamp((t - ks(P).tDome) / 0.5));
   g.cam.setViewOffset(W, H, -shift, 24, W, H);
   g.cam.updateMatrixWorld(true);
   return { g, p };
@@ -201,7 +201,7 @@ export function drawDome(P: Plate, c: C, t: number) {
     c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(a1.x - 2, a1.y - 3, 3.5, 0, TAU); c.fill();
     const lab = scr(0.14, 0.1, 0.05);
     c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 1.6; c.beginPath(); c.moveTo(a1.x + 12, a1.y + 4); c.lineTo(lab.x + 60, lab.y + 40); c.stroke();
-    tagText(c, 'FISHEYE LENS', lab.x + 66, lab.y + 46, { size: 17, col: BONE, a: 0.95, sp: 3 });
+    tagText(c, 'FISHEYE LENS', lab.x + 66, lab.y + 46, { size: 22, col: BONE, a: 0.95, sp: 3 });
     c.restore();
   }
   // the spherical mirror (60.25 ->)
@@ -225,15 +225,15 @@ export function drawDome(P: Plate, c: C, t: number) {
     c.strokeStyle = rgb(BONE, 0.9); c.lineWidth = 1.6; c.stroke();
     c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(pm.x + rad + 4, pm.y - rad * 0.4); c.lineTo(pm.x + rad + 70, pm.y - rad * 0.4 - 30); c.stroke();
-    tagText(c, 'MIRROR', pm.x + rad + 76, pm.y - rad * 0.4 - 24, { size: 17, col: BONE, a: 0.95, sp: 3 });
+    tagText(c, 'MIRROR', pm.x + rad + 76, pm.y - rad * 0.4 - 24, { size: 22, col: BONE, a: 0.95, sp: 3 });
     c.beginPath(); c.moveTo(pp.x + 40, pp.y); c.lineTo(pp.x + 100, pp.y + 24); c.stroke();
-    tagText(c, 'PROJECTOR', pp.x + 106, pp.y + 30, { size: 17, col: BONE, a: 0.95, sp: 3 });
+    tagText(c, 'PROJECTOR', pp.x + 106, pp.y + 32, { size: 22, col: BONE, a: 0.95, sp: 3 });
     c.restore();
   }
   // ---------------------------------------------------------------- the left column
-  const a0 = clamp((t - (k.tPlan - 0.6)) / 0.5);
-  tagText(c, 'THE PROJECT WEBSITE', 96, 196, { size: 19, col: ASH, a: a0 });
-  const ti = ease.outCubic(clamp((t - (k.tPlan - 0.05)) / 0.5));
+  const a0 = clamp((t - (k.tPlan - 0.2)) / 0.5);
+  tagText(c, 'THE PROJECT WEBSITE', 96, 196, { size: 22, col: ASH, a: a0 });
+  const ti = ease.outCubic(clamp((t - (k.tDome + 0.05)) / 0.5));
   if (ti > 0) {
     c.save(); c.globalAlpha = ti; c.translate(0, (1 - ti) * 20);
     c.font = font(SERIFI, 84); c.fillStyle = BONE; c.shadowColor = rgb(GOLD, 0.4); c.shadowBlur = 24;
@@ -242,10 +242,9 @@ export function drawDome(P: Plate, c: C, t: number) {
   }
   const cu = ease.outBack(clamp((t - k.tFish) / 0.35)), cm = ease.outBack(clamp((t - k.tMirror) / 0.35));
   chip(c, 'FISHEYE', 96, 470, cu);
-  tagText(c, '\u201CFISHEYE PROJECTION FOR PLANETARIUM DOMES\u201D', 100, 548, { size: 15, col: ASH, a: clamp(cu), sp: 1.8 });
-  chip(c, 'SPHERICAL MIRROR', 96, 590, cm);
-  tagText(c, '\u201CSPHERIC MIRROR PROJECTION FOR YOUR OWN LOW-COST DOME\u201D', 100, 668, { size: 15, col: ASH, a: clamp(cm), sp: 1.8 });
-  tagText(c, 'THE DOME AND THE PROJECTORS ARE THE CHANNEL\u2019S DRAWING', 100, 780, { size: 15, col: ASH, a: 0.9 * a0, sp: 1.8 });
-  // the small mid-video reminder, in the quiet corner under the dome (at 63 % of the runtime)
-  subscribe(c, t, k.tDome + 0.1, k.tDome + 2.7, { x: 1500, y: 830, s: 0.62, dark: true });
+  tagText(c, '\u201CFISHEYE PROJECTION FOR PLANETARIUM DOMES\u201D', 100, 556, { size: 22, col: ASH, a: clamp(cu), sp: 1.2 });
+  chip(c, 'SPHERICAL MIRROR', 96, 596, cm);
+  tagText(c, '\u201CSPHERIC MIRROR PROJECTION', 100, 684, { size: 22, col: ASH, a: clamp(cm), sp: 1.2 });
+  tagText(c, 'FOR YOUR OWN LOW-COST DOME\u201D', 100, 716, { size: 22, col: ASH, a: clamp(cm), sp: 1.2 });
+  tagText(c, 'DOME AND PROJECTORS: THE CHANNEL\u2019S DRAWING', 100, 796, { size: 22, col: ASH, a: 0.95 * a0, sp: 1.2 });
 }

@@ -1,10 +1,11 @@
 {
-  "title": "Stellarium: A Free Planetarium With 600,000 Stars on Your Computer",
-  "notes": "SCRIPT v1 (Sat 19 Dec 2026 ~23:55 IST). HOOK OPTIONS (first ~9 s): (1) 'What did the sky look like the night you were born? This free app can draw it, from anywhere on Earth.' = a personal question + the promise (PICKED); (2) 'Six hundred thousand stars, drawn live on your laptop by a free app.' (the number first; used later as the catalogue beat); (3) 'Pick a date. Pick a place. This free app draws the sky above you.' Facts checked 19 Dec 2026 (full table with source URLs: daily/runs/r20261219-2319-2/FACTS.md, rows in brackets). Stellarium (github.com/Stellarium/stellarium, stellarium.org): GPL-2.0 [A2], 10,261 stars on 19 Dec [A3], v26.3 released 28 Sep 2026 [A4]. 'Free open source planetarium ... realistic sky in 3D, just like what you see with the naked eye, binoculars or a telescope' = README/site wording, attributed 'the project says' [A1]. Time: calendar dates -200,000 to +200,000 (guide F.1) and 'only useful to visualize the effect of stellar proper motions and ... precession' [C1, C2]; the Big Dipper change is the guide's own exercise (21.12: Ursa Major, Orion, Bootes over -100000..100000 years) [C2/B5]; drawn here from Hipparcos proper motions, tagged ILLUSTRATION. Catalogues: site says default over 600,000 stars, extras take it past 220 million; the repo's default config loads stars0-3 (about 0.59 million) and lists five optional downloads, the biggest 1,830 MB [B1, B2]. Sky cultures: site '40+ different cultures', v26.3 added Potawatomi [D1]; Orion figures drawn from the project's own sky-culture files (modern, Hawaiian, Chinese, Egyptian, Maori, Inuit) [D2]. Dome and scripting: fisheye + spheric mirror (site), JavaScript scripting and the HTTP remote-control API on port 8090 (guide) [D4-D6]. Catch: Windows Qt6 installer 489,006,448 bytes [A7]; guide: 'definitely not usable for detailed planning of your spacecraft missions' [C7]; the extended range is only for stellar motions and precession, the Moon at -180,000 is 'obvious nonsense' [C2].",
+  "title": "Stellarium: The Free Planetarium That Shows Your Birth Sky",
+  "notes": "SCRIPT v2 (round-1 fixes: hook, 'web ay pee eye', 'Version 26.3 added', the catch sentence split). HOOK OPTIONS (first ~9 s): (1) 'Rewind the clock to the very night you were born. This free app can draw that sky, from anywhere on Earth.' = an imperative that the picture performs (the date rolls back) + the promise (PICKED after the script critic; v1 was the question 'What did the sky look like the night you were born? This free app can draw it, from anywhere on Earth.'); (2) 'Six hundred thousand stars, drawn live on your laptop by a free app.' (the number first; used later as the catalogue beat); (3) 'Pick a date. Pick a place. This free app draws the sky above you.' Facts checked 19 Dec 2026 (full table with source URLs: daily/runs/r20261219-2319-2/FACTS.md, rows in brackets). Stellarium (github.com/Stellarium/stellarium, stellarium.org): GPL-2.0 [A2], 10,261 stars on 19 Dec [A3], v26.3 released 28 Sep 2026 [A4]. 'Free open source planetarium ... realistic sky in 3D, just like what you see with the naked eye, binoculars or a telescope' = README/site wording, attributed 'the project says' [A1]. Time: calendar dates -200,000 to +200,000 (guide F.1) and 'only useful to visualize the effect of stellar proper motions and ... precession' [C1, C2]; the Big Dipper change is the guide's own exercise (21.12: Ursa Major, Orion, Bootes over -100000..100000 years) [C2/B5]; drawn here from Hipparcos proper motions, tagged ILLUSTRATION. Catalogues: site says default over 600,000 stars, extras take it past 220 million; the repo's default config loads stars0-3 (about 0.59 million) and lists five optional downloads, the biggest 1,830 MB [B1, B2]. Sky cultures: site '40+ different cultures', v26.3 added Potawatomi [D1]; Orion figures drawn from the project's own sky-culture files (modern, Hawaiian, Chinese, Egyptian, Maori, Inuit) [D2]. Dome and scripting: fisheye + spheric mirror (site), JavaScript scripting and the HTTP remote-control API on port 8090 (guide) [D4-D6]. Catch: Windows Qt6 installer 489,006,448 bytes [A7]; guide: 'definitely not usable for detailed planning of your spacecraft missions' [C7]; the extended range is only for stellar motions and precession, the Moon at -180,000 is 'obvious nonsense' [C2].",
   "lines": [
     {
-      "text": "What did the sky look like the night you were born? This free app can draw it, from anywhere on Earth.",
-      "say": ["What did the sky look like the night you were born?", "This free app can draw it, from anywhere on Earth."]
+      "text": "Rewind the clock to the very night you were born. This free app can draw that sky, from anywhere on Earth.",
+      "say": ["Rewind the clock to the very night you were born.", "This free app can draw that sky from anywhere on Earth."],
+      "pause_after": 0.2
     },
     {
       "text": "It's called Stellarium: a free, open-source planetarium. The project says it shows the sky as your eyes, binoculars, or a telescope would see it.",
@@ -27,12 +28,14 @@
       "say": ["Its default catalogue holds about six hundred thousand stars.", "Optional downloads, the biggest one point eight gigabytes, take it past two hundred million."]
     },
     {
-      "text": "The sky isn't only Greek, either. Stellarium offers constellations from forty-plus cultures. Here's Orion, drawn six ways. The newest release adds a Potawatomi sky.",
-      "say": ["The sky isn't only Greek, either.", "Stellarium offers constellations from forty-plus cultures.", "Here's Orion, drawn six ways.", "The newest release adds a Potawatomi sky."]
+      "text": "The sky isn't only Greek. Stellarium offers constellations from forty-plus cultures. Orion, drawn six ways. Version 26.3 added a Potawatomi sky.",
+      "say": ["The sky isn't only Greek.", "Stellarium offers constellations from forty-plus cultures.", "Orion, drawn six ways.", "Version twenty-six point three added a Potawatomi sky."],
+      "pause_after": 0.2
     },
     {
       "text": "It can fill a real planetarium dome, with fisheye or a spherical mirror. And you can script it in JavaScript, or drive it over a web API.",
-      "say": ["It can fill a real planetarium dome, with fisheye or a spherical mirror.", "And you can script it in JavaScript, or drive it over a web A P I."]
+      "say": ["It can fill a real planetarium dome, with fisheye or a spherical mirror.", "And you can script it in JavaScript, or drive it over a web A-P-I."],
+      "pause_after": 0.15
     },
     {
       "text": "The catch? The Windows installer is about 490 megabytes, and its own guide warns it's not for planning spacecraft missions. Dates far from now only work for drifting stars and Earth's wobble. Ask for the Moon that far out, and the guide calls it nonsense.",
@@ -51,12 +54,13 @@
     "490": ["FOUR", "HUNDRED", "AND", "NINETY"],
     "API.": ["A", "P", "I"],
     "API": ["A", "P", "I"],
+    "26.3": ["TWENTY", "SIX", "POINT", "THREE"],
     "open-source": ["OPEN", "SOURCE"],
     "open-source.": ["OPEN", "SOURCE"],
     "forty-plus": ["FORTY", "PLUS"]
   },
   "fix": {
     "1.8gb": "one point eight gigabytes",
-    "web of pi": "web a p i"
+    "api": "a p i"
   }
 }

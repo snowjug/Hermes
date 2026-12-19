@@ -5,6 +5,7 @@
 //   D  the newest culture (26.3): the Potawatomi Fisher (Wthik) over the Big Dipper, from skycultures/potawatomi/index.json (stick figure only, no artwork)
 import { eqVec, bvRgb, D2R, type SkyState, type V3 } from '@ep/sky';
 import type { LineBatch } from '@engine/lines';
+import { subscribe } from '@kit/_subscribe';
 import { ASH, BONE, GOLD, SERIF, SERIFI, MONOB, MONOM, clamp, ease, lerp, TAU, rgb, font, tagText, glint, lin, measure } from '@ep/zlook';
 import { SITES, lookAt, northUp, gnomonic, type Plate } from '@ep/plate';
 
@@ -17,7 +18,8 @@ const MAIN = [27989, 25336, 26727, 26311, 25930, 27366, 24436]; // Betelgeuse, B
 
 interface Ks { t0: number; tGreek: number; tOffers: number; tForty: number; tHeres: number; tNew: number; tPot: number; tEnd: number }
 function ks(P: Plate): Ks {
-  return { t0: P.L[6]!, tGreek: P.s('greek'), tOffers: P.s('offers'), tForty: P.s('forty'), tHeres: P.s('heres'), tNew: P.s('newest', -0.14), tPot: P.s('potawatomi'), tEnd: P.L[7]! };
+  // the Potawatomi sky arrives with the spoken "26.3" (the chip says NEW IN 26.3)
+  return { t0: P.L[6]!, tGreek: P.s('greek'), tOffers: P.s('offers'), tForty: P.s('forty'), tHeres: P.s('heres'), tNew: P.s('v263', -0.12), tPot: P.s('potawatomi'), tEnd: P.L[7]! };
 }
 type Fig = Plate['data']['meta']['orion_cultures'][number];
 const figs = (P: Plate): Fig[] => P.data.meta.orion_cultures;
@@ -88,7 +90,7 @@ export function linesCultures(P: Plate, X: LineBatch, t: number) {
 
 // ------------------------------------------------------------------ the six panels: gnomonic charts about Orion, north up, east left
 const RA0 = 83.8 * D2R, DE0 = -1.0 * D2R;
-const PW = 580, PH = 310;
+const PW = 580, PH = 300;
 const gnom = (v: V3): [number, number] => gnomonic(v, RA0, DE0);
 interface Pt { gx: number; gy: number; mag: number; col: string }
 interface Win { cx: number; cy: number; hw: number; hh: number; lim: number; stars: Pt[]; at: Map<number, [number, number]> }
@@ -153,8 +155,8 @@ function panel(P: Plate, c: C, i: number, x: number, y: number, u: number, lu: n
   for (const [gx, gy] of W.at.values()) { c.beginPath(); c.arc(sx(gx), sy(gy), ring, 0, TAU); c.stroke(); }
   c.restore();
   c.strokeStyle = rgb(ASH, 0.55); c.lineWidth = 1.6; c.beginPath(); c.roundRect(x, y, PW, PH, 12); c.stroke();
-  c.fillStyle = GOLD; c.font = font(MONOB, 19); c.letterSpacing = '4px'; c.fillText(f.culture.toUpperCase(), x + 4, y + PH + 32);
-  c.letterSpacing = '0px'; c.font = font(SERIFI, 31); c.fillStyle = BONE; c.fillText(f.english, x + 4, y + PH + 68);
+  c.fillStyle = GOLD; c.font = font(MONOB, 24); c.letterSpacing = '4px'; c.fillText(f.culture.toUpperCase(), x + 4, y + PH + 38);
+  c.letterSpacing = '0px'; c.font = font(SERIFI, 38); c.fillStyle = BONE; c.fillText(f.english, x + 4, y + PH + 82);
   c.restore();
 }
 
@@ -179,24 +181,24 @@ function partA(P: Plate, c: C, t: number, k: Ks) {
     const lx = p.x + (dx / m) * 38, ly = p.y + (dy / m) * 38;
     c.strokeStyle = rgb(ASH, 0.8 * u * a); c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(p.x + (dx / m) * 14, p.y + (dy / m) * 14); c.lineTo(lx, ly); c.stroke();
-    tagText(c, (d.meta.names[String(h)] ?? '').toUpperCase(), lx + (dx >= 0 ? 8 : -8), ly + 6, { size: 18, col: BONE, a: 0.95 * u * a, align: dx >= 0 ? 'left' : 'right', sp: 3.2 });
+    tagText(c, (d.meta.names[String(h)] ?? '').toUpperCase(), lx + (dx >= 0 ? 8 : -8), ly + 8, { size: 22, col: BONE, a: 0.95 * u * a, align: dx >= 0 ? 'left' : 'right', sp: 3 });
   });
   c.restore();
   c.save();
   const u = ease.outCubic(clamp((t - (k.t0 + 0.2)) / 0.5)) * (1 - clamp((t - (k.tOffers - 0.35)) / 0.45));
   c.translate(0, (1 - clamp(u * 2)) * 14); c.globalAlpha = a * u;
-  tagText(c, 'THE DEFAULT SKY CULTURE: MODERN', 96, 560, { size: 20, col: ASH });
+  tagText(c, 'THE DEFAULT SKY CULTURE: MODERN', 96, 560, { size: 22, col: ASH });
   c.font = font(SERIFI, 76); c.fillStyle = BONE; c.fillText('Orion', 96, 640);
-  tagText(c, '\u201C\u2026FIGURES MOSTLY FROM ANCIENT GREEK MYTHOLOGY\u201D', 98, 682, { size: 17, col: GOLD, sp: 1.8 });
-  tagText(c, 'STELLARIUM USER GUIDE, \u00A719.2', 98, 710, { size: 15, col: ASH, a: 0.9, sp: 1.8 });
-  tagText(c, 'THE FIGURE IS FROM THE PROJECT\u2019S OWN DATA', 98, 734, { size: 15, col: ASH, a: 0.9, sp: 1.8 });
+  tagText(c, '\u201C\u2026FIGURES MOSTLY FROM ANCIENT GREEK MYTHOLOGY\u201D', 98, 690, { size: 22, col: GOLD, sp: 1.2 });
+  tagText(c, 'USER GUIDE \u00A719.2.2  \u00B7  THE FIGURE: THE PROJECT\u2019S OWN DATA', 98, 728, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();
 }
 function partB(c: C, t: number, k: Ks) {
   const a = clamp((t - k.tOffers + 0.1) / 0.4) * (1 - clamp((t - (k.tHeres - 0.3)) / 0.35));
   if (a < 0.01) return;
-  const x = 1400, yc = 470, rowH = 50, speed = 11;
-  const top = (t - k.tOffers) * speed;
+  const x = 1400, yc = 470, rowH = 50;
+  // the folder list rushes past and slows to a stop on one name, 0.4 s before it fades
+  const top = 33 * ease.outCubic(clamp((t - k.tOffers) / 2.6));
   c.save(); c.globalAlpha = a;
   c.beginPath(); c.rect(x - 40, 200, 560, 540); c.clip();
   for (let i = -6; i <= 6; i++) {
@@ -211,8 +213,9 @@ function partB(c: C, t: number, k: Ks) {
   c.restore();
   c.save(); c.globalAlpha = a;
   c.strokeStyle = rgb(GOLD, 0.85); c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 24, yc - 30); c.lineTo(x - 24, yc + 30); c.stroke();
-  tagText(c, 'THE PROJECT\u2019S skycultures/ FOLDER', x - 24, 190, { size: 17, col: ASH });
-  tagText(c, `${DIRS.length} FOLDERS, SOME ARE VARIANTS OF ONE CULTURE`, x - 24, 756, { size: 15, col: ASH, a: 0.85 });
+  tagText(c, 'THE PROJECT\u2019S skycultures/ FOLDER', x - 24, 190, { size: 22, col: ASH, sp: 1.2 });
+  tagText(c, '64 FOLDERS \u00B7 SOME ARE VARIANTS', x - 24, 776, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
+  tagText(c, 'OF ONE CULTURE', x - 24, 808, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();
   const big = ease.outBack(clamp((t - k.tForty) / 0.35));
   if (big > 0.01) {
@@ -220,24 +223,30 @@ function partB(c: C, t: number, k: Ks) {
     c.font = font(SERIF, 200); c.fillStyle = BONE; c.shadowColor = rgb(GOLD, 0.6); c.shadowBlur = 36; c.fillText('40+', 96, 790);
     c.shadowBlur = 0; c.font = font(MONOB, 26); c.letterSpacing = '6px'; c.fillStyle = GOLD; c.fillText('SKY CULTURES', 100, 838);
     c.letterSpacing = '0px'; c.restore();
-    tagText(c, 'THE WEBSITE: \u201CCONSTELLATIONS FOR 40+ DIFFERENT CULTURES\u201D', 100, 874, { size: 15, col: ASH, a: 0.9 * a * clamp(big), sp: 1.8 });
+    tagText(c, 'THE WEBSITE: \u201CCONSTELLATIONS FOR 40+ DIFFERENT CULTURES\u201D', 100, 884, { size: 22, col: ASH, a: 0.95 * a * clamp(big), sp: 1.2 });
     glint(c, 468, 700, 70, GOLD, 0.9 * a);
   }
 }
 function partC(P: Plate, c: C, t: number, k: Ks) {
-  const a = clamp((t - (k.tHeres - 0.1)) / 0.2) * (1 - clamp((t - (k.tNew - 0.06)) / 0.12));
+  // after the cut to the Potawatomi sky the grid lingers as a fading ghost
+  const gh = clamp((t - (k.tNew - 0.06)) / 0.45);
+  const a = clamp((t - (k.tHeres - 0.1)) / 0.2) * (1 - gh);
   if (a < 0.01) return;
-  const gx = 26, x0 = (1920 - (3 * PW + 2 * gx)) / 2, ys = [96, 510];
+  const gx = 26, x0 = (1920 - (3 * PW + 2 * gx)) / 2, ys = [88, 494];
   c.save(); c.globalAlpha = a;
+  const gs = 1 - 0.05 * ease.inOutCubic(gh);
+  c.translate(960, 540); c.scale(gs, gs); c.translate(-960, -540);
   const bg = c.createRadialGradient(960, 470, 80, 960, 470, 1250);
   bg.addColorStop(0, 'rgba(11,20,48,1)'); bg.addColorStop(1, 'rgba(2,4,12,1)');
-  c.fillStyle = bg; c.fillRect(0, 0, 1920, 1080);
+  c.fillStyle = bg; c.fillRect(-100, -100, 2120, 1280);
   for (let i = 0; i < 6; i++) {
-    const ti = k.tHeres + i * 0.3;
-    const u = clamp((t - ti) / 0.28), lu = ease.outCubic(clamp((t - ti - 0.1) / 0.6));
+    const ti = k.tHeres + i * 0.14;
+    const u = clamp((t - ti) / 0.28), lu = ease.outCubic(clamp((t - ti - 0.1) / 0.45));
     if (u <= 0) continue;
     panel(P, c, i, x0 + (i % 3) * (PW + gx), ys[Math.floor(i / 3)]!, u, lu);
   }
+  // the credit for the six figures (the full credits are in the description)
+  tagText(c, 'FIGURES: STELLARIUM\u2019S SKY-CULTURE FILES  \u00B7  CC BY-SA 4.0 (EGYPTIAN: GPL-2.0)  \u00B7  CREDITS IN THE DESCRIPTION', x0, 62, { size: 22, col: ASH, a: 0.95 * clamp((t - k.tHeres - 0.3) / 0.4), sp: 1 });
   c.restore();
 }
 function partD(P: Plate, c: C, t: number, k: Ks) {
@@ -261,8 +270,8 @@ function partD(P: Plate, c: C, t: number, k: Ks) {
   }
   const r = ease.outBack(clamp((t - (k.tNew + 0.12)) / 0.4));
   c.save(); c.translate(96, 150); c.scale(0.9 + 0.1 * r, 0.9 + 0.1 * r); c.globalAlpha = a * clamp(r * 1.5);
-  c.fillStyle = GOLD; c.beginPath(); c.roundRect(0, 0, 292, 46, 23); c.fill();
-  c.fillStyle = '#02040C'; c.font = font(MONOB, 22); c.letterSpacing = '4px'; c.fillText('NEW IN 26.3', 28, 31); c.letterSpacing = '0px';
+  c.fillStyle = GOLD; c.beginPath(); c.roundRect(0, 0, 440, 46, 23); c.fill();
+  c.fillStyle = '#02040C'; c.font = font(MONOB, 22); c.letterSpacing = '4px'; c.fillText('NEW IN 26.3 \u00B7 SEP 2026', 28, 31); c.letterSpacing = '0px';
   c.restore();
   const w = ease.outCubic(clamp((t - (k.tPot - 0.05)) / 0.45));
   if (w > 0) {
@@ -273,10 +282,11 @@ function partD(P: Plate, c: C, t: number, k: Ks) {
     const l = ease.outCubic(clamp((t - (k.tPot + 0.55)) / 0.5));
     if (l > 0) {
       c.save(); c.globalAlpha = a * l;
-      tagText(c, `THE ${fish.english.toUpperCase()}  \u00B7  ${(fish.native ?? '').toUpperCase()}  \u00B7  OVER THE BIG DIPPER`, 100, 334, { size: 20, col: GOLD, sp: 4 });
-      tagText(c, 'FIGURE FROM THE PROJECT\u2019S OWN FILE', 100, 368, { size: 18, col: ASH, a: 0.95, sp: 2 });
-      tagText(c, 'MADE BY THE POTAWATOMI STAR KNOWLEDGE PROJECT,', 100, 410, { size: 18, col: BONE, a: 0.92, sp: 2 });
-      tagText(c, 'POKAGON BAND OF POTAWATOMI  \u00B7  CC BY-SA 4.0', 100, 438, { size: 18, col: BONE, a: 0.92, sp: 2 });
+      tagText(c, `THE ${fish.english.toUpperCase()}  \u00B7  ${(fish.native ?? '').toUpperCase()}  \u00B7  OVER URSA MAJOR`, 100, 338, { size: 22, col: GOLD, sp: 3 });
+      tagText(c, 'FIGURE: THE PROJECT\u2019S OWN FILE', 100, 380, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
+      tagText(c, 'MADE BY THE POTAWATOMI STAR KNOWLEDGE PROJECT,', 100, 424, { size: 22, col: BONE, a: 0.95, sp: 1.2 });
+      tagText(c, 'WHOSE TEAM ARE CITIZENS OF THE POKAGON BAND', 100, 456, { size: 22, col: BONE, a: 0.95, sp: 1.2 });
+      tagText(c, 'OF POTAWATOMI  \u00B7  CC BY-SA 4.0', 100, 488, { size: 22, col: BONE, a: 0.95, sp: 1.2 });
       c.restore();
     }
     glint(c, 96 + measure('Potawatomi', SERIFI, 96) + 20, 232, 64, GOLD, 0.9 * a * w * (1 - clamp((t - k.tPot - 0.9) / 0.6)));
@@ -285,7 +295,13 @@ function partD(P: Plate, c: C, t: number, k: Ks) {
 }
 export function drawCultures(P: Plate, c: C, t: number) {
   const k = ks(P);
-  if (t >= k.tNew) { partD(P, c, t, k); return; }
+  if (t >= k.tNew) {
+    if (t < k.tNew + 0.5) partC(P, c, t, k);
+    partD(P, c, t, k);
+    // the small mid-video subscribe reminder, in the quiet corner (about 58 % of the runtime)
+    subscribe(c, t, k.tNew + 0.5, k.tNew + 3.1, { x: 1500, y: 840, s: 0.62, dark: true });
+    return;
+  }
   partA(P, c, t, k);
   partB(c, t, k);
   partC(P, c, t, k);

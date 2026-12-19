@@ -32,7 +32,7 @@ export function tagText(c: C, s: string, x: number, y: number, o: { size?: numbe
 }
 /** the honesty tag, bottom left */
 export function illus(c: C, s = 'ILLUSTRATION · SKY DRAWN BY THE CHANNEL FROM ESA HIPPARCOS DATA, NOT STELLARIUM\u2019S OWN RENDER', a = 1) {
-  tagText(c, s, 64, 1054, { size: 19, col: ASH, a: 0.85 * a, sp: 2.2 });
+  tagText(c, s, 96, 1054, { size: 20, col: ASH, a: 0.85 * a, sp: 2 });
 }
 /** a four-point glint (additive look) */
 export function glint(c: C, x: number, y: number, r: number, col = BONE, a = 1, rot = 0) {

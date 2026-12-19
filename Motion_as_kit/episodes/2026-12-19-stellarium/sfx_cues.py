@@ -17,7 +17,7 @@ MODE.update({k: v["mode"] for k, v in _cat.items()})
 g = lambda n, d=0.0: _cat[n]["gain_db"] + d
 t = S.t
 H = S.hit
-Q = ["What did the sky", "It's called", "Now drag the clock", "Run it far enough", "It simulates", "Its default catalogue", "The sky isn't only Greek", "It can fill a real", "The catch", "Stellarium: free"]
+Q = ["Rewind the clock", "It's called", "Now drag the clock", "Run it far enough", "It simulates", "Its default catalogue", "The sky isn't only Greek", "It can fill a real", "The catch", "Stellarium: free"]
 L = [t(q) for q in Q]
 W = lambda i, w, n=0, end=False: t(Q[i], w, n, end)
 BAR = 2.4
@@ -30,7 +30,9 @@ bed("room_tone", 0.0, DUR, g("room_tone", 3))
 # ---- 0 hook: the Milky Way over Atacama, the date rolls back, three observatories
 H(0.04, "glass_chime_low", g("glass_chime_low", 1), take=2)                       # B5
 H(0.05, "whoosh_soft", g("whoosh_soft", -1), rate=0.9)
-tN0, tBorn = W(0, "night") - 0.1, W(0, "born", end=True)
+H(0.5, "spark_zip", g("spark_zip", -3), pan=0.45)                                 # the first meteor over Atacama
+H(0.52, "whoosh_doppler", g("whoosh_doppler", -4), rate=1.3, pan=0.45)
+tN0, tBorn = 1.0, W(0, "born", end=True)                                          # the rewind starts at 1.0 s
 bed("count_roll", tN0, tBorn - 0.04, g("count_roll", 1), fin=0.04, fout=0.05)     # the digits spin
 H(tBorn - 0.05, "thunk_stamp", g("thunk_stamp", -3))                               # ...and land on "born"
 H(tBorn - 0.03, "ui_ping", g("ui_ping", -4), take=2)                                # B6
@@ -110,17 +112,20 @@ H(L[6] - 0.02, "whoosh_fast", g("whoosh_fast", -1))
 H(L[6] + 0.02, "glass_chime_low", g("glass_chime_low", -1), take=2)                               # B5
 bed("scan_sweep", L[6] + 0.5, L[6] + 2.1, g("scan_sweep", -1), fin=0.1, fout=0.3)                 # Orion draws
 S.ticks(L[6] + 0.8, L[6] + 1.9, 7, "ui_tick", g("ui_tick", 2), 0.9, 1.2)
-tOff, tFor, tHeres = W(6, "offers"), W(6, "forty-plus"), W(6, "Here's")
-S.ticks(tOff, W(6, "cultures", end=True) - 0.05, 26, "ticker_tick", g("ticker_tick", 2), 0.9, 1.15)
+tOff, tFor, tHeres = W(6, "offers"), W(6, "forty-plus"), W(6, "Orion")
+# the folder list rushes past and slows to a stop (beat_cultures.ts: 33 rows over 2.6 s, outCubic): one tick per row
+for j in range(1, 34):
+    x = 1 - (1 - j / 33) ** (1 / 3)
+    H(tOff + 2.6 * x, "ticker_tick", g("ticker_tick", 2 - 4 * (1 - clamp(x / 0.4))), rate=1.15 - 0.25 * x)
 H(tFor - 0.02, "impact_small", g("impact_small", -2))
 H(tFor + 0.02, "glass_chime_high", g("glass_chime_high", -2), take=1)                             # G6
 for i in range(6):
-    H(tHeres + i * 0.3 + 0.06, "ui_pop", g("ui_pop", 1), rate=0.9 + 0.05 * i, pan=-0.3 + 0.12 * i)
-tNew = W(6, "newest") - 0.14
+    H(tHeres + i * 0.14 + 0.06, "ui_pop", g("ui_pop", 1), rate=0.9 + 0.05 * i, pan=-0.3 + 0.12 * i)
+tNew = W(6, "26.3") - 0.12
 H(tNew - 0.02, "whoosh_long", g("whoosh_long", -1), rate=1.0)
 H(tNew + 0.15, "ui_pop", g("ui_pop", 2))
-bed("scan_sweep", tNew + 0.45, tNew + 2.2, g("scan_sweep", -1), fin=0.1, fout=0.4)
-S.ticks(tNew + 0.7, tNew + 2.0, 13, "ui_tick", g("ui_tick", 0), 0.9, 1.3)
+bed("scan_sweep", tNew + 0.3, tNew + 2.1, g("scan_sweep", -1), fin=0.1, fout=0.4)
+S.ticks(tNew + 0.55, tNew + 2.0, 13, "ui_tick", g("ui_tick", 0), 0.9, 1.3)
 tPot = W(6, "potawatomi")
 H(tPot - 0.55, "rise_tone", g("rise_tone", 3))                                                    # ends as the word is said
 H(tPot - 0.05, "glass_chime_mid", g("glass_chime_mid", -1), take=2)                               # E6
@@ -128,12 +133,12 @@ H(tPot - 0.04, "impact_small", g("impact_small", -4))
 
 # ---- 7 the dome fold, the fisheye lens and the mirror; the script and the web API
 H(L[7] - 0.04, "whoosh_fast", g("whoosh_fast", -2))
-tF7 = L[7] + 0.25
+tF7 = L[7] + 0.05
 H(tF7, "whoosh_long", g("whoosh_long", 0), rate=0.85)
 H(L[7] + 0.1, "projector_run", g("projector_run", 1))
 H(L[7] + 3.0, "projector_run", g("projector_run", 0))
-H(tF7 + 1.45, "thunk_stamp", g("thunk_stamp", -4), rate=0.9)                                      # the dome stands
-H(W(7, "planetarium") - 0.05, "ui_pop", g("ui_pop", 2), rate=0.9)
+H(L[7] + 1.2, "thunk_stamp", g("thunk_stamp", -4), rate=0.9)                                      # the dome stands, on the music's hit
+H(L[7] + 1.25, "ui_pop", g("ui_pop", 2), rate=0.9)                                                  # the title lands
 H(W(7, "dome") + 0.06, "glass_chime_low", g("glass_chime_low", -2), take=1)                       # A5
 tFish = W(7, "fisheye") - 0.05
 H(tFish, "ui_pop", g("ui_pop", 3))
@@ -143,8 +148,8 @@ tMir = W(7, "spherical") - 0.05
 H(tMir, "ui_pop", g("ui_pop", 3), rate=1.1)
 H(tMir + 0.02, "lens_clink", g("lens_clink", 1), take=3, rate=1.1)
 H(tMir + 0.3, "ui_blip", g("ui_blip", -2), rate=0.9)
-# the small subscribe reminder (the card starts 0.1 s after the dome stands, quiet)
-tR = (L[7] + 1.75) + 0.1
+# the small subscribe reminder (the Potawatomi corner: the card starts 0.5 s after the cut, quiet)
+tR = tNew + 0.5
 for dt, name, db, kw in [(0.02, "whoosh_soft", -27, {}), (0.9, "mouse_click", -25, {}), (0.92, "ui_blip", -29, {}), (1.45, "mouse_click", -26, {}), (1.47, "confirm_chime", -28, {"take": 2})]:
     H(tR + dt, name, db, **kw)
 # the script
@@ -188,7 +193,7 @@ tG = W(8, "guide", 0) - 0.25
 H(tG, "whoosh_soft", g("whoosh_soft", 0), rate=0.85)
 typing("key_click", tG + 0.3, tG + 1.6, g("key_click", -1), step=0.045, start=80)
 H(W(8, "not") - 0.25, "whoosh_soft", g("whoosh_soft", -2), rate=1.3, pan=-0.2)                      # the marker starts
-tMiss = W(8, "missions") - 0.05 + 0.2
+tMiss = W(8, "not") - 0.05 + 0.2
 H(tMiss, "heavy_stamp", g("heavy_stamp", 0))
 H(tMiss, "boom_hit", g("boom_hit", -6))
 H(tMiss + 0.02, "hull_knock", g("hull_knock", 2), rate=0.9)

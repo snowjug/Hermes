@@ -77,15 +77,15 @@ export function drawDipper(P: Plate, c: C, t: number) {
   for (let i = 0; i < ORDER.length; i++) {
     const p = cur[i]; if (!p) continue;
     const up = i === 0 || i === 1 || i === 4 || i === 6;
-    tagText(c, NAMES[i]!, p.x + 20, p.y + (up ? -16 : 32), { size: 20, col: BONE, a: 0.9 });
+    tagText(c, NAMES[i]!, p.x + 20, p.y + (up ? -16 : 34), { size: 22, col: BONE, a: 0.92 });
     glint(c, p.x, p.y, 38, GOLD, 0.8);
   }
   c.restore();
   // the title and the year readout
   c.save(); c.globalAlpha = a;
-  tagText(c, 'URSA MAJOR', 70, 86, { size: 18, col: ASH });
-  c.font = font(SERIFI, 40); c.fillStyle = BONE; c.fillText('The Big Dipper', 70, 128);
-  tagText(c, 'ILLUSTRATION \u00B7 EACH STAR MOVED BY ITS OWN PROPER MOTION (HIPPARCOS)', 70, 160, { size: 17, col: GOLD, a: 0.9, sp: 1.8 });
+  tagText(c, 'URSA MAJOR', 96, 86, { size: 20, col: ASH });
+  c.font = font(SERIFI, 40); c.fillStyle = BONE; c.fillText('The Big Dipper', 96, 130);
+  tagText(c, 'EACH STAR MOVED IN A STRAIGHT LINE BY ITS HIPPARCOS PROPER MOTION', 96, 168, { size: 22, col: GOLD, a: 0.95, sp: 1 });
   c.restore();
   const yr = Math.round(years / 100) * 100;
   const lbl = Math.abs(years) < 700 ? 'TODAY' : `${years < 0 ? '\u2212' : '+'}${fmtInt(Math.abs(yr)).replace('\u2212', '')}`;

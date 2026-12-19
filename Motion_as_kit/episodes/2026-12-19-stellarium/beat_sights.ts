@@ -24,35 +24,52 @@ export function sightsState(P: Plate, t: number): SkyState {
 }
 
 // ------------------------------------------------------------------ meteors (additive lines)
-const METEORS = [0.0, 0.42, 0.88, 1.2].map((dt, i) => ({ dt, x0: 380 + hash(i * 3.7) * 1100, y0: 150 + hash(i * 5.1) * 300, ang: 0.45 + hash(i * 2.3) * 0.5, len: 380 + hash(i * 1.9) * 260 }));
-export function linesSights(P: Plate, X: LineBatch, t: number) {
-  const k = w(P), idx = sightIndex(P, t);
-  if (idx !== 0) return;
-  const base = k.shoot - 0.1;
-  for (const m of METEORS) {
-    const u = (t - (base + m.dt)) / 0.42;
-    if (u < 0 || u > 1.5) continue;
-    const head = ease.outQuad(clamp(u)), dx = Math.cos(m.ang), dy = Math.sin(m.ang);
-    const hx = m.x0 + dx * m.len * head, hy = m.y0 + dy * m.len * head;
-    const fade = 1 - clamp((u - 0.7) / 0.8);
-    const N = 22, trail = Math.min(m.len * 0.85, 330) * clamp(u * 2.2);
-    const [r, g, b] = lin('#CFE4FF', 2.4);
-    for (let i = 0; i < N; i++) {
-      const a0 = i / N, a1 = (i + 1) / N;
-      const x0 = hx - dx * trail * a0, y0 = hy - dy * trail * a0, x1 = hx - dx * trail * a1, y1 = hy - dy * trail * a1;
-      X.seg(x0, y0, 0, x1, y1, 0, 3.2 * (1 - a0) + 0.6, r, g, b, (1 - a0) * (1 - a0) * 0.95 * fade);
-    }
-    const [wr, wg, wb] = lin('#FFFFFF', 4);
-    X.seg(hx, hy, 0, hx - dx * 14, hy - dy * 14, 0, 4.4, wr, wg, wb, fade);
+export interface Meteor { t0: number; x0: number; y0: number; x1: number; y1: number; trail?: number; w?: number; dur?: number }
+/** where a meteor's head is at time t, how far it has gone (0..1) and its flare (a bolide flash mid-flight) */
+export function meteorHead(m: Meteor, t: number) {
+  const dur = m.dur ?? 0.5, u = (t - m.t0) / dur, head = ease.outQuad(clamp(u));
+  const flare = Math.exp(-Math.pow((u - 0.5) / 0.16, 2)) * (u > 0 && u < 1.1 ? 1 : 0);
+  return { u, x: lerp(m.x0, m.x1, head), y: lerp(m.y0, m.y1, head), head, flare };
+}
+/** a meteor: a bright head, a tapered trail, and a train that stays and fades for about a second after the head is gone */
+export function linesMeteor(X: LineBatch, t: number, m: Meteor) {
+  const { u, x: hx, y: hy, head } = meteorHead(m, t);
+  if (u < 0 || u > 3.4) return;
+  const dx = m.x1 - m.x0, dy = m.y1 - m.y0, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, w = m.w ?? 5;
+  const trailF = Math.min(1, (m.trail ?? 640) / len);
+  const s1 = u <= 1 ? head : 1;                                                    // the visible span along the path: [s0, s1]
+  const s0at1 = Math.max(0, 1 - trailF);
+  const s0 = u <= 1 ? Math.max(0, head - trailF * clamp(u * 2.4)) : lerp(s0at1, 1, clamp((u - 1) / 2.0));
+  const fade = u <= 1 ? 1 : Math.pow(1 - clamp((u - 1) / 2.4), 1.6);
+  if (s1 - s0 < 0.002 || fade <= 0) return;
+  const N = 28, [r, g, b] = lin('#CFE4FF', 2.4);
+  for (let i = 0; i < N; i++) {
+    const a0 = i / N, a1 = (i + 1) / N;                                            // 0 at the head end
+    const f0 = s1 - (s1 - s0) * a0, f1 = s1 - (s1 - s0) * a1;
+    X.seg(m.x0 + dx * f0, m.y0 + dy * f0, 0, m.x0 + dx * f1, m.y0 + dy * f1, 0, w * (1 - a0) + 0.8, r, g, b, (1 - a0) * (1 - a0) * 0.95 * fade);
   }
+  if (u <= 1.1) { const [wr, wg, wb] = lin('#FFFFFF', 4); X.seg(hx, hy, 0, hx - ux * 18, hy - uy * 18, 0, w + 1.5, wr, wg, wb, 1 - clamp((u - 0.9) / 0.3)); }
+}
+const METEORS = (P: Plate): Meteor[] => {
+  const k = w(P), t0 = P.L[4]! + 0.08;
+  return [
+    { t0, x0: 1560, y0: 120, x1: 640, y1: 560, trail: 820, w: 5.5, dur: 0.6 },
+    { t0: Math.max(k.shoot - 0.08, t0 + 0.5), x0: 1780, y0: 300, x1: 1100, y1: 640, trail: 520, w: 4.6, dur: 0.46 },
+    { t0: k.shoot + 0.5, x0: 980, y0: 210, x1: 300, y1: 470, trail: 620, w: 4.8, dur: 0.5 },
+    { t0: k.shoot + 0.95, x0: 1400, y0: 130, x1: 760, y1: 430, trail: 700, w: 5, dur: 0.52 },
+  ];
+};
+export function linesSights(P: Plate, X: LineBatch, t: number) {
+  if (sightIndex(P, t) !== 0) return;
+  for (const m of METEORS(P)) linesMeteor(X, t, m);
 }
 
 // ------------------------------------------------------------------ the comet and the eclipse (2D)
 function comet(c: C, t: number, P: Plate) {
   const k = w(P);
   const u = clamp((t - (k.comet - 0.12)) / 1.2);
-  const x = lerp(520, 1120, ease.inOutQuad(u)), y = lerp(640, 360, ease.inOutQuad(u));
-  const ang = -2.35; // the tails point away from the Sun (up and to the left)
+  const x = lerp(1560, 1020, ease.inOutQuad(u)), y = lerp(680, 430, ease.inOutQuad(u));
+  const ang = -0.8; // the tails point away from the Sun (up and to the right, clear of the chips)
   c.save(); c.globalCompositeOperation = 'lighter';
   // the ion tail: straight, blue, thin streaks
   for (let i = 0; i < 9; i++) {
@@ -72,7 +89,7 @@ function comet(c: C, t: number, P: Plate) {
     c.strokeStyle = g; c.lineWidth = 15; c.lineCap = 'round'; c.stroke();
   }
   c.restore();
-  glow(c, x, y, 120, '#BFE8FF', 0.55); glow(c, x, y, 46, '#FFFFFF', 0.9);
+  glow(c, x, y, 260, '#9CC8FF', 0.22); glow(c, x, y, 120, '#BFE8FF', 0.5); glow(c, x, y, 46, '#FFFFFF', 0.9);
   glint(c, x, y, 70, BONE, 0.7);
 }
 function eclipse(c: C, t: number, P: Plate) {
@@ -120,6 +137,7 @@ function eclipse(c: C, t: number, P: Plate) {
 }
 export function drawSights(P: Plate, c: C, t: number) {
   const k = w(P), idx = sightIndex(P, t);
+  if (idx === 0) for (const m of METEORS(P)) { const h = meteorHead(m, t); if (h.flare > 0.02) { glow(c, h.x, h.y, 150 * h.flare + 20, '#DDEBFF', 0.7 * h.flare); glint(c, h.x, h.y, 120 * h.flare, '#FFFFFF', 0.9 * h.flare); } }
   if (idx === 1) comet(c, t, P);
   if (idx === 2) eclipse(c, t, P);
   // the chips: one per word
@@ -136,6 +154,6 @@ export function drawSights(P: Plate, c: C, t: number) {
     c.fillStyle = GOLD; c.fillText(s, 146, 164);
     c.letterSpacing = '0px'; c.restore();
   }
-  tagText(c, 'THE PROJECT\u2019S OWN FEATURE LIST  \u00B7  ILLUSTRATIONS', 120, 100, { size: 17, col: ASH, a: clamp((t - P.L[4]!) / 0.4) });
+  tagText(c, 'THE PROJECT\u2019S OWN FEATURE LIST  \u00B7  ILLUSTRATIONS', 120, 100, { size: 22, col: ASH, a: clamp((t - P.L[4]!) / 0.4) });
   void ICE; void EMBER; void SERIFI; void sine;
 }

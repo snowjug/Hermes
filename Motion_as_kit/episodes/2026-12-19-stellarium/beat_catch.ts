@@ -28,6 +28,7 @@ export function catchState(P: Plate, t: number): SkyState {
   const st = P.base(SITES.lapalma!, 2026, 12, 21, 2.5);
   st.time = t; st.sunAlt = -30; st.groundAmt = 0; st.mwGain = 1.6; st.starGain = 0.9;
   lookAt(st, eqVec(110, 20));
+  st.yaw += 1.6 * (t - P.L[8]!);                       // the sky behind the cards turns slowly (the wobble the chart talks about)
   st.fpx = 1000;
   return st;
 }
@@ -78,18 +79,20 @@ function sceneB(P: Plate, c: C, t: number, k: Ks) {
   const x = 96, y = 190, w = 880, h = 520;
   c.fillStyle = 'rgba(14,4,8,0.93)'; c.beginPath(); c.roundRect(x, y, w, h, 16); c.fill();
   c.strokeStyle = rgb(EMBER, 0.65); c.lineWidth = 2; c.beginPath(); c.roundRect(x, y, w, h, 16); c.stroke();
-  tagText(c, 'WINDOWS  \u00B7  GITHUB RELEASE V26.3', x + 36, y + 58, { size: 19, col: ASH, sp: 3 });
+  tagText(c, 'WINDOWS  \u00B7  GITHUB RELEASE V26.3', x + 36, y + 58, { size: 22, col: ASH, sp: 3 });
   // the icon: a box with an arrow into a tray
   const ix = x + 36, iy = y + 100;
   c.strokeStyle = BONE; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); c.roundRect(ix, iy, 120, 120, 16); c.stroke();
   c.beginPath(); c.moveTo(ix + 60, iy + 26); c.lineTo(ix + 60, iy + 74); c.moveTo(ix + 38, iy + 54); c.lineTo(ix + 60, iy + 76); c.lineTo(ix + 82, iy + 54); c.moveTo(ix + 32, iy + 96); c.lineTo(ix + 88, iy + 96); c.stroke();
   c.font = font(MONOB, 33); c.fillStyle = BONE; c.fillText(typed('stellarium-26.3-qt6-win64.exe', t, k.tInst - 0.1, 42), x + 180, y + 160);
-  tagText(c, 'THE WINDOWS X64 (QT6) INSTALLER', x + 182, y + 200, { size: 17, col: EMBER, a: u(t, k.tInst + 0.4, 0.3), sp: 3 });
-  // the counter
-  const n = ease.outCubic(u(t, k.tN - 0.1, k.tMB - k.tN + 0.25)) * 489006448;
-  const mb = n / 1e6;
+  tagText(c, 'THE WINDOWS X64 (QT6) INSTALLER', x + 182, y + 200, { size: 22, col: EMBER, a: u(t, k.tInst + 0.4, 0.3), sp: 3 });
+  // the counter: it runs while the name types and lands on "490", with a short ember pulse
+  const cu = u(t, k.tInst + 0.2, 1.3), n = ease.outExpo(cu) * 489006448;
+  const mb = n / 1e6, pulse = Math.sin(Math.PI * u(t, k.tInst + 1.0, 0.5));
+  c.save(); c.shadowColor = rgb(EMBER, 0.95); c.shadowBlur = 46 * pulse;
   c.fillStyle = BONE; c.font = font(SERIF, 200); c.fillText(String(Math.floor(mb)), x + 36, y + 410);
+  c.restore();
   const wnum = measure(String(Math.floor(mb)), SERIF, 200);
   c.font = font(MONOB, 54); c.fillStyle = EMBER; c.fillText('MB', x + 36 + wnum + 18, y + 410);
   tagText(c, `${fmtInt(n)} BYTES`, x + 40, y + 452, { size: 22, col: ASH, sp: 3 });
@@ -98,26 +101,28 @@ function sceneB(P: Plate, c: C, t: number, k: Ks) {
   c.fillStyle = EMBER; c.beginPath(); c.roundRect(x + 36, y + 480, (w - 72) * (n / 489006448), 16, 8); c.fill();
   c.restore();
   // the three Windows builds
-  const bx = 1040, bw = 780, ba = a * u(t, k.tMB - 0.2, 0.4);
+  const bx = 1040, bw = 780, ba = a * u(t, k.tN + 0.3, 0.4);
   if (ba > 0.01) {
     c.save(); c.globalAlpha = ba;
-    tagText(c, 'ALL THREE WINDOWS INSTALLERS', bx, 250, { size: 19, col: ASH, sp: 3 });
+    tagText(c, 'ALL THREE WINDOWS INSTALLERS', bx, 250, { size: 22, col: ASH, sp: 3 });
     FILES.forEach(([lab, name, size], i) => {
       const yy = 300 + i * 120, hot = i === 1;
-      const g = ease.outCubic(u(t, k.tMB - 0.05 + i * 0.12, 0.5));
-      tagText(c, lab, bx, yy + 4, { size: 20, col: hot ? EMBER : ASH, sp: 3 });
+      const g = ease.outCubic(u(t, k.tN + 0.4 + i * 0.12, 0.5));
+      tagText(c, lab, bx, yy + 4, { size: 22, col: hot ? EMBER : ASH, sp: 3 });
       c.fillStyle = 'rgba(255,255,255,0.07)'; c.beginPath(); c.roundRect(bx, yy + 20, bw, 34, 8); c.fill();
       c.fillStyle = hot ? EMBER : 'rgba(255,170,150,0.55)'; c.beginPath(); c.roundRect(bx, yy + 20, bw * (size / 520e6) * g, 34, 8); c.fill();
       c.font = font(MONOB, 26); c.fillStyle = BONE; c.fillText(`${Math.round(size / 1e6)} MB`, bx + 16 + bw * (size / 520e6) * g, yy + 47);
-      tagText(c, name, bx, yy + 82, { size: 14, col: ASH, a: 0.8, sp: 1.6 });
+      tagText(c, name, bx, yy + 86, { size: 22, col: ASH, a: 0.9, sp: 1 });
     });
-    tagText(c, 'FILE SIZES AS LISTED ON THE RELEASE PAGE, 19 DEC 2026', bx, 690, { size: 14, col: ASH, a: 0.85, sp: 1.8 });
+    tagText(c, 'SIZES IN BYTES FROM THE V26.3 RELEASE, 19 DEC 2026', bx, 690, { size: 22, col: ASH, a: 0.95, sp: 1 });
+    tagText(c, '1 MB = 1,000,000 BYTES. THE RELEASE PAGE SHOWS', bx, 722, { size: 22, col: ASH, a: 0.95, sp: 1 });
+    tagText(c, 'THE SAME FILES IN MiB: 436 / 466 / 479 MB', bx, 754, { size: 22, col: ASH, a: 0.95, sp: 1 });
     c.restore();
   }
 }
 
 // ------------------------------------------------------------------------------------------------ C  the guide's warning
-const QUOTE: [string, number][] = [['\u2026Stellarium does not compute these effects, and is', 0], ['definitely not usable for detailed planning', 1], ['of your spacecraft missions to the planets.', 1]];
+const QUOTE: [string, number][] = [['Stellarium does not compute these effects, and is', 0], ['definitely not usable for detailed planning', 1], ['of your spacecraft missions to the planets.', 1]];
 function sceneC(P: Plate, c: C, t: number, k: Ks) {
   const tIn = k.tGuide - 0.25, tOut = k.tDates - 0.2;
   const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.25));
@@ -128,7 +133,7 @@ function sceneC(P: Plate, c: C, t: number, k: Ks) {
   c.translate(0, slide);
   c.fillStyle = 'rgba(14,4,8,0.94)'; c.beginPath(); c.roundRect(x, y, w, h, 16); c.fill();
   c.fillStyle = RED; c.fillRect(x, y + 20, 8, h - 40);
-  tagText(c, 'STELLARIUM USER GUIDE  \u00B7  APPENDIX F: ACCURACY', x + 52, y + 64, { size: 20, col: EMBER, sp: 3.6 });
+  tagText(c, 'STELLARIUM USER GUIDE  \u00B7  APPENDIX F: ACCURACY', x + 52, y + 64, { size: 22, col: EMBER, sp: 3.6 });
   c.font = font(SERIFI, 62);
   const lh = 96;
   // the marker: it wipes over "definitely not usable ... missions" as the words are said
@@ -138,14 +143,14 @@ function sceneC(P: Plate, c: C, t: number, k: Ks) {
   c.fillStyle = rgb(RED, 0.5);
   c.fillRect(x + 52, y + 140 + lh - 52, Math.min(mk, w1), 70);
   if (mk > w1) c.fillRect(x + 52, y + 140 + 2 * lh - 52, mk - w1, 70);
-  const shown = u(t, tIn + 0.3, 1.5);
+  const shown = u(t, tIn + 0.2, 1.1);
   QUOTE.forEach(([s], i) => {
     const n = Math.floor(s.length * clamp(shown * 3 - i * 0.55));
     c.fillStyle = BONE; c.fillText(s.slice(0, n), x + 52, y + 140 + i * lh);
   });
-  tagText(c, 'PAGE 395  \u00B7  QUOTED IN FULL EXCEPT THE FIRST WORDS', x + 52, y + h - 26, { size: 15, col: ASH, a: 0.9, sp: 2 });
+  tagText(c, 'PAGE 395  \u00B7  THE FULL SENTENCE (\u201CTHESE EFFECTS\u201D = RELATIVITY, LIGHT BENDING)', x + 52, y + h - 26, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();
-  stamp(c, 'NOT FOR SPACECRAFT PLANNING', 1260, 760, -0.07, u(t, k.tMiss - 0.05, 0.2) * a, RED, 46);
+  stamp(c, 'NOT FOR SPACECRAFT PLANNING', 1260, 760, -0.07, u(t, k.tNot - 0.05, 0.2) * a, RED, 46);
 }
 
 // ------------------------------------------------------------------------------------------------ D  what the date range is good for
@@ -159,45 +164,44 @@ const ROWS: { lab: string; sub: string; from: number; to: number; star?: boolean
 ];
 function sceneD(P: Plate, c: C, t: number, k: Ks) {
   const tIn = k.tDates - 0.2, tOut = k.tAsk - 0.2;
-  const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.25));
+  const a = u(t, tIn, 0.25) * (1 - u(t, tOut, 0.25));
   if (a < 0.01) return;
   c.save(); c.globalAlpha = a;
   const x0 = 220, x1 = 1760, X = (yr: number) => lerp(x0, x1, (yr - Y0) / (Y1 - Y0));
-  tagText(c, 'WHAT THE \u2212200,000 \u2026 +200,000 YEAR RANGE IS GOOD FOR', 96, 170, { size: 21, col: ASH, sp: 3.6 });
-  tagText(c, 'THE GUIDE, APPENDIX F: F.1 DATE RANGE AND TABLE F.1', 96, 202, { size: 15, col: ASH, a: 0.9, sp: 2 });
-  const yA = 780;
-  // the axis
-  const ax = u(t, tIn + 0.05, 0.6);
-  c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 2; c.beginPath(); c.moveTo(x0, yA); c.lineTo(lerp(x0, x1, ease.outCubic(ax)), yA); c.stroke();
+  tagText(c, 'WHAT THE \u2212200,000 \u2026 +200,000 YEAR RANGE IS GOOD FOR', 96, 150, { size: 26, col: BONE, sp: 3.6 });
+  tagText(c, 'THE GUIDE, APPENDIX F: F.1 DATE RANGE AND TABLE F.1', 96, 188, { size: 22, col: ASH, a: 0.95, sp: 2 });
+  const yA = 770;
+  // the axis is complete in the first half second: line, five ticks, the labels and the two far ends
+  const ax = ease.outCubic(u(t, tIn, 0.5));
+  c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 2; c.beginPath(); c.moveTo(x0, yA); c.lineTo(lerp(x0, x1, ax), yA); c.stroke();
   for (const yr of [-200000, -100000, 0, 100000, 200000]) {
-    const xx = X(yr);
-    if ((xx - x0) / (x1 - x0) > ax) continue;
+    const xx = X(yr), reach = (xx - x0) / (x1 - x0);
+    if (reach > ax) continue;
     c.strokeStyle = rgb(ASH, 0.8); c.lineWidth = 2; c.beginPath(); c.moveTo(xx, yA - 8); c.lineTo(xx, yA + 8); c.stroke();
-    c.strokeStyle = rgb(ASH, 0.16); c.lineWidth = 1; c.beginPath(); c.moveTo(xx, 250); c.lineTo(xx, yA - 8); c.stroke();
-    tagText(c, yr === 0 ? 'TODAY' : `${yr < 0 ? '\u2212' : '+'}${fmtInt(Math.abs(yr))}`, xx, yA + 40, { size: 17, col: yr === 0 ? GOLD : ASH, align: 'center', sp: 2 });
+    c.strokeStyle = rgb(ASH, 0.16); c.lineWidth = 1; c.beginPath(); c.moveTo(xx, 230); c.lineTo(xx, yA - 8); c.stroke();
+    tagText(c, yr === 0 ? 'TODAY' : `${yr < 0 ? '\u2212' : '+'}${fmtInt(Math.abs(yr))}`, xx, yA + 42, { size: 22, col: yr === 0 ? GOLD : ASH, align: 'center', sp: 2 });
   }
-  const ends = u(t, k.tDates + 0.2, 0.5);
-  tagText(c, 'FAR FROM NOW', x0, yA + 80, { size: 16, col: EMBER, a: ends, sp: 3 });
-  tagText(c, 'FAR FROM NOW', x1, yA + 80, { size: 16, col: EMBER, a: ends, align: 'right', sp: 3 });
-  // the rows
+  const pulse = 0.55 + 0.45 * Math.max(0, Math.sin((t - k.tOnly) * 7)) * u(t, k.tOnly, 0.2) * (1 - u(t, k.tStars, 0.2));
+  tagText(c, 'FAR FROM NOW', x0, yA + 88, { size: 22, col: EMBER, a: u(t, tIn + 0.2, 0.3) * pulse, sp: 3 });
+  tagText(c, 'FAR FROM NOW', x1, yA + 88, { size: 22, col: EMBER, a: u(t, tIn + 0.2, 0.3) * pulse, align: 'right', sp: 3 });
+  // the rows: every rail comes with its label; the planets' slivers pop on "Dates far from now", the gold bars sweep on "drifting stars" and "Earth's wobble"
   ROWS.forEach((r, i) => {
-    const yy = 290 + i * 100;
-    const t0 = r.star ? (i === 0 ? k.tStars - 0.1 : k.tWobble - 0.15) : k.tOnly - 0.1 + (i - 2) * 0.22;
-    const g = ease.outCubic(u(t, t0, r.star ? 0.8 : 0.45));
-    const lab = u(t, r.star ? tIn + 0.5 + i * 0.1 : t0 - 0.1, 0.3);
-    tagText(c, r.lab, x0, yy - 14, { size: 22, col: r.star ? BONE : EMBER, a: lab, sp: 2.8 });
-    tagText(c, r.sub, x1, yy - 14, { size: 17, col: ASH, a: lab * 0.95, sp: 2, align: 'right' });
-    c.fillStyle = 'rgba(255,255,255,0.05)'; c.beginPath(); c.roundRect(x0, yy, x1 - x0, 26, 6); c.fill();
+    const yy = 270 + i * 100;
+    const lab = ease.outCubic(u(t, tIn + 0.25 + i * 0.1, 0.35));
+    const t0 = r.star ? (i === 0 ? k.tStars - 0.05 : k.tWobble - 0.12) : k.tDates + 0.45 + (i - 2) * 0.17;
+    const g = ease.outCubic(u(t, t0, r.star ? 0.8 : 0.35));
+    tagText(c, r.lab, x0, yy - 14, { size: 28, col: r.star ? BONE : EMBER, a: lab, sp: 2.8 });
+    tagText(c, r.sub, x1, yy - 14, { size: 22, col: ASH, a: lab * 0.95, sp: 2, align: 'right' });
+    c.fillStyle = `rgba(255,255,255,${0.05 * lab})`; c.beginPath(); c.roundRect(x0, yy, x1 - x0, 26, 6); c.fill();
     if (r.star) {
-      c.fillStyle = GOLD; c.shadowColor = rgb(GOLD, 0.6); c.shadowBlur = 14;
-      c.beginPath(); c.roundRect(x0, yy, (x1 - x0) * g, 26, 6); c.fill(); c.shadowBlur = 0;
+      if (g > 0.01) { c.fillStyle = GOLD; c.shadowColor = rgb(GOLD, 0.6); c.shadowBlur = 14; c.beginPath(); c.roundRect(x0, yy, (x1 - x0) * g, 26, 6); c.fill(); c.shadowBlur = 0; }
     } else {
       const bx = X(r.from), bw = Math.max(8, X(r.to) - X(r.from));
       if (g > 0.01) { c.fillStyle = EMBER; c.shadowColor = rgb(RED, 0.9); c.shadowBlur = 16; c.fillRect(bx, yy - 6, bw, 38 * g + 0.1); c.shadowBlur = 0; }
     }
   });
-  const q = u(t, k.tOnly + 0.9, 0.4);
-  tagText(c, 'THE PLANETS: A SLIVER OF THE RANGE', X(6000) + 40, 290 + 2 * 100 + 22, { size: 19, col: EMBER, a: q, sp: 2.6 });
+  const q = u(t, k.tDates + 0.9, 0.4);
+  tagText(c, 'THE PLANETS: A SLIVER OF THE RANGE', X(6000) + 44, 270 + 2 * 100 + 22, { size: 24, col: EMBER, a: q, sp: 2.6 });
   c.restore();
 }
 
@@ -216,9 +220,9 @@ function sceneE(P: Plate, c: C, t: number, k: Ks) {
   c.save(); c.globalAlpha = a;
   // the zoom: from the Moon's real orbit (about 0.0026 AU across) out to Jupiter's ring
   const z = ease.inOutCubic(u(t, k.tFarM - 0.35, 1.9));
-  const scale = Math.exp(lerp(Math.log(26000), Math.log(52), z));       // px per AU
+  const scale = Math.exp(lerp(Math.log(26000), Math.log(80), z));       // px per AU
   const cxAU = lerp(1, 1.4, z);                                         // view centre, AU from the Sun along +x (Earth at +1)
-  const cx = 1250, cy = 520;
+  const cx = 1260, cy = 520;
   const S = (ax: number, ay: number): [number, number] => [cx + (ax - (cxAU - 1)) * scale, cy - ay * scale];   // Earth-centred AU -> px
   const [ex, ey] = S(0, 0);
   // rings: Moon's orbit today, Earth's distance from the Sun, Jupiter's orbit (centred on the Sun at -1 AU from Earth)
@@ -232,11 +236,11 @@ function sceneE(P: Plate, c: C, t: number, k: Ks) {
   const sunA = u(t, k.tFarM + 0.3, 0.8);
   if (sunA > 0.01) {
     c.globalAlpha = a * sunA; c.fillStyle = GOLD; c.shadowColor = rgb(GOLD, 0.9); c.shadowBlur = 24; c.beginPath(); c.arc(sx, sy, 9, 0, TAU); c.fill(); c.shadowBlur = 0; c.globalAlpha = a;
-    tagText(c, 'SUN', sx, sy + 34, { size: 15, col: GOLD, align: 'center', sp: 3, a: sunA });
-    tagText(c, 'JUPITER\u2019S ORBIT', sx, sy - AU.jupiter * scale - 16, { size: 15, col: ASH, align: 'center', sp: 3, a: sunA });
+    tagText(c, 'SUN', sx, sy + 38, { size: 22, col: GOLD, align: 'center', sp: 3, a: sunA });
+    tagText(c, 'JUPITER\u2019S ORBIT', sx, sy - AU.jupiter * scale - 16, { size: 22, col: ASH, align: 'center', sp: 3, a: sunA });
   }
-  c.fillStyle = '#5FA8FF'; c.shadowColor = '#5FA8FF'; c.shadowBlur = 14; c.beginPath(); c.arc(ex, ey, 7, 0, TAU); c.fill(); c.shadowBlur = 0;
-  tagText(c, 'EARTH', ex + 14, ey - 14, { size: 16, col: '#9CC8FF', sp: 3 });
+  c.fillStyle = '#5FA8FF'; c.shadowColor = '#5FA8FF'; c.shadowBlur = 14; c.beginPath(); c.arc(ex, ey, 8, 0, TAU); c.fill(); c.shadowBlur = 0;
+  tagText(c, 'EARTH', ex + 14, ey + 36, { size: 22, col: '#9CC8FF', sp: 3 });
   // the Moon: first on its real orbit, then on the absurd one
   const swing = u(t, k.tFarM - 0.1, 1.2);
   let mx: number, my: number;
@@ -249,22 +253,22 @@ function sceneE(P: Plate, c: C, t: number, k: Ks) {
     c.stroke(); c.shadowBlur = 0;
     const [qx, qy] = absurd(ang); [mx, my] = S(qx, qy);
   }
-  c.fillStyle = BONE; c.shadowColor = BONE; c.shadowBlur = 10; c.beginPath(); c.arc(mx, my, 6, 0, TAU); c.fill(); c.shadowBlur = 0;
-  tagText(c, 'MOON', mx + 12, my - 12, { size: 16, col: BONE, sp: 3 });
+  c.fillStyle = BONE; c.shadowColor = BONE; c.shadowBlur = 12; c.beginPath(); c.arc(mx, my, 9, 0, TAU); c.fill(); c.shadowBlur = 0;
+  if (mx > 1700) tagText(c, 'MOON', mx - 16, my - 18, { size: 22, col: BONE, sp: 3, align: 'right' }); else tagText(c, 'MOON', mx + 16, my - 16, { size: 22, col: BONE, sp: 3 });
   const beyond = u(t, k.tFarM + 1.1, 0.4);
-  if (beyond > 0 && swing >= 1) tagText(c, 'BEYOND JUPITER', mx + 12, my + 26, { size: 17, col: RED, a: beyond, sp: 3 });
+  if (beyond > 0 && swing >= 1) tagText(c, 'BEYOND JUPITER', Math.min(mx - 40, 1700), my - 64, { size: 22, col: RED, a: beyond, sp: 3, align: 'center' });
   c.restore();
   // the left column
   c.save(); c.globalAlpha = a;
-  tagText(c, 'THE MOON  \u00B7  DATE: \u2212180,000', 96, 200, { size: 21, col: ASH, sp: 3.4 });
+  tagText(c, 'THE MOON  \u00B7  DATE: \u2212180,000', 96, 200, { size: 22, col: ASH, sp: 3.4 });
   c.font = font(SERIFI, 70); c.fillStyle = BONE;
   const w1 = u(t, k.tFarM - 0.1, 0.6);
   c.globalAlpha = a * u(t, k.tAsk + 0.1, 0.4);
-  c.fillText('Ask for the Moon', 96, 320); c.fillText('180,000 years back.', 96, 400);
+  c.fillText('Ask for the Moon', 96, 320); c.fillText('in the year \u2212180,000.', 96, 400);
   c.globalAlpha = a * w1;
-  tagText(c, '\u201CA HIGHLY ELONGATED ORBIT BEYOND JUPITER\u201D', 96, 470, { size: 17, col: EMBER, sp: 2.2 });
-  tagText(c, '\u201CAT UP TO MORE THAN 10% THE SPEED OF LIGHT\u201D', 96, 504, { size: 17, col: EMBER, sp: 2.2 });
-  tagText(c, 'GUIDE, F.1 DATE RANGE  \u00B7  THE PICTURE IS A SCHEMATIC', 96, 542, { size: 15, col: ASH, a: 0.9, sp: 2 });
+  tagText(c, '\u201CA HIGHLY ELONGATED ORBIT BEYOND JUPITER\u201D', 96, 476, { size: 22, col: EMBER, sp: 1.2 });
+  tagText(c, '\u201CAT UP TO MORE THAN 10% THE SPEED OF LIGHT\u201D', 96, 512, { size: 22, col: EMBER, sp: 1.2 });
+  tagText(c, 'GUIDE, F.1  \u00B7  THE PICTURE IS A SCHEMATIC', 96, 556, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();
   stamp(c, 'OBVIOUS NONSENSE', 520, 730, -0.06, u(t, k.tNon - 0.05, 0.22), RED, 54);
 }

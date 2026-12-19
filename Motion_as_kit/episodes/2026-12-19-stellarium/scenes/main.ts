@@ -9,16 +9,16 @@ import type { Frame, PostOverrides } from '@engine/scene';
 import type { LineBatch } from '@engine/lines';
 import { Stage } from '@kit/_stage';
 import {
-  loadSky, SkyRenderer, skyFrame, defaultState, julianDay, eqVec, type SkyData, type SkyState, type SkyFrame,
+  loadSky, SkyRenderer, skyFrame, defaultState, julianDay, gmstDeg, eqVec, type SkyData, type SkyState, type SkyFrame,
 } from '@ep/sky';
 import {
   ASH, BONE, GOLD, ICE, SERIF, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, txt, font, measure, sine,
-  corners, tagText, illus, glint, drawLine, makeCaps, capShade, drawCaptions, type CapChunk,
+  corners, tagText, illus, glint, glow, drawLine, makeCaps, capShade, drawCaptions, type CapChunk,
 } from '@ep/zlook';
 import { SITES, type Site, fmtLat, fmtLon, MON, pad2, hash, lookAt, type Plate } from '@ep/plate';
 import { timeState, drawTime, trailsTime } from '@ep/beat_time';
 import { dipperState, drawDipper, linesDipper } from '@ep/beat_dipper';
-import { sightsState, drawSights, linesSights } from '@ep/beat_sights';
+import { sightsState, drawSights, linesSights, linesMeteor, meteorHead, type Meteor } from '@ep/beat_sights';
 import { catalogState, drawCatalog } from '@ep/beat_catalog';
 import { culturesState, drawCultures, linesCultures } from '@ep/beat_cultures';
 import { domeMid, drawDome, domeEnd } from '@ep/beat_dome';
@@ -27,6 +27,9 @@ import { catchState, drawCatch, redWash } from '@ep/beat_catch';
 import { outroState, drawOutro } from '@ep/beat_outro';
 
 type C = CanvasRenderingContext2D;
+
+/** one meteor across the opening sky, before the date starts to roll back (below the date readout) */
+const HOOK_METEOR: Meteor = { t0: 0.5, x0: 1500, y0: 270, x1: 700, y1: 640, trail: 720, w: 5, dur: 0.55 };
 
 export default class StellariumVideo extends Stage {
   data!: SkyData;
@@ -45,13 +48,13 @@ export default class StellariumVideo extends Stage {
   }
 
   build() {
-    this.take('What did the sky', ['sky', ['nightB', 'night'], 'born', 'free', 'app', 'draw', 'from', 'anywhere', 'earth']);
+    this.take('Rewind the clock', [['nightB', 'night'], 'born', 'free', 'app', 'draw', 'from', 'anywhere', 'earth']);
     this.take("It's called", ['called', 'stellarium', 'free', ['open', 'open-source'], 'planetarium', 'eyes', 'binoculars', 'telescope']);
     this.take('Now drag the clock', ['drag', 'clock', 'day', 'night', 'stars', 'wheel', 'overhead', 'jump', ['n200', '200,000'], 'years', 'either', 'way']);
     this.take('Run it far enough', ['far', 'dipper', 'bends', 'shape']);
     this.take('Its default catalogue', ['default', 'catalogue', 'holds', 'about', ['n600', '600,000'], 'optional', 'downloads', ['the2', 'the'], 'biggest', ['n18', '1.8'], 'gigabytes', ['n200c', '200'], 'million']);
     this.take('It simulates', ['simulates', 'shooting', ['starsS', 'stars'], 'comet', 'tails', 'eclipses', 'too']);
-    this.take("The sky isn't only Greek", ['greek', 'offers', ['forty', 'forty-plus'], ['heres', "Here's"], ['orionW', 'Orion'], 'ways', 'newest', 'potawatomi']);
+    this.take("The sky isn't only Greek", ['greek', 'offers', ['forty', 'forty-plus'], ['heres', 'Orion'], ['orionW', 'Orion'], 'ways', ['v263', '26.3'], 'potawatomi']);
     this.take('It can fill a real', [['planetariumD', 'planetarium'], 'dome', 'fisheye', 'spherical', 'mirror', ['andY', 'And'], 'script', 'javascript', ['driveW', 'drive'], 'web', 'api']);
     this.take('The catch', ['catch', 'windows', 'installer', ['n490', '490'], 'megabytes', ['guideA', 'guide', 0], 'warns', ['notW', 'not'], 'missions', 'dates', 'only', 'drifting', ['earthW', "Earth's"], 'ask', 'moon', ['farM', 'far', 1], 'calls', 'nonsense']);
     this.take('Stellarium: free', [['stellariumO', 'Stellarium'], ['freeO', 'free'], ['openO', 'open'], ['sourceO', 'source'], ['supportedO', 'supported'], 'donations', 'subscribe']);
@@ -71,6 +74,16 @@ export default class StellariumVideo extends Stage {
   /** which part of the video */
   beat(t: number) { let k = 0; for (let i = 0; i < this.L.length; i++) if (t >= this.L[i]! - 1e-6) k = i; return k; }
 
+  /** days to add to the birth night so the stars stand as they do tonight (20 Dec 2026, 23:00 at Atacama), plus one full turn for the whirl */
+  rewindDays() {
+    const b = this.born, site = SITES.atacama!;
+    // tonight is 23:00 local time at Atacama in Chilean summer time (UTC-3); the birth night is 14 July: winter time (UTC-4)
+    const jdBorn = julianDay(b.y, b.m, b.d, b.h - site.utc, 0), jdNow = julianDay(2026, 12, 20, 23 + 3, 0);
+    const d = (((gmstDeg(jdNow) - gmstDeg(jdBorn)) % 360) + 360) % 360;
+    return d / 360.98564736629 + 0.9972695663;
+  }
+  /** the rewind starts here: until then tonight's sky creeps forward at about 1000x real time and the minutes tick */
+  rewindT0() { return 1.0; }
   hookState(t: number): { st: SkyState; site: Site } {
     const b = this.born;
     const tAny = this.s('anywhere'), tEarth = this.s('earth');
@@ -79,13 +92,13 @@ export default class StellariumVideo extends Stage {
     const st = this.base(site, b.y, b.m, b.d, b.h);
     st.time = t;
     st.sunAlt = -30;
-    // the rewind: the sky spins in from 1.4 days ahead and lands on the date at "born"
-    const t0 = this.s('nightB') - 0.1, t1 = this.e('born') - 0.05;
-    const k = 1 - ease.outCubic(clamp((t - t0) / (t1 - t0)));
-    st.jd += (t < t0 ? 1.45 : 1.45 * k);
-    st.jd += t * 0.00006;
+    st.mwGain = 5.6; st.starGain = 1.25;
+    const t0 = this.rewindT0(), t1 = this.e('born') - 0.05;
+    const k = 1 - ease.inOutCubic(clamp((t - t0) / (t1 - t0)));
+    // the rewind: tonight's sky (the same stars at tonight's sidereal time) whirls back to the night of the birth while the date digits spin
+    st.jd += (this.rewindDays() + 0.012 * Math.min(t, t0)) * k;
     if (site === SITES.atacama) {
-      st.yaw = 172 + 5 * sine(t / 6); st.pitch = 30 + 12 * sine(clamp(t / 4.6)); st.fpx = 700 + 40 * sine(t / 6);
+      st.yaw = 172 + 5 * sine(t / 6); st.pitch = 30 + 12 * sine(clamp(t / 4.6)); st.fpx = lerp(690, 800, ease.outCubic(clamp(t / 4.5)));
     } else if (site === SITES.maunakea) {
       st.yaw = 205; st.pitch = 30; st.fpx = 720;
     } else {
@@ -100,7 +113,7 @@ export default class StellariumVideo extends Stage {
     const st = this.base(SITES.lapalma!, 2026, 12, 20, 0.5);
     st.time = t; st.sunAlt = -30;
     const fold = ease.inOutCubic(clamp((t - (t0 - 0.2)) / 2.0));
-    const hold = clamp((t - 8.9) / 2.7);
+    const hold = clamp((t - 8.9) / 4.3);
     const R = 400;
     // the ride is keyed to the spoken words: "eyes" (wide), "binoculars" (7 degrees), "telescope" (under one degree)
     const tEyes = this.s('eyes'), tBin = this.s('binoculars'), tTel = this.s('telescope');
@@ -115,6 +128,8 @@ export default class StellariumVideo extends Stage {
     lookAt(pose, m42);
     const k1 = ease.inOutCubic(clamp(ride * 1.6));
     st.fpx = Math.exp(lerp(Math.log(fDome), Math.log(14000), rz));
+    // after the telescope lands the eyepiece keeps creeping in, so nothing holds still until the drop
+    st.fpx *= 1 + 0.45 * sine((t - (tTel + 0.6)) / (this.L[2]! - 0.15 - (tTel + 0.6)));
     st.s = ease.inOutCubic(clamp(ride * 2.2));
     st.yaw = lerp(domeYaw, pose.yaw, k1);
     st.pitch = lerp(90, pose.pitch, k1);
@@ -175,7 +190,8 @@ export default class StellariumVideo extends Stage {
   }
   override lines(X: LineBatch, f: Frame) {
     const k = this.beat(f.t);
-    if (k === 2) trailsTime(this as unknown as Plate, X, f.t);
+    if (k === 0) linesMeteor(X, f.t, HOOK_METEOR);
+    else if (k === 2) trailsTime(this as unknown as Plate, X, f.t);
     else if (k === 3) linesDipper(this as unknown as Plate, X, f.t);
     else if (k === 4) linesSights(this as unknown as Plate, X, f.t);
     else if (k === 6) linesCultures(this as unknown as Plate, X, f.t);
@@ -184,34 +200,37 @@ export default class StellariumVideo extends Stage {
     const t = f.t, o: PostOverrides = { bloom: 0.62, bloomThreshold: 1.0, bloomKnee: 0.55, bloomRadius: 0.8, halation: 0.07, grain: 0.03, vignette: 0.4, ca: 0.8 };
     // the cuts: a short flash and a small punch-in on the beats that matter, a tap of shake on the two stamps; nothing more often than every 2 seconds
     let flash = 0, zoom = 1;
-    const FL: [number, number][] = [[this.L[1]!, 0.26], [this.L[2]!, 0.32], [this.L[6]!, 0.2], [this.L[9]!, 0.26]];
-    for (const [b, a] of FL) { const d = (t - b) / 0.3; if (d >= 0 && d < 1) { flash = Math.max(flash, a * (1 - d) * (1 - d)); zoom = Math.max(zoom, 1 + 0.02 * (1 - d) * (1 - d)); } }
+    const FL: [number, number][] = [[this.L[1]!, 0.05], [this.L[2]!, 0.07], [this.L[6]!, 0.04], [this.L[9]!, 0.05]];
+    for (const [b, a] of FL) { const d = (t - b) / 0.2; if (d >= 0 && d < 1) { flash = Math.max(flash, a * (1 - d) * (1 - d)); zoom = Math.max(zoom, 1 + 0.02 * (1 - d) * (1 - d)); } }
     for (const b of this.L.slice(3, 9)) { const d = (t - b) / 0.3; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.014 * (1 - d) * (1 - d)); }
-    const hits = [this.s('catch', 0.0), this.s('missions', 0.15), this.s('nonsense', 0.12)];
+    // the music's hit at 84.3 (bar 36): the title lands with a punch
+    { const d = (t - (0.3 + 35 * 2.4)) / 0.32; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.022 * (1 - d) * (1 - d)); }
+    const hits = [this.s('catch', 0.0), this.s('notW', 0.2), this.s('nonsense', 0.12)];
     let sx = 0, sy = 0;
-    for (const h of hits) { const d = (t - h) / 0.3; if (d >= 0 && d < 1) { const k = (1 - d) * (1 - d); sx += 7 * k * Math.sin(d * 40); sy += 5 * k * Math.cos(d * 33); } }
+    for (const h of hits) { const d = (t - h) / 0.36; if (d >= 0 && d < 1) { const k = (1 - d) * (1 - d); sx += 12 * k * Math.sin(d * 22); sy += 9 * k * Math.cos(d * 19); } }
     o.flash = flash; o.zoom = zoom; o.shake = [sx, sy];
     o.fade = clamp((t - (this.ctx.end - 0.45)) / 0.45);
     return o;
   }
 
   // ------------------------------------------------------------------ hook
-  /** the date readout: digits spin until `land`, then settle (a small overshoot) */
-  rollDate(c: C, x: number, y: number, t: number, t0: number, land: number, now: { y: number; m: number; d: number; h: number }) {
+  /** the date readout: tonight's minutes tick up, then the digits spin until `land` and settle (a small overshoot) */
+  rollDate(c: C, x: number, y: number, t: number, t0: number, land: number, now: { y: number; m: number; d: number; h: number }, size = 44) {
     const fmt = (yy: number, m: number, d: number, h: number, mi: number) => `${pad2(d)} ${MON[m - 1]} ${yy}   ${pad2(h)}:${pad2(mi)}`;
-    const full = fmt(now.y, now.m, now.d, now.h, 0);
+    const full = fmt(now.y, now.m, now.d, now.h, 0), pre = fmt(2026, 12, 20, 23, Math.floor(17.28 * Math.min(t, t0)));
     const step = Math.floor(t * 24);
     const fake = fmt(1950 + Math.floor(hash(step * 1.7) * 76), 1 + Math.floor(hash(step * 2.3) * 12), 1 + Math.floor(hash(step * 3.1) * 28), Math.floor(hash(step * 4.9) * 24), Math.floor(hash(step * 5.3) * 60));
-    c.save(); c.font = font(MONOB, 44); c.textBaseline = 'alphabetic';
+    c.save(); c.font = font(MONOB, size); c.textBaseline = 'alphabetic';
     let cx = x;
-    const cw = measure('0', MONOB, 44);
+    const cw = measure('0', MONOB, size);
     for (let i = 0; i < full.length; i++) {
       const ch = full[i]!;
       const settle = land - 0.35 + i * 0.03;
-      const g = t < settle && t >= t0 ? fake[i]! : t < t0 ? ch : ch;
+      const g = t < settle && t >= t0 ? fake[i]! : t < t0 ? pre[i]! : ch;
       const landed = clamp((t - settle) / 0.18);
-      const dy = t >= settle ? -10 * (1 - ease.outBack(landed)) : 0;
+      const dy = t >= settle ? -size * 0.23 * (1 - ease.outBack(landed)) : 0;
       c.fillStyle = t >= settle ? BONE : GOLD;
+      c.shadowColor = rgb(GOLD, 0.5); c.shadowBlur = t >= settle ? 0 : size * 0.3;
       c.fillText(g, cx, y + dy);
       cx += ch === ' ' ? cw * 0.6 : cw;
     }
@@ -220,23 +239,26 @@ export default class StellariumVideo extends Stage {
   }
   drawHook(c: C, t: number) {
     const { site } = this.hookState(t);
-    const a = clamp(t / 0.4);
-    tagText(c, 'OBSERVER', 70, 86, { size: 18, col: ASH, a: 0.9 * a });
+    const a = 0.35 + 0.65 * clamp(t / 0.3);
+    tagText(c, 'OBSERVER', 96, 86, { size: 20, col: ASH, a: 0.9 * a });
     c.save(); c.globalAlpha = a;
     const tCut = site === SITES.atacama ? 0 : site === SITES.maunakea ? this.s('anywhere') - 0.04 : this.s('earth') - 0.04;
     const u = clamp((t - tCut) / 0.28);
     const name = site.name.slice(0, Math.ceil(site.name.length * (tCut === 0 ? 1 : u)));
-    txt(c, name, 70, 126, 36, SERIFI, BONE);
-    tagText(c, `${fmtLat(site.lat)}  ${fmtLon(site.lon)}`, 70, 158, { size: 20, col: GOLD, a: 0.95 });
+    txt(c, name, 96, 132, 44, SERIFI, BONE);
+    tagText(c, `${fmtLat(site.lat)}  ${fmtLon(site.lon)}`, 96, 174, { size: 24, col: GOLD, a: 0.95 });
     c.restore();
-    const t0 = this.s('nightB') - 0.1, land = this.e('born');
-    const hx = 1920 - 70;
-    tagText(c, 'LOCAL DATE AND TIME', hx, 86, { size: 18, col: ASH, a: 0.9 * a, align: 'right' });
-    const cw = measure('0', MONOB, 44);
-    const wDate = (13 * cw) + (3 * 0.6 * cw) + 5 * cw;
-    this.rollDate(c, hx - wDate, 134, t, t0, land, this.born);
+    const t0 = this.rewindT0(), land = this.e('born');
+    const hx = 1920 - 96, DS = 84;
+    // the flare of the opening meteor, drawn over the sky
+    const mh = meteorHead(HOOK_METEOR, t);
+    if (mh.flare > 0.02) { glow(c, mh.x, mh.y, 150 * mh.flare + 20, '#DDEBFF', 0.6 * mh.flare); glint(c, mh.x, mh.y, 110 * mh.flare, '#FFFFFF', 0.85 * mh.flare); }
+    tagText(c, 'EXAMPLE DATE AND LOCAL TIME', hx, 86, { size: 20, col: ASH, a: 0.9 * a, align: 'right' });
+    const cw = measure('0', MONOB, DS);
+    const wDate = 14 * cw + 5 * 0.6 * cw; // 19 characters, five of them spaces
+    this.rollDate(c, hx - wDate, 172, t, t0, land, this.born, DS);
     const us = clamp((t - (land - 0.2)) / 0.5);
-    drawLine(c, hx - wDate, 150, hx, 150, ease.outCubic(us), GOLD, 2, 0.8);
+    drawLine(c, hx - wDate, 196, hx, 196, ease.outCubic(us), GOLD, 3, 0.9);
   }
 
   // ------------------------------------------------------------------ the dome and the ride
@@ -291,8 +313,12 @@ export default class StellariumVideo extends Stage {
         c.fillStyle = GOLD; c.fillText(s, cxp + 20, 661);
         c.restore(); cxp += w + 16;
       }
-      tagText(c, 'WINDOWS  \u00B7  MACOS  \u00B7  LINUX', 100, 722, { size: 20, col: ASH, a: A * clamp((tt - 3.4) / 0.4) });
-      glint(c, 790, 596, 54, GOLD, 0.9 * A * clamp((tt - 1.7) / 0.3), 0);
+      const plat = 'WINDOWS  \u00B7  MACOS  \u00B7  LINUX', pu = clamp((tt - 3.4) / 1.1);
+      tagText(c, plat.slice(0, Math.ceil(plat.length * pu)), 100, 722, { size: 22, col: ASH, a: A * clamp(pu * 8) });
+      glint(c, 790, 596, 54, GOLD, 0.9 * A * clamp((tt - 1.7) / 0.3) * (1 - clamp((tt - 2.4) / 0.4)), 0);
+      // a second glint sweeps the underline while the disc is still drifting
+      const sw = clamp((tt - 3.0) / 1.5);
+      if (sw > 0 && sw < 1) glint(c, 100 + 690 * ease.inOutCubic(sw), 596, 62, GOLD, 0.9 * A * Math.sin(Math.PI * sw), 0);
     }
     // the zoom ride: the three field-of-view labels as the zoom passes them
     if (ride > 0.3) this.nebula(c, clamp((ride - 0.3) / 0.35));
@@ -301,9 +327,9 @@ export default class StellariumVideo extends Stage {
       for (const [s, a0, a1] of L) {
         const u = clamp((ride - a0) / 0.1) * (1 - clamp((ride - a1) / 0.1));
         if (u <= 0.01) continue;
-        const fov = s === 'NAKED EYE' ? '~60\u00B0' : s === 'BINOCULARS' ? '~7\u00B0' : '<1\u00B0';
+        const fov = s === 'NAKED EYE' ? 'ALL SKY' : s === 'BINOCULARS' ? '~7\u00B0' : '~2\u00B0';
         c.save(); c.globalAlpha = u;
-        tagText(c, 'FIELD OF VIEW', 96, 530, { size: 20, col: ASH });
+        tagText(c, 'TYPICAL FIELD OF VIEW', 96, 530, { size: 22, col: ASH });
         txt(c, s, 96, 600, 64, SERIFI, BONE);
         tagText(c, fov, 100, 646, { size: 30, col: GOLD, sp: 4 });
         c.restore();

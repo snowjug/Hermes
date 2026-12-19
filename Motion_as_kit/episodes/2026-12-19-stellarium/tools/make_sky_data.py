@@ -77,7 +77,7 @@ NAMES = json.load(open(os.path.join(HERE, "star_names.json")))["stars"] if os.pa
 
 ORION_CULTURES = [
     # (file, id, who, licence) -- the figure ids in the project's own index.json files
-    ("modern", "CON modern Ori", "Modern (IAU)", "CC BY-SA 4.0"),
+    ("modern", "CON modern Ori", "Modern", "CC BY-SA 4.0"),
     ("hawaiian_starlines", "CON hawaiian_starlines KHK", "Hawaiian Starlines", "CC BY-SA 4.0"),
     ("chinese", "CON chinese 003", "Chinese", "CC BY-SA 4.0"),
     ("egyptian", "CON egyptian 005", "Egyptian", "GNU GPL v2.0"),

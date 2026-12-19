@@ -25,8 +25,16 @@ export function tposAt(P: Plate, t: number) {
 export function yearsAt(P: Plate, t: number) {
   const k = timeKeys(P);
   // years from now; the extremes are the calendar years -200,000 and +200,000 (the guide's limits)
-  const ks: Key[] = [[k.tJump - 0.25, 0], [k.tJump + 0.95, -200026.97, ease.inOutQuart], [k.tYears - 0.1, -200026.97], [k.tWay + 0.12, 197973.03, ease.inOutCubic]];
+  const ks: Key[] = [[k.tJump - 0.25, 0], [k.tJump + 0.95, -202026.97, ease.inOutQuart], [k.tYears - 0.1, -202026.97], [k.tWay + 0.12, 197973.03, ease.inOutCubic]];
   return keys(t, ks);
+}
+let SUN0: { az: number; alt: number } | null = null;
+/** where the Sun stands at the start of the beat (azimuth from north toward east, altitude: degrees) */
+function sun0(P: Plate) {
+  if (SUN0) return SUN0;
+  const [e, n, u] = skyFrame(P.base(SITE, 2026, 12, 20, H0)).sunEnu;
+  SUN0 = { az: ((Math.atan2(e, n) / D2R) + 360) % 360, alt: Math.asin(u) / D2R };
+  return SUN0;
 }
 export function timeState(P: Plate, t: number): { st: SkyState; tpos: number; years: number } {
   const k = timeKeys(P);
@@ -37,10 +45,14 @@ export function timeState(P: Plate, t: number): { st: SkyState; tpos: number; ye
   st.mwGain = 3.8; st.starGain = 1.12;
   // west at dusk -> north for the wheel
   const turn = ease.inOutCubic(clamp((t - (k.tStars - 0.3)) / 1.5));
-  st.yaw = lerp(262 + 6 * (t - k.t0) / 3, 360, turn);
-  st.pitch = lerp(8 + 1.2 * (t - k.t0), 40, turn);
+  // the match-cut from the eyepiece: the Sun's glow sits in the middle of the frame and a circle (the eyepiece's, 344 px) opens out to the whole sky
+  const sk = sun0(P), settle = ease.outCubic(clamp((t - k.t0) / 1.8));
+  st.yaw = lerp(lerp(sk.az, 262 + 6 * (t - k.t0) / 3, settle), 360, turn);
+  st.pitch = lerp(lerp(sk.alt, 8 + 1.2 * (t - k.t0), settle), 40, turn);
   st.fpx = lerp(820, 700, turn);
   st.glow = 1;
+  const open = clamp((t - k.t0) / 0.6);
+  st.maskR = open < 1 ? lerp(344, 2400, ease.outExpo(open)) : 0;
   return { st, tpos, years };
 }
 
@@ -124,7 +136,7 @@ function drawRuler(P: Plate, c: C, t: number, centerD: number, spanD: number, a:
 export function drawTime(P: Plate, c: C, t: number) {
   const k = timeKeys(P);
   const tpos = tposAt(P, t), years = yearsAt(P, t);
-  const a = clamp((t - k.t0) / 0.35);
+  const a = clamp((t - (k.t0 + 0.3)) / 0.35);
   // the clock
   const yr = 2026.97 + years;
   const mode = clamp((Math.abs(years) - 1) / 400);
@@ -143,7 +155,7 @@ export function drawTime(P: Plate, c: C, t: number) {
   const centerD = tpos + years * 365.2425;
   const bandA = clamp(1 - (span - 1.5) / 3);
   const pos = drawRuler(P, c, t, centerD, span, a, bandA);
-  // the cursor that drags the knob (17.1 .. 19.9)
+  // the cursor that drags the knob (17.1 .. 19.9), with the guide's key combination for time dragging (guide 3.1: Ctrl + left mouse button + slide)
   const drag = clamp((t - k.t0 - 0.15) / 0.3) * (1 - clamp((t - (k.tNight + 0.35)) / 0.4));
   if (drag > 0.01) {
     c.save(); c.globalAlpha = drag;
@@ -151,6 +163,18 @@ export function drawTime(P: Plate, c: C, t: number) {
     pointer(c, pos.cx + 18 + wob, pos.y - 8, 1.0, '#FFFFFF', '#111111', clamp((t - k.t0 - 0.35) / 0.2) < 1 ? 0 : 1);
     c.restore();
   }
+  const keycap = (key: string, rest: string, x: number, y: number, al: number) => {
+    if (al <= 0.01) return;
+    c.save(); c.globalAlpha = al; c.font = font(MONOB, 24); c.letterSpacing = '2px';
+    const kw = c.measureText(key).width + 40, rw = c.measureText(rest).width, x0 = x - (kw + 16 + rw) / 2;
+    c.fillStyle = rgb(BONE, 0.12); c.strokeStyle = rgb(BONE, 0.85); c.lineWidth = 2.2;
+    c.beginPath(); c.roundRect(x0, y - 32, kw, 46, 9); c.fill(); c.stroke();
+    c.strokeStyle = rgb(BONE, 0.85); c.lineWidth = 5; c.beginPath(); c.moveTo(x0 + 8, y + 18); c.lineTo(x0 + kw - 8, y + 18); c.stroke();
+    c.fillStyle = BONE; c.fillText(key, x0 + 20, y); c.fillStyle = GOLD; c.fillText(rest, x0 + kw + 16, y);
+    c.letterSpacing = '0px'; c.restore();
+  };
+  keycap('CTRL', '+ DRAG', pos.cx + 150, pos.y - 124, drag * ease.outCubic(clamp((t - k.t0 - 0.35) / 0.3)));
+  keycap('F5', 'THE DATE AND TIME DIALOG', 960, 222, clamp((t - (k.tNight + 0.45)) / 0.3) * (1 - clamp((t - (k.tOver + 0.6)) / 0.3)));
   // the two stamps
   const stamp = (txtS: string, sub: string, t0: number, t1: number) => {
     const u = clamp((t - t0) / 0.28), o = 1 - clamp((t - t1) / 0.3);
