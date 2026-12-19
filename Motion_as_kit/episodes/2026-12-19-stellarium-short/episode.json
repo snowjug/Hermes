@@ -1,14 +1,15 @@
 {
   "fmt": "short",
   "theme": "planisphere",
-  "title": "Stellarium Short",
+  "title": "The North Star Won't Always Be North (Free App Shows It)",
   "voice": {
     "engine": "kokoro",
-    "speed": 1.06,
+    "voice": "af_kore",
+    "speed": 1.03,
     "lead": 0.2,
     "line_gap": 0.3,
     "sentence_gap": 0.2,
-    "tail": 1.4,
+    "tail": 1.6,
     "snap": {
       "mode": "beat",
       "min_gap": 0.2,
@@ -21,6 +22,24 @@
     "bpm": 108,
     "key": "F# phrygian",
     "seed": 1221,
-    "downbeat_offset": 0.2
+    "downbeat_offset": 0.2,
+    "file": "music_raw.wav",
+    "db": -11,
+    "duck": 11.5,
+    "fade_in": 0.02,
+    "fade_out": 0.4,
+    "voice_dip": 3,
+    "tail": 0.6,
+    "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+    "form": [
+      {"name": "open", "kind": "drop", "bars": 1, "intensity": 0.3, "elements": {"drums": false, "bass": false}, "hit": false, "fill": false},
+      {"name": "build", "bars": 1, "intensity": [0.4, 0.9]},
+      {"name": "drift", "kind": "drop", "bars": 4},
+      {"name": "rise", "kind": "build", "bars": 1, "intensity": [0.85, 0.95]},
+      {"name": "fourteen thousand", "kind": "drop2", "bars": 1},
+      {"name": "forty seven", "kind": "drop2", "bars": 1},
+      {"name": "the catch", "kind": "breakdown", "bars": 2, "intensity": 0.3, "stop": true},
+      {"name": "full circle", "kind": "drop2", "bars": 2}
+    ]
   }
 }

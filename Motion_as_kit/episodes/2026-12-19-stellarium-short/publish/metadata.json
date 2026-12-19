@@ -1,0 +1,15 @@
+{
+  "title": "The North Star Won't Always Be North (Free App: Stellarium)",
+  "description": "The North Star won't always be north: Stellarium's own guide says that in 14,000 years Polaris will be nearly 47 degrees away from the celestial pole, because Earth's axis wobbles in a circle about once every 26,000 years.\nStellarium is a free, open-source planetarium (GPL-2.0). This Short shows the idea on the channel's own star chart: the pole slides along the precession circle while a counter runs up 14,000 years.\n\nFull breakdown: {{VIDEO_URL}}\n\nThe guide's own words (Stellarium 26.3 user guide, section 18.8 \"Precession\"): \"The axis of rotation twists through a full 360 degrees about once every 26,000 years.\" and \"In 14,000 years time Polaris will be nearly 47 degrees away from the celestial pole!\" The guide also shows how to draw the circle in Stellarium itself: View menu (F4), Markings tab, Precession Circles.\nThe catch, also from the guide (Appendix F.1, date range): \"The extended date range is only useful to visualize the effect of stellar proper motions and the wobbling motion of Earth's axis known as precession. All other components of Stellarium have not made for this extended date range.\" So far from today, only the stars' motion and the axis wobble are useful.\n\nThe picture is an illustration, not Stellarium's footage: the chart is drawn from the ESA Hipparcos catalogue (stars to magnitude 6.3, out to Dec +35) and the drifting pole is the channel's own simplified model (a 23.44-degree circle around the ecliptic pole, 25,772-year period). It reproduces the guide's figure (46.96 degrees from Polaris at +14,000 years) but it is not Stellarium's own precession calculation. The star labels are ours, from the same model.\n\nStellarium v26.3 (released 28 Sep 2026) is the latest release as of 19 Dec 2026.\nSource: https://github.com/Stellarium/stellarium\nWebsite: https://stellarium.org\nStar positions: ESA Hipparcos catalogue via CDS VizieR (I/239).\nAI voice (Kokoro), AI music. Animated in code; the star chart and the drifting pole are the channel's own illustrations, not Stellarium's footage. Not affiliated with Stellarium.\n\n#Stellarium #Astronomy #Shorts",
+  "tags": [
+    "Stellarium",
+    "North Star",
+    "Polaris",
+    "pole star",
+    "axial precession",
+    "astronomy",
+    "free planetarium app",
+    "open source",
+    "shorts"
+  ]
+}

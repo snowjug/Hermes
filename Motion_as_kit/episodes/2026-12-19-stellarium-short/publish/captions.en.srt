@@ -1,0 +1,55 @@
+1
+00:00:00,120 --> 00:00:02,320
+The North Star won't always be north.
+
+2
+00:00:02,500 --> 00:00:03,520
+Stellarium, a free app,
+
+3
+00:00:03,540 --> 00:00:04,590
+shows you why.
+
+4
+00:00:04,640 --> 00:00:07,040
+Earth's axis wobbles in a circle about
+
+5
+00:00:07,060 --> 00:00:09,200
+once every 26,000 years.
+
+6
+00:00:09,390 --> 00:00:10,660
+Slide the clock forward,
+
+7
+00:00:10,680 --> 00:00:12,660
+and the pole leaves Polaris behind.
+
+8
+00:00:12,680 --> 00:00:14,870
+The project's own guide says:
+
+9
+00:00:14,890 --> 00:00:18,640
+in 14,000 years, Polaris will be nearly 47
+
+10
+00:00:18,660 --> 00:00:19,920
+degrees from the pole.
+
+11
+00:00:20,180 --> 00:00:22,560
+The catch: dates that far out are only
+
+12
+00:00:22,580 --> 00:00:24,740
+useful for the stars and Earth's wobble.
+
+13
+00:00:25,200 --> 00:00:26,370
+It's open source.
+
+14
+00:00:26,440 --> 00:00:28,460
+Subscribe for a new tool every day.

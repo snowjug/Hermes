@@ -1,0 +1,459 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "The North Star won't always be north. Stellarium, a free app, shows you why.",
+   "start": 0.12,
+   "end": 4.34,
+   "words": [
+    {
+     "w": "The",
+     "start": 0.12,
+     "end": 0.28
+    },
+    {
+     "w": "North",
+     "start": 0.28,
+     "end": 0.54
+    },
+    {
+     "w": "Star",
+     "start": 0.54,
+     "end": 0.88
+    },
+    {
+     "w": "won't",
+     "start": 0.88,
+     "end": 1.18
+    },
+    {
+     "w": "always",
+     "start": 1.18,
+     "end": 1.62
+    },
+    {
+     "w": "be",
+     "start": 1.62,
+     "end": 1.78
+    },
+    {
+     "w": "north.",
+     "start": 1.78,
+     "end": 2.07
+    },
+    {
+     "w": "Stellarium,",
+     "start": 2.5,
+     "end": 3.1
+    },
+    {
+     "w": "a",
+     "start": 3.1,
+     "end": 3.18
+    },
+    {
+     "w": "free",
+     "start": 3.18,
+     "end": 3.44
+    },
+    {
+     "w": "app,",
+     "start": 3.44,
+     "end": 3.54
+    },
+    {
+     "w": "shows",
+     "start": 3.54,
+     "end": 3.84
+    },
+    {
+     "w": "you",
+     "start": 3.84,
+     "end": 3.94
+    },
+    {
+     "w": "why.",
+     "start": 3.94,
+     "end": 4.34
+    }
+   ]
+  },
+  {
+   "text": "Earth's axis wobbles in a circle about once every 26,000 years. Slide the clock forward, and the pole leaves Polaris behind.",
+   "start": 4.64,
+   "end": 12.68,
+   "words": [
+    {
+     "w": "Earth's",
+     "start": 4.64,
+     "end": 5.03
+    },
+    {
+     "w": "axis",
+     "start": 5.03,
+     "end": 5.5
+    },
+    {
+     "w": "wobbles",
+     "start": 5.5,
+     "end": 6.02
+    },
+    {
+     "w": "in",
+     "start": 6.02,
+     "end": 6.14
+    },
+    {
+     "w": "a",
+     "start": 6.14,
+     "end": 6.24
+    },
+    {
+     "w": "circle",
+     "start": 6.24,
+     "end": 6.68
+    },
+    {
+     "w": "about",
+     "start": 6.68,
+     "end": 7.06
+    },
+    {
+     "w": "once",
+     "start": 7.06,
+     "end": 7.32
+    },
+    {
+     "w": "every",
+     "start": 7.32,
+     "end": 7.64
+    },
+    {
+     "w": "26,000",
+     "start": 7.64,
+     "end": 8.68,
+     "syl": [
+      [
+       7.64,
+       7.96
+      ],
+      [
+       7.96,
+       8.26
+      ],
+      [
+       8.26,
+       8.68
+      ]
+     ]
+    },
+    {
+     "w": "years.",
+     "start": 8.68,
+     "end": 8.95
+    },
+    {
+     "w": "Slide",
+     "start": 9.39,
+     "end": 9.72
+    },
+    {
+     "w": "the",
+     "start": 9.72,
+     "end": 9.82
+    },
+    {
+     "w": "clock",
+     "start": 9.82,
+     "end": 10.09
+    },
+    {
+     "w": "forward,",
+     "start": 10.09,
+     "end": 10.68
+    },
+    {
+     "w": "and",
+     "start": 10.68,
+     "end": 10.8
+    },
+    {
+     "w": "the",
+     "start": 10.8,
+     "end": 10.91
+    },
+    {
+     "w": "pole",
+     "start": 10.91,
+     "end": 11.24
+    },
+    {
+     "w": "leaves",
+     "start": 11.24,
+     "end": 11.56
+    },
+    {
+     "w": "Polaris",
+     "start": 11.56,
+     "end": 12.18
+    },
+    {
+     "w": "behind.",
+     "start": 12.18,
+     "end": 12.68
+    }
+   ]
+  },
+  {
+   "text": "The project's own guide says: in 14,000 years, Polaris will be nearly 47 degrees from the pole.",
+   "start": 12.68,
+   "end": 19.67,
+   "words": [
+    {
+     "w": "The",
+     "start": 12.68,
+     "end": 13.08
+    },
+    {
+     "w": "project's",
+     "start": 13.08,
+     "end": 13.69
+    },
+    {
+     "w": "own",
+     "start": 13.69,
+     "end": 13.96
+    },
+    {
+     "w": "guide",
+     "start": 13.96,
+     "end": 14.32
+    },
+    {
+     "w": "says:",
+     "start": 14.32,
+     "end": 14.69
+    },
+    {
+     "w": "in",
+     "start": 14.89,
+     "end": 15.08
+    },
+    {
+     "w": "14,000",
+     "start": 15.08,
+     "end": 16.06,
+     "syl": [
+      [
+       15.08,
+       15.6
+      ],
+      [
+       15.6,
+       16.06
+      ]
+     ]
+    },
+    {
+     "w": "years,",
+     "start": 16.06,
+     "end": 16.5
+    },
+    {
+     "w": "Polaris",
+     "start": 16.5,
+     "end": 17.18
+    },
+    {
+     "w": "will",
+     "start": 17.18,
+     "end": 17.36
+    },
+    {
+     "w": "be",
+     "start": 17.36,
+     "end": 17.48
+    },
+    {
+     "w": "nearly",
+     "start": 17.48,
+     "end": 17.9
+    },
+    {
+     "w": "47",
+     "start": 17.9,
+     "end": 18.66,
+     "syl": [
+      [
+       17.9,
+       18.32
+      ],
+      [
+       18.32,
+       18.66
+      ]
+     ]
+    },
+    {
+     "w": "degrees",
+     "start": 18.66,
+     "end": 19.1
+    },
+    {
+     "w": "from",
+     "start": 19.1,
+     "end": 19.26
+    },
+    {
+     "w": "the",
+     "start": 19.26,
+     "end": 19.37
+    },
+    {
+     "w": "pole.",
+     "start": 19.37,
+     "end": 19.67
+    }
+   ]
+  },
+  {
+   "text": "The catch: dates that far out are only useful for the stars and Earth's wobble.",
+   "start": 20.18,
+   "end": 24.49,
+   "words": [
+    {
+     "w": "The",
+     "start": 20.18,
+     "end": 20.3
+    },
+    {
+     "w": "catch:",
+     "start": 20.3,
+     "end": 20.77
+    },
+    {
+     "w": "dates",
+     "start": 20.77,
+     "end": 21.12
+    },
+    {
+     "w": "that",
+     "start": 21.12,
+     "end": 21.35
+    },
+    {
+     "w": "far",
+     "start": 21.35,
+     "end": 21.76
+    },
+    {
+     "w": "out",
+     "start": 21.76,
+     "end": 21.94
+    },
+    {
+     "w": "are",
+     "start": 21.94,
+     "end": 22.13
+    },
+    {
+     "w": "only",
+     "start": 22.13,
+     "end": 22.58
+    },
+    {
+     "w": "useful",
+     "start": 22.58,
+     "end": 22.92
+    },
+    {
+     "w": "for",
+     "start": 22.92,
+     "end": 23.06
+    },
+    {
+     "w": "the",
+     "start": 23.06,
+     "end": 23.18
+    },
+    {
+     "w": "stars",
+     "start": 23.18,
+     "end": 23.68
+    },
+    {
+     "w": "and",
+     "start": 23.68,
+     "end": 23.82
+    },
+    {
+     "w": "Earth's",
+     "start": 23.82,
+     "end": 24.08
+    },
+    {
+     "w": "wobble.",
+     "start": 24.08,
+     "end": 24.49
+    }
+   ]
+  },
+  {
+   "text": "It's open source. Subscribe for a new tool every day.",
+   "start": 25.2,
+   "end": 28.21,
+   "words": [
+    {
+     "w": "It's",
+     "start": 25.2,
+     "end": 25.44
+    },
+    {
+     "w": "open",
+     "start": 25.44,
+     "end": 25.72
+    },
+    {
+     "w": "source.",
+     "start": 25.72,
+     "end": 26.12
+    },
+    {
+     "w": "Subscribe",
+     "start": 26.44,
+     "end": 26.97
+    },
+    {
+     "w": "for",
+     "start": 26.97,
+     "end": 27.12
+    },
+    {
+     "w": "a",
+     "start": 27.12,
+     "end": 27.18
+    },
+    {
+     "w": "new",
+     "start": 27.18,
+     "end": 27.32
+    },
+    {
+     "w": "tool",
+     "start": 27.32,
+     "end": 27.62
+    },
+    {
+     "w": "every",
+     "start": 27.62,
+     "end": 27.92
+    },
+    {
+     "w": "day.",
+     "start": 27.92,
+     "end": 28.21
+    }
+   ]
+  }
+ ]
+}
