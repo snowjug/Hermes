@@ -219,16 +219,18 @@ export class Wheel {
     // ---- a scanning sweep over the stars (a radar-like wedge that runs once round the chart on "the stars")
     {
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uA: { value: 0 }, uAlpha: { value: 0 } },
+        uniforms: { uA: { value: 0 }, uAlpha: { value: 0 }, uW: { value: 0.0189 } },
         transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
         vertexShader: /* glsl */ `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         fragmentShader: /* glsl */ `
-          varying vec2 vP; uniform float uA; uniform float uAlpha;
+          varying vec2 vP; uniform float uA; uniform float uAlpha; uniform float uW;
           void main() {
             float ang = atan(vP.x, vP.y);                       // 0 at the chart's top, growing clockwise
             float d = mod(uA - ang, 6.2831853);                 // how far behind the head of the sweep
+            float s = d > 3.1415927 ? d - 6.2831853 : d;        // signed: the bright line is smeared both ways (uW = the width that hides the stepped sub-frame copies)
+            float w = max(uW, 0.0189);
             float trail = exp(-d * 2.4) * step(d, 4.6);
-            float line = exp(-d * d * 1400.0);
+            float line = (0.0189 / w) * exp(-s * s / (2.0 * w * w));
             float edge = 1.0 - smoothstep(0.88, 0.9, length(vP));
             float a = (0.2 * trail + 0.85 * line) * edge * uAlpha;
             gl_FragColor = vec4(vec3(0.95, 0.42, 0.14) * a, a);
@@ -395,11 +397,11 @@ export class Wheel {
     seg('c1', [b2[0] - n[0] * c, b2[1] - n[1] * c], [b2[0] + n[0] * c, b2[1] + n[1] * c], far);
     seg('line', a2, b2, run);
   }
-  /** the scanning sweep: head at angle `a` (radians clockwise from the chart's top), alpha 0 hides it */
-  setSweep(a: number, alpha: number) {
+  /** the scanning sweep: head at angle `a` (radians clockwise from the chart's top), alpha 0 hides it, w = the line's angular width (widened with the speed so the sub-frame copies blend) */
+  setSweep(a: number, alpha: number, w = 0.0189) {
     this.sweep.visible = alpha > 0.002;
     const u = (this.sweep.material as THREE.ShaderMaterial).uniforms;
-    u.uA!.value = a; u.uAlpha!.value = alpha;
+    u.uA!.value = a; u.uAlpha!.value = alpha; u.uW!.value = w;
   }
   /** the stamp over chart point c: h = height above the paper (0 = printed), rot radians, a = alpha, s = scale */
   setStamp(c: [number, number], h: number, rot: number, a: number, s: number) {

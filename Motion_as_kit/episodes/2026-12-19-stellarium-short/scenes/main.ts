@@ -134,7 +134,8 @@ export default class StellariumShort extends Stage {
 
     // ---- camera kicks (zoom, flash, shake) on the landings
     const KK = (t: number, z: number, f = 0, sh = 0) => this.kicks.push({ t, z, f, s: sh });
-    KK(T.go, 0.008, 0.01); KK(T.land14, 0.012, 0.02); KK(T.n47, 0.016, 0.03, 3); KK(T.stamp, 0.03, 0.05, 9); KK(T.home, 0.014, 0.03, 2);
+    KK(-0.04, 0.014, 0, 4);   // the wheel is set down on the desk with the thump at frame 0 (a visual partner for the sound; the loop restarts on it)
+    KK(T.go, 0.008, 0.01); KK(down[2]!, 0.008, 0.012, 2); KK(T.land14, 0.012, 0.02); KK(T.n47, 0.016, 0.03, 3); KK(T.stamp, 0.03, 0.05, 9); KK(T.title, 0.01, 0.015, 2); KK(T.home, 0.014, 0.03, 2);
   }
 
   // ------------------------------------------------------------------ the pole's years, the ink's tail
@@ -198,12 +199,12 @@ export default class StellariumShort extends Stage {
     const mk = clamp((t - T.measure0!) / (T.n47! - T.measure0! - 0.1)), dimA = win(t, T.measure0!, T.stamp! - 0.5, 0.2, 0.25);
     w.setDim(pol, pp, DIM_OFF, ease.inOutCubic(mk), dimA);
     // the stamp comes down on the chart and prints
-    const st = t - (T.stamp! - 0.34), sk = clamp(st / 0.34), stH = (1 - ease.inQuad(sk)) * 0.6;
+    const st = t - (T.stamp! - 0.34), sk = clamp(st / 0.34), stH = (1 - ease.inQuad(sk)) * 0.36;
     const stA = clamp(st / 0.05) * clamp((T.wob0! + 0.2 - t) / 0.5), hit = t >= T.stamp!;
-    w.setStamp([-0.06, -0.5], hit ? 0 : stH, -0.14 + 0.05 * (1 - sk), stA, hit ? 1 + 0.06 * Math.pow(0.5, (t - T.stamp!) / 0.08) : 1 + stH * 0.2);
-    // the scanning sweep over the stars on "the stars"
-    const sw0 = this.s('stars') - 0.1, sw1 = sw0 + 1.4;
-    w.setSweep(TAU * ease.inOutCubic(clamp((t - sw0) / (sw1 - sw0))), win(t, sw0, sw1 + 0.5, 0.15, 0.5));
+    w.setStamp([-0.06, -0.5], hit ? 0 : stH, -0.14 + 0.05 * (1 - sk), stA, hit ? 1 + 0.06 * Math.pow(0.5, (t - T.stamp!) / 0.08) : 1 + stH * 0.5);
+    // the scanning sweep over the stars on "the stars" (the line is widened with its speed so the sub-frame copies blend)
+    const sw0 = this.s('stars') - 0.1, sw1 = sw0 + 1.4, swA = (x: number) => TAU * ease.inOutQuad(clamp((x - sw0) / (sw1 - sw0)));
+    w.setSweep(swA(t), win(t, sw0, sw1 + 0.5, 0.15, 0.5), Math.abs(swA(t + 1 / 120) - swA(t - 1 / 120)) * 0.3);
     w.setDust(t, this.E);
     w.render(this.ctx.renderer, out);
   }
@@ -217,7 +218,7 @@ export default class StellariumShort extends Stage {
     for (const [d, al] of [[12, 0.1], [8, 0.13], [4, 0.18]] as [number, number][]) {   // a soft drop shadow from stacked translucent plates (shadowBlur is slow on a CPU canvas)
       c.fillStyle = `rgba(0,0,0,${al})`; rr(c, x - d * 0.35, y + d * 0.8, w + d * 0.7, h + d * 0.5, r + d * 0.4); c.fill();
     }
-    c.fillStyle = o.fill ?? 'rgba(9,12,28,0.9)'; rr(c, x, y, w, h, r); c.fill();
+    c.fillStyle = o.fill ?? 'rgb(9,12,28)'; rr(c, x, y, w, h, r); c.fill();   // opaque: 4 % of a bright paper behind a translucent plate is a visible grey lift in linear light
     c.strokeStyle = o.line ?? rgb(BRASS, 0.85); c.lineWidth = o.lw ?? 2.4; rr(c, x + 1, y + 1, w - 2, h - 2, r - 1); c.stroke();
     c.restore();
   }
@@ -236,7 +237,7 @@ export default class StellariumShort extends Stage {
   tags(c: C) {
     const s1 = 'ILLUSTRATION', s2 = 'SIMPLIFIED MODEL · HIPPARCOS STARS';
     const w = measure(s2, MONO, 28, 1.5) + 36;
-    this.plate(c, 45, 128, w, 102, { r: 12, line: rgb(BONE, 0.7), fill: 'rgba(9,12,28,0.84)' });
+    this.plate(c, 45, 128, w, 102, { r: 12, line: rgb(BONE, 0.7) });
     lab(c, s1, 45 + 18, 128 + 40, 28, MONO_B, BRASS, { sp: 5 });
     lab(c, s2, 45 + 18, 128 + 84, 28, MONO, rgb(BONE, 0.95), { sp: 1.5 });
   }
@@ -244,11 +245,11 @@ export default class StellariumShort extends Stage {
   starLabels(c: C, t: number) {
     const wh = this.wheel;
     for (const L of this.labels) {
-      const win_ = L.wins.find(([a, b]) => t >= a && t <= b + 0.26);
+      const win_ = L.wins.find(([a, b]) => t >= a && t <= b + 0.2);
       if (!win_) continue;
       const [t0, t1] = win_;
-      const xk = clamp((t - t1) / 0.25);                              // the exit: the plate and its leader pull back into the star
-      const a = clamp((t - t0) / 0.12) * (1 - ease.inQuad(xk));
+      const xk = clamp((t - t1) / 0.18);                              // the exit: the plate and its leader pull back into the star
+      const a = clamp((t - t0) / 0.05) * (1 - clamp((t - (t1 + 0.12)) / 0.06));   // quick in and out: a slow fade of a dark plate over the paper reads as a grey ghost
       const [sx, sy] = wh.chartToScreen(L.x, L.y);
       const age = t - t0, lit = clamp(age / 0.9);
       c.save(); c.globalAlpha = a;
@@ -270,33 +271,36 @@ export default class StellariumShort extends Stage {
   poleTag(c: C, t: number) {
     const t0 = this.T.go! + 0.4, t1 = t0 + 1.5;
     if (t < t0 || t > t1 + 0.2) return;
-    const a = clamp((t - t0) / 0.15) * clamp((t1 + 0.2 - t) / 0.2);
+    const age = t - t0, xk = clamp((t - t1) / 0.18);
+    const a = clamp(age / 0.05) * (1 - clamp((t - (t1 + 0.12)) / 0.06)), k = ob(clamp(age / 0.25)) * (1 - ease.inCubic(xk));
     const [x, y] = polePos(this.yearsAt(t));
     const [sx, sy] = this.wheel.chartToScreen(x, y, 0.03);
     const size = 32, s = 'THE POLE', tw = measure(s, SERIF, size, 4) + 44, th = 56;
-    const tx = clamp(sx - (tw / 2 + 74), 45 + tw / 2, 900 - tw / 2), ty = clamp(sy + 16, 300, 1300);
+    const tx = clamp(sx - (tw / 2 + 74), 45 + tw / 2, 900 - tw / 2), ty = clamp(sy + 16, 300, 1300), ex = tx + tw / 2;
     c.save(); c.globalAlpha = a;
-    c.strokeStyle = rgb(VERM, 0.95); c.lineWidth = 2.6; c.beginPath(); c.moveTo(sx - 26, sy); c.lineTo(tx + tw / 2, ty); c.stroke();
-    this.plate(c, tx - tw / 2, ty - th / 2, tw, th, { r: 12, fill: 'rgba(120,32,16,0.92)', line: rgb(BONE, 0.7) });
-    lab(c, s, tx, ty + size * 0.34, size, SERIF, BONE, { align: 'center', sp: 4 });
+    c.strokeStyle = rgb(VERM, 0.95); c.lineWidth = 2.6; c.beginPath(); c.moveTo(sx - 26, sy); c.lineTo(sx - 26 + (ex - sx + 26) * k, sy + (ty - sy) * k); c.stroke();
+    c.translate(tx, ty); c.scale(k, k);
+    this.plate(c, -tw / 2, -th / 2, tw, th, { r: 12, fill: 'rgb(120,32,16)', line: rgb(BONE, 0.7) });
+    lab(c, s, 0, size * 0.34, size, SERIF, BONE, { align: 'center', sp: 4 });
     c.restore();
   }
 
   /** the odometer plate: YEARS FROM NOW and thousands reels that dwell on a number and roll to the next */
   counter(c: C, t: number) {
     const T = this.T, t0 = T.ctr0!, t1 = T.ctr1!;
-    if (t < t0 || t > t1 + 0.25) return;
-    const xk = clamp((t - t1) / 0.16);                                   // the exit: a quick fade with a small shrink (a slow fade of a dark plate over the paper goes grey)
-    const a = clamp((t - t0) / 0.3) * (1 - xk * xk);
+    if (t < t0 || t > t1 + 0.2) return;
+    // in and out are pops (the plate stays opaque): a dark plate fading over bright paper reads as a grey ghost
+    const xk = clamp((t - t1) / 0.18), a = clamp((t - t0) / 0.08), sc = ob(clamp((t - t0) / 0.3)) * (1 - ease.inCubic(xk));
     const slide = (1 - ease.outCubic(clamp((t - t0) / 0.45))) * -60;
-    const V = this.yearsAt(t) / 1000, fl = Math.floor(V), fr = V - fl, roll = ease.inOutCubic(clamp((fr - 0.7) / 0.3));
+    // the reels dwell, then roll over the second half of the thousand: slow enough (~25 px a frame at the peak) for the 4 sub-frames to blend into a streak
+    const V = this.yearsAt(t) / 1000, fl = Math.floor(V), fr = V - fl, roll = ease.inOutCubic(clamp((fr - 0.5) / 0.5));
     const size = 150, rowH = size * 0.86, cw = 84;
     const trail = ease.inOutCubic(clamp((V - 0.85) / 0.15));            // the comma and the three zeros arrive as the drum shows its first thousand
     const blank4 = fl < 9 ? 1 : fl === 9 ? 1 - roll : 0;               // the ten-thousands drum stays blank until the thousands carry over
     const plusW = 70, d4W = (1 - blank4) * cw, trailW = (30 + 3 * cw) * trail, groupW = plusW + d4W + cw + trailW;
     const pw = 616, ph = 226, px = SCX - pw / 2, py = 250 + slide;
     c.save(); c.globalAlpha = a;
-    c.translate(SCX, py + ph / 2); c.scale(1 - 0.06 * xk, 1 - 0.06 * xk); c.translate(-SCX, -(py + ph / 2));
+    c.translate(SCX, py + ph / 2); c.scale(sc, sc); c.translate(-SCX, -(py + ph / 2));
     this.plate(c, px, py, pw, ph, { r: 22, lw: 3 });
     lab(c, 'YEARS FROM NOW', SCX, py + 44, 28, MONO_B, rgb(BONE, 0.95), { align: 'center', sp: 5 });
     const wy0 = py + 62, wy1 = py + ph - 20;
@@ -332,13 +336,13 @@ export default class StellariumShort extends Stage {
   /** the dimension: a plate that interrupts the dimension line like drafting text; it starts as the guide's citation and opens into NEARLY 47° on the bar line */
   dimension(c: C, t: number) {
     const T = this.T;
-    if (t < T.measure0! + 0.3 || t > T.stamp! - 0.2) return;
-    const a = win(t, T.measure0! + 0.3, T.stamp! - 0.5, 0.25, 0.14), xk = clamp((t - (T.stamp! - 0.64)) / 0.14);
+    if (t < T.measure0! + 0.3 || t > T.stamp! - 0.45) return;
+    const a = clamp((t - (T.measure0! + 0.3)) / 0.06), xk = clamp((t - (T.stamp! - 0.66)) / 0.16), sIn = ob(clamp((t - (T.measure0! + 0.3)) / 0.25));
     const pol = this.polarisPos(), pp = polePos(14000), wh = this.wheel;
     const { a2, b2 } = wh.dimPoints(pol, pp, DIM_OFF);
     const [x0, y0] = wh.chartToScreen(a2[0], a2[1], 0.004), [x1, y1] = wh.chartToScreen(b2[0], b2[1], 0.004);
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-    const k = clamp((t - (T.n47! - 0.05)) / 0.3), ko = ob(k), pop = (1 + 0.08 * Math.pow(0.5, Math.max(0, t - T.n47!) / 0.08) * (t >= T.n47! ? 1 : 0)) * (1 - 0.08 * xk);
+    const k = clamp((t - (T.n47! - 0.05)) / 0.3), ko = ob(k), pop = (1 + 0.08 * Math.pow(0.5, Math.max(0, t - T.n47!) / 0.08) * (t >= T.n47! ? 1 : 0)) * sIn * (1 - ease.inCubic(xk));
     const w = 300, h = 66 + 170 * ko;
     c.save(); c.globalAlpha = a; c.translate(mx, my); c.scale(pop, pop);
     this.plate(c, -w / 2, -h / 2, w, h, { r: 20, lw: 3 });
@@ -353,17 +357,18 @@ export default class StellariumShort extends Stage {
   }
 
   titlePlate(c: C, t: number) {
-    const T = this.T, t0 = T.title!, t1 = this.ctx.end - 0.9;
-    if (t < t0 || t > t1 + 0.5) return;
-    const a = clamp((t - t0) / 0.2) * clamp((t1 + 0.5 - t) / 0.45), name = 'STELLARIUM', size = 104;
-    c.save(); c.globalAlpha = a;
+    const T = this.T, t0 = T.title!, t1 = this.ctx.end - 0.62;
+    if (t < t0 || t > t1 + 0.2) return;
+    const a = clamp((t - t0) / 0.04), so = ob(clamp((t - t0) / 0.22)) * (1 - ease.inCubic(clamp((t - t1) / 0.18))), name = 'STELLARIUM', size = 104;   // pops in and out, opaque (see counter)
     const pw = 780, ph = 236, px = SCX - pw / 2, py = 254;
+    c.save(); c.globalAlpha = a;
+    c.translate(SCX, py + ph / 2); c.scale(so, so); c.translate(-SCX, -(py + ph / 2));
     this.plate(c, px, py, pw, ph, { r: 24, lw: 3 });
     c.save(); c.beginPath(); c.rect(px + 10, py + 22, pw - 20, 140); c.clip();   // per-letter rise from a mask
     const lay = name.split(''), ws = lay.map((ch) => measure(ch, SERIF, size, 0)), sp = 8, total = ws.reduce((p, q) => p + q, 0) + sp * (lay.length - 1);
     let x = SCX - total / 2;
     lay.forEach((ch, i) => {
-      const k = ob(clamp((t - t0 - 0.05 - i * 0.045) / 0.3));
+      const k = ob(clamp((t - t0 - i * 0.03) / 0.26));
       c.font = font(SERIF, size); c.fillStyle = BONE; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.fillText(ch, x, py + 128 + (1 - k) * 110); x += ws[i]! + sp;
     });
@@ -375,11 +380,13 @@ export default class StellariumShort extends Stage {
 
   catchTags(c: C, t: number) {
     const T = this.T, t0 = T.stamp! + 0.25, t1 = T.wob0! + 0.2;
-    if (t < t0 || t > t1 + 0.5) return;
-    const a = clamp((t - t0) / 0.25) * clamp((t1 + 0.5 - t) / 0.4), s1 = 'GUIDE · APPENDIX F.1', s2 = 'ONLY STAR MOTION + EARTH\'S WOBBLE', size = 28;
+    if (t < t0 || t > t1 + 0.2) return;
+    const a = clamp((t - t0) / 0.06), sc = ob(clamp((t - t0) / 0.22)) * (1 - ease.inCubic(clamp((t - t1) / 0.18)));   // pops in and out, opaque
+    const s1 = 'GUIDE · APPENDIX F.1', s2 = 'ONLY STAR MOTION + EARTH\'S WOBBLE', size = 28;
     const w2 = measure(s2, MONO_B, size, 1.5) + 40;
     c.save(); c.globalAlpha = a;
-    this.plate(c, SCX - w2 / 2, 250, w2, 100, { r: 14, line: rgb(VERM, 0.95), fill: 'rgba(9,12,28,0.92)' });
+    c.translate(SCX, 300); c.scale(sc, sc); c.translate(-SCX, -300);
+    this.plate(c, SCX - w2 / 2, 250, w2, 100, { r: 14, line: rgb(VERM, 0.95) });
     lab(c, s1, SCX, 250 + 38, size, MONO, BRASS, { align: 'center', sp: 2 });
     lab(c, s2, SCX, 250 + 78, size, MONO_B, BONE, { align: 'center', sp: 1.5 });
     c.restore();
@@ -392,14 +399,15 @@ export default class StellariumShort extends Stage {
     if (t >= T.sub0!) subscribe(c, t, T.sub0!, T.sub1!, { x: SCX, y: 1176, s: 0.94, dark: true });
   }
   captions(c: C, t: number) {
-    for (const ch of this.chunks) {
-      const t0 = ch === this.chunks[0] ? -0.3 : ch.start - 0.1, t1 = ch.end;
-      if (t < t0 || t > t1 + 0.05) continue;
+    for (let ci = 0; ci < this.chunks.length; ci++) {
+      const ch = this.chunks[ci]!, nx = this.chunks[ci + 1];
+      const t0 = ci === 0 ? -0.3 : ch.start - 0.1, t1 = nx ? Math.min(ch.end + 0.05, nx.start - 0.1) : ch.end + 0.05;   // each plate is cut by the next one (no cross-fade of two dark plates over the paper)
+      if (t < t0 || t >= t1) continue;
       const size = ch.size, pad = 34, h = 100, w = ch.width + pad * 2, x0 = SCX - ch.width / 2, y = CAP_Y, top = y - h * 0.66;
-      const inK = clamp((t - t0) / 0.16), outK = ease.inCubic(clamp((t - (t1 - 0.07)) / 0.07)), sc0 = 0.96 + 0.04 * ease.outCubic(inK);
-      c.save(); c.globalAlpha = (1 - outK) * clamp(inK * 3);
+      const inK = clamp((t - t0) / 0.14), sc0 = 0.92 + 0.08 * ease.outBack(inK);
+      c.save();
       c.translate(SCX, top + h / 2); c.scale(sc0, sc0); c.translate(-SCX, -(top + h / 2));
-      this.plate(c, SCX - w / 2, top, w, h, { r: 16, fill: 'rgba(9,12,28,0.96)', line: rgb(BRASS, 0.55), lw: 2 });
+      this.plate(c, SCX - w / 2, top, w, h, { r: 16, line: rgb(BRASS, 0.55), lw: 2 });
       // a star above each word, joined as the words are said
       const stars: [number, number, boolean][] = ch.words.map((wd, i) => [x0 + ch.xs[i]! + ch.ws[i]! / 2, top + 17, t >= wd.start - 0.03]);
       c.strokeStyle = rgb(BRASS, 0.75); c.lineWidth = 2;
@@ -419,7 +427,7 @@ export default class StellariumShort extends Stage {
         let lx = -wordW / 2;
         chars.forEach((chr, li) => {
           const k = ob(clamp((t - t0 - 0.02 - (i * 3 + li) * 0.006) / 0.2));
-          c.fillStyle = on ? BRASS : past ? BONE : rgb(BONE, 0.55);
+          c.fillStyle = on ? BRASS : past ? BONE : rgb(BONE, ci === 0 ? 0.9 : 0.55);   // the first chunk is lit from frame 0 (the poster frame of the Short)
           c.fillText(chr, lx, (1 - k) * 22); lx += adv[li]! + 3;
         });
         c.restore();

@@ -136,8 +136,8 @@ S.hit(T["wob0"] + 3.0, "paper_rustle", g("paper_rustle", -3), rate=1.1, pan=0.2)
 # ---- the title plate: paper slides in, then a tick for each letter of STELLARIUM
 S.hit(T["title"] - 0.02, "paper_flip", g("paper_flip", 1), rate=1.05)
 for i in range(10):
-    S.hit(T["title"] + 0.05 + i * 0.045 + 0.04, "ui_tick", g("ui_tick", -1), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
-S.hit(T["title"] + 0.6, "ui_ping", g("ui_ping", -6), rate=1.0)
+    S.hit(T["title"] + 0.06 + i * 0.03, "ui_tick", g("ui_tick", -1), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
+S.hit(T["title"] + 0.48, "ui_ping", g("ui_ping", -6), rate=1.0)
 
 # ---- the subscribe graphic (scenes/main.ts: subscribe() from t0, its first click on the word)
 for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -24)]:
