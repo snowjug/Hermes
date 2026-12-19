@@ -41,17 +41,25 @@ export function paneHook(P: Host, c: C, t: number) {
   glass(c, { src: SRC_HOOK, late: true });
   const e = ease.inOutCubic(pr(t, P.s('free', -0.45), P.s('free', 0.2), ease.linear));
   const sw = lerp(1400, 1010, e), sx = lerp(260, 100, e), sy = lerp(70, 215, e), k = sw / S.SW;
-  const d0 = -0.45, d1 = 4.5, p = clamp((t - d0) / (d1 - d0));
-  const cur = trail(p, drawTrail());
+  const d0 = -0.45, d1 = 4.5, p = clamp((t - d0) / (d1 - d0)), wp = drawTrail();
+  const cur = trail(p, wp);
   const press = [0.45, 0.7, 0.93].some((q) => p > q && p < q + 0.035) ? 1 : 0;
   const ph = S.screen(c, sx, sy, sw, {
-    t, draw: p, cursor: cur, cursorScale: 1.9, press,
+    t, draw: p, cursor: cur, cursorScale: 2.4, press,
     pill: { state: 'running', s: 1.25 },
     rings: p > 0.96 ? [[S.boxes().ship, pr(t, d1 - 0.15, d1 + 0.1, ease.linear), clamp((t - d1 - 0.1) / 0.6)]] : [],
   });
   void ph;
+  // a short fading trail behind the agent's cursor: it is the subject of the hook
+  c.save(); c.lineCap = 'round';
+  for (let j = 1; j <= 10; j++) {
+    const a = trail(clamp((t - (j - 1) * 0.04 - d0) / (d1 - d0)), wp), b = trail(clamp((t - j * 0.04 - d0) / (d1 - d0)), wp);
+    c.strokeStyle = rgb(SIG, 0.65 * (1 - j / 11)); c.lineWidth = 10 * (1 - j / 12);
+    c.beginPath(); c.moveTo(sx + a[0] * k, sy + a[1] * k); c.lineTo(sx + b[0] * k, sy + b[1] * k); c.stroke();
+  }
+  c.restore();
   srcLines(c, SRC_HOOK, true);
-  for (const q of [0.45, 0.7, 0.93]) { const [bx, by] = trail(q, drawTrail()); ring(c, t, d0 + (d1 - d0) * q, sx + bx * k, sy + by * k, 120); }
+  for (const q of [0.45, 0.7, 0.93]) { const [bx, by] = trail(q, wp); ring(c, t, d0 + (d1 - d0) * q, sx + bx * k, sy + by * k, 120); }
   // the file card
   const a0 = P.s('app', -0.25), kk = ob(pr(t, a0, a0 + 0.5, ease.linear));
   const away = 1 - 0.72 * pr(t, P.s('ai', -0.25), P.s('ai', 0.15), ease.inOutCubic);
@@ -79,7 +87,7 @@ export function paneHook(P: Host, c: C, t: number) {
   chip(c, 'OPEN SOURCE', x + 376, y + 408, { size: 30, line: rgb(EMBER, 0.9), col: EMBER, fill: 'rgba(3,9,15,0.7)', a: clamp(ko), s: 0.85 + 0.15 * clamp(ko) });
   const kn = pr(t, t17 + 0.4, t17 + 0.9);
   c.globalAlpha *= kn;
-  ['LINUX x86_64 RELEASE BINARY', '17,913,624 BYTES = 17.1 MiB (README)', 'NO ELECTRON · NO CHROMIUM'].forEach((s, i) => lab(c, s, x + 34, y + 474 + i * 36, 24, MONO, rgb(i === 2 ? EMBER : BONE, 0.9), { sp: 1.4 }));
+  ['V0.3.0 LINUX x86_64 RELEASE BINARY', '17,913,624 BYTES = 17.1 MiB (README)', 'NO ELECTRON · NO CHROMIUM'].forEach((s, i) => lab(c, s, x + 34, y + 474 + i * 36, 24, MONO, rgb(i === 2 ? EMBER : BONE, 0.9), { sp: 1.4 }));
   c.restore();
 }
 
@@ -138,13 +146,26 @@ export function paneDesktop(P: Host, c: C, t: number) {
     c.restore();
   }
   if (mk > 0) {
+    // once the chip has popped the plug stays alive: the chip bobs, pulses run along the wire, the reply is three dots
+    const live = clamp((t - (m0 + 0.55)) / 0.3), bob = 5 * Math.sin((t - m0) * TAU * 1.6) * live;
     const cxm = px + 70 + 125 + (1 - mk) * 160;
     c.save(); c.globalAlpha *= clamp(mk * 1.4);
     c.strokeStyle = rgb(SIG, 0.9); c.lineWidth = 4; c.shadowColor = SIG; c.shadowBlur = 14; c.beginPath(); c.moveTo(px, py); c.lineTo(px + 70, py); c.stroke(); c.shadowBlur = 0;
-    chip(c, 'ANY MODEL', cxm, py, { size: 30, line: rgb(SIG, 0.95), col: BONE, fill: 'rgba(3,9,15,0.85)', s: 0.9 + 0.1 * clamp(mk) });
+    chip(c, 'ANY MODEL', cxm, py + bob, { size: 30, line: rgb(SIG, 0.95), col: BONE, fill: 'rgba(3,9,15,0.85)', s: 0.9 + 0.1 * clamp(mk) });
+    if (live > 0) {
+      for (let j = 0; j < 2; j++) {
+        const ph = ((t - m0) / 0.45 + j * 0.5) % 1;
+        c.strokeStyle = rgb(SIG, 1.0 * (1 - ph) * live); c.lineWidth = 4; c.beginPath(); c.arc(px + 70 * ph, py, 8 + 24 * ph, 0, TAU); c.stroke();
+      }
+    }
     c.restore();
-    const kp = pr(t, tGo + 0.1, tGo + 0.7, ease.linear);
-    if (kp > 0 && kp < 1) { c.fillStyle = SIG; c.shadowColor = SIG; c.shadowBlur = 20; c.beginPath(); c.arc(lerp(px + 70, px, kp), py, 9, 0, TAU); c.fill(); c.shadowBlur = 0; }
+    const kp = (t - (tGo + 0.1)) / 0.6;
+    for (let j = 0; j < 3; j++) {
+      const kj = kp - j * 0.2;
+      if (kj > 0 && kj < 1) { c.fillStyle = SIG; c.shadowColor = SIG; c.shadowBlur = 20; c.beginPath(); c.arc(lerp(px + 70, px, kj), py, 9 - 2 * j, 0, TAU); c.fill(); c.shadowBlur = 0; }
+    }
+    // the label sits on a plate like the chip's: its left half is over the cream screen
+    c.save(); c.globalAlpha *= clamp(mk); c.fillStyle = 'rgba(3,9,15,0.85)'; rr(c, px + 70 + 125 - 182, py + 70 - 27, 364, 38, 10); c.fill(); c.restore();
     lab(c, 'THE MODEL YOU PLUG IN', px + 70 + 125, py + 70, 24, MONOM, rgb(BONE, 0.88 * clamp(mk)), { align: 'center', sp: 1.6 });
   }
 }
@@ -187,7 +208,7 @@ export function paneCapture(P: Host, c: C, t: number) {
   c.strokeStyle = rgb(ASH, 0.8); c.lineWidth = 2; rr(c, bx, by, bw, 34, 17); c.stroke();
   const fill = bw * (5.74 / 16.67) * ease.outCubic(clamp((t - P.s('under', 0.0)) / 0.9));
   if (fill > 0) { c.fillStyle = SIG; c.shadowColor = SIG; c.shadowBlur = 18; rr(c, bx, by, Math.max(34, fill), 34, 17); c.fill(); c.shadowBlur = 0; }
-  c.save(); c.globalAlpha *= clamp(ka + 0.35);
+  c.save(); c.globalAlpha *= 1;
   lab(c, 'ONE 60 Hz FRAME = 16.7 ms', bx + bw, by - 16, 24, MONOM, rgb(BONE, 0.95), { align: 'right', sp: 1.6 });
   c.restore();
   const kt = pr(t, tMs + 0.1, tMs + 0.5, ease.linear);
@@ -217,6 +238,20 @@ export function paneGate(P: Host, c: C, t: number) {
   c.save(); c.translate(cxp, top + 50); c.scale(pk, pk); c.translate(-cxp, -(top + 50));
   const g = D.drawPill(c, cxp, top, { t, keys: [{ t: 0, state: 'running' }, { t: tFreeze, state: 'confirm' }, { t: tPress + 0.06, state: 'running' }], s: ps, countdown: 9, hover: hot, hoverT: tPress - 0.55, press: pressed, pressT: tPress });
   c.restore();
+  // the pill's own clock, big: the numeral punches on every second (the stopwatch ticks of the cue sheet) and a line burns down under the pill
+  if (frozen) {
+    const el = t - tFreeze, n = Math.max(1, Math.ceil(9 - el)), pkk = Math.pow(0.5, (el % 1) / 0.1);
+    const pb = D.pillRects('confirm', cxp, top, ps).box, bl = pb.w * clamp(1 - el / 9);
+    c.save();
+    c.fillStyle = rgb(AMBER, 0.08 * pkk); c.fillRect(0, 0, 1920, 1080);
+    c.fillStyle = rgb(AMBER, 0.25); rr(c, pb.x, pb.y + pb.h + 28, pb.w, 8, 4); c.fill();
+    c.fillStyle = AMBER; c.shadowColor = AMBER; c.shadowBlur = 16; rr(c, pb.x, pb.y + pb.h + 28, Math.max(8, bl), 8, 4); c.fill(); c.shadowBlur = 0;
+    c.translate(290, 560); c.scale(1 + 0.3 * pkk, 1 + 0.3 * pkk);
+    c.shadowColor = AMBER; c.shadowBlur = 20 + 40 * pkk; c.font = font(DISPW, 190); c.fillStyle = AMBER; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillText(String(n), 0, 70);
+    c.restore();
+    lab(c, "THE HUD'S OWN CLOCK", 290, 700, 26, MONOB, rgb(BONE, 0.92), { align: 'center', sp: 3 });
+  }
   // the model and an MCP client try to press Confirm: blocked
   const cb = g.rects.confirm ?? { x: cxp + 100, y: top + 30, w: 150, h: 60 }, bx = cb.x + cb.w / 2, by = cb.y + cb.h / 2;
   const tries: [string, number, number][] = [['MODEL', P.s('model4', 0.0), -1], ['MCP', P.s('mcp4', 0.0), 1]];
@@ -244,41 +279,48 @@ export function paneGate(P: Host, c: C, t: number) {
 
 // ------------------------------------------------------------------ 5  hands: clicks in 10-15 ms; Escape twice stops it
 export function paneHands(P: Host, c: C, t: number) {
-  glass(c, { src: ["10–15 ms = README LEAD CLAIM · 10.74 ms = HUD STOP ACK (LIVE CHROME + EXCALIDRAW, 1440×900, 30 fps)", 'THE SCREEN AND THE KEYCAPS ARE RECREATED · THE ESC KEYS ARE ILLUSTRATION'] });
+  glass(c, { late: true });
+  // the provenance lines and the keys' caption go as the camera leaves (the dive's stopwatch and the subscribe card take the lower right)
+  const go = 1 - pr(t, P.L[6]! - 0.2, P.L[6]! + 0.1, ease.linear);
+  c.save(); c.globalAlpha *= go;
+  srcLines(c, ["10–15 ms = README LEAD CLAIM · 10.74 ms = HUD STOP ACK (LIVE CHROME + EXCALIDRAW, 1440×900, 30 fps)", 'THE SCREEN AND THE KEYCAPS ARE RECREATED · THE ESC KEYS ARE ILLUSTRATION']);
+  c.restore();
   const sw = 860, sx = 108, sy = 296, k = sw / S.SW;
   const tStop = P.s('stops', 0.0), stopped = t >= tStop;
-  const c1 = P.s('clicks', 0.2), step = 0.3;
+  const c1 = P.s('clicks', 0.2), c2 = P.s('ms5', -0.2), step = 0.3, NCL = 12;
   const B = S.boxes(), pts = [S.center(B.build), S.center(B.test), S.center(B.ship)] as [number, number][];
   const start: [number, number] = [S.SW * 0.88, S.SH * 0.78];
-  let cur: [number, number] = start, prs = 0, hit = -1;
-  const kk = (i: number) => c1 + i * step;
-  if (t >= kk(0) - 0.4) {
+  let cur: [number, number] = start, prs = 0, last = -1;
+  // three fast clicks, then the agent keeps hopping Build > Test > Ship until Escape stops it
+  const kk = (i: number) => (i < 3 ? c1 + i * step : c2 + (i - 3) * step);
+  const tc = Math.min(t, tStop);
+  if (tc >= kk(0) - 0.4) {
     let prev = start;
     cur = pts[2]!;
-    for (let i = 0; i < 3; i++) {
-      const ta = kk(i) - 0.28, tb = kk(i);
-      if (t < tb) { cur = lerp2(prev, pts[i]!, ease.inOutCubic(clamp((t - ta) / (tb - ta)))); break; }
-      prev = pts[i]!; hit = i; if (t < tb + 0.12) prs = 1;
+    for (let i = 0; i < NCL; i++) {
+      const ta = kk(i) - 0.26, tb = kk(i);
+      if (tc < tb) { cur = lerp2(prev, pts[i % 3]!, ease.inOutCubic(clamp((tc - ta) / (tb - ta)))); break; }
+      prev = pts[i % 3]!; cur = prev; last = i; if (t < tb + 0.12) prs = 1;
     }
-    if (stopped) cur = lerp2(pts[2]!, [S.SW * 0.8, S.SH * 0.7], 0.25 * clamp((tStop - kk(2)) / 1.0));
+    if (stopped) cur = lerp2(pts[last % 3]!, [S.SW * 0.8, S.SH * 0.7], 0.25 * clamp((tStop - kk(last)) / 1.0));
   }
-  const names = ['build', 'test', 'ship'] as const;
+  const names = ['build', 'test', 'ship'] as const, nx = last + 1;
   S.screen(c, sx, sy, sw, {
-    t, draw: 1, select: !stopped && hit >= 0 ? names[hit]! : null,
+    t, draw: 1, select: !stopped && last >= 0 ? names[last % 3]! : null,
     pill: { keys: [{ t: 0, state: 'running' }, { t: tStop, state: 'stopped' }], s: 1.45 }, cursor: cur, cursorScale: 1.7, press: prs,
-    rings: !stopped && t > kk(0) - 0.4 && hit < 2 ? [[B[names[Math.min(2, hit + 1)]!], pr(t, kk(Math.min(2, hit + 1)) - 0.4, kk(Math.min(2, hit + 1)) - 0.1, ease.linear), 0]] : [],
+    rings: !stopped && t > kk(0) - 0.4 && nx < NCL ? [[B[names[nx % 3]!], pr(t, kk(nx) - 0.4, kk(nx) - 0.1, ease.linear), 0]] : [],
   });
-  pts.forEach((p, i) => ring(c, t, kk(i), sx + p[0] * k, sy + p[1] * k, 90, i === 2 ? KEEP : SIG, 5, 0.6));
+  for (let i = 0; i < NCL; i++) { const p = pts[i % 3]!; ring(c, t, kk(i), sx + p[0] * k, sy + p[1] * k, 90, i % 3 === 2 ? KEEP : SIG, 5, 0.6); }
   // the numbers
   const x0 = 1030;
-  const nk = ob(pr(t, P.s('ten', -0.25), P.s('ten', 0.3), ease.linear));
-  c.save(); c.globalAlpha *= clamp(nk); c.translate(x0, 460); c.scale(0.92 + 0.08 * clamp(nk), 0.92 + 0.08 * clamp(nk));
+  const nk = ob(pr(t, P.s('ten', -0.25), P.s('ten', 0.3), ease.linear)), ga = 0.1 + 0.9 * clamp(nk);
+  c.save(); c.globalAlpha *= ga; c.translate(x0, 460); c.scale(0.92 + 0.08 * clamp(nk), 0.92 + 0.08 * clamp(nk));
   c.shadowColor = SIG; c.shadowBlur = 30;
   c.font = font(DISPW, 176); c.fillStyle = BONE; c.textAlign = 'left'; c.fillText('10–15', 0, 0);
   const w = c.measureText('10–15').width;
   c.shadowBlur = 0; c.font = font(DISPW, 64); c.fillStyle = SIG; c.fillText('ms', w + 14, 0);
   c.restore();
-  lab(c, "CLICKS LAND · THE PROJECT'S FIGURE", x0 + 4, 516, 26, MONOB, rgb(BONE, 0.9), { sp: 2.5 });
+  lab(c, "CLICKS LAND · THE PROJECT'S FIGURE", x0 + 4, 516, 26, MONOB, rgb(BONE, 0.9 * clamp(nk)), { sp: 2.5 });
   const te = P.s('escape', -0.05);
   const key = (i: number) => {
     const t0 = P.s('escape', 0.0) + i * 0.43, press = t > t0 && t < t0 + 0.16 ? 1 : 0, kp = ob(pr(t, te - 0.4, te - 0.05, ease.linear));
@@ -298,5 +340,5 @@ export function paneHands(P: Host, c: C, t: number) {
     tabular(c, '10.74', -200, 46, 64, DISPW, BONE); lab(c, 'ms', 60, 46, 34, MONOB, SIG, { sp: 2 });
     c.restore();
   }
-  lab(c, 'ESCAPE TWICE  →  THE PILL SAYS STOPPED', x0, 744, 24, MONOM, rgb(BONE, 0.85 * ak), { sp: 2 });
+  lab(c, 'ESCAPE TWICE  →  THE PILL SAYS STOPPED', x0, 744, 24, MONOM, rgb(BONE, 0.85 * ak * go), { sp: 2 });
 }

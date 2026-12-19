@@ -18,7 +18,7 @@ export default class Thumb2 extends Sonar {
     const tx = 1400, ty = 520;
     // the pointer's path: a dashed curve in from the lower right, with two outline ghosts of the pointer on it
     const P = (u: number): [number, number] => {
-      const x = (1 - u) * (1 - u) * 1040 + 2 * (1 - u) * u * 1110 + u * u * tx, y = (1 - u) * (1 - u) * 880 + 2 * (1 - u) * u * 820 + u * u * ty;
+      const x = (1 - u) * (1 - u) * 960 + 2 * (1 - u) * u * 1070 + u * u * tx, y = (1 - u) * (1 - u) * 800 + 2 * (1 - u) * u * 760 + u * u * ty;
       return [x, y];
     };
     c.save();
@@ -26,7 +26,7 @@ export default class Thumb2 extends Sonar {
     c.beginPath();
     for (let i = 0; i <= 60; i++) { const [x, y] = P(0.05 + 0.9 * (i / 60)); if (i) c.lineTo(x, y); else c.moveTo(x, y); }
     c.stroke(); c.setLineDash([]); c.shadowBlur = 0;
-    for (const [u, s] of [[0.42, 5.0], [0.68, 6.4]] as const) {
+    for (const [u, s] of [[0.28, 3.8], [0.58, 5.0]] as const) {
       const [x, y] = P(u); pointer(c, x - 6, y - 4, s, 'rgba(255,255,255,0.10)', rgb(SIG, 0.9));
     }
     c.restore();

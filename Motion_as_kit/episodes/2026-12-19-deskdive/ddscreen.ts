@@ -78,5 +78,19 @@ export function logo(c: C, cx: number, cy: number, size: number, o: { a?: number
   c.restore();
   return r.w;
 }
+/** one light sweep across the lockup's wordmark (k = 0..1): a slanted band of white with a teal glow, drawn over the normal lockup at the same (cx, cy, size) */
+export function logoSweep(c: C, cx: number, cy: number, size: number, k: number) {
+  if (k <= 0 || k >= 1) return;
+  const gap = 0.318 * size, ww = D.wordmarkWidth(size), total = size + gap + ww, xw = cx - total / 2 + size + gap, yy = cy + 0.027 * size;
+  const bx = lerp(xw - 0.5 * size, xw + ww + 0.5 * size, ease.inOutCubic(k)), r = 0.8 * size, fade = Math.sin(Math.PI * clamp(k));
+  const g = c.createLinearGradient(bx - r, yy - r, bx + r, yy + r);
+  g.addColorStop(0, 'rgba(60,255,225,0)'); g.addColorStop(0.3, 'rgba(60,255,225,0.75)'); g.addColorStop(0.5, 'rgba(240,255,252,1)');
+  g.addColorStop(0.7, 'rgba(60,255,225,0.75)'); g.addColorStop(1, 'rgba(60,255,225,0)');
+  c.save(); c.globalAlpha *= Math.min(1, fade * 1.6);
+  c.shadowColor = 'rgba(60,255,225,1)'; c.shadowBlur = 0.34 * size;
+  D.drawWordmark(c, xw, yy, size, g as unknown as string);
+  c.shadowBlur = 0; D.drawWordmark(c, xw, yy, size, g as unknown as string);
+  c.restore();
+}
 export const BRAND = D.BRAND;
 void rgb; void clamp; void lerp; void ease;

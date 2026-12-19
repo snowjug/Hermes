@@ -35,14 +35,14 @@ bed("room_tone", 0.0, DUR, g("room_tone", 3))
 bed("rumble", 0.0, 4.2, g("rumble", -9), fin=0.3, fout=1.2)
 
 # ---- 0 hook: the demo draws by itself, the file card with the 17 rolls in, the camera falls through the glass
-H(0.04, "sonar_ping", g("sonar_ping", 2), rate=0.97)
+H(0.04, "sonar_ping", g("sonar_ping", 2), rate=0.97, take=1)
 H(0.06, "sub_drop", g("sub_drop", -1))
-S.ticks(0.0, 0.5, 6, "ui_click", g("ui_click", 3), 0.9, 1.2)                # the heading is lettered by hand (already underway at frame 0)
-S.ticks(0.7, 4.4, 24, "ui_click", g("ui_click", 3), 0.85, 1.2)              # boxes and arrows
+S.ticks(0.0, 0.5, 6, "ui_click", g("ui_click", 0), 0.9, 1.2)                # the heading is lettered by hand (already underway at frame 0)
+S.ticks(0.7, 4.4, 18, "ui_click", g("ui_click", 0), 0.85, 1.2)              # boxes and arrows
 for q, nm in ((0.45, 0), (0.70, 1), (0.93, 2)):
     tb = -0.45 + 4.95 * q
     H(tb + 0.02, "mouse_click", g("mouse_click", 1), rate=1.0 + 0.06 * nm)
-    H(tb + 0.04, "sonar_ping", g("sonar_ping", -5), rate=PING[nm + 1], pan=-0.3 + 0.3 * nm)
+    H(tb + 0.04, "sonar_ping", g("sonar_ping", -5), rate=PING[nm + 1], pan=-0.3 + 0.3 * nm, take=1)
 H(W(0, "app") - 0.25, "whoosh_soft", g("whoosh_soft", 0), rate=0.95, pan=0.3)
 H(W(0, "free") - 0.05, "ui_pop", g("ui_pop", 2), rate=1.0)
 H(W(0, "free") + 0.5, "ui_pop", g("ui_pop", 2), rate=0.9)
@@ -57,17 +57,18 @@ bed("descent_whoosh", DEP[0] - 0.15, DEP[0] + 2.4, g("descent_whoosh", 0), fin=0
 tc0 = DEP[0] + 0.63 * (ARR[1] - DEP[0])
 H(tc0 - 0.45, "rise_short", g("rise_short", 5))                              # ends 6.51, on the music drop and the "AI?" knock
 H(tc0, "whoosh_sub", g("whoosh_sub", 1))
-H(tc0, "sonar_ping", g("sonar_ping", -3), rate=0.9)
+H(tc0, "sonar_ping", g("sonar_ping", -3), rate=0.865, take=1)
 tai = W(0, "ai") - 0.08
-H(tai, "deep_ping", g("deep_ping", 1))
+H(tai, "deep_ping", g("deep_ping", 1), take=2, rate=1.016)
 H(tai + 0.04, "hull_knock", g("hull_knock", 0))
 # the logo lands on "DeskDive", parks above the screen
 tl = W(1, "deskdive") - 0.12
-H(tl - 0.03, "rise_mid", g("rise_mid", 3))
+H(tl - 0.03, "rise_mid", g("rise_mid", -1))
 H(tl, "impact_medium", g("impact_medium", 1))
 H(tl + 0.03, "glass_chime_mid", g("glass_chime_mid", -1), take=1)
 H(tl + 0.05, "sonar_return", g("sonar_return", 0), rate=1.1)
 H(tl + 1.6, "ui_swipe", g("ui_swipe", 1))
+H(tl + 1.12, "refraction_swoosh", g("refraction_swoosh", -9))                  # v3.5 (r3 motion N15): the light sweep across the hook logo's wordmark, 9.45-10.1 s (very soft: 'You ask' follows)
 
 # ---- 1 the request, the model decides, the click
 H(W(1, "voice") - 0.3, "whoosh_soft", g("whoosh_soft", -1), rate=1.15)
@@ -79,6 +80,8 @@ H(W(1, "decides") + 0.02, "radar_blip", g("radar_blip", 1))
 H(W(1, "decides") + 0.4, "ui_bubble", g("ui_bubble", 0))
 H(W(1, "click"), "mouse_click", g("mouse_click", 2))
 H(W(1, "click") + 0.02, "ui_confirm", g("ui_confirm", 0))
+# v3.4 (N4): the plug is alive from "plug" on (rings run along the wire, the chip bobs, three dots come back): a very soft stream under the words
+bed("data_stream", W(1, "model") + 0.4, W(1, "decides") + 0.75, g("data_stream", -7), pan=0.35, fin=0.2, fout=0.3)
 
 
 # ---- the dives: a rise into the glass that ends on the whoosh, and a ping as the camera crosses the pane it leaves (each dive a little different)
@@ -87,7 +90,7 @@ def dive(line, k):
     p = 0.4 if k % 2 else -0.4
     H(c - 0.03, "rise_short", g("rise_short", 3), pan=-p / 2)
     H(c, "whoosh_long", g("whoosh_long", -1), rate=0.95 + 0.04 * (k % 3), pan=p)
-    H(c - 0.05, "sonar_ping", g("sonar_ping", -3), rate=PING[k % 6], pan=-p * 0.75)
+    H(c - 0.05, "sonar_ping", g("sonar_ping", -3), rate=PING[k % 6], pan=-p * 0.75, take=1)
     H(c, "impact_small", g("impact_small", -4), rate=0.85 + 0.03 * k)
     H(L[line] - BP * 0.95, "air_escape", g("air_escape", -4), pan=p)
 
@@ -164,12 +167,13 @@ while tf + k < tp - 0.3:
 for word, p in (("model", -0.4), ("mcp", 0.4)):
     tt = W(4, word) + 0.27
     H(tt, "ui_error", g("ui_error", 2), rate=0.9, pan=p)
-    H(tt + 0.02, "thump", g("thump", -1), pan=p)
+    H(tt + 0.02, "thump", g("thump", 2), pan=p)
+    H(tt + 0.02, "hull_knock", g("hull_knock", 0), rate=1.1, pan=p)
 H(tp - 0.03, "rise_short", g("rise_short", 4))
-H(tp, "mouse_click", g("mouse_click", 3))
-H(tp + 0.02, "ui_confirm", g("ui_confirm", 1))
+H(tp, "mouse_click", g("mouse_click", 1))
+H(tp + 0.02, "ui_confirm", g("ui_confirm", -1))
 H(tp + 0.04, "heavy_stamp", g("heavy_stamp", -1))
-H(tp + 0.1, "confirm_chime", g("confirm_chime", -2), take=2)                 # G6, in key
+H(tp + 0.1, "confirm_chime", g("confirm_chime", -10), take=2)                # G6, in key (r3 K1: -6 -> -10 under 'it.')
 
 # ---- 5 hands: three fast clicks, 10-15 ms, Escape twice, the pill says Stopped, STOP ACK
 c1 = W(5, "clicks") + 0.2
@@ -177,9 +181,14 @@ for j in range(3):
     H(c1 + j * 0.3, "mouse_click", g("mouse_click", 2), rate=1.0 + 0.05 * j)
     H(c1 + j * 0.3 + 0.01, "ui_tick", g("ui_tick", 3))
 H(W(5, "ten") - 0.25, "ui_pop", g("ui_pop", 2), rate=0.9)
+c2 = W(5, "milliseconds") - 0.2
+for j in range(9):                                                            # the agent keeps hopping Build > Test > Ship until Escape stops it (panes2.ts paneHands)
+    gh = 0 if j != 6 else -7                                                  # the hop under "Escape" is a ghost
+    H(c2 + j * 0.3, "mouse_click", g("mouse_click", gh), rate=1.0 + 0.05 * (j % 3), pan=-0.3)
+    H(c2 + j * 0.3 + 0.01, "ui_tick", g("ui_tick", gh), pan=-0.3)
 te = W(5, "escape")
-H(te, "key_mech", g("key_mech", 6), pan=-0.2)
-H(te + 0.43, "key_mech", g("key_mech", 6), rate=0.92, pan=0.2)
+H(te, "key_mech", g("key_mech", 10), pan=-0.2)
+H(te + 0.43, "key_mech", g("key_mech", 10), rate=0.92, pan=0.2)
 H(W(5, "stops"), "power_down", g("power_down", -1))
 ta = W(5, "eleven") - 0.35
 H(ta - 0.03, "rise_short", g("rise_short", 5))
@@ -187,28 +196,34 @@ H(ta, "heavy_stamp", g("heavy_stamp", 2))
 H(ta, "impact_medium", g("impact_medium", 1))
 H(ta + 0.02, "sub_drop", g("sub_drop", 1))
 H(ta + 0.5, "downlifter_short", g("downlifter_short", 0))
+# the small mid-video subscribe reminder (bottom right, scenes/main.ts midSub): it enters once the STOP ACK has landed, in the pause before "Now the catch";
+# the first click falls in the pause, the second under "Now" and the dive's sub_drop (soft: no chime over the pivot)
+tm = W(5, "eleven") + 0.17
+for dt, name, db in [(0.02, "whoosh_soft", -27), (0.9, "mouse_click", -23), (0.92, "ui_blip", -28), (1.45, "mouse_click", -27)]:
+    H(tm + dt, name, db)
 
 # ---- 6 the catch: the long dive (depth = time), the stopwatch, the boom on "seconds", the real-time replay, the pauses, "Fast hands, slow brain."
 d0, d1 = DEP[5], ARR[6]
 H(L[6] + 0.1, "sub_drop", g("sub_drop", 2))
 H(L[6] + 0.1, "heartbeat", g("heartbeat", -1))
-H(L[6] + 0.1, "hull_knock", g("hull_knock", 3), rate=0.9)                    # the catch opens with a body, not only a sub
+H(L[6] + 0.1, "hull_knock", g("hull_knock", 5), rate=1.15)                    # the catch opens with a body, not only a sub
+H(L[6] + 0.1, "impact_medium", g("impact_medium", -2), rate=0.9)
 bed("descent_whoosh", d0, d0 + 2.6, g("descent_whoosh", 1), fin=0.05, fout=0.5)
 bed("rumble", d0 + 0.5, d1 + 0.4, g("rumble", -2), fin=0.6, fout=0.9)
 H(d1 - 0.03, "rise_long", g("rise_long", 5))                                # the 3 s riser now ends on the boom
-H(d1 - 0.03, "rise_noise", g("rise_noise", 2))
+H(d1 - 0.03, "rise_noise", g("rise_noise", -1))
 S.ticks(d0 + 1.0, d1 - 0.2, 52, "ticker_tick", g("ticker_tick", -2), 0.9, 1.8)
 n = int((d0 + 0.4) * 0.7)
 while (n + 1) / 0.7 < d1 - 0.3:
     n += 1
-    H(n / 0.7, "sonar_ping", g("sonar_ping", -3), rate=[0.82, 0.865, 0.97, 0.865][n % 4], pan=0.3 if n % 2 else -0.3)
+    H(n / 0.7, "sonar_ping", g("sonar_ping", -3), rate=[0.82, 0.865, 0.97, 0.865][n % 4], pan=0.3 if n % 2 else -0.3, take=1)
 kl = W(6, "local")
 for j in range(3):
-    H(kl - 0.1 + 0.15 * j + 0.12, "ui_blip", g("ui_blip", 0), rate=1.0 + 0.15 * j)       # the three recall chips (5.74 / 10-15 / 10.74)
+    H(kl - 0.1 + 0.15 * j + 0.12, "ui_blip", g("ui_blip", -4), rate=1.0 + 0.15 * j)       # the three recall chips (5.74 / 10-15 / 10.74)
 H(d1, "boom_hit", g("boom_hit", -1))
 H(d1, "impact_large", g("impact_large", -3))
 H(d1, "hull_knock", g("hull_knock", 3), rate=0.85)
-H(d1 + 0.02, "deep_ping", g("deep_ping", 0), rate=0.8)
+H(d1 + 0.02, "deep_ping", g("deep_ping", 0), rate=0.765)
 bed("count_roll", d1 + 0.4, d1 + 0.4 + 1.36, g("count_roll", 1), fin=0.05, fout=0.1)
 H(d1 + 0.4 + 1.36, "ui_error", g("ui_error", 1), rate=0.8)
 H(d1 + 0.4 + 1.36 + 0.12, "ui_ping", g("ui_ping", -3), rate=0.9)             # ABOUT 237x THE CAPTURE TIME
@@ -232,7 +247,7 @@ for j in range(3):
     H(tl7 + j * 0.28 + 0.15, "ui_pop", g("ui_pop", -1), rate=0.95 + 0.1 * j)
 H(W(7, "nothing") + 0.05, "ui_toggle_on", g("ui_toggle_on", 5), rate=0.8)
 H(W(7, "nothing") + 0.08, "block_thud", g("block_thud", 1))
-H(W(7, "nothing") + 0.08, "hull_knock", g("hull_knock", 3), rate=0.9)
+H(W(7, "nothing") + 0.08, "hull_knock", g("hull_knock", 5), rate=1.15)
 H(W(7, "cloud") - 0.05, "ui_pop", g("ui_pop", 2), rate=0.85)
 ts7 = W(7, "screenshots")
 bed("data_stream", ts7, ts7 + 2.4, g("data_stream", 0), fin=0.1, fout=0.3)
@@ -267,13 +282,16 @@ H(W(8, "bench") + 0.3, "ui_confirm", g("ui_confirm", 1), rate=1.1)
 H(L[9] - BP, "whoosh_long", g("whoosh_long", 0), rate=0.9)
 H(L[9] + 0.52, "rise_mid", g("rise_mid", 1))                                 # ends on the glass chime of the logo
 bed("bubble_stream", L[9] - 0.3, L[9] + 3.0, g("bubble_stream", -4), fin=0.4, fout=1.2)
-H(L[9] + 0.55, "glass_chime_mid", g("glass_chime_mid", -2), take=2)
+H(L[9] + 0.55, "glass_chime_mid", g("glass_chime_mid", -2), take=3)           # C6, resolves up to the final D6 bell
 H(L[9] + 0.6, "sonar_return", g("sonar_return", -1))
 tb9 = W(9, "brain") - 0.1
-H(tb9, "impact_small", g("impact_small", 0))
-H(tb9 + 0.02, "confirm_chime", g("confirm_chime", -3), take=2)
+H(tb9 - 0.08, "refraction_swoosh", g("refraction_swoosh", -5))                # v3.4 (N8): the light sweep across the wordmark on "bring" (main.ts logoSweep), its peak just before the tagline pops
+H(tb9, "impact_small", g("impact_small", -2))
+H(tb9 + 0.02, "confirm_chime", g("confirm_chime", -7), take=2)                # r3 K1: the tagline pair was -2 / -4 dB too loud under 'the'
 H(L[9] + 1.0, "downlifter_long", g("downlifter_long", -2))
 tsub = W(9, "subscribe") - 0.1
-for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -22), (0.92, "ui_blip", -26), (1.45, "mouse_click", -23), (1.47, "confirm_chime", -25)]:
     H(tsub + dt, name, db, **({"take": 2} if name == "confirm_chime" else {}))
-H(LAST_BAR, "glass_chime_mid", g("glass_chime_mid", 2), take=1)               # D6 on the button chord: the ending resolves
+H(LAST_BAR, "glass_chime_mid", g("glass_chime_mid", 6), take=1)               # D6 on the button chord: the ending resolves
+H(LAST_BAR + 0.03, "glass_chime_mid", g("glass_chime_mid", 3), take=1, rate=0.5)    # D5
+H(LAST_BAR + 0.06, "glass_chime_mid", g("glass_chime_mid", 0), take=1, rate=0.75)   # A5: an open fifth under the bell
