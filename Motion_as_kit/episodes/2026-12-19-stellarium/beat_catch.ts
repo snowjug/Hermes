@@ -251,6 +251,8 @@ function sceneE(P: Plate, c: C, t: number, k: Ks) {
   }
   c.fillStyle = BONE; c.shadowColor = BONE; c.shadowBlur = 10; c.beginPath(); c.arc(mx, my, 6, 0, TAU); c.fill(); c.shadowBlur = 0;
   tagText(c, 'MOON', mx + 12, my - 12, { size: 16, col: BONE, sp: 3 });
+  const beyond = u(t, k.tFarM + 1.1, 0.4);
+  if (beyond > 0 && swing >= 1) tagText(c, 'BEYOND JUPITER', mx + 12, my + 26, { size: 17, col: RED, a: beyond, sp: 3 });
   c.restore();
   // the left column
   c.save(); c.globalAlpha = a;

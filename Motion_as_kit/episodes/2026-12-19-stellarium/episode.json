@@ -23,6 +23,18 @@
     "bpm": 100,
     "key": "E phrygian",
     "seed": 1220,
-    "downbeat_offset": 0.3
+    "downbeat_offset": 0.3,
+    "form": [
+      {"name": "intro", "bars": 3, "intensity": 0.25, "elements": {"kick": false, "snare": false, "hat": false, "perc": false, "bass": false, "lead": false}},
+      {"name": "build", "bars": 4, "intensity": [0.4, 0.9], "elements": {"kick": false, "snare": false}},
+      {"name": "drop", "bars": 8},
+      {"name": "drop2", "bars": 3, "elements": {"lead": false}},
+      {"name": "break", "bars": 5, "intensity": 0.4, "stop": true},
+      {"name": "build", "bars": 1, "intensity": [0.5, 0.9]},
+      {"name": "drop2", "bars": 3},
+      {"name": "break", "bars": 8, "intensity": [0.3, 0.55], "stop": true},
+      {"name": "drop", "bars": 2},
+      {"name": "outro", "bars": "rest", "intensity": [0.5, 0.15]}
+    ]
   }
 }

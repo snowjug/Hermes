@@ -89,5 +89,5 @@ export function drawOutro(P: Plate, c: C, t: number) {
     c.restore();
   }
   // the channel's card
-  subscribe(c, t, k.tSub - 0.15, k.tEnd - 0.3, { x: 540, y: 826, s: 0.86, dark: true });
+  subscribe(c, t, k.tSub - 0.15, k.tEnd - 0.3, { x: 540, y: 808, s: 0.86, dark: true });
 }
