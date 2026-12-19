@@ -513,7 +513,7 @@
     {
      "w": "catalogue",
      "start": 34.61,
-     "end": 35.11
+     "end": 35.12
     },
     {
      "w": "holds",
@@ -926,7 +926,7 @@
   {
    "text": "The catch? The Windows installer is about 490 megabytes, and its own guide warns it's not for planning spacecraft missions. Dates far from now only work for drifting stars and Earth's wobble. Ask for the Moon that far out, and the guide calls it nonsense.",
    "start": 66.3,
-   "end": 83.72,
+   "end": 83.76,
    "words": [
     {
      "w": "The",
@@ -1169,89 +1169,89 @@
     {
      "w": "nonsense.",
      "start": 82.46,
-     "end": 83.72
+     "end": 83.76
     }
    ]
   },
   {
-   "text": "Stellarium: free, open source, and funded by donations. Subscribe for a new tool every day.",
-   "start": 83.72,
-   "end": 90.46,
+   "text": "Stellarium: free, open source, and supported by donations. Subscribe for a new tool every day.",
+   "start": 83.76,
+   "end": 90.75,
    "words": [
     {
      "w": "Stellarium:",
-     "start": 83.72,
-     "end": 84.39
+     "start": 83.76,
+     "end": 84.4
     },
     {
      "w": "free,",
-     "start": 84.76,
-     "end": 85.18
+     "start": 84.81,
+     "end": 85.25
     },
     {
      "w": "open",
-     "start": 85.31,
-     "end": 85.74
+     "start": 85.38,
+     "end": 85.82
     },
     {
      "w": "source,",
-     "start": 85.74,
-     "end": 86.1
+     "start": 85.82,
+     "end": 86.19
     },
     {
      "w": "and",
-     "start": 86.31,
-     "end": 86.48
+     "start": 86.41,
+     "end": 86.54
     },
     {
-     "w": "funded",
-     "start": 86.48,
-     "end": 86.86
-    },
-    {
-     "w": "by",
-     "start": 86.86,
+     "w": "supported",
+     "start": 86.54,
      "end": 87.06
     },
     {
-     "w": "donations.",
+     "w": "by",
      "start": 87.06,
-     "end": 87.65
+     "end": 87.32
+    },
+    {
+     "w": "donations.",
+     "start": 87.32,
+     "end": 87.91
     },
     {
      "w": "Subscribe",
-     "start": 88.11,
-     "end": 88.73
+     "start": 88.4,
+     "end": 89.02
     },
     {
      "w": "for",
-     "start": 88.89,
-     "end": 88.98
+     "start": 89.18,
+     "end": 89.3
     },
     {
      "w": "a",
-     "start": 88.98,
-     "end": 89.08
+     "start": 89.3,
+     "end": 89.38
     },
     {
      "w": "new",
-     "start": 89.08,
-     "end": 89.31
+     "start": 89.38,
+     "end": 89.61
     },
     {
      "w": "tool",
-     "start": 89.31,
-     "end": 89.65
+     "start": 89.61,
+     "end": 89.94
     },
     {
      "w": "every",
-     "start": 89.89,
-     "end": 90.18
+     "start": 90.18,
+     "end": 90.48
     },
     {
      "w": "day.",
-     "start": 90.18,
-     "end": 90.46
+     "start": 90.48,
+     "end": 90.75
     }
    ]
   }

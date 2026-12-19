@@ -13,5 +13,7 @@ const scene = (name: string) => () => {
 export function makeTimeline(_ly: Lyrics, au: AudioData): TimelineEntry[] {
   return [
     { id: 'main', load: scene('main'), start: 0, end: au.duration },
+    { id: 'thumb', load: scene('thumb'), start: au.duration + 1, end: au.duration + 3 },
+    { id: 'thumb2', load: scene('thumb2'), start: au.duration + 3.5, end: au.duration + 5.5 },
   ];
 }

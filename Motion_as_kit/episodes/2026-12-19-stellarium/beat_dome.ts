@@ -3,6 +3,7 @@
 //   that picture and seen from below, then from the front with the near half cut away. A projector rig is drawn on top: first a fisheye lens in the middle,
 //   then a projector aimed at a spherical mirror. The dome and the rigs are the channel's drawing (ILLUSTRATION); the wording is the project website's.
 import * as THREE from 'three';
+import { subscribe } from '@kit/_subscribe';
 import { makeRT, W, H } from '@engine/gl';
 import { skyFrame, type SkyState } from '@ep/sky';
 import { ASH, BONE, GOLD, ICE, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, font, tagText, measure, sine } from '@ep/zlook';
@@ -245,4 +246,6 @@ export function drawDome(P: Plate, c: C, t: number) {
   chip(c, 'SPHERICAL MIRROR', 96, 590, cm);
   tagText(c, '\u201CSPHERIC MIRROR PROJECTION FOR YOUR OWN LOW-COST DOME\u201D', 100, 668, { size: 15, col: ASH, a: clamp(cm), sp: 1.8 });
   tagText(c, 'THE DOME AND THE PROJECTORS ARE THE CHANNEL\u2019S DRAWING', 100, 780, { size: 15, col: ASH, a: 0.9 * a0, sp: 1.8 });
+  // the small mid-video reminder, in the quiet corner under the dome (at 63 % of the runtime)
+  subscribe(c, t, k.tDome + 0.1, k.tDome + 2.7, { x: 1500, y: 830, s: 0.62, dark: true });
 }

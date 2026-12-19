@@ -39,8 +39,8 @@
       "say": ["The catch?", "The Windows installer is about four hundred and ninety megabytes, and its own guide warns it's not for planning spacecraft missions.", "Dates far from now only work for drifting stars and Earth's wobble.", "Ask for the Moon that far out, and the guide calls it nonsense."]
     },
     {
-      "text": "Stellarium: free, open source, and funded by donations. Subscribe for a new tool every day.",
-      "say": ["Stellarium: free, open source, and funded by donations.", "Subscribe for a new tool every day."]
+      "text": "Stellarium: free, open source, and supported by donations. Subscribe for a new tool every day.",
+      "say": ["Stellarium: free, open source, and supported by donations.", "Subscribe for a new tool every day."]
     }
   ],
   "spoken": {

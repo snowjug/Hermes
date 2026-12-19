@@ -23,6 +23,8 @@ import { catalogState, drawCatalog } from '@ep/beat_catalog';
 import { culturesState, drawCultures, linesCultures } from '@ep/beat_cultures';
 import { domeMid, drawDome, domeEnd } from '@ep/beat_dome';
 import { scriptState, drawScript } from '@ep/beat_script';
+import { catchState, drawCatch, redWash } from '@ep/beat_catch';
+import { outroState, drawOutro } from '@ep/beat_outro';
 
 type C = CanvasRenderingContext2D;
 
@@ -51,6 +53,8 @@ export default class StellariumVideo extends Stage {
     this.take('It simulates', ['simulates', 'shooting', ['starsS', 'stars'], 'comet', 'tails', 'eclipses', 'too']);
     this.take("The sky isn't only Greek", ['greek', 'offers', ['forty', 'forty-plus'], ['heres', "Here's"], ['orionW', 'Orion'], 'ways', 'newest', 'potawatomi']);
     this.take('It can fill a real', [['planetariumD', 'planetarium'], 'dome', 'fisheye', 'spherical', 'mirror', ['andY', 'And'], 'script', 'javascript', ['driveW', 'drive'], 'web', 'api']);
+    this.take('The catch', ['catch', 'windows', 'installer', ['n490', '490'], 'megabytes', ['guideA', 'guide', 0], 'warns', ['notW', 'not'], 'missions', 'dates', 'only', 'drifting', ['earthW', "Earth's"], 'ask', 'moon', ['farM', 'far', 1], 'calls', 'nonsense']);
+    this.take('Stellarium: free', [['stellariumO', 'Stellarium'], ['freeO', 'free'], ['openO', 'open'], ['sourceO', 'source'], ['supportedO', 'supported'], 'donations', 'subscribe']);
     this.L = this.ctx.lyrics.lines.map((l) => l.start);
     this.Le = this.ctx.lyrics.lines.map((l) => l.end);
     this.chunks = makeCaps(this.ctx.lyrics.lines, this.ctx.end, { size: 60, maxW: 1560, maxWords: 4 });
@@ -141,9 +145,11 @@ export default class StellariumVideo extends Stage {
       if (t < domeEnd(P)) { domeMid(P, t, out); return; }
       st = scriptState(P, t);
     }
-    else { st = this.base(SITES.lapalma!, 2026, 12, 20, 0.5); st.time = t; st.sunAlt = -30; }
+    else if (k === 8) st = catchState(this as unknown as Plate, t);
+    else { st = outroState(this as unknown as Plate, t); }
     this.fr = skyFrame(st);
     this.sky.render(this.ctx.renderer, out, this.fr);
+    if (k === 8) redWash(this.ctx.renderer, this.ctx.comp, out);
   }
 
   // ------------------------------------------------------------------ the 2D layer
@@ -157,6 +163,8 @@ export default class StellariumVideo extends Stage {
     else if (k === 5) drawCatalog(this as unknown as Plate, c, t);
     else if (k === 6) drawCultures(this as unknown as Plate, c, t);
     else if (k === 7) { if (t < domeEnd(this as unknown as Plate)) drawDome(this as unknown as Plate, c, t); else drawScript(this as unknown as Plate, c, t); }
+    else if (k === 8) drawCatch(this as unknown as Plate, c, t);
+    else if (k === 9) drawOutro(this as unknown as Plate, c, t);
   }
   override top(c: C, f: Frame) {
     const t = f.t;
@@ -172,8 +180,19 @@ export default class StellariumVideo extends Stage {
     else if (k === 4) linesSights(this as unknown as Plate, X, f.t);
     else if (k === 6) linesCultures(this as unknown as Plate, X, f.t);
   }
-  override post(_f: Frame): PostOverrides {
-    return { bloom: 0.62, bloomThreshold: 1.0, bloomKnee: 0.55, bloomRadius: 0.8, halation: 0.07, grain: 0.03, vignette: 0.4, ca: 0.8 };
+  override post(f: Frame): PostOverrides {
+    const t = f.t, o: PostOverrides = { bloom: 0.62, bloomThreshold: 1.0, bloomKnee: 0.55, bloomRadius: 0.8, halation: 0.07, grain: 0.03, vignette: 0.4, ca: 0.8 };
+    // the cuts: a short flash and a small punch-in on the beats that matter, a tap of shake on the two stamps; nothing more often than every 2 seconds
+    let flash = 0, zoom = 1;
+    const FL: [number, number][] = [[this.L[1]!, 0.26], [this.L[2]!, 0.32], [this.L[6]!, 0.2], [this.L[9]!, 0.26]];
+    for (const [b, a] of FL) { const d = (t - b) / 0.3; if (d >= 0 && d < 1) { flash = Math.max(flash, a * (1 - d) * (1 - d)); zoom = Math.max(zoom, 1 + 0.02 * (1 - d) * (1 - d)); } }
+    for (const b of this.L.slice(3, 9)) { const d = (t - b) / 0.3; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.014 * (1 - d) * (1 - d)); }
+    const hits = [this.s('catch', 0.0), this.s('missions', 0.15), this.s('nonsense', 0.12)];
+    let sx = 0, sy = 0;
+    for (const h of hits) { const d = (t - h) / 0.3; if (d >= 0 && d < 1) { const k = (1 - d) * (1 - d); sx += 7 * k * Math.sin(d * 40); sy += 5 * k * Math.cos(d * 33); } }
+    o.flash = flash; o.zoom = zoom; o.shake = [sx, sy];
+    o.fade = clamp((t - (this.ctx.end - 0.45)) / 0.45);
+    return o;
   }
 
   // ------------------------------------------------------------------ hook
