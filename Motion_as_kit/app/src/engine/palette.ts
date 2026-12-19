@@ -172,6 +172,16 @@ const THEMES = {
     ink: '#14213D', ink2: '#1F3260', graphite: '#4F6BA8', ash: '#9DB4E0', bone: '#F7F3EA',
     signal: '#FCA311', ember: '#FFD27A', blood: '#E5446D', acid: '#7BDFF2', halation: [1.0, 0.85, 0.6],
   },
+  // strata: strata: a laser-cut plywood topographic model on a night workbench: birch layers, charred cut edges, lime status-LED nodes
+  strata: {
+    ink: '#0B1115', ink2: '#121B21', graphite: '#38474D', ash: '#8E9FA3', bone: '#F2E6CC',
+    signal: '#B8F53A', ember: '#F4FFB5', blood: '#FF5A36', acid: '#47D9FF', halation: [0.85, 1.0, 0.35],
+  },
+  // transit: transit: a metro-line diagram on warm paper with a punched ticket: navy ink, signal orange, line yellow, blue and red (plates set paper)
+  transit: {
+    ink: '#101624', ink2: '#1B2438', graphite: '#566074', ash: '#9AA2B1', bone: '#F3EEE3',
+    signal: '#FF4A28', ember: '#FFB627', blood: '#D61F3F', acid: '#1E63FF', halation: [1.0, 0.45, 0.25],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
