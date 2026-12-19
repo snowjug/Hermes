@@ -14,7 +14,7 @@ S = Sheet(globals())
 _cat = json.loads((Path(EP).parent.parent / "analysis" / "sfx_catalog.json").read_text(encoding="utf-8"))["sounds"]
 MODE.update({k: v["mode"] for k, v in _cat.items() if k != "room_tone"})   # the catalogue's placement modes (raw / end / peak): without them every roll is trimmed to its first half-peak
 # mix balance (the sound critic's round 1b table): the clatter is the sound of the world and must be heard under the voice; blips, pings, ticks and whooshes must not sit on it
-BOOST = {"splitflap_short": 5, "ticker_tick": 0, "key_enter": 0, "ui_tick": 1, "ui_ping": 0, "whoosh_soft": 0, "ui_blip": -3}
+BOOST = {"splitflap_short": 5, "ticker_tick": 0, "key_enter": 0, "ui_tick": 1, "ui_ping": -3, "whoosh_soft": 0, "ui_blip": -3}
 g = lambda n, d=0.0: _cat[n]["gain_db"] + d + BOOST.get(n, 0)
 t = S.t
 bs = S.beats
@@ -58,7 +58,8 @@ T["dsSt"] = nb(t(L4, "delayed"))
 T["fast"], T["slow"], T["full"] = nb(t(L5, "fast")), nb(t(L5, "slow")), nb(t(L5, "full"))
 T["video"], T["back"] = bs[nbi(t(L5, "full")) + 1], bs[nbi(t(L5, "full")) + 2]
 sub0 = t(L6, "subscribe") - 0.9
-sub1 = t(L6, "day", end=True) + 0.1
+sub1 = t(L6, "day", end=True) - 0.05   # the card is gone before the board reboots
+T["br0"], T["br1"], T["br2"] = nb(t(L6, "subscribe")), nb(t(L6, "new")), nb(t(L6, "every"))   # the brand rows TOOL MAN / NEW TOOL / EVERY DAY flap in
 
 # where the last clack of a roll falls inside each take (seconds after its start, at rate 1; measured by replaying sfx_mix on the real takes, raw placement)
 LAND = {"splitflap_short": [0.461, 0.449], "splitflap_long": [1.12, 1.12], "flap_cascade": [1.54, 1.54, 1.54], "flap_row": [0.906, 0.937, 0.958], "count_roll": [1.14, 1.14]}
@@ -98,9 +99,9 @@ for k in range(5):
 # ---- the hook: the hero spells DESK / DIVE / FREE and goes back to 17 MB, one beat each; on the board DESKDIVE (a station chime), FREE and OPEN SOURCE (lamp);
 # the AI cursor flies in and clicks four step labels (one label lands a beat after each click)
 hero_hit(T["nameA"], rate=1.0, pan=-0.1)
-hero_hit(T["name"], rate=1.08, pan=0.1, db=-2)
-lands(T["name"], "splitflap_short", g("splitflap_short", 10), pan=-0.15)
-S.hit(T["name"] - 0.02, "station_chime", g("station_chime", -6))
+hero_hit(T["name"], rate=1.08, pan=0.1, db=-7)   # DIVE lands on the last 70 ms of "DeskDive": kept 5 dB lower so the final /v/ is not masked
+lands(T["name"], "splitflap_short", g("splitflap_short", 3), pan=-0.15)   # the row label lands on the last 70 ms of "DeskDive": quiet
+S.hit(T["name"] - 0.02, "station_chime", g("station_chime", -9))
 hero_hit(T["free"], rate=1.15, pan=0.15, db=-3)
 lands(T["free"], "splitflap_short", g("splitflap_short", 9), rate=1.05, pan=0.15)
 hero_hit(T["open"], rate=0.95, db=-3)
@@ -125,7 +126,7 @@ lands(T["capVal"], "splitflap_short", g("splitflap_short", 9), pan=0.1)
 hero_hit(T["capVal"], rate=1.05)
 lands(T["capSt"], "splitflap_short", g("splitflap_short", 10), rate=0.95, pan=-0.1)
 S.hit(T["capSt"] + 0.02, "ui_blip", g("ui_blip", 0), rate=1.25)
-S.hit(T["capSt"], "success_ding", g("success_ding", 0))
+S.hit(T["capSt"], "success_ding", g("success_ding", -6))
 
 # ---- the AI cursor's second visit: it clicks CLICK, fires three quick clicks under the number (10-15 MS lands on the first), then clicks GATE and leaves
 c0, c1, g0 = T["clkAct"] - P, T["clkVal"], T["gateAct"] - P
@@ -141,14 +142,14 @@ lands(T["clkVal"], "splitflap_short", g("splitflap_short", 9), rate=1.04, pan=0.
 hero_hit(T["clkVal"], rate=1.0)
 lands(T["clkSt"], "splitflap_short", g("splitflap_short", 10), rate=0.95, pan=-0.1)
 S.hit(T["clkSt"] + 0.02, "ui_blip", g("ui_blip", 0), rate=1.25)
-S.hit(T["clkSt"], "success_ding", g("success_ding", 0), rate=1.19)
+S.hit(T["clkSt"], "success_ding", g("success_ding", -3), rate=1.19)
 
 # gate: the HUD pill flips into the hero panel, its countdown ticks, CONFIRM, HELD FOR YOU, the panel flips back
 lands(T["pill"], "splitflap_short", g("splitflap_short", 11), rate=0.9)
 S.hit(T["pill"], "thunk_stamp", g("thunk_stamp", 1))
 S.hit(T["pill"] + 0.05, "ui_ping", g("ui_ping", -4), rate=0.9)
 for i, dt in enumerate((1.0, 2.0)):
-    S.hit(T["pill"] + dt, "ticker_tick", g("ticker_tick", 8), rate=1.0 - 0.08 * i)
+    S.hit(T["pill"] + dt, "ticker_tick", g("ticker_tick", 4), rate=1.0 - 0.08 * i)
 lands(T["gateVal"], "splitflap_short", g("splitflap_short", 9), pan=0.1)
 lands(T["gateSt"], "splitflap_short", g("splitflap_short", 10), rate=0.95, pan=-0.1)
 S.hit(T["gateSt"] + 0.02, "ui_toggle_on", g("ui_toggle_on", 0), rate=0.85)
@@ -159,11 +160,11 @@ S.hit(T["pillBack"], "key_enter", g("key_enter", 3), rate=0.8)
 # the model: FIRST TOKEN, the stopwatch ticks 0.0 -> 1.4 (one tick per flip), 1.4 S lands, the heat builds (riser, it ENDS on the hit) and the delay crawls in
 lands(T["dsTok"], "splitflap_short", g("splitflap_short", 10), rate=0.97)
 for i in range(1, 15):
-    S.hit(T["swStart"] + i * 0.1, "ticker_tick", g("ticker_tick", 8 if i != 10 else 11), rate=0.9 + 0.03 * i)
+    S.hit(T["swStart"] + i * 0.1, "ticker_tick", g("ticker_tick", 4 if i != 10 else 6), rate=0.9 + 0.03 * i)   # 10 Hz ticks sit on "one point four": -4 dB (the sound critic: 'point' must stay >= 6 dB over the bed in 1.5-6 kHz)
 lands(T["swEnd"], "splitflap_short", g("splitflap_short", 10), rate=1.0, pan=0.1)
 S.hit(T["swEnd"], "key_enter", g("key_enter", 2), rate=0.8)
 S.hit(T["swEnd"] + 0.04, "ui_ping", g("ui_ping", -2), rate=0.75)
-S.hit(T["dsSt"], "rise_mid", g("rise_mid", 4))
+S.hit(T["dsSt"], "rise_mid", g("rise_mid", 10))
 lands(T["dsSt"], "flap_row", g("flap_row", 11))
 S.hit(T["dsSt"], "impact_medium", g("impact_medium", 3))
 S.hit(T["dsSt"], "sub_drop", g("sub_drop", 3))
@@ -181,10 +182,14 @@ S.hit(T["full"] - 0.99, "flap_cascade", g("flap_cascade", 10))
 hero_hit(T["back"], rate=1.0)
 
 # the subscribe graphic (scenes/main.ts: subscribe() from t0 = "Subscribe" - 0.9, its first click on the word)
-for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
+for dt, name, db in [(0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -24)]:
     S.hit(sub0 + dt, name, db)
 S.hit(sub1 + 0.12, "whoosh_soft", g("whoosh_soft", -1), rate=1.15)
+# the brand rows of the end card flap in on "Subscribe" / "new tool" / "every day": a roll that lands on each beat, a soft tick on the landing
+for i, key in enumerate(("br0", "br1", "br2")):
+    lands(T[key], "splitflap_short", g("splitflap_short", 5), rate=[1.0, 1.05, 0.96][i], pan=[-0.12, 0.0, 0.12][i])
+    S.hit(T[key], "ui_tick", g("ui_tick", 2), rate=[1.0, 1.1, 1.2][i], pan=[-0.12, 0.0, 0.12][i])
 
 # the board reboots into frame 0 (the loop): every cell rolls to noise, the hero last; a riser that ENDS at the end of the piece, so the thump of frame 0 is its release
 S.hit(E - 2.0, "flap_cascade", g("flap_cascade", 13))
-S.hit(E - 0.05, "rise_mid", g("rise_mid", 0))
+S.hit(E - 0.05, "rise_mid", g("rise_mid", 8))

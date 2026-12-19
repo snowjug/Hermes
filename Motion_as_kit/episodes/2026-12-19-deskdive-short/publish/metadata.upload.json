@@ -1,0 +1,15 @@
+{
+  "title": "DeskDive's Departure Board: Four Steps, One Is Delayed (Free App)",
+  "description": "Four steps, and one is delayed: DeskDive's own numbers on a departure board. DeskDive is a free, open-source desktop agent (about 14-18 MB depending on the platform, written in Rust) that lets an AI use your computer.\nCapture in under 6 ms (5.74 ms median), clicks and emergency stop in 10-15 ms (the project's v0.3.0 range; its HUD Stop ack is 10.74 ms), destructive clicks wait for your Confirm: all the project's own numbers. The slow step is the model: in the project's own API test, DeepSeek took about 1.4 s to start answering (median of 5 runs). DeskDive works with any model; DeepSeek is the one on the board. Four steps is our framing: capture, click, confirm gate, model reply.\n\nFull breakdown: https://youtu.be/WF1TVUDHgpE\n\nThe catch: the app is free, the model is separate (local Ollama runs on your own hardware for $0; cloud models are pay-as-you-go, and the project's site says DeepSeek costs \"pennies an hour\"), and cloud models receive your screenshots. The full video covers what leaves your computer, costs, Windows signing and X11.\n\nSource: https://github.com/lymvista/DeskDive\nWebsite: https://lymvista.github.io/DeskDive/\nSizes: the \"about 17 MB\" in the Short is the project's v0.3.0 figure for the unpacked Linux x86_64 binary (README of 18 Dec 2026: 17,913,624 bytes = 17.1 MiB; the project's \"MB\" are MiB; the release download is a smaller archive, 6.2 MiB). The unpacked v0.3.0 Windows .exe is 13.2 MiB and the macOS binaries 14.1-14.5 MiB (read from the v0.3.0 release archives). The project's v0.4.0 README (released 19 Dec 2026; we checked it on 19 Dec) says \"one ~14-18 MB binary\": Linux x86_64 18.1 MiB, Windows 14.8 MiB, macOS Apple Silicon 13.4 MiB (the Linux download archive is 7.9 MiB). The capture, Stop-ack and DeepSeek numbers on the board are the same on the v0.4.0 benchmarks page. The local numbers were measured by the project on an Intel Core i9-14900KF + RTX 4090 running Linux X11 (capture 5.74 ms median, 8.71 ms p95; the 10-15 ms for clicks and emergency stop is the range the v0.3.0 README led with; the v0.4.0 README and benchmarks page no longer repeat it and list the HUD Stop ack 10.74 ms and Cancel ack 15.89 ms); the DeepSeek figure is the project's API test (p50 time to first token, n = 5). We did not run any benchmarks ourselves. ON TIME / HELD / DELAYED are our own labels, and the board's order is ours, not the pipeline's.\nAI voice (Kokoro), AI music. Animated in code: the departure board is an illustration of the project's numbers; the confirm pill is recreated from the project's README demo. Not affiliated with DeskDive.\n\n#DeskDive #OpenSource #Shorts",
+  "tags": [
+    "DeskDive",
+    "DeskDive github",
+    "desktop agent",
+    "computer use",
+    "AI agent",
+    "open source",
+    "Rust",
+    "DeepSeek",
+    "shorts"
+  ]
+}

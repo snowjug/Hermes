@@ -127,16 +127,17 @@ export function panelFlip(c: CanvasRenderingContext2D, t: number, tLand: number,
 
 const WALL_GLSL = /* glsl */ `
 uniform float uTime; uniform vec2 uRes; uniform float uHeat; uniform vec2 uDrift; uniform float uPulse; uniform float uLoop;
-uniform vec4 uHA; uniform vec4 uHB; uniform vec3 uSh;   // the two housings (cx, cy, half w, half h in px) and the cast shadow (dx, dy, alpha)
+uniform vec4 uHA; uniform vec4 uHB; uniform vec4 uHC; uniform vec3 uSh;   // the three plates that stand off the wall (hero housing, board housing, source strip: cx, cy, half w, half h in px) and the cast shadow (dx, dy, alpha)
 float rrect(vec2 p, vec4 h, float r) { vec2 d = abs(p - h.xy) - (h.zw - r); return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 void main() {
   vec2 sp = vec2(vUv.x, 1.0 - vUv.y) * uRes + uDrift; vec2 q = sp / uRes;
   float lp = 6.28318 * uTime / uLoop;   // one turn per loop: every slow motion below has a whole number of turns, so the last frame meets the first
   float up = smoothstep(1.0, 0.0, q.y);
-  vec3 col = mix(vec3(0.005, 0.008, 0.016), vec3(0.012, 0.017, 0.031), up);   // a graphite-blue wall: the amber, green and red of the board pop against it
-  // a warm pool of light behind the board (it breathes on the beat), and three slow cool shafts from the ceiling lamps in the haze
+  vec3 col = mix(vec3(0.008, 0.012, 0.026), vec3(0.020, 0.029, 0.054), up);   // a graphite-blue wall: the amber, green and red of the board pop against it
+  // a soft warm pool of light behind the board (it breathes on the beat; it turns red with the delay), and three slow cool shafts from the ceiling lamps in the haze
+  vec3 warm = mix(vec3(1.0, 0.72, 0.45), vec3(1.0, 0.12, 0.06), clamp(uHeat * 1.4, 0.0, 1.0));
   float pool = exp(-pow((q.y - 0.42) * 1.7, 2.0) - pow((q.x - 0.46) * 1.35, 2.0));
-  col += vec3(1.0, 0.55, 0.12) * 0.05 * (1.0 + 0.3 * uPulse) * pool * (1.0 + 0.7 * uHeat);
+  col += warm * 0.025 * (1.0 + 0.3 * uPulse) * pool * (1.0 + 0.7 * uHeat);
   float sh = 0.0;
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
@@ -145,11 +146,11 @@ void main() {
     sh += exp(-d * d * 220.0) * smoothstep(1.0, 0.05, q.y) * (0.8 + 0.2 * sin(lp * 3.0 + q.y * 9.0 + fi * 5.0));
   }
   col += vec3(0.62, 0.74, 1.0) * 0.045 * sh;
-  // the housings stand off the wall: a shadow that slides opposite to the board's turn, and the light the board gives back around its edge
-  float sd = min(rrect(sp - uSh.xy, uHA, 22.0), rrect(sp - uSh.xy, uHB, 22.0));
+  // the plates stand off the wall: a shadow that slides opposite to the board's turn, and the light the board gives back around its edge
+  float sd = min(min(rrect(sp - uSh.xy, uHA, 22.0), rrect(sp - uSh.xy, uHB, 22.0)), rrect(sp - uSh.xy, uHC, 16.0));
   col *= 1.0 - uSh.z * (1.0 - smoothstep(-14.0, 46.0, sd));
-  float sd0 = min(rrect(sp, uHA, 22.0), rrect(sp, uHB, 22.0));
-  col += vec3(1.0, 0.6, 0.22) * 0.05 * exp(-max(sd0, 0.0) / 30.0) * (0.8 + 0.4 * uPulse) * (1.0 + uHeat);
+  float sd0 = min(min(rrect(sp, uHA, 22.0), rrect(sp, uHB, 22.0)), rrect(sp, uHC, 16.0));
+  col += warm * 0.035 * exp(-max(sd0, 0.0) / 30.0) * (0.8 + 0.4 * uPulse) * (1.0 + uHeat);
   // dust motes drifting through the light (they move with the wall, so they parallax against the board)
   float dust = 0.0;
   for (int i = 0; i < 16; i++) {
@@ -172,7 +173,7 @@ void main() {
 }`;
 
 export abstract class Board extends Stage {
-  wall = new FSPass(WALL_GLSL, { uTime: { value: 0 }, uRes: { value: [W, H] }, uHeat: { value: 0 }, uDrift: { value: [0, 0] }, uPulse: { value: 0 }, uLoop: { value: 30 }, uHA: { value: [0, 0, 1, 1] }, uHB: { value: [0, 0, 1, 1] }, uSh: { value: [0, 0, 0] } });
+  wall = new FSPass(WALL_GLSL, { uTime: { value: 0 }, uRes: { value: [W, H] }, uHeat: { value: 0 }, uDrift: { value: [0, 0] }, uPulse: { value: 0 }, uLoop: { value: 30 }, uHA: { value: [0, 0, 1, 1] }, uHB: { value: [0, 0, 1, 1] }, uHC: { value: [0, 0, 1, 1] }, uSh: { value: [0, 0, 0] } });
   chunks: CapChunk[] = [];
   capPlan: number[][] = [];
   /** the board (housings, hero, rows, strip, cursor) is drawn by draw() into its own layer and mapped on a plane that tilts a little in perspective; the captions and the subscribe card (top()) stay flat */
@@ -224,8 +225,8 @@ export abstract class Board extends Stage {
     const u = this.wall.u, d = this.drift(f.t), hs = this.housings(), k = this.tilt(f.t);
     u.uTime!.value = f.t; u.uLoop!.value = this.ctx.end; u.uHeat!.value = this.heat(f.t); u.uDrift!.value = [-2.2 * d[0], -2.2 * d[1]]; u.uPulse!.value = Math.pow(0.5 + 0.5 * Math.cos(TAU * f.beatPhase), 3);
     const hv = (h: [number, number, number, number] | undefined) => (h ? [h[0] + h[2] / 2, h[1] + h[3] / 2, h[2] / 2, h[3] / 2] : [0, 0, 1, 1]);
-    u.uHA!.value = hv(hs[0]); u.uHB!.value = hv(hs[1]);
-    u.uSh!.value = hs.length ? [-k.yaw * 320, 34, 0.5] : [0, 0, 0];
+    u.uHA!.value = hv(hs[0]); u.uHB!.value = hv(hs[1]); u.uHC!.value = hv(hs[2]);
+    u.uSh!.value = hs.length ? [-k.yaw * 320, 60, 0.75] : [0, 0, 0];
     this.wall.render(this.ctx.renderer, out);
   }
   /** captions: one plate per word, the spoken one amber; the plates of a chunk flip in one after another and flip away together */
@@ -258,7 +259,7 @@ export abstract class Board extends Stage {
     }
   }
   override post(f: Frame): PostOverrides {
-    return { bloom: 0.35, bloomThreshold: 0.75, vignette: 0.4, grain: 0.04, halation: 0.18, ca: 0.5, ...this.postX(f) };
+    return { bloom: 0.35, bloomThreshold: 0.75, vignette: 0.4, grain: 0.04, halation: 0.12, ca: 0.5, ...this.postX(f) };
   }
   postX(_f: Frame): PostOverrides { return {}; }
 }

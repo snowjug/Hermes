@@ -56,7 +56,7 @@ export default class DeskDiveShort extends Board {
   heroSize = 128;
   E = 0;
   P = 0.4839;
-  override capPlan = [[2, 1, 1, 3, 3, 3, 1, 2, 3, 1], [2, 2, 2, 2], [1, 3, 1, 2], [1, 2, 3, 2, 1], [2, 2, 3, 2, 2, 1, 1], [2, 2, 2, 3], [3, 2, 2]];
+  override capPlan = [[2, 1, 1, 3, 3, 3, 1, 2, 3, 1], [2, 2, 2, 2], [1, 3, 1, 2], [1, 2, 3, 2, 1], [2, 2, 1, 3, 1, 2, 1, 1], [2, 2, 2, 3], [3, 2, 2]];
 
   build() {
     const E = this.E = this.ctx.end;
@@ -68,7 +68,7 @@ export default class DeskDiveShort extends Board {
     this.take('Destructive clicks', ['destructive', ['clicks3', 'clicks'], 'wait', 'confirm', 'held']);
     this.take('DeepSeek starts', ['deepseek', 'answering', ['four2', 'four'], 'delayed']);
     this.take('Fast hands', ['fast', 'slow', 'full', 'video', 'channel']);
-    this.take('Subscribe for', ['subscribe', 'day']);
+    this.take('Subscribe for', ['subscribe', 'new', 'every', 'day']);
     const s = (k: string, d = 0) => this.s(k, d), e = (k: string, d = 0) => this.e(k, d);
     /** the beat nearest t, never more than `early` s before it (sfx_cues.py: nb) */
     const nbi = (t: number, early = 0.16) => {
@@ -95,7 +95,8 @@ export default class DeskDiveShort extends Board {
     T.swEnd = nb(s('four2')); T.swStart = T.swEnd - 1.4; T.swPrime = T.gateSt + 0.2;
     T.dsSt = nb(s('delayed'));
     T.fast = nb(s('fast')); T.slow = nb(s('slow')); T.full = nb(s('full')); T.video = bs[nbi(s('full')) + 1]!; T.back = bs[nbi(s('full')) + 2]!;
-    T.sub0 = s('subscribe') - 0.9; T.sub1 = e('day') + 0.1;
+    T.sub0 = s('subscribe') - 0.9; T.sub1 = e('day') - 0.05;   // the card is gone before the board reboots
+    T.br0 = nb(s('subscribe')); T.br1 = nb(s('new')); T.br2 = nb(s('every'));   // the brand rows flap in on "Subscribe" / "new tool" / "every day"
     this.heroSize = Math.min(130, ((HCW - 16) / (measure('W', HEROF, 100) / 100)));
 
     // ---- the cells: before frame 0 (and after the reboot) every cell shows seeded noise; the boot rolls them all to blank
@@ -131,9 +132,12 @@ export default class DeskDiveShort extends Board {
     });
     this.glows.push({ t: T.fast, r0: 2, r1: 5, col: GREEN, amp: 0.3 }, { t: T.slow, r0: 8, r1: 9, col: RED, amp: 0.34 });
     // the lamp test: five lamps blink in sixteenths up to the downbeat the name lands on, each with a light bar along its row
-    for (let k = 0; k < 5; k++) this.glows.push({ t: T.lt - (4 - k) * P / 4, r0: 2 * k + 1, r1: 2 * k + 1, col: AMBER, amp: 0.13 });
+    for (let k = 0; k < 5; k++) this.glows.push({ t: T.lt - (4 - k) * P / 4, r0: 2 * k + 1, r1: 2 * k + 1, col: AMBER, amp: 0.28 });
     // the first label re-flips as a ping a beat before its number lands, so the board never holds still for a second
     put(2, 'CAPTURE', 0, T.capVal - P, 0.03, { n: 2, fd: 0.05 });
+    // the end card's brand rows flap onto the rows above the subscribe card; the reboot rolls them away with everything else
+    const brand = (row: number, text: string, tl: number) => put(row, text, Math.floor((COLS - text.length) / 2), tl, 0.03);
+    brand(0, 'TOOL MAN', T.br0!); brand(1, 'NEW TOOL', T.br1!); brand(2, 'EVERY DAY', T.br2!);
 
     // ---- which rows are lit (the spotlight): the active item (it moves on with the AI cursor's click), the labels as the cursor clicks them, everything after the verdict
     const as = [T.name - 0.25, T.cap - 0.25, T.clkAct - P - 0.15, T.gateAct - P - 0.15, T.dsAct - 0.25];
@@ -195,14 +199,14 @@ export default class DeskDiveShort extends Board {
 
     // ---- camera kicks (zoom, flash, shake) at the landings
     const K = (t: number, z: number, f = 0, sh = 0) => this.kicks.push({ t, z, f, s: sh });
-    K(0.04, 0.035, 0.05); K(T.hMB, 0.012, 0.03); K(T.nameA, 0.01, 0.02); K(T.name, 0.01, 0.02);
+    K(0.04, 0.035, 0.02); K(T.hMB, 0.012, 0.03); K(T.nameA, 0.01, 0.02); K(T.name, 0.01, 0.02);
     this.TL.forEach((t) => K(t, 0.006, 0.012));
     this.items.forEach((it, k) => { if (k === 4) K(it.tSt, 0.028, 0.05, 9); else K(it.tSt, 0.009, 0.02); });
-    K(T.stamp, 0.022, 0.05, 7); K(T.pill, 0.01, 0.02); K(T.pillBack, 0.008, 0.015);
+    K(T.stamp, 0.022, 0.03, 3); K(T.pill, 0.01, 0.02); K(T.pillBack, 0.008, 0.015);
     K(T.fast, 0.008, 0.02); K(T.slow, 0.012, 0.02, 3); K(T.full, 0.006, 0.01); K(T.back, 0.01, 0.025); K(T.cap, 0.014, 0.01);
-    // the hero housing pops on every change and glints on the downbeats in between (the biggest object never sits still)
-    this.heroPopT = [T.hMB, T.nameA, T.name, T.free, T.open, T.capVal, T.clkVal, T.swEnd, T.fast, T.slow, T.full, T.back];
-    this.heroT = [0.04, ...this.heroPopT, T.video, bs[8]!, bs[12]!, bs[18]!, bs[19]!];
+    // the hero housing pops on every change and glints on the downbeats in between (the biggest object never sits still); three heartbeats on the beats before DELAYED (the one lull of the piece)
+    this.heroPopT = [T.hMB, T.nameA, T.name, T.free, T.open, T.capVal, T.clkVal, T.swEnd, T.fast, T.slow, T.full, T.back, bs[45]!, bs[46]!, bs[47]!];
+    this.heroT = [0.04, T.lt - P, T.lt - P / 2, ...this.heroPopT, T.video, bs[8]!, bs[12]!, bs[18]!, bs[19]!];
   }
 
   // ------------------------------------------------------------------ camera, heat
@@ -240,7 +244,7 @@ export default class DeskDiveShort extends Board {
     zoom += 0.003 * Math.pow(0.5, (f.barPhase * 4 * this.P) / 0.1);
     return { zoom, shake: [sx, sy], flash };
   }
-  override housings(): [number, number, number, number][] { return [[SX0, HHY, SW, HHH], [SX0, BHY, SW, BHH]]; }
+  override housings(): [number, number, number, number][] { return [[SX0, HHY, SW, HHH], [SX0, BHY, SW, BHH], [SX0, STY, SW, STH]]; }
 
   // ------------------------------------------------------------------ the board
   override draw(c: C, f: Frame) {
@@ -248,6 +252,9 @@ export default class DeskDiveShort extends Board {
     this.housing(c);
     this.header(c, t);
     this.heroPanel(c, t, f);
+    // the HUD pill is the project's real interface, recreated from the README demo: say so while it is up (a tab on the pill's lower edge, in the board's own plane so it tilts with the housing)
+    const pa = clamp((t - (this.T.pill! - 0.1)) / 0.15) * clamp((this.T.pillBack! - 0.05 - t) / 0.15);
+    if (pa > 0) this.chip(c, 'HUD RECREATED FROM README DEMO', SX0 + SW - 12, HHY + HHH - 4, { col: INK, fill: AMBER, line: GOLD, a: pa, size: 24 });
     this.rows(c, t, f);
     this.drawGlows(c, t);
     this.strip(c, t);
@@ -293,8 +300,8 @@ export default class DeskDiveShort extends Board {
   }
 
   /** an outlined mono chip, its right edge at x, vertically centred on y (28 px text) */
-  chip(c: C, s: string, x: number, y: number, o: { col?: string; line?: string; fill?: string; a?: number } = {}) {
-    const size = 28, sp = 2, w = measure(s, MONOB, size, sp) + 32, h = 44;
+  chip(c: C, s: string, x: number, y: number, o: { col?: string; line?: string; fill?: string; a?: number; size?: number } = {}) {
+    const size = o.size ?? 28, sp = size >= 28 ? 2 : 1.5, w = measure(s, MONOB, size, sp) + 32, h = size >= 28 ? 44 : size + 14;
     c.save(); if (o.a !== undefined) c.globalAlpha *= o.a;
     rr(c, x - w, y - h / 2, w, h, 12);
     if (o.fill) { c.fillStyle = o.fill; c.fill(); }
@@ -406,11 +413,12 @@ export default class DeskDiveShort extends Board {
     let m = w(this.act[k]![0], this.act[k]![1]);
     if (k >= 1 && (r & 1) === 0) m = Math.max(m, w(this.TC[k - 1]! - 0.15, this.TC[k - 1]! + 1.1));
     m = Math.max(m, clamp((t - (T.dsSt! + 0.6)) / 0.5) * clamp((T.full! - 0.1 - t) / 0.4));
+    if (r <= 2) m = Math.max(m, clamp((t - (T.br0! - 0.25)) / 0.25) * clamp((this.E - 1.6 - t) / 0.4));   // the brand rows of the end card are lit
     return m;
   }
   cellCol(it: Item, k: number, isB: boolean, col: number, t: number): string {
     const T = this.T;
-    if (t >= T.full!) return BONE;
+    if (t >= T.full!) return k === 0 && !isB && t >= T.back! ? AMBER : BONE;   // the end card: TOOL MAN in amber, the other brand rows in bone
     if (isB) return k === 4 ? (t >= T.dsSt! - 1.4 ? RED : t >= T.dsTok! - 0.6 ? AMBER : BONE) : t >= it.tSt - 0.6 ? it.col : BONE;
     if (col >= COLS - it.value.length) return t >= it.tSt + 0.05 ? it.col : BONE;
     return BONE;
@@ -428,8 +436,8 @@ export default class DeskDiveShort extends Board {
         if (isB && col === 0) continue;
         drawFlap(c, this.cells[r]![col]!, t, BX0 + col * PXC + jx, y + jy, st, this.cellCol(it, k, isB, col, t));
       }
-      const base = 0.5 - 0.16 * clamp((t - it.tSt) / 0.3);   // a row whose verdict has landed dims less: its colour stays at strength
-      const a = (base + 0.14 * this.noiseK(t)) * (1 - this.rowLit(r, t));
+      const base = 0.5 - 0.16 * clamp((t - it.tSt) / 0.3) * (1 - clamp((t - (this.E - 1.3)) / 0.8));   // a row whose verdict has landed dims less: its colour stays at strength (and the reboot gives the 0.5 back, so the loop seam does not step)
+      const a = (base + 0.22 * this.noiseK(t)) * (1 - this.rowLit(r, t));
       if (a > 0.01) { c.fillStyle = `rgba(10,10,12,${a})`; rr(c, SX0 + 8, y - 5, SW - 16, CH + 10, 12); c.fill(); }
       if (isB) this.lamp(c, t, BX0, y + jy, it, pulse, k);
     }
@@ -490,7 +498,7 @@ export default class DeskDiveShort extends Board {
       line(k === 1 ? 'i9-14900KF + RTX 4090 · P50 WHERE STATED' : 'DEEPSEEK 1ST TOKEN: API TEST, MEDIAN OF 5', y + 90, 32, BONE, 1);
     } else {   // the size footnote (the project's figure is for the Linux x86_64 binary) and the URL
       c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 2; rr(c, x + 1, y + 1, w - 2, h - 2, 16); c.stroke();
-      line('ABOUT 17 MB = THE LINUX BINARY (README)', y + 46, 32, rgb(BONE, 0.92), 1);
+      line('ABOUT 17 MB = V0.3.0 LINUX BINARY (README)', y + 46, 32, rgb(BONE, 0.92), 1);
       line('GITHUB.COM/LYMVISTA/DESKDIVE', y + 90, 32, rgb(ASH, 1), 3);
     }
   }
@@ -540,9 +548,6 @@ export default class DeskDiveShort extends Board {
   // ------------------------------------------------------------------ on top: captions, chips, subscribe
   override top(c: C, f: Frame) {
     const t = f.t, T = this.T;
-    // the HUD pill is the project's real interface, recreated from the README demo: say so while it is up
-    const pa = clamp((t - (T.pill! - 0.1)) / 0.15) * clamp((T.pillBack! - 0.05 - t) / 0.15);
-    if (pa > 0) this.chip(c, 'HUD RECREATED FROM README DEMO', SX0 + SW - 12, HHY + HHH + 12, { col: INK, fill: AMBER, line: GOLD, a: pa });
     this.captions(c, t, SCX, CAP_Y);
     if (t >= T.sub0!) subscribe(c, t, T.sub0!, T.sub1!, { x: SCX, y: 790, s: 1.0, dark: true });
   }
