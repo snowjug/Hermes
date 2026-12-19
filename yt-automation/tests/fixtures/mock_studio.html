@@ -73,13 +73,17 @@
 
 <ytcp-video-share-dialog hidden><h2 id="share-title">Video published</h2><div id="close-button">Close</div></ytcp-video-share-dialog>
 <ytcp-uploads-still-processing-dialog hidden><div id="close-button">Close</div></ytcp-uploads-still-processing-dialog>
+<!-- Studio's notice for a Schedule/Publish click made before the content checks are done: it does not schedule. -->
+<tp-yt-paper-dialog id="checking-modal" hidden><h2>We’re still checking your content</h2><p>We recommend taking another look. Come back before your video is published on Dec 19, 2026 to make sure there are no issues.</p><div id="got-it" role="button">Got it</div></tp-yt-paper-dialog>
 
 <script>
   const $ = (s) => document.querySelector(s);
   const state = { step: 0, kids: null, visibility: null, scheduled: false };
   const radios = (group) => document.querySelectorAll(group);
   const query = new URLSearchParams(location.search);
-  // ?confirm=share (default) | processing | closes | none: what the page does after the final click.
+  // ?confirm=share (default) | processing | closes | none | checking: what the page does after the final click.
+  // 'checking' answers the first click (made while the checks run, or any first click) with Studio's "still checking
+  // your content" notice and schedules nothing; the second click, after Got it, is answered like 'share'.
   // ?label=Publish forces a misleading final-button label.
   const refreshLabel = () => {
     $('#done-button').textContent = query.get('label') ||
@@ -95,6 +99,8 @@
     label.textContent = 'Uploading 0% ...';
     setTimeout(() => label.textContent = 'Uploading 57% ... 1 minute left', 1500);
     setTimeout(() => label.textContent = 'Upload complete ... Processing will begin shortly', 4000);
+    setTimeout(() => label.textContent = 'Processing up to HD ... 3 minutes left', 5000);
+    setTimeout(() => { label.textContent = 'Checks complete. No issues found.'; state.checksDoneAt = Date.now(); }, 8000);
   });
 
   document.querySelectorAll('tp-yt-paper-radio-button').forEach((r) => r.addEventListener('click', () => {
@@ -127,6 +133,13 @@
 
   $('#done-button').addEventListener('click', () => {
     if (!state.kids) { alert('audience not set'); return; }
+    const mode = query.get('confirm') || 'share';
+    state.clicks = (state.clicks || 0) + 1;
+    if (mode === 'checking' && state.clicks === 1) {
+      localStorage.setItem('mockStudioFirstClickChecksDone', state.checksDoneAt ? '1' : '0');
+      $('#checking-modal').hidden = false;
+      return;
+    }
     const result = {
       title: state.title,
       description: state.description,
@@ -138,9 +151,10 @@
       time: $('#time').value,
       thumbnail: state.thumbnail || null,
       altered: state.altered || false,
+      clicks: state.clicks,
+      checksDone: !!state.checksDoneAt,
     };
     localStorage.setItem('mockStudioResult', JSON.stringify(result));
-    const mode = query.get('confirm') || 'share';
     if (mode === 'none') return;  // Studio swallows the click: the dialog just stays
     $('#dialog').hidden = true;
     if (mode === 'closes') return;
@@ -148,6 +162,7 @@
     $('#share-title').textContent = state.scheduled ? 'Video scheduled' : 'Video published';
     $('ytcp-video-share-dialog').hidden = false;
   });
+  $('#got-it').addEventListener('click', () => { $('#checking-modal').hidden = true; });
   document.querySelectorAll('#close-button').forEach((button) => button.addEventListener('click', () => {
     if (button.classList.contains('dialog-x')) {  // a robot must never click this: it throws the wizard away
       localStorage.setItem('mockStudioXClicked', '1');

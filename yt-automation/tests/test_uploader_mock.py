@@ -94,6 +94,24 @@ def test_private_draft_and_the_old_still_processing_dialog(tmp_path):
     assert r["visibility"] == "PRIVATE" and r["scheduled"] is False and r["kids"] == "VIDEO_MADE_FOR_KIDS_MFK"
 
 
+def test_the_final_click_waits_until_studio_has_finished_its_content_checks(tmp_path):
+    """A click made while Studio still shows 'Processing ...' only gets the 'still checking' notice, not a schedule."""
+    url, r = run(tmp_path, **upload_kw())
+    assert url == "https://youtu.be/MOCK123"
+    assert r["checksDone"] is True and r["clicks"] == 1
+
+
+def test_a_still_checking_notice_is_dismissed_and_the_click_is_repeated(tmp_path):
+    """Studio's first answer is the 'We're still checking your content ... Got it' notice and nothing is scheduled."""
+    cfg = browser_cfg("?confirm=checking")
+    url, r = run(tmp_path, "?confirm=checking",
+                 **upload_kw(schedule_at=datetime(2026, 9, 28, 18, 0, tzinfo=IST).astimezone(timezone.utc)))
+    assert url == "https://youtu.be/MOCK123"
+    assert r["clicks"] == 2 and r["scheduled"] is True  # the second click was the one that scheduled it
+    assert stored(tmp_path, cfg, "mockStudioFirstClickChecksDone") == 1  # and it waited for the checks first
+    assert stored(tmp_path, cfg, "mockStudioXClicked") is None
+
+
 def test_a_wizard_that_just_closes_counts_as_confirmed_and_debug_shots_cover_every_step(tmp_path, monkeypatch):
     monkeypatch.setenv("YTAUTO_DEBUG_SHOTS", "1")
     url, r = run(tmp_path, "?confirm=closes", **upload_kw())

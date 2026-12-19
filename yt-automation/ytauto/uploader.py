@@ -69,6 +69,13 @@ SEL = {
 LIMIT_PATTERNS = re.compile(r"daily upload limit|upload limit reached|limit reached", re.I)
 # What Studio's confirmation dialog says after the final click: "Video published", "Video scheduled", ...
 CONFIRMED = re.compile(r"video\s+(published|scheduled|saved|updated)|\b(published|scheduled)\b", re.I)
+# The confirmation as a dialog's own first words. Studio's share dialog is a custom element that Playwright may not
+# count as visible, so the broader dialog scan below matches on this stricter form.
+CONFIRMED_HEAD = re.compile(r"^\s*video\s+(published|scheduled|saved|updated)\b", re.I)
+# Clicking Schedule/Publish while Studio is still running its content checks opens this notice instead of confirming.
+STILL_CHECKING = re.compile(r"still checking your content", re.I)
+# The wizard's footer label while the file is uploading, processing or being checked.
+CHECKS_BUSY = re.compile(r"uploading|processing|checking|\d+\s*%|queued|waiting|starting|preparing", re.I)
 
 STUDIO_ORIGIN = "https://studio.youtube.com"
 CONTENT_TABS = ("short", "upload")  # Studio's names for the Shorts and Videos tabs of the Content list
@@ -277,6 +284,30 @@ def _wait_upload_finished(page, timeout_s: float, draft: bool = False) -> str:
             return "draft: no upload in progress"
         time.sleep(1 if draft else UPLOAD_POLL_S)
     raise UploadError(f"upload did not finish within {timeout_s:.0f}s (last status: {last!r})")
+
+
+def _wait_checks(page, timeout_s: float) -> str:
+    """After the file is in: wait until the wizard's footer label stops saying uploading / processing / checking.
+
+    Studio answers a Schedule or Publish click made earlier with its 'still checking your content' notice and does
+    not schedule the video. An empty label (a draft that has nothing running) or the timeout ends the wait without
+    an error: the final click and its confirmation check decide what happens next."""
+    start = time.monotonic()
+    last = ""
+    while time.monotonic() - start < timeout_s:
+        text = _progress_text(page)
+        if text != last:
+            log.info("studio progress: %s", text)
+            last = text
+        if LIMIT_PATTERNS.search(text):
+            raise UploadError(f"YouTube refused the upload: {text}")
+        if text and not CHECKS_BUSY.search(text):
+            return text
+        if not text and time.monotonic() - start >= DRAFT_IDLE_S:
+            return "no progress label: nothing is running"
+        time.sleep(UPLOAD_POLL_S)
+    log.warning("studio still shows %r after %.0f s: continuing with the final click", last, timeout_s)
+    return last
 
 
 def _studio_date(dt: datetime) -> str:
@@ -764,27 +795,71 @@ def _wait_enabled(page, button, timeout_ms: int) -> None:
         page.wait_for_timeout(1000)
 
 
+def _visible_dialog_texts(page) -> list[str]:
+    """The text of every dialog with a box on screen. Reads the DOM directly (like the page dump), because Studio's
+    share dialog is a custom element that Playwright's visibility check can miss while the dialog is plainly open."""
+    try:
+        return page.evaluate(
+            "() => Array.from(document.querySelectorAll('[role=dialog], ytcp-video-share-dialog, tp-yt-paper-dialog'))"
+            ".filter(e => e.getClientRects().length).map(e => (e.innerText || '').replace(/\\s+/g, ' ').trim())") or []
+    except Exception as exc:  # noqa: BLE001 - a page that is navigating has no dialogs to read
+        log.debug("dialog scan failed: %s", exc)
+        return []
+
+
+def _dismiss_checking_modal(page) -> bool:
+    """Studio answers an early Schedule/Publish click with 'We're still checking your content ... Got it'. Press Got it
+    (the only button on that notice) so the wizard is usable again. True when the notice was there."""
+    if not any(STILL_CHECKING.search(text) for text in _visible_dialog_texts(page)):
+        return False
+    for dialog in page.locator("tp-yt-paper-dialog, [role=dialog]").locator("visible=true").all():
+        try:
+            if STILL_CHECKING.search(dialog.inner_text(timeout=1500)):
+                got_it = re.compile(r"^\s*Got it\s*$", re.I)
+                button = dialog.get_by_role("button", name=got_it).first
+                if not button.count():
+                    button = dialog.get_by_text(got_it).first
+                button.click(timeout=5000)
+                log.info("studio showed 'still checking your content': pressed Got it")
+                page.wait_for_timeout(1000)
+                return True
+        except Exception as exc:  # noqa: BLE001 - try the next dialog
+            log.debug("could not press Got it: %s", exc)
+    return False
+
+
 def _confirmation_now(page) -> str | None:
     """What Studio shows right now as proof of the final click, if anything."""
     for sel in SEL["share_dialog"]:
         dialog = page.locator(sel).locator("visible=true").first
         if dialog.count():
             text = studio.clean(dialog.inner_text(timeout=2000))
-            if CONFIRMED.search(text):
+            if CONFIRMED.search(text) and not STILL_CHECKING.search(text):
                 return f"Studio says {text[:60]!r}"
     if _visible(page, SEL["processing_dialog"]) is not None:
         return "Studio shows its 'still processing' dialog"
+    for text in _visible_dialog_texts(page):
+        if CONFIRMED_HEAD.search(text) and not STILL_CHECKING.search(text):
+            return f"Studio says {text[:60]!r}"
     return None
 
 
-def _wait_confirmation(page, done, timeout_s: float) -> str | None:
-    """After the final click: what Studio shows as proof, or None when nothing came within `timeout_s`."""
+def _wait_confirmation(page, done, timeout_s: float, state: dict | None = None) -> str | None:
+    """After the final click: what Studio shows as proof, or None when nothing came within `timeout_s`.
+
+    `state["modal"]` is set when Studio's 'still checking your content' notice had to be dismissed on the way."""
     deadline = time.monotonic() + timeout_s
     gone_since: float | None = None
     while True:
         _check_signed_in(page)
         try:
             seen = _confirmation_now(page)
+            if seen is None and _dismiss_checking_modal(page):
+                if state is not None:
+                    state["modal"] = True
+                # the notice replaced the confirmation: give Studio a moment to show the real one, then let the
+                # caller press the button again
+                deadline = min(deadline, time.monotonic() + 8)
         except Exception as exc:  # noqa: BLE001 - a dialog that closes mid-read is not a reason to give up
             log.debug("confirmation probe failed: %s", exc)
             seen = None
@@ -861,8 +936,19 @@ def _final_click(page, scope, shots: Path, step_ms: int, confirm_s: float, expec
         raise UploadUnconfirmed(f"the final click raised {type(exc).__name__}: "
                                 f"{(str(exc).splitlines() or [''])[0][:200]}", evidence) from exc
     evidence.append(_shot(page, shots, "final-1-after-click", stamp=True))
+    state: dict = {}
     try:
-        seen = _wait_confirmation(page, done, confirm_s)
+        seen = _wait_confirmation(page, done, confirm_s, state)
+        if seen is None and state.get("modal"):
+            # Studio's 'still checking your content' notice swallowed the click (it was made before the checks were
+            # done); with the notice dismissed the same button works, so press it once more.
+            try:
+                _wait_enabled(page, done, step_ms)
+                done.click()
+                evidence.append(_shot(page, shots, "final-1b-second-click", stamp=True))
+                seen = _wait_confirmation(page, done, confirm_s, state)
+            except UploadError:
+                seen = None
     except Exception as exc:  # noqa: BLE001 - signed out, page closed, ...
         evidence.append(_shot(page, shots, "final-2-after-wait", stamp=True))
         raise UploadUnconfirmed(f"lost the page after the final click ({type(exc).__name__}: "
@@ -1017,6 +1103,10 @@ def upload(
                     url = f"https://youtu.be/{draft_id}"
                 if not url:
                     raise UploadError("Studio showed no video link")
+
+            with _step(page, shots_dir, "wait-checks"):
+                checks = _wait_checks(page, float(cfg.get("checks_timeout_seconds") or 600))
+                log.info("content checks: %s", checks)
 
             with _step(page, shots_dir, "save"):
                 _final_click(page, scope, shots_dir, step_ms, confirm_s, _expected_button(visibility, schedule_at))

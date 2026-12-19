@@ -55,7 +55,8 @@ DEFAULTS: dict[str, Any] = {
         "slow_mo_ms": 120,
         "step_timeout_seconds": 90,
         "upload_timeout_minutes": 90,
-        "confirm_timeout_seconds": 60,
+        "confirm_timeout_seconds": 120,
+        "checks_timeout_seconds": 600,
     },
     "verify": {
         "list_timeout_seconds": 40,  # how long Studio's Content list may take to show its rows
