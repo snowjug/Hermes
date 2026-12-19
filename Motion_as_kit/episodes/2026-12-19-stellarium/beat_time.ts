@@ -51,8 +51,8 @@ export function timeState(P: Plate, t: number): { st: SkyState; tpos: number; ye
   st.pitch = lerp(lerp(sk.alt, 8 + 1.2 * (t - k.t0), settle), 40, turn);
   st.fpx = lerp(820, 700, turn);
   st.glow = 1;
-  const open = clamp((t - k.t0) / 0.6);
-  st.maskR = open < 1 ? lerp(344, 2400, ease.outExpo(open)) : 0;
+  const open = clamp((t - (k.t0 + 0.08)) / 0.5);
+  st.maskR = open < 1 ? lerp(344, 2400, ease.inOutCubic(open)) : 0;
   return { st, tpos, years };
 }
 

@@ -47,8 +47,8 @@ for i, (w, r) in enumerate((("anywhere", 1.0), ("earth", 1.12))):
 tf = L[1] - 0.2
 H(tf, "whoosh_long", g("whoosh_long", 0), rate=0.9)
 bed("scan_sweep", L[1] + 0.1, L[1] + 1.6, g("scan_sweep", -2), fin=0.1, fout=0.4)                    # the ring draws
-S.ticks(L[1] + 0.6, L[1] + 0.6 + 9 * 0.045, 10, "ui_tick", g("ui_tick", 1), 0.9, 1.3)              # STELLARIUM, letter by letter
-tl = L[1] + 1.05
+S.ticks(L[1] + 0.7, L[1] + 0.7 + 9 * 0.045, 10, "ui_tick", g("ui_tick", 1), 0.9, 1.3)              # STELLARIUM, letter by letter
+tl = L[1] + 1.35
 H(tl, "impact_small", g("impact_small", -3))
 H(tl, "sub_drop", g("sub_drop", -3))
 H(tl + 0.02, "glass_chime_mid", g("glass_chime_mid", -2), take=2)                                  # E6: the name lands

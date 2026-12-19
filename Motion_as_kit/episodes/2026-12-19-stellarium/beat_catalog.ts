@@ -95,7 +95,7 @@ export function drawCatalog(P: Plate, c: C, t: number) {
   // the big numbers on the left: 600,000 -> 1.8 GB -> 220 million, each counting up as it lands
   const commas = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const big = (fin: string, make: (p: number) => string, sub: string, t0: number, t1: number, col: string) => {
-    const u = ease.outCubic(clamp((t - t0) / 0.4)) * (1 - clamp((t - t1) / 0.3));
+    const u = ease.outCubic(clamp((t - t0) / 0.4)) * (1 - clamp((t - t1) / 0.15));
     if (u <= 0.01) return;
     const p = ease.outExpo(clamp((t - t0) / 0.95)), sz = Math.min(200, (840 * 100) / measure(fin, SERIF, 100));
     c.save(); c.globalAlpha = u; c.translate(0, (1 - u) * 24);
@@ -106,7 +106,7 @@ export function drawCatalog(P: Plate, c: C, t: number) {
   };
   big('\u2248 600,000', (p) => `\u2248 ${commas(Math.round(600000 * p))}`, 'STARS IN THE DEFAULT CATALOGUE', k.tBig - 0.05, k.rows[4]! - 0.1, GOLD);
   big('1.8 GB', (p) => `${(1.8 * p).toFixed(1)} GB`, 'THE BIGGEST OPTIONAL STAR CATALOGUE', k.tGig - 0.05, k.t200 - 0.05, ICE);
-  big('\u2248 220,000,000', (p) => `\u2248 ${commas(Math.round(220000000 * p))}`, 'STARS WITH ALL FIVE \u00B7 SITE: 220 MILLION+', k.t200, 1e9, GOLD);
+  big('\u2248 220,000,000', (p) => `\u2248 ${commas(Math.round(220000000 * p))}`, 'STARS WITH ALL FIVE \u00B7 SITE: 220 MILLION+', k.t200 + 0.08, 1e9, GOLD);
   // footnotes
   const fa = clamp((t - k.rows[3]!) / 0.5);
   tagText(c, '4 DEFAULTS = 587,000 (CONFIG) \u00B7 THE SITE SAYS \u201COVER 600,000\u201D', 96, 796, { size: 22, col: ASH, a: 0.95 * fa, sp: 1.2 });

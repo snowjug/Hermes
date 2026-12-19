@@ -31,6 +31,35 @@ type C = CanvasRenderingContext2D;
 /** one meteor across the opening sky, before the date starts to roll back (below the date readout) */
 const HOOK_METEOR: Meteor = { t0: 0.5, x0: 1500, y0: 270, x1: 700, y1: 640, trail: 720, w: 5, dur: 0.55 };
 
+interface Wisp { pts: [number, number][]; r: number; col: string; al: number; dark: boolean }
+let WISPS: Wisp[] | null = null;
+/** the nebula's filaments: a fixed set of curved chains of soft blobs around M42 (offsets in degrees from the core), drawn by the channel */
+function nebulaWisps(): Wisp[] {
+  if (WISPS) return WISPS;
+  const out: Wisp[] = [];
+  const flow = (x: number, y: number) => TAU * (0.5 + 0.5 * Math.sin(x * 2.6 + 1.3 * Math.cos(y * 3.1)) * Math.cos(y * 2.2 - x * 1.4));
+  for (let i = 0; i < 170; i++) {
+    const h1 = hash(i * 1.37), h2 = hash(i * 2.11 + 5), h3 = hash(i * 3.73 + 9), h4 = hash(i * 5.19 + 2);
+    const a0 = h1 * TAU, rad = 0.04 + 0.5 * h2 * h2;
+    let x = Math.cos(a0) * rad * 0.9, y = Math.sin(a0) * rad * 0.7 + 0.05;
+    const pts: [number, number][] = [];
+    const n = 7 + Math.floor(h3 * 5), step = 0.028 + 0.04 * h4;
+    for (let j = 0; j < n; j++) { pts.push([x, y]); const th = flow(x, y) + h3 * 2; x += Math.cos(th) * step; y += Math.sin(th) * step; }
+    const rr = Math.hypot(pts[0]![0], pts[0]![1]);
+    const col = rr < 0.14 ? '#FFB4D4' : rr < 0.32 ? '#E0589E' : rr < 0.5 ? '#9A62D4' : '#4D7CD8';
+    out.push({ pts, r: 0.035 + 0.07 * h4, col, al: 0.07 * (1 - rr / 0.9) + 0.02, dark: false });
+  }
+  for (let i = 0; i < 7; i++) {
+    const h1 = hash(i * 7.7 + 40), h2 = hash(i * 4.4 + 41), h3 = hash(i * 9.1 + 42);
+    let x = (h1 - 0.5) * 0.3, y = (h2 - 0.5) * 0.3 - 0.08;
+    const pts: [number, number][] = [];
+    for (let j = 0; j < 9; j++) { pts.push([x, y]); const th = flow(x, y) + h3 * 3; x += Math.cos(th) * 0.045; y += Math.sin(th) * 0.045; }
+    out.push({ pts, r: 0.05 + 0.04 * h3, col: '#0A0418', al: 0.3, dark: true });
+  }
+  WISPS = out;
+  return out;
+}
+
 export default class StellariumVideo extends Stage {
   data!: SkyData;
   sky!: SkyRenderer;
@@ -103,6 +132,11 @@ export default class StellariumVideo extends Stage {
       st.yaw = 205; st.pitch = 30; st.fpx = 720;
     } else {
       st.yaw = 0; st.pitch = 38; st.fpx = 700;
+    }
+    // a whip-pan into each new place (a fast yaw swing that settles) instead of a plain cut
+    if (site !== SITES.atacama) {
+      const w = 1 - ease.outCubic(clamp((t - (site === SITES.maunakea ? tAny : tEarth) + 0.04) / 0.4));
+      st.yaw += 70 * w; st.fpx *= 1 + 0.12 * w;
     }
     return { st, site };
   }
@@ -198,10 +232,11 @@ export default class StellariumVideo extends Stage {
   }
   override post(f: Frame): PostOverrides {
     const t = f.t, o: PostOverrides = { bloom: 0.62, bloomThreshold: 1.0, bloomKnee: 0.55, bloomRadius: 0.8, halation: 0.07, grain: 0.03, vignette: 0.4, ca: 0.8 };
-    // the cuts: a short flash and a small punch-in on the beats that matter, a tap of shake on the two stamps; nothing more often than every 2 seconds
+    // the cuts: a very short, faint flash and a small punch-in on the beats that matter (the flash is additive in linear light: 0.02 is already a dark grey), a tap of shake on the stamps
     let flash = 0, zoom = 1;
-    const FL: [number, number][] = [[this.L[1]!, 0.05], [this.L[2]!, 0.07], [this.L[6]!, 0.04], [this.L[9]!, 0.05]];
-    for (const [b, a] of FL) { const d = (t - b) / 0.2; if (d >= 0 && d < 1) { flash = Math.max(flash, a * (1 - d) * (1 - d)); zoom = Math.max(zoom, 1 + 0.02 * (1 - d) * (1 - d)); } }
+    const FL: [number, number][] = [[this.L[1]!, 0.02], [this.L[6]!, 0.015], [this.L[9]!, 0.02]];
+    for (const [b, a] of FL) { const d = (t - b) / 0.16; if (d >= 0 && d < 1) flash = Math.max(flash, a * (1 - d) * (1 - d)); }
+    for (const b of [this.L[1]!, this.L[2]!, this.L[6]!, this.L[9]!]) { const d = (t - b) / 0.2; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.02 * (1 - d) * (1 - d)); }
     for (const b of this.L.slice(3, 9)) { const d = (t - b) / 0.3; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.014 * (1 - d) * (1 - d)); }
     // the music's hit at 84.3 (bar 36): the title lands with a punch
     { const d = (t - (0.3 + 35 * 2.4)) / 0.32; if (d >= 0 && d < 1) zoom = Math.max(zoom, 1 + 0.022 * (1 - d) * (1 - d)); }
@@ -237,17 +272,47 @@ export default class StellariumVideo extends Stage {
     c.restore();
     return cx - x;
   }
+  /** a small wireframe globe (orthographic) turned to the observer's place: the pins are the three sites of the hook */
+  globe(c: C, cx: number, cy: number, R: number, lam0: number, phi0: number, pins: Site[], cur: Site, a: number) {
+    const D = Math.PI / 180, p0 = phi0 * D;
+    const proj = (lat: number, lon: number): [number, number, number] => {
+      const ph = lat * D, dl = (lon - lam0) * D;
+      return [R * Math.cos(ph) * Math.sin(dl), -R * (Math.cos(p0) * Math.sin(ph) - Math.sin(p0) * Math.cos(ph) * Math.cos(dl)), Math.sin(p0) * Math.sin(ph) + Math.cos(p0) * Math.cos(ph) * Math.cos(dl)];
+    };
+    c.save(); c.globalAlpha = a; c.translate(cx, cy);
+    c.fillStyle = 'rgba(4,8,24,0.55)'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill();
+    c.strokeStyle = rgb(ASH, 0.45); c.lineWidth = 1.4;
+    const line = (pts: [number, number, number][]) => { c.beginPath(); let pen = false; for (const [x, y, z] of pts) { if (z <= 0) { pen = false; continue; } if (pen) c.lineTo(x, y); else c.moveTo(x, y); pen = true; } c.stroke(); };
+    for (let lon = -180; lon < 180; lon += 30) { const pts: [number, number, number][] = []; for (let lat = -90; lat <= 90; lat += 5) pts.push(proj(lat, lon)); line(pts); }
+    for (let lat = -60; lat <= 60; lat += 30) { const pts: [number, number, number][] = []; for (let lon = -180; lon <= 180; lon += 5) pts.push(proj(lat, lon)); line(pts); }
+    c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
+    for (const s of pins) {
+      const [x, y, z] = proj(s.lat, s.lon);
+      if (z <= 0) continue;
+      const on = s === cur;
+      c.fillStyle = on ? GOLD : rgb(ASH, 0.9); c.beginPath(); c.arc(x, y, on ? 6.5 : 4, 0, TAU); c.fill();
+      if (on) { c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 13, 0, TAU); c.stroke(); }
+    }
+    c.restore();
+  }
   drawHook(c: C, t: number) {
     const { site } = this.hookState(t);
     const a = 0.35 + 0.65 * clamp(t / 0.3);
     tagText(c, 'OBSERVER', 96, 86, { size: 20, col: ASH, a: 0.9 * a });
     c.save(); c.globalAlpha = a;
-    const tCut = site === SITES.atacama ? 0 : site === SITES.maunakea ? this.s('anywhere') - 0.04 : this.s('earth') - 0.04;
+    const tAny = this.s('anywhere') - 0.04, tEarth = this.s('earth') - 0.04;
+    const tCut = site === SITES.atacama ? 0 : site === SITES.maunakea ? tAny : tEarth;
     const u = clamp((t - tCut) / 0.28);
     const name = site.name.slice(0, Math.ceil(site.name.length * (tCut === 0 ? 1 : u)));
     txt(c, name, 96, 132, 44, SERIFI, BONE);
     tagText(c, `${fmtLat(site.lat)}  ${fmtLon(site.lon)}`, 96, 174, { size: 24, col: GOLD, a: 0.95 });
     c.restore();
+    // the globe turns to each place as the sky changes
+    const sites = [SITES.atacama!, SITES.maunakea!, SITES.lapalma!], cuts = [0, tAny, tEarth];
+    const idx = t >= tEarth ? 2 : t >= tAny ? 1 : 0, prev = sites[Math.max(0, idx - 1)]!, cur = sites[idx]!;
+    const m = idx === 0 ? 1 : ease.inOutCubic(clamp((t - cuts[idx]!) / 0.7));
+    let dl = cur.lon - prev.lon; while (dl > 180) dl -= 360; while (dl < -180) dl += 360;
+    this.globe(c, 96 + 74, 292, 74, prev.lon + dl * m, lerp(prev.lat, cur.lat, m), sites, cur, a);
     const t0 = this.rewindT0(), land = this.e('born');
     const hx = 1920 - 96, DS = 84;
     // the flare of the opening meteor, drawn over the sky
@@ -282,23 +347,26 @@ export default class StellariumVideo extends Stage {
       for (const [s, a] of lab4) txt(c, s, cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30) + 13, 38, SERIFI, s === 'N' ? GOLD : BONE, 'center');
       c.restore();
     }
-    // the title lockup on the left (6.9 -> the ride)
+    // the title lockup on the left (6.9 -> the ride): per-letter mask reveal with tracking-in and a small overshoot
     const tt = t - this.L[1]!;
-    const out = clamp((t - (this.s('eyes') - 0.5)) / 0.7);
+    const out = clamp((t - (this.s('eyes') - 0.75)) / 0.45);
     const A = clamp(tt / 0.3) * (1 - out);
     if (A > 0.01) {
-      const name = 'STELLARIUM', size = 88, sp = 9;
+      const name = 'STELLARIUM', size = 108, sp = 9, by = 570;
+      const tw = measure(name, SERIF, size, sp) - sp;
       c.save(); c.font = font(SERIF, size); c.textBaseline = 'alphabetic'; c.letterSpacing = `${sp}px`;
       let x = 96;
       for (let i = 0; i < name.length; i++) {
         const ch = name[i]!, w = measure(ch, SERIF, size, sp);
-        const u = clamp((tt - 0.55 - i * 0.045) / 0.45), e = ease.outCubic(u);
-        c.save(); c.globalAlpha = A * e;
+        const u = clamp((tt - 0.5 - i * 0.045) / 0.55), e = ease.outBack(u, 1.4), spread = (1 - ease.outCubic(u)) * (i - 4.5) * 16;
+        c.save();
+        c.beginPath(); c.rect(x - 14 + spread, by - size * 0.86, w + 28, size * 1.02); c.clip();
+        c.globalAlpha = A * clamp(u * 2.5);
         c.fillStyle = BONE; c.shadowColor = rgb(GOLD, 0.35 * (1 - u)); c.shadowBlur = 30 * (1 - u);
-        c.fillText(ch, x, 560 + (1 - e) * 40); c.restore(); x += w;
+        c.fillText(ch, x + spread, by + (1 - e) * size * 0.9); c.restore(); x += w;
       }
       c.letterSpacing = '0px'; c.restore();
-      drawLine(c, 100, 596, 100 + 690, 596, ease.outCubic(clamp((tt - 1.0) / 0.9)), GOLD, 2.2, 0.9 * A);
+      drawLine(c, 100, by + 38, 100 + tw, by + 38, ease.outCubic(clamp((tt - 1.0) / 0.9)), GOLD, 2.2, 0.9 * A);
       const chips: [string, number][] = [['FREE', this.s('free', -0.08)], ['OPEN SOURCE', this.s('open', -0.08)], ['GPL-2.0', this.s('planetarium', 0.05)]];
       let cxp = 100;
       for (const [s, t0] of chips) {
@@ -315,10 +383,10 @@ export default class StellariumVideo extends Stage {
       }
       const plat = 'WINDOWS  \u00B7  MACOS  \u00B7  LINUX', pu = clamp((tt - 3.4) / 1.1);
       tagText(c, plat.slice(0, Math.ceil(plat.length * pu)), 100, 722, { size: 22, col: ASH, a: A * clamp(pu * 8) });
-      glint(c, 790, 596, 54, GOLD, 0.9 * A * clamp((tt - 1.7) / 0.3) * (1 - clamp((tt - 2.4) / 0.4)), 0);
+      glint(c, 100 + tw, by + 38, 58, GOLD, 0.9 * A * clamp((tt - 1.7) / 0.3) * (1 - clamp((tt - 2.4) / 0.4)), 0);
       // a second glint sweeps the underline while the disc is still drifting
       const sw = clamp((tt - 3.0) / 1.5);
-      if (sw > 0 && sw < 1) glint(c, 100 + 690 * ease.inOutCubic(sw), 596, 62, GOLD, 0.9 * A * Math.sin(Math.PI * sw), 0);
+      if (sw > 0 && sw < 1) glint(c, 100 + tw * ease.inOutCubic(sw), by + 38, 66, GOLD, 0.9 * A * Math.sin(Math.PI * sw), 0);
     }
     // the zoom ride: the three field-of-view labels as the zoom passes them
     if (ride > 0.3) this.nebula(c, clamp((ride - 0.3) / 0.35));
@@ -341,6 +409,9 @@ export default class StellariumVideo extends Stage {
   nebula(c: C, a: number) {
     const fr = this.fr, ppd = (fr.st.fpx * Math.PI) / 180;
     const at = (ra: number, de: number) => fr.proj(eqVec(ra, de));
+    // everything stays inside the eyepiece circle
+    c.save();
+    if (fr.st.maskR > 0) { c.beginPath(); c.arc(W / 2 + fr.st.cen[0], H / 2 - fr.st.cen[1], fr.st.maskR, 0, TAU); c.clip(); }
     const blobs: [number, number, number, string, number][] = [
       [83.82, -5.39, 0.75, '#5B6BD8', 0.16], [83.82, -5.39, 0.34, '#C23D8E', 0.42], [83.80, -5.42, 0.17, '#FF86B6', 0.55], [83.79, -5.39, 0.07, '#FFF0F5', 0.95],
       [83.90, -5.28, 0.06, '#BFD2FF', 0.6], [83.86, -4.85, 0.30, '#4D7CD8', 0.20], [83.76, -5.55, 0.22, '#9C3BA8', 0.28],
@@ -356,10 +427,39 @@ export default class StellariumVideo extends Stage {
       c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill();
     }
     c.restore();
-    // the Trapezium: four stars in the core
-    const core = at(83.81, -5.39);
-    if (core && ppd > 3000) {
-      for (const [dx, dy, m] of [[0, 0, 1], [0.012, -0.006, 0.8], [-0.01, 0.005, 0.7], [0.004, 0.012, 0.6]] as const) glint(c, core.x + dx * ppd, core.y + dy * ppd, 26 * m, BONE, 0.85 * a * clamp((ppd - 3000) / 3000), 0);
+    // filaments: smoky wisps along a swirling flow field (a procedural stand-in for the nebula's texture, tagged ILLUSTRATION by the footer), plus a few dark lanes
+    const WI = nebulaWisps(), core0 = at(83.82, -5.39);
+    if (core0 && ppd > 120) {
+      const aw = a * clamp((ppd - 120) / 120);
+      c.save(); c.globalCompositeOperation = 'lighter';
+      for (const w of WI) {
+        if (w.dark) continue;
+        for (let j = 0; j < w.pts.length; j++) {
+          const [dx, dy] = w.pts[j]!, px = core0.x + dx * ppd, py = core0.y - dy * ppd, r = w.r * ppd * (0.6 + 0.4 * Math.sin((j / (w.pts.length - 1)) * Math.PI));
+          if (r < 2) continue;
+          const g = c.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, rgb(w.col, w.al * aw)); g.addColorStop(1, rgb(w.col, 0));
+          c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill();
+        }
+      }
+      c.restore();
+      c.save();
+      for (const w of WI) {
+        if (!w.dark) continue;
+        for (let j = 0; j < w.pts.length; j++) {
+          const [dx, dy] = w.pts[j]!, px = core0.x + dx * ppd, py = core0.y - dy * ppd, r = w.r * ppd;
+          const g = c.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, `rgba(10,4,24,${0.5 * aw})`); g.addColorStop(1, 'rgba(10,4,24,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill();
+        }
+      }
+      c.restore();
     }
+    // the Trapezium: four stars in the core (their spacing is exaggerated about five times so they read in the eyepiece)
+    const core = at(83.81, -5.39);
+    if (core && ppd > 150) {
+      for (const [dx, dy, m] of [[0, 0, 1], [0.06, -0.03, 0.8], [-0.05, 0.025, 0.7], [0.02, 0.06, 0.6]] as const) glint(c, core.x + dx * ppd, core.y - dy * ppd, 24 * m, BONE, 0.9 * a * clamp((ppd - 150) / 150), 0);
+    }
+    c.restore();
   }
 }

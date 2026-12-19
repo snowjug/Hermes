@@ -72,8 +72,8 @@ function sceneA(P: Plate, c: C, t: number, k: Ks) {
 // ------------------------------------------------------------------------------------------------ B  the installer
 const FILES: [string, string, number][] = [['ARM64 \u00B7 QT6', 'stellarium-26.3-qt6-arm64.exe', 457224640], ['X64 \u00B7 QT6', 'stellarium-26.3-qt6-win64.exe', 489006448], ['X64 \u00B7 QT5', 'stellarium-26.3-qt5-win64.exe', 501891176]];
 function sceneB(P: Plate, c: C, t: number, k: Ks) {
-  const tIn = k.tWin - 0.15, tOut = k.tGuide - 0.2;
-  const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.25));
+  const tIn = k.tWin - 0.15, tOut = k.tGuide - 0.42;
+  const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.15));
   if (a < 0.01) return;
   c.save(); c.globalAlpha = a; c.translate((1 - ease.outCubic(u(t, tIn, 0.4))) * -50, 0);
   const x = 96, y = 190, w = 880, h = 520;
@@ -124,8 +124,8 @@ function sceneB(P: Plate, c: C, t: number, k: Ks) {
 // ------------------------------------------------------------------------------------------------ C  the guide's warning
 const QUOTE: [string, number][] = [['Stellarium does not compute these effects, and is', 0], ['definitely not usable for detailed planning', 1], ['of your spacecraft missions to the planets.', 1]];
 function sceneC(P: Plate, c: C, t: number, k: Ks) {
-  const tIn = k.tGuide - 0.25, tOut = k.tDates - 0.2;
-  const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.25));
+  const tIn = k.tGuide - 0.22, tOut = k.tDates - 0.32;
+  const a = u(t, tIn, 0.3) * (1 - u(t, tOut, 0.15));
   if (a < 0.01) return;
   c.save(); c.globalAlpha = a;
   const x = 200, y = 230, w = 1520, h = 470;
@@ -163,8 +163,8 @@ const ROWS: { lab: string; sub: string; from: number; to: number; star?: boolean
   { lab: 'URANUS \u00B7 NEPTUNE', sub: '1 ARC-SECOND: 4000 BC \u2192 8000 AD', from: -3999, to: 8000 },
 ];
 function sceneD(P: Plate, c: C, t: number, k: Ks) {
-  const tIn = k.tDates - 0.2, tOut = k.tAsk - 0.2;
-  const a = u(t, tIn, 0.25) * (1 - u(t, tOut, 0.25));
+  const tIn = k.tDates - 0.18, tOut = k.tAsk - 0.32;
+  const a = u(t, tIn, 0.25) * (1 - u(t, tOut, 0.15));
   if (a < 0.01) return;
   c.save(); c.globalAlpha = a;
   const x0 = 220, x1 = 1760, X = (yr: number) => lerp(x0, x1, (yr - Y0) / (Y1 - Y0));
@@ -214,7 +214,7 @@ function absurd(ang: number): [number, number] {
   return [-r * Math.cos(ang), r * Math.sin(ang)];
 }
 function sceneE(P: Plate, c: C, t: number, k: Ks) {
-  const tIn = k.tAsk - 0.2;
+  const tIn = k.tAsk - 0.14;
   const a = u(t, tIn, 0.3);
   if (a < 0.01) return;
   c.save(); c.globalAlpha = a;

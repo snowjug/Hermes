@@ -11,7 +11,7 @@ type C = CanvasRenderingContext2D;
 const RA0 = (8 + 44 / 60 + 41 / 3600) * 15 * D2R, DE0 = (18 + 9 / 60 + 13 / 3600) * D2R; // the script's moveToRaDec("08h44m41s", "+18d09m13s")
 const JD0 = julianDay(2009, 10, 1, 10, 0);
 const DAYS = 250;
-const CHART = { x: 818, y: 120, w: 1006, h: 700 };
+const CHART = { x: 868, y: 120, w: 956, h: 700 };
 const FOCAL = CHART.w / (2 * Math.tan(20 * D2R)); // the script's zoomTo(40, 1): 40 degrees across
 const CODE_PX = 24, CODE_LH = 34, TERM_PX = 24;
 const CODE = [
@@ -97,7 +97,7 @@ export function drawScript(P: Plate, c: C, t: number) {
   const a = clamp((t - k.tAnd + 0.05) / 0.3);
   if (a < 0.01) return;
   // ------------------------------------------------------------ the code window
-  const cx = 96, cy = 150, cw = 690, ch = 350, lh = CODE_LH;
+  const cx = 96, cy = 150, cw = 740, ch = 350, lh = CODE_LH;
   const slide = (1 - ease.outCubic(clamp((t - k.tAnd) / 0.45))) * 40;
   c.save(); c.translate(-slide, 0);
   frame(c, cx, cy, cw, ch, 'myScript.ssc', a);
@@ -144,7 +144,7 @@ export function drawScript(P: Plate, c: C, t: number) {
   c.restore();
 
   // ------------------------------------------------------------ the terminal
-  const ty = 646, th = 150, tw = 690;
+  const ty = 646, th = 150, tw = 740;
   const ta = clamp((t - (k.tDrive - 0.35)) / 0.3);
   if (ta > 0.01) {
     c.save(); c.translate(-(1 - ease.outCubic(ta)) * 40, 0);
@@ -246,7 +246,7 @@ export function drawScript(P: Plate, c: C, t: number) {
       c.restore();
     };
     lab(75, T75, 'DAY 75: RETROGRADE MOTION BEGINS', x + 36, y + 196, 'left');
-    lab(160, T160, 'DAY 160: NORMAL MOTION RETURNS', x + w - 36, y + 128, 'right');
+    lab(160, T160, 'DAY 160: NORMAL MOTION RETURNS', x + w - 36, y + 152, 'right');
     // Mars itself
     const g = c.createRadialGradient(sx(cur[0]), sy(cur[1]), 0, sx(cur[0]), sy(cur[1]), 26);
     g.addColorStop(0, rgb(EMBER, 0.9)); g.addColorStop(1, rgb(EMBER, 0));

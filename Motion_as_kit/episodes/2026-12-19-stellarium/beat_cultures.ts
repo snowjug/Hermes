@@ -46,7 +46,7 @@ export function culturesState(P: Plate, t: number): SkyState {
     lookAt(st, fishCentre(P));
     northUp(st, fishCentre(P));
     st.fpx = lerp(1250, 1330, clamp((t - k.tNew) / 3.4));
-    st.cen = [250, 10];
+    st.cen = [170, 10];
     return st;
   }
   st.mwGain = 2.8; st.starGain = 1.2; st.limMag = 7.6;
@@ -190,7 +190,7 @@ function partA(P: Plate, c: C, t: number, k: Ks) {
   tagText(c, 'THE DEFAULT SKY CULTURE: MODERN', 96, 560, { size: 22, col: ASH });
   c.font = font(SERIFI, 76); c.fillStyle = BONE; c.fillText('Orion', 96, 640);
   tagText(c, '\u201C\u2026FIGURES MOSTLY FROM ANCIENT GREEK MYTHOLOGY\u201D', 98, 690, { size: 22, col: GOLD, sp: 1.2 });
-  tagText(c, 'USER GUIDE \u00A719.2.2  \u00B7  THE FIGURE: THE PROJECT\u2019S OWN DATA', 98, 728, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
+  tagText(c, 'USER GUIDE \u00A719.2.2  \u00B7  FIGURE: PROJECT DATA', 98, 728, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();
 }
 function partB(c: C, t: number, k: Ks) {
