@@ -4,7 +4,7 @@ import { F, font, measure } from '@engine/type';
 import { clamp, ease, lerp, springStep, TAU } from '@engine/util';
 import { avatar } from '@kit/_subscribe';
 import type { GlassShape } from '@ep/glassfx';
-import { L } from '@ep/ui';
+import { L, bump, sstep } from '@ep/ui';
 
 const NAME = F.archivo(100, 800), SMALL = F.archivo(100, 500), BTN = F.archivo(100, 800), RED = '#FF0033';
 const CW = 860, CH = 172;
@@ -22,8 +22,11 @@ export function subShape(t: number, t0: number, t1: number, o: SubO): GlassShape
   if (t < t0 || t > t1 + 0.4) return null;
   const g = geom(t, t0, t1, o);
   if (g.a <= 0.01) return null;
+  // the sheen: one light crosses the capsule in the hold after the bell has rung (1.75-2.5 s into the card), the one event of that stretch
+  const sh = bump(g.tt, 1.75, 2.0, 2.5), gx = o.x + (sstep(g.tt, 1.75, 2.5) - 0.5) * CW * 0.9 * o.s;
   return {
     x: o.x, y: g.y, w: CW * o.s, h: CH * o.s, bezel: 34 * o.s, thick: 52 * o.s, ior: 1.46, disp: 0.04, mag: 1.0, frost: 1.1, tint: L('#0A0828'), tintA: 0.55, spec: 0.9, fres: 0.4, mirror: 0.45,
+    glow: [0.85, 1, 1], glowA: 0.38 * sh, glowX: gx, glowY: g.y, glowR: 200 * o.s,
     shadow: 0.45, shadowBlur: 46, shadowDy: 22, shadowCol: [0.0, 0.0, 0.06], alpha: g.a,
   };
 }

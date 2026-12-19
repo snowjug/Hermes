@@ -43,6 +43,19 @@ function spl(t: number, p: P3[]): [number, number] {
   return [h00 * a[1] + h10 * h * ma[0] + h01 * b[1] + h11 * h * mb[0], h00 * a[2] + h10 * h * ma[1] + h01 * b[2] + h11 * h * mb[1]];
 }
 
+const GEO_KEYS = new Set(['w', 'h', 'r', 'bezel', 'thick', 'shadowBlur', 'shadowDy']);
+/** two glass shapes blended: the position by `wp`, the size and the bezel by `u`, the material (tint, rim, dispersion, glow) by the faster `um` (a half-way pill would be milky grey) */
+function mixShape(A: GlassShape, B: GlassShape, u: number, wp: number, um: number): GlassShape {
+  const a = A as unknown as Record<string, unknown>, b = B as unknown as Record<string, unknown>, o: Record<string, unknown> = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const q = k === 'x' || k === 'y' ? wp : GEO_KEYS.has(k) ? u : um, va = a[k], vb = b[k];
+    if (typeof va === 'number' && typeof vb === 'number') o[k] = va + (vb - va) * q;
+    else if (Array.isArray(va) && Array.isArray(vb)) o[k] = va.map((v: number, i: number) => v + ((vb[i] as number) - v) * q);
+    else o[k] = vb === undefined ? va : va === undefined ? vb : q < 0.5 ? va : vb;
+  }
+  return o as unknown as GlassShape;
+}
+
 export default class LiquidGlassShort extends Stage {
   wall = new Wallpaper();
   glass = new GlassKit();
@@ -50,6 +63,10 @@ export default class LiquidGlassShort extends Stage {
   page = new CpuLayer();
   D = 31;
   act!: ActionBtn; tabs!: Tabs; slide!: Slide; chips!: Wall; card!: CatchCard; caps!: Caps;
+  /** the window of whip 3, in which the flat pill on "Day" turns into the bead (see morphShape) */
+  morphW: [number, number] = [0, 0];
+  /** the centres of whips 4 and 5, where the ILLUSTRATION / SOURCE tags change hands (by time: the sub-frames of a fast whip straddle any camera-based threshold) */
+  tagCut: [number, number] = [0, 0];
   camKeys: Key[] = [];
   zoomKeys: Key[] = [];
   /** the punch-in on the first press: a zoom that does not pan */
@@ -123,20 +140,22 @@ export default class LiquidGlassShort extends Stage {
     };
     // whip 1 leaves the macro on the drop and waits for the second "Deployed" check; whip 5 starts when "maintainer" ends and lands on the downbeat and "Subscribe"
     const w1 = [succB + 0.5, succB + 1.2], w2 = [le(2) - 0.3, ls(3)], w3 = [le(3) - 0.16, ls(4) + 0.05], w4 = [le(4) + 0.35, ls(5) + 0.1], w5 = [e('maintainer'), e('maintainer', 0.7)];
+    this.morphW = [w3[0]!, w3[1]!]; this.tabs.release = w3[0]!; this.tagCut = [(w4[0]! + w4[1]!) / 2, (w5[0]! + w5[1]!) / 2];
     this.camKeys = [[0, Y(0)], ...whip(1, w1[0]!, w1[1]!), ...whip(2, w2[0]!, w2[1]!), ...whip(3, w3[0]!, w3[1]!), ...whip(4, w4[0]!, w4[1]!), ...whip(5, w5[0]!, w5[1]!)];
-    // each whip has its own arc: 2 pulls back, 4 swings right, 5 swings left and pulls back a little; 1 (the drop's release) and 3 stay straight
+    // each whip has its own arc (twice as deep as in v4, so that the eye can read them): 2 pulls back, 3 pushes in, 4 swings right, 5 swings left and pulls back; 1 (the drop's release) stays straight
     this.arcs = [
-      { a: w2[0]!, b: w2[1]! + 0.28, dx: 0, dz: -0.05 },
-      { a: w4[0]!, b: w4[1]! + 0.28, dx: 44, dz: 0 },
-      { a: w5[0]!, b: w5[1]! + 0.28, dx: -44, dz: -0.03 },
+      { a: w2[0]!, b: w2[1]! + 0.28, dx: 0, dz: -0.09 },
+      { a: w3[0]!, b: w3[1]! + 0.28, dx: 0, dz: 0.06 },
+      { a: w4[0]!, b: w4[1]! + 0.28, dx: 45, dz: 0 },
+      { a: w5[0]!, b: w5[1]! + 0.28, dx: -80, dz: -0.06 },
     ];
     // the holds between whips (a slow push-in and drift on each, 0 at both ends)
     this.holds = [[w1[1]! + 0.28, w2[0]! - 0.14], [w2[1]! + 0.28, w3[0]! - 0.14], [w3[1]! + 0.28, w4[0]! - 0.14], [w4[1]! + 0.28, w5[0]! - 0.14], [w5[1]! + 0.28, D]];
     // C and D are shot closer while the lens / the bead work: a push-in (and a little following) that ends before the next whip
     const m2 = this.tabs.moves[1]!;
     this.dives = [
-      { i0: w2[1]! + 0.28, i1: w2[1]! + 0.71, o0: m2.t1 + 0.04, o1: w3[0]! - 0.16, z: 0.22, f: 0, x: (tt) => this.tabs.x(tt) },
-      { i0: w3[1]!, i1: w3[1]! + 0.4, o0: w4[0]! - 0.45, o1: w4[0]! - 0.17, z: 0.22, f: 0.12, x: (tt) => this.slide.x(tt) },
+      { i0: w2[1]! + 0.28, i1: w2[1]! + 0.71, o0: m2.t1 + 0.04, o1: w3[0]! - 0.16, z: 0.12, f: 0.17, x: (tt) => this.tabs.x(tt) },
+      { i0: w3[1]!, i1: w3[1]! + 0.4, o0: w4[0]! - 0.45, o1: w4[0]! - 0.17, z: 0.16, f: 0.04, x: (tt) => this.slide.x(tt) },
     ];
 
     // ---- E: the catch (the card arrives with the whip; a row lands on the beat before its word; something moves on the card at least every ~1.2 s)
@@ -185,7 +204,9 @@ export default class LiquidGlassShort extends Stage {
   par(i: number, cam: Cam) { return 0.2 * (Y(i) - cam.y); }
   tick(i: number, cam: Cam) { return 0.4 * (cam.y - Y(i)); }
   /** while the subscribe card is up the button copy behind it steps back (0..1) */
-  cta(t: number) { return sstep(t, this.subT0 + 0.1, this.subT0 + 0.6) * (1 - sstep(t, this.subT1 + 0.3, this.subT1 + 0.7)); }
+  cta(t: number) { return sstep(t, this.subT0 - 0.15, this.subT0 + 0.25) * (1 - sstep(t, this.subT1 + 0.3, this.subT1 + 0.7)); }
+  /** how far the button copy steps back: deeper while the page still scrolls through the subscribe card (the whip), then a ghost behind it */
+  ctaDim(t: number) { return this.cta(t) * (0.65 + 0.35 * (1 - sstep(t, this.subT0 + 0.33, this.subT0 + 0.58))); }
 
   // ------------------------------------------------------------------ pointer
   pointerAt(t: number): { x: number; y: number; beat: number; down: number; a: number } | null {
@@ -197,7 +218,7 @@ export default class LiquidGlassShort extends Stage {
         [P.resetA + 0.7, 560, 905], [P.hover2, 590, 850], [P.press2 - 0.04, 578, 842], [P.press2 + 0.3, 576, 842], [P.press2 + 1.0, 610, 860], [P.m1b + 0.2, 700, 940], [P.aEnd - 0.1, 860, 1200]];
       const [x, y] = spl(t, p);
       const down = Math.max(dn(P.press1, P.press1 + 0.2), dn(P.resetA, P.resetA + 0.13), dn(P.press2, P.press2 + 0.26));
-      return { x, y, beat: 0, down, a: 1 - sstep(t, P.aEnd - 0.4, P.aEnd) };
+      return { x, y, beat: 0, down, a: 1 - sstep(t, P.m1b + 0.1, P.m1b + 0.45) };
     }
     // C: tabs: it clicks the destination and the lens travels there (the same twice)
     const tb = this.tabs, m1 = tb.moves[0]!, m2 = tb.moves[1]!;
@@ -258,28 +279,42 @@ export default class LiquidGlassShort extends Stage {
     }
     // under-glass content of the beats (what the glass bends); it is bound to its glass, so it travels with it
     const ml = 1 - clamp((cam.z - 1) / 0.45);               // the "Start over" link is gone once the macro is deep
-    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) this.act.link(c, t, SP * bi + this.par(bi, cam), e * ml * (bi === 5 ? 1 - 0.95 * this.cta(t) : 1)); }
+    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) this.act.link(c, t, SP * bi + this.par(bi, cam), e * ml * (bi === 5 ? 1 - this.cta(t) : 1)); }
     const e2 = this.env(2, cam); if (e2 > 0.01) { const o = SP * 2 + this.par(2, cam); this.tabs.under(c, t, o, e2); this.tabs.figure(c, t, o, e2); }
     const e3 = this.env(3, cam); if (e3 > 0.01) { const o = SP * 3 + this.par(3, cam); this.slide.under(c, t, o, e3); this.slideFigure(c, t, o, e3); }
     const e4 = this.env(4, cam); if (e4 > 0.01) this.card.under(c, t, SP * 4, e4);
     c.restore();
   }
-  /** the amount above the slide track */
+  /** the amount above the slide track: it answers the confirm with a small pop and a cyan glow */
   slideFigure(c: C, t: number, oy: number, a: number) {
+    const pu = pulse(t, this.slide.at[0]!.sent!, 0.14);
     c.save(); c.globalAlpha *= a;
+    c.translate(482, 600 + oy); c.scale(1 + 0.05 * pu, 1 + 0.05 * pu); c.translate(-482, -(600 + oy));
+    c.save(); c.shadowColor = `rgba(39,227,255,${(0.75 * pu).toFixed(3)})`; c.shadowBlur = 50 * pu;
     c.font = font('Archivo-1000-900', 220); c.textAlign = 'center'; c.fillStyle = '#FFFFFF'; c.fillText('$240', 482, 668 + oy);
+    c.restore();
     c.font = font('Archivo-1000-500', 44); c.fillStyle = 'rgba(255,255,255,0.78)'; c.fillText('Send payment', 482, 740 + oy);
     c.restore();
   }
 
   // ------------------------------------------------------------------ the glass
+  /** whip 3: the flat pill on "Day" turns into the bead IN PLACE: one glass object that stays on the screen while the page scrolls past (a match cut), then settles into the bead's own place; null outside the whip */
+  morphShape(t: number): GlassShape | null {
+    const [a, b] = this.morphW, t0 = a;
+    if (t < t0 || t >= b) return null;
+    const c0 = this.camAt(t0), A = toScreen(this.tabs.shapes(t0, SP * 2 + this.par(2, c0))[0]!, c0);
+    const c1 = this.camAt(t), B = toScreen(this.slide.shapes(t, SP * 3 + this.par(3, c1))[0]!, c1);
+    return mixShape(A, B, sstep(t, a, b), sstep(t, a + 0.45 * (b - a), b), sstep(t, a, a + 0.3 * (b - a)));
+  }
   shapes(t: number, cam: Cam): GlassShape[] {
     const out: GlassShape[] = [];
     const add = (list: GlassShape[], e: number) => { for (const s of list) out.push(toScreen({ ...s, alpha: (s.alpha ?? 1) * e }, cam)); };
-    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) add(this.act.shapes(t, SP * bi + this.par(bi, cam)), e * (bi === 5 ? 1 - 0.65 * this.cta(t) : 1)); }
+    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) add(this.act.shapes(t, SP * bi + this.par(bi, cam)), e * (bi === 5 ? 1 - this.ctaDim(t) : 1)); }
     const e1 = this.env(1, cam); if (e1 > 0.01) add(this.chips.shapes(t, SP + this.par(1, cam), 1), e1);
-    const e2 = this.env(2, cam); if (e2 > 0.01) add(this.tabs.shapes(t, SP * 2 + this.par(2, cam)), e2);
-    const e3 = this.env(3, cam); if (e3 > 0.01) add(this.slide.shapes(t, SP * 3 + this.par(3, cam)), e3);
+    const mp = this.morphShape(t);
+    const e2 = this.env(2, cam); if (e2 > 0.01 && !mp) add(this.tabs.shapes(t, SP * 2 + this.par(2, cam)), e2);
+    const e3 = this.env(3, cam); if (e3 > 0.01 && !mp) add(this.slide.shapes(t, SP * 3 + this.par(3, cam)), e3);
+    if (mp) out.push(mp);
     const e4 = this.env(4, cam); if (e4 > 0.01) add(this.card.shapes(t, SP * 4 + this.par(4, cam), 1), e4);
     const cp = this.caps.shape(t); if (cp) out.push(cp);
     const sg = subShape(t, this.subT0, this.subT1, SUB); if (sg) out.push(sg);
@@ -296,11 +331,12 @@ export default class LiquidGlassShort extends Stage {
   // ------------------------------------------------------------------ crisp things above the glass
   drawUi(c: C, t: number, cam: Cam) {
     c.save(); camT(c, cam);
-    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) { c.save(); c.globalAlpha *= e * (bi === 5 ? 1 - 0.65 * this.cta(t) : 1); this.act.over(c, t, SP * bi + this.par(bi, cam)); c.restore(); } }
+    for (const bi of [0, 5]) { const e = this.env(bi, cam); if (e > 0.01) { c.save(); c.globalAlpha *= e * (bi === 5 ? 1 - this.ctaDim(t) : 1); this.act.over(c, t, SP * bi + this.par(bi, cam), 1 - 0.7 * clamp((cam.z - 1.2) / 0.55)); c.restore(); } }
     const e1 = this.env(1, cam);
     if (e1 > 0.01) this.chips.over(c, t, SP + this.par(1, cam), e1, this.s('liquid', 0.6), this.w['twenty']!.start, this.w['free']!.start, this.w['react']!.start, this.w['components']!.start, this.w['drawn']!.start);
-    const e2 = this.env(2, cam); if (e2 > 0.01) this.tabs.over(c, t, SP * 2 + this.par(2, cam), e2);
-    const e3 = this.env(3, cam); if (e3 > 0.01) this.slide.over(c, t, SP * 3 + this.par(3, cam), e3);
+    const [ma, mb] = this.morphW;
+    const e2 = this.env(2, cam); if (e2 > 0.01) this.tabs.over(c, t, SP * 2 + this.par(2, cam), e2 * (1 - sstep(t, ma - 0.12, ma + 0.04)));     // the dark "Day" on the flat pill leaves with the pill
+    const e3 = this.env(3, cam); if (e3 > 0.01) this.slide.over(c, t, SP * 3 + this.par(3, cam), e3 * (t < mb ? sstep(t, mb - 0.2, mb) : 1));   // the chevron arrives with the bead
     const e4 = this.env(4, cam); if (e4 > 0.01) this.card.over(c, t, SP * 4 + this.par(4, cam), e4);
     c.restore();
     // the pointer keeps its size
@@ -328,7 +364,7 @@ export default class LiquidGlassShort extends Stage {
   kicker(c: C, t: number) {
     const a = 1 - sstep(t, 3.3, 3.5) + sstep(t, this.subT1 + 0.8, this.subT1 + 1.1);
     if (a <= 0.01) return;
-    const TXT = 'FREE · GLASS UI · REACT', BEATS = [0.99, 1.78, 2.57];
+    const TXT = 'FREE · GLASS UI · REACT', BEATS = [0.2, 0.99, 1.78];   // the first three beats of the bar grid: FREE lands with the voice's first word
     const tokOf = (i: number) => (i <= 3 ? 0 : i >= 7 && i <= 14 ? 1 : i >= 18 ? 2 : -1);
     c.save();
     c.font = font(MONOB, 44); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
@@ -360,14 +396,15 @@ export default class LiquidGlassShort extends Stage {
       c.font = font(MONO, 28); c.fillStyle = 'rgba(255,255,255,0.92)'; c.fillText(txt2, x + 22 + w1, y + 36);
       c.restore();
     };
-    const ill = 1 - sstep(e4, 0.55, 0.75), srcA = sstep(e4, 0.8, 0.98);
+    const [c4, c5] = this.tagCut;   // one tag at a time, never none, never both: a 30 ms gap, wider than the 0.5-frame shutter of the sub-frames
+    const ill = 1 - sstep(t, c4 - 0.075, c4 - 0.015) + sstep(t, c5 + 0.01, c5 + 0.07), srcA = sstep(t, c4 + 0.015, c4 + 0.075) * (1 - sstep(t, c5 - 0.08, c5 - 0.02));
     pill('ILLUSTRATION', ' · RECREATED FROM THE DOCS', ill, 72, 128);
-    pill('SOURCE', ' · GITHUB, 18 DEC 2026', srcA, 72, 128);
+    pill('SOURCE', ' · GITHUB, 19 DEC 2026', srcA, 72, 128);
     const src: [number, string][] = [[0, 'docs · liquidglass.onemorethink.dev'], [1, 'README · the set: 20 components + 1 function'], [2, 'docs · GlassTabs'], [3, 'docs · GlassSlideToConfirm'], [4, 'github.com/bilalgursen/liquid-glass · MIT'], [5, 'docs · liquidglass.onemorethink.dev']];
     c.font = font(MONO, 28); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     c.shadowColor = 'rgba(4,2,40,0.7)'; c.shadowBlur = 10; c.shadowOffsetY = 2;
     for (const [bi, s] of src) {
-      const e = sstep(this.env(bi, cam), 0.55, 0.95) * (bi === 5 ? 1 - this.cta(t) : 1);
+      const e = sstep(this.env(bi, cam), 0.72, 0.97) * (bi === 5 ? 1 - this.cta(t) : 1);   // two lines are never up in the same frame (in a whip's middle both beats' env are ~0.68)
       if (e <= 0.01) continue;
       c.globalAlpha = 0.92 * e; c.fillStyle = '#FFFFFF'; c.fillText(s, 482, 1338);
     }
@@ -378,8 +415,8 @@ export default class LiquidGlassShort extends Stage {
   override render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
     const { renderer, comp } = this.ctx;
     const t = f.t, cam = this.camAt(t), D = this.D;
-    const mood = sstep(t, this.card.tIn - 0.3, this.card.tIn + 0.6) * (1 - sstep(t, this.card.tOut, this.card.tOut + 0.9));
-    const wall = this.wall.render(renderer, { ph: TAU * t / D, scroll: 150 * Math.sin(TAU * (cam.y - Y(0)) / (5 * SP)), mood });
+    const mood = sstep(t, this.card.tIn - 0.15, this.card.tIn + 0.3) * (1 - sstep(t, this.card.tOut, this.card.tOut + 0.45));   // quick, inside the whips: the cool-to-warm mix passes a desaturated grey
+    const wall = this.wall.render(renderer, { ph: TAU * t / D, scroll: 150 * Math.sin(TAU * (cam.y - Y(0)) / (5 * SP)), mood, zoom: 1 + 0.5 * (cam.z - 1) });   // the sky follows half of the dolly: depth
     comp.draw(renderer, wall, this.back, { mode: 'replace', premult: false });
     const P = this.page; P.clear(); this.drawPage(P.ctx, t, cam);
     comp.draw(renderer, P.upload(), this.back);

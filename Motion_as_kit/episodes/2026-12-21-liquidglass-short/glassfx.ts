@@ -19,6 +19,7 @@ uniform float uPh;       // 2*pi * t / loop length
 uniform float uScroll;   // px the wallpaper is shifted up (parallax)
 uniform float uMood;     // 0 cool .. 1 warm (the catch beat)
 uniform float uGain;
+uniform float uZoom;     // half of the camera's zoom: the sky follows the dolly (1 = the screen as it is)
 vec2 lp(float a, float r) { return r * vec2(cos(uPh + a), sin(uPh + a)); }
 // one curtain: returns its colour contribution
 vec3 curtain(vec2 p, float y0, float amp, float k1, float k2, float seed, float wid, vec3 low, vec3 mid, vec3 top, float n1, float n2) {
@@ -42,7 +43,8 @@ vec3 curtain(vec2 p, float y0, float amp, float k1, float k2, float seed, float 
 }
 void main() {
   vec2 q = vec2(vUv.x, 1.0 - vUv.y);                          // y down, 0..1
-  vec2 p = vec2(q.x, q.y * 1.7778 + uScroll / 1080.0);          // width units
+  vec2 qz = (q - vec2(0.5, 0.45)) / uZoom + vec2(0.5, 0.45);   // the sky follows the camera's dolly; the screen-bound falloffs below keep using q
+  vec2 p = vec2(qz.x, qz.y * 1.7778 + uScroll / 1080.0);          // width units
   vec3 cInk = C_INK, cInk2 = C_INK2;
   vec3 col = mix(cInk * 0.85, cInk2 * 1.15, smoothstep(0.0, 1.0, q.y));
   // a violet haze under everything
@@ -57,7 +59,7 @@ void main() {
   col *= 1.0 - 0.38 * smoothstep(0.74, 1.0, q.y);
   col *= 1.0 - 0.20 * smoothstep(0.14, 0.0, q.y);
   // soft bokeh dust, drifting once around the clip
-  vec2 gp = vec2(q.x * 9.0, p.y * 9.0 * 0.5625) + vec2(uPh * 0.0, 0.0);
+  vec2 gp = vec2(qz.x * 9.0, p.y * 9.0 * 0.5625) + vec2(uPh * 0.0, 0.0);
   vec2 cell = floor(gp);
   float hh = hash12(cell);
   vec2 ctr = cell + 0.5 + 0.32 * vec2(sin(uPh + hh * 6.28), cos(uPh * 1.0 + hh * 9.0));
@@ -68,10 +70,10 @@ void main() {
 
 export class Wallpaper {
   rt = makeRT(W / 2, H / 2, { depthBuffer: false, pxScale: 1 });
-  pass = new FSPass(AURORA_GLSL, { uPh: { value: 0 }, uScroll: { value: 0 }, uMood: { value: 0 }, uGain: { value: 1 } });
-  render(renderer: THREE.WebGLRenderer, o: { ph: number; scroll?: number; mood?: number; gain?: number }) {
+  pass = new FSPass(AURORA_GLSL, { uPh: { value: 0 }, uScroll: { value: 0 }, uMood: { value: 0 }, uGain: { value: 1 }, uZoom: { value: 1 } });
+  render(renderer: THREE.WebGLRenderer, o: { ph: number; scroll?: number; mood?: number; gain?: number; zoom?: number }) {
     const u = this.pass.u;
-    u.uPh!.value = o.ph; u.uScroll!.value = o.scroll ?? 0; u.uMood!.value = o.mood ?? 0; u.uGain!.value = o.gain ?? 1;
+    u.uPh!.value = o.ph; u.uScroll!.value = o.scroll ?? 0; u.uMood!.value = o.mood ?? 0; u.uGain!.value = o.gain ?? 1; u.uZoom!.value = o.zoom ?? 1;
     this.pass.render(renderer, this.rt);
     return this.rt.texture;
   }

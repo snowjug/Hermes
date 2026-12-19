@@ -9,8 +9,10 @@ export const TAB_OPTS = [{ l: 'Day', n: '8.4', cap: 'day' }, { l: 'Week', n: '52
 const INKD = '#0E0F24';
 
 export class Tabs {
-  readonly cx = 482; readonly cy = 880; readonly w = 800; readonly h = 128;
-  readonly x0 = 82; readonly seg = 200;
+  readonly cx = 482; readonly cy = 880; readonly w = 680; readonly h = 128;
+  readonly x0 = 142; readonly seg = 170;
+  /** the time the selection leaves for the next beat (whip 3): the label it covered shows again from then on */
+  release = 9999;
   constructor(public moves: Mv[], public start = 1) {}
   xOf(i: number) { return this.x0 + this.seg * (i + 0.5); }
   /** the selection's x at time t */
@@ -44,7 +46,7 @@ export class Tabs {
   shapes(t: number, oy = 0): GlassShape[] {
     const lens = this.lens(t), x = this.x(t), v = this.vel(t);
     const stretch = clamp(Math.abs(v) * 0.045, 0, 70);
-    const w = 190 + 130 * lens + stretch, h = 108 + 40 * lens - stretch * 0.12;
+    const w = 160 + 160 * lens + stretch, h = 108 + 40 * lens - stretch * 0.12;
     const flat = 1 - lens;
     return [{
       x, y: this.cy + oy, w, h,
@@ -61,7 +63,7 @@ export class Tabs {
     c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 2; rr(c, this.x0 + 1, this.cy + oy - this.h / 2 + 1, this.w - 2, this.h - 2, this.h / 2); c.stroke();
     c.font = font(UI, 46); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     TAB_OPTS.forEach((o, i) => {
-      const covered = (1 - lens) * Math.exp(-Math.pow((x - this.xOf(i)) / 70, 2));
+      const covered = (1 - lens) * (1 - sstep(t, this.release - 0.05, this.release + 0.2)) * Math.exp(-Math.pow((x - this.xOf(i)) / 62, 2));
       c.fillStyle = `rgba(255,255,255,${0.96 * (1 - covered)})`;
       c.fillText(o.l, this.xOf(i), this.cy + oy + 16);
     });
@@ -122,8 +124,8 @@ export interface Slide1 {
   send?: number; sent?: number; reset?: number;
 }
 export class Slide {
-  readonly y = 880; readonly h = 160; readonly x0 = 82; readonly x1 = 882; readonly d = 160;
-  readonly xmin = 82 + 8 + 80; readonly xmax = 882 - 8 - 80;
+  readonly y = 880; readonly h = 160; readonly x0 = 142; readonly x1 = 822; readonly d = 160;
+  readonly xmin = 142 + 8 + 80; readonly xmax = 822 - 8 - 80;
   constructor(public at: Slide1[]) {}
   private pos(t: number) {
     // returns the thumb x and the grab amount
@@ -138,7 +140,7 @@ export class Slide {
         // confirmed: stays at the end until the reset, then glides home
         if (a.reset === undefined || t < a.reset) { x = tx; continue; }
         const u = (t - a.reset) / 0.36;
-        x = u >= 1 ? this.xmin : lerp(tx, this.xmin, ease.inOutCubic(u));
+        x = u >= 1 ? this.xmin : lerp(tx, this.xmin, ease.inOutQuad(u));   // quad: the fastest object of the piece (peak 3x its mean speed with the cubic) is 1.5x
       } else {
         // let go early: it springs back, bounces off the end of the track twice and settles
         const u = Math.max(0, t - a.rel);
@@ -160,6 +162,35 @@ export class Slide {
       if (a.reset !== undefined && t >= a.reset + 0.1) { st = 'idle'; since = 9; }
     }
     return { st, since };
+  }
+  /** the last of send / sent at or before t, ignoring the reset (the label that is still on screen while the idle label fades back in) */
+  private lastLab(t: number) {
+    let st: 'idle' | 'sending' | 'sent' = 'idle', since = 9;
+    for (const a of this.at) {
+      if (a.send !== undefined && t >= a.send) { st = 'sending'; since = t - a.send; }
+      if (a.sent !== undefined && t >= a.sent) { st = 'sent'; since = t - a.sent; }
+    }
+    return { st, since };
+  }
+  /** 1 while the idle label ("Slide to send") is up, 0 while "Sending"/"Sent" is: it goes out in 0.07 s when it starts, and comes back only after "Sent" has gone (see lastAlpha) */
+  idleAlpha(t: number) {
+    let k = 1;
+    for (const a of this.at) {
+      const t0 = a.send ?? a.sent;
+      if (t0 === undefined || t < t0) continue;
+      k = clamp(1 - sstep(t, t0, t0 + 0.07) + (a.reset !== undefined ? sstep(t, a.reset + 0.14, a.reset + 0.28) : 0));
+    }
+    return k;
+  }
+  /** the alpha of the "Sending"/"Sent" label: it comes in 0.05 s after the idle label has started to go and is gone before the idle label returns (the two never share a frame) */
+  private lastAlpha(t: number) {
+    let k = 0;
+    for (const a of this.at) {
+      const t0 = a.send ?? a.sent;
+      if (t0 === undefined || t < t0) continue;
+      k = sstep(t, t0 + 0.05, t0 + 0.12) * (a.reset !== undefined ? 1 - sstep(t, a.reset + 0.04, a.reset + 0.12) : 1);
+    }
+    return k;
   }
   progress(t: number) { return clamp((this.x(t) - this.xmin) / (this.xmax - this.xmin)); }
   /** how hard the bead presses the end of the track while it bounces back (0..1): it flattens a little on every contact */
@@ -199,8 +230,9 @@ export class Slide {
     if (fw > 20) { const g = c.createLinearGradient(this.x0, 0, this.x0 + fw, 0); g.addColorStop(0, 'rgba(39,227,255,0.10)'); g.addColorStop(1, 'rgba(39,227,255,0.42)'); c.fillStyle = g; rr(c, this.x0 + 4, y - this.h / 2 + 4, fw, this.h - 8, (this.h - 8) / 2); c.fill(); }
     // the label (a band of light crosses it)
     c.font = font(UIM, 48); c.textBaseline = 'alphabetic'; c.textAlign = 'center';
-    const lx = 548;
-    if (s.st === 'idle') {
+    const lx = 548, ia = this.idleAlpha(t), lb = this.lastLab(t), la = this.lastAlpha(t);
+    if (ia > 0.01) {                                              // the idle label: it fades out when "Sent" starts and back in after the reset (no hard cuts)
+      c.save(); c.globalAlpha *= ia;
       const lab = 'Slide to send $240', wl = measure(lab, UIM, 48);
       c.fillStyle = 'rgba(255,255,255,0.9)'; c.fillText(lab, lx, y + 17);
       const sh = ((t * 0.9) % 1.6) / 1.6 * (wl + 260) - 130;     // the shimmer: one pass per 1.8 s
@@ -208,12 +240,18 @@ export class Slide {
       const g2 = c.createLinearGradient(lx - wl / 2 + sh - 90, 0, lx - wl / 2 + sh + 90, 0);
       g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(0.5, 'rgba(255,255,255,0.55)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g2; c.fillText(lab, lx, y + 17); c.restore();
-    } else if (s.st === 'sending') {
-      c.fillStyle = 'rgba(255,255,255,0.92)'; typeIn(c, 'Sending', 482, y + 17, 48, UIB, 'rgba(255,255,255,0.95)', s.since, 0.03, 'center');
-      spinner(c, 672, y + 1, 18, '#FFFFFF', t, 4);
-    } else {
-      typeIn(c, 'Sent', 470, y + 17, 48, UIB, 'rgba(255,255,255,0.97)', s.since, 0.04, 'center');
-      checkIcon(c, 570, y + 2, 17, '#FFFFFF', s.since / 0.3, 5.5);
+      c.restore();
+    }
+    if (la > 0.01 && lb.st !== 'idle') {
+      c.save(); c.globalAlpha *= la;
+      if (lb.st === 'sending') {
+        c.fillStyle = 'rgba(255,255,255,0.92)'; typeIn(c, 'Sending', 482, y + 17, 48, UIB, 'rgba(255,255,255,0.95)', lb.since, 0.03, 'center');
+        spinner(c, 672, y + 1, 18, '#FFFFFF', t, 4);
+      } else {
+        typeIn(c, 'Sent', 470, y + 17, 48, UIB, 'rgba(255,255,255,0.97)', lb.since, 0.04, 'center');
+        checkIcon(c, 570, y + 2, 17, '#FFFFFF', lb.since / 0.3, 5.5);
+      }
+      c.restore();
     }
     c.restore();
   }

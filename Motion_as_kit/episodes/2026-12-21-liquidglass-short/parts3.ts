@@ -42,13 +42,14 @@ export class Wall {
   /** title block + labels (crisp, above the glass) */
   over(c: C, t: number, oy = 0, env = 1, tLiquid = 6.76, tTwenty = 8.04, tFree = 8.32, tReact = 8.56, tComp = 8.91, tDrawn = 9.64) {
     c.save(); c.globalAlpha *= env;
-    // kicker: letter by letter, each rising with a little overshoot
-    c.font = font(MONOB, 44); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(255,255,255,0.96)';
-    const KT = 'LIQUID GLASS UI', adv = measure('M', MONOB, 44) + 8;
+    // kicker: letter by letter, each rising with a little overshoot (the one moment the tool is named: 56 px, GLASS in the accent cyan)
+    c.font = font(MONOB, 56); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const KT = 'LIQUID GLASS UI', adv = measure('M', MONOB, 56) + 8;
     for (let i = 0; i < KT.length; i++) {
       const ku = clamp((t - (tLiquid - 0.1 + i * 0.03)) / 0.22);
       if (ku <= 0) continue;
       c.globalAlpha = env * clamp(ku * 2.2);
+      c.fillStyle = i >= 7 && i <= 11 ? '#9DF2FF' : 'rgba(255,255,255,0.96)';
       c.fillText(KT[i]!, 482 - (KT.length * adv - 8) / 2 + i * adv, 262 + oy + (1 - Math.min(1.25, ease.outBack(ku))) * 26);
     }
     // big count
@@ -129,8 +130,9 @@ export class CatchCard {
     const k = this.k(t);
     if (k <= 0.01) return [];
     const sc = 0.9 + 0.1 * clamp(k, 0, 1.08), by = this.bob(t);
-    // a glint travels across the card, and sweeps it fast when a row lands
-    const sw = this.rows.map((r) => clamp((t - r.t) / 0.55)).find((u) => u > 0 && u < 1);
+    // a glint travels across the card, and sweeps it fast when a row lands or a marked word is said
+    const evs = this.rows.flatMap((r) => [r.t, ...r.marks.map((m) => m.t)]);
+    const sw = evs.map((te) => clamp((t - te) / 0.55)).find((u) => u > 0 && u < 1);
     const gx = sw !== undefined ? this.x - this.w / 2 + ease.outCubic(sw) * this.w : this.x - this.w / 2 + (((t * 0.3) % 1.4) - 0.2) * this.w;
     return [{
       x: this.x, y: this.y + oy + by, w: this.w * sc, h: this.h * sc, r: 70 * sc,
@@ -192,8 +194,9 @@ export class CatchCard {
       for (const sg of segs) {
         const w = measure(sg.s, UIB, 50);
         if (sg.m && t >= sg.m.t - 0.02) {
-          const pp = 1 + 0.12 * pulse(t, sg.m.t, 0.09), cxm = px + w / 2;
+          const pp = 1 + Math.min(0.14, 16 / w) * pulse(t, sg.m.t, 0.12), cxm = px + w / 2;   // a short word grows 14 %, a long one by at most 16 px: it never touches its neighbours (the glow carries the hit)
           c.save(); c.translate(cxm, by0 - 18); c.scale(pp, pp); c.translate(-cxm, -(by0 - 18));
+          c.shadowColor = 'rgba(157,242,255,0.8)'; c.shadowBlur = 26 * pulse(t, sg.m.t, 0.15);   // the word lights up as it is said
           c.fillStyle = '#9DF2FF'; c.fillText(sg.s, px, by0); c.restore();
           c.strokeStyle = '#9DF2FF'; c.lineWidth = 5; c.lineCap = 'round';
           c.beginPath(); c.moveTo(px, by0 + 11); c.lineTo(px + w * ease.outCubic(clamp((t - sg.m.t) / 0.25)), by0 + 11); c.stroke();

@@ -70,7 +70,7 @@ export class ActionBtn {
       const slow = (c.m1! - c.m0!) / 0.55;
       pre = Math.max(pre, bump(t, c.press - 0.1, c.press + 0.04 * slow, c.m0! + 0.1 * slow));
       swell += 0.07 * spring(t, c.succ! - 0.04, 3.6, 0.38) * sstep(t, c.succ! - 0.1, c.succ!) * (1 - sstep(t, c.succ! + 1.4, c.succ! + 2.2));
-      glow = Math.max(glow, 0.85 * bump(t, c.press, c.press + 0.3, c.m1! + 0.5), 0.6 * pulse(t, c.succ!, 0.2) * (t >= c.succ! ? 1 : 0));
+      glow = Math.max(glow, 0.7 * bump(t, c.press, c.press + 0.3, c.m1! + 0.5), 0.6 * pulse(t, c.succ!, 0.2) * (t >= c.succ! ? 1 : 0));
     });
     swell += 0.025 * hov - 0.035 * pre;
     // label and icon: the last event at or before t
@@ -94,15 +94,20 @@ export class ActionBtn {
     const dropX = mixN(this.left + this.bodyW0 + gap + d / 2, this.left + this.full - d / 2, a.m);
     return { a, h, d, gap, bodyW, dropX, dropY: this.cy + bob, bx: this.left + bodyW / 2, full: this.full, s };
   }
-  /** a glint that crosses the pill as the clip opens: the first second has to move (frame 0 has none, so the loop closes) */
-  glint(t: number) { return { k: bump(t, 0.05, 0.3, 0.8), x: this.left + this.full * (0.04 + 0.96 * sstep(t, 0.05, 0.8)) }; }
+  /** the glints: one crosses the pill as the clip opens (the first second has to move; frame 0 has none, so the loop closes), a slower and fainter one crosses the second macro while it waits for "Deployed" and lands on it; k = the light's strength */
+  glint(t: number) {
+    const k1 = 0.55 * bump(t, 0.05, 0.3, 0.8), x1 = this.left + this.full * (0.04 + 0.96 * sstep(t, 0.05, 0.8));
+    const c = this.cyc[1], s0 = c?.m1 !== undefined ? c.m1 + 0.04 : 0, s1 = c?.succ ?? 0;
+    const k2 = s1 > s0 ? 0.4 * bump(t, s0, (s0 + s1) / 2, s1 + 0.04) : 0;
+    return k2 > k1 ? { k: k2, x: this.left + this.full * (0.42 + 0.58 * sstep(t, s0, s1)) } : { k: k1, x: x1 };
+  }
   /** world-space glass (y offset oy = the beat's world offset) */
   shapes(t: number, oy = 0): GlassShape[] {
     const g = this.geom(t), a = g.a, s = this.s;
-    const sw = a.swell, cy = this.cy + oy, gl = this.glint(t), useGl = gl.k * 0.55 > a.glow;
+    const sw = a.swell, cy = this.cy + oy, gl = this.glint(t), useGl = gl.k > a.glow;
     const common: Partial<GlassShape> = {
       bezel: g.h * 0.34, thick: g.h * 0.62, mag: 1.0 + 0.04 * a.hov + 0.03 * a.glow, disp: 0.07, tint: L(BLUE), tintA: 0.6, spec: 1.1, fres: 0.5, mirror: 0.55, shadow: 0.55, shadowBlur: 50, shadowDy: 28, shadowCol: [0.0, 0.05, 0.38],
-      glow: useGl ? [0.85, 1, 1] : L(CYAN), glowA: Math.max(a.glow, gl.k * 0.55), glowR: useGl ? 190 : this.full * 0.5,
+      glow: useGl ? [0.85, 1, 1] : L(CYAN), glowA: Math.max(a.glow, gl.k), glowR: useGl ? 190 : this.full * 0.5,
     };
     if (a.m >= 0.999) {
       const w = this.full * sw, h = g.h * sw, x = this.left + this.full / 2;
@@ -113,22 +118,31 @@ export class ActionBtn {
     return [{ ...common, x: this.left + g.bodyW / 2, y: cy, w: bw, h: bh, glowX: useGl ? gl.x : this.left + g.bodyW / 2, glowY: cy,
       drop: { x: g.dropX, y: g.dropY + oy, w: g.d * sw, h: g.d * sw, k } } as GlassShape];
   }
-  /** the crisp label and icon, world space */
-  over(c: C, t: number, oy = 0) {
+  /** the crisp label and icon, world space; `lab` scales the label only (it fades while the macro is so close that the label would be a cropped fragment at the frame's edge) */
+  over(c: C, t: number, oy = 0, lab = 1) {
     const g = this.geom(t), a = g.a, s = this.s, cy = this.cy + oy, sw = a.swell;
     const fs = 14.5 * s;
     c.save();
     const cx = this.left + this.full * 0.5;
     c.translate(cx, cy); c.scale(sw, sw); c.translate(-cx, -cy);
-    c.shadowColor = 'rgba(6,20,110,0.55)'; c.shadowBlur = 12; c.shadowOffsetY = 3;
-    const lx = this.left + 24 * s;
-    typeIn(c, a.label, lx, cy + fs * 0.34, fs, UIB, '#FFFFFF', a.labelAge > 5 ? 9 : a.labelAge, 0.025);
+    c.shadowColor = 'rgba(4,12,90,0.85)'; c.shadowBlur = 16 + 6 * clamp(a.glow / 0.7); c.shadowOffsetY = 3;
+    const lx = this.left + 24 * s, ga = c.globalAlpha;
+    c.globalAlpha = ga * lab;
+    if (a.glow > 0.02) {   // the press glow is bright: a soft dark plate under the label (only its blurred shadow is drawn, the shape itself sits far off the canvas)
+      const tw = measure(a.label, UIB, fs), z = c.getTransform().a, far = 6000;
+      c.save();
+      c.shadowColor = `rgba(4,12,90,${(0.55 * clamp(a.glow / 0.7)).toFixed(3)})`; c.shadowBlur = 34; c.shadowOffsetX = far; c.shadowOffsetY = 0;
+      c.fillStyle = '#000'; rr(c, lx - 20 * s - far / z, cy - fs * 0.85, tw + 40 * s, fs * 1.7, fs * 0.85); c.fill();
+      c.restore();
+    }
+    typeIn(c, a.label, lx, cy + fs * 0.34, fs, UIB, '#FFFFFF', a.labelAge > 5 ? 9 : a.labelAge, 0.014, 'left', 0.12);
     // the label that has just been replaced fades out while the new one types in (no empty pill)
     if (a.labelAge >= 0 && a.labelAge < 0.14 && a.prevLabel !== a.label) {
       c.save(); c.globalAlpha *= 1 - sstep(a.labelAge, 0, 0.14);
-      typeIn(c, a.prevLabel, lx, cy + fs * 0.34, fs, UIB, '#FFFFFF', 9, 0.025);
+      typeIn(c, a.prevLabel, lx, cy + fs * 0.34, fs, UIB, '#FFFFFF', 9, 0.014, 'left', 0.12);
       c.restore();
     }
+    c.globalAlpha = ga;
     const ix = a.m >= 0.999 ? this.left + this.full - g.d / 2 : g.dropX, iy = a.m >= 0.999 ? cy : g.dropY + oy;
     if (a.icon === 'arrow') arrowIcon(c, ix, iy, 9 * s, '#FFFFFF', 2.1 * s);
     else if (a.icon === 'spin') spinner(c, ix, iy, 9 * s, '#FFFFFF', t, 2.1 * s);

@@ -35,13 +35,13 @@ export function rgba(hex: string, a = 1) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-/** letters of `s` that have arrived by `age` s, each rising in over 0.2 s (age < 0: nothing) */
-export function typeIn(c: C, s: string, x: number, y: number, size: number, fam: string, col: string, age: number, per = 0.035, align: 'left' | 'center' | 'right' = 'left') {
+/** letters of `s` that have arrived by `age` s, each rising in over `fade` s (0.2 unless given; age < 0: nothing) */
+export function typeIn(c: C, s: string, x: number, y: number, size: number, fam: string, col: string, age: number, per = 0.035, align: 'left' | 'center' | 'right' = 'left', fade = 0.2) {
   c.font = font(fam, size); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const w = measure(s, fam, size);
   let px = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   for (let i = 0; i < s.length; i++) {
-    const k = clamp((age - i * per) / 0.2);
+    const k = clamp((age - i * per) / fade);
     const adv = measure(s.slice(0, i + 1), fam, size) - measure(s.slice(0, i), fam, size);
     if (k > 0) { c.save(); c.globalAlpha *= k; c.fillStyle = col; c.fillText(s[i]!, px, y + (1 - ease.outCubic(k)) * size * 0.35); c.restore(); }
     px += adv;
