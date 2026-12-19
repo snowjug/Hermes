@@ -27,12 +27,12 @@ Every 5 seconds, it records CPU,
 memory, disk, network and GPU.
 
 8
-00:00:16,630 --> 00:00:19,060
-Click the spike to list the busiest processes at
+00:00:16,630 --> 00:00:19,620
+Click the spike to list the busiest processes at that moment.
 
 9
-00:00:19,080 --> 00:00:21,960
-that moment. There's your prime suspect.
+00:00:20,440 --> 00:00:21,960
+There's your prime suspect.
 
 10
 00:00:23,150 --> 00:00:24,580

@@ -39,11 +39,11 @@ bed("tape_hiss", 0.0, DUR, g("tape_hiss", 7.0), fin=0.3, fout=1.5)
 bed("room_tone", 0.0, DUR, g("room_tone", 5.0), fin=0.5, fout=1.5)
 
 # ---- 0 hook: the CRT switches on, a freeze spike runs across the 60-second chart and is forgotten, then thirty days
-H(0.02, "power_up", g("power_up", -4), rate=1.0)
+H(0.02, "power_up", g("power_up", -8), rate=1.0)
 H(0.04, "static_burst", g("static_burst", -7))
 H(0.3, "thump", g("thump", -4), rate=0.886)  # F1
 H(0.3, "thunk_stamp", g("thunk_stamp", -4), take=3, rate=1.2)  # mid-range body for the thump: a sub alone vanishes on a phone
-H(t_enter, "glitch_stutter", g("glitch_stutter", -1))
+H(t_enter, "glitch_stutter", g("glitch_stutter", -4))
 H(t_enter + 0.02, "ui_error", g("ui_error", -3), rate=0.9)
 H(t_enter + 0.1, "sub_drop", g("sub_drop", -5), rate=1.1, take=1)
 H(w(0, "froze") - 0.02, "ui_pop", g("ui_pop", 0), rate=0.8)  # the FREEZE label and its time
@@ -82,7 +82,7 @@ H(t0 + 0.55, "impact_small", g("impact_small", 0), rate=0.963)
 for i in range(4):
     H(t0 + 1.0 + i * 0.16 + 0.15, "ui_pop", g("ui_pop", 0), rate=1.0 + 0.1 * i)
 H(w(1, "windows") - 0.95, "whoosh_long", g("whoosh_long", -11))
-H(land_proc - 0.3, "vhs_tracking", g("vhs_tracking", -4))
+H(land_proc - 0.3, "vhs_tracking", g("vhs_tracking", -4), length=1.0, fade=0.3)  # cut like the hop trackings: untrimmed, its loudest part sat on "written in"
 H(land_proc, "vcr_clunk", g("vcr_clunk", -2))
 for i in range(5):
     H(w(1, "windows") + 0.5 + i * 0.1 + 0.12, "ui_blip", g("ui_blip", -2), rate=[1.0200, 1.1450, 1.2852, 1.4426, 1.5284][i], take=1)  # F G A B C
@@ -121,8 +121,8 @@ H(0.3 + 14 * 4 * BP, "thunk_stamp", g("thunk_stamp", 5), take=3)  # the music's 
 H(w(3, "cpu") - 0.9, "whoosh_soft", g("whoosh_soft", 0), rate=1.1)
 for k, word in enumerate(["cpu", "memory", "disk", "network", "gpu"]):
     tw = w(3, word) - 0.05
-    H(tw, "ui_ping", g("ui_ping", -9), rate=[0.891, 1.0, 1.189, 1.335, 1.498][k], take=1)  # G A C D E: a rising scale in the key (A minor; 0.891 = G6)
-    H(tw + 0.02, "ui_blip", g("ui_blip", -9), rate=1.2852, take=1)  # A6
+    H(tw, "ui_ping", g("ui_ping", -9), rate=[0.891, 1.0, 1.189, 1.335, 1.498][k], take=1, pan=-0.4 + 0.2 * k)  # G A C D E: a rising scale in the key (A minor; 0.891 = G6); panned across the row of cards
+    H(tw + 0.02, "ui_blip", g("ui_blip", -9), rate=1.2852, take=1, pan=-0.4 + 0.2 * k)  # A6
 S.ticks(w(3, "five") - 0.2, land[2] - 1.2, 5, "ticker_tick", g("ticker_tick", 0), 1.0, 1.0)
 H(w(3, "plus") - 0.2, "whoosh_soft", g("whoosh_soft", -3), rate=0.9)  # the tilt down to the table
 H(w(3, "busiest") + 0.05, "radar_blip", g("radar_blip", 0), rate=0.979, take=2)  # D6
@@ -184,9 +184,9 @@ H(t_catch - 0.1, "power_down", g("power_down", 0))
 H(t_catch - 0.04, "sub_drop", g("sub_drop", 1), rate=0.9, take=1)
 H(t_catch + 0.02, "heavy_stamp", g("heavy_stamp", -1), take=1)  # E1 (take 2 is F#1)
 for k, tp in enumerate(plates):
-    H(tp, "static_burst", g("static_burst", -6), pan=-0.3 if k % 2 == 0 else 0.3)
-    H(tp + 0.06, "thunk_stamp" if k < 3 else "heavy_stamp", g("thunk_stamp" if k < 3 else "heavy_stamp", -1), rate=1.0 - 0.04 * k)
-    H(tp - 0.02, "whoosh_fast", g("whoosh_fast", -9))
+    H(tp, "static_burst", g("static_burst", -9 if k in (0, 3) else -6), pan=-0.3 if k % 2 == 0 else 0.3)  # plates 1 and 4 land on the weakest words ("It's", "And")
+    H(tp + 0.06, "thunk_stamp" if k < 3 else "heavy_stamp", g("thunk_stamp" if k < 3 else "heavy_stamp", -5 if k == 3 else -1), rate=1.0 - 0.04 * k)
+    H(tp - 0.02, "whoosh_fast", g("whoosh_fast", -12 if k == 0 else -9))
 H(w(7, "history") + 0.4, "glitch_stutter", g("glitch_stutter", -2))
 H(w(7, "running") + 0.1, "vhs_tracking", g("vhs_tracking", -6))
 H(t_end - 0.04, "rise_tone", g("rise_tone", 1), mode="end")  # ends on the music's impact (see rise_mid)
@@ -214,4 +214,8 @@ for dt, n, d in SUB:
 # the channel's small subscribe reminder, in the pause between catches 2 and 3 (its clicks land at the end of "yet."; soft, it must not touch the voice: the chime is cut before "The")
 t_mini = w(7, "yet") - 0.8
 for dt, n, d in SUB:
-    H(t_mini + dt, n, d, **({"take": 1, "rate": 1.2852} if n == "ui_blip" else {"length": 0.35, "fade": 0.12} if n == "confirm_chime" else {}))
+    H(t_mini + dt, n, d + (3 if dt > 1.0 else 0), **({"take": 1, "rate": 1.2852} if n == "ui_blip" else {"length": 0.35, "fade": 0.12} if n == "confirm_chime" else {}))
+
+# appended last so that the take alternation of the cues above does not shift
+H(land_proc - 0.93, "whoosh_soft", g("whoosh_soft", -2), rate=0.9, take=1)  # the Processes dive accelerates in the voice's colon pause after "myth:": give it a sound
+H(w(8, "day", 0, True) + 0.04, "ui_ping", g("ui_ping", -8), rate=1.0, take=1)  # A6, the tonic, as the voice ends

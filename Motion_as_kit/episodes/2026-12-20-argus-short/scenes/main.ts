@@ -129,14 +129,14 @@ export default class ArgusShort extends Lens {
   }
   override iris(t: number) {
     const T = this.T;
-    return keys(t, [[T.open1, R0], [T.open1 + 0.75, 1500, ease.inOutCubic], [T.drop, 1500], [T.drop + 0.3, 620, ease.outCubic], [T.cul + 0.85, 392, ease.outQuad], [T.heroOut, 392], [T.heroOut + 0.6, 1500, ease.inOutCubic], [T.close2 - 0.2, 1500], [T.close2 + 0.95, R0, ease.inOutCubic]] as Key[]);
+    return keys(t, [[T.open1, R0], [T.open1 + 0.75, 1500, ease.inOutCubic], [T.drop, 1500], [T.drop + 0.3, 620, ease.outCubic], [T.cul + 0.85, 392, ease.outQuad], [T.heroOut, 392], [T.heroOut + 0.4, 1500, ease.outCubic], [T.close2 - 0.2, 1500], [T.close2 + 0.95, R0, ease.inOutCubic]] as Key[]);
   }
   override dark(t: number) {
     const T = this.T;
-    return keys(t, [[T.drop, 0], [T.drop + 0.14, 1, ease.outQuad], [T.heroOut, 1], [T.heroOut + 0.2, 0, ease.outQuad]] as Key[]);
+    return keys(t, [[T.drop, 0], [T.drop + 0.14, 1, ease.outQuad], [T.heroOut, 1], [T.heroOut + 0.12, 0, ease.outQuad]] as Key[]);
   }
   override cold(t: number) { const T = this.T; return 0.85 * sm(t, T.froze, T.froze + 0.3) * (1 - sm(t, T.thaw, T.thaw + 0.5)); }
-  override glow(t: number) { return sm(t, this.T.drop + 0.1, this.T.cul + 1.0) * (1 - sm(t, this.T.heroOut, this.T.heroOut + 0.2)); }
+  override glow(t: number) { return sm(t, this.T.drop + 0.1, this.T.cul + 1.0) * (1 - sm(t, this.T.heroOut, this.T.heroOut + 0.08)); }
   /** a smooth camera sway that is periodic in the piece (so the loop seam is invisible) */
   sway(t: number): [number, number] {
     const p = (t / this.T.end) * TAU;
@@ -324,8 +324,8 @@ export default class ArgusShort extends Lens {
     const T = this.T, s = (k: string, d = 0) => this.s(k, d);
     const tin = ease.outQuint(clamp((t - T.strip) / 0.65)), tout = ease.inCubic(clamp((t - T.stripOut) / 0.45));
     if (tin <= 0 || tout >= 1) return;
-    const x = SX + (1 - tin) * 1100, y = SY + tout * 900, rot = -0.018 + (1 - tin) * 0.07;
-    c.save();
+    const x = SX + (1 - tin) * 1100, y = SY + tout * 600, rot = -0.018 + (1 - tin) * 0.07;
+    c.save(); c.globalAlpha *= 1 - Math.sqrt(tout);
     c.translate(x + SW / 2, y + SH / 2); c.rotate(rot); c.translate(-SW / 2, -SH / 2);
     softShadow(c, 0, 0, SW, SH, 22, 0.34, 40, 26);
     const g = c.createLinearGradient(0, 0, 0, SH);
@@ -413,12 +413,12 @@ export default class ArgusShort extends Lens {
     // the stamp: it lands big and settles; the second "Argus" (in the strip) gives it a small bump and a ring
     const st = ease.outExpo(clamp((t - tA) / 0.22)), tB = s('argus', -0.02);
     const bump = 1 + 0.09 * Math.sin(Math.PI * clamp((t - tB) / 0.32));
-    const out = sm(t, this.T.cul - 0.15, this.T.cul + 0.25) * (1 - sm(t, this.T.heroOut + 0.2, this.T.heroOut + 0.6)) + sm(t, this.T.close2 - 0.5, this.T.close2 - 0.1) + sm(t, this.T.fun - 0.1, this.T.fun + 0.25);
+    const tb = this.T.heroOut + 0.45, out = sm(t, this.T.cul - 0.15, this.T.cul + 0.25) * (t < tb ? 1 : 0) + sm(t, this.T.close2 - 0.5, this.T.close2 - 0.1) + (t >= this.T.fun ? 1 : 0), popIn = t >= tb ? 0.6 + 0.4 * ease.outBack(clamp((t - tb) / 0.25), 1.4) : 1;
     const a = clamp((t - tA) / 0.1) * (1 - clamp(out, 0, 1));
     // the dots scroll like a recording: a new column on every eighth note from the strip's exit on (the fifth lands on "CPU")
     const u = Math.max(0, (t - T.tick) / 0.357), idx = Math.floor(u);
     const hs = Array.from({ length: 7 }, (_, i) => seq(idx + i));
-    return { x, y, size: size * (1 + 0.55 * (1 - st)) * bump, a, hs, shift: u - idx, ring: clamp((t - tB) / 0.4), st };
+    return { x, y, size: size * (1 + 0.55 * (1 - st)) * bump * popIn, a, hs, shift: u - idx, ring: clamp((t - tB) / 0.4), st };
   }
   logo(c: C, t: number) {
     const L = this.logoState(t);
@@ -501,7 +501,7 @@ export default class ArgusShort extends Lens {
     const T = this.T;
     const k = ease.inOutCubic(clamp((t - T.drop) / 0.85)), cam = this.sway(t);
     const [ix, iy] = CAL_ICON;
-    const a = clamp((t - (T.drop + 0.05)) / 0.25) * (1 - sm(t, T.heroOut, T.heroOut + 0.2));
+    const a = clamp((t - (T.drop + 0.05)) / 0.25) * (1 - sm(t, T.heroOut, T.heroOut + 0.08));
     return { x: lerp(ix + 0.8 * cam[0], CX, k), y: lerp(iy + 0.8 * cam[1], CY - 10, k), r: lerp(14, 236, k), a };
   }
   hero(c: C, t: number) {
@@ -549,11 +549,11 @@ export default class ArgusShort extends Lens {
       c.font = font(CAPF, 116); const fw = c.measureText('71.2%').width;
       c.globalAlpha = h.a * clamp((t - tc) / 0.12); c.fillStyle = '#FFC27A'; c.shadowColor = 'rgba(255,140,60,0.55)'; c.shadowBlur = 26;
       c.fillText(num, CX - fw / 2, by + 208); c.shadowBlur = 0;
-      c.font = font(MONOB, 34); c.textAlign = 'center'; c.fillStyle = EMBER; c.globalAlpha = h.a * ease.outCubic(clamp((t - (tc + 0.25)) / 0.25));
-      c.fillText('CPU · 15:05–15:20', CX, by + 252);
+      c.font = font(MONOB, 34); c.textAlign = 'center'; c.fillStyle = EMBER; c.globalAlpha = h.a * ease.outCubic(clamp((t - (tc + 0.1)) / 0.25));
+      c.fillText('CPU · 15:05–15:20', CX, by + 250);
       // the hedge: the busiest process of a period is a lead, not a verdict
-      c.globalAlpha = h.a * ease.outCubic(clamp((t - (tc + 0.4)) / 0.25));
-      c.font = font(MONOB, 34); c.fillStyle = 'rgba(243,240,250,0.92)'; c.letterSpacing = '1px'; c.fillText('PRIME SUSPECT · NOT PROOF OF CAUSE', CX, by + 294); c.letterSpacing = '0px';
+      c.globalAlpha = h.a * ease.outCubic(clamp((t - (tc + 0.2)) / 0.25));
+      c.font = font(MONOB, 38); c.fillStyle = 'rgba(243,240,250,0.94)'; c.letterSpacing = '1px'; c.fillText('PRIME SUSPECT · NOT PROOF OF CAUSE', CX, by + 298); c.letterSpacing = '0px';
       c.textAlign = 'left';
     }
     c.restore();
@@ -685,7 +685,7 @@ export default class ArgusShort extends Lens {
     const T = this.T, s = (k: string, d = 0) => this.s(k, d);
     // the label peels away at the end and a blank one drops in at the start, so the last frame matches the first (loop)
     const peel = Math.max(ease.inCubic(clamp((t - (T.end - 0.55)) / 0.5)), 1 - ease.outCubic(clamp((t - 0.05) / 0.5)));
-    const LY = 140, dim = 1 - 0.75 * this.dark(t); // dimmed in the dark field, where the bloom would make the paper the brightest thing
+    const LY = 140, dim = 1 - 0.93 * this.dark(t); // dimmed in the dark field, where the bloom would make the paper the brightest thing
     if (1 - peel > 0.01) {
       c.save();
       c.translate(0, -peel * 220);
@@ -778,11 +778,11 @@ export default class ArgusShort extends Lens {
     hit(T.logo0, 0.08, 0.012, 0, 0); // the logo stamp
     hit(T.sel, 0.1, 0.012, 0, 0); // the click on the spike
     hit(T.drop, 0.09, 0.03, 9, 0.14); // the music's drop: the lamp goes out
-    hit(T.drop + 0.85, 0.12, 0.02, 0, 0.05); // the specimen lands
+    hit(T.drop + 0.85, 0.12, 0.02, 0, 0.02); // the specimen lands
     hit(T.imp2, 0.08, 0.02, 5, 0); // drop2: the REC light comes on
-    flash += 0.16 * pulse(t, T.heroOut + 0.03, 0.07); // the lamp snaps back on
+    { const t0 = T.heroOut + 0.03, u = t - t0; flash += 0.06 * (u < 0 ? 0 : u < 0.066 ? u / 0.066 : pulse(t, t0 + 0.066, 0.08)); } // the lamp snaps back on: a two-frame attack, not a one-frame jump
     zoom += 0.014 * sm(t, T.froze + 0.3, T.thaw) * (1 - sm(t, T.thaw, T.thaw + 0.3)); // a slow push-in while the field holds frozen
     return { zoom, shake: [sx, sy], flash };
   }
 }
-function c_save(c: C, tout: number) { c.save(); c.translate(0, tout * 900); c.globalAlpha *= 1 - tout; }
+function c_save(c: C, tout: number) { c.save(); c.translate(0, tout * 600); c.globalAlpha *= 1 - Math.sqrt(tout); }

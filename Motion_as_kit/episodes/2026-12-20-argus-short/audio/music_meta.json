@@ -98,8 +98,8 @@
    "bar0": 2,
    "bar_start": 5.914286,
    "intensity": [
-    0.35,
-    0.6
+    0.3,
+    0.55
    ],
    "elements": {}
   },
@@ -112,8 +112,8 @@
    "bar0": 4,
    "bar_start": 11.628571,
    "intensity": [
-    0.55,
-    0.9
+    0.5,
+    1.0
    ],
    "elements": {}
   },
@@ -140,8 +140,8 @@
    "bar0": 8,
    "bar_start": 23.057143,
    "intensity": [
-    0.35,
-    0.35
+    0.25,
+    0.25
    ],
    "elements": {}
   },
@@ -234,7 +234,7 @@
   }
  ],
  "lufs": -13.99,
- "true_peak_db": -4.23,
+ "true_peak_db": -3.83,
  "engine": 3,
  "voice_dip_db": 3.0
 }

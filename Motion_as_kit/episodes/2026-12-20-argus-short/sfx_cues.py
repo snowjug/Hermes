@@ -61,8 +61,9 @@ for k in range(4):
     S.hit(t0 + 0.42, "macro_tick", g("macro_tick", 1), rate=0.9 + 0.1 * k)
 S.hit(crack - 0.30, "pressure_creak", g("pressure_creak", -5), length=0.7, fade=0.25)
 S.hit(crack, "block_break", g("block_break", -9), rate=1.4)
-S.hit(thaw, "glass_cascade", g("glass_cascade", -2))
-S.hit(logo0, "thunk_stamp", g("thunk_stamp", 0))
+S.hit(thaw, "glass_cascade", g("glass_cascade", 5))
+S.hit(logo0, "thunk_stamp", g("thunk_stamp", 6), length=0.2, fade=0.08)      # short: its tail must not cover "Ar-" at 3.62
+S.hit(logo0, "sub_drop", g("sub_drop", -4), length=0.35, fade=0.15)
 S.hit(logo0 + 0.02, "ui_pop", g("ui_pop", 0), rate=1.2)
 
 # ---- the iris opens, the slide arrives
@@ -83,15 +84,15 @@ S.hit(t(L1, "30") - 0.35 + 0.55, "ui_pop", g("ui_pop", -2), rate=0.9)
 S.hit(strip_out + 0.35, "whoosh_soft", g("whoosh_soft", -2))      # peak: the slide is fastest as it leaves
 S.hit(strip_out + 0.20, "ui_swipe", g("ui_swipe", 1))             # peak: the logo flies to the centre
 for k in range(5):
-    S.hit(tick0 + 0.357 * k, "ticker_tick", g("ticker_tick", 3), rate=1.0 + 0.05 * k)
+    S.hit(tick0 + 0.357 * k, "ticker_tick", g("ticker_tick", 3 - (4 if k == 3 else 0)), rate=1.0 + 0.05 * k)   # k == 3 lands on the word 'it' (critic S19)
 S.hit(t(L2, "every") + 0.0, "paper_rustle", g("paper_rustle", -7), length=1.0, fade=0.25, pan=0.2)
 # five metric cards, one per word, rising in pitch
 for i, w in enumerate(["CPU,", "memory,", "disk,", "network", "GPU."]):
     tw = t(L2, w)
-    S.hit(tw - 0.02, "ui_pop", g("ui_pop", 1), rate=0.9 + 0.1 * i, pan=0.0)
+    S.hit(tw - 0.02, "ui_pop", g("ui_pop", 1 - (3 if i == 4 else 0)), rate=0.9 + 0.1 * i, pan=0.0)   # the 'GPU.' pop sits on the end of 'and' (critic S19)
     S.hit(tw + 0.10, "card_flip", g("card_flip", 0), rate=0.95 + 0.07 * i)
 S.hit(t(L2, "CPU,") - 0.10, "ui_swipe", g("ui_swipe", 0), rate=1.1)   # peak: the logo flies to the corner
-S.hit(t(L2, "GPU.") + 0.38, "success_ding", g("success_ding", -4), rate=1.19)
+S.hit(t(L2, "GPU.") + 0.62, "success_ding", g("success_ding", -4), rate=1.19)
 
 # ---- the History page: the window rises, the pointer glides, the click on the spike, the spike and "15:05" are ringed
 S.hit(hist_in + 0.05, "whoosh_soft", g("whoosh_soft", 0))        # peak: the cards leave and the window rises
@@ -106,20 +107,22 @@ S.hit(t(L3, "list") - 0.10, "card_flip", g("card_flip", 1), rate=0.9)
 for k, (w, d) in enumerate([("busiest", -0.10), ("processes", -0.05), ("at", -0.30)]):
     S.hit(t(L3, w) + d + 0.12, "ui_tick", g("ui_tick", 2), rate=1.0 + 0.12 * k)
 # tension under "moment" (the heartbeat of the picture is 0.8 s), then the music's drop: the lamp goes out
-S.hit(t(L3, "moment") - 0.10, "heartbeat", g("heartbeat", 0), length=1.5, fade=0.3)
+S.hit(t(L3, "moment") - 0.10, "heartbeat", g("heartbeat", -3), length=1.5, fade=0.3)
 S.hit(drop - 0.02, "power_down", g("power_down", 0))
+S.hit(drop, "boom_hit", g("boom_hit", -3), length=0.6, fade=0.25)         # the drop lands in the voice gap (19.60-20.44)
+S.hit(drop, "heavy_stamp", g("heavy_stamp", -2), length=0.4, fade=0.15)   # mid-range body for phone speakers: the boom is mostly sub (critic S16)
 S.hit(drop, "rise_mid", g("rise_mid", -1))                      # end: builds into the music's drop, then power_down takes over
 # the suspect lands: the name types in, the share counts up, the label gets its tick
 S.hit(hero_in, "impact_medium", g("impact_medium", 1))
 S.hit(hero_in, "sub_drop", g("sub_drop", 0))
-S.hit(hero_in + 0.05, "glass_chime_low", g("glass_chime_low", -1))
+S.hit(hero_in + 0.05, "glass_chime_low", g("glass_chime_low", -4))
 S.hit(drop + 0.55, "key_burst", g("key_burst", -4), length=0.55, fade=0.15)
 S.hit(drop + 0.80, "count_roll", g("count_roll", -2), length=0.6, fade=0.2)
-S.hit(t(L3, "suspect") + 0.15, "success_ding", g("success_ding", 0))   # the tick on the label
-S.hit(hero_in + 0.35, "ui_ping", g("ui_ping", 0), rate=1.1)
+S.hit(t(L3, "suspect") + 0.45, "success_ding", g("success_ding", -6.5), rate=1.07)   # the magnifier handle finishes, after the word; rate 1.07 = A6, in tune with the ping (critic S18)
+S.hit(hero_in + 0.35, "ui_ping", g("ui_ping", -5), rate=1.0)
 
 # ---- the lamp comes back for the catch: three slides, three honest warnings
-S.hit(hero_out + 0.06, "power_up", g("power_up", 0))
+S.hit(hero_out + 0.03, "power_up", g("power_up", 6), mode="peak")     # peak: its crest lands on the lamp-on, it builds through the silent hold before (+6: the lamp-on is a beat, critic S17)
 items = [
     (t(L4, "catch") + 0.12, t(L4, "windows") - 0.05, t(L4, "only", 0) + 0.40),
     (t(L4, "aren't") - 0.55, t(L4, "aren't") - 0.05, t(L4, "yet") + 0.15),
@@ -127,8 +130,8 @@ items = [
 ]
 for i, (tin, p0, p1) in enumerate(items):
     S.hit(tin + 0.06, "paper_slide", g("paper_slide", 0), pan=-0.3 if i % 2 == 0 else 0.3)
-    S.hit(tin + 0.50, "paper_slap", g("paper_slap", 1))
-    S.hit(tin + 0.52, "slide_click", g("slide_click", 0))
+    S.hit(tin + 0.50, "paper_slap", g("paper_slap", -3))
+    S.hit(tin + 0.52, "slide_click", g("slide_click", -3))
     S.hit(p0, "paper_rustle", g("paper_rustle", -6), length=max(0.5, p1 - p0), fade=0.2, pan=-0.2 + 0.2 * i)
     if i < 2:
         S.hit(p1 + 0.08, "ui_error", g("ui_error", 1), rate=1.0 - 0.05 * i)
@@ -137,17 +140,17 @@ S.hit(imp2, "ui_toggle_on", g("ui_toggle_on", 2))
 S.hit(imp2 + 0.02, "ui_confirm", g("ui_confirm", -1), rate=0.9)
 
 # ---- the slides leave, the video card arrives (the music is already in its drop2)
-S.hit(slides_out + 0.06, "whoosh_soft", g("whoosh_soft", 1), mode="onset")
-S.hit(fun_in + 0.10, "paper_slide", g("paper_slide", 1), pan=0.3)
-for k in range(5):
-    S.hit(fun_in + 0.2 + 0.045 * k, "ui_tick", g("ui_tick", 0), rate=0.9 + 0.08 * k)
-S.hit(fun_in + 0.55, "ui_pop", g("ui_pop", 1), rate=0.85)
+S.hit(slides_out + 0.06, "whoosh_soft", g("whoosh_soft", 1), mode="onset", length=0.60, fade=0.25)   # gone before the /f/ of "Full" (30.914; critic S14)
+S.hit(fun_in + 0.10, "paper_slide", g("paper_slide", 1), pan=0.3, length=0.40, fade=0.15)
+for k in range(3):
+    S.hit(fun_in + 0.2 + 0.09 * k, "ui_tick", g("ui_tick", 0), rate=0.9 + 0.12 * k)
+S.hit(fun_in + 0.63, "ui_pop", g("ui_pop", 1), rate=0.85)
 S.hit(t(L5, "Full") + 0.05, "paper_rustle", g("paper_rustle", -7), length=0.8, fade=0.2)
 S.hit(t(L5, "channel") - 0.2, "ui_pop", g("ui_pop", -1), rate=1.05)       # the github pill
 
 # ---- the subscribe graphic (scenes/main.ts: subscribe() from sub0)
-for dt, name, db in [(0.10, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -21)]:
-    S.hit(sub0 + dt, name, db + 3)
+for dt, name, db, kw in [(0.10, "whoosh_soft", -21, {}), (0.9, "mouse_click", -21, {}), (0.92, "ui_blip", -23, {}), (1.45, "mouse_click", -21, {}), (1.47, "confirm_chime", -23, dict(length=0.45, fade=0.2))]:
+    S.hit(sub0 + dt, name, db, **kw)
 
 # ---- the loop: the iris closes and the field goes soft again, the label peels away
 S.hit(close2 + 0.10, "focus_whirr", g("focus_whirr", 0))

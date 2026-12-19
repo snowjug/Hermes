@@ -193,7 +193,7 @@ export default class ArgusVideo extends Panopticon {
     const [lHist, lCards, lFile, lPort, lRace] = this.landings.map((b) => b + 0.05) as [number, number, number, number, number];
     const tProc = this.landProc + 0.05;
     const click = this.tRew[0];
-    const hookWide: Pose = { fx: 3, fy: 3, d: 4.2, oy: 0, yaw: 0.12 };
+    const hookWide: Pose = { fx: 3, fy: 3, d: 3.2, oy: 0, yaw: 0.12 };
     const procDive = P('proc', 1.35, 0.14), procOut = P('proc', 1.45, 0.08);
     const cardsLand = P('cards', 1.22, 0.27), cardsOut = P('cards', 1.26, -0.02);
     const shots: Shot[] = [
@@ -271,6 +271,8 @@ export default class ArgusVideo extends Panopticon {
   override tapeFx(t: number): TapeFx {
     let amt = 0, glitch = 0, rew = 0, snow = 0, noise = 0;
     if (t < 0.3) { amt = Math.max(amt, 1 - t / 0.3); glitch = Math.max(glitch, 1 - t / 0.3); noise = 0.45; }
+    // the second stutter of the opening (the sound at 0.45 s): a short tracking glitch on the picture
+    if (t > 0.45 && t < 0.62) { const k = 1 - (t - 0.45) / 0.17; amt = Math.max(amt, 0.5 * k); glitch = Math.max(glitch, 0.7 * k); noise = Math.max(noise, 0.3 * k); }
     // channel changes: the tracking burst peaks on the beat the camera lands on
     for (const tl of [...this.landings, this.landProc]) { const d = t - (tl - 0.1); if (d > -0.12 && d < 0.4) { const k = Math.pow(1 - clamp(Math.abs(d - 0.1) / 0.32), 1.5); amt = Math.max(amt, 0.75 * k); glitch = Math.max(glitch, 0.8 * k); noise = Math.max(noise, 0.5 * k); } }
     // the rewind: coarse tears and a lighter smear, so that the date counter stays readable
@@ -291,12 +293,14 @@ export default class ArgusVideo extends Panopticon {
 
   override postX(f: Frame) {
     const t = f.t;
-    const click = pulse(t, this.tRew[0], 0.09) * 0.03 + pulse(t, this.tStamp, 0.07) * 0.03;
+    const click = pulse(t, this.tRew[0], 0.09) * 0.03 + pulse(t, this.tStamp, 0.07) * 0.09;
     const hit = pulse(t, this.s('thirty') + 0.02, 0.1) * 0.06;
     const finish = pulse(t, this.race[0] + 0.739, 0.08) * 0.02 + pulse(t, this.race[1] + 0.052, 0.08) * 0.02;
-    // the hits mostly bloom (a white flash greys the dark frames)
-    const glow = 0.35 * (pulse(t, this.tStamp, 0.1) + pulse(t, this.tRew[0], 0.08)) + 0.2 * pulse(t, this.s('thirty'), 0.1);
-    return { flash: click + hit + finish, bloom: 0.45 + glow, zoom: 1 + 0.012 * pulse(t, this.s('thirty'), 0.14) + 0.01 * pulse(t, this.tStamp, 0.12) };
+    // the opening: the monitor ignites (a two-frame flash, a bloom that settles in a quarter second) and "Why?" gets a soft pulse; all gone by 4 s
+    const wake = 0.06 * pulse(t, 0, 0.05) * (t < 0.6 ? 1 : 0), whyHit = 0.3 * pulse(t, this.s('why') - 0.02, 0.15) * (t < 4.5 ? 1 : 0);
+    // the hits mostly bloom (a white flash greys the dark frames); the culprit stamp is the film's payoff and gets a short flash, a strong bloom and a 3 % push that eases back
+    const glow = 0.7 * pulse(t, this.tStamp, 0.12) + 0.35 * pulse(t, this.tRew[0], 0.08) + 0.2 * pulse(t, this.s('thirty'), 0.1) + 0.2 * pulse(t, 0, 0.1) * (t < 1.5 ? 1 : 0) + whyHit;
+    return { flash: click + hit + finish + wake, bloom: 0.45 + glow, zoom: 1 + 0.012 * pulse(t, this.s('thirty'), 0.14) + 0.03 * pulse(t, this.tStamp, 0.16) };
   }
 
   // ------------------------------------------------------------------ the wall: what each monitor shows
@@ -325,13 +329,13 @@ export default class ArgusVideo extends Panopticon {
     if (inf.eyeK > 0) this.eyeTile(c, w, h, i, col, row, t, inf.eyeK);
   }
 
-  /** a monitor that is on but has nothing to show: a faint flicker, a standby light, its channel number */
+  /** a monitor that is on but has nothing to show: a faint flicker, a standby light, its channel number (brighter in the opening seconds, so that the first frames read as a wall) */
   standby(c: C, w: number, h: number, i: number, t: number) {
-    const fr = Math.floor(t * 12);
-    for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(110,150,175,${0.045 + 0.08 * hash(i, fr, k)})`; c.fillRect(hash(i, k, 40) * w * 0.7, hash(i, fr + 3, k) * h, w * (0.1 + 0.25 * hash(i, k, 41)), 3); }
+    const fr = Math.floor(t * 12), b = 1 + 0.9 * (1 - pr(t, 3, 7));
+    for (let k = 0; k < 3; k++) { c.fillStyle = `rgba(110,150,175,${(0.045 + 0.08 * hash(i, fr, k)) * b})`; c.fillRect(hash(i, k, 40) * w * 0.7, hash(i, fr + 3, k) * h, w * (0.1 + 0.25 * hash(i, k, 41)), 3); }
     const on = ((t + hash(i, 9) * 3) % 2.4) < 1.2;
-    c.fillStyle = on ? 'rgba(244,170,60,0.8)' : 'rgba(244,170,60,0.16)'; c.beginPath(); c.arc(w - 14, h - 14, 4, 0, TAU); c.fill();
-    c.font = font(MONOM, 12); c.fillStyle = 'rgba(140,160,175,0.45)'; c.fillText(`CH ${String(i + 1).padStart(2, '0')}`, 9, h - 8);
+    c.fillStyle = on ? 'rgba(244,170,60,0.8)' : `rgba(244,170,60,${0.16 * b})`; c.beginPath(); c.arc(w - 14, h - 14, 4 + 0.8 * (b - 1), 0, TAU); c.fill();
+    c.font = font(MONOM, 12 + (b - 1) * 2); c.fillStyle = `rgba(140,160,175,${Math.min(0.8, 0.45 * b)})`; c.fillText(`CH ${String(i + 1).padStart(2, '0')}`, 9, h - 8);
   }
 
   dayTile(c: C, w: number, h: number, idx: number, k: number, t: number, a: number) {
@@ -407,7 +411,8 @@ export default class ArgusVideo extends Panopticon {
 
   // ---------- pane 0: the live monitor (60 s) that becomes 30 days
   pHook(c: C, t: number) {
-    const on = ease.outExpo(clamp(t / 0.2));
+    // the monitor is already half open at the first frame (the opening used to be a black wall) and the beam of light across it is full width from frame 0
+    const on = ease.outExpo(clamp(0.12 + t / 0.2));
     c.fillStyle = '#03060A'; c.fillRect(0, 0, PX_W, PX_H);
     c.save(); c.translate(960, 540); c.scale(1, 0.012 + 0.988 * on); c.translate(-960, -540);
     const g = c.createLinearGradient(0, 0, 0, PX_H); g.addColorStop(0, '#0B1822'); g.addColorStop(1, '#060D14'); c.fillStyle = g; c.fillRect(0, 0, PX_W, PX_H);
@@ -489,7 +494,7 @@ export default class ArgusVideo extends Panopticon {
       c.restore();
     }
     c.restore();
-    if (t < 0.24) { const k = 1 - t / 0.24; c.fillStyle = `rgba(255,255,255,${0.9 * k})`; c.fillRect(0, 540 - 5, PX_W * clamp(t / 0.08), 10); }
+    if (t < 0.24) { const k = 1 - t / 0.24; c.save(); c.shadowColor = '#FFFFFF'; c.shadowBlur = 36; c.fillStyle = `rgba(255,255,255,${0.95 * k})`; c.fillRect(0, 540 - 7, PX_W, 14); c.restore(); }
   }
 
   // ---------- pane 1: the real Processes page with the five cards
@@ -502,7 +507,7 @@ export default class ArgusVideo extends Panopticon {
   pCards(c: C, t: number) {
     const hit = [this.s('cpu'), this.s('memory'), this.s('disk'), this.s('network'), this.s('gpu')];
     // the five cards first, the table dim behind them; it comes up at "plus"
-    cardsPage(c, { t, on: [1, 1, 1, 1, 1], snap: hit.map((h) => pulse(t, h - 0.05, 0.45)), rows: 0.22 + 0.78 * pr(t, this.s('plus') - 0.2, this.s('plus') + 0.4), tab: 0 });
+    cardsPage(c, { t, on: [1, 1, 1, 1, 1], snap: hit.map((h) => pulse(t, h - 0.05, 0.45)), rows: 0.36 + 0.64 * pr(t, this.s('plus') - 0.2, this.s('plus') + 0.4), tab: 0 });
   }
 
   // ---------- pane 2: History (the wow)
@@ -576,6 +581,9 @@ export default class ArgusVideo extends Panopticon {
     const dropT = pr(t, S('onto') - 0.15, S('onto') + 0.2) * (t < tDrop + 0.05 ? 1 : 0);
     c.fillStyle = U.win; c.fillRect(0, 0, PX_W, PX_H);
     svg(c, () => filesSvg(c, { drop: dropT, dlg, check: (t - tDlg) * 1.4, found, hov: t >= S('holding') + 0.1 ? 0 : -1, press: 0, gone: 0 }));
+    // the system's own refusal, on "won't delete"; the list behind it steps back while it is up (the toast used to cut across the rows)
+    const ta = pr(t, S('wont') + 0.05, S('wont') + 0.3, ease.outCubic) * (1 - pr(t, tDrag - 0.05, tDrag + 0.11, ease.linear));
+    if (ta > 0) { c.save(); c.globalAlpha *= 0.62 * ta; c.fillStyle = U.win; c.fillRect(0, 0, PX_W, PX_H); c.restore(); }
     // the file: sits at the left edge with a lock while it will not delete, then follows the cursor into the window
     const fa = pr(t, S('file') - 0.35, S('file') + 0.05) * (t > tDrop ? 0 : 1);
     if (fa > 0) {
@@ -591,10 +599,8 @@ export default class ArgusVideo extends Panopticon {
       if (!follow || t < tDrag + 0.1) { c.fillStyle = REC; c.beginPath(); c.arc(470, -30, 32, 0, TAU); c.fill(); lock(c, 470, -32, 30, '#fff', REC); }
       c.restore();
     }
-    // the system's own refusal, on "won't delete"
-    const ta = pr(t, S('wont') + 0.05, S('wont') + 0.3, ease.outCubic) * (1 - pr(t, tDrag - 0.1, tDrag + 0.2));
     if (ta > 0) {
-      c.save(); c.globalAlpha *= ta; c.translate(90, 716 + (1 - ta) * 24);
+      c.save(); c.globalAlpha *= Math.min(1, ta * 2.5); c.translate(90, 788 + (1 - ta) * 24);
       c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
       c.fillStyle = '#2A2B31'; rr(c, 0, 0, 960, 164, 16); c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
       c.strokeStyle = U.line2; c.lineWidth = 2; rr(c, 0, 0, 960, 164, 16); c.stroke();
@@ -744,15 +750,24 @@ export default class ArgusVideo extends Panopticon {
     const t0 = this.s('thirty') - 0.05, t1 = this.s('argus') - 0.3;
     if (t < t0 || t > t1 + 0.5) return;
     const out = pr(t, t1, t1 + 0.25, ease.linear);
-    // a soft dark scrim keeps the tile labels from fighting the type
-    const sk = pr(t, t0, t0 + 0.3) * (1 - out);
+    // a soft dark scrim keeps the tile labels from fighting the type; a little heavier for the first half second
+    const sk = pr(t, t0, t0 + 0.3) * (1 - out), lift = 1 - pr(t, t0 + 0.5, t0 + 0.78, ease.linear);
     c.save(); c.translate(W / 2, 470); c.scale(1, 0.42);
-    const sg = c.createRadialGradient(0, 0, 80, 0, 0, 1000); sg.addColorStop(0, `rgba(3,6,9,${0.6 * sk})`); sg.addColorStop(1, 'rgba(3,6,9,0)');
+    const sg = c.createRadialGradient(0, 0, 80, 0, 0, 1000); sg.addColorStop(0, `rgba(3,6,9,${(0.6 + 0.15 * lift) * sk})`); sg.addColorStop(1, 'rgba(3,6,9,0)');
     c.fillStyle = sg; c.fillRect(-1100, -1100, 2200, 2200); c.restore();
     const txtS = '30 DAYS', size = 330;
     c.save(); c.translate(W / 2, 520 - out * 60); c.globalAlpha *= 1 - out;
     c.font = font(DISPM, size);
     const wd = measure(txtS, DISPM, size, 4);
+    // the header of the hero monitor is still behind the gap of the word for ~0.5 s and was cut by the D like a stray fragment: a soft dark patch there until the wall lights up
+    const pa = pr(t, t0 + 0.1, t0 + 0.3) * lift;
+    if (pa > 0) {
+      const gx = -wd / 2 + measure('3', DISPM, size, 4) + measure('0', DISPM, size, 4) + measure(' ', DISPM, size, 4) / 2;
+      c.save(); c.translate(gx, 8); c.scale(1, 1.4);
+      const pg = c.createRadialGradient(0, 0, 0, 0, 0, 120);
+      pg.addColorStop(0, `rgba(3,6,9,${0.92 * pa})`); pg.addColorStop(0.6, `rgba(3,6,9,${0.85 * pa})`); pg.addColorStop(1, 'rgba(3,6,9,0)');
+      c.fillStyle = pg; c.fillRect(-130, -200, 260, 400); c.restore();
+    }
     let x = -wd / 2;
     for (let i = 0; i < txtS.length; i++) {
       const ch = txtS[i]!, wch = measure(ch, DISPM, size, 4), k = ob(pr(t, t0 + i * 0.045, t0 + i * 0.045 + 0.3, ease.linear));
@@ -778,12 +793,14 @@ export default class ArgusVideo extends Panopticon {
     c.strokeStyle = REC; c.lineWidth = 7; c.lineCap = 'round'; c.shadowColor = REC; c.shadowBlur = 28;
     c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); c.shadowBlur = 0;
     // while the camera is still wide the ring is low in the frame: the label stays above the source tag (y 903) and its leader follows the ring
-    const a = pr(t, this.s('default') + 0.85, this.s('default') + 1.15), ly = Math.min(cy, 800);
+    const a = pr(t, this.s('default') + 0.85, this.s('default') + 1.15), ly = Math.min(cy, 740);
     const dy = Math.min(Math.abs(ly - cy), r * 0.9), xr = cx - Math.sqrt(r * r - dy * dy);
     c.globalAlpha *= a;
+    // a plate behind the label: the tile labels of the wall ('DEC 18', 'DAY 28') used to run through it
+    c.fillStyle = 'rgba(3,6,9,0.9)'; rr(c, xr - 502, ly - 88, 440, 114, 14); c.fill();
     c.strokeStyle = REC; c.lineWidth = 4; c.beginPath(); c.moveTo(xr - 62, ly); c.lineTo(xr - 2, ly); c.stroke();
-    olab(c, 'DEC 19  ·  15:05', xr - 70, ly - 52, 30, MONOB, BONE, { align: 'right', sp: 4 });
-    olab(c, 'STILL THERE', xr - 70, ly + 4, 60, DISPM, REC, { align: 'right', sp: 4 });
+    olab(c, 'DEC 19  ·  15:05', xr - 70, ly - 48, 28, MONOB, BONE, { align: 'right', sp: 4 });
+    olab(c, 'STILL THERE', xr - 70, ly + 4, 52, DISPM, REC, { align: 'right', sp: 4 });
     c.restore();
   }
 
@@ -800,8 +817,8 @@ export default class ArgusVideo extends Panopticon {
     let x = lx + 250;
     for (let i = 0; i < txtS.length; i++) {
       const ch = txtS[i]!, wch = measure(ch, DISPW, size, 6), k = ease.outExpo(pr(t, t0 + 0.12 + i * 0.05, t0 + 0.5 + i * 0.05, ease.linear));
-      c.save(); c.beginPath(); c.rect(x - 8, 250, wch + 16, 220); c.clip();
-      c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.translate(x, 460 + (1 - k) * 240);
+      c.save(); c.beginPath(); c.rect(x - 90, 140, wch + 180, 380); c.clip();
+      c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.translate(x, 460 + (1 - k) * 300);
       c.shadowColor = CYAN; c.shadowBlur = 40; c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = 'rgba(3,6,9,0.9)'; c.strokeText(ch, 0, 0);
       c.fillStyle = BONE; c.fillText(ch, 0, 0); c.restore();
       x += wch;
@@ -853,7 +870,7 @@ export default class ArgusVideo extends Panopticon {
     c.save(); c.globalAlpha *= a;
     const y = 150, cw = 190, ch = 112, gap = 24, speed = 150;
     lab(c, 'ONE FRAME EVERY 5 SECONDS  ·  AFTER 7 DAYS: ONE PER MINUTE (DEFAULT)', 84, y - 30, 24, MONOB, rgb(CYAN, 1), { sp: 4 });
-    c.save(); c.beginPath(); c.rect(70, y - 8, W - 140, ch + 16); c.clip();
+    c.save(); c.beginPath(); c.rect(70, y - 8, W - 70, ch + 16); c.clip();
     const n0 = Math.floor((t * speed) / (cw + gap));
     for (let k = n0 - 9; k <= n0 + 1; k++) {
       const x = W - 90 - (t * speed - k * (cw + gap));
@@ -937,8 +954,8 @@ export default class ArgusVideo extends Panopticon {
     let x = -wd / 2 + 10;
     for (let i = 0; i < txtS.length; i++) {
       const ch = txtS[i]!, wch = measure(ch, DISPW, size, 5), k = ease.outExpo(pr(t, t0 + 0.08 + i * 0.05, t0 + 0.45 + i * 0.05, ease.linear));
-      c.save(); c.beginPath(); c.rect(x - 8, -130, wch + 16, 190); c.clip();
-      c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.translate(x, 40 + (1 - k) * 170);
+      c.save(); c.beginPath(); c.rect(x - 70, -210, wch + 140, 310); c.clip();
+      c.font = font(DISPW, size); c.textBaseline = 'alphabetic'; c.translate(x, 40 + (1 - k) * 230);
       c.lineJoin = 'round'; c.lineWidth = 12; c.strokeStyle = 'rgba(3,6,9,0.92)'; c.strokeText(ch, 0, 0);
       c.shadowColor = CYAN; c.shadowBlur = 30; c.fillStyle = BONE; c.fillText(ch, 0, 0); c.restore();
       x += wch;
@@ -960,9 +977,9 @@ export default class ArgusVideo extends Panopticon {
     });
     const ka = pr(t, f8, f8 + 0.4);
     c.globalAlpha *= ka;
-    c.fillStyle = 'rgba(3,6,9,0.9)'; rr(c, -620, 150, 1240, 100, 16); c.fill();
+    c.fillStyle = 'rgba(3,6,9,0.97)'; rr(c, -620, 150, 1240, 100, 16); c.fill();
     lab(c, 'BY RAY-LEA  ·  GITHUB.COM/RAY-LEA/ARGUS', 0, 196, 34, MONOM, rgb('#D2DCE4', 1), { align: 'center', sp: 4 });
-    lab(c, 'HISTORY STAYS ON YOUR PC  ·  NO USAGE TELEMETRY (PRIVACY POLICY)', 0, 236, 24, MONOM, rgb('#B4C0CA', 1), { align: 'center', sp: 2 });
+    lab(c, 'HISTORY STAYS ON YOUR PC  ·  NO USAGE TELEMETRY (PRIVACY POLICY)', 0, 236, 24, MONOM, rgb('#D2DCE4', 1), { align: 'center', sp: 2 });
     c.restore();
   }
 
@@ -971,7 +988,7 @@ export default class ArgusVideo extends Panopticon {
     const S = (k: string) => this.s(k), [bHist, bCards, bFile, bPort, bRace] = this.landings as [number, number, number, number, number];
     // every recreated pane carries the pill from the moment it lands until the hop to the next one starts
     const spans: [number, number, string, boolean][] = [
-      [0.15, this.tMorph - 0.1, 'INVENTED CHART, SPED UP (60 S IN 6 S) · SOURCE: ARGUS README (COMPARISON TABLE)', true],
+      [0.15, this.tMorph - 0.1, 'INVENTED CHART, SPED UP · SOURCE: ARGUS README', true],
       [this.tMorph + 0.35, this.tEyes - 0.2, 'INVENTED DATA · README: 30 DAYS ARE KEPT BY DEFAULT', true],
       [S('argus') + 0.95, S('windows') - 0.3, `SOURCE: GITHUB.COM/RAY-LEA/ARGUS · ${STARS} STARS ON 18 DEC 2026`, false],
       [S('windows') + 0.5, bHist - 1.0, 'RECREATED FROM THE README SCREENSHOT · SAMPLE APPS AND NUMBERS, NOT OUR MEASUREMENT', true],
