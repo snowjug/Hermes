@@ -267,9 +267,9 @@
   {
    "name": "drop",
    "start": 14.782759,
-   "end": 27.196552,
+   "end": 31.334483,
    "kind": "drop",
-   "bars": 6,
+   "bars": 8,
    "bar0": 7,
    "bar_start": 14.782759,
    "intensity": [
@@ -280,12 +280,12 @@
   },
   {
    "name": "drop2",
-   "start": 27.196552,
+   "start": 31.334483,
    "end": 41.67931,
    "kind": "drop2",
-   "bars": 7,
-   "bar0": 13,
-   "bar_start": 27.196552,
+   "bars": 5,
+   "bar0": 15,
+   "bar_start": 31.334483,
    "intensity": [
     1.0,
     1.0
@@ -351,16 +351,33 @@
   {
    "name": "break",
    "start": 58.231034,
-   "end": 78.92069,
+   "end": 70.644828,
    "kind": "breakdown",
-   "bars": 10,
+   "bars": 6,
    "bar0": 28,
    "bar_start": 58.231034,
    "intensity": [
     0.3,
-    0.45
+    0.4
    ],
    "elements": {}
+  },
+  {
+   "name": "break",
+   "start": 70.644828,
+   "end": 78.92069,
+   "kind": "breakdown",
+   "bars": 4,
+   "bar0": 34,
+   "bar_start": 70.644828,
+   "intensity": [
+    0.45,
+    0.45
+   ],
+   "elements": {
+    "kick": true,
+    "bass": true
+   }
   },
   {
    "name": "drop2",
@@ -436,26 +453,26 @@
   },
   {
    "type": "riser",
-   "t": 23.058621,
-   "bar": 13,
+   "t": 27.196552,
+   "bar": 15,
    "bars": 2,
-   "ends": 27.196552
+   "ends": 31.334483
   },
   {
    "type": "reverse_cymbal",
-   "t": 25.396552,
-   "bar": 13,
-   "ends": 27.196552
+   "t": 29.534483,
+   "bar": 15,
+   "ends": 31.334483
   },
   {
    "type": "impact",
-   "t": 27.196552,
-   "bar": 13
+   "t": 31.334483,
+   "bar": 15
   },
   {
    "type": "fill",
-   "t": 25.127586,
-   "bar": 12
+   "t": 29.265517,
+   "bar": 14
   },
   {
    "type": "fill",
@@ -539,8 +556,8 @@
    "bar": 41
   }
  ],
- "lufs": -13.99,
- "true_peak_db": -3.28,
+ "lufs": -14.0,
+ "true_peak_db": -3.41,
  "engine": 3,
  "voice_dip_db": 3.0
 }

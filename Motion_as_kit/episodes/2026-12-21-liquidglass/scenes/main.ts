@@ -8,7 +8,7 @@
 //   59-79  the catch: the card flipped to its back; five stamped rows      79-88  the five verbs, the title card, the subscribe card
 // Everything on the demos is a recreation from the docs (tag ILLUSTRATION); numbers come from batch/liquidglass/FACTS.md.
 import * as THREE from 'three';
-import { W, makeRT } from '@engine/gl';
+import { W, makeRT, FSPass } from '@engine/gl';
 import type { LineBatch } from '@engine/lines';
 import type { Frame, PostOverrides } from '@engine/scene';
 import { font, measure, fitSize } from '@engine/type';
@@ -72,6 +72,31 @@ const ROW = (n: number): Partial<Pose> => ({ x: (n - 2) * 1.78, y: -1.75, z: -0.
 // the camera looks at (x, y) of the z = 0 plane from distance z (fov 35); the art window fills the frame (slightly overscanned) at z = ART_Z
 const OS = 1.06, ART_Z = 1.4464 / (2 * Math.tan((35 / 2) * Math.PI / 180)) / OS, HERO_Z = 10, WALL_Z = 12.6;
 
+/**
+ * Camera motion blur. The engine averages a few sharp sub-frames, so a whip of 100+ px per frame comes out as stepped copies.
+ * Each sub-frame is therefore smeared along the camera's own path over its slice of the 180-degree shutter (30 fps): the average of the slices is a continuous streak.
+ * The picture is treated as the z = 0 plane (what the cards and the table are). A slice is one sample's share of the shutter, so it needs the samples the render uses:
+ * SAMPLES_AT mirrors the rq --samples-map of the redo ("5-10:4,10-15:5,15-20:8,15-45:4,30-35:8,35-40:8"); only the parts with camera moves matter.
+ */
+const SAMPLES_AT = (t: number) => ((t >= 15 && t < 20) || (t >= 30 && t < 40) ? 8 : 4);
+const CAM_F = 540 / Math.tan((35 / 2) * Math.PI / 180);
+const BLUR_FRAG = /* glsl */ `
+uniform sampler2D src;
+uniform vec2 uS;   // the picture's scale at the start and the end of the slice, relative to this sub-frame
+uniform vec2 uD0;  // its shift (uv) at the start
+uniform vec2 uD1;  // and at the end
+uniform int uTaps;
+void main() {
+  vec2 p = vUv - 0.5;
+  vec4 acc = vec4(0.0);
+  for (int j = 0; j < 24; j++) {
+    if (j >= uTaps) break;
+    float u = (float(j) + 0.5) / float(uTaps);
+    acc += texture(src, 0.5 + p * mix(uS.x, uS.y, u) + mix(uD0, uD1, u));
+  }
+  fragColor = acc / float(uTaps);
+}`;
+
 /** the terminal's glass panel (screen px) */
 const TERM = { x: 960, y: 398, w: 1580, h: 540 };
 
@@ -95,6 +120,8 @@ export default class LGVideo extends Stage {
   popAt: number[] = [];
   posters: Record<string, THREE.WebGLRenderTarget> = {};
   sceneRT = makeRT(W, 1080);
+  blurRT = makeRT(W, 1080, { depthBuffer: false });
+  blur = new FSPass(BLUR_FRAG, { src: { value: null }, uS: { value: new THREE.Vector2(1, 1) }, uD0: { value: new THREE.Vector2() }, uD1: { value: new THREE.Vector2() }, uTaps: { value: 4 } });
   glass = new GlassLayer(W, 1080, 4);
   title!: FoilCard;
   catchCard!: FoilCard;
@@ -367,8 +394,26 @@ export default class LGVideo extends Stage {
     r.setRenderTarget(this.sceneRT);
     r.clearDepth();
     this.render3d(this.three, this.cam, this.sceneRT);
-    // the glass pass (the terminal's frosted panel) over the 3D picture
-    this.glass.render(r, comp, this.sceneRT.texture, this.glassShapes(t), out);
+    // the glass pass (the terminal's frosted panel) over the 3D picture, which is smeared along the camera's path while the camera whips
+    this.glass.render(r, comp, this.camBlur(t) ? this.blurRT.texture : this.sceneRT.texture, this.glassShapes(t), out);
+  }
+
+  /** sceneRT -> blurRT, smeared along the camera's path during this sub-frame's slice of the shutter; false (nothing done) while the camera is nearly still */
+  camBlur(t: number): boolean {
+    const h = 0.5 / (30 * SAMPLES_AT(t)) / 2, c = this.camAt(t), a = this.camAt(t - h), b = this.camAt(t + h), px = CAM_F / c.z;
+    const s0 = a.z / c.z, s1 = b.z / c.z;
+    const x0 = (a.x - c.x) * px, y0 = (a.y - c.y) * px, x1 = (b.x - c.x) * px, y1 = (b.y - c.y) * px;
+    // longest streak on screen (the corner is 1100 px from the centre)
+    const len = Math.abs(s1 - s0) * 1100 + Math.hypot(x1 - x0, y1 - y0);
+    if (len < 1.5) return false;
+    const u = this.blur.u;
+    u.src!.value = this.sceneRT.texture;
+    (u.uS!.value as THREE.Vector2).set(s0, s1);
+    (u.uD0!.value as THREE.Vector2).set(x0 / W, y0 / 1080);
+    (u.uD1!.value as THREE.Vector2).set(x1 / W, y1 / 1080);
+    u.uTaps!.value = Math.min(24, Math.max(4, Math.ceil(len / 1.5)));
+    this.blur.render(this.ctx.renderer, this.blurRT);
+    return true;
   }
 
   /** the pack: rises in while the title card leaves, turns and glints, wiggles, tears open (the strip peels off, light bursts out), then sinks away */
@@ -405,10 +450,20 @@ export default class LGVideo extends Stage {
   }
 
   // ------------------------------------------------------------------ the 2D layer
+  /** 1 while a cream card sweeps under the top-left chip (the middle of every push and every pull), with short ramps; the first push starts its ramp at 15.0 s, where the 5 s part begins */
+  crossing(t: number): number {
+    let w = 0;
+    for (const v of ORDER) {
+      const b = this.beat[v];
+      w = Math.max(w, sstep(b.push0 + 0.15, b.push0 + 0.3, t) * (1 - sstep(b.push1 - 0.05, b.push1 + 0.1, t)), sstep(b.pull0 - 0.05, b.pull0 + 0.1, t) * (1 - sstep(b.pull1 - 0.1, b.pull1 + 0.05, t)));
+    }
+    return w;
+  }
+
   override draw(c: CanvasRenderingContext2D, f: Frame) {
     const t = f.t, s = (k: string, d = 0) => this.s(k, d);
     // ILLUSTRATION chip: on whenever recreated glass is on screen (not during the catch)
-    const chipA = (1 - sstep(58.7, 59.0, t) + sstep(78.5, 78.8, t)) * (1 - sstep(8.0, 8.2, t) * (1 - sstep(8.95, 9.25, t))) * (1 - 0.3 * sstep(9.3, 9.9, t));
+    const chipA = (1 - sstep(58.7, 59.0, t) + sstep(78.5, 78.8, t)) * (1 - sstep(8.0, 8.2, t) * (1 - sstep(8.95, 9.25, t))) * (1 - 0.3 * sstep(9.3, 9.9, t)) * (1 - 0.4 * this.crossing(t));
     const CH_A = 'ILLUSTRATION · GLASS LOOK RECREATED', CH_B = 'ILLUSTRATION · RECREATED FROM THE DOCS', CH_C = 'ILLUSTRATION';
     const seq: [number, string][] = [[0, CH_A], [9.1, CH_B], [41.9, CH_C], [48.4, CH_A]];
     let ci = 0;

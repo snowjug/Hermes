@@ -8,7 +8,7 @@
   "H1_picked": "Buttons that bend light. Twenty free React components made of glass, and one has an arrow that melts.",
   "pick": "R1 script critic scored v1 (A) 5.5/10 for the hook: the first three words carried no payoff and the deictic 'this button' was spoken over a recreation. H1: the title's promise in the first 1.3 s ('Buttons that bend light'), a number and a price ('Twenty free React components'), 'made of glass' lands on the giant GLASS word, and an open loop ('one has an arrow that melts') paid off at the MERGE card, with a 1.5 s tease of the melt at the end of the hook."
  },
- "fallback_112": "An open issue reported that the switch, checkbox and slider don't appear without WebGL, and the maintainer agreed.",
+ "fallback_112": "An issue reported that the switch, checkbox and slider don't appear without WebGL, and the maintainer agreed.",
  "lines": [
   {
    "text": "Buttons that bend light. Twenty free React components made of glass, and one has an arrow that melts.",

@@ -67,6 +67,10 @@ export class TabsDemo implements Demo {
     const n = Math.max(a.length, b.length);
     const A = a.padStart(n, ' '), B = b.padStart(n, ' ');
     const unitX = cx + 190, right = unitX - 26;
+    let tw = 0;
+    for (let i = 0; i < n; i++) tw += Math.max(A[i] === ' ' ? 0 : adv(A[i]!), B[i] === ' ' ? 0 : adv(B[i]!));
+    // the drum has a window as wide as the figure and its unit: the old digits leave through its top edge and the new ones rise out of its bottom edge, never across the label under it
+    c.beginPath(); c.rect(right - tw - 40, y - 190, tw + 40 + 26 + 150, 240); c.clip();
     let px = right;
     for (let j = 0; j < n; j++) {
       const i = n - 1 - j;
@@ -82,7 +86,7 @@ export class TabsDemo implements Demo {
         c.fillText(ch, px + (w - adv(ch)) / 2, y + dy); c.restore();
       };
       if (ca === cb) draw(cb, 0, 1);
-      else { draw(ca, -e * size * 0.8, 1 - e); draw(cb, (1 - e) * size * 0.8, e); }
+      else { draw(ca, -e * size * 0.62, 1 - e); draw(cb, (1 - e) * size * 0.62, e); }
     }
     c.font = font(SANS, 70); c.fillStyle = 'rgba(251,244,230,0.6)';
     c.fillText('km', unitX, y);

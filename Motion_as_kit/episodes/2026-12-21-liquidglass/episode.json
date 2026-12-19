@@ -14,6 +14,7 @@
   "line_gap": 0.4,
   "sentence_gap": 0.26,
   "tail": 2.4,
+  "master": {"presence_db": 1.0, "deess": 2.0, "deess_lo": 6000, "deess_hi": 10500, "deess_pct": 80},
   "snap": {
    "mode": "beat",
    "min_gap": 0.28,
@@ -30,21 +31,22 @@
    {"name": "intro", "bars": 2, "intensity": [0.25, 0.4]},
    {"name": "build", "bars": 1, "intensity": [0.45, 0.95]},
    {"name": "drop", "bars": 4, "intensity": 0.85},
-   {"name": "drop", "bars": 6, "intensity": 0.85},
-   {"name": "drop2", "bars": 7, "intensity": 1.0},
+   {"name": "drop", "bars": 8, "intensity": 0.85},
+   {"name": "drop2", "bars": 5, "intensity": 1.0},
    {"name": "build", "bars": 1, "intensity": [0.5, 0.95]},
    {"name": "drop2", "bars": 2, "intensity": 1.0},
    {"name": "break", "bars": 3, "intensity": 0.5},
    {"name": "build", "bars": 2, "intensity": [0.55, 0.95]},
-   {"name": "break", "bars": 10, "intensity": [0.3, 0.45], "stop": true},
+   {"name": "break", "bars": 6, "intensity": [0.3, 0.4], "stop": true},
+   {"name": "break", "bars": 4, "intensity": 0.45, "elements": {"kick": true, "bass": true}, "riser": 0, "hit": false, "fill": false},
    {"name": "drop2", "bars": "rest", "intensity": 1.0}
   ],
   "downbeat_offset": 0.3,
   "file": "music_raw.wav",
-  "db": -13.5,
+  "db": -11.0,
   "duck": 7,
   "fade_in": 0.5,
-  "fade_out": 2.0,
+  "fade_out": 1.6,
   "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
  }
 }
