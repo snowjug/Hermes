@@ -40,7 +40,7 @@ DEFAULT_SEND = [(r"^(glass_chime|station_chime|ui_ping|confirm_chime|glass_casca
                 (r"^(camera_shutter|block_break|glitch_burst|spark_zip|lens_clink|ui_swipe|power_up)", -10.0)]
 GATE_PRE, GATE_MERGE = 0.10, 0.60      # the Short's pauses between its lines are 0.37-0.53 s: the bed stays down across them (a bed that pumps at every line also fails the gate's 400 ms 10th percentile)
 GATE_ATT, GATE_REL = 0.060, 0.450
-REVEALS = [15.756, 17.978, 24.644, 29.089]   # the bar lines of the 14,000 landing, the 47-degree slam, the title and home: the duck depth shrinks to BYPASS_KEEP for 0.8 s after each (not the stamp at 20.2: its hit lands on the words "The catch")
+REVEALS = [15.756, 17.978, 29.089]   # the bar lines of the 14,000 landing, the 47-degree slam and home: the duck depth shrinks to BYPASS_KEEP for 0.8 s after each (not the stamp at 20.2 nor the title at 24.644: their hits land on the words "The catch" / "Full video")
 BYPASS_KEEP, BYPASS_LEN = 0.5, 0.8
 HALL = dict(rt60=1.6, pre=0.020, length=2.4, ret_db=3.0, voice_send_db=-30.0, hp=250, lp=7000)
 VOICE = None             # the Short's voice file is already mastered (HP, presence, de-ess, compressor 3:1, ceiling -1.5 dBTP; crest 14.5 dB): no extra dynamics, no EQ

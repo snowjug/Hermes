@@ -103,7 +103,7 @@ H(0.02, "thump", g("thump", 1), rate=0.896, take=1)                             
 CRACK(0.02, 3, name="mouse_click", rate=0.8)                                              # the tock of the thump
 H(0.04, "lens_clink", g("lens_clink", -2), rate=0.7, take=1, pan=0.1)                     # C#7: the fifth of the F# bar (the tonal cues below are tuned to the music's chords: F# | G | F# | D | F# | G | F# | D | F# | G | F# | D | F# | F#, one per bar from 0.2 s)
 for k, x in enumerate((0.34, 0.62, 0.9)):
-    H(x, "macro_tick", g("macro_tick", -1), rate=0.95 + 0.04 * k, pan=-0.15 + 0.1 * k)
+    H(x, "macro_tick", g("macro_tick", -4), rate=0.95 + 0.04 * k, pan=-0.15 + 0.1 * k)           # -4 dB: the third tick sits on "won't" (Whisper's probability for it fell 0.98 -> 0.79 at -1)
 H(t(L0, "stellarium") - 0.04, "ui_tick", g("ui_tick", -1), rate=1.1, pan=-0.2)           # the sub-line 'FREE PLANETARIUM FOR YOUR COMPUTER' under the caption word (Polaris' tag is open from frame 0: no cue for it)
 
 # ---- "won't always be north": the arm unlocks (a click and a thunk), the pen starts to ink, the odometer plate rises on the first beat (0.35 s) and its reels roll
@@ -178,9 +178,9 @@ H(T["wob0"] + 3.0, "paper_rustle", g("paper_rustle", -3), rate=1.1, pan=0.2)
 
 # ---- the title plate: paper slides in, then a tick for each letter of STELLARIUM
 H(T["title"] - 0.02, "paper_flip", g("paper_flip", 1), rate=1.05)
-CRACK(T["title"], 0, take=1)                                                              # the final drop (the music's impact): a mid layer on the bar line
+CRACK(T["title"], -3, take=1)                                                             # the final drop (the music's impact): a mid layer on the bar line (-3 dB: it lands on "Full", whose Whisper probability fell 0.92 -> 0.53 with the louder tick burst)
 for i in range(10):
-    H(T["title"] + 0.06 + i * 0.03, "ui_tick", g("ui_tick", -1), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
+    H(T["title"] + 0.06 + i * 0.03, "ui_tick", g("ui_tick", -7), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
 H(T["title"] + 0.48, "ui_ping", g("ui_ping", -6), take=1, rate=1.0)                       # A6: the fifth of the D bar
 
 # ---- the subscribe graphic (scenes/main.ts: the kit's subscribe() runs from t0; it is drawn from t0 + 0.15, its first click on the word)
