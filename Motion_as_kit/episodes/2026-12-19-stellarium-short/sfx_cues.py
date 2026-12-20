@@ -1,7 +1,9 @@
-# The sound cue sheet of the Stellarium Short (analysis/sfx_mix.py runs it with cue, bed, typing, LY, DUR, EP in scope).
+# The sound cue sheet of the Stellarium Short (analysis/sfx_mix.py runs it with cue, bed, typing, LY, DUR, EP in scope; mix_short.py (the v2 mix) also gives it HALL, `send=` and moving pans).
 # The sound of the world is a brass instrument on a desk: watch-movement ticks and odometer clicks, a lens clink for every star that lights, the stamp, paper, the sweep of the arm.
 # Every time below is the SAME rule as the plate (scenes/main.ts build()): T.go = the beat of "always", T.land14 / T.n47 / T.stamp = the bar lines nearest to their words, the labels are
 # lit as the pole nears the star (closest pass of the simplified model, tools/pole_model.py), the counter's thousands settle when the pole's years cross a multiple of 1,000.
+# v2 (round-2 sound review, applied to the Short): every cue sat 25-45 dB under the voice, so LIFT replaces BOOST; every hit gets a mid-range CRACK layer (the sub-only thud does not exist on a phone);
+# risers END 0.06 s before the hit they announce; the structural hits (14,000, 47, the stamp, home) are the loudest things in the piece; pans move with the picture.
 # flake8: noqa
 import json, math, sys
 from pathlib import Path
@@ -10,12 +12,32 @@ from cues_lib import Sheet
 S = Sheet(globals())
 _cat = json.loads((Path(EP).parent.parent / "analysis" / "sfx_catalog.json").read_text(encoding="utf-8"))["sounds"]
 MODE.update({k: v["mode"] for k, v in _cat.items() if k != "room_tone"})
-BOOST = {"macro_tick": 6, "ticker_tick": 2, "lens_clink": 3, "ui_tick": 1, "stamp": 2, "paper_slide": 2, "stopwatch_click": 3}
-g = lambda n, d=0.0: _cat[n]["gain_db"] + d + BOOST.get(n, 0)
+# dB added to the catalog gain (the old BOOST + the round-2 lift): ticks and clinks are the sync track of the hook, whooshes and swipes carry the camera
+LIFT = {"macro_tick": 13, "ticker_tick": 12, "ui_tick": 10, "lens_clink": 10, "stopwatch_click": 9, "mouse_click": 4, "ui_blip": 4,
+        "paper_slide": 9, "paper_slap": 7, "paper_flip": 8, "paper_rustle": 7, "printer_feed": 6, "scan_sweep": 6,
+        "whoosh_long": 8, "whoosh_doppler": 6, "whoosh_soft": 7, "whoosh_sub": 6, "ui_swipe": 8,
+        "success_ding": 5, "ui_ping": 5, "ui_confirm": 5, "confirm_chime": 5,
+        "thump": 6, "hull_knock": 6, "heavy_stamp": 6, "thunk_stamp": 6, "stamp": 6, "camera_shutter": 0,
+        "rise_short": 5, "rise_tone": 5, "rise_mid": 5}
+g = lambda n, d=0.0: _cat[n]["gain_db"] + d + LIFT.get(n, 0)
 t = S.t
+H = S.hit
+if "HALL" not in globals():   # run by the standard analysis/sfx_mix.py (no hall send, no moving pan): keep the sheet valid there; mix_short.py defines HALL and gets everything
+    _hit = S.hit
+
+    def H(t, name, db, **kw):
+        kw.pop("send", None)
+        if isinstance(kw.get("pan"), (tuple, list)):
+            kw["pan"] = sum(kw["pan"]) / len(kw["pan"])
+        return _hit(t, name, db, **kw)
 bs, down = S.beats, S.downbeats
 E = DUR
 L0, L1, L2, L3, L4 = "The North Star", "Earth's axis", "project's own guide", "The catch", "Full video"
+
+
+def CRACK(t, db=0.0, name="camera_shutter", take=1, rate=1.0, **kw):
+    """the mid-range layer under a hit (250 Hz - 4 kHz): without it the body of a stamp is a sub-only thud that a phone speaker drops"""
+    H(t, name, g(name, db), take=take, rate=rate, **kw)
 
 
 def nearest(xs, x):
@@ -77,88 +99,99 @@ def closest(h):
 lab_times = {h: time_at_years(closest(h) - 650) for h in ("116727", "105199", "102098", "91262")}
 
 # ---- frame 0: the wheel set down on the desk (the loop's thump), a watch movement ticking in the macro, the brass ring's clink
-S.hit(0.02, "thump", g("thump", 1), rate=0.85)
-S.hit(0.04, "lens_clink", g("lens_clink", -1), rate=0.62, pan=0.1)
+H(0.02, "thump", g("thump", 1), rate=0.896, take=1)                                       # 51.6 Hz x 0.896 = F#1: the root of the bass (the loop starts and ends on F#)
+CRACK(0.02, 3, name="mouse_click", rate=0.8)                                              # the tock of the thump
+H(0.04, "lens_clink", g("lens_clink", -2), rate=0.7, take=1, pan=0.1)                     # C#7: the fifth of the F# bar (the tonal cues below are tuned to the music's chords: F# | G | F# | D | F# | G | F# | D | F# | G | F# | D | F# | F#, one per bar from 0.2 s)
 for k, x in enumerate((0.34, 0.62, 0.9)):
-    S.hit(x, "macro_tick", g("macro_tick", 0), rate=0.95 + 0.04 * k, pan=-0.15 + 0.1 * k)
-S.hit(t(L0, "stellarium") - 0.04, "ui_tick", g("ui_tick", -1), rate=1.1, pan=-0.2)       # the sub-line 'FREE PLANETARIUM FOR YOUR COMPUTER' under the caption word (Polaris' tag is open from frame 0: no cue for it)
+    H(x, "macro_tick", g("macro_tick", -1), rate=0.95 + 0.04 * k, pan=-0.15 + 0.1 * k)
+H(t(L0, "stellarium") - 0.04, "ui_tick", g("ui_tick", -1), rate=1.1, pan=-0.2)           # the sub-line 'FREE PLANETARIUM FOR YOUR COMPUTER' under the caption word (Polaris' tag is open from frame 0: no cue for it)
 
 # ---- "won't always be north": the arm unlocks (a click and a thunk), the pen starts to ink, the odometer plate rises on the first beat (0.35 s) and its reels roll
-S.hit(0.35, "paper_slide", g("paper_slide", -3), rate=1.2)
-S.hit(T["go"] - 0.02, "stopwatch_click", g("stopwatch_click", 0), rate=0.95)
-S.hit(T["go"] + 0.0, "hull_knock", g("hull_knock", -6), rate=1.1, pan=-0.1)
-S.hit(T["go"] + 0.5, "printer_feed", g("printer_feed", -4), rate=0.9, length=1.4)   # the arm's ratchet while it inks the first stretch
-S.hit(T["go"] + 0.4, "ui_tick", g("ui_tick", 0), rate=0.9)                          # CELESTIAL POLE tag (scenes/main.ts poleTag: go + 0.4)
-for k in range(1, 15):                                                                # the thousands drum settles on k,000
+H(0.35, "paper_slide", g("paper_slide", -3), rate=1.2, pan=(0.3, -0.1))
+H(T["go"] - 0.02, "stopwatch_click", g("stopwatch_click", 0), rate=0.95)
+H(T["go"] + 0.0, "hull_knock", g("hull_knock", -6), rate=1.1, pan=-0.1)
+H(T["go"] + 0.5, "printer_feed", g("printer_feed", -4), rate=0.9, length=1.4, pan=(-0.3, 0.3))   # the arm's ratchet while it inks the first stretch
+H(T["go"] + 0.4, "ui_tick", g("ui_tick", 0), rate=0.9, pan=0.2)                          # CELESTIAL POLE tag (scenes/main.ts poleTag: go + 0.4)
+for k in range(1, 15):                                                                    # the thousands drum settles on k,000
     tk = time_at_years(k * 1000)
-    S.hit(tk, "ticker_tick", g("ticker_tick", 0 if k != 14 else 3), rate=0.9 + 0.03 * k, pan=0.0)
+    H(tk, "ticker_tick", g("ticker_tick", 0 if k != 14 else 3), rate=0.9 + 0.03 * k, pan=0.0)
     if k % 2 == 1:
-        S.hit(tk + 0.012, "macro_tick", g("macro_tick", -1), rate=1.0 + 0.02 * k, pan=0.18)
+        H(tk + 0.012, "macro_tick", g("macro_tick", -3), rate=1.0 + 0.02 * k, pan=0.18)
 # the stars light as the pole nears them
 for i, (h, x) in enumerate(lab_times.items()):
-    S.hit(x, "lens_clink", g("lens_clink", 0), rate=[1.0, 0.89, 1.12, 0.8][i], pan=[-0.3, 0.3, 0.3, -0.3][i])
-    S.hit(x + 0.01, "ui_tick", g("ui_tick", 0), rate=1.3, pan=[-0.3, 0.3, 0.3, -0.3][i])
+    pn = [-0.3, 0.3, 0.3, -0.3][i]
+    H(x, "lens_clink", g("lens_clink", 0), take=[2, 3, 1, 2][i], rate=[0.986, 0.921, 1.12, 0.986][i], pan=pn)   # G7 (G bar) | F#7 (F# bar) | A7 (D bar) | G7 (G bar)
+    H(x + 0.01, "ui_tick", g("ui_tick", 0), rate=1.3, pan=pn)
 
 # ---- the camera pulls back to reveal the wheel (the bar after the hook; whoosh_long peaks at its centre, the dolly's peak speed ~1.2 s) and the comet runs once round the circle on "once every twenty-six thousand years"
-S.hit(1.1, "whoosh_long", g("whoosh_long", -3), rate=1.0, pan=0.0)
-S.hit(T["lap0"], "whoosh_doppler", g("whoosh_doppler", -3), rate=0.8, pan=-0.2)
-S.hit(T["lap1"] - 0.3, "rise_tone", g("rise_tone", 0), rate=1.0)
-S.hit(T["lap1"] + 0.05, "success_ding", g("success_ding", -7), rate=1.2)
+H(1.1, "whoosh_long", g("whoosh_long", -3), rate=1.0, pan=(-0.25, 0.25))
+H(T["lap0"], "whoosh_doppler", g("whoosh_doppler", -3), rate=0.8, pan=(-0.5, 0.5))     # the comet crosses the frame round the circle
+H(T["lap1"] - 0.07, "rise_tone", g("rise_tone", 0), rate=1.0)                             # mode 'end': its last sample lands 70 ms before the closure ring
+H(T["lap1"] - 0.03, "success_ding", g("success_ding", -3), take=1, rate=1.1226)             # A6 on the F# bar line; the closure ring (scenes/main.ts closurePulse: lap1 - 0.05)
 
-# ---- "in a circle": the guide's route to the circle pops in (View menu F4 > Markings > Precession Circles) and its box is ticked; the dashed guide circle lights
-S.hit(t(L1, "circle") - 0.12, "ui_swipe", g("ui_swipe", 1), rate=1.1, pan=-0.25)
-S.hit(t(L1, "circle") + 0.16, "ui_confirm", g("ui_confirm", -6), rate=1.2, pan=-0.2)
+# ---- "in a circle": the camera pushes in on the bar line of the first drop (the music's impact; its kick is KK(down[2])); the guide's route to the circle pops in (View menu F4 > Markings > Precession Circles) and its box is ticked; the dashed guide circle lights
+H(down[2], "thunk_stamp", g("thunk_stamp", -5), rate=1.0, pan=0.1)
+CRACK(down[2], 1, take=2)
+H(t(L1, "circle") - 0.12, "ui_swipe", g("ui_swipe", 1), rate=1.1, pan=(-0.5, 0.0))
+H(t(L1, "circle") + 0.16, "ui_confirm", g("ui_confirm", -6), take=1, rate=1.121, pan=-0.2)   # F#6 (F# bar)
 
 # ---- "Slide the clock forward": the camera swings low and wide on the bar line (kick), the slide of the word; the pole is named again (its tag) and passes Polaris' name on "Polaris" (label)
-S.hit(down[4], "macro_tick", g("macro_tick", 1), rate=0.8, pan=0.2)
-S.hit(t(L1, "slide") + 0.06, "whoosh_soft", g("whoosh_soft", -3), rate=1.1, pan=0.2)
-S.hit(t(L1, "pole") - 0.05, "ui_tick", g("ui_tick", 0), rate=0.95, pan=-0.2)           # THE POLE tag again (scenes/main.ts: s('pole') - 0.05)
-S.hit(t(L1, "polaris") - 0.1, "lens_clink", g("lens_clink", -2), rate=1.05, pan=0.25)
+H(down[4], "macro_tick", g("macro_tick", 1), rate=0.8, pan=0.2)
+H(down[4] + 0.01, "whoosh_soft", g("whoosh_soft", -2), rate=0.9, pan=(0.4, -0.3))      # the kick: the camera swings wide on the bar line
+H(t(L1, "slide") + 0.06, "whoosh_soft", g("whoosh_soft", -3), rate=1.1, pan=0.2)
+H(t(L1, "pole") - 0.05, "ui_tick", g("ui_tick", 0), rate=0.95, pan=-0.2)                  # THE POLE tag again (scenes/main.ts: s('pole') - 0.05)
+H(t(L1, "polaris") - 0.1, "lens_clink", g("lens_clink", -2), take=3, rate=0.731, pan=0.25)   # D7: the fifth of the G bar
 
 # ---- 14,000 lands on the bar line, then the guide: the citation plate pops on the word "guide", the dimension line is drawn (extension lines, the line itself), "47" slams in on the next bar
-S.hit(T["land14"] - 0.015, "heavy_stamp", g("heavy_stamp", -9), rate=1.15)
-S.hit(T["land14"] + 0.0, "hull_knock", g("hull_knock", -3), rate=0.8, pan=0.1)
-S.hit(T["land14"] + 0.02, "success_ding", g("success_ding", -3), rate=0.84)
-S.hit(t(L2, "guide") - 0.05, "ui_swipe", g("ui_swipe", 2), pan=-0.3)                   # the GUIDE §18.8 plate (scenes/main.ts dimension(): s('guide') - 0.05)
-S.hit(T["measure0"], "paper_slide", g("paper_slide", -1), rate=0.9, pan=-0.2)
-S.hit(T["measure0"] + 0.05, "macro_tick", g("macro_tick", 1), rate=0.9, pan=-0.2)
-S.hit(T["measure0"] + 0.5, "ui_tick", g("ui_tick", -1), rate=1.1, pan=0.25)          # Polaris' label opens again for the measurement
-S.hit(T["n47"] - 0.03, "stopwatch_click", g("stopwatch_click", 1), rate=1.05)
-S.hit(T["n47"], "thunk_stamp", g("thunk_stamp", 0), rate=0.9)
-S.hit(T["n47"] + 0.01, "lens_clink", g("lens_clink", 1), rate=0.7, pan=-0.2)
-S.hit(T["n47"] + 0.02, "ui_confirm", g("ui_confirm", -5), rate=0.85)
-S.hit(T["n47"] + 0.04, "ui_swipe", g("ui_swipe", 0), rate=0.8, pan=-0.3)                # the brass glow runs along the dimension line (the hot overlay)
+H(T["land14"] - 0.06, "rise_short", g("rise_short", 0))                                  # ends 60 ms before the landing
+H(T["land14"] - 0.015, "heavy_stamp", g("heavy_stamp", -4), rate=1.15)
+CRACK(T["land14"] - 0.015, 6, take=1)
+H(T["land14"] + 0.0, "hull_knock", g("hull_knock", -3), rate=0.8, pan=0.1)
+H(T["land14"] + 0.02, "success_ding", g("success_ding", -3), take=2, rate=1.069)           # A6: the fifth of the D bar
+H(t(L2, "guide") - 0.05, "ui_swipe", g("ui_swipe", 2), pan=(-0.6, -0.1))                  # the GUIDE §18.8 plate (scenes/main.ts dimension(): s('guide') - 0.05)
+H(T["measure0"], "paper_slide", g("paper_slide", -1), rate=0.9, pan=-0.2)
+H(T["measure0"] + 0.05, "macro_tick", g("macro_tick", 1), rate=0.9, pan=-0.2)
+H(T["measure0"] + 0.5, "ui_tick", g("ui_tick", -1), rate=1.1, pan=0.25)                  # Polaris' label opens again for the measurement
+H(T["n47"] - 0.03, "stopwatch_click", g("stopwatch_click", 1), rate=1.05)
+H(T["n47"], "thunk_stamp", g("thunk_stamp", 2), rate=0.9)
+CRACK(T["n47"], 6, take=2)
+H(T["n47"] + 0.01, "lens_clink", g("lens_clink", 1), take=1, rate=0.7, pan=-0.2)           # C#7 (F# bar)
+H(T["n47"] + 0.02, "ui_confirm", g("ui_confirm", -5), take=2, rate=0.7636)                 # C#6: an octave under the clink
+H(T["n47"] + 0.04, "ui_swipe", g("ui_swipe", 0), rate=0.8, pan=(-0.6, 0.4))               # the brass glow runs along the dimension line (the hot overlay)
 
 # ---- the catch: a short riser, the stamp comes down and prints on the bar line, the guide's tag swipes in
-S.hit(T["stamp"], "rise_short", g("rise_short", 4))
-S.hit(T["stamp"], "stamp", g("stamp", 0), rate=0.92)
-S.hit(T["stamp"], "heavy_stamp", g("heavy_stamp", -4), rate=0.88)
-S.hit(T["stamp"] + 0.02, "thunk_stamp", g("thunk_stamp", -2), rate=0.8)
-S.hit(T["stamp"] + 0.25, "ui_swipe", g("ui_swipe", 2), pan=0.2)
-S.hit(T["stamp"] + 0.3, "paper_slap", g("paper_slap", -4), rate=1.1)
-S.hit(t(L3, "drifting") - 0.1, "ui_tick", g("ui_tick", 0), rate=0.9, pan=0.25)          # the catch tag's third line: what does not work (MOON + PLANETS)
+H(T["stamp"] - 0.06, "rise_short", g("rise_short", 0))
+H(T["stamp"], "stamp", g("stamp", -3), rate=0.92)                                         # the stamp lands on the first words ("The catch"): the body is kept low so the words stay clear
+H(T["stamp"], "heavy_stamp", g("heavy_stamp", -5), rate=0.88)
+H(T["stamp"] + 0.02, "thunk_stamp", g("thunk_stamp", -4), rate=0.8)
+CRACK(T["stamp"], 5, take=1)
+H(T["stamp"] + 0.25, "ui_swipe", g("ui_swipe", 2), pan=(0.0, 0.5))
+H(T["stamp"] + 0.3, "paper_slap", g("paper_slap", -4), rate=1.1)
+H(t(L3, "drifting") - 0.1, "ui_tick", g("ui_tick", 0), rate=0.9, pan=0.25)                # the catch tag's third line: what does not work (MOON + PLANETS)
 
 # ---- "the stars": a scanning sweep runs once round the chart; "Earth's wobble": the pole sweeps the whole circle (a low whoosh, the arm's ratchet) and the ink erases behind it
-S.hit(t(L3, "stars") - 0.1, "scan_sweep", g("scan_sweep", 2), pan=-0.1)
-S.hit(T["wob0"] - 0.05, "whoosh_sub", g("whoosh_sub", 0), rate=0.9)
-S.hit(T["wob0"] + 0.35, "printer_feed", g("printer_feed", -3), rate=1.0, length=1.4)
-S.hit(T["wob0"] + 1.9, "paper_rustle", g("paper_rustle", -1), rate=0.9, pan=-0.2)
-S.hit(T["wob0"] + 3.0, "paper_rustle", g("paper_rustle", -3), rate=1.1, pan=0.2)
+H(t(L3, "stars") - 0.1, "scan_sweep", g("scan_sweep", -2), length=1.4, fade=0.25, pan=(-0.5, 0.5))   # the picture's sweep is 1.4 s long (scenes/main.ts sw1 = sw0 + 1.4); a full 1.7 s of noise runs into "Full video" and hides "and"
+H(T["wob0"] - 0.05, "whoosh_sub", g("whoosh_sub", -6), rate=0.9)
+H(T["wob0"] + 0.35, "printer_feed", g("printer_feed", -8), rate=1.0, length=1.4, pan=(0.3, -0.3))
+H(T["wob0"] + 1.9, "paper_rustle", g("paper_rustle", -1), rate=0.9, pan=-0.2)
+H(T["wob0"] + 3.0, "paper_rustle", g("paper_rustle", -3), rate=1.1, pan=0.2)
 
 # ---- the title plate: paper slides in, then a tick for each letter of STELLARIUM
-S.hit(T["title"] - 0.02, "paper_flip", g("paper_flip", 1), rate=1.05)
+H(T["title"] - 0.02, "paper_flip", g("paper_flip", 1), rate=1.05)
+CRACK(T["title"], 0, take=1)                                                              # the final drop (the music's impact): a mid layer on the bar line
 for i in range(10):
-    S.hit(T["title"] + 0.06 + i * 0.03, "ui_tick", g("ui_tick", -1), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
-S.hit(T["title"] + 0.48, "ui_ping", g("ui_ping", -6), rate=1.0)
+    H(T["title"] + 0.06 + i * 0.03, "ui_tick", g("ui_tick", -1), rate=0.9 + 0.045 * i, pan=-0.2 + 0.04 * i)
+H(T["title"] + 0.48, "ui_ping", g("ui_ping", -6), take=1, rate=1.0)                       # A6: the fifth of the D bar
 
 # ---- the subscribe graphic (scenes/main.ts: the kit's subscribe() runs from t0; it is drawn from t0 + 0.15, its first click on the word)
-for dt, name, db in [(0.15, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.47, "confirm_chime", -24)]:
-    S.hit(T["sub0"] + dt, name, db)
-S.hit(T["sub1"] + 0.1, "whoosh_soft", g("whoosh_soft", -2), rate=1.2)
+for dt, name, db, kw in [(0.15, "whoosh_soft", -18, {}), (0.9, "mouse_click", -12, {}), (0.92, "ui_blip", -16, {"take": 1, "rate": 1.082}), (1.45, "mouse_click", -13, {}), (1.47, "confirm_chime", -18, {"take": 1})]:   # ui_blip F#6 (the third of the D bar), confirm_chime A6 (the third of the F# bar)
+    H(T["sub0"] + dt, name, db, **kw)
+H(T["sub1"] + 0.1, "whoosh_soft", g("whoosh_soft", -2), rate=1.2)
 
 # ---- home: the eye lands on Polaris on the music's last bar line, the camera is back in frame 0 (the loop); a riser that ENDS at the end of the piece is the release of frame 0's thump
-S.hit(T["home"] - 0.01, "stopwatch_click", g("stopwatch_click", 2), rate=1.0)
-S.hit(T["home"], "thunk_stamp", g("thunk_stamp", 1), rate=0.85)
-S.hit(T["home"] + 0.01, "lens_clink", g("lens_clink", 2), rate=0.7, pan=0.1)
-S.hit(T["home"] + 0.03, "success_ding", g("success_ding", -2), rate=0.9)
-S.hit(E - 0.05, "rise_mid", g("rise_mid", -4), rate=1.3)
+H(T["home"] - 0.01, "stopwatch_click", g("stopwatch_click", 2), rate=1.0)
+H(T["home"], "thunk_stamp", g("thunk_stamp", 3), rate=0.85)
+CRACK(T["home"], 5, take=2)
+H(T["home"] + 0.01, "lens_clink", g("lens_clink", 2), take=2, rate=0.7, pan=0.1)           # C#7 (F# bar)
+H(T["home"] + 0.03, "success_ding", g("success_ding", -2), take=1, rate=0.944)             # F#6: the root of the last chord
+H(E - 0.05, "rise_mid", g("rise_mid", -4), rate=1.3)
