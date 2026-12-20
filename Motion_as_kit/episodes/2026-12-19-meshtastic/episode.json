@@ -1,0 +1,130 @@
+{
+ "fmt": "main",
+ "theme": "strata",
+ "title": "Meshtastic",
+ "music": {
+  "mood": "documentary-lite",
+  "bpm": 88,
+  "key": "A major",
+  "seed": 1219,
+  "downbeat_offset": 0.3,
+  "form": [
+   {
+    "name": "intro",
+    "bars": 2,
+    "intensity": [
+     0.25,
+     0.5
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 2,
+    "intensity": 0.85
+   },
+   {
+    "name": "drop2",
+    "bars": 4,
+    "intensity": 0.6,
+    "elements": {
+     "lead": false
+    }
+   },
+   {
+    "name": "build",
+    "bars": 1,
+    "intensity": [
+     0.4,
+     0.75
+    ]
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 0.75
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.42
+   },
+   {
+    "name": "build",
+    "bars": 1,
+    "intensity": [
+     0.4,
+     0.9
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 3,
+    "intensity": 0.95
+   },
+   {
+    "name": "break",
+    "bars": 3,
+    "intensity": 0.4
+   },
+   {
+    "name": "break",
+    "bars": 3,
+    "intensity": 0.5,
+    "elements": {
+     "lead": false,
+     "hat": false
+    }
+   },
+   {
+    "name": "break",
+    "bars": 3,
+    "intensity": [
+     0.4,
+     0.18
+    ],
+    "stop": true
+   },
+   {
+    "name": "drop",
+    "bars": 3,
+    "intensity": 1.0
+   },
+   {
+    "name": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.5,
+     0.15
+    ]
+   }
+  ],
+  "file": "music_form.wav",
+  "db": -12.5,
+  "duck": 7,
+  "fade_in": 0.1,
+  "fade_out": 0.9,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ },
+ "voice": {
+  "engine": "kokoro",
+  "blend": {
+   "am_fenrir": 0.5,
+   "am_puck": 0.5
+  },
+  "speed": 1.05,
+  "lead": 0.3,
+  "line_gap": 0.45,
+  "sentence_gap": 0.24,
+  "tail": 2.4,
+  "master": {
+   "presence_db": 1.5,
+   "deess": 1.0
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 1.0,
+   "fallback": "finer"
+  }
+ }
+}

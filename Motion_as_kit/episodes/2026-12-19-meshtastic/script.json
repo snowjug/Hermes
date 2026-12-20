@@ -1,0 +1,112 @@
+{
+ "title": "Meshtastic®: Radios That Text With No Cell Service (354 km Record)",
+ "notes": "SCRIPT v2 (round-1 script_hook revise: the hook gets its verb and 'record link', L2 'your text', L3 the rule in plain words, L7 'your texts' and 'less secure than Signal'; v1.1 had been trimmed from 235 to 217 words because the bake-off estimated 99 s, the cap is 95 s). FACTS: ~/hermes-run/daily/runs/r20261219-2319-1/FACTS.md (rows A-E, checked 19 Dec 2026; sources are meshtastic.org/docs pages + github.com/meshtastic/firmware, URLs per row). HOOK OPTIONS (first ~6 s): (1) 'Your phone says no service. This radio still texts. The project's record link: 354 kilometers.' = a concrete image (the phone's No Service), the verb, a number, an open loop (how?) answered by lines 2-5 [PICKED]; (2) 'Three hundred fifty-four kilometers, no cell tower, no internet: the project's record radio link.' (number first, no image); (3) 'What do you do when there is no signal at all? Build your own network.' (generic). LINE -> FACT ROWS: L0 B1+C1 (record 354 km, 1-2 Nov 2026); L1 A1+A2+A3+B1; L2 B3+B4; L3 B5 + B5b (mesh-algo: 'The CW size is small for a low SNR, such that nodes that are further away are more likely to flood first': a weaker signal waits less); L4 B6 (hop limit decrements, 0 not repeated; default 3, max 7, 'Really, 3 is fine.'); L5 C4+C1+C2+E7 (several kilometers typical; 354 km between two towers; tropospheric duct after sunset); L6 D2+D1+D3+D4 (antenna warning, web flasher in Chrome/Edge, region, Android/Apple apps); L7 E1+E3 (AQ== published; not as secure as Signal); L8 B9+B10+E6 (about 200 bytes; Long Fast 1.07 kbps theoretical max; no nodes, no mesh). ON SCREEN (not spoken): ILLUSTRATION tags on every drawn model, phone and node; A6 trademark line in the description (name as text only, no logo); air record 206 km (C3) and the 331/254/166 km ladder; GPL-3.0 and the stars number dated 19 Dec 2026 (A3, A4). DISCLOSURE: AI voice (Kokoro), AI music, animated in code; not affiliated with Meshtastic.",
+ "lines": [
+  {
+   "text": "Your phone says no service. This radio still texts. The project's record link: 354 kilometers.",
+   "speed": 1.18,
+   "say": [
+    "Your phone says no service.",
+    "This radio still texts.",
+    "The project's record link: three hundred fifty-four kilometers."
+   ]
+  },
+  {
+   "text": "It's called Meshtastic: free, open-source firmware that turns small LoRa radios into a mesh, with no internet or cell service.",
+   "say": [
+    "It's called Meshtastic.",
+    "Free, open-source firmware that turns small LoRa radios into a mesh, with no internet or cell service."
+   ]
+  },
+  {
+   "text": "Your phone talks to the radio over Bluetooth. The radio broadcasts your text over LoRa, and any node that hears it can repeat it.",
+   "say": [
+    "Your phone talks to the radio over Bluetooth.",
+    "The radio broadcasts your text over LoRa, and any node that hears it can repeat it."
+   ]
+  },
+  {
+   "text": "Here's the clever part: each node waits a random time, shorter if the signal is weak. So distant nodes tend to repeat first, and carry it furthest.",
+   "say": [
+    "Here's the clever part: each node waits a random time, shorter if the signal is weak.",
+    "So distant nodes tend to repeat first, and carry it furthest."
+   ]
+  },
+  {
+   "text": "Each repeat lowers a hop limit, and at zero nobody repeats it. The default is three, and the docs say: really, three is fine.",
+   "say": [
+    "Each repeat lowers a hop limit, and at zero nobody repeats it.",
+    "The default is three, and the docs say: really, three is fine."
+   ]
+  },
+  {
+   "text": "How far? Several kilometers, the project says. The record page lists 354, between two towers in Argentina, riding an atmospheric duct.",
+   "say": [
+    "How far?",
+    "Several kilometers, the project says.",
+    "The record page lists three hundred fifty-four, between two towers in Argentina, riding an atmospheric duct."
+   ]
+  },
+  {
+   "text": "To start: attach the antenna, since powering on without one can damage the radio. Then flash it from Chrome or Edge, set your region, and pair the app.",
+   "say": [
+    "To start: attach the antenna, since powering on without one can damage the radio.",
+    "Then flash it from Chrome or Edge, set your region, and pair the app."
+   ]
+  },
+  {
+   "text": "Now the catch. The default key is published, so anyone can read your texts. And the docs say it's less secure than Signal.",
+   "say": [
+    "Now the catch.",
+    "The default key is published, so anyone can read your texts.",
+    "And the docs say it's less secure than Signal."
+   ]
+  },
+  {
+   "text": "Messages are short, about 200 bytes, and the default preset tops out near one kilobit a second. No nodes nearby, no mesh.",
+   "say": [
+    "Messages are short, about two hundred bytes, and the default preset tops out near one kilobit a second.",
+    "No nodes nearby, no mesh."
+   ]
+  },
+  {
+   "text": "That's Meshtastic: a free, open-source mesh for places with no signal. Subscribe for a new tool every day.",
+   "say": [
+    "That's Meshtastic: a free, open-source mesh for places with no signal.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "354": [
+   "THREE",
+   "HUNDRED",
+   "FIFTY",
+   "FOUR"
+  ],
+  "open-source": [
+   "OPEN",
+   "SOURCE"
+  ],
+  "354,": [
+   "THREE",
+   "HUNDRED",
+   "FIFTY",
+   "FOUR"
+  ],
+  "200": [
+   "TWO",
+   "HUNDRED"
+  ]
+ },
+ "fix": {
+  "mesh tastic": "meshtastic",
+  "mesh static": "meshtastic",
+  "laura": "lora",
+  "lowra": "lora",
+  "low raw": "lora",
+  "docks": "docs",
+  "354": "three hundred fifty four",
+  "km": "kilometers"
+ }
+}

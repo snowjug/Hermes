@@ -1,0 +1,58 @@
+{
+ "title": "Why Meshtastic® Messages Hop Only 3 Times by Default (Open Source)",
+ "notes": "SCRIPT v3 (20 Dec 2026, after the round-1 reviews). ONE idea: the hop limit (three by default, seven at most; 'Really, 3 is fine.'). FACTS rows B6 (hop limit, default 3, max 7, 'Really, 3 is fine.'), B13 ('Unnecessarily high hop counts often lead to network issues.'), B1 (no internet or cell service), A3 (the FIRMWARE is free and open source, GPL-3.0; the radios are hardware you buy, E10/D5), E1 (the default channel key AQ== is published; anything sent on a channel with the default key can be read by anyone). v3 changes (one voice batch): L0 'Three hops. By default, that's all your message gets.' (number first); L1 'Free software that lets radios pass texts along' (was 'free, open-source radios', a false claim: only the software is free); L2 'no one repeats your message' (the 'it' was ambiguous); L3 'Why not seven?' (the maximum is finally spoken); L4 'the default key is published, so anyone can read your texts' (the consequence, the docs' word 'published'); L5 'Full video: how far it reaches.' LOOP: the last frame (the ticket coiled on its first station with three fresh cells) feeds the first (the same ticket, 3, leaving on the first beat). The punched-ticket / metro-line drawing is an ILLUSTRATION of the hop limit, tagged on screen; the station names are made up. DISCLOSURE: AI voice (Kokoro), AI music, animated in code; not affiliated with Meshtastic.",
+ "lines": [
+  {
+   "text": "Three hops. By default, that's all your message gets.",
+   "say": [
+    "Three hops.",
+    "By default, that's all your message gets."
+   ],
+   "speed": 1.17
+  },
+  {
+   "text": "That's Meshtastic: free software that lets radios pass texts along, with no internet or cell service.",
+   "say": [
+    "That's Meshtastic.",
+    "Free software that lets radios pass texts along, with no internet or cell service."
+   ],
+   "speed": 1.12
+  },
+  {
+   "text": "Every repeat lowers the hop limit by one. At zero, no one repeats your message.",
+   "say": [
+    "Every repeat lowers the hop limit by one.",
+    "At zero, no one repeats your message."
+   ],
+   "speed": 1.17
+  },
+  {
+   "text": "Why not seven? The docs warn that unnecessarily high hop counts often lead to network issues. Their advice: really, three is fine.",
+   "say": [
+    "Why not seven?",
+    "The docs warn that unnecessarily high hop counts often lead to network issues.",
+    "Their advice: really, three is fine."
+   ],
+   "speed": 1.14
+  },
+  {
+   "text": "The catch: the default key is published, so anyone can read your texts.",
+   "say": [
+    "The catch: the default key is published, so anyone can read your texts."
+   ],
+   "speed": 1.1
+  },
+  {
+   "text": "Full video: how far it reaches. Subscribe for a new tool every day.",
+   "say": [
+    "Full video: how far it reaches.",
+    "Subscribe for a new tool every day."
+   ],
+   "speed": 1.12
+  }
+ ],
+ "fix": {
+  "mesh tastic": "meshtastic",
+  "mesh static": "meshtastic"
+ }
+}

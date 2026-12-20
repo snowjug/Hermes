@@ -1,0 +1,61 @@
+1
+00:00:00,180 --> 00:00:01,090
+Three hops.
+
+2
+00:00:01,140 --> 00:00:03,220
+By default, that's all your message gets.
+
+3
+00:00:03,340 --> 00:00:04,480
+That's Meshtastic.
+
+4
+00:00:04,620 --> 00:00:07,430
+Free software that lets radios
+pass texts along,
+
+5
+00:00:07,580 --> 00:00:09,550
+with no internet or cell service.
+
+6
+00:00:09,670 --> 00:00:12,100
+Every repeat lowers the hop limit by one.
+
+7
+00:00:12,170 --> 00:00:14,210
+At zero, no one repeats your message.
+
+8
+00:00:14,410 --> 00:00:15,460
+Why not seven?
+
+9
+00:00:15,500 --> 00:00:18,300
+The docs warn that unnecessarily
+high hop counts
+
+10
+00:00:18,440 --> 00:00:20,030
+often lead to network issues.
+
+11
+00:00:20,050 --> 00:00:22,140
+Their advice: really, three is fine.
+
+12
+00:00:22,280 --> 00:00:24,360
+The catch: the default key is published,
+
+13
+00:00:24,380 --> 00:00:26,030
+so anyone can read your texts.
+
+14
+00:00:26,260 --> 00:00:28,210
+Full video: how far it reaches.
+
+15
+00:00:28,270 --> 00:00:30,420
+Subscribe for a new tool every day.

@@ -1,0 +1,179 @@
+1
+00:00:00,240 --> 00:00:01,730
+Your phone says no service.
+
+2
+00:00:01,820 --> 00:00:03,010
+This radio still texts.
+
+3
+00:00:03,254 --> 00:00:04,610
+The project's record link:
+
+4
+00:00:04,630 --> 00:00:06,690
+354 kilometers.
+
+5
+00:00:07,120 --> 00:00:08,370
+It's called Meshtastic:
+
+6
+00:00:08,580 --> 00:00:10,880
+free, open-source firmware that turns
+
+7
+00:00:10,900 --> 00:00:13,380
+small LoRa radios into a mesh,
+
+8
+00:00:13,400 --> 00:00:15,570
+with no internet or cell service.
+
+9
+00:00:15,980 --> 00:00:17,640
+Your phone talks to the radio over
+
+10
+00:00:17,660 --> 00:00:20,140
+Bluetooth. The radio broadcasts your text
+
+11
+00:00:20,160 --> 00:00:22,620
+over LoRa, and any node that hears it can
+
+12
+00:00:22,640 --> 00:00:23,290
+repeat it.
+
+13
+00:00:23,460 --> 00:00:24,590
+Here's the clever part:
+
+14
+00:00:24,610 --> 00:00:26,520
+each node waits a random time,
+
+15
+00:00:26,540 --> 00:00:28,210
+shorter if the signal is weak.
+
+16
+00:00:28,440 --> 00:00:30,570
+So distant nodes tend to repeat first,
+
+17
+00:00:30,590 --> 00:00:31,920
+and carry it furthest.
+
+18
+00:00:32,340 --> 00:00:34,160
+Each repeat lowers a hop limit,
+
+19
+00:00:34,180 --> 00:00:36,100
+and at zero nobody repeats it.
+
+20
+00:00:36,260 --> 00:00:37,180
+The default is three,
+
+21
+00:00:37,200 --> 00:00:38,140
+and the docs say:
+
+22
+00:00:38,160 --> 00:00:39,540
+really, three is fine.
+
+23
+00:00:39,850 --> 00:00:41,680
+How far? Several kilometers,
+
+24
+00:00:41,700 --> 00:00:42,840
+the project says.
+
+25
+00:00:42,940 --> 00:00:45,560
+The record page lists 354,
+
+26
+00:00:45,580 --> 00:00:47,860
+between two towers in Argentina,
+
+27
+00:00:47,880 --> 00:00:49,670
+riding an atmospheric duct.
+
+28
+00:00:50,070 --> 00:00:51,890
+To start: attach the antenna,
+
+29
+00:00:51,910 --> 00:00:54,060
+since powering on without one can damage
+
+30
+00:00:54,080 --> 00:00:56,410
+the radio. Then flash it from Chrome or
+
+31
+00:00:56,430 --> 00:00:57,740
+Edge, set your region,
+
+32
+00:00:57,760 --> 00:00:58,670
+and pair the app.
+
+33
+00:00:58,930 --> 00:00:59,900
+Now the catch.
+
+34
+00:00:59,980 --> 00:01:01,280
+The default key is published,
+
+35
+00:01:01,300 --> 00:01:03,120
+so anyone can read your texts.
+
+36
+00:01:03,220 --> 00:01:04,740
+And the docs say it's less secure than
+
+37
+00:01:04,760 --> 00:01:05,440
+Signal.
+
+38
+00:01:05,750 --> 00:01:08,450
+Messages are short, about 200 bytes,
+
+39
+00:01:08,470 --> 00:01:10,650
+and the default preset tops out near one
+
+40
+00:01:10,670 --> 00:01:11,760
+kilobit a second.
+
+41
+00:01:11,930 --> 00:01:13,460
+No nodes nearby, no mesh.
+
+42
+00:01:13,920 --> 00:01:15,510
+That's Meshtastic: a free,
+
+43
+00:01:15,530 --> 00:01:17,580
+open-source mesh for places with no
+
+44
+00:01:17,600 --> 00:01:19,740
+signal. Subscribe for a new tool every
+
+45
+00:01:19,760 --> 00:01:20,250
+day.

@@ -1,0 +1,487 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC) + fix_align.py",
+ "lines": [
+  {
+   "text": "Three hops. By default, that's all your message gets.",
+   "start": 0.18,
+   "end": 2.97,
+   "words": [
+    {
+     "w": "Three",
+     "start": 0.18,
+     "end": 0.42
+    },
+    {
+     "w": "hops.",
+     "start": 0.42,
+     "end": 0.84
+    },
+    {
+     "w": "By",
+     "start": 1.14,
+     "end": 1.28
+    },
+    {
+     "w": "default,",
+     "start": 1.28,
+     "end": 1.62
+    },
+    {
+     "w": "that's",
+     "start": 1.82,
+     "end": 2.02
+    },
+    {
+     "w": "all",
+     "start": 2.02,
+     "end": 2.14
+    },
+    {
+     "w": "your",
+     "start": 2.14,
+     "end": 2.28
+    },
+    {
+     "w": "message",
+     "start": 2.28,
+     "end": 2.64
+    },
+    {
+     "w": "gets.",
+     "start": 2.64,
+     "end": 2.97
+    }
+   ]
+  },
+  {
+   "text": "That's Meshtastic: free software that lets radios pass texts along, with no internet or cell service.",
+   "start": 3.34,
+   "end": 9.3,
+   "words": [
+    {
+     "w": "That's",
+     "start": 3.34,
+     "end": 3.62
+    },
+    {
+     "w": "Meshtastic:",
+     "start": 3.62,
+     "end": 4.23
+    },
+    {
+     "w": "free",
+     "start": 4.62,
+     "end": 4.84
+    },
+    {
+     "w": "software",
+     "start": 4.84,
+     "end": 5.34
+    },
+    {
+     "w": "that",
+     "start": 5.34,
+     "end": 5.48
+    },
+    {
+     "w": "lets",
+     "start": 5.48,
+     "end": 5.75
+    },
+    {
+     "w": "radios",
+     "start": 5.75,
+     "end": 6.23
+    },
+    {
+     "w": "pass",
+     "start": 6.23,
+     "end": 6.51
+    },
+    {
+     "w": "texts",
+     "start": 6.51,
+     "end": 6.84
+    },
+    {
+     "w": "along,",
+     "start": 6.84,
+     "end": 7.18
+    },
+    {
+     "w": "with",
+     "start": 7.58,
+     "end": 7.76
+    },
+    {
+     "w": "no",
+     "start": 7.76,
+     "end": 8.0
+    },
+    {
+     "w": "internet",
+     "start": 8.0,
+     "end": 8.43
+    },
+    {
+     "w": "or",
+     "start": 8.43,
+     "end": 8.58
+    },
+    {
+     "w": "cell",
+     "start": 8.58,
+     "end": 8.84
+    },
+    {
+     "w": "service.",
+     "start": 8.84,
+     "end": 9.3
+    }
+   ]
+  },
+  {
+   "text": "Every repeat lowers the hop limit by one. At zero, no one repeats your message.",
+   "start": 9.67,
+   "end": 13.96,
+   "words": [
+    {
+     "w": "Every",
+     "start": 9.67,
+     "end": 9.96
+    },
+    {
+     "w": "repeat",
+     "start": 9.96,
+     "end": 10.27
+    },
+    {
+     "w": "lowers",
+     "start": 10.52,
+     "end": 10.84
+    },
+    {
+     "w": "the",
+     "start": 10.84,
+     "end": 10.94
+    },
+    {
+     "w": "hop",
+     "start": 10.94,
+     "end": 11.13
+    },
+    {
+     "w": "limit",
+     "start": 11.13,
+     "end": 11.42
+    },
+    {
+     "w": "by",
+     "start": 11.42,
+     "end": 11.7
+    },
+    {
+     "w": "one.",
+     "start": 11.7,
+     "end": 11.85
+    },
+    {
+     "w": "At",
+     "start": 12.17,
+     "end": 12.28
+    },
+    {
+     "w": "zero,",
+     "start": 12.28,
+     "end": 12.7
+    },
+    {
+     "w": "no",
+     "start": 12.83,
+     "end": 13.02
+    },
+    {
+     "w": "one",
+     "start": 13.02,
+     "end": 13.14
+    },
+    {
+     "w": "repeats",
+     "start": 13.14,
+     "end": 13.44
+    },
+    {
+     "w": "your",
+     "start": 13.44,
+     "end": 13.56
+    },
+    {
+     "w": "message.",
+     "start": 13.56,
+     "end": 13.96
+    }
+   ]
+  },
+  {
+   "text": "Why not seven? The docs warn that unnecessarily high hop counts often lead to network issues. Their advice: really, three is fine.",
+   "start": 14.41,
+   "end": 21.89,
+   "words": [
+    {
+     "w": "Why",
+     "start": 14.41,
+     "end": 14.6
+    },
+    {
+     "w": "not",
+     "start": 14.6,
+     "end": 14.75
+    },
+    {
+     "w": "seven?",
+     "start": 14.75,
+     "end": 15.21
+    },
+    {
+     "w": "The",
+     "start": 15.5,
+     "end": 15.62
+    },
+    {
+     "w": "docs",
+     "start": 15.62,
+     "end": 15.94
+    },
+    {
+     "w": "warn",
+     "start": 15.94,
+     "end": 16.26
+    },
+    {
+     "w": "that",
+     "start": 16.26,
+     "end": 16.44
+    },
+    {
+     "w": "unnecessarily",
+     "start": 16.44,
+     "end": 17.2
+    },
+    {
+     "w": "high",
+     "start": 17.2,
+     "end": 17.44
+    },
+    {
+     "w": "hop",
+     "start": 17.44,
+     "end": 17.68
+    },
+    {
+     "w": "counts",
+     "start": 17.68,
+     "end": 18.05
+    },
+    {
+     "w": "often",
+     "start": 18.44,
+     "end": 18.76
+    },
+    {
+     "w": "lead",
+     "start": 18.76,
+     "end": 18.97
+    },
+    {
+     "w": "to",
+     "start": 18.97,
+     "end": 19.1
+    },
+    {
+     "w": "network",
+     "start": 19.1,
+     "end": 19.37
+    },
+    {
+     "w": "issues.",
+     "start": 19.37,
+     "end": 19.8
+    },
+    {
+     "w": "Their",
+     "start": 20.05,
+     "end": 20.24
+    },
+    {
+     "w": "advice:",
+     "start": 20.24,
+     "end": 20.71
+    },
+    {
+     "w": "really,",
+     "start": 20.84,
+     "end": 21.18
+    },
+    {
+     "w": "three",
+     "start": 21.18,
+     "end": 21.4
+    },
+    {
+     "w": "is",
+     "start": 21.4,
+     "end": 21.54
+    },
+    {
+     "w": "fine.",
+     "start": 21.54,
+     "end": 21.89
+    }
+   ]
+  },
+  {
+   "text": "The catch: the default key is published, so anyone can read your texts.",
+   "start": 22.28,
+   "end": 25.78,
+   "words": [
+    {
+     "w": "The",
+     "start": 22.28,
+     "end": 22.38
+    },
+    {
+     "w": "catch:",
+     "start": 22.38,
+     "end": 22.75
+    },
+    {
+     "w": "the",
+     "start": 22.88,
+     "end": 23.02
+    },
+    {
+     "w": "default",
+     "start": 23.02,
+     "end": 23.4
+    },
+    {
+     "w": "key",
+     "start": 23.4,
+     "end": 23.58
+    },
+    {
+     "w": "is",
+     "start": 23.58,
+     "end": 23.72
+    },
+    {
+     "w": "published,",
+     "start": 23.72,
+     "end": 24.13
+    },
+    {
+     "w": "so",
+     "start": 24.38,
+     "end": 24.62
+    },
+    {
+     "w": "anyone",
+     "start": 24.62,
+     "end": 24.88
+    },
+    {
+     "w": "can",
+     "start": 24.88,
+     "end": 25.04
+    },
+    {
+     "w": "read",
+     "start": 25.04,
+     "end": 25.22
+    },
+    {
+     "w": "your",
+     "start": 25.22,
+     "end": 25.34
+    },
+    {
+     "w": "texts.",
+     "start": 25.34,
+     "end": 25.78
+    }
+   ]
+  },
+  {
+   "text": "Full video: how far it reaches. Subscribe for a new tool every day.",
+   "start": 26.26,
+   "end": 30.02,
+   "words": [
+    {
+     "w": "Full",
+     "start": 26.26,
+     "end": 26.48
+    },
+    {
+     "w": "video:",
+     "start": 26.48,
+     "end": 26.99
+    },
+    {
+     "w": "how",
+     "start": 26.99,
+     "end": 27.22
+    },
+    {
+     "w": "far",
+     "start": 27.22,
+     "end": 27.4
+    },
+    {
+     "w": "it",
+     "start": 27.4,
+     "end": 27.5
+    },
+    {
+     "w": "reaches.",
+     "start": 27.5,
+     "end": 27.96
+    },
+    {
+     "w": "Subscribe",
+     "start": 28.27,
+     "end": 28.78
+    },
+    {
+     "w": "for",
+     "start": 28.78,
+     "end": 28.92
+    },
+    {
+     "w": "a",
+     "start": 28.92,
+     "end": 28.98
+    },
+    {
+     "w": "new",
+     "start": 28.98,
+     "end": 29.1
+    },
+    {
+     "w": "tool",
+     "start": 29.1,
+     "end": 29.46
+    },
+    {
+     "w": "every",
+     "start": 29.46,
+     "end": 29.76
+    },
+    {
+     "w": "day.",
+     "start": 29.76,
+     "end": 30.02
+    }
+   ]
+  }
+ ]
+}

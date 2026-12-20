@@ -1,0 +1,1251 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC) + fix_align.py",
+ "lines": [
+  {
+   "text": "Your phone says no service. This radio still texts. The project's record link: 354 kilometers.",
+   "start": 0.24,
+   "end": 6.44,
+   "words": [
+    {
+     "w": "Your",
+     "start": 0.24,
+     "end": 0.38
+    },
+    {
+     "w": "phone",
+     "start": 0.38,
+     "end": 0.68
+    },
+    {
+     "w": "says",
+     "start": 0.68,
+     "end": 0.84
+    },
+    {
+     "w": "no",
+     "start": 0.84,
+     "end": 1.06
+    },
+    {
+     "w": "service.",
+     "start": 1.06,
+     "end": 1.48
+    },
+    {
+     "w": "This",
+     "start": 1.82,
+     "end": 1.98
+    },
+    {
+     "w": "radio",
+     "start": 1.98,
+     "end": 2.28
+    },
+    {
+     "w": "still",
+     "start": 2.28,
+     "end": 2.5
+    },
+    {
+     "w": "texts.",
+     "start": 2.5,
+     "end": 2.76
+    },
+    {
+     "w": "The",
+     "start": 3.254,
+     "end": 3.34
+    },
+    {
+     "w": "project's",
+     "start": 3.34,
+     "end": 3.88
+    },
+    {
+     "w": "record",
+     "start": 3.88,
+     "end": 4.24
+    },
+    {
+     "w": "link:",
+     "start": 4.24,
+     "end": 4.42
+    },
+    {
+     "w": "354",
+     "start": 4.63,
+     "end": 5.77,
+     "syl": [
+      [
+       4.63,
+       4.9
+      ],
+      [
+       4.9,
+       5.24
+      ],
+      [
+       5.24,
+       5.54
+      ],
+      [
+       5.54,
+       5.77
+      ]
+     ]
+    },
+    {
+     "w": "kilometers.",
+     "start": 5.77,
+     "end": 6.44
+    }
+   ]
+  },
+  {
+   "text": "It's called Meshtastic: free, open-source firmware that turns small LoRa radios into a mesh, with no internet or cell service.",
+   "start": 7.12,
+   "end": 15.32,
+   "words": [
+    {
+     "w": "It's",
+     "start": 7.12,
+     "end": 7.29
+    },
+    {
+     "w": "called",
+     "start": 7.29,
+     "end": 7.5
+    },
+    {
+     "w": "Meshtastic:",
+     "start": 7.5,
+     "end": 8.12
+    },
+    {
+     "w": "free,",
+     "start": 8.58,
+     "end": 9.03
+    },
+    {
+     "w": "open-source",
+     "start": 9.03,
+     "end": 9.77,
+     "syl": [
+      [
+       9.03,
+       9.42
+      ],
+      [
+       9.42,
+       9.77
+      ]
+     ]
+    },
+    {
+     "w": "firmware",
+     "start": 9.77,
+     "end": 10.3
+    },
+    {
+     "w": "that",
+     "start": 10.3,
+     "end": 10.49
+    },
+    {
+     "w": "turns",
+     "start": 10.49,
+     "end": 10.9
+    },
+    {
+     "w": "small",
+     "start": 10.9,
+     "end": 11.34
+    },
+    {
+     "w": "LoRa",
+     "start": 11.34,
+     "end": 11.94
+    },
+    {
+     "w": "radios",
+     "start": 11.94,
+     "end": 12.48
+    },
+    {
+     "w": "into",
+     "start": 12.48,
+     "end": 12.72
+    },
+    {
+     "w": "a",
+     "start": 12.72,
+     "end": 12.82
+    },
+    {
+     "w": "mesh,",
+     "start": 12.82,
+     "end": 13.18
+    },
+    {
+     "w": "with",
+     "start": 13.4,
+     "end": 13.6
+    },
+    {
+     "w": "no",
+     "start": 13.6,
+     "end": 13.86
+    },
+    {
+     "w": "internet",
+     "start": 13.86,
+     "end": 14.31
+    },
+    {
+     "w": "or",
+     "start": 14.31,
+     "end": 14.56
+    },
+    {
+     "w": "cell",
+     "start": 14.56,
+     "end": 14.84
+    },
+    {
+     "w": "service.",
+     "start": 14.84,
+     "end": 15.32
+    }
+   ]
+  },
+  {
+   "text": "Your phone talks to the radio over Bluetooth. The radio broadcasts your text over LoRa, and any node that hears it can repeat it.",
+   "start": 15.98,
+   "end": 23.04,
+   "words": [
+    {
+     "w": "Your",
+     "start": 15.98,
+     "end": 16.16
+    },
+    {
+     "w": "phone",
+     "start": 16.16,
+     "end": 16.45
+    },
+    {
+     "w": "talks",
+     "start": 16.45,
+     "end": 16.76
+    },
+    {
+     "w": "to",
+     "start": 16.76,
+     "end": 16.88
+    },
+    {
+     "w": "the",
+     "start": 16.88,
+     "end": 17.0
+    },
+    {
+     "w": "radio",
+     "start": 17.0,
+     "end": 17.46
+    },
+    {
+     "w": "over",
+     "start": 17.46,
+     "end": 17.66
+    },
+    {
+     "w": "Bluetooth.",
+     "start": 17.66,
+     "end": 18.09
+    },
+    {
+     "w": "The",
+     "start": 18.46,
+     "end": 18.62
+    },
+    {
+     "w": "radio",
+     "start": 18.62,
+     "end": 19.1
+    },
+    {
+     "w": "broadcasts",
+     "start": 19.1,
+     "end": 19.68
+    },
+    {
+     "w": "your",
+     "start": 19.68,
+     "end": 19.84
+    },
+    {
+     "w": "text",
+     "start": 19.84,
+     "end": 20.16
+    },
+    {
+     "w": "over",
+     "start": 20.16,
+     "end": 20.48
+    },
+    {
+     "w": "LoRa,",
+     "start": 20.48,
+     "end": 21.15
+    },
+    {
+     "w": "and",
+     "start": 21.3,
+     "end": 21.44
+    },
+    {
+     "w": "any",
+     "start": 21.44,
+     "end": 21.64
+    },
+    {
+     "w": "node",
+     "start": 21.64,
+     "end": 21.86
+    },
+    {
+     "w": "that",
+     "start": 21.86,
+     "end": 22.04
+    },
+    {
+     "w": "hears",
+     "start": 22.04,
+     "end": 22.38
+    },
+    {
+     "w": "it",
+     "start": 22.38,
+     "end": 22.46
+    },
+    {
+     "w": "can",
+     "start": 22.46,
+     "end": 22.64
+    },
+    {
+     "w": "repeat",
+     "start": 22.64,
+     "end": 22.98
+    },
+    {
+     "w": "it.",
+     "start": 22.98,
+     "end": 23.04
+    }
+   ]
+  },
+  {
+   "text": "Here's the clever part: each node waits a random time, shorter if the signal is weak. So distant nodes tend to repeat first, and carry it furthest.",
+   "start": 23.46,
+   "end": 31.67,
+   "words": [
+    {
+     "w": "Here's",
+     "start": 23.46,
+     "end": 23.74
+    },
+    {
+     "w": "the",
+     "start": 23.74,
+     "end": 23.84
+    },
+    {
+     "w": "clever",
+     "start": 23.84,
+     "end": 24.17
+    },
+    {
+     "w": "part:",
+     "start": 24.17,
+     "end": 24.44
+    },
+    {
+     "w": "each",
+     "start": 24.61,
+     "end": 24.92
+    },
+    {
+     "w": "node",
+     "start": 24.92,
+     "end": 25.2
+    },
+    {
+     "w": "waits",
+     "start": 25.2,
+     "end": 25.52
+    },
+    {
+     "w": "a",
+     "start": 25.52,
+     "end": 25.62
+    },
+    {
+     "w": "random",
+     "start": 25.62,
+     "end": 26.02
+    },
+    {
+     "w": "time,",
+     "start": 26.02,
+     "end": 26.54
+    },
+    {
+     "w": "shorter",
+     "start": 26.54,
+     "end": 26.96
+    },
+    {
+     "w": "if",
+     "start": 26.96,
+     "end": 27.09
+    },
+    {
+     "w": "the",
+     "start": 27.09,
+     "end": 27.24
+    },
+    {
+     "w": "signal",
+     "start": 27.24,
+     "end": 27.64
+    },
+    {
+     "w": "is",
+     "start": 27.64,
+     "end": 27.8
+    },
+    {
+     "w": "weak.",
+     "start": 27.8,
+     "end": 27.96
+    },
+    {
+     "w": "So",
+     "start": 28.44,
+     "end": 28.66
+    },
+    {
+     "w": "distant",
+     "start": 28.66,
+     "end": 29.02
+    },
+    {
+     "w": "nodes",
+     "start": 29.02,
+     "end": 29.39
+    },
+    {
+     "w": "tend",
+     "start": 29.39,
+     "end": 29.6
+    },
+    {
+     "w": "to",
+     "start": 29.6,
+     "end": 29.7
+    },
+    {
+     "w": "repeat",
+     "start": 29.7,
+     "end": 29.99
+    },
+    {
+     "w": "first,",
+     "start": 30.11,
+     "end": 30.44
+    },
+    {
+     "w": "and",
+     "start": 30.59,
+     "end": 30.73
+    },
+    {
+     "w": "carry",
+     "start": 30.73,
+     "end": 31.04
+    },
+    {
+     "w": "it",
+     "start": 31.04,
+     "end": 31.2
+    },
+    {
+     "w": "furthest.",
+     "start": 31.2,
+     "end": 31.67
+    }
+   ]
+  },
+  {
+   "text": "Each repeat lowers a hop limit, and at zero nobody repeats it. The default is three, and the docs say: really, three is fine.",
+   "start": 32.34,
+   "end": 39.29,
+   "words": [
+    {
+     "w": "Each",
+     "start": 32.34,
+     "end": 32.6
+    },
+    {
+     "w": "repeat",
+     "start": 32.6,
+     "end": 33.02
+    },
+    {
+     "w": "lowers",
+     "start": 33.02,
+     "end": 33.36
+    },
+    {
+     "w": "a",
+     "start": 33.36,
+     "end": 33.42
+    },
+    {
+     "w": "hop",
+     "start": 33.42,
+     "end": 33.67
+    },
+    {
+     "w": "limit,",
+     "start": 33.67,
+     "end": 33.97
+    },
+    {
+     "w": "and",
+     "start": 34.18,
+     "end": 34.34
+    },
+    {
+     "w": "at",
+     "start": 34.34,
+     "end": 34.48
+    },
+    {
+     "w": "zero",
+     "start": 34.48,
+     "end": 34.96
+    },
+    {
+     "w": "nobody",
+     "start": 34.96,
+     "end": 35.36
+    },
+    {
+     "w": "repeats",
+     "start": 35.36,
+     "end": 35.8
+    },
+    {
+     "w": "it.",
+     "start": 35.8,
+     "end": 35.85
+    },
+    {
+     "w": "The",
+     "start": 36.26,
+     "end": 36.36
+    },
+    {
+     "w": "default",
+     "start": 36.36,
+     "end": 36.69
+    },
+    {
+     "w": "is",
+     "start": 36.69,
+     "end": 36.9
+    },
+    {
+     "w": "three,",
+     "start": 36.9,
+     "end": 37.2
+    },
+    {
+     "w": "and",
+     "start": 37.2,
+     "end": 37.3
+    },
+    {
+     "w": "the",
+     "start": 37.3,
+     "end": 37.4
+    },
+    {
+     "w": "docs",
+     "start": 37.4,
+     "end": 37.72
+    },
+    {
+     "w": "say:",
+     "start": 37.72,
+     "end": 38.03
+    },
+    {
+     "w": "really,",
+     "start": 38.16,
+     "end": 38.61
+    },
+    {
+     "w": "three",
+     "start": 38.61,
+     "end": 38.86
+    },
+    {
+     "w": "is",
+     "start": 38.86,
+     "end": 39.0
+    },
+    {
+     "w": "fine.",
+     "start": 39.0,
+     "end": 39.29
+    }
+   ]
+  },
+  {
+   "text": "How far? Several kilometers, the project says. The record page lists 354, between two towers in Argentina, riding an atmospheric duct.",
+   "start": 39.85,
+   "end": 49.42,
+   "words": [
+    {
+     "w": "How",
+     "start": 39.85,
+     "end": 40.08
+    },
+    {
+     "w": "far?",
+     "start": 40.08,
+     "end": 40.45
+    },
+    {
+     "w": "Several",
+     "start": 40.82,
+     "end": 41.1
+    },
+    {
+     "w": "kilometers,",
+     "start": 41.1,
+     "end": 41.7
+    },
+    {
+     "w": "the",
+     "start": 41.7,
+     "end": 41.82
+    },
+    {
+     "w": "project",
+     "start": 41.82,
+     "end": 42.24
+    },
+    {
+     "w": "says.",
+     "start": 42.24,
+     "end": 42.59
+    },
+    {
+     "w": "The",
+     "start": 42.94,
+     "end": 43.1
+    },
+    {
+     "w": "record",
+     "start": 43.1,
+     "end": 43.44
+    },
+    {
+     "w": "page",
+     "start": 43.44,
+     "end": 43.82
+    },
+    {
+     "w": "lists",
+     "start": 43.82,
+     "end": 44.16
+    },
+    {
+     "w": "354,",
+     "start": 44.16,
+     "end": 45.58,
+     "syl": [
+      [
+       44.16,
+       44.46
+      ],
+      [
+       44.46,
+       44.84
+      ],
+      [
+       44.84,
+       45.18
+      ],
+      [
+       45.18,
+       45.58
+      ]
+     ]
+    },
+    {
+     "w": "between",
+     "start": 45.58,
+     "end": 45.96
+    },
+    {
+     "w": "two",
+     "start": 45.96,
+     "end": 46.23
+    },
+    {
+     "w": "towers",
+     "start": 46.23,
+     "end": 46.78
+    },
+    {
+     "w": "in",
+     "start": 46.78,
+     "end": 46.94
+    },
+    {
+     "w": "Argentina,",
+     "start": 46.94,
+     "end": 47.65
+    },
+    {
+     "w": "riding",
+     "start": 47.88,
+     "end": 48.3
+    },
+    {
+     "w": "an",
+     "start": 48.3,
+     "end": 48.44
+    },
+    {
+     "w": "atmospheric",
+     "start": 48.44,
+     "end": 49.1
+    },
+    {
+     "w": "duct.",
+     "start": 49.2,
+     "end": 49.42
+    }
+   ]
+  },
+  {
+   "text": "To start: attach the antenna, since powering on without one can damage the radio. Then flash it from Chrome or Edge, set your region, and pair the app.",
+   "start": 50.07,
+   "end": 58.42,
+   "words": [
+    {
+     "w": "To",
+     "start": 50.07,
+     "end": 50.2
+    },
+    {
+     "w": "start:",
+     "start": 50.2,
+     "end": 50.55
+    },
+    {
+     "w": "attach",
+     "start": 50.64,
+     "end": 51.1
+    },
+    {
+     "w": "the",
+     "start": 51.1,
+     "end": 51.28
+    },
+    {
+     "w": "antenna,",
+     "start": 51.28,
+     "end": 51.79
+    },
+    {
+     "w": "since",
+     "start": 51.91,
+     "end": 52.2
+    },
+    {
+     "w": "powering",
+     "start": 52.2,
+     "end": 52.76
+    },
+    {
+     "w": "on",
+     "start": 52.76,
+     "end": 52.9
+    },
+    {
+     "w": "without",
+     "start": 52.9,
+     "end": 53.3
+    },
+    {
+     "w": "one",
+     "start": 53.3,
+     "end": 53.46
+    },
+    {
+     "w": "can",
+     "start": 53.46,
+     "end": 53.66
+    },
+    {
+     "w": "damage",
+     "start": 53.66,
+     "end": 54.08
+    },
+    {
+     "w": "the",
+     "start": 54.08,
+     "end": 54.2
+    },
+    {
+     "w": "radio.",
+     "start": 54.2,
+     "end": 54.68
+    },
+    {
+     "w": "Then",
+     "start": 55.0,
+     "end": 55.22
+    },
+    {
+     "w": "flash",
+     "start": 55.22,
+     "end": 55.54
+    },
+    {
+     "w": "it",
+     "start": 55.54,
+     "end": 55.6
+    },
+    {
+     "w": "from",
+     "start": 55.6,
+     "end": 55.81
+    },
+    {
+     "w": "Chrome",
+     "start": 55.81,
+     "end": 56.3
+    },
+    {
+     "w": "or",
+     "start": 56.3,
+     "end": 56.43
+    },
+    {
+     "w": "Edge,",
+     "start": 56.43,
+     "end": 56.84
+    },
+    {
+     "w": "set",
+     "start": 56.96,
+     "end": 57.2
+    },
+    {
+     "w": "your",
+     "start": 57.2,
+     "end": 57.34
+    },
+    {
+     "w": "region,",
+     "start": 57.34,
+     "end": 57.76
+    },
+    {
+     "w": "and",
+     "start": 57.76,
+     "end": 57.87
+    },
+    {
+     "w": "pair",
+     "start": 57.87,
+     "end": 58.1
+    },
+    {
+     "w": "the",
+     "start": 58.1,
+     "end": 58.3
+    },
+    {
+     "w": "app.",
+     "start": 58.3,
+     "end": 58.42
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. The default key is published, so anyone can read your texts. And the docs say it's less secure than Signal.",
+   "start": 58.93,
+   "end": 65.19,
+   "words": [
+    {
+     "w": "Now",
+     "start": 58.93,
+     "end": 59.12
+    },
+    {
+     "w": "the",
+     "start": 59.12,
+     "end": 59.22
+    },
+    {
+     "w": "catch.",
+     "start": 59.22,
+     "end": 59.65
+    },
+    {
+     "w": "The",
+     "start": 59.98,
+     "end": 60.1
+    },
+    {
+     "w": "default",
+     "start": 60.1,
+     "end": 60.47
+    },
+    {
+     "w": "key",
+     "start": 60.47,
+     "end": 60.68
+    },
+    {
+     "w": "is",
+     "start": 60.68,
+     "end": 60.81
+    },
+    {
+     "w": "published,",
+     "start": 60.81,
+     "end": 61.3
+    },
+    {
+     "w": "so",
+     "start": 61.3,
+     "end": 61.56
+    },
+    {
+     "w": "anyone",
+     "start": 61.56,
+     "end": 61.94
+    },
+    {
+     "w": "can",
+     "start": 61.94,
+     "end": 62.1
+    },
+    {
+     "w": "read",
+     "start": 62.1,
+     "end": 62.28
+    },
+    {
+     "w": "your",
+     "start": 62.28,
+     "end": 62.39
+    },
+    {
+     "w": "texts.",
+     "start": 62.39,
+     "end": 62.87
+    },
+    {
+     "w": "And",
+     "start": 63.22,
+     "end": 63.32
+    },
+    {
+     "w": "the",
+     "start": 63.32,
+     "end": 63.42
+    },
+    {
+     "w": "docs",
+     "start": 63.42,
+     "end": 63.72
+    },
+    {
+     "w": "say",
+     "start": 63.72,
+     "end": 63.86
+    },
+    {
+     "w": "it's",
+     "start": 63.86,
+     "end": 64.0
+    },
+    {
+     "w": "less",
+     "start": 64.0,
+     "end": 64.2
+    },
+    {
+     "w": "secure",
+     "start": 64.2,
+     "end": 64.56
+    },
+    {
+     "w": "than",
+     "start": 64.56,
+     "end": 64.76
+    },
+    {
+     "w": "Signal.",
+     "start": 64.76,
+     "end": 65.19
+    }
+   ]
+  },
+  {
+   "text": "Messages are short, about 200 bytes, and the default preset tops out near one kilobit a second. No nodes nearby, no mesh.",
+   "start": 65.75,
+   "end": 73.21,
+   "words": [
+    {
+     "w": "Messages",
+     "start": 65.75,
+     "end": 66.42
+    },
+    {
+     "w": "are",
+     "start": 66.42,
+     "end": 66.6
+    },
+    {
+     "w": "short,",
+     "start": 66.6,
+     "end": 66.91
+    },
+    {
+     "w": "about",
+     "start": 67.02,
+     "end": 67.38
+    },
+    {
+     "w": "200",
+     "start": 67.38,
+     "end": 67.99,
+     "syl": [
+      [
+       67.38,
+       67.64
+      ],
+      [
+       67.64,
+       67.99
+      ]
+     ]
+    },
+    {
+     "w": "bytes,",
+     "start": 67.99,
+     "end": 68.47
+    },
+    {
+     "w": "and",
+     "start": 68.47,
+     "end": 68.6
+    },
+    {
+     "w": "the",
+     "start": 68.6,
+     "end": 68.7
+    },
+    {
+     "w": "default",
+     "start": 68.7,
+     "end": 69.12
+    },
+    {
+     "w": "preset",
+     "start": 69.12,
+     "end": 69.56
+    },
+    {
+     "w": "tops",
+     "start": 69.56,
+     "end": 69.96
+    },
+    {
+     "w": "out",
+     "start": 69.96,
+     "end": 70.16
+    },
+    {
+     "w": "near",
+     "start": 70.16,
+     "end": 70.48
+    },
+    {
+     "w": "one",
+     "start": 70.48,
+     "end": 70.67
+    },
+    {
+     "w": "kilobit",
+     "start": 70.67,
+     "end": 71.08
+    },
+    {
+     "w": "a",
+     "start": 71.08,
+     "end": 71.16
+    },
+    {
+     "w": "second.",
+     "start": 71.16,
+     "end": 71.51
+    },
+    {
+     "w": "No",
+     "start": 71.93,
+     "end": 72.1
+    },
+    {
+     "w": "nodes",
+     "start": 72.1,
+     "end": 72.34
+    },
+    {
+     "w": "nearby,",
+     "start": 72.34,
+     "end": 72.72
+    },
+    {
+     "w": "no",
+     "start": 72.72,
+     "end": 72.88
+    },
+    {
+     "w": "mesh.",
+     "start": 72.88,
+     "end": 73.21
+    }
+   ]
+  },
+  {
+   "text": "That's Meshtastic: a free, open-source mesh for places with no signal. Subscribe for a new tool every day.",
+   "start": 73.92,
+   "end": 80.0,
+   "words": [
+    {
+     "w": "That's",
+     "start": 73.92,
+     "end": 74.2
+    },
+    {
+     "w": "Meshtastic:",
+     "start": 74.2,
+     "end": 74.8
+    },
+    {
+     "w": "a",
+     "start": 74.94,
+     "end": 75.1
+    },
+    {
+     "w": "free,",
+     "start": 75.1,
+     "end": 75.53
+    },
+    {
+     "w": "open-source",
+     "start": 75.53,
+     "end": 76.26,
+     "syl": [
+      [
+       75.53,
+       75.92
+      ],
+      [
+       75.92,
+       76.26
+      ]
+     ]
+    },
+    {
+     "w": "mesh",
+     "start": 76.26,
+     "end": 76.58
+    },
+    {
+     "w": "for",
+     "start": 76.58,
+     "end": 76.74
+    },
+    {
+     "w": "places",
+     "start": 76.74,
+     "end": 77.18
+    },
+    {
+     "w": "with",
+     "start": 77.18,
+     "end": 77.38
+    },
+    {
+     "w": "no",
+     "start": 77.38,
+     "end": 77.6
+    },
+    {
+     "w": "signal.",
+     "start": 77.6,
+     "end": 77.91
+    },
+    {
+     "w": "Subscribe",
+     "start": 78.35,
+     "end": 78.84
+    },
+    {
+     "w": "for",
+     "start": 78.84,
+     "end": 78.96
+    },
+    {
+     "w": "a",
+     "start": 78.96,
+     "end": 79.02
+    },
+    {
+     "w": "new",
+     "start": 79.02,
+     "end": 79.15
+    },
+    {
+     "w": "tool",
+     "start": 79.15,
+     "end": 79.45
+    },
+    {
+     "w": "every",
+     "start": 79.45,
+     "end": 79.76
+    },
+    {
+     "w": "day.",
+     "start": 79.76,
+     "end": 80.0
+    }
+   ]
+  }
+ ]
+}
