@@ -192,6 +192,16 @@ const THEMES = {
     ink: '#0B0F1E', ink2: '#1B2547', graphite: '#4B5170', ash: '#A89C80', bone: '#F1E7CF',
     signal: '#D4492A', ember: '#E2A93B', blood: '#8E2433', acid: '#2F8F8A', halation: [1.0, 0.78, 0.5],
   },
+  // beam: beam: a game table in a dark room lit only by a ceiling projector (the TableTop Beamer video): blue-black room, projector-white light, fire orange, hot gold cores, calibration mint
+  beam: {
+    ink: '#06070B', ink2: '#0F131B', graphite: '#3C4452', ash: '#97A1B3', bone: '#F4EFE4',
+    signal: '#FF6B1F', ember: '#FFC768', blood: '#A5280F', acid: '#34E7A9', halation: [1.0, 0.42, 0.1],
+  },
+  // arcana: arcana: the projector's-eye view of a battlemap, light on pure black (the TableTop Beamer Short): arcane-fog violet, template cyan, moon-white type
+  arcana: {
+    ink: '#020207', ink2: '#0B0A1C', graphite: '#3A3560', ash: '#A29DCB', bone: '#F2EEFF',
+    signal: '#8B5CFF', ember: '#C9B6FF', blood: '#4B22C9', acid: '#27F1FF', halation: [0.55, 0.3, 1.0],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
