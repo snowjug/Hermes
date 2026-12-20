@@ -143,10 +143,10 @@ function sceneC(P: Plate, c: C, t: number, k: Ks) {
   c.fillStyle = rgb(RED, 0.5);
   c.fillRect(x + 52, y + 140 + lh - 52, Math.min(mk, w1), 70);
   if (mk > w1) c.fillRect(x + 52, y + 140 + 2 * lh - 52, mk - w1, 70);
-  const shown = u(t, tIn + 0.2, 1.1);
+  const shown = u(t, tIn + 0.15, 0.8);
   QUOTE.forEach(([s], i) => {
     const n = Math.floor(s.length * clamp(shown * 3 - i * 0.55));
-    c.fillStyle = BONE; c.fillText(s.slice(0, n), x + 52, y + 140 + i * lh);
+    c.fillStyle = i === 0 ? rgb(BONE, 0.62) : BONE; c.fillText(s.slice(0, n), x + 52, y + 140 + i * lh);
   });
   tagText(c, 'PAGE 395  \u00B7  THE FULL SENTENCE (\u201CTHESE EFFECTS\u201D = RELATIVITY, LIGHT BENDING)', x + 52, y + h - 26, { size: 22, col: ASH, a: 0.95, sp: 1.2 });
   c.restore();

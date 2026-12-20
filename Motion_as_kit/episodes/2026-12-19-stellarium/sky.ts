@@ -501,7 +501,9 @@ void main() {
   float r = length(pp);
   float sig = vSz * 0.42;
   float core = exp(-(r * r) / (2.0 * sig * sig));
-  float halo = exp(-r / (vSz * 2.6)) * 0.10;
+  float hl = vSz * 2.6;
+  float edge = vSp > 0.01 ? exp(-(vS * 0.5) / hl) : 0.0;             // the glint stars' sprites are big: the halo goes to zero at the sprite's edge so no disc shows
+  float halo = max(exp(-r / hl) - edge, 0.0) / (1.0 - edge) * 0.10;
   float a = core + halo;
   if (vSp > 0.01) {                                                  // four-point glint on the brightest stars
     float L = vS * 0.5;
@@ -565,6 +567,13 @@ export class SkyRenderer {
     (u.uCen!.value as THREE.Vector2).set(st.cen[0], st.cen[1]);
     u.uFpx!.value = st.fpx; u.uS!.value = st.s; u.uMaskR!.value = st.maskR; u.uTime!.value = st.time; u.uSunAlt!.value = fr.sunAlt; u.uGlow!.value = st.glow;
     v('uR', fr.R); v('uUc', fr.Uc); v('uF', fr.F); v('uE2', fr.E2); v('uN2', fr.N2); v('uU2', fr.U2); v('uSun', fr.sunEnu);
+  }
+  /** the ground alone, over what is in `out` (for a sky that was drawn and smeared without it) */
+  renderGround(renderer: THREE.WebGLRenderer, out: THREE.WebGLRenderTarget, fr: SkyFrame) {
+    if (fr.st.groundAmt <= 0.001) return;
+    this.apply(this.ground.u, fr);
+    this.ground.u.uGround!.value = fr.st.groundAmt;
+    this.ground.render(renderer, out, false);
   }
   /** background, stars and ground into `out` (the background pass replaces what is there, unless `additive`: then the sky is added, for a viewport next to others) */
   render(renderer: THREE.WebGLRenderer, out: THREE.WebGLRenderTarget, fr: SkyFrame, o: { stars?: boolean; ground?: boolean; minMag?: number; sizeK?: number; spike?: number; additive?: boolean } = {}) {

@@ -3,22 +3,23 @@
 //   1  the dome    the sky folds into a dome-master disc, STELLARIUM, then a zoom ride: eyes -> binoculars -> telescope
 // Everything is a pure function of time. The stars are ESA Hipparcos (sky.ts); the figures are drawn by the channel (tagged ILLUSTRATION).
 import type * as THREE from 'three';
-import { clearRT, W, H } from '@engine/gl';
+import { Vector2, Vector3, Vector4 } from 'three';
+import { clearRT, makeRT, FSPass, W, H } from '@engine/gl';
 import { LIN } from '@engine/palette';
 import type { Frame, PostOverrides } from '@engine/scene';
 import type { LineBatch } from '@engine/lines';
 import { Stage } from '@kit/_stage';
 import {
-  loadSky, SkyRenderer, skyFrame, defaultState, julianDay, gmstDeg, eqVec, type SkyData, type SkyState, type SkyFrame,
+  loadSky, SkyRenderer, skyFrame, defaultState, julianDay, gmstDeg, eqVec, type SkyData, type SkyState, type SkyFrame, type V3,
 } from '@ep/sky';
 import {
   ASH, BONE, GOLD, ICE, SERIF, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, txt, font, measure, sine,
-  corners, tagText, illus, glint, glow, drawLine, makeCaps, capShade, drawCaptions, type CapChunk,
+  corners, tagText, illus, glint, glow, softGlow, drawLine, makeCaps, capShade, drawCaptions, type CapChunk,
 } from '@ep/zlook';
 import { SITES, type Site, fmtLat, fmtLon, MON, pad2, hash, lookAt, type Plate } from '@ep/plate';
 import { timeState, drawTime, trailsTime } from '@ep/beat_time';
 import { dipperState, drawDipper, linesDipper } from '@ep/beat_dipper';
-import { sightsState, drawSights, linesSights, linesMeteor, meteorHead, type Meteor } from '@ep/beat_sights';
+import { sightsState, drawSights, linesSights, linesMeteor, meteorHead, irisT0, type Meteor } from '@ep/beat_sights';
 import { catalogState, drawCatalog } from '@ep/beat_catalog';
 import { culturesState, drawCultures, linesCultures } from '@ep/beat_cultures';
 import { domeMid, drawDome, domeEnd } from '@ep/beat_dome';
@@ -27,6 +28,63 @@ import { catchState, drawCatch, redWash } from '@ep/beat_catch';
 import { outroState, drawOutro } from '@ep/beat_outro';
 
 type C = CanvasRenderingContext2D;
+
+/**
+ * Camera motion blur for the sky pass. The engine averages a few sharp sub-frames, so a whip or a fast zoom of 60+ px per frame prints stepped copies of every
+ * star (rows of dots). Each sub-frame's sky is therefore smeared along the camera's own path over its slice of the shutter: the average of the slices is a
+ * continuous streak. Every pixel of the output is followed back through the camera model (the same pinhole / stereographic / fisheye maths as sky.ts) to
+ * where that piece of sky stood in the picture rendered for this sub-frame, at taps spread over the slice. SAMPLE_MAP mirrors the rq --samples-map of
+ * the render (parts are 5 s long and take the largest entry that touches them, 3 elsewhere): the slice is 1/N of the shutter.
+ */
+const SAMPLE_MAP: [number, number, number][] = [[0, 25, 4], [29.5, 31, 4], [44, 45, 4], [55, 60, 4], [80, 85, 4]];
+const samplesAt = (t: number) => { const a = Math.floor(t / 5) * 5, b = a + 5; let n = 3; for (const [x0, x1, s] of SAMPLE_MAP) if (x0 < b && x1 > a) n = Math.max(n, s); return n; };
+const SMEAR_FRAG = /* glsl */ `
+uniform sampler2D src;
+uniform vec3 uSR; uniform vec3 uSU; uniform vec3 uSF; uniform vec4 uSP;   // the picture's camera: right, up, forward (J2000) and fpx, s, centre (px, y up)
+uniform vec3 uR0; uniform vec3 uU0; uniform vec3 uF0; uniform vec4 uP0;   // the camera at the start of the slice
+uniform vec3 uR1; uniform vec3 uU1; uniform vec3 uF1; uniform vec4 uP1;   // ... and at its end
+uniform vec2 uMR;   // radius of the circular mask (px) at the start and the end of the slice (0, 0: no mask; the sky was drawn without it)
+uniform vec2 uRes;
+uniform int uTaps;
+vec3 rayOf(vec2 pp, vec3 R, vec3 U, vec3 F, vec4 P) {
+  vec2 d0 = pp - P.zw;
+  float rho = length(d0);
+  float th = P.y < 0.001 ? rho / P.x : atan(P.y * rho / P.x) / P.y;
+  vec2 d = rho > 1e-6 ? d0 / rho : vec2(0.0);
+  return d.x * sin(th) * R + d.y * sin(th) * U + cos(th) * F;
+}
+bool pixOf(vec3 v, vec3 R, vec3 U, vec3 F, vec4 P, out vec2 q) {
+  float t = acos(clamp(dot(v, F), -1.0, 1.0));
+  if (P.y > 0.001 && P.y * t > 1.5558) return false;
+  float rr = P.y < 0.001 ? P.x * t : P.x * tan(P.y * t) / P.y;
+  vec2 c = vec2(dot(v, R), dot(v, U));
+  float dl = length(c);
+  q = (dl > 1e-9 ? c / dl : vec2(0.0)) * rr + P.zw;
+  return true;
+}
+void main() {
+  vec2 pp = (vUv - 0.5) * uRes;
+  vec4 acc = vec4(0.0);
+  for (int j = 0; j < 24; j++) {
+    if (j >= uTaps) break;
+    float u = (float(j) + 0.5) / float(uTaps);
+    vec4 P = mix(uP0, uP1, u);
+    float Rm = mix(uMR.x, uMR.y, u);
+    if (Rm > 0.0 && length(pp - P.zw) > Rm) continue;
+    vec3 R = normalize(mix(uR0, uR1, u)), U = normalize(mix(uU0, uU1, u)), F = normalize(mix(uF0, uF1, u));
+    vec2 q;
+    if (!pixOf(rayOf(pp, R, U, F, P), uSR, uSU, uSF, uSP, q)) continue;
+    acc += texture(src, 0.5 + q / uRes);
+  }
+  fragColor = acc / float(uTaps);
+}`;
+interface SmearCam { R: V3; U: V3; F: V3; P: number[] }
+/** an ENU vector of a sky frame as a J2000 vector */
+function enuToJ2000(fr: SkyFrame, e: V3): V3 {
+  return [e[0] * fr.E2[0] + e[1] * fr.N2[0] + e[2] * fr.U2[0], e[0] * fr.E2[1] + e[1] * fr.N2[1] + e[2] * fr.U2[1], e[0] * fr.E2[2] + e[1] * fr.N2[2] + e[2] * fr.U2[2]];
+}
+/** a sky frame's camera for the smear pass: its right / up / forward axes as J2000 vectors, then fpx, s and the projection's centre (px, y up) */
+const smearCam = (fr: SkyFrame): SmearCam => ({ R: enuToJ2000(fr, fr.R), U: enuToJ2000(fr, fr.Uc), F: enuToJ2000(fr, fr.F), P: [fr.st.fpx, fr.st.s, fr.st.cen[0], fr.st.cen[1]] });
 
 /** one meteor across the opening sky, before the date starts to roll back (below the date readout) */
 const HOOK_METEOR: Meteor = { t0: 0.5, x0: 1500, y0: 270, x1: 700, y1: 640, trail: 720, w: 5, dur: 0.55 };
@@ -64,6 +122,14 @@ export default class StellariumVideo extends Stage {
   data!: SkyData;
   sky!: SkyRenderer;
   fr!: SkyFrame;
+  /** the sky pass lands here first when the camera moves fast, then it is smeared into the layer */
+  skyRT = makeRT(W, H);
+  smear = new FSPass(SMEAR_FRAG, {
+    src: { value: null }, uRes: { value: new Vector2(W, H) }, uTaps: { value: 4 }, uMR: { value: new Vector2() },
+    uSR: { value: new Vector3() }, uSU: { value: new Vector3() }, uSF: { value: new Vector3() }, uSP: { value: new Vector4() },
+    uR0: { value: new Vector3() }, uU0: { value: new Vector3() }, uF0: { value: new Vector3() }, uP0: { value: new Vector4() },
+    uR1: { value: new Vector3() }, uU1: { value: new Vector3() }, uF1: { value: new Vector3() }, uP1: { value: new Vector4() },
+  });
   L: number[] = [];
   Le: number[] = [];
   chunks: CapChunk[] = [];
@@ -180,25 +246,71 @@ export default class StellariumVideo extends Stage {
   // ------------------------------------------------------------------ the 3D / sky layer
   override bg(_f: Frame, out: THREE.WebGLRenderTarget) { clearRT(this.ctx.renderer, out, LIN.ink); }
   override mid(f: Frame, out: THREE.WebGLRenderTarget) {
-    const t = f.t, k = this.beat(t);
-    let st: SkyState;
-    if (k === 0) st = this.hookState(t).st;
-    else if (k === 1) st = this.domeState(t).st;
-    else if (k === 2) st = timeState(this as unknown as Plate, t).st;
-    else if (k === 3) st = dipperState(this as unknown as Plate, t).st;
-    else if (k === 4) st = sightsState(this as unknown as Plate, t);
-    else if (k === 5) st = catalogState(this as unknown as Plate, t);
-    else if (k === 6) st = culturesState(this as unknown as Plate, t);
-    else if (k === 7) {
-      const P = this as unknown as Plate;
-      if (t < domeEnd(P)) { domeMid(P, t, out); return; }
-      st = scriptState(P, t);
-    }
-    else if (k === 8) st = catchState(this as unknown as Plate, t);
-    else { st = outroState(this as unknown as Plate, t); }
-    this.fr = skyFrame(st);
-    this.sky.render(this.ctx.renderer, out, this.fr);
+    const t = f.t, k = this.beat(t), P = this as unknown as Plate;
+    if (k === 7 && t < domeEnd(P)) { domeMid(P, t, out); return; }
+    this.fr = skyFrame(this.skyStateFor(k, t));
+    const sm = this.smearFor(k, t);
+    if (sm) {
+      // the iris (a circular mask that opens fast) is smeared too: the sky is drawn without its mask and the pass applies the mask at each tap's radius;
+      // when the stars turn over a ground that stays put (the hook's date whirl) the sky is smeared alone and the ground is drawn over it afterwards
+      this.sky.render(this.ctx.renderer, this.skyRT, sm.mask ? skyFrame({ ...this.fr.st, maskR: 0 }) : this.fr, { ground: !sm.groundSep });
+      const u = this.smear.u;
+      u.src!.value = this.skyRT.texture;
+      const put = (r: string, up: string, f: string, p: string, c: SmearCam) => {
+        (u[r]!.value as Vector3).set(c.R[0], c.R[1], c.R[2]); (u[up]!.value as Vector3).set(c.U[0], c.U[1], c.U[2]); (u[f]!.value as Vector3).set(c.F[0], c.F[1], c.F[2]);
+        (u[p]!.value as Vector4).set(c.P[0]!, c.P[1]!, c.P[2]!, c.P[3]!);
+      };
+      put('uSR', 'uSU', 'uSF', 'uSP', sm.src); put('uR0', 'uU0', 'uF0', 'uP0', sm.c0); put('uR1', 'uU1', 'uF1', 'uP1', sm.c1);
+      (u.uMR!.value as Vector2).set(sm.mask ? sm.mask[0]! : 0, sm.mask ? sm.mask[1]! : 0);
+      u.uTaps!.value = sm.taps;
+      this.smear.render(this.ctx.renderer, out);
+      if (sm.groundSep) this.sky.renderGround(this.ctx.renderer, out, this.fr);
+    } else this.sky.render(this.ctx.renderer, out, this.fr);
     if (k === 8) redWash(this.ctx.renderer, this.ctx.comp, out);
+  }
+
+  /** the sky state of beat k at time t (the dome's first part draws its own 3D scene and has none) */
+  skyStateFor(k: number, t: number): SkyState {
+    const P = this as unknown as Plate;
+    if (k === 0) return this.hookState(t).st;
+    if (k === 1) return this.domeState(t).st;
+    if (k === 2) return timeState(P, t).st;
+    if (k === 3) return dipperState(P, t).st;
+    if (k === 4) return t >= irisT0(P) ? catalogState(P, t) : sightsState(P, t);
+    if (k === 5) return catalogState(P, t);
+    if (k === 6) return culturesState(P, t);
+    if (k === 7) return scriptState(P, t);
+    if (k === 8) return catchState(P, t);
+    return outroState(P, t);
+  }
+
+  /** this sub-frame's slice of the shutter as the camera at its start and its end (the picture itself is the camera at t), or null while the camera is nearly still or the slice crosses a cut */
+  smearFor(k: number, t: number): { src: SmearCam; c0: SmearCam; c1: SmearCam; taps: number; mask: number[] | null; groundSep: boolean } | null {
+    if (k !== 0 && k !== 1 && k !== 2 && k !== 4 && k !== 6) return null;
+    const h = 0.5 / (30 * samplesAt(t)) / 2;
+    // the slice stays inside one beat and on one side of the sky's own jumps (the hook's change of place, the iris' hand-over, the Potawatomi sky)
+    const cuts = k === 0 ? [this.s('anywhere') - 0.04, this.s('earth') - 0.04] : k === 4 ? [irisT0(this as unknown as Plate)] : k === 6 ? [this.s('v263', -0.12)] : [];
+    let lo = Math.max(t - h, this.L[k]!), hi = Math.min(t + h, (this.L[k + 1] ?? this.ctx.end) - 1e-4);
+    for (const c of cuts) { if (c > t) hi = Math.min(hi, c - 1e-4); else lo = Math.max(lo, c); }
+    if (hi - lo < 1e-5) return null;
+    const src = smearCam(this.fr), s0 = this.skyStateFor(k, lo), s1 = this.skyStateFor(k, hi), f0 = skyFrame(s0), f1 = skyFrame(s1);
+    // the stars turning over a ground that stays put (the hook's date whirl): the sky is smeared alone, the ground is drawn over it
+    const groundSep = Math.abs(s1.jd - s0.jd) * 360.9856 > 0.15 && (s0.groundAmt > 0.01 || s1.groundAmt > 0.01);
+    // how far the picture's sky moves over the slice: followed at the centre and four points around it
+    let reach = 0;
+    for (const [x, y] of [[960, 540], [160, 90], [1760, 90], [160, 990], [1760, 990]] as const) {
+      const e0 = f0.unproj(x, y), e1 = f1.unproj(x, y);
+      if (!e0 || !e1) return null;
+      const a = this.fr.proj(enuToJ2000(f0, e0)), b = this.fr.proj(enuToJ2000(f1, e1));
+      if (!a || !b) continue;
+      reach = Math.max(reach, Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    // the telescope's iris (beat 2) is a circular mask that opens fast: its edge needs the same smear
+    const mr0 = s0.maskR > 0 ? s0.maskR : 1e5, mr1 = s1.maskR > 0 ? s1.maskR : 1e5;
+    const mask = k === 2 && (s0.maskR > 0 || s1.maskR > 0) && Math.min(mr0, mr1) < 1300 ? [mr0, mr1] : null;
+    const edge = mask ? Math.abs(Math.min(mr1, 1300) - Math.min(mr0, 1300)) : 0;
+    if (Math.max(reach, edge) < 2 || reach > 900) return null;
+    return { src, c0: smearCam(f0), c1: smearCam(f1), taps: Math.min(24, Math.max(4, Math.ceil(Math.max(reach, edge) / 1.5))), mask, groundSep };
   }
 
   // ------------------------------------------------------------------ the 2D layer
@@ -317,8 +429,9 @@ export default class StellariumVideo extends Stage {
     const hx = 1920 - 96, DS = 84;
     // the flare of the opening meteor, drawn over the sky
     const mh = meteorHead(HOOK_METEOR, t);
-    if (mh.flare > 0.02) { glow(c, mh.x, mh.y, 150 * mh.flare + 20, '#DDEBFF', 0.6 * mh.flare); glint(c, mh.x, mh.y, 110 * mh.flare, '#FFFFFF', 0.85 * mh.flare); }
-    tagText(c, 'EXAMPLE DATE AND LOCAL TIME', hx, 86, { size: 20, col: ASH, a: 0.9 * a, align: 'right' });
+    if (mh.flare > 0.02) { softGlow(c, mh.x, mh.y, 170 * mh.flare + 24, '#DDEBFF', 0.55 * mh.flare); glint(c, mh.x, mh.y, 110 * mh.flare, '#FFFFFF', 0.85 * mh.flare); }
+    tagText(c, 'EXAMPLE DATE  \u00B7  PRESS F5 TO SET YOURS', hx, 86, { size: 20, col: ASH, a: 0.95 * a, align: 'right' });
+    tagText(c, 'STELLARIUM  \u00B7  A FREE PLANETARIUM', hx, 238, { size: 22, col: GOLD, a: 0.95 * a, align: 'right', sp: 3.2 });
     const cw = measure('0', MONOB, DS);
     const wDate = 14 * cw + 5 * 0.6 * cw; // 19 characters, five of them spaces
     this.rollDate(c, hx - wDate, 172, t, t0, land, this.born, DS);
@@ -352,7 +465,7 @@ export default class StellariumVideo extends Stage {
     const out = clamp((t - (this.s('eyes') - 0.75)) / 0.45);
     const A = clamp(tt / 0.3) * (1 - out);
     if (A > 0.01) {
-      const name = 'STELLARIUM', size = 108, sp = 9, by = 570;
+      const name = 'STELLARIUM', size = 118, sp = 9, by = 574;
       const tw = measure(name, SERIF, size, sp) - sp;
       c.save(); c.font = font(SERIF, size); c.textBaseline = 'alphabetic'; c.letterSpacing = `${sp}px`;
       let x = 96;
@@ -388,15 +501,16 @@ export default class StellariumVideo extends Stage {
       const sw = clamp((tt - 3.0) / 1.5);
       if (sw > 0 && sw < 1) glint(c, 100 + tw * ease.inOutCubic(sw), by + 38, 66, GOLD, 0.9 * A * Math.sin(Math.PI * sw), 0);
     }
-    // the zoom ride: the three field-of-view labels as the zoom passes them
+    // the zoom ride: the three field-of-view labels, keyed to the spoken words and exclusive (one label at a time: the next rises in only after the old one has left)
     if (ride > 0.3) this.nebula(c, clamp((ride - 0.3) / 0.35));
     if (ride > 0.02) {
-      const L = [['NAKED EYE', 0.0, 0.36], ['BINOCULARS', 0.36, 0.7], ['TELESCOPE', 0.7, 1.2]] as const;
-      for (const [s, a0, a1] of L) {
-        const u = clamp((ride - a0) / 0.1) * (1 - clamp((ride - a1) / 0.1));
+      const tE = this.s('eyes'), tB = this.s('binoculars'), tT = this.s('telescope');
+      const L = [['NAKED EYE', tE - 0.35, tB - 0.05], ['BINOCULARS', tB - 0.05, tT - 0.45], ['TELESCOPE', tT - 0.45, 1e9]] as const;
+      for (const [s, ta, tb] of L) {
+        const u = clamp((t - ta - 0.06) / 0.10) * (1 - clamp((t - tb) / 0.06));
         if (u <= 0.01) continue;
         const fov = s === 'NAKED EYE' ? 'ALL SKY' : s === 'BINOCULARS' ? '~7\u00B0' : '~2\u00B0';
-        c.save(); c.globalAlpha = u;
+        c.save(); c.globalAlpha = u; c.translate(0, (1 - u) * 10);
         tagText(c, 'TYPICAL FIELD OF VIEW', 96, 530, { size: 22, col: ASH });
         txt(c, s, 96, 600, 64, SERIFI, BONE);
         tagText(c, fov, 100, 646, { size: 30, col: GOLD, sp: 4 });

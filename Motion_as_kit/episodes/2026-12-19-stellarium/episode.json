@@ -24,6 +24,11 @@
     "key": "E phrygian",
     "seed": 1220,
     "downbeat_offset": 0.3,
+    "file": "music_raw.wav",
+    "db": -12,
+    "duck": 9,
+    "fade_in": 0.3,
+    "fade_out": 1.2,
     "form": [
       {"name": "intro", "bars": 3, "intensity": 0.25, "elements": {"kick": false, "snare": false, "hat": false, "perc": false, "bass": false, "lead": false}},
       {"name": "build", "bars": 4, "intensity": [0.4, 0.9], "elements": {"kick": false, "snare": false}},

@@ -30,9 +30,9 @@ OUT = EP / "out"
 OUT.mkdir(exist_ok=True)
 
 # ------------------------------------------------------------------ the knobs (the review's numbers; tune with measure.py)
-MUSIC = dict(file="music_raw.wav", db=-6.5, duck=8.0, fade_in=0.02, fade_out=0.30,
+MUSIC = dict(file="music_eq.wav", db=-6.5, duck=8.0, fade_in=0.02, fade_out=0.03,   # music_eq.wav = music_raw.wav through the phone EQ (see the v3 block at the end of sfx_cues.py)
              # (t, dB) breakpoints, linear in dB: the bed is lifted in the pad bar of the hook (0-2.4 s) and in the breakdown bars of the catch (20.2-24.6 s), where its intensity is 0.3 and it sits 23 dB under the voice
-             curve=[(0, 4), (2.30, 4), (2.55, 2), (4.50, 2), (4.74, 0), (20.2, 0), (20.55, 2.5), (24.45, 2.5), (24.70, 0.5), (29.95, 0.5)])
+             curve=[(0, 4), (0.7, 4), (0.85, 2), (1.3, 2), (1.45, 4), (2.30, 4), (2.55, 2), (4.50, 2), (4.74, 0), (8.6, 0), (8.7, -2), (9.1, -2), (9.2, 0), (10.8, 0), (10.9, -2), (11.3, -2), (11.4, 0), (20.2, 0), (20.55, 2.5), (23.9, 2.5), (24.0, 0.5), (29.95, 0.5)])   # dips under 'won't', 'years.', 'pole', 'wobble.' (round-2 SS7)
 SFX_DUCK = 2.5           # dB the effects dip under speech (v1: up to 7 with a syllable follower)
 SFX_MID_DUCK = 4.0       # extra dB the effects lose in the speech band (1-6 kHz) while a word is spoken: the hits keep their body and their air, the voice stays clear
 # a hall send for every cue that does not name one (dB relative to the dry cue; None = no send)

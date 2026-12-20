@@ -195,3 +195,35 @@ CRACK(T["home"], 5, take=2)
 H(T["home"] + 0.01, "lens_clink", g("lens_clink", 2), take=2, rate=0.7, pan=0.1)           # C#7 (F# bar)
 H(T["home"] + 0.03, "success_ding", g("success_ding", -2), take=1, rate=0.944)             # F#6: the root of the last chord
 H(E - 0.05, "rise_mid", g("rise_mid", -4), rate=1.3)
+
+# ---- v3 (round-2 sound review of the Short, r2-short-sound_engineer.md): audio-only adjustments applied on top of the sheet above (the cue list is edited in place; nothing here changes the picture)
+#  SS1 the first drop (4.644) and the final drop (24.644) were the only bar-line hits that did not register on a phone: more mid crack, a knock on the title;
+#  SS2 bell partials / tick clusters on 'The', 'won't', 'Stellarium,', 'circle', 'years.', '47', 'day.', 'Full' covered the words: trimmed;
+#  SS3 the bed is EQ'd for a phone (audio/music_eq.wav = ffmpeg -i audio/music_raw.wav -af "highpass=f=38:poles=2,lowshelf=f=110:g=-5:t=q:w=0.7,equalizer=f=250:t=q:w=0.8:g=3,equalizer=f=2600:t=q:w=0.8:g=-3,highshelf=f=7000:g=2" -c:a pcm_s24le audio/music_eq.wav; tools/mix_short.py MUSIC['file']);
+#  SS5 the loop wrap: the F# button chord rings into the F# pad (music fade_out 0.03) and the closing riser is audible.
+def _find(name, t, tol=0.02):
+    for c in CUES:
+        if c["name"] == name and abs(c["t"] - t) < tol:
+            return c
+    raise KeyError((name, t))
+
+
+def dB(name, t, d, tol=0.02): _find(name, t, tol)["db"] += d
+def DEL(name, t, tol=0.02): CUES.remove(_find(name, t, tol))
+
+
+if "CUES" in globals() and "HALL" in globals():   # mix_short.py only (the standard sfx_mix.py keeps the sheet above)
+    DEL("macro_tick", 0.90)
+    dB("lens_clink", 0.04, -6)
+    dB("ui_tick", 2.46, -5); dB("ticker_tick", 2.498, -8); dB("macro_tick", 2.510, -8)
+    dB("lens_clink", 2.9696, -8); dB("ui_tick", 2.9796, -6)
+    dB("lens_clink", 6.231, -6); dB("ui_tick", 6.241, -8); DEL("macro_tick", 6.3586); dB("ticker_tick", 6.3466, -5)
+    dB("rise_tone", 9.05, -8)
+    dB("lens_clink", 8.81, -8); dB("lens_clink", 12.25, -6); dB("lens_clink", 17.99, -7); dB("ui_confirm", 18.00, -4)
+    c = _find("confirm_chime", 27.28); c["db"] -= 8; c["send"] = None
+    dB("paper_flip", 24.6244, -6)
+    dB("thunk_stamp", 4.6444, 6); dB("camera_shutter", 4.6444, 6)
+    H(T["title"] + 0.02, "hull_knock", g("hull_knock", -9), rate=0.8, pan=0.0)   # a low knock under the final drop (SS1), kept light: it lands on "Full" (Whisper 0.92 clean -> 0.54 with the first version)
+    dB("rise_mid", E - 0.05, 7)
+    dB("whoosh_long", 1.10, -7, tol=0.05)       # its 2.5-6 kHz noise sat 9 dB over the voice's 't' of "won't" (0.90-1.18 s): the hook's one negation must be heard
+

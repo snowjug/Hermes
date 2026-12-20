@@ -1,0 +1,155 @@
+1
+00:00:00,300 --> 00:00:02,600
+Rewind the clock to the very night you
+
+2
+00:00:02,620 --> 00:00:04,900
+were born. This free app can draw that
+
+3
+00:00:04,920 --> 00:00:06,870
+sky, from anywhere on Earth.
+
+4
+00:00:06,900 --> 00:00:08,300
+It's called Stellarium:
+
+5
+00:00:08,480 --> 00:00:10,950
+a free, open-source planetarium.
+
+6
+00:00:11,060 --> 00:00:13,500
+The project says it shows the sky as your
+
+7
+00:00:13,520 --> 00:00:16,300
+eyes, binoculars, or a telescope would see
+
+8
+00:00:16,320 --> 00:00:16,700
+it.
+
+9
+00:00:17,100 --> 00:00:18,430
+Now drag the clock.
+
+10
+00:00:18,680 --> 00:00:20,080
+Day races into night,
+
+11
+00:00:20,240 --> 00:00:21,860
+the stars wheel overhead,
+
+12
+00:00:22,040 --> 00:00:24,950
+and you can jump 200,000 years either way.
+
+13
+00:00:25,500 --> 00:00:26,740
+Run it far enough,
+
+14
+00:00:26,880 --> 00:00:28,740
+and even the Big Dipper bends out of
+
+15
+00:00:28,760 --> 00:00:29,240
+shape.
+
+16
+00:00:29,700 --> 00:00:31,410
+It simulates shooting stars,
+
+17
+00:00:31,460 --> 00:00:33,160
+comet tails, and eclipses,
+
+18
+00:00:33,180 --> 00:00:33,720
+too.
+
+19
+00:00:33,900 --> 00:00:37,260
+Its default catalogue holds about 600,000
+
+20
+00:00:37,280 --> 00:00:40,920
+stars. Optional downloads, the biggest 1.8
+
+21
+00:00:40,940 --> 00:00:43,650
+gigabytes, take it past 200 million.
+
+22
+00:00:44,100 --> 00:00:45,970
+The sky isn't only Greek.
+
+23
+00:00:46,200 --> 00:00:48,730
+Stellarium offers constellations from
+
+24
+00:00:48,750 --> 00:00:51,660
+forty-plus cultures. Orion, drawn six
+
+25
+00:00:51,680 --> 00:00:56,490
+ways. Version 26.3 added a Potawatomi sky.
+
+26
+00:00:56,700 --> 00:00:58,970
+It can fill a real planetarium dome,
+
+27
+00:00:59,080 --> 00:01:01,330
+with fisheye or a spherical mirror.
+
+28
+00:01:01,420 --> 00:01:03,590
+And you can script it in JavaScript,
+
+29
+00:01:03,810 --> 00:01:06,060
+or drive it over a web API.
+
+30
+00:01:06,300 --> 00:01:08,890
+The catch? The Windows installer is about
+
+31
+00:01:08,910 --> 00:01:12,460
+490 megabytes, and its own guide warns
+
+32
+00:01:12,480 --> 00:01:14,710
+it's not for planning spacecraft missions.
+
+33
+00:01:14,900 --> 00:01:17,420
+Dates far from now only work for drifting
+
+34
+00:01:17,440 --> 00:01:19,250
+stars and Earth's wobble.
+
+35
+00:01:19,380 --> 00:01:21,200
+Ask for the Moon that far out,
+
+36
+00:01:21,380 --> 00:01:23,760
+and the guide calls it nonsense.
+
+37
+00:01:23,780 --> 00:01:26,390
+Stellarium: free, open source,
+
+38
+00:01:26,410 --> 00:01:28,160
+and supported by donations.
+
+39
+00:01:28,400 --> 00:01:31,000
+Subscribe for a new tool every day.

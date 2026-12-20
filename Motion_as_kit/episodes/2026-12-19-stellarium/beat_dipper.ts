@@ -72,12 +72,19 @@ export function drawDipper(P: Plate, c: C, t: number) {
   c.stroke(); c.setLineDash([]);
   for (const p of now) if (p) { c.strokeStyle = rgb(ASH, 0.9); c.lineWidth = 1.5; c.beginPath(); c.arc(p.x, p.y, 11, 0, TAU); c.stroke(); }
   c.restore();
-  // star names beside the moving stars
+  // star names beside the moving stars: each stands in the widest gap between the lines that leave its star
   c.save(); c.globalAlpha = a;
+  const NB: number[][] = [[1, 3], [0, 2], [1, 3], [2, 0, 4], [3, 5], [4, 6], [5]];
   for (let i = 0; i < ORDER.length; i++) {
     const p = cur[i]; if (!p) continue;
-    const up = i === 0 || i === 1 || i === 4 || i === 6;
-    tagText(c, NAMES[i]!, p.x + 20, p.y + (up ? -16 : 34), { size: 22, col: BONE, a: 0.92 });
+    const ang: number[] = [];
+    for (const j of NB[i]!) { const q = cur[j]; if (q) ang.push(Math.atan2(q.y - p.y, q.x - p.x)); }
+    ang.sort((x, y) => x - y);
+    let best = -1, mid = 0;
+    for (let k = 0; k < ang.length; k++) { const a0 = ang[k]!, g = (k + 1 < ang.length ? ang[k + 1]! : ang[0]! + TAU) - a0; if (g > best) { best = g; mid = a0 + g / 2; } }
+    const ox = ang.length ? Math.cos(mid) : 1, oy = ang.length ? Math.sin(mid) : 0;
+    const lx = p.x + ox * 46, ly = p.y + oy * 40 + 8, al = ox > 0.35 ? 'left' : ox < -0.35 ? 'right' : 'center';
+    tagText(c, NAMES[i]!, lx, ly, { size: 22, col: BONE, a: 0.92, align: al });
     glint(c, p.x, p.y, 38, GOLD, 0.8);
   }
   c.restore();

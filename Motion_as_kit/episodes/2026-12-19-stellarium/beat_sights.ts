@@ -2,8 +2,9 @@
 //   a: meteors over a night patch   b: a comet with its two tails   c: a total eclipse (corona, the diamond ring)
 import { eqVec, type SkyState } from '@ep/sky';
 import type { LineBatch } from '@engine/lines';
-import { ASH, BONE, GOLD, ICE, EMBER, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, font, tagText, glint, glow, lin, sine } from '@ep/zlook';
+import { ASH, BONE, GOLD, ICE, EMBER, SERIFI, MONOB, clamp, ease, lerp, TAU, rgb, font, tagText, glint, glow, softGlow, lin, sine } from '@ep/zlook';
 import { SITES, hash, lookAt, type Plate } from '@ep/plate';
+import { dipperState } from '@ep/beat_dipper';
 
 type C = CanvasRenderingContext2D;
 const SITE = SITES.lapalma!;
@@ -12,13 +13,22 @@ interface W { shoot: number; stars: number; comet: number; tails: number; eclips
 function w(P: Plate): W { return { shoot: P.s('shooting'), stars: P.s('starsS'), comet: P.s('comet'), tails: P.s('tails'), eclipses: P.s('eclipses'), too: P.s('too') }; }
 /** which of the three scenes: 0 meteors, 1 comet, 2 eclipse */
 export function sightIndex(P: Plate, t: number) { const k = w(P); return t < k.comet - 0.08 ? 0 : t < k.eclipses - 0.1 ? 1 : 2; }
+/** the eclipse's Moon opens like an iris onto the next beat's sky: it starts here and is wide open at the cut */
+export function irisT0(P: Plate) { return P.L[5]! - 0.4; }
 
 export function sightsState(P: Plate, t: number): SkyState {
-  const st = P.base(SITE, 2026, 12, 21, 3.0);
+  // the cut from the Dipper is a continuation: the same sky and the same camera, which then pulls back and pans to this beat's own view
+  const dip = dipperState(P, P.L[4]!).st;
+  const st = P.base(SITE, 2026, 12, 21, 4.6);
   st.time = t; st.sunAlt = -30; st.groundAmt = 0; st.mwGain = 3.4; st.starGain = 1.15;
+  st.years = dip.years;
   const idx = sightIndex(P, t);
-  lookAt(st, eqVec(idx === 0 ? 120 : 40, idx === 0 ? 38 : 26));
-  st.fpx = 760 + 20 * (t - P.L[4]!);
+  const own = { ...st };
+  lookAt(own, eqVec(idx === 0 ? 120 : 40, idx === 0 ? 38 : 26));
+  const kk = ease.inOutCubic(clamp((t - P.L[4]!) / 0.9));
+  st.yaw = dip.yaw + ((((own.yaw - dip.yaw) % 360) + 540) % 360 - 180) * kk;
+  st.pitch = lerp(dip.pitch, own.pitch, kk);
+  st.fpx = Math.exp(lerp(Math.log(dip.fpx), Math.log(760 + 20 * (t - P.L[4]!)), kk));
   st.pitch = Math.min(st.pitch, 74);
   return st;
 }
@@ -89,7 +99,7 @@ function comet(c: C, t: number, P: Plate) {
     c.strokeStyle = g; c.lineWidth = 15; c.lineCap = 'round'; c.stroke();
   }
   c.restore();
-  glow(c, x, y, 260, '#9CC8FF', 0.22); glow(c, x, y, 120, '#BFE8FF', 0.5); glow(c, x, y, 46, '#FFFFFF', 0.9);
+  softGlow(c, x, y, 300, '#9CC8FF', 0.26); softGlow(c, x, y, 140, '#BFE8FF', 0.55); softGlow(c, x, y, 56, '#FFFFFF', 0.9);
   glint(c, x, y, 70, BONE, 0.7);
 }
 function eclipse(c: C, t: number, P: Plate) {
@@ -134,10 +144,18 @@ function eclipse(c: C, t: number, P: Plate) {
     c.strokeStyle = rgb('#FFFFFF', 0.55 * f); c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, R * 1.03, -1.2, -0.2); c.stroke();
     c.restore();
   }
+  // the match-cut: the Moon's disc turns into a window onto the next beat's sky (the sky pass already shows it) and the window opens to the whole frame at the cut
+  const ti = irisT0(P);
+  if (t > ti) {
+    const u = clamp((t - ti) / (P.L[5]! - ti)), r = lerp(R * 1.03, 1250, ease.inCubic(u));
+    const hole = c.createRadialGradient(cx, cy, Math.max(0, r - 30), cx, cy, r + 2);
+    hole.addColorStop(0, 'rgba(0,0,0,1)'); hole.addColorStop(1, 'rgba(0,0,0,0)');
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = hole; c.beginPath(); c.arc(cx, cy, r + 2, 0, TAU); c.fill(); c.restore();
+  }
 }
 export function drawSights(P: Plate, c: C, t: number) {
   const k = w(P), idx = sightIndex(P, t);
-  if (idx === 0) for (const m of METEORS(P)) { const h = meteorHead(m, t); if (h.flare > 0.02) { glow(c, h.x, h.y, 150 * h.flare + 20, '#DDEBFF', 0.7 * h.flare); glint(c, h.x, h.y, 120 * h.flare, '#FFFFFF', 0.9 * h.flare); } }
+  if (idx === 0) for (const m of METEORS(P)) { const h = meteorHead(m, t); if (h.flare > 0.02) { softGlow(c, h.x, h.y, 170 * h.flare + 24, '#DDEBFF', 0.6 * h.flare); glint(c, h.x, h.y, 120 * h.flare, '#FFFFFF', 0.9 * h.flare); } }
   if (idx === 1) comet(c, t, P);
   if (idx === 2) eclipse(c, t, P);
   // the chips: one per word

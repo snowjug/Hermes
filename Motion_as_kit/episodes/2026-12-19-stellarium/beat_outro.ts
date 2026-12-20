@@ -85,7 +85,7 @@ export function drawOutro(P: Plate, c: C, t: number) {
   if (tt > 3.0 && gs < 0.4) glint(c, 100 + 690 * (gs / 0.4), 338, 46, GOLD, 0.85 * Math.sin(Math.PI * gs / 0.4));
   // the callback to the hook: the viewer's own night (F5 opens the Date and Time dialog)
   const tr = u(t, k.tDon + 0.4, 0.4);
-  if (tr > 0) { c.save(); c.globalAlpha = tr; c.translate(0, (1 - tr) * 10); tagText(c, 'TRY IT: PRESS F5, TYPE THE NIGHT YOU WERE BORN', 100, 206, { size: 22, col: GOLD, sp: 1.2 }); c.restore(); }
+  if (tr > 0) { c.save(); c.globalAlpha = tr; c.translate(0, (1 - tr) * 10); tagText(c, 'TRY IT: F5 = THE DATE  \u00B7  F6 = THE PLACE', 100, 206, { size: 22, col: GOLD, sp: 1.2 }); c.restore(); }
   // the chips follow the words
   let cx = 100;
   for (const [s, t0] of [['FREE', k.tFree - 0.08], ['OPEN SOURCE', k.tOpen - 0.08], ['GPL-2.0', k.tSrc - 0.02]] as const) { const w = chip(c, s, cx, 384, (t - t0) / 0.35); if (w) cx += w + 16; }

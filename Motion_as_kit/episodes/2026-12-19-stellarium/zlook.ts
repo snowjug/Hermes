@@ -56,6 +56,13 @@ export function glow(c: C, x: number, y: number, r: number, col: string, a = 1) 
   g.addColorStop(0, rgb(col, a)); g.addColorStop(0.35, rgb(col, a * 0.35)); g.addColorStop(1, rgb(col, 0));
   c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
 }
+/** a glow with a Gaussian-like falloff: glow()'s linear ramp ends in a visible rim (a Mach-band disc, boosted by the bloom) around a bright point; this one fades out before the radius */
+export function softGlow(c: C, x: number, y: number, r: number, col: string, a = 1) {
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  for (const [s, k] of [[0, 1], [0.12, 0.62], [0.25, 0.3], [0.45, 0.1], [0.7, 0.025], [1, 0]] as const) g.addColorStop(s, rgb(col, a * k));
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
+}
 /** a thin line with an end cap, drawn on over u 0..1 */
 export function drawLine(c: C, x0: number, y0: number, x1: number, y1: number, u: number, col: string, w = 2, a = 1) {
   if (u <= 0) return;
@@ -88,7 +95,7 @@ export function drawCaptions(c: C, chunks: CapChunk[], t: number, y = 992, tint 
       const ign = on || past ? 1 - ease.outCubic(clamp(d.age / 0.5)) : 0;       // the flash of a word that has just started
       ctx.save();
       ctx.font = font(SERIF, d.size); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-      const alpha = d.a * a * (d.state === 'future' ? 0.30 : 1);
+      const alpha = d.a * a * (d.state === 'future' ? 0.45 : 1);
       ctx.globalAlpha = alpha;
       const sc = on ? 1 + 0.05 * (1 - ease.outCubic(k)) : 1;
       ctx.translate(d.x + d.w / 2, d.y); ctx.scale(sc, sc); ctx.translate(-(d.x + d.w / 2), -d.y);

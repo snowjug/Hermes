@@ -1,0 +1,11 @@
+Title candidates (video), all <= 70 chars; the one in metadata.json right now is F (the click-through critic's round-2 pick, 8.5/10; E was the round-1 pick). Round 2's click-through critic picked F + the A++ thumbnail.
+A  Stellarium: The Free Planetarium That Shows Your Birth Sky
+B  Stellarium: Free Planetarium, 200,000 Years of Sky
+C  Stellarium: See the Sky on Any Date, for Free
+D  Stellarium Time Travel: Your Birth Sky and 200,000 Years
+E  Stellarium: See the Sky on the Night You Were Born (Free)
+
+Thumbnails: publish/thumbnail.jpg = concept A++ ("YOUR BIRTH SKY" + FREE chip + STELLARIUM tag + the hook's "14 JUL 1998" readout, the Milky Way over Atacama; the click-through critic's round-2 pick), publish/thumbnail_alt.jpg = concept B ("+100,000 YEARS" + FREE chip, the Big Dipper bent by its own proper motion; not used).
+Both are 1280x720; the words are the only text (4 words max incl. the chip).
+First frame (t = 0): the Milky Way over the Atacama desert with the observer tag and the date readout (20 DEC 2026 23:00, which rolls back to 14 JUL 1998 at "night you were born").
+F  Stellarium: Rewind the Sky to the Night You Were Born (Free)

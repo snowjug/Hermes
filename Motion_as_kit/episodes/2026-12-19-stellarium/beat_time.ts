@@ -5,7 +5,7 @@ import { skyFrame, julianDay, calendar, sunVec, bvRgb, D2R, type SkyState } from
 import type { LineBatch } from '@engine/lines';
 import { keys, type Key } from '@engine/util';
 import { pointer } from '@kit/_ui';
-import { ASH, BONE, GOLD, ICE, SERIFI, MONOB, MONOM, clamp, ease, lerp, rgb, txt, font, measure, tagText, glint, drawLine, lin } from '@ep/zlook';
+import { ASH, BONE, GOLD, ICE, SANS, SERIFI, MONO, MONOB, MONOM, TAU, clamp, ease, lerp, rgb, txt, font, measure, tagText, glint, drawLine, lin } from '@ep/zlook';
 import { SITES, MON, pad2, fmtInt, type Plate } from '@ep/plate';
 
 type C = CanvasRenderingContext2D;
@@ -133,23 +133,74 @@ function drawRuler(P: Plate, c: C, t: number, centerD: number, spanD: number, a:
   c.restore();
   return { cx, y };
 }
+/** Stellarium's Date and Time window (F5), redrawn from Fig. 4.1 of the user guide (574 x 117 px there): title bar, the two tabs, year / month / day and hour / minute / second with spin arrows */
+function drawDateDialog(c: C, x: number, y: number, S: number, a: number, v: { y: string; mo: string; d: string; h: string; mi: string; s: string }) {
+  if (a <= 0.01) return;
+  const W = 574, HH = 117, INKD = '#0c0d12';
+  c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(S, S);
+  c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 40 / S; c.shadowOffsetY = 12 / S;
+  c.fillStyle = '#262b34'; c.beginPath(); c.roundRect(0, 0, W, HH, 5); c.fill();
+  c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.beginPath(); c.roundRect(0, 0, W, HH, 5); c.clip();
+  let g = c.createLinearGradient(0, 0, 0, 24); g.addColorStop(0, '#2e3641'); g.addColorStop(1, '#232832');
+  c.fillStyle = g; c.fillRect(0, 0, W, 24);
+  c.fillStyle = '#24282f'; c.fillRect(0, 24, W, 36);
+  g = c.createLinearGradient(0, 25, 0, 59); g.addColorStop(0, '#474b55'); g.addColorStop(1, '#575b67');
+  c.fillStyle = g; c.beginPath(); c.roundRect(0, 25, 191, 34, [9, 9, 0, 0]); c.fill();
+  g = c.createLinearGradient(0, 59, 0, HH); g.addColorStop(0, '#dae2f2'); g.addColorStop(1, '#c4cbdc');
+  c.fillStyle = g; c.fillRect(0, 59, W, HH - 59);
+  c.fillStyle = '#494e57'; c.fillRect(287, 59, 6, HH - 59);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.font = font(SANS, 15); c.fillStyle = '#dfe3ec'; c.fillText('Date and Time', 288, 18);
+  c.fillStyle = '#d6dae3'; c.fillText('Date and Time', 96, 48);
+  c.fillStyle = '#a2a7b3'; c.fillText('Julian Day', 287, 48);
+  c.strokeStyle = '#c9ced8'; c.lineWidth = 2.6; c.lineCap = 'butt';
+  c.beginPath(); c.moveTo(556, 8); c.lineTo(566, 18); c.moveTo(566, 8); c.lineTo(556, 18); c.stroke();
+  c.font = font(MONO, 19.5);
+  const cols: [number, string][] = [[65, v.y], [175, v.mo], [253, v.d], [336, v.h], [431, v.mi], [527, v.s]];
+  for (const [cx, s] of cols) {
+    c.fillStyle = INKD; c.fillText(s, cx, 96);
+    c.fillStyle = '#98a1b5';
+    c.beginPath(); c.moveTo(cx - 7, 70); c.lineTo(cx + 7, 70); c.lineTo(cx, 62); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(cx - 7, 106); c.lineTo(cx + 7, 106); c.lineTo(cx, 114); c.closePath(); c.fill();
+  }
+  c.strokeStyle = INKD; c.lineWidth = 2.6; c.lineCap = 'round';
+  for (const sx of [135, 213]) { c.beginPath(); c.moveTo(sx - 4.5, 102); c.lineTo(sx + 4.5, 78); c.stroke(); }
+  c.fillStyle = INKD;
+  for (const sx of [383, 479]) { for (const sy of [86, 98]) { c.beginPath(); c.arc(sx, sy, 2.6, 0, TAU); c.fill(); } }
+  c.restore();
+}
 export function drawTime(P: Plate, c: C, t: number) {
   const k = timeKeys(P);
   const tpos = tposAt(P, t), years = yearsAt(P, t);
   const a = clamp((t - (k.t0 + 0.3)) / 0.35);
+  // F5: the plain readout hands over to Stellarium's own Date and Time window (redrawn)
+  const tF5 = k.tNight + 0.45;
+  const plain = 1 - clamp((t - tF5 - 0.05) / 0.2), dlg = ease.outCubic(clamp((t - (tF5 + 0.15)) / 0.4));
   // the clock
   const yr = 2026.97 + years;
   const mode = clamp((Math.abs(years) - 1) / 400);
   const hh = (((H0 + tpos * 24) % 24) + 24) % 24;
   const dayN = 20 + Math.floor((H0 + tpos * 24) / 24);
-  c.save(); c.globalAlpha = a;
-  tagText(c, mode > 0.5 ? 'YEAR' : `LOCAL TIME  \u00B7  ${SITE.name}`, 960, 84, { size: 19, col: ASH, align: 'center', a: 0.95 });
-  const s = mode > 0.5 ? fmtInt(Math.round(yr)) : `${pad2(dayN)} DEC 2026   ${pad2(Math.floor(hh))}:${pad2(Math.floor((hh % 1) * 60))}`;
-  c.font = font(MONOB, 58); c.textAlign = 'center'; c.fillStyle = mode > 0.5 ? GOLD : BONE;
-  c.shadowColor = rgb(GOLD, 0.35); c.shadowBlur = 18;
-  c.fillText(s, 960, 146);
-  c.shadowBlur = 0; c.textAlign = 'left';
-  c.restore();
+  if (plain > 0.01) {
+    c.save(); c.globalAlpha = a * plain;
+    tagText(c, mode > 0.5 ? 'YEAR' : `LOCAL TIME  \u00B7  ${SITE.name}`, 960, 84, { size: 19, col: ASH, align: 'center', a: 0.95 });
+    const s = mode > 0.5 ? fmtInt(Math.round(yr)) : `${pad2(dayN)} DEC 2026   ${pad2(Math.floor(hh))}:${pad2(Math.floor((hh % 1) * 60))}`;
+    c.font = font(MONOB, 58); c.textAlign = 'center'; c.fillStyle = mode > 0.5 ? GOLD : BONE;
+    c.shadowColor = rgb(GOLD, 0.35); c.shadowBlur = 18;
+    c.fillText(s, 960, 146);
+    c.shadowBlur = 0; c.textAlign = 'left';
+    c.restore();
+  }
+  if (dlg > 0.01) {
+    const [cy, cmo, cd, ch, cmi, cs] = calendar(julianDay(2026, 12, 20, H0) + tpos);
+    const far = Math.abs(years) > 1;
+    const S = 1.45, dw = 574 * S;
+    c.save(); c.globalAlpha = a * dlg;
+    tagText(c, 'ILLUSTRATION  \u00B7  THE DATE AND TIME WINDOW (F5), REDRAWN FROM THE USER GUIDE, FIG. 4.1', 960, 78 - (1 - dlg) * 14, { size: 20, col: ASH, align: 'center', a: 0.95 });
+    drawDateDialog(c, 960 - dw / 2, 96 - (1 - dlg) * 28, S, 1, { y: far ? String(Math.round(yr)) : String(cy), mo: String(cmo), d: String(cd), h: pad2(ch), mi: pad2(cmi), s: pad2(cs) });
+    c.restore();
+  }
   // the ruler: hours -> days -> years -> 400,000 years
   const span = Math.exp(keys(t, [[k.t0, Math.log(0.14)], [k.tDay, Math.log(0.17), ease.inOutQuad], [k.tNight, Math.log(1.0), ease.inOutCubic], [k.tOver + 0.3, Math.log(1.1), ease.inOutQuad], [k.tJump - 0.15, Math.log(1.2)], [k.tJump + 0.95, Math.log(146000000), ease.inOutQuart]]));
   const centerD = tpos + years * 365.2425;
@@ -174,7 +225,7 @@ export function drawTime(P: Plate, c: C, t: number) {
     c.letterSpacing = '0px'; c.restore();
   };
   keycap('CTRL', '+ DRAG', pos.cx + 150, pos.y - 124, drag * ease.outCubic(clamp((t - k.t0 - 0.35) / 0.3)));
-  keycap('F5', 'THE DATE AND TIME DIALOG', 960, 222, clamp((t - (k.tNight + 0.45)) / 0.3) * (1 - clamp((t - (k.tOver + 0.6)) / 0.3)));
+  keycap('F5', 'OPENS THE DATE AND TIME WINDOW', 960, 322, clamp((t - tF5) / 0.3) * (1 - clamp((t - (k.tOver + 0.6)) / 0.3)));
   // the two stamps
   const stamp = (txtS: string, sub: string, t0: number, t1: number) => {
     const u = clamp((t - t0) / 0.28), o = 1 - clamp((t - t1) / 0.3);
