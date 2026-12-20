@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# start-pair.sh RUNID: launches ONE daily pair builder in the CURRENT terminal (the supervisor runs it in the tmux window `pair-RUNID` of session `hermes`).
+# Same flags and deny rules as start-agent2.sh (autopilot, claude-sonnet-5.5, max reasoning effort, 1M context) plus: a practically unlimited autopilot
+# budget, the daily-factory deny rules (builders commit only through ~/hermes-run/bin/gitlock, never touch cron, the supervisor or the owner's projects).
+# Env: PAIR_ATTEMPT (set by the supervisor), AGENT_MODEL / AGENT_EFFORT / AGENT_CONTEXT / MAX_CONTINUES to override.
+RUNID="${1:?usage: start-pair.sh RUNID}"
+cd "$HOME/hermes-run/Hermes" || exit 1
+mkdir -p "$HOME/hermes-run/copilot-logs" "$HOME/hermes-run/daily/runs/$RUNID"
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PAIR_RUNID="$RUNID" PAIR_ATTEMPT="${PAIR_ATTEMPT:-1}" PAIR_LANE="${PAIR_LANE:-}" PAIR_PRIORITY_ENTRY="${PAIR_PRIORITY_ENTRY:-}"
+echo "- $(date -u +%Y-%m-%dT%H:%M:%S+00:00) launcher: starting copilot for $RUNID, attempt $PAIR_ATTEMPT${PAIR_LANE:+, lane $PAIR_LANE $PAIR_PRIORITY_ENTRY}" >> "$HOME/hermes-run/daily/runs/$RUNID/SUPERVISOR.log"
+PROMPT="You are pair builder $RUNID for the Tool Man channel (attempt $PAIR_ATTEMPT). Read ~/hermes-run/daily/DAILY-SPEC.md and ~/hermes-run/daily/RUNBOOK.md and follow the runbook. Your run folder is ~/hermes-run/daily/runs/$RUNID. Continue from whatever is on disk. Never ask questions."
+if [ "$PAIR_LANE" = "breaking" ]; then
+  PROMPT="$PROMPT LANE: breaking. Your topic is priority entry $PAIR_PRIORITY_ENTRY in ~/hermes-run/daily/PRIORITY-TOPICS.md: read it and ~/hermes-run/daily/DAILY-ADDENDUM-trend-formats.md (sections 5-7), claim it, build it. RUNBOOK section 15 lists what differs for the breaking lane."
+fi
+exec copilot --autopilot --yolo --no-ask-user \
+  --model "${AGENT_MODEL:-claude-sonnet-5.5}" \
+  --reasoning-effort "${AGENT_EFFORT:-max}" \
+  --context "${AGENT_CONTEXT:-long_context}" \
+  --max-autopilot-continues "${MAX_CONTINUES:-1000000}" \
+  --log-dir "$HOME/hermes-run/copilot-logs" \
+  --deny-tool='shell(pkill:*)' --deny-tool='shell(killall:*)' \
+  --deny-tool='shell(tmux kill-server:*)' --deny-tool='shell(tmux kill-session:*)' \
+  --deny-tool='shell(reboot:*)' --deny-tool='shell(shutdown:*)' --deny-tool='shell(sudo reboot:*)' --deny-tool='shell(sudo shutdown:*)' \
+  --deny-tool='shell(systemctl:*)' --deny-tool='shell(sudo systemctl:*)' \
+  --deny-tool='shell(git push)' --deny-tool='shell(git push:*)' --deny-tool='shell(crontab:*)' \
+  --deny-tool='shell(git add:*)' --deny-tool='shell(git commit:*)' --deny-tool='shell(git checkout:*)' --deny-tool='shell(git switch:*)' \
+  --deny-tool='shell(git reset:*)' --deny-tool='shell(git clean:*)' --deny-tool='shell(git stash:*)' --deny-tool='shell(git rebase:*)' \
+  --deny-tool='shell(git merge:*)' --deny-tool='shell(git restore:*)' --deny-tool='shell(git rm:*)' --deny-tool='shell(git remote:*)' \
+  --deny-tool='shell(git config:*)' --deny-tool='shell(git cherry-pick:*)' --deny-tool='shell(git am:*)' --deny-tool='shell(git apply:*)' \
+  --deny-tool='write(~/Tailgate/**)' --deny-tool='write(~/Tailgate-bench-v2/**)' --deny-tool='write(~/.tailgate/**)' --deny-tool='read(~/.tailgate/**)' \
+  --deny-tool='write(~/Beekeeper/**)' --deny-tool='write(~/beekeeper-run/**)' --deny-tool='read(~/beekeeper-run/**)' \
+  --deny-tool='write(~/.ssh/**)' --deny-tool='read(~/.ssh/**)' \
+  --deny-tool='write(~/hermes-run/bin/daily_supervisor.py)' --deny-tool='write(~/hermes-run/bin/start-pair.sh)' --deny-tool='write(~/hermes-run/bin/gitlock)' \
+  --deny-tool='write(~/hermes-run/daily/DAILY-SPEC.md)' --deny-tool='write(~/hermes-run/daily/DAILY-ADDENDUM-trend-formats.md)' --deny-tool='write(~/hermes-run/daily/PAUSE)' --deny-tool='write(~/hermes-run/daily/STOP)' \
+  --deny-tool='write(~/hermes-run/daily/NO-BUMP)' --deny-tool='write(~/hermes-run/daily/NO-TREND-AUTO)' --deny-tool='write(~/hermes-run/daily/PRIORITY-TOPICS.md)' --deny-tool='write(~/hermes-run/bin/priority.py)' \
+  --deny-tool='write(~/hermes-run/bin/bump_slot.py)' --deny-tool='write(~/hermes-run/bin/lint_format.py)' --deny-tool='write(~/hermes-run/bin/short_craft.py)' --deny-tool='write(~/hermes-run/bin/final_gate.sh)' --deny-tool='write(~/hermes-run/bin/gate_report.py)' \
+  --deny-tool='write(~/hermes-run/Hermes/yt-automation/state.db)' --deny-tool='write(~/hermes-run/Hermes/yt-automation/browser-profile/**)' \
+  -i "$PROMPT"

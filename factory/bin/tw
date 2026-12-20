@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# tw <window-name> <command> [args...]: run a command in a new window of tmux session `hermes`, logging to
+# ~/hermes-run/logs/<window-name>.log (overwritten per run) and appending "[exit N]" when it finishes.
+set -euo pipefail
+name="$1"; shift
+mkdir -p ~/hermes-run/logs
+runner=~/hermes-run/logs/$name.run.sh
+{
+  echo '#!/usr/bin/env bash'
+  echo 'cd ~/hermes-run'
+  echo 'echo "[start] $(date -Is)"'
+  printf '%q ' "$@"; printf ' 2>&1 | tee ~/hermes-run/logs/%s.log\n' "$name"
+  echo 'rc=${PIPESTATUS[0]}'
+  echo 'echo "[exit $rc] $(date -Is)" | tee -a ~/hermes-run/logs/'"$name"'.log'
+  echo 'exec bash'
+} > "$runner"
+chmod +x "$runner"
+tmux kill-window -t "hermes:$name" 2>/dev/null || true
+tmux new-window -d -t hermes: -n "$name" "bash $runner"
+echo "started tmux window hermes:$name  (log: ~/hermes-run/logs/$name.log)"

@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""studio_reschedule.py <job-id> "YYYY-MM-DD HH:MM" [--dry-run]
+
+Moves an UPLOADED video that is still Scheduled in YouTube Studio to a new publish time (config time zone, IST).
+Studio is changed first; only when Studio reads back the new date and time does the script update the job record
+(publish_at, the recorded upload intent, and a cleared verifier marker so the next `ytauto verify` run re-checks the
+job against the new slot). It uses the robot's signed-in profile and the same lock as the tick and the verifier.
+--dry-run fills the date and time pickers, reads them back and closes WITHOUT saving anything.
+
+Run it as:  cd ~/hermes-run/Hermes/yt-automation && xvfb-run -a .venv/bin/python ~/hermes-run/bin/studio_reschedule.py 20261219-8231bb "2026-12-20 14:00"
+Prints one JSON line. Exit 0 when Studio shows the new slot (and, without --dry-run, the job record is updated).
+"""
+import argparse
+import json
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+YT = Path.home() / "hermes-run/Hermes/yt-automation"
+sys.path.insert(0, str(YT))
+
+from ytauto import scheduling, uploader  # noqa: E402
+from ytauto.cli import _pipeline  # noqa: E402
+from ytauto.config import load_config  # noqa: E402
+from ytauto.db import from_iso, to_iso, utcnow  # noqa: E402
+from ytauto.pipeline import (  # noqa: E402
+    VERIFY_KEY, AlreadyRunning, lock_path, single_instance, upload_info, with_upload_info,
+)
+
+ap = argparse.ArgumentParser()
+ap.add_argument("job")
+ap.add_argument("at", help='new slot in the config time zone, e.g. "2026-12-20 14:00"')
+ap.add_argument("--dry-run", action="store_true")
+a = ap.parse_args()
+
+cfg = load_config(YT / "config.yaml")
+p = _pipeline(cfg)
+job = p.store.get(a.job)
+tz = cfg.tz
+when = scheduling.parse_when(a.at, tz)  # UTC
+local = when.astimezone(tz)
+now = utcnow()
+out = {"job": job.id, "url": job.video_url, "want": local.strftime("%Y-%m-%d %H:%M"), "dry_run": a.dry_run, "ok": False}
+
+
+def die(msg):
+    out["error"] = msg
+    print(json.dumps(out))
+    sys.exit(2)
+
+
+if job.status != "done" or not job.video_url:
+    die(f"job is {job.status}; only an uploaded job can be rescheduled here")
+info = upload_info(job)
+cur = from_iso(info.get("schedule_at"))
+if str(info.get("visibility", "")).lower() != "public" or cur is None:
+    die("the job's upload record says it is not a scheduled public video")
+if cur <= now + timedelta(minutes=60):
+    die("the current slot is less than 60 minutes away or already past: not touching it")
+if when < now + timedelta(minutes=60):
+    die("the new slot must be at least 60 minutes in the future")
+out["was"] = cur.astimezone(tz).strftime("%Y-%m-%d %H:%M")
+
+try:
+    lock = single_instance(lock_path(cfg))
+    lock.__enter__()
+except AlreadyRunning:
+    sys.exit("the robot (tick or verifier) is running: try again in a minute")
+
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+step_ms = int(cfg.uploader["step_timeout_seconds"]) * 1000
+vid = uploader.video_id(job.video_url)
+shots = job.work_dir
+want_date = uploader._studio_date(local)
+want_time = uploader._studio_time(local)
+
+
+def norm(text):
+    return (text or "").replace("\u202f", " ").strip().upper()
+
+
+def read_slot(page):
+    page.locator("ytcp-video-metadata-visibility").first.click()
+    page.wait_for_timeout(2000)
+    date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=5000).strip()
+    time_text = ""
+    for sel in uploader.SEL["time_input"]:
+        loc = page.locator(sel).locator("visible=true").first
+        if loc.count():
+            time_text = loc.input_value(timeout=3000).strip()
+            break
+    return date, time_text
+
+
+with sync_playwright() as pw:
+    ctx = uploader._launch(pw, cfg.uploader, cfg.path("browser_profile"), tz)
+    ctx.set_default_timeout(step_ms)
+    page = ctx.pages[0] if ctx.pages else ctx.new_page()
+    try:
+        with uploader._step(page, shots, "open-edit"):
+            page.goto(f"https://studio.youtube.com/video/{vid}/edit", wait_until="domcontentloaded")
+            uploader._check_signed_in(page)
+            uploader._first(page, uploader.SEL["title"], step_ms)
+            page.wait_for_timeout(2500)
+            uploader._dismiss_interstitials(page)
+        state = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=5000) or "")
+        out["state_before"] = state.strip().replace("\n", " ")[:80]
+        if "scheduled" not in state.lower():
+            die(f"Studio shows {out['state_before']!r}, not Scheduled: not touching it")
+
+        with uploader._step(page, shots, "pick-new-slot"):
+            page.locator("ytcp-video-metadata-visibility").first.click()
+            page.wait_for_timeout(2000)
+            if not page.locator("#datepicker-trigger").locator("visible=true").count():
+                uploader._first(page, uploader.SEL["schedule_expand"], step_ms).click()
+                page.wait_for_timeout(1000)
+            uploader._first(page, uploader.SEL["date_trigger"], step_ms).click()
+            date_input = uploader._first(page, uploader.SEL["date_input"], step_ms)
+            date_input.fill(want_date)
+            date_input.press("Enter")
+            time_input = uploader._first(page, uploader.SEL["time_input"], step_ms)
+            time_input.fill(want_time)
+            time_input.press("Enter")
+            page.wait_for_timeout(1000)
+
+        got_date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=5000).strip()
+        got_time = time_input.input_value(timeout=3000).strip()
+        out["pickers"] = [got_date, got_time]
+        if norm(got_date) != norm(want_date) or norm(got_time) != norm(want_time):
+            die(f"the pickers read {got_date!r} {got_time!r}, not the requested slot: nothing saved")
+
+        dialog_save = page.locator("#save-button").locator("visible=true").first
+        dialog_save.wait_for(state="visible", timeout=step_ms)
+        out["dialog_button"] = (dialog_save.inner_text(timeout=3000) or "").strip()
+        uploader._guard_button_label(dialog_save, "schedule")
+
+        if a.dry_run:
+            out["ok"] = True
+        else:
+            with uploader._step(page, shots, "save-slot"):
+                dialog_save.click()
+                page.wait_for_timeout(1500)
+                page_save = page.locator("#save").locator("visible=true").first
+                uploader._wait_enabled(page, page_save, step_ms)
+                page_save.click()
+                page.wait_for_timeout(4000)
+                page.reload(wait_until="domcontentloaded")
+                uploader._first(page, uploader.SEL["title"], step_ms)
+                page.wait_for_timeout(2500)
+                uploader._dismiss_interstitials(page)
+            read_date, read_time = read_slot(page)
+            out["read_back"] = [read_date, read_time]
+            out["ok"] = norm(read_date) == norm(want_date) and norm(read_time) == norm(want_time)
+    finally:
+        ctx.close()
+
+if out["ok"] and not a.dry_run:
+    job = p.store.get(job.id)
+    hints = with_upload_info(job, schedule_at=to_iso(when))
+    hints.pop(VERIFY_KEY, None)
+    p.store.update(job.id, publish_at=when, hints=hints,
+                   log=f"rescheduled in Studio to {p.fmt(when)} (was {out['was']} IST): owner wants two videos and two Shorts per day")
+    out["job_updated"] = True
+
+lock.__exit__(None, None, None)
+print(json.dumps(out))
+sys.exit(0 if out["ok"] else 1)

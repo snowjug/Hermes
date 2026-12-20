@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""rq - the central render queue (one picture render at a time, all workers on it, priority order).
+
+  rq add <episode> [--prio N] [--samples S] [--samples-map "6-12:8,30-36:6"] [--crf 18] [--preset veryfast] [--tune none]
+                   [--part-sec 5] [--workers W] [--to SECONDS] [--adopt] [--redo "12-30,55-60"] [--label TEXT]
+        queue (or re-queue) the picture render of episodes/<episode>. Lower --prio runs first (default: from the episode's pair:
+        deskdive video 10, deskdive short 11, argus 20/21, liquidglass 30/31, cloudlab 40/41). SAMPLES is normally decided centrally
+        (queue/config.json "samples"), pass --samples only to override. After a plate fix use --adopt --redo "<seconds ranges>"
+        to keep the finished parts and render only the parts that overlap those ranges.
+  rq list            the queue with status, progress and ETA
+  rq show <episode>  the job file + the tail of its log
+  rq cancel <episode>
+  rq hold <episode> | rq release <episode>   a queued job being edited: `hold` it first (the daemon skips it), `release` it when the plate is final. NEVER edit a RUNNING episode's sources.
+  rq prio <episode> <N>   change the priority of a queued or held job in place (args, label, progress kept); a queued job with a LOWER number than the running one preempts it
+  rq pause | resume  (queue/PAUSE: the daemon finishes nothing new while it exists; a running job continues)
+  rq set-samples <episode> <N>   |   rq config   (show queue/config.json)
+  rq daemon          the scheduler (run it in tmux: bin/tw rq python3 ~/hermes-run/bin/rq daemon)
+
+Output of a finished job: episodes/<episode>/out/picture.mp4 (no audio) and the job file status "done".
+The daemon uses nproc-1 cores (taskset -c 0-(n-2)), nice 10, up to 3 workers, preempts a running job when a strictly higher-priority one is queued
+(the interrupted job resumes from its finished parts), retries a failed run twice, and every 5 minutes checks that Tailgate/Beekeeper are healthy.
+"""
+import argparse, json, os, re, signal, subprocess, sys, time
+from pathlib import Path
+
+HOME = Path.home()
+Q = HOME / "hermes-run/queue"
+JOBS = Q / "jobs"
+LOGS = HOME / "hermes-run/logs/rq"
+KIT = HOME / "hermes-run/Hermes/Motion_as_kit"
+APP = KIT / "app"
+CFG = Q / "config.json"
+DEFAULT_CFG = {"samples": {}, "default_samples": 4, "short_samples": 4, "min_samples": 2, "workers": 3, "crf": "18", "preset": "veryfast", "tune": "none",
+               "part_sec": 5, "reserve_cores": 1, "allow_map": True}
+PRIO = {"deskdive": 10, "argus": 20, "liquidglass": 30, "cloudlab": 40}
+
+def now(): return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+def jf(ep): return JOBS / f"{ep}.json"
+def load(ep): return json.loads(jf(ep).read_text()) if jf(ep).exists() else None
+def save(j): jf(j["episode"]).write_text(json.dumps(j, indent=1))
+def cfg():
+    c = dict(DEFAULT_CFG)
+    if CFG.exists(): c.update(json.loads(CFG.read_text()))
+    return c
+def all_jobs(): return [json.loads(p.read_text()) for p in sorted(JOBS.glob("*.json"))]
+def is_short(ep): return ep.endswith("-short")
+def breaking_lane(): return os.environ.get("PAIR_LANE") == "breaking"   # set by the supervisor for the breaking-lane builder (daily/DAILY-ADDENDUM-trend-formats.md section 2)
+def lane_prio(p):
+    """a breaking-lane builder always renders ahead of the normal runs (their priorities stay >= 40): 30-39"""
+    return max(30, min(39, p)) if breaking_lane() else p
+def default_prio(ep):
+    base = 50
+    for k, v in PRIO.items():
+        if k in ep: base = v
+    return lane_prio(30 if breaking_lane() else base) + (1 if is_short(ep) else 0)
+
+def cmd_add(a):
+    JOBS.mkdir(parents=True, exist_ok=True)
+    ep = a.episode.strip("/").split("/")[-1]
+    if not (KIT / "episodes" / ep / "episode.json").exists():
+        sys.exit(f"no such episode: {ep}")
+    old = load(ep)
+    if old and old["status"] == "running":
+        sys.exit(f"{ep} is rendering now; cancel it first (rq cancel {ep}) or wait")
+    j = {"episode": ep, "prio": lane_prio(a.prio) if a.prio is not None else default_prio(ep), "status": "queued", "added": now(), "attempts": 0,
+         "args": {k: v for k, v in dict(samples=a.samples, samples_map=a.samples_map, crf=a.crf, preset=a.preset, tune=a.tune, part_sec=a.part_sec,
+                                         workers=a.workers, to=a.to, adopt=a.adopt, redo=a.redo).items() if v not in (None, False)},
+         "label": a.label or "", "note": ""}
+    save(j)
+    print(f"queued {ep} prio {j['prio']} args {j['args']}")
+
+def fmt_job(j):
+    p = j.get("progress", {})
+    prog = f"{p.get('done', 0)}/{p.get('of', '?')} parts {p.get('fps', 0):.2f} fps eta {p.get('eta_min', '?')} min" if p else ""
+    return f"{j['prio']:>3}  {j['episode']:<34} {j['status']:<10} {prog}  {j.get('label', '')} {j.get('note', '')}"
+
+def cmd_list(_):
+    js = sorted(all_jobs(), key=lambda j: (j["prio"], j["added"]))
+    print("prio episode                            status     progress")
+    for j in js: print(fmt_job(j))
+    print(f"(paused)" if (Q / "PAUSE").exists() else "")
+
+def cmd_show(a):
+    j = load(a.episode)
+    print(json.dumps(j, indent=1) if j else "no job")
+    lg = LOGS / f"{a.episode}.log"
+    if lg.exists(): print("--- log tail"); print("".join(lg.read_text().splitlines(True)[-12:]))
+
+def cmd_cancel(a):
+    j = load(a.episode)
+    if not j: sys.exit("no job")
+    j["status"] = "cancelled"; j["note"] = "cancelled " + now(); save(j)
+    print("cancelled (a running render is stopped by the daemon within ~10 s)")
+
+def cmd_hold(a):
+    j = load(a.episode)
+    if not j: sys.exit("no job")
+    if j["status"] == "running": sys.exit(f"{a.episode} is rendering now: do not edit its sources (the source-hash guard aborts the run); fix it later with `rq add {a.episode} --adopt --redo ...`")
+    j["status"] = "held"; j["note"] = "held by the builder while editing " + now(); save(j); print(f"held {a.episode} (the daemon skips it until `rq release {a.episode}`)")
+
+def cmd_release(a):
+    j = load(a.episode)
+    if not j: sys.exit("no job")
+    if j["status"] == "held": j["status"] = "queued"; j["note"] = "released " + now(); save(j)
+    print(f"{a.episode}: {j['status']}")
+
+def cmd_prio(a):
+    j = load(a.episode)
+    if not j: sys.exit("no job")
+    if j["status"] == "running": sys.exit(f"{a.episode} is rendering now; its priority only matters when it is re-queued")
+    old = j["prio"]; j["prio"] = lane_prio(a.n); j["note"] = f"{j.get('note', '')} [prio {old}->{a.n} {now()}]".strip(); save(j)
+    print(f"{a.episode}: prio {old} -> {a.n} (status {j['status']})")
+
+def cmd_set_samples(a):
+    c = cfg(); c["samples"][a.episode] = a.n; CFG.write_text(json.dumps(c, indent=1)); print(f"{a.episode}: samples {a.n}")
+
+def build_cmd(j, c, cores):
+    a = j["args"]; ep = j["episode"]
+    s = a.get("samples") or c["samples"].get(ep) or (c["short_samples"] if is_short(ep) else c["default_samples"])
+    s = max(int(s), int(c["min_samples"]))
+    w = int(a.get("workers") or c["workers"])
+    cmd = ["taskset", "-c", cores, "nice", "-n", "10", "node", "scripts/render-node.mjs", "fanout", "--workers", str(w), "--fps", "30",
+           "--part-sec", str(a.get("part_sec") or c["part_sec"]), "--samples", str(s), "--crf", str(a.get("crf") or c["crf"]),
+           "--preset", a.get("preset") or c["preset"], "--tune", a.get("tune") or c["tune"]]
+    if a.get("samples_map") and c.get("allow_map", True): cmd += ["--samples-map", a["samples_map"]]
+    if a.get("to"): cmd += ["--to", str(a["to"])]
+    if a.get("adopt"): cmd += ["--adopt"]
+    if a.get("redo"): cmd += ["--redo", a["redo"]]
+    return cmd, s, w
+
+def ssl_health():
+    out = []
+    try:
+        ss = subprocess.run(["ss", "-ltn"], capture_output=True, text=True).stdout
+        for port in (5173, 8000):
+            if f":{port} " not in ss: out.append(f"port {port} not listening")
+        for s in ("tailgate", "beekeeper"):
+            if subprocess.run(["tmux", "has-session", "-t", s], capture_output=True).returncode != 0: out.append(f"tmux {s} missing")
+    except Exception as e:
+        out.append(f"health check error {e}")
+    return out
+
+def _oom_adj():
+    """the kernel's OOM killer must pick the render's browsers before the agent runtime that hosts every builder"""
+    try: open("/proc/self/oom_score_adj", "w").write("800")
+    except OSError: pass
+
+class Adopted:
+    """a render started by an earlier daemon instance: poll() by pid, killpg by pid (it was started with start_new_session)"""
+    def __init__(self, pid): self.pid = pid; self._rc = None
+    def poll(self):
+        if self._rc is not None: return self._rc
+        try:
+            os.kill(self.pid, 0)
+            st = Path(f"/proc/{self.pid}/stat").read_text().split(")")[-1].split()[0]
+            if st != "Z": return None
+        except (ProcessLookupError, FileNotFoundError, PermissionError):
+            pass
+        self._rc = 0 if self._ok() else 1
+        return self._rc
+    def _ok(self):
+        return False
+
+def mem_avail_gb():
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemAvailable:"): return int(line.split()[1]) / 1048576
+    except Exception:
+        pass
+    return -1
+
+def kill_group(proc, why):
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    for _ in range(20):
+        if proc.poll() is not None: break
+        time.sleep(0.5)
+    if proc.poll() is None:
+        try: os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+    print(f"[{now()}] stopped render ({why})", flush=True)
+
+def cmd_daemon(_):
+    JOBS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True)
+    cur = None; proc = None; logf = None; last_health = 0; logpos = 0
+    print(f"[{now()}] rq daemon up; nproc {os.cpu_count()}", flush=True)
+    for j in all_jobs():                                   # a render that outlived an earlier daemon: adopt it, or requeue it
+        if j["status"] == "running":
+            pid = j.get("pid")
+            alive = False
+            if pid:
+                try:
+                    os.kill(pid, 0); alive = Path(f"/proc/{pid}/stat").read_text().split(")")[-1].split()[0] != "Z"
+                except Exception:
+                    alive = False
+            if alive and cur is None:
+                cur = j["episode"]; proc = Adopted(pid)
+                lgp = LOGS / f"{cur}.log"; logpos = lgp.stat().st_size if lgp.exists() else 0
+                print(f"[{now()}] ADOPTED running render {cur} pid {pid}", flush=True)
+            else:
+                j["status"] = "queued"; j["note"] = "requeued at daemon start " + now(); save(j)
+    while True:
+      try:
+        c = cfg()
+        n = os.cpu_count() or 8
+        cores = f"0-{max(0, n - 1 - int(c['reserve_cores']))}"
+        if time.time() - last_health > 300:
+            last_health = time.time()
+            bad = ssl_health()
+            ma = mem_avail_gb()
+            if 0 <= ma < 2.5: bad.append(f"LOW MEMORY {ma:.1f} GB available")
+            line = f"[{now()}] health {'OK' if not bad else 'WARN ' + '; '.join(bad)} load {os.getloadavg()[0]:.1f} memavail {ma:.1f}G"
+            (Q / "health.log").open("a").write(line + "\n")
+            if bad: print(line, flush=True)
+        if proc is not None:
+            j = load(cur)
+            rc = proc.poll()
+            # progress from the log
+            try:
+                with open(LOGS / f"{cur}.log") as f:
+                    f.seek(logpos); chunk = f.read(); logpos = f.tell()
+                for m in re.finditer(r"part (\d+) .*? done by worker \d+ in \d+s; (\d+)/(\d+) parts, ([\d.]+) fps overall, eta (\d+) min", chunk):
+                    j["progress"] = {"done": int(m.group(2)), "of": int(m.group(3)), "fps": float(m.group(4)), "eta_min": int(m.group(5)), "at": now()}
+                    save(j)
+            except FileNotFoundError:
+                pass
+            if rc is None:
+                if j["status"] == "cancelled":
+                    kill_group(proc, "cancelled"); proc = None; cur = None; continue
+                better = [x for x in all_jobs() if x["status"] == "queued" and x["prio"] < j["prio"]]
+                if better and not (Q / "PAUSE").exists():
+                    kill_group(proc, f"preempted by {sorted(better, key=lambda x: x['prio'])[0]['episode']}")
+                    j = load(cur); j["status"] = "queued"; j["note"] = "preempted " + now(); save(j)
+                    proc = None; cur = None
+                    continue
+            else:
+                j = load(cur)
+                if isinstance(proc, Adopted):
+                    try: rc = 0 if "joined" in (LOGS / f"{cur}.log").read_text()[-600:] else 1
+                    except Exception: rc = 1
+                if rc == 0 and (KIT / "episodes" / cur / "out/picture.mp4").exists():
+                    j["status"] = "done"; j["finished"] = now(); j["picture"] = str(KIT / "episodes" / cur / "out/picture.mp4"); j["note"] = ""
+                    print(f"[{now()}] DONE {cur}", flush=True)
+                elif j["status"] != "cancelled":
+                    j["attempts"] = j.get("attempts", 0) + 1
+                    j["status"] = "queued" if j["attempts"] < 3 else "failed"
+                    j["note"] = f"exit {rc} at {now()} (attempt {j['attempts']})"
+                    print(f"[{now()}] {cur} exited {rc}: {j['status']}", flush=True)
+                save(j); proc = None; cur = None
+        if proc is None and not (Q / "PAUSE").exists():
+            queued = sorted([x for x in all_jobs() if x["status"] == "queued"], key=lambda x: (x["prio"], x["added"]))
+            if queued:
+                j = queued[0]; cur = j["episode"]
+                cmd, s, w = build_cmd(j, c, cores)
+                lg = LOGS / f"{cur}.log"
+                logf = open(lg, "a"); logf.write(f"\n=== {now()} start: {' '.join(cmd)}\n"); logf.flush()
+                logpos = lg.stat().st_size
+                env = dict(os.environ, EPISODE=cur)
+                proc = subprocess.Popen(cmd, cwd=APP, env=env, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True, preexec_fn=_oom_adj)
+                j["status"] = "running"; j["started"] = now(); j["samples_used"] = s; j["workers_used"] = w; j["cores"] = cores; j["pid"] = proc.pid; save(j)
+                print(f"[{now()}] START {cur} prio {j['prio']} samples {s} workers {w} cores {cores} pid {proc.pid}", flush=True)
+      except Exception as e:
+        import traceback; print(f"[{now()}] daemon loop error (continuing): {e}\n{traceback.format_exc()[-800:]}", flush=True)
+      time.sleep(10)
+
+def main():
+    ap = argparse.ArgumentParser(prog="rq")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("add"); p.add_argument("episode"); p.add_argument("--prio", type=int); p.add_argument("--samples"); p.add_argument("--samples-map", dest="samples_map")
+    p.add_argument("--crf"); p.add_argument("--preset"); p.add_argument("--tune"); p.add_argument("--part-sec", dest="part_sec"); p.add_argument("--workers"); p.add_argument("--to")
+    p.add_argument("--adopt", action="store_true"); p.add_argument("--redo"); p.add_argument("--label"); p.set_defaults(f=cmd_add)
+    sub.add_parser("list").set_defaults(f=cmd_list)
+    p = sub.add_parser("show"); p.add_argument("episode"); p.set_defaults(f=cmd_show)
+    p = sub.add_parser("cancel"); p.add_argument("episode"); p.set_defaults(f=cmd_cancel)
+    sub.add_parser("pause").set_defaults(f=lambda a: (Q.mkdir(parents=True, exist_ok=True), (Q / "PAUSE").write_text(now()), print("paused")))
+    sub.add_parser("resume").set_defaults(f=lambda a: ((Q / "PAUSE").unlink(missing_ok=True), print("resumed")))
+    p = sub.add_parser("hold"); p.add_argument("episode"); p.set_defaults(f=cmd_hold)
+    p = sub.add_parser("release"); p.add_argument("episode"); p.set_defaults(f=cmd_release)
+    p = sub.add_parser("prio"); p.add_argument("episode"); p.add_argument("n", type=int); p.set_defaults(f=cmd_prio)
+    p = sub.add_parser("set-samples"); p.add_argument("episode"); p.add_argument("n", type=int); p.set_defaults(f=cmd_set_samples)
+    sub.add_parser("config").set_defaults(f=lambda a: print(json.dumps(cfg(), indent=1)))
+    sub.add_parser("daemon").set_defaults(f=cmd_daemon)
+    a = ap.parse_args(); a.f(a)
+
+if __name__ == "__main__":
+    main()

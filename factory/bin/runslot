@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""runslot [--wait SECONDS] -- command [args...]
+
+Runs a CPU-heavy browser job (stills, perf) inside a machine-wide slot so that the producer, the builders, the critics and the sub-agents never overload the shared VM.
+  - Up to 3 BIG slots at any time (deadline mode: the CPU budget is 7 of 8 vCPUs = cores 0..nproc-2, nice 10, shared fairly with the render queue's workers) plus 2 SMALL lanes
+    for short interactive jobs (`--small`: a stills batch of <= 16 times) so a builder's 8-frame check never waits behind a 60-frame sheet job.
+  - The lock is held for the lifetime of the command (the fd is inherited across exec).
+"""
+import fcntl, os, subprocess, sys, time
+
+args = sys.argv[1:]
+wait = 3600.0
+small = False
+while args and args[0] in ("--wait", "--small"):
+    if args[0] == "--wait":
+        wait = float(args[1]); args = args[2:]
+    else:
+        small = True; args = args[1:]
+if args and args[0] == "--":
+    args = args[1:]
+if not args:
+    sys.exit("usage: runslot [--wait S] -- command ...")
+
+t0 = time.time()
+NCORES = os.cpu_count() or 8
+CORES = f"0-{max(0, NCORES - 2)}"
+LANES = (["s0", "s1"] if small else []) + ["0", "1", "2"]
+while True:
+    got = None
+    for n in LANES:
+        fd = os.open(f"/tmp/hermes-slot-{n}.lock", os.O_CREAT | os.O_RDWR, 0o666)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            got = (fd, CORES)
+            break
+        except BlockingIOError:
+            os.close(fd)
+    if got:
+        break
+    if time.time() - t0 > wait:
+        sys.exit("runslot: no free slot")
+    time.sleep(2)
+fd, cores = got
+os.set_inheritable(fd, True)
+# absolute nice 10 (a plain `nice -n 10` from an agent shell that is already nice 10 would give 19 and starve the job behind the render)
+# if memory runs out the kernel must kill browsers (cheap to retry), never the agent runtime that hosts every builder: raise our OOM score
+try:
+    open("/proc/self/oom_score_adj", "w").write("800")
+except OSError:
+    pass
+# RUNSLOT_NICE (default 10) lets background sheet jobs (critic_sheets.py) run at 19 so the render and builders' small checks win
+want = int(os.environ.get("RUNSLOT_NICE", "10"))
+try:
+    cur = os.getpriority(os.PRIO_PROCESS, 0)
+    if cur <= want:
+        os.setpriority(os.PRIO_PROCESS, 0, want)
+except OSError:
+    pass
+os.execvp("taskset", ["taskset", "-c", cores, *args])

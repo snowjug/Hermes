@@ -1,0 +1,1170 @@
+#!/usr/bin/env python3
+"""daily_supervisor.py: the deterministic supervisor of the Tool Man daily factory (python3 stdlib only, no LLM).
+
+Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/hermes-run/daily/.supervisor.lock.  Each run does, in this order, and never raises:
+  a. PAUSE file  -> launch nothing new, still monitor.   STOP file -> also stop the builders (kills only its own pair-* windows of tmux session `hermes`).
+  b. services: tmux session `hermes`; the render-queue daemon (window `rq`); the live dashboard window `factory` (bin/factory_view.sh); the ytauto tick + verify cron lines (re-added if missing, nothing else is ever removed).
+  c. guards: MemAvailable, disk free, load; yt-automation/NEEDS_LOGIN -> ALERT.md and no new builder.
+  d. builders = tmux windows pair-<RUNID> with run folders daily/runs/<RUNID>/ {meta.json, STATUS.json, LOG.md, DONE | FAILED + REASON.txt}: a builder whose copilot process is
+     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; 20 h time-box -> FAILED (30 h once the run reached stage render).
+  e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
+  f. launch: taken_pairs_ahead + running < TARGET(6) and running < MAX_PARALLEL(2), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
+  g. housekeeping of old episodes and ytauto work copies.   h. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
+Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
+DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS.
+"""
+import argparse, fcntl, json, os, re, shlex, shutil, subprocess, sys, time, traceback
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+UTC = timezone.utc
+IST = ZoneInfo("Asia/Kolkata")
+HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
+BIN = Path(__file__).resolve().parent
+DAILY = HOME / "daily"
+RUNS = DAILY / "runs"
+KIT = HOME / "Hermes/Motion_as_kit"
+YT = HOME / "Hermes/yt-automation"
+QUEUE_JOBS = HOME / "queue/jobs"
+COPILOT_STATE = Path(os.environ.get("DAILY_COPILOT_STATE") or (Path.home() / ".copilot/session-state"))
+TMP = Path(os.environ.get("DAILY_TMP", "/tmp"))
+SESSION_KEEP_DAYS = float(os.environ.get("DAILY_SESSION_KEEP_DAYS", 2))
+BUILDER_PROMPT = re.compile(rb"You are pair builder (r\d{8}-\d{4}-\d+) for the Tool Man")
+TARGET = int(os.environ.get("DAILY_TARGET", 6))
+MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 2))
+MIN_MEM_GB = float(os.environ.get("DAILY_MIN_MEM_GB", 6))
+MIN_DISK_GB = float(os.environ.get("DAILY_MIN_DISK_GB", 10))
+STUCK_H = float(os.environ.get("DAILY_STUCK_H", 3))
+NUDGE_GRACE_MIN = float(os.environ.get("DAILY_NUDGE_GRACE_MIN", 60))
+TIMEBOX_H = float(os.environ.get("DAILY_TIMEBOX_H", 20))
+MAX_ATTEMPTS = 3
+LATE_EXTRA_H = float(os.environ.get("DAILY_LATE_EXTRA_H", 10))  # a run that already reached the render stage may exceed the time-box by this much (cap 30 h): failing it would throw its work away, and mid-upload would leave half-uploaded pieces
+LATE_STAGES = {"render", "mux_gate", "critics2", "fixes", "metadata", "freshness", "upload", "verify", "commit", "done"}
+LAUNCH_GRACE_S = int(os.environ.get("DAILY_LAUNCH_GRACE_S", 150))
+HEALTHY_RUN_H = float(os.environ.get("DAILY_HEALTHY_RUN_H", 2))  # a builder that ran this long before it vanished (reboot, crash, OOM) is not in a crash loop: its attempt counter starts again
+DEAD_CONFIRM_S = int(os.environ.get("DAILY_DEAD_CONFIRM_S", 300))  # a builder must be missing on two passes this far apart before it is restarted
+FAILED_LIMIT = 2
+TMUX = shlex.split(os.environ.get("DAILY_TMUX", "tmux"))
+SESSION = os.environ.get("DAILY_TMUX_SESSION", "hermes")
+START_CMD = os.environ.get("DAILY_START_CMD", f"bash {HOME}/bin/start-pair.sh {{runid}}")
+PY = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
+ENV = {**os.environ, "PATH": f"{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"}
+BREAKING_TIMEBOX_H = float(os.environ.get("DAILY_BREAKING_TIMEBOX_H", 14))  # lane breaking: uploaded AND verified within this many hours of the launch
+BREAKING_UPLOAD_GRACE_H = float(os.environ.get("DAILY_BREAKING_UPLOAD_GRACE_H", 2))  # a breaking run already uploading is not cut off in the middle
+BREAKING_MIN_MEM_GB = float(os.environ.get("DAILY_BREAKING_MIN_MEM_GB", 8))
+BREAKING_MAX_ATTEMPTS = int(os.environ.get("DAILY_BREAKING_MAX_ATTEMPTS", 2))  # runs per priority entry; then the entry is SKIPPED
+LOW_MEM_GB = float(os.environ.get("DAILY_LOW_MEM_GB", 5))  # below this the supervisor closes idle helper windows (never the owner's agents)
+LOW_MEM_IDLE_MIN = float(os.environ.get("DAILY_LOW_MEM_IDLE_MIN", 10))  # ... that have been idle this long
+TREND_EVERY_H = float(os.environ.get("DAILY_TREND_EVERY_H", 3))  # bin/trend_scan.py runs this often (the first time right away)
+TREND_TIMEOUT_S = int(os.environ.get("DAILY_TREND_TIMEOUT_S", 90))
+TREND_MAX_AGE_H = float(os.environ.get("DAILY_TREND_MAX_AGE_H", 6))  # an auto-priority is only derived from a scan at most this old
+UPLOAD_STAGES = {"upload", "verify", "commit", "done"}
+sys.path.insert(0, str(BIN))
+try:
+    import priority as PRIO  # PRIORITY-TOPICS.md: parse + edit under flock <home>/daily/.priority.lock
+except ImportError:  # the supervisor must run without it (tests, partial installs)
+    PRIO = None
+
+CRON_TICK = "*/10 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto tick >> logs/cron.log 2>&1"
+CRON_VERIFY = "7,32 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto verify >> logs/cron.log 2>&1"
+CRON_SUP = "*/10 * * * * /usr/bin/flock -n $HOME/hermes-run/daily/.supervisor.lock /usr/bin/python3 $HOME/hermes-run/bin/daily_supervisor.py --once >> $HOME/hermes-run/daily/supervisor.cron.log 2>&1"
+CRON_BOOT = "@reboot sleep 90; /usr/bin/flock -n $HOME/hermes-run/daily/.supervisor.lock /usr/bin/python3 $HOME/hermes-run/bin/daily_supervisor.py --once >> $HOME/hermes-run/daily/supervisor.cron.log 2>&1"
+
+DRY = False
+EVENTS = []   # decisions of this pass
+ERRORS = []
+
+
+# ---- small helpers ----------------------------------------------------------------------------------------------------------------
+def now_utc() -> datetime:
+    return datetime.now(UTC)
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(UTC).isoformat(timespec="seconds")
+
+
+def parse_iso(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).astimezone(UTC)
+    except (TypeError, ValueError):
+        return None
+
+
+def ist(dt: datetime, fmt="%a %d %b %H:%M") -> str:
+    return dt.astimezone(IST).strftime(fmt)
+
+
+def read_json(p: Path, default=None):
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(p: Path, obj):
+    p = Path(p)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False))
+    os.replace(tmp, p)
+
+
+def sh(cmd, timeout=60, cwd=None):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, env=ENV)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    except OSError as exc:
+        return 127, str(exc)
+
+
+def log_event(kind, **kv):
+    rec = {"ts": iso(now_utc()), "event": kind, **kv, **({"dry_run": True} if DRY else {})}
+    EVENTS.append(rec)
+    print(("[dry-run] " if DRY else "") + json.dumps(rec, ensure_ascii=False))
+    if DRY:
+        return
+    try:
+        DAILY.mkdir(parents=True, exist_ok=True)
+        lp = DAILY / "supervisor.log"
+        if lp.exists() and lp.stat().st_size > 5_000_000:
+            os.replace(lp, DAILY / "supervisor.log.1")
+        with open(lp, "a") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def guarded(name):
+    """Decorator: a phase never raises; the traceback goes to the log."""
+    def deco(fn):
+        def inner(*a, **k):
+            try:
+                return fn(*a, **k)
+            except Exception as exc:  # noqa: BLE001
+                ERRORS.append(f"{name}: {type(exc).__name__}: {exc}")
+                log_event("error", phase=name, error=f"{type(exc).__name__}: {exc}", trace=traceback.format_exc()[-1500:])
+                return None
+        return inner
+    return deco
+
+
+def append_run_log(runid, line):
+    """The supervisor's notes to the builder: runs/<id>/SUPERVISOR.log (kept apart from LOG.md so they do not count as progress)."""
+    if DRY:
+        return
+    try:
+        with open(RUNS / runid / "SUPERVISOR.log", "a") as f:
+            f.write(f"- {iso(now_utc())} {line}\n")
+    except OSError:
+        pass
+
+
+# ---- processes and tmux -----------------------------------------------------------------------------------------------------------
+def proc_table():
+    procs = {}
+    for d in os.listdir("/proc"):
+        if not d.isdigit():
+            continue
+        try:
+            st = Path(f"/proc/{d}/stat").read_text()
+            ppid = int(st[st.rfind(")") + 2:].split()[1])
+            cmd = Path(f"/proc/{d}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "ignore")
+        except (OSError, ValueError, IndexError):
+            continue
+        procs[int(d)] = (ppid, cmd)
+    return procs
+
+
+def builder_pid(runid, pane_pid, procs):
+    """The copilot (or fake) process of pair builder RUNID running under that tmux pane, else None."""
+    if not pane_pid:
+        return None
+    needle = f"pair builder {runid}"
+    me = {os.getpid(), os.getppid()}
+    for pid, (_pp, cmd) in procs.items():
+        if needle not in cmd or pid in me:
+            continue
+        x, hops = pid, 0
+        while x in procs and x > 1 and hops < 40:
+            if x == pane_pid:
+                return pid
+            x, hops = procs[x][0], hops + 1
+    return None
+
+
+def tmux(*args, timeout=20):
+    return sh(TMUX + list(args), timeout=timeout)
+
+
+def tmux_windows():
+    rc, out = tmux("list-windows", "-t", SESSION, "-F", "#{window_name}\t#{window_id}\t#{pane_pid}\t#{window_activity}\t#{pane_current_command}")
+    res = {}
+    if rc == 0:
+        for line in out.splitlines():
+            parts = line.split("\t")
+            if len(parts) == 5 and parts[2].isdigit():
+                res[parts[0]] = {"id": parts[1], "pane_pid": int(parts[2]), "activity": int(parts[3] or 0), "cmd": parts[4]}
+    return res
+
+
+PROTECTED_WINDOWS = {"main", "agent", "voice", "render", "preview", "browsertests", "login", "rq", "factory"}
+IDLE_WINDOW_H = float(os.environ.get("DAILY_IDLE_WINDOW_H", 3))
+
+
+@guarded("janitor")
+def janitor(windows, procs, limit_h=None):
+    """Close finished helper windows of session hermes (tw leaves an idle bash behind): not protected, not pair-*, idle bash with no children for > limit_h (3 h; 10 min when memory is low)."""
+    limit_h = IDLE_WINDOW_H if limit_h is None else limit_h
+    has_child = {pp for _pid, (pp, _c) in procs.items()}
+    for name, w in windows.items():
+        if name in PROTECTED_WINDOWS or name.startswith("pair-"):
+            continue
+        idle_h = (time.time() - w["activity"]) / 3600 if w["activity"] else 0
+        if w["cmd"] in ("bash", "sh", "zsh") and w["pane_pid"] not in has_child and idle_h > limit_h:
+            if DRY:
+                log_event("would_close_idle_window", window=name, idle_h=round(idle_h, 1))
+            else:
+                rc, _ = tmux("kill-window", "-t", f"{SESSION}:{name}")
+                log_event("close_idle_window", window=name, idle_h=round(idle_h, 1), rc=rc)
+
+
+def kill_window(name, why):
+    if not name.startswith("pair-"):
+        return
+    if DRY:
+        log_event("would_kill_window", window=name, why=why)
+        return
+    rc, out = tmux("kill-window", "-t", f"{SESSION}:{name}")
+    log_event("kill_window", window=name, why=why, rc=rc)
+
+
+def new_window(name, command, cwd):
+    if DRY:
+        log_event("would_new_window", window=name, command=command)
+        return True
+    rc, out = tmux("new-window", "-d", "-t", f"{SESSION}:", "-n", name, "-c", str(cwd), command)
+    if rc != 0:
+        log_event("error", phase="new_window", window=name, out=out.strip()[:300])
+    return rc == 0
+
+
+TRUST_TEXT = "Do you trust the files in this folder?"
+
+
+def answer_trust_prompt(window):
+    """Copilot's folder-trust dialog (option 1 yes, 2 yes and remember, 3 no): pick 2 so it never asks again."""
+    rc, out = tmux("capture-pane", "-p", "-t", f"{SESSION}:{window}", "-S", "-40")
+    if rc == 0 and TRUST_TEXT in out and "Yes" in out:
+        if DRY:
+            log_event("would_answer_trust_prompt", window=window)
+            return
+        tmux("send-keys", "-t", f"{SESSION}:{window}", "Down")
+        time.sleep(0.4)
+        tmux("send-keys", "-t", f"{SESSION}:{window}", "Enter")
+        log_event("answered_trust_prompt", window=window)
+
+
+# ---- guards / services ------------------------------------------------------------------------------------------------------------
+def mem_available_gb():
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1048576
+    except OSError:
+        pass
+    return 0.0
+
+
+def disk_free_gb():
+    return shutil.disk_usage(str(HOME)).free / 1e9
+
+
+def guards():
+    g = {"mem_gb": round(mem_available_gb(), 1), "disk_gb": round(disk_free_gb(), 1), "load1": round(os.getloadavg()[0], 1),
+         "needs_login": (YT / "NEEDS_LOGIN").exists(), "pause": (DAILY / "PAUSE").exists(), "stop": (DAILY / "STOP").exists()}
+    g["mem_ok"] = g["mem_gb"] >= MIN_MEM_GB
+    g["disk_ok"] = g["disk_gb"] >= MIN_DISK_GB
+    return g
+
+
+@guarded("services")
+def ensure_services():
+    out = {}
+    rc, _ = tmux("has-session", "-t", SESSION)
+    if rc != 0:
+        if DRY:
+            log_event("would_create_session", session=SESSION)
+        else:
+            rc2, o = tmux("new-session", "-d", "-s", SESSION, "-n", "main", "-c", str(HOME))
+            log_event("create_session", session=SESSION, rc=rc2, out=o.strip()[:200])
+        out["session"] = "created" if not DRY else "missing"
+    else:
+        out["session"] = "ok"
+    if os.environ.get("DAILY_NO_RQ") != "1":
+        procs = proc_table()
+        rq_alive = any(re.search(r"bin/rq daemon\b", cmd) and "supervisor" not in cmd for _p, (_pp, cmd) in procs.items())
+        if not rq_alive:
+            if tmux("has-session", "-t", SESSION)[0] == 0 or DRY:
+                if not DRY:
+                    tmux("kill-window", "-t", f"{SESSION}:rq")  # a dead leftover window of that name
+                cmd = f"python3 {HOME}/bin/rq daemon; echo '[rq exited]'; exec bash"
+                if DRY:
+                    log_event("would_start_rq")
+                else:
+                    rc3, o = tmux("new-window", "-d", "-t", f"{SESSION}:", "-n", "rq", "-c", str(HOME), cmd)
+                    log_event("start_rq", rc=rc3, out=o.strip()[:200])
+            out["rq"] = "started" if not DRY else "missing"
+        else:
+            out["rq"] = "ok"
+    fw = ensure_factory_window()
+    if fw != "n/a":
+        out["factory_window"] = fw
+    if os.environ.get("DAILY_NO_CRON") != "1":
+        out["cron"] = ensure_cron()
+    return out
+
+
+def ensure_factory_window():
+    """A live dashboard for whoever attaches to tmux session hermes: window `factory` runs `watch` over bin/factory_view.sh. Only when that script exists
+    (the sandboxed tests have none); re-created when missing, e.g. after a reboot."""
+    view = HOME / "bin/factory_view.sh"
+    if not view.exists():
+        return "n/a"
+    if "factory" in tmux_windows():
+        return "ok"
+    if DRY:
+        log_event("would_new_window", window="factory", command=str(view))
+        return "missing"
+    ok = new_window("factory", f"watch -t -n 30 bash {shlex.quote(str(view))}; echo '[factory view exited]'; exec bash", HOME)
+    log_event("start_factory_window", ok=ok)
+    return "started" if ok else "failed"
+
+
+def ensure_cron():
+    rc, cur = sh(["crontab", "-l"])
+    if rc != 0 and "no crontab" not in cur:
+        return f"cannot read crontab: {cur.strip()[:100]}"
+    lines = cur.splitlines() if rc == 0 else []
+    need = []
+    live = [l for l in lines if not l.lstrip().startswith("#")]
+    checks = ((lambda l: "ytauto tick" in l, CRON_TICK), (lambda l: "ytauto verify" in l, CRON_VERIFY),
+              (lambda l: l.startswith("*/10") and "daily_supervisor.py" in l, CRON_SUP),
+              (lambda l: l.startswith("@reboot") and "daily_supervisor.py" in l, CRON_BOOT))
+    for pred, line in checks:
+        if not any(pred(l) for l in live):
+            need.append(line)
+    if not need:
+        return "ok"
+    if DRY:
+        log_event("would_add_cron_lines", lines=need)
+        return "missing"
+    DAILY.mkdir(parents=True, exist_ok=True)
+    (DAILY / f"crontab.backup-{now_utc():%Y%m%d-%H%M%S}").write_text(cur)
+    new = "\n".join(lines + need) + "\n"
+    tmp = DAILY / ".crontab.new"
+    tmp.write_text(new)
+    rc, out = sh(["crontab", str(tmp)])
+    log_event("add_cron_lines", lines=need, rc=rc, out=out.strip()[:200])
+    return "added" if rc == 0 else "failed"
+
+
+# ---- runs -------------------------------------------------------------------------------------------------------------------------
+def list_runs():
+    runs = []
+    if RUNS.exists():
+        for d in sorted(RUNS.iterdir()):
+            meta = read_json(d / "meta.json")
+            if not d.is_dir() or not meta:
+                continue
+            st = read_json(d / "STATUS.json", {}) or {}
+            runs.append({"id": d.name, "dir": d, "meta": meta, "status": st, "done": (d / "DONE").exists(), "failed": (d / "FAILED").exists()})
+    return runs
+
+
+SUPERVISOR_OWN = {"meta.json", "meta.json.tmp", "SUPERVISOR.log"}  # files the supervisor writes itself: they are NOT builder progress
+
+
+def newest_mtime(paths, depth=3, exclude=frozenset(), include_root=True):
+    best = 0.0
+    for root in paths:
+        root = Path(root)
+        if not root.exists():
+            continue
+        base = len(root.parts)
+        try:
+            for dp, dn, fn in os.walk(root):
+                if len(Path(dp).parts) - base >= depth:
+                    dn[:] = []
+                dn[:] = [d for d in dn if d not in ("node_modules", ".git", "picture_parts", "frames", "img")]
+                for f in fn:
+                    if f in exclude:
+                        continue
+                    try:
+                        best = max(best, os.stat(os.path.join(dp, f)).st_mtime)
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        if include_root:
+            try:
+                best = max(best, root.stat().st_mtime)
+            except OSError:
+                pass
+    return best
+
+
+def run_episodes(run):
+    eps = run["status"].get("episodes") or run["meta"].get("episodes") or []
+    return [e for e in eps if isinstance(e, str)]
+
+
+def run_lane(run):
+    return run["meta"].get("lane") or "evergreen"
+
+
+def render_active(run):
+    for e in run_episodes(run):
+        j = read_json(QUEUE_JOBS / f"{e}.json")
+        if j and j.get("status") in ("queued", "running"):
+            return True
+    return False
+
+
+def last_activity(run):
+    """Newest builder-written file in the run folder or its episode folders (the supervisor's own files do not count)."""
+    mine = newest_mtime([run["dir"]], exclude=SUPERVISOR_OWN, include_root=False)
+    eps = newest_mtime([KIT / "episodes" / e for e in run_episodes(run)])
+    return max(mine, eps)
+
+
+def start_builder(run, attempt, reason):
+    runid = run["id"]
+    meta = run["meta"]
+    window = f"pair-{runid}"
+    if not DRY:
+        tmux("kill-window", "-t", f"{SESSION}:{window}")  # leftover idle shell of the same name
+    lane_env = f"PAIR_LANE={meta['lane']} PAIR_PRIORITY_ENTRY={meta.get('priority_entry', '')} " if meta.get("lane") else ""
+    cmd = f"PAIR_ATTEMPT={attempt} {lane_env}" + START_CMD.format(runid=runid) + "; echo '[builder exited]'; exec bash"
+    ok = new_window(window, cmd, HOME / "Hermes")
+    now = now_utc()
+    meta.update({"attempt": attempt, "window": window, "last_launch_utc": iso(now), "nudged_at_utc": None, "dead_seen_utc": None})
+    meta.setdefault("first_launch_utc", iso(now))
+    meta.setdefault("history", []).append({"ts": iso(now), "attempt": attempt, "reason": reason, "ok": ok})
+    if not DRY:
+        write_json(run["dir"] / "meta.json", meta)
+    append_run_log(runid, f"launched builder attempt {attempt} ({reason})")
+    log_event("start_builder", run=runid, attempt=attempt, reason=reason, ok=ok)
+    return ok
+
+
+def mark_failed(run, reason):
+    runid = run["id"]
+    if DRY:
+        log_event("would_mark_failed", run=runid, reason=reason)
+        return
+    d = run["dir"]
+    (d / "REASON.txt").write_text(reason + "\n")
+    (d / "FAILED").write_text(iso(now_utc()) + "\n")
+    st = dict(run["status"], stage="failed", updated=iso(now_utc()), failed_reason=reason)
+    write_json(d / "STATUS.json", st)
+    append_run_log(runid, f"FAILED: {reason}")
+    sh([PY, str(BIN / "topic_claim.py"), "release", "--run", runid, "--reason", reason[:120]])
+    sh([PY, str(BIN / "next_pair_slots.py"), "--release", runid])
+    kill_window(f"pair-{runid}", "failed")
+    log_event("run_failed", run=runid, reason=reason)
+
+
+@guarded("runs")
+def handle_runs(g, windows, procs):
+    """Monitor every unfinished run; returns the list of runs still active."""
+    now = now_utc()
+    active = []
+    for run in list_runs():
+        runid, meta, d = run["id"], run["meta"], run["dir"]
+        window = f"pair-{runid}"
+        win = windows.get(window)
+        if run["done"] or run["failed"]:
+            if win:
+                kill_window(window, "DONE" if run["done"] else "FAILED")
+            if run["done"] and not meta.get("done_seen") and not DRY:
+                meta["done_seen"] = iso(now)
+                write_json(d / "meta.json", meta)
+                log_event("run_done", run=runid, topic=(run["status"].get("topic") or {}).get("name"))
+            continue
+        active.append(run)
+        if g["stop"]:
+            if win:
+                kill_window(window, "STOP file")
+                meta["stopped_utc"] = iso(now)
+                if not DRY:
+                    write_json(d / "meta.json", meta)
+            continue
+        first = parse_iso(meta.get("first_launch_utc")) or parse_iso(meta.get("created_utc")) or now
+        if run_lane(run) == "breaking":  # a trend loses value by the hour: hard box from the launch, only an upload in progress gets a short grace
+            limit_h = BREAKING_TIMEBOX_H + (BREAKING_UPLOAD_GRACE_H if str(run["status"].get("stage") or "") in UPLOAD_STAGES else 0)
+        else:
+            limit_h = TIMEBOX_H + (LATE_EXTRA_H if str(run["status"].get("stage") or "") in LATE_STAGES or render_active(run) else 0)
+        if (now - first) > timedelta(hours=limit_h):
+            mark_failed(run, f"time-box of {limit_h:g} h exceeded (first launch {ist(first)} IST, stage {run['status'].get('stage')})")
+            active.remove(run)
+            continue
+        alive = builder_pid(runid, win["pane_pid"], procs) if win else None
+        last_launch = parse_iso(meta.get("last_launch_utc"))
+        if win and last_launch and (now - last_launch) < timedelta(minutes=15):
+            answer_trust_prompt(window)  # a fresh session may ask "Do you trust the files in this folder?"
+        if alive:
+            if meta.get("dead_seen_utc"):  # it was a false alarm (or it came back): forget the sighting
+                meta["dead_seen_utc"] = None
+                if not DRY:
+                    write_json(d / "meta.json", meta)
+            act = last_activity(run)
+            quiet_h = (time.time() - act) / 3600 if act else 99
+            nudged = parse_iso(meta.get("nudged_at_utc"))
+            if nudged and act > nudged.timestamp():  # it moved after the nudge
+                meta["nudged_at_utc"] = None
+                nudged = None
+                if not DRY:
+                    write_json(d / "meta.json", meta)
+            if quiet_h >= STUCK_H and not render_active(run):
+                if not nudged:
+                    text = (f"SUPERVISOR NUDGE {ist(now, '%H:%M')} IST: no file in your run folder or episodes changed for {quiet_h:.1f} h and no render of yours is queued. "
+                            f"Update STATUS.json, check `python3 ~/hermes-run/bin/rq list`, and continue the runbook from your current stage; if you are blocked, write why in LOG.md and take the fallback.")
+                    if DRY:
+                        log_event("would_nudge", run=runid, quiet_h=round(quiet_h, 1))
+                    else:
+                        tmux("send-keys", "-t", f"{SESSION}:{window}", "-l", text)
+                        tmux("send-keys", "-t", f"{SESSION}:{window}", "Enter")
+                        meta["nudged_at_utc"] = iso(now)
+                        write_json(d / "meta.json", meta)
+                        append_run_log(runid, f"nudged after {quiet_h:.1f} h without writes")
+                        log_event("nudge", run=runid, quiet_h=round(quiet_h, 1))
+                elif (now - nudged) >= timedelta(minutes=NUDGE_GRACE_MIN):
+                    attempt = int(meta.get("attempt", 1)) + 1
+                    if attempt > MAX_ATTEMPTS:
+                        mark_failed(run, f"stuck at stage {run['status'].get('stage')}: nudged and still no progress after {NUDGE_GRACE_MIN:g} min, attempts exhausted")
+                        active.remove(run)
+                    else:
+                        append_run_log(runid, "restarting: stuck after nudge")
+                        start_builder(run, attempt, "stuck after nudge")
+            continue
+        # not alive
+        if last_launch and (now - last_launch).total_seconds() < LAUNCH_GRACE_S:
+            continue
+        if DEAD_CONFIRM_S > 0 and not meta.get("stopped_utc"):  # never restart on a single sighting: a false restart destroys a live session
+            seen = parse_iso(meta.get("dead_seen_utc"))
+            if not seen:
+                meta["dead_seen_utc"] = iso(now)
+                if not DRY:
+                    write_json(d / "meta.json", meta)
+                log_event("builder_not_seen", run=runid, confirm_in_s=DEAD_CONFIRM_S)
+                continue
+            if (now - seen).total_seconds() < DEAD_CONFIRM_S:
+                continue
+        attempt = int(meta.get("attempt", 0))
+        if meta.get("stopped_utc"):  # it was stopped by the STOP file, not a crash: do not burn an attempt
+            meta.pop("stopped_utc", None)
+            start_builder(run, max(attempt, 1), "resume after STOP")
+            continue
+        if last_launch and (now - last_launch) >= timedelta(hours=HEALTHY_RUN_H):
+            attempt = 0
+        if attempt >= MAX_ATTEMPTS:
+            mark_failed(run, f"the builder exited {attempt} times without DONE (stage {run['status'].get('stage')})")
+            active.remove(run)
+            continue
+        start_builder(run, attempt + 1, "builder process gone without DONE" if win else "window missing")
+    return active
+
+
+def alerts_state(g, runs):
+    alerts = []
+    if g["needs_login"]:
+        alerts.append("YouTube sign-in expired (yt-automation/NEEDS_LOGIN exists). New builders are not started; running ones wait at their upload step. "
+                      "The owner must run: ssh -L 6080:localhost:6080 tgdev@<vm>, then ~/hermes-run/bin/yt-login.sh in that session, open http://localhost:6080/vnc.html?autoconnect=true&resize=scale "
+                      "(password in ~/hermes-run/vnc-password.txt) and sign in to Studio. Never type the password for the robot.")
+    cutoff = time.time() - 24 * 3600
+    failed = [r for r in runs if r["failed"] and run_lane(r) != "breaking" and (r["dir"] / "FAILED").stat().st_mtime >= cutoff]  # a breaking run has its own 2-attempt rule
+    if len(failed) >= FAILED_LIMIT:
+        alerts.append(f"{len(failed)} builder runs FAILED within 24 h ({', '.join(r['id'] for r in failed)}): no new builders are started. Read each runs/<id>/REASON.txt and LOG.md; "
+                      f"the block lifts by itself 24 h after the older failure, or move the FAILED files away.")
+    if not g["disk_ok"]:
+        alerts.append(f"disk free {g['disk_gb']} GB < {MIN_DISK_GB:g} GB: no new builders until housekeeping or the owner frees space.")
+    return alerts
+
+
+@guarded("alerts")
+def write_alerts(alerts):
+    p = DAILY / "ALERT.md"
+    if DRY:
+        for a in alerts:
+            log_event("would_alert", alert=a[:160])
+        return
+    if alerts:
+        body = f"# ALERT ({ist(now_utc(), '%a %d %b %H:%M')} IST)\n\n" + "\n".join(f"- {a}" for a in alerts) + "\n"
+        old = p.read_text() if p.exists() else ""
+        if re.sub(r"^# ALERT.*\n", "", old) != re.sub(r"^# ALERT.*\n", "", body):
+            log_event("alert", alerts=[a[:200] for a in alerts])
+        p.write_text(body)
+    elif p.exists():
+        (DAILY / "alerts").mkdir(exist_ok=True)
+        os.replace(p, DAILY / "alerts" / f"ALERT-cleared-{now_utc():%Y%m%d-%H%M%S}.md")
+        log_event("alert_cleared")
+
+
+def runway():
+    rc, out = sh([PY, str(BIN / "next_pair_slots.py"), "--runway"])
+    try:
+        return json.loads(out.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        raise RuntimeError(f"next_pair_slots --runway failed: {out.strip()[:200]}")
+
+
+def launch_plan(g, active, alerts, force=0):
+    """How many new builders to start now (pure: no side effects)."""
+    if g["pause"] or g["stop"]:
+        return 0, "PAUSE" if g["pause"] else "STOP"
+    if g["needs_login"]:
+        return 0, "NEEDS_LOGIN"
+    if any("FAILED within 24 h" in a for a in alerts):
+        return 0, "2 failed runs in 24 h"
+    if not g["disk_ok"]:
+        return 0, f"disk {g['disk_gb']} GB"
+    rw = runway()
+    taken, running = rw["taken_pairs_ahead"], len([r for r in active if run_lane(r) != "breaking"])  # the breaking lane is outside DAILY_MAX_PARALLEL
+    n = 0
+    mem = g["mem_gb"]
+    while running + n < MAX_PARALLEL and (taken + running + n < TARGET or n < force) and mem - 3.0 * n >= MIN_MEM_GB:
+        n += 1
+    if n == 0:
+        why = (f"runway full ({taken} pairs ahead + {running} running >= {TARGET})" if taken + running >= TARGET else
+               f"{running} builders running (max {MAX_PARALLEL})" if running >= MAX_PARALLEL else f"MemAvailable {mem} GB < {MIN_MEM_GB:g}")
+        return 0, why
+    return n, f"{taken} pairs ahead + {running} running < {TARGET}"
+
+
+@guarded("launch")
+def launch_new(n, g):
+    created = []
+    ist_now = now_utc().astimezone(IST)
+    existing = {d.name for d in RUNS.iterdir()} if RUNS.exists() else set()
+    for i in range(1, n + 1):
+        k = i
+        while True:
+            runid = f"r{ist_now:%Y%m%d-%H%M}-{k}"
+            if runid not in existing:
+                break
+            k += 1
+        existing.add(runid)
+        d = RUNS / runid
+        meta = {"runid": runid, "created_utc": iso(now_utc()), "attempt": 0, "history": []}
+        if DRY:
+            log_event("would_launch_run", run=runid)
+            continue
+        d.mkdir(parents=True, exist_ok=True)
+        write_json(d / "meta.json", meta)
+        (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created\n")
+        write_json(d / "STATUS.json", {"runid": runid, "stage": "launching", "updated": iso(now_utc()), "episodes": []})
+        run = {"id": runid, "dir": d, "meta": meta, "status": {}, "done": False, "failed": False}
+        start_builder(run, 1, "new run")
+        created.append(runid)
+    return created
+
+
+# ---- trend scan and auto-priority --------------------------------------------------------------------------------------------------
+@guarded("trends")
+def trend_phase(runs):
+    """Every TREND_EVERY_H hours (the first time right away) run bin/trend_scan.py (timeout TREND_TIMEOUT_S), then derive an auto-priority from it.
+    DAILY_NO_TREND=1 switches the whole phase off (the sandboxed tests do: no network there)."""
+    if os.environ.get("DAILY_NO_TREND") == "1":
+        return None
+    p = DAILY / "trends.json"
+    age_h = (time.time() - p.stat().st_mtime) / 3600 if p.exists() else 1e9
+    if age_h >= TREND_EVERY_H:
+        if DRY:
+            log_event("would_trend_scan", age_h=round(min(age_h, 9999), 1))
+        else:
+            t0 = time.time()
+            rc, _out = sh([PY, str(BIN / "trend_scan.py")], timeout=TREND_TIMEOUT_S)
+            d = read_json(p, {}) or {}
+            cands = d.get("candidates") or []
+            log_event("trend_scan", rc=rc, ok=d.get("ok"), stale=bool(d.get("stale")), candidates=len(cands), top=(cands[0].get("repo") if cands else None),
+                      top_breaking=bool(cands and cands[0].get("breaking")), secs=round(time.time() - t0, 1), errors=(d.get("errors") or [])[:3])
+    return auto_priority(runs)
+
+
+def auto_priority(runs):
+    """Append an OPEN entry (auto: true, with the numbers) to PRIORITY-TOPICS.md when the TOP candidate of a fresh scan meets a BREAKING threshold, no entry is OPEN, no breaking
+    run started in the last 24 h and daily/NO-TREND-AUTO does not exist. The builder still applies every refusal rule and may SKIP the entry."""
+    if PRIO is None or (DAILY / "NO-TREND-AUTO").exists():
+        return None
+    d = read_json(DAILY / "trends.json", {}) or {}
+    gen = parse_iso(d.get("generated_utc"))
+    now = now_utc()
+    if not d.get("ok") or d.get("stale") or not gen or (now - gen) > timedelta(hours=TREND_MAX_AGE_H):
+        return None
+    cands = d.get("candidates") or []
+    if not cands or not cands[0].get("breaking"):
+        return None
+    top = cands[0]
+    entries = PRIO.read_entries()
+    if any(e["state"] == "OPEN" for e in entries) or any(e["repo"].lower() == top["repo"].lower() for e in entries):
+        return None
+    for r in runs:
+        if run_lane(r) == "breaking":
+            first = parse_iso(r["meta"].get("first_launch_utc")) or parse_iso(r["meta"].get("created_utc"))
+            if first and (now - first) < timedelta(hours=24):
+                return None
+    if DRY:
+        log_event("would_auto_priority", repo=top["repo"], breaking=top.get("breaking"))
+        return None
+    name = top["repo"].split("/")[-1]
+    eid = PRIO.add(name=f"{name} ({top['repo']})", repo=top["repo"], category=top.get("category_hint") or "TBD", fmt="other", source=f"AUTO trend_scan of {d.get('generated_utc')} UTC",
+                   auto=True, notes=[f"why now: {'; '.join(top.get('why') or [])}", f"breaking thresholds met: {'; '.join(top['breaking'])}",
+                                     f"licence {top.get('spdx')}; score {top.get('score')}; hint: {top.get('desc', '')[:160]}",
+                                     "deadline: uploaded and verified within 14 h of the launch (hard time-box); the builder re-verifies every fact from primary sources (addendum section 7), applies every refusal rule and may SKIP this entry",
+                                     "format: the builder may use transformation when the tool allows a FAIR before/after (addendum section 5); otherwise 'why is everyone talking about it'"])
+    log_event("auto_priority", entry=eid, repo=top["repo"], breaking=top["breaking"], score=top.get("score"))
+    return eid
+
+
+# ---- breaking lane (PRIORITY-TOPICS.md) -------------------------------------------------------------------------------------------
+@guarded("breaking")
+def breaking_lane(g, runs):
+    """PRIORITY-TOPICS.md: ONE extra builder (lane breaking, outside DAILY_MAX_PARALLEL) while an entry is OPEN; a FAILED breaking run gives its entry back
+    (BREAKING_MAX_ATTEMPTS runs per entry, then SKIPPED). Returns why nothing was launched (None when nothing was waiting or a run was launched)."""
+    if PRIO is None:
+        return "priority module missing"
+    by_id = {e["id"]: e for e in PRIO.read_entries()}
+    for r in runs:
+        eid = r["meta"].get("priority_entry")
+        e = by_id.get(eid)
+        if run_lane(r) == "breaking" and r["failed"] and e and e["state"] == "CLAIMED" and e["arg"] == r["id"]:
+            tries = sum(1 for x in runs if run_lane(x) == "breaking" and x["meta"].get("priority_entry") == eid and x["failed"])
+            try:
+                reason = (r["dir"] / "REASON.txt").read_text().strip().splitlines()[0][:160]
+            except (OSError, IndexError):
+                reason = "the run failed"
+            if DRY:
+                log_event("would_reopen_entry", entry=eid, run=r["id"], tries=tries)
+            elif tries < BREAKING_MAX_ATTEMPTS:
+                PRIO.reopen(eid, f"run {r['id']} FAILED ({reason}); attempt {tries + 1} of {BREAKING_MAX_ATTEMPTS} follows")
+                log_event("breaking_reopen", entry=eid, run=r["id"], tries=tries)
+            else:
+                PRIO.skip(eid, f"{reason} (the run failed {tries} times)")
+                log_event("breaking_skipped", entry=eid, run=r["id"], tries=tries)
+    open_entries = [e for e in PRIO.read_entries() if e["state"] == "OPEN"]
+    if not open_entries:
+        return None
+    if g["pause"] or g["stop"]:
+        return "PAUSE" if g["pause"] else "STOP"
+    if g["needs_login"]:
+        return "NEEDS_LOGIN"
+    if any(run_lane(r) == "breaking" and not (r["done"] or r["failed"]) for r in runs):
+        return "a breaking run is alive"
+    if g["mem_gb"] < BREAKING_MIN_MEM_GB:
+        return f"MemAvailable {g['mem_gb']} GB < {BREAKING_MIN_MEM_GB:g}"
+    if not g["disk_ok"]:
+        return f"disk {g['disk_gb']} GB"
+    e = open_entries[0]
+    existing = {d.name for d in RUNS.iterdir()} if RUNS.exists() else set()
+    ist_now = now_utc().astimezone(IST)
+    k = 1
+    while f"r{ist_now:%Y%m%d-%H%M}-{k}" in existing:
+        k += 1
+    runid = f"r{ist_now:%Y%m%d-%H%M}-{k}"
+    tries = sum(1 for x in runs if run_lane(x) == "breaking" and x["meta"].get("priority_entry") == e["id"])
+    if DRY:
+        log_event("would_launch_breaking", entry=e["id"], run=runid, name=e["name"])
+        return None
+    ok, msg = PRIO.claim(e["id"], runid)
+    if not ok:
+        return f"claim of {e['id']} refused: {msg}"
+    d = RUNS / runid
+    meta = {"runid": runid, "created_utc": iso(now_utc()), "attempt": 0, "history": [], "lane": "breaking", "priority_entry": e["id"], "timebox_h": BREAKING_TIMEBOX_H}
+    d.mkdir(parents=True, exist_ok=True)
+    write_json(d / "meta.json", meta)
+    (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created: lane breaking, priority entry {e['id']} ({e['name']}), attempt {tries + 1} for this entry\n")
+    write_json(d / "STATUS.json", {"runid": runid, "stage": "launching", "updated": iso(now_utc()), "episodes": [], "lane": "breaking", "priority_entry": e["id"]})
+    run = {"id": runid, "dir": d, "meta": meta, "status": {}, "done": False, "failed": False}
+    ok = start_builder(run, 1, f"breaking lane, entry {e['id']}")
+    log_event("launch_breaking", entry=e["id"], name=e["name"], run=runid, attempt_for_entry=tries + 1, mem_gb=g["mem_gb"], disk_gb=g["disk_gb"], ok=ok)
+    return None
+
+
+# ---- housekeeping -----------------------------------------------------------------------------------------------------------------
+def dir_size(p: Path):
+    total = 0
+    for dp, dn, fn in os.walk(p):
+        for f in fn:
+            try:
+                total += os.lstat(os.path.join(dp, f)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def pid_alive(s):
+    return str(s).isdigit() and Path(f"/proc/{s}").exists()
+
+
+def old_builder_sessions(done_at):
+    """Copilot transcripts (<state>/<session-id>/) of pair-builder runs that finished (DONE/FAILED) more than SESSION_KEEP_DAYS ago. A directory qualifies only when its
+    OWN first user message says 'You are pair builder <RUNID> for the Tool Man' for such a run, so the owner's other agents (Tailgate, Beekeeper, this agent) can never match;
+    a session whose process is still alive is skipped. Returns [(dir, bytes)]."""
+    out = []
+    if not COPILOT_STATE.is_dir():
+        return out
+    limit = time.time() - SESSION_KEEP_DAYS * 86400
+    for d in COPILOT_STATE.iterdir():
+        try:
+            ev = d / "events.jsonl"
+            if not d.is_dir() or not ev.is_file() or max(d.stat().st_mtime, ev.stat().st_mtime) > limit:
+                continue
+            with open(ev, "rb") as f:
+                m = BUILDER_PROMPT.search(f.read(65536))
+            if not m or done_at.get(m.group(1).decode(), time.time()) > limit:
+                continue
+            if any(pid_alive(lock.name.split(".")[1]) for lock in d.glob("inuse.*.lock")):
+                continue
+            out.append((d, dir_size(d)))
+        except OSError:
+            continue
+    return out
+
+
+@guarded("housekeeping")
+def housekeeping():
+    import sqlite3
+    freed, items = 0, []
+    now = now_utc()
+    db = YT / "state.db"
+    if not db.exists():
+        return {"freed_mb": 0, "items": []}
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)
+    jobs = con.execute("SELECT id, status, publish_at, hints_json FROM jobs").fetchall()
+    con.close()
+    by_title = {}
+    for jid, status, pa, hints in jobs:
+        mj = read_json(YT / "work" / jid / "metadata.json") or {}
+        if mj.get("title"):
+            by_title[mj["title"].strip()] = (jid, status, parse_iso(pa), hints)
+    active_eps = set()
+    for r in list_runs():
+        if not (r["done"] or r["failed"]):
+            active_eps.update(run_episodes(r))
+    for ep in sorted((KIT / "episodes").iterdir()) if (KIT / "episodes").exists() else []:
+        if ep.name in active_eps:
+            continue
+        meta = None
+        for name in ("metadata.upload.json", "metadata.json"):
+            meta = read_json(ep / "publish" / name)
+            if meta:
+                break
+        if not meta:
+            continue
+        job = by_title.get(meta.get("title", "").strip())
+        if not job or job[1] != "done" or not job[2] or now - job[2] < timedelta(hours=36):
+            continue
+        targets = [ep / "out/picture_parts", ep / "frames"] + sorted((ep / "out").glob("final_v*.mp4")) + sorted((ep / "out").glob("picture_v*.mp4"))
+        for t in targets:
+            if t.exists():
+                size = dir_size(t) if t.is_dir() else t.stat().st_size
+                items.append((str(t.relative_to(HOME)), size))
+                freed += size
+                if not DRY:
+                    shutil.rmtree(t, ignore_errors=True) if t.is_dir() else t.unlink(missing_ok=True)
+    for jid, status, pa, hints in jobs:  # ytauto work copies: done, verified Public, > 7 days old
+        w = YT / "work" / jid
+        pa_dt = parse_iso(pa)
+        if status != "done" or not w.exists() or not pa_dt or now - pa_dt < timedelta(days=7):
+            continue
+        try:
+            ver = (json.loads(hints or "{}").get("_verify") or {}).get("state")
+        except ValueError:
+            ver = None
+        if ver != "Public":
+            continue
+        size = dir_size(w)
+        items.append((str(w.relative_to(HOME)), size))
+        freed += size
+        if not DRY:
+            shutil.rmtree(w, ignore_errors=True)
+    # stale review/log leftovers (all inside ~/hermes-run or /tmp with our prefixes): copilot logs > 14 d, stills_keep > 7 d, st_* temp stills > 2 d, the research cache > 3 d
+    stale = [(HOME / "copilot-logs", 14, False), (HOME / "logs/stills_keep", 7, True), (HOME / "daily/cache", 3, False), (HOME / "logs/view", 3, False)]
+    for base, days, dirs_only in stale:
+        if not base.exists():
+            continue
+        for p in base.iterdir():
+            try:
+                if p.name.startswith(("_", ".")) or time.time() - p.stat().st_mtime < days * 86400 or (dirs_only and not p.is_dir()):
+                    continue
+                size = dir_size(p) if p.is_dir() else p.stat().st_size
+                items.append((str(p.relative_to(HOME)), size))
+                freed += size
+                if not DRY:
+                    shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+            except OSError:
+                continue
+    for p in TMP.glob("st_*"):
+        try:
+            if p.is_dir() and time.time() - p.stat().st_mtime > 2 * 86400:
+                size = dir_size(p)
+                items.append((str(p), size))
+                freed += size
+                if not DRY:
+                    shutil.rmtree(p, ignore_errors=True)
+        except OSError:
+            continue
+    done_at = {}
+    for r in list_runs():
+        for flag in ("DONE", "FAILED"):
+            try:
+                done_at[r["id"]] = (r["dir"] / flag).stat().st_mtime
+            except OSError:
+                pass
+    for d, size in old_builder_sessions(done_at):
+        items.append((str(d), size))
+        freed += size
+        if not DRY:
+            shutil.rmtree(d, ignore_errors=True)
+    if items:
+        log_event("housekeeping", freed_mb=round(freed / 1e6), items=[f"{p} ({s // 1000000} MB)" for p, s in items][:12], count=len(items))
+    return {"freed_mb": round(freed / 1e6), "items": len(items)}
+
+
+OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
+OWNER_SKIP = re.compile(r"(none|n/a|nothing|no)\b", re.I)
+
+
+@guarded("owner_todo")
+def owner_todo(runs):
+    """daily/OWNER-TODO.md (regenerated every pass): what only the owner can do. Two sources: the 'OWNER ACTION: <text>' lines the builders write into their LOG.md (for example a courtesy
+    e-mail a licence asks for) and the standing Studio chores of every finished pair (listed for 14 days). A run id written into daily/OWNER-TODO.done hides that run. Returns the item count."""
+    try:
+        acked = {l.strip() for l in (DAILY / "OWNER-TODO.done").read_text().splitlines() if l.strip() and not l.startswith("#")}
+    except OSError:
+        acked = set()
+    now = now_utc()
+    blocks, total = [], 0
+    for r in runs:
+        if r["id"] in acked or r["failed"]:
+            continue
+        st = r["status"]
+        items = []
+        try:
+            for line in (r["dir"] / "LOG.md").read_text().splitlines():
+                m = OWNER_RE.search(line)
+                text = m.group(1).strip() if m else ""
+                if text and not OWNER_SKIP.match(text) and text not in items:
+                    items.append(text)
+        except OSError:
+            pass
+        urls, slots = st.get("urls") or {}, st.get("slots") or {}
+        if r["done"]:
+            if now - (parse_iso(r["meta"].get("done_seen")) or now) > timedelta(days=14):
+                continue
+            items.append("In Studio set the Short's \"Related video\" to the video; once the video is public pin the comment from its episode's publish/pinned_comment.txt; play both once (nobody can listen to audio on this VM).")
+        if not items:
+            continue
+        topic = (st.get("topic") or {}).get("name") or r["id"]
+        head = f"## {topic} ({r['id']}, {'DONE' if r['done'] else 'still building'})"
+        if urls.get("video") or urls.get("short"):
+            head += f"\nvideo {urls.get('video', '-')} at {slots.get('video_at', '?')} IST; Short {urls.get('short', '-')} at {slots.get('short_at', '?')} IST; episodes {', '.join(run_episodes(r)) or '-'}"
+        blocks.append(head + "\n" + "\n".join(f"- {i}" for i in items))
+        total += len(items)
+    if not DRY:
+        body = ["# Owner to-do: written by the supervisor every 10 minutes from the runs; do not edit.",
+                "Done with a run? Append its id (one per line) to ~/hermes-run/daily/OWNER-TODO.done and it disappears from here.", ""]
+        (DAILY / "OWNER-TODO.md").write_text("\n".join(body + (blocks or ["Nothing open."])) + "\n")
+    return total
+
+
+# ---- reporting --------------------------------------------------------------------------------------------------------------------
+def tail_events(n=10):
+    p = DAILY / "supervisor.log"
+    try:
+        lines = p.read_text().splitlines()[-n:]
+    except OSError:
+        return []
+    out = []
+    for l in lines:
+        try:
+            r = json.loads(l)
+            extra = {k: v for k, v in r.items() if k not in ("ts", "event", "trace")}
+            out.append(f"{ist(parse_iso(r['ts']), '%a %H:%M')}  {r['event']}  {json.dumps(extra, ensure_ascii=False)[:170]}")
+        except (ValueError, KeyError, TypeError):
+            continue
+    return out
+
+
+def port_up(port):
+    rc, out = sh(["ss", "-ltn"])
+    return f":{port} " in out
+
+
+@guarded("report")
+def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=None, breaking=None):
+    now = now_utc()
+    rc, table = sh([PY, str(BIN / "next_pair_slots.py"), "--table", "8"])
+    lines = [f"# Tool Man daily factory: status ({ist(now, '%a %d %b %Y %H:%M')} IST)", ""]
+    if alerts:
+        lines += ["## ALERTS", *[f"- {a}" for a in alerts], ""]
+    flags = [f for f in ("PAUSE", "STOP") if g[f.lower()]]
+    lines += [f"Controls: {', '.join(flags) + ' present' if flags else 'running normally (touch daily/PAUSE to pause, daily/STOP to stop the builders)'}",
+              f"Launch decision this pass: {plan[0]} new builder(s): {plan[1]}", ""]
+    if todo:
+        lines += [f"Owner to-do: {todo} open item(s), see ~/hermes-run/daily/OWNER-TODO.md", ""]
+    lines += ["## Runway (slots are IST; pair A = video 14:00 + Short 16:00, pair B = video 20:00 + Short 22:00)",
+              f"taken pairs ahead: {rw.get('taken_pairs_ahead') if rw else '?'}   target {TARGET}   first free pair: {json.dumps((rw or {}).get('first_free'))}", "```", table.strip(), "```", ""]
+    lines += ["## Builders"]
+    shown = False
+    for r in runs:
+        st, meta = r["status"], r["meta"]
+        state = "DONE" if r["done"] else "FAILED" if r["failed"] else "running"
+        if state != "running" and (now - (parse_iso(meta.get("created_utc")) or now)) > timedelta(days=2):
+            continue
+        shown = True
+        win = windows.get(f"pair-{r['id']}")
+        alive = bool(win and builder_pid(r["id"], win["pane_pid"], procs))
+        act = last_activity(r) if state == "running" else 0
+        topic = (st.get("topic") or {}).get("name", "-")
+        first = parse_iso(meta.get("first_launch_utc"))
+        age = f"{(now - first).total_seconds() / 3600:.1f} h" if first else "-"
+        quiet = f"{(time.time() - act) / 60:.0f} min ago" if act else "-"
+        lines.append(f"- {r['id']}  {state}  alive={'yes' if alive else 'no'}  attempt {meta.get('attempt')}  age {age}  stage: {st.get('stage')}  topic: {topic}  last write: {quiet}"
+                     + (f"  REASON: {(r['dir'] / 'REASON.txt').read_text().strip()[:140]}" if r["failed"] and (r["dir"] / "REASON.txt").exists() else ""))
+    if not shown:
+        lines.append("- none")
+    lines += ["", "## Scheduled by the factory (newest last)"]
+    try:
+        pubs = [t for t in json.loads(sh([PY, str(BIN / "topic_claim.py"), "list", "--json"])[1]) if t.get("published")][-8:]
+    except ValueError:
+        pubs = []
+    for t in pubs:
+        pub = t["published"]
+        lines.append(f"- {t['name']} ({t.get('category')}): video {pub.get('video_url')} at {pub.get('video_at')} IST; Short {pub.get('short_url')} at {pub.get('short_at')} IST")
+    if not pubs:
+        lines.append("- nothing yet (the first pair is still being built)")
+    lines += ["", "## Priority entries (PRIORITY-TOPICS.md) and the breaking lane"]
+    try:
+        ents = PRIO.read_entries() if PRIO else []
+    except Exception:  # noqa: BLE001 - a status page never fails the pass
+        ents = []
+    for e in ents[-6:]:
+        lines.append(f"- {e['id']}  {e['status']}  {e['name']}  [{e['lane']} / {e['format']} / {e['category']}]" + ("  (auto)" if e.get("auto") else ""))
+    if not ents:
+        lines.append("- no entries")
+    tr = read_json(DAILY / "trends.json", {}) or {}
+    if tr.get("candidates"):
+        top = tr["candidates"][0]
+        lines.append(f"- trend scan {str(tr.get('generated_utc', '?'))[:16]}Z{' (stale)' if tr.get('stale') else ''}: top {top.get('repo')} score {top.get('score')}"
+                     + (f" BREAKING ({'; '.join(top['breaking'])})" if top.get("breaking") else ""))
+    elif tr:
+        lines.append(f"- trend scan {str(tr.get('generated_utc', '?'))[:16]}Z found nothing: {'; '.join((tr.get('errors') or [])[:3])}")
+    rcq, outq = sh([sys.executable, str(BIN / "topic_claim.py"), "quota"], timeout=20)
+    try:
+        q = json.loads(outq) if rcq == 0 else None
+    except ValueError:
+        q = None
+    if q:
+        lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
+                     f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO") if (DAILY / n).exists()]
+    if switches:
+        lines.append(f"- kill switches set: {', '.join(switches)}")
+    live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
+    for r in live_b:
+        first = parse_iso(r["meta"].get("first_launch_utc"))
+        lines.append(f"- breaking run {r['id']} for {r['meta'].get('priority_entry')}: stage {r['status'].get('stage')}, age {((now - first).total_seconds() / 3600 if first else 0):.1f} h of {BREAKING_TIMEBOX_H:g} h")
+    if breaking:
+        lines.append(f"- breaking lane waiting: {breaking}")
+    lines += ["", "## Last events", *[f"- {e}" for e in tail_events(10)], ""]
+    lines += ["## Machine", f"MemAvailable {g['mem_gb']} GB (min {MIN_MEM_GB:g}), disk free {g['disk_gb']} GB (min {MIN_DISK_GB:g}), load {g['load1']}",
+              f"services: {json.dumps(services)}; Tailgate :5173 {'up' if port_up(5173) else 'DOWN'}, :8000 {'up' if port_up(8000) else 'DOWN'}; "
+              f"tmux sessions tailgate/beekeeper {'up' if tmux('has-session', '-t', 'tailgate')[0] == 0 else 'n/a'}/{'up' if tmux('has-session', '-t', 'beekeeper')[0] == 0 else 'n/a'}",
+              f"housekeeping: {json.dumps(hk)}", "", f"errors this pass: {ERRORS or 'none'}"]
+    if DRY:
+        print("\n".join(lines))
+        return
+    (DAILY / "STATUS.md").write_text("\n".join(lines) + "\n")
+    write_json(DAILY / "heartbeat.json", {"ts": iso(now), "pid": os.getpid(), "runs_active": sum(1 for r in runs if not (r["done"] or r["failed"])),
+                                          "taken_pairs_ahead": (rw or {}).get("taken_pairs_ahead"), "mem_gb": g["mem_gb"], "disk_gb": g["disk_gb"], "errors": ERRORS,
+                                          "last_no_launch": plan[1] if plan[0] == 0 else None, "last_breaking_block": breaking})
+
+
+# ---- main -------------------------------------------------------------------------------------------------------------------------
+def main():
+    global DRY
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--once", action="store_true")
+    ap.add_argument("--force-launch", type=int, default=0)
+    ap.add_argument("--no-housekeeping", action="store_true")
+    a = ap.parse_args()
+    DRY = a.dry_run
+    DAILY.mkdir(parents=True, exist_ok=True)
+    RUNS.mkdir(parents=True, exist_ok=True)
+    lockf = open(DAILY / ".supervisor.run.lock", "a+")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("another supervisor pass is running; exiting")
+        return 0
+    g = guards()
+    services = ensure_services() or {}
+    windows = tmux_windows()
+    procs = proc_table()
+    active = handle_runs(g, windows, procs) or []
+    janitor(windows, procs)
+    if g["mem_gb"] < LOW_MEM_GB:  # below 5 GB: idle helper windows go first (never the owner's agents, never a pair-* builder)
+        log_event("low_memory", mem_gb=g["mem_gb"])
+        janitor(windows, procs, limit_h=LOW_MEM_IDLE_MIN / 60)
+    runs = list_runs()
+    alerts = alerts_state(g, runs)
+    write_alerts(alerts)
+    prev = read_json(DAILY / "heartbeat.json", {}) or {}
+    trend_phase(runs)  # may append an auto-priority entry that the breaking lane below launches in the same pass
+    blocked = breaking_lane(g, runs)
+    if blocked and prev.get("last_breaking_block") != blocked:
+        log_event("breaking_blocked", why=blocked)
+    runs = list_runs()
+    windows = tmux_windows()
+    plan = (0, "error")
+    rw = None
+    try:
+        rw = runway()
+        plan = launch_plan(g, active, alerts, force=a.force_launch)
+    except Exception as exc:  # noqa: BLE001
+        ERRORS.append(f"launch_plan: {exc}")
+        log_event("error", phase="launch_plan", error=str(exc))
+    if plan[0] > 0:
+        log_event("launch_decision", n=plan[0], why=plan[1], mem_gb=g["mem_gb"], disk_gb=g["disk_gb"])
+        launch_new(plan[0], g)
+        windows = tmux_windows()
+        runs = list_runs()
+    elif prev.get("last_no_launch") != plan[1]:
+        log_event("no_launch", why=plan[1])
+    hk = {"skipped": True}
+    if not a.no_housekeeping:
+        hk = housekeeping() or {"error": True}
+    todo = owner_todo(runs)
+    write_status(g, runs, services, rw, plan, alerts, hk, windows, proc_table(), todo, blocked)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception:  # noqa: BLE001 - the supervisor must never crash cron
+        try:
+            DAILY.mkdir(parents=True, exist_ok=True)
+            with open(DAILY / "supervisor.log", "a") as f:
+                f.write(json.dumps({"ts": iso(now_utc()), "event": "fatal", "trace": traceback.format_exc()[-2000:]}) + "\n")
+        except OSError:
+            pass
+        sys.exit(0)

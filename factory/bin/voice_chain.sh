@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# voice_chain.sh <episode>...: Kokoro TTS (checked by Whisper) -> forced alignment -> audio data. audio_vo.py masters the voice first
+# (episode.json "voice": {"master": ...}, on by default; analysis/master_vo.py), so the finished voiceover.wav/.mp3 are the mastered voice.
+# One voice job at a time machine-wide: every episode runs under ~/hermes-run/.tts.lock (flock), nice 10, cores 0..nproc-2 ($TTS_CORES).
+# Wrapping this script in `flock ~/hermes-run/.tts.lock ...` is harmless: a lock this shell already holds is not taken again.
+# Usage: voice_chain.sh 2026-12-21-liquidglass [more episodes]
+cd ~/hermes-run/Hermes/Motion_as_kit || exit 1
+LOCK=~/hermes-run/.tts.lock
+N=$(nproc); CORES="${TTS_CORES:-0-$((N-2))}"
+PY=~/hermes-run/venv-media/bin/python
+NI=$(nice); ADJ=$((10 - NI)); [ "$ADJ" -lt 0 ] && ADJ=0   # absolute niceness 10 (a nice-10 shell stays at 10 instead of 19)
+LOGS=~/hermes-run/batch/logs
+mkdir -p "$LOGS"
+
+holds_lock() {  # true when this shell already holds the lock (flock(1) above it, a 9>lock redirection): taking it again would wait for ourselves
+  local ino
+  ino=$(stat -c %i "$LOCK" 2>/dev/null) || return 1
+  grep -hs '^lock:' /proc/$$/fdinfo/* 2>/dev/null | grep -v -- '->' | grep -q "FLOCK.*:${ino} "
+}
+
+steps() {
+  local ep=$1
+  echo "=== $ep running $(date -Is)"
+  export EPISODE=$ep KOKORO_THREADS=3
+  taskset -c "$CORES" nice -n $ADJ $PY analysis/tts_kokoro.py 2>&1 | tail -45
+  taskset -c "$CORES" nice -n $ADJ $PY analysis/align_vo.py > "$LOGS/align_$ep.log" 2>&1 && echo "aligned" || { echo "ALIGN FAILED"; tail -5 "$LOGS/align_$ep.log"; }
+  taskset -c "$CORES" nice -n $ADJ $PY analysis/audio_vo.py 2>&1 | tail -4
+}
+
+for ep in "$@"; do
+  echo "=== $ep $(date -Is) (waiting for the TTS lock if another voice job runs)"
+  if holds_lock; then
+    steps "$ep"
+  else
+    (
+      flock -w 7200 9 || { echo "could not get the TTS lock"; exit 1; }
+      steps "$ep"
+    ) 9>"$LOCK"
+  fi
+done
+echo "[chain done] $(date -Is)"

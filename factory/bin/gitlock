@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""gitlock: the ONLY way daily pair builders touch git (stdlib only). One shared working tree, one branch (`daily`), several builders:
+every call takes `flock ~/hermes-run/.git.lock`, nothing is ever pushed, the branch is never switched.
+
+  gitlock commit -m "message" -- path [path ...]   stage ONLY those paths and commit ONLY them (other builders' staged files stay out);
+                                                  adds the Co-authored-by trailer (and Run-Id: $PAIR_RUNID, and the lines of $GITLOCK_TRAILERS); refuses media, out/, work/ and files > 3 MB
+  gitlock status | diff | log | show | ls-files | rev-parse | check-ignore | blame | grep | cat-file | branch (list only)   read-only passthrough
+Anything else (push, checkout, switch, reset, clean, stash, rebase, merge, restore, rm, remote, config ...) is refused.
+"""
+import fcntl, os, subprocess, sys, tempfile
+from pathlib import Path
+
+HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
+REPO = Path(os.environ.get("GITLOCK_REPO") or (HOME / "Hermes"))
+LOCK = HOME / ".git.lock"
+BRANCH = os.environ.get("GITLOCK_BRANCH", "daily")
+READ_ONLY = {"status", "diff", "log", "show", "ls-files", "rev-parse", "check-ignore", "blame", "grep", "cat-file", "shortlog", "describe"}
+MEDIA = {".mp4", ".mov", ".wav", ".mp3", ".flac", ".onnx", ".safetensors", ".bin", ".zip", ".gz", ".npy", ".gif", ".mkv", ".webm"}
+MAX_BYTES = 3 * 1024 * 1024
+TRAILER = "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+
+
+def git(*args, check=False, capture=True):
+    p = subprocess.run(["git", "-C", str(REPO), *args], capture_output=capture, text=True)
+    if check and p.returncode:
+        sys.exit(f"gitlock: git {' '.join(args)} failed: {(p.stderr or p.stdout).strip()}")
+    return p
+
+
+def refuse(msg):
+    print(f"gitlock: refused: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def check_paths(paths):
+    root = REPO.resolve()
+    clean = []
+    for p in paths:
+        q = (REPO / p).resolve() if not os.path.isabs(p) else Path(p).resolve()
+        try:
+            rel = q.relative_to(root)
+        except ValueError:
+            refuse(f"{p} is outside the repo")
+        parts = rel.parts
+        if any(x in ("out", "work", "node_modules", ".git", "img", "frames", "browser-profile") for x in parts):
+            refuse(f"{rel} is a generated/cache path (out, work, frames, img, node_modules are never committed)")
+        # the files `git add -A -- <path>` would actually stage: tracked + untracked-but-not-ignored (the repo's .gitignore already keeps out/, work/, audio wav/mp3 ... out)
+        listed = git("ls-files", "-co", "--exclude-standard", "--", str(rel)).stdout.split("\n")
+        files = [root / x for x in listed if x]
+        for f in files:
+            r = f.relative_to(root)
+            if not f.exists():
+                continue
+            if f.suffix.lower() in MEDIA and "thumbnail" not in f.name and "cover" not in f.name:
+                refuse(f"{r} looks like media ({f.suffix}) and is not git-ignored; media is never committed")
+            if f.stat().st_size > MAX_BYTES and not f.name.startswith("package-lock"):
+                refuse(f"{r} is {f.stat().st_size // 1024} KB (> 3 MB)")
+        clean.append(str(rel))
+    return clean
+
+
+def commit(argv):
+    if "-m" not in argv or "--" not in argv:
+        refuse('usage: gitlock commit -m "message" -- path [path ...]')
+    msg = argv[argv.index("-m") + 1]
+    paths = argv[argv.index("--") + 1:]
+    if not paths:
+        refuse("give at least one path after --")
+    cur = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if cur != BRANCH:
+        refuse(f"the working tree is on '{cur}', not '{BRANCH}': never switch branches; tell the producer")
+    rels = check_paths(paths)
+    git("add", "-A", "--", *rels, check=True)
+    staged = git("diff", "--cached", "--name-only", "--", *rels).stdout.split()
+    if not staged:
+        print("gitlock: nothing to commit for those paths")
+        return 0
+    body = msg.rstrip() + "\n\n"
+    run = os.environ.get("PAIR_RUNID")
+    if run:
+        body += f"Run-Id: {run}\n"
+    extra = os.environ.get("GITLOCK_TRAILERS", "").strip()  # more trailer lines for the same block (the producer's "Copilot-Session: <id>")
+    if extra:
+        body += extra + "\n"
+    body += TRAILER + "\n"
+    with tempfile.NamedTemporaryFile("w", suffix=".msg", delete=False) as f:
+        f.write(body)
+        name = f.name
+    try:
+        p = git("commit", "--only", "-q", "-F", name, "--", *rels)
+    finally:
+        os.unlink(name)
+    if p.returncode:
+        sys.exit(f"gitlock: commit failed: {(p.stderr or p.stdout).strip()}")
+    print(git("log", "-1", "--oneline").stdout.strip())
+    return 0
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = argv[0]
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "a+") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        if cmd == "commit":
+            return commit(argv[1:])
+        if cmd == "branch":
+            if any(a for a in argv[1:] if not a.startswith("-") or a in ("-d", "-D", "-m", "-M", "-c", "-C", "--delete", "--move", "--copy", "-f", "--force")):
+                refuse("branch: list only")
+            p = subprocess.run(["git", "-C", str(REPO), *argv])
+            return p.returncode
+        if cmd in READ_ONLY:
+            p = subprocess.run(["git", "-C", str(REPO), *argv])
+            return p.returncode
+    refuse(f"'git {cmd}' is not allowed for builders (only commit/status/diff/log/show/ls-files/rev-parse/check-ignore/blame/grep/cat-file/branch --list)")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
