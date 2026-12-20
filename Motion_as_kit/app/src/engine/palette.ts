@@ -202,6 +202,16 @@ const THEMES = {
     ink: '#020207', ink2: '#0B0A1C', graphite: '#3A3560', ash: '#A29DCB', bone: '#F2EEFF',
     signal: '#8B5CFF', ember: '#C9B6FF', blood: '#4B22C9', acid: '#27F1FF', halation: [0.55, 0.3, 1.0],
   },
+  // slate: slate: a chalkboard in a dark lecture hall: green-black slate, chalk white, yellow chalk for the contract, mint for the proof, red chalk for the crash (Rattle video)
+  slate: {
+    ink: '#14201D', ink2: '#1D2C28', graphite: '#4B5E58', ash: '#9DB0A8', bone: '#F1EEDF',
+    signal: '#F4C84E', ember: '#FFE49A', blood: '#FF6B5B', acid: '#8BE8C2', halation: [0.95, 0.85, 0.55],
+  },
+  // thermal: thermal: a till receipt on a dark counter: thermal-paper white, black print, red PAID stamp, proof green (Rattle Short)
+  thermal: {
+    ink: '#121314', ink2: '#1C1E20', graphite: '#5A5D60', ash: '#A3A5A2', bone: '#F2EFE7',
+    signal: '#E5392B', ember: '#FF8A5B', blood: '#A8261C', acid: '#1F8A6B', halation: [1.0, 0.55, 0.35],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
