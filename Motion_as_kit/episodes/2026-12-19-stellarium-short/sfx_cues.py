@@ -144,8 +144,8 @@ H(t(L1, "polaris") - 0.1, "lens_clink", g("lens_clink", -2), take=3, rate=0.731,
 
 # ---- 14,000 lands on the bar line, then the guide: the citation plate pops on the word "guide", the dimension line is drawn (extension lines, the line itself), "47" slams in on the next bar
 H(T["land14"] - 0.06, "rise_short", g("rise_short", 0))                                  # ends 60 ms before the landing
-H(T["land14"] - 0.015, "heavy_stamp", g("heavy_stamp", -4), rate=1.15)
-CRACK(T["land14"] - 0.015, 6, take=1)
+H(T["land14"] - 0.015, "heavy_stamp", g("heavy_stamp", -2), rate=1.15)
+CRACK(T["land14"] - 0.015, 9, take=1)
 H(T["land14"] + 0.0, "hull_knock", g("hull_knock", -3), rate=0.8, pan=0.1)
 H(T["land14"] + 0.02, "success_ding", g("success_ding", -3), take=2, rate=1.069)           # A6: the fifth of the D bar
 H(t(L2, "guide") - 0.05, "ui_swipe", g("ui_swipe", 2), pan=(-0.6, -0.1))                  # the GUIDE §18.8 plate (scenes/main.ts dimension(): s('guide') - 0.05)
@@ -153,8 +153,8 @@ H(T["measure0"], "paper_slide", g("paper_slide", -1), rate=0.9, pan=-0.2)
 H(T["measure0"] + 0.05, "macro_tick", g("macro_tick", 1), rate=0.9, pan=-0.2)
 H(T["measure0"] + 0.5, "ui_tick", g("ui_tick", -1), rate=1.1, pan=0.25)                  # Polaris' label opens again for the measurement
 H(T["n47"] - 0.03, "stopwatch_click", g("stopwatch_click", 1), rate=1.05)
-H(T["n47"], "thunk_stamp", g("thunk_stamp", 2), rate=0.9)
-CRACK(T["n47"], 6, take=2)
+H(T["n47"], "thunk_stamp", g("thunk_stamp", 4), rate=0.9)
+CRACK(T["n47"], 9, take=2)
 H(T["n47"] + 0.01, "lens_clink", g("lens_clink", 1), take=1, rate=0.7, pan=-0.2)           # C#7 (F# bar)
 H(T["n47"] + 0.02, "ui_confirm", g("ui_confirm", -5), take=2, rate=0.7636)                 # C#6: an octave under the clink
 H(T["n47"] + 0.04, "ui_swipe", g("ui_swipe", 0), rate=0.8, pan=(-0.6, 0.4))               # the brass glow runs along the dimension line (the hot overlay)

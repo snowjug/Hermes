@@ -42,6 +42,8 @@ GATE_PRE, GATE_MERGE = 0.10, 0.60      # the Short's pauses between its lines ar
 GATE_ATT, GATE_REL = 0.060, 0.450
 REVEALS = [15.756, 17.978, 29.089]   # the bar lines of the 14,000 landing, the 47-degree slam and home: the duck depth shrinks to BYPASS_KEEP for 0.8 s after each (not the stamp at 20.2 nor the title at 24.644: their hits land on the words "The catch" / "Full video")
 BYPASS_KEEP, BYPASS_LEN = 0.5, 0.8
+VACUUM = [4.644, 15.756, 17.978, 24.644]   # the bar lines the music's risers run into (first drop, 14,000, 47, the final drop): the bed breathes out for VAC_LEN s just before each
+VAC_LEN, VAC_DB, VAC_FALL, VAC_RISE = 0.090, -18.0, 0.008, 0.006
 HALL = dict(rt60=1.6, pre=0.020, length=2.4, ret_db=3.0, voice_send_db=-30.0, hp=250, lp=7000)
 VOICE = None             # the Short's voice file is already mastered (HP, presence, de-ess, compressor 3:1, ceiling -1.5 dBTP; crest 14.5 dB): no extra dynamics, no EQ
 SFX_HP = 35
@@ -238,6 +240,18 @@ def curve_gain(n, pts):
     ts = np.arange(n) / SR
     db = np.interp(ts, [p[0] for p in pts], [p[1] for p in pts])
     return 10 ** (db / 20)
+
+
+def vacuum_gain(n):
+    """The pre-hit vacuum: the bed drops VAC_DB for the last VAC_LEN s before each bar-line impact (it falls in VAC_FALL, comes back in VAC_RISE), so the hit lands on a breath of air."""
+    xs, ys = [0.0], [0.0]
+    for t0 in VACUUM:
+        a, b = t0 - VAC_LEN, t0
+        xs += [a, a + VAC_FALL, b - VAC_RISE, b]
+        ys += [0.0, VAC_DB, VAC_DB, 0.0]
+    xs.append(n / SR)
+    ys.append(0.0)
+    return 10 ** (np.interp(np.arange(n) / SR, xs, ys) / 20)
 
 
 def limit(x, ceil_db, look):
@@ -440,7 +454,7 @@ def main():
     ramp[:fi] = np.linspace(0, 1, fi)
     t_ = np.linspace(0, 1, fo)
     ramp[n - fo:] = np.cos(t_ * np.pi / 2) ** 2
-    music = mraw * (gm * ramp * curve_gain(n, MUSIC["curve"]) * 10 ** (-mus_duck_db / 20))[None, :]
+    music = mraw * (gm * ramp * curve_gain(n, MUSIC["curve"]) * vacuum_gain(n) * 10 ** (-mus_duck_db / 20))[None, :]
 
     mix = np.stack([vo, vo]) + sfx_mix + music
     mix, gr = limit(mix, MASTER_CEIL_DB, 0.012)       # catches the few coherent voice+hit peaks so the final loudnorm pass stays linear
