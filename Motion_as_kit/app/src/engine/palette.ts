@@ -212,6 +212,16 @@ const THEMES = {
     ink: '#121314', ink2: '#1C1E20', graphite: '#5A5D60', ash: '#A3A5A2', bone: '#F2EFE7',
     signal: '#E5392B', ember: '#FF8A5B', blood: '#A8261C', acid: '#1F8A6B', halation: [1.0, 0.55, 0.35],
   },
+  // isocity: isometric night city on a floating baseplate: indigo ink, cool bone, cyan data packets, amber windows, mint = sandboxed/ready, red = hostile; cool bloom
+  isocity: {
+    ink: '#060A14', ink2: '#0C1426', graphite: '#1B2745', ash: '#7A88B0', bone: '#EAF0FF',
+    signal: '#3FD7FF', ember: '#FFB347', blood: '#FF4D6A', acid: '#8CFFB4', halation: [0.25, 0.65, 1.0],
+  },
+  // brutal: brutalist poster: raw concrete, black rules, hazard orange, acid-yellow pills, red stamps; warm halation
+  brutal: {
+    ink: '#0E0E0D', ink2: '#1A1A18', graphite: '#4A4944', ash: '#A29E94', bone: '#E8E4D8',
+    signal: '#FF5A1F', ember: '#FFC21A', blood: '#E5251B', acid: '#D4FF3A', halation: [1.0, 0.45, 0.15],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
