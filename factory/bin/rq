@@ -11,27 +11,32 @@
   rq show <episode>  the job file + the tail of its log
   rq cancel <episode>
   rq hold <episode> | rq release <episode>   a queued job being edited: `hold` it first (the daemon skips it), `release` it when the plate is final. NEVER edit a RUNNING episode's sources.
-  rq prio <episode> <N>   change the priority of a queued or held job in place (args, label, progress kept); a queued job with a LOWER number than the running one preempts it
+  rq prio <episode> <N>   change the priority of a queued or held job in place (args, label, progress kept); a queued job with a LOWER number than the running one preempts it (gracefully: the running parts finish first, see below)
   rq pause | resume  (queue/PAUSE: the daemon finishes nothing new while it exists; a running job continues)
   rq set-samples <episode> <N>   |   rq config   (show queue/config.json)
   rq daemon          the scheduler (run it in tmux: bin/tw rq python3 ~/hermes-run/bin/rq daemon)
 
 Output of a finished job: episodes/<episode>/out/picture.mp4 (no audio) and the job file status "done".
-The daemon uses nproc-1 cores (taskset -c 0-(n-2)), nice 10, up to 3 workers, preempts a running job when a strictly higher-priority one is queued
-(the interrupted job resumes from its finished parts), retries a failed run twice, and every 5 minutes checks that Tailgate/Beekeeper are healthy.
+The daemon uses nproc-1 cores (taskset -c 0-(n-2)), nice 10, up to 3 workers, retries a failed run twice, and every 5 minutes checks that Tailgate/Beekeeper are healthy.
+PREEMPTION is graceful: when a strictly higher-priority job is queued, the running render is asked to DRAIN (the file <episode>/out/picture_parts/.drain, honoured by
+render-node.mjs): the parts that are rendering finish, no new part starts, the render exits with code 75 and the job goes back to "queued" with all its finished parts
+(it resumes from them later). Only when the render has not stopped after config "drain_max_min" minutes (default 45) is it killed, and the parts that were in flight are lost.
+If the urgent job disappears meanwhile (cancelled, held, re-prioritised) the drain is withdrawn and the render carries on. A render started by an older render-node.mjs that
+does not know the flag simply runs into that timeout.
 """
 import argparse, json, os, re, signal, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path.home()
 Q = HOME / "hermes-run/queue"
+POLL_S = float(os.environ.get("RQ_POLL_S", 10))  # the daemon's loop interval (tests use a short one)
 JOBS = Q / "jobs"
 LOGS = HOME / "hermes-run/logs/rq"
 KIT = HOME / "hermes-run/Hermes/Motion_as_kit"
 APP = KIT / "app"
 CFG = Q / "config.json"
 DEFAULT_CFG = {"samples": {}, "default_samples": 4, "short_samples": 4, "min_samples": 2, "workers": 3, "crf": "18", "preset": "veryfast", "tune": "none",
-               "part_sec": 5, "reserve_cores": 1, "allow_map": True}
+               "part_sec": 5, "reserve_cores": 1, "allow_map": True, "drain_max_min": 45}
 PRIO = {"deskdive": 10, "argus": 20, "liquidglass": 30, "cloudlab": 40}
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%S%z")
@@ -182,9 +187,21 @@ def kill_group(proc, why):
         except ProcessLookupError: pass
     print(f"[{now()}] stopped render ({why})", flush=True)
 
+def drain_file(ep): return KIT / "episodes" / ep / "out/picture_parts/.drain"
+
+def drain_set(ep):
+    """ask the render of this episode to stop gracefully (render-node.mjs checks the file before it starts a part)"""
+    f = drain_file(ep)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(now())
+
+def drain_clear(ep):
+    try: drain_file(ep).unlink()
+    except FileNotFoundError: pass
+
 def cmd_daemon(_):
     JOBS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True)
-    cur = None; proc = None; logf = None; last_health = 0; logpos = 0
+    cur = None; proc = None; logf = None; last_health = 0; logpos = 0; drain_since = None
     print(f"[{now()}] rq daemon up; nproc {os.cpu_count()}", flush=True)
     for j in all_jobs():                                   # a render that outlived an earlier daemon: adopt it, or requeue it
         if j["status"] == "running":
@@ -228,19 +245,38 @@ def cmd_daemon(_):
                 pass
             if rc is None:
                 if j["status"] == "cancelled":
+                    drain_clear(cur); drain_since = None
                     kill_group(proc, "cancelled"); proc = None; cur = None; continue
                 better = [x for x in all_jobs() if x["status"] == "queued" and x["prio"] < j["prio"]]
                 if better and not (Q / "PAUSE").exists():
-                    kill_group(proc, f"preempted by {sorted(better, key=lambda x: x['prio'])[0]['episode']}")
-                    j = load(cur); j["status"] = "queued"; j["note"] = "preempted " + now(); save(j)
-                    proc = None; cur = None
-                    continue
+                    best = sorted(better, key=lambda x: x["prio"])[0]
+                    by = best["episode"]
+                    limit_s = 60 * float(c.get("drain_max_min", 45))
+                    if drain_since is None:  # graceful: the parts that are rendering finish first, no new part starts (render-node.mjs honours the file)
+                        drain_since = time.time(); drain_set(cur)
+                        j["note"] = f"draining for {by} since {now()}: the parts that are rendering finish first"; save(j)
+                        print(f"[{now()}] DRAIN {cur}: {by} (prio {best['prio']}) goes first once the parts that are rendering are finished", flush=True)
+                    elif time.time() - drain_since > limit_s:  # the render does not stop (an old render-node, a hung part): the parts in flight are lost
+                        kill_group(proc, f"drain of {cur} took over {limit_s / 60:g} min, preempted by {by}")
+                        drain_clear(cur); drain_since = None
+                        j = load(cur); j["status"] = "queued"; j["note"] = "preempted " + now(); save(j)
+                        proc = None; cur = None
+                        continue
+                elif drain_since is not None:  # the urgent job is gone (cancelled, held, re-prioritised): carry on
+                    drain_clear(cur); drain_since = None
+                    j["note"] = f"drain withdrawn {now()}"; save(j)
+                    print(f"[{now()}] drain of {cur} withdrawn: nothing urgent is queued any more", flush=True)
             else:
                 j = load(cur)
                 if isinstance(proc, Adopted):
-                    try: rc = 0 if "joined" in (LOGS / f"{cur}.log").read_text()[-600:] else 1
+                    try:
+                        tail = (LOGS / f"{cur}.log").read_text()[-600:]
+                        rc = 0 if "joined" in tail else (75 if "drain: stopped" in tail else 1)
                     except Exception: rc = 1
-                if rc == 0 and (KIT / "episodes" / cur / "out/picture.mp4").exists():
+                if rc == 75 and j["status"] != "cancelled":  # the render stopped itself after the drain request: its finished parts are kept, it resumes from them
+                    j["status"] = "queued"; j["note"] = "preempted: the parts that were rendering finished first " + now()
+                    print(f"[{now()}] DRAINED {cur}: back in the queue with its finished parts", flush=True)
+                elif rc == 0 and (KIT / "episodes" / cur / "out/picture.mp4").exists():
                     j["status"] = "done"; j["finished"] = now(); j["picture"] = str(KIT / "episodes" / cur / "out/picture.mp4"); j["note"] = ""
                     print(f"[{now()}] DONE {cur}", flush=True)
                 elif j["status"] != "cancelled":
@@ -248,6 +284,7 @@ def cmd_daemon(_):
                     j["status"] = "queued" if j["attempts"] < 3 else "failed"
                     j["note"] = f"exit {rc} at {now()} (attempt {j['attempts']})"
                     print(f"[{now()}] {cur} exited {rc}: {j['status']}", flush=True)
+                drain_clear(cur); drain_since = None
                 save(j); proc = None; cur = None
         if proc is None and not (Q / "PAUSE").exists():
             queued = sorted([x for x in all_jobs() if x["status"] == "queued"], key=lambda x: (x["prio"], x["added"]))
@@ -257,13 +294,14 @@ def cmd_daemon(_):
                 lg = LOGS / f"{cur}.log"
                 logf = open(lg, "a"); logf.write(f"\n=== {now()} start: {' '.join(cmd)}\n"); logf.flush()
                 logpos = lg.stat().st_size
+                drain_clear(cur); drain_since = None  # a stale request must not stop the render that is about to start
                 env = dict(os.environ, EPISODE=cur)
                 proc = subprocess.Popen(cmd, cwd=APP, env=env, stdout=logf, stderr=subprocess.STDOUT, start_new_session=True, preexec_fn=_oom_adj)
                 j["status"] = "running"; j["started"] = now(); j["samples_used"] = s; j["workers_used"] = w; j["cores"] = cores; j["pid"] = proc.pid; save(j)
                 print(f"[{now()}] START {cur} prio {j['prio']} samples {s} workers {w} cores {cores} pid {proc.pid}", flush=True)
       except Exception as e:
         import traceback; print(f"[{now()}] daemon loop error (continuing): {e}\n{traceback.format_exc()[-800:]}", flush=True)
-      time.sleep(10)
+      time.sleep(POLL_S)
 
 def main():
     ap = argparse.ArgumentParser(prog="rq")

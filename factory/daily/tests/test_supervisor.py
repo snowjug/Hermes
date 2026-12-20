@@ -461,17 +461,114 @@ class SupervisorTests(unittest.TestCase):
         self.assertRegex((self.home / "daily/PRIORITY-TOPICS.md").read_text(), r"## P1 \| SKIPPED [^|]*failed 2 times\) \| Alpha")
         self.assertFalse((self.home / "daily/ALERT.md").exists())  # breaking failures have their own rule: no 2-failures alert
 
-    def test_a_breaking_run_in_the_upload_stage_gets_two_more_hours(self):
+    def test_a_breaking_run_in_a_late_stage_or_with_a_render_queued_may_pass_its_14_hour_box(self):
         self.priority_file(("P1", "OPEN", "Alpha"))
         self.sup(DAILY_MAX_PARALLEL=0)
         (run,) = self.runs()
         d = self.home / "daily/runs" / run
-        self.age_run(run, 15, "upload")
+        self.age_run(run, 15, "render")
         self.sup(DAILY_MAX_PARALLEL=0)
-        self.assertFalse((d / "FAILED").exists())  # 15 h > 14 h, but it is uploading
-        self.age_run(run, 17, "upload")
+        self.assertFalse((d / "FAILED").exists())  # 15 h > 14 h, but it is rendering: failing it would throw the night's renders away
+        self.age_run(run, 15, "critics1")
+        (d / "STATUS.json").write_text(json.dumps({"stage": "critics1", "episodes": ["ep-b"]}))
+        self.queue_job("ep-b", "queued", 30)
         self.sup(DAILY_MAX_PARALLEL=0)
-        self.assertIn("time-box of 16 h", (d / "REASON.txt").read_text())
+        self.assertFalse((d / "FAILED").exists())  # an early stage, but one of its renders is in the queue
+        self.age_run(run, 20.5, "render")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("time-box of 20 h", (d / "REASON.txt").read_text())  # 14 h + 6 h in a late stage
+
+    def test_an_early_stage_keeps_the_hard_14_hour_box(self):
+        self.priority_file(("P1", "OPEN", "Alpha"))
+        self.sup(DAILY_MAX_PARALLEL=0)
+        (run,) = self.runs()
+        self.age_run(run, 14.5, "look")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("time-box of 14 h", (self.home / "daily/runs" / run / "REASON.txt").read_text())
+
+    def test_the_upload_grace_comes_on_top_of_the_late_extension_and_the_cap_holds(self):
+        self.priority_file(("P1", "OPEN", "Alpha"))
+        self.sup(DAILY_MAX_PARALLEL=0)
+        (run,) = self.runs()
+        d = self.home / "daily/runs" / run
+        self.age_run(run, 21.5, "upload")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertFalse((d / "FAILED").exists())  # 14 + 6 + 2 = 22 h while it is uploading
+        # a bigger late extension cannot push the box past the hard cap of 22 h
+        self.sup(DAILY_MAX_PARALLEL=0, DAILY_BREAKING_LATE_EXTRA_H=40)
+        self.assertFalse((d / "FAILED").exists())
+        self.age_run(run, 22.5, "upload")
+        self.sup(DAILY_MAX_PARALLEL=0, DAILY_BREAKING_LATE_EXTRA_H=40)
+        self.assertIn("time-box of 22 h", (d / "REASON.txt").read_text())
+
+    def test_status_shows_the_effective_box_of_a_breaking_run(self):
+        self.priority_file(("P1", "OPEN", "Alpha"))
+        self.sup(DAILY_MAX_PARALLEL=0)
+        (run,) = self.runs()
+        self.age_run(run, 3, "plates")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn(f"- breaking run {run} for P1: stage plates, age 3.0 h of 14 h", status)
+        self.assertIn(f"box ends", status)
+        self.age_run(run, 3, "render")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("age 3.0 h of 20 h", (self.home / "daily/STATUS.md").read_text())
+
+    # --- box guard: a normal run close to the end of its time-box must not starve behind the breaking lane in the render queue
+    def queue_job(self, episode, status="queued", prio=50):
+        (self.home / "queue/jobs" / f"{episode}.json").write_text(json.dumps({"episode": episode, "status": status, "prio": prio, "added": "2026-12-20T10:00:00+0530", "note": ""}))
+
+    def job(self, episode):
+        return json.loads((self.home / "queue/jobs" / f"{episode}.json").read_text())
+
+    def box_events(self):
+        p = self.home / "daily/supervisor.log"
+        return [json.loads(l) for l in p.read_text().splitlines() if '"box_guard"' in l] if p.exists() else []
+
+    def normal_run_with_renders(self, hours, stage="render", jobs=(("ep-a", "running", 50), ("ep-a-short", "queued", 51))):
+        self.sup(DAILY_MAX_PARALLEL=1)
+        (run,) = [r for r in self.runs() if self.meta(r).get("lane", "evergreen") == "evergreen"]
+        self.age_run(run, hours, stage)
+        (self.home / "daily/runs" / run / "STATUS.json").write_text(json.dumps({"stage": stage, "episodes": [j[0] for j in jobs]}))
+        for ep, status, prio in jobs:
+            self.queue_job(ep, status, prio)
+        return run
+
+    def test_box_guard_lifts_the_renders_of_a_normal_run_with_less_than_8_hours_left(self):
+        self.queue_job("ep-other", "queued", 50)  # somebody else's job
+        run = self.normal_run_with_renders(23)  # a late stage: box 30 h, 7 h left
+        out = self.sup(DAILY_MAX_PARALLEL=1)
+        self.assertIn("box_guard", out)
+        self.assertEqual((self.job("ep-a")["prio"], self.job("ep-a-short")["prio"], self.job("ep-other")["prio"]), (29, 29, 50))  # the running job is protected too
+        self.assertIn("box_guard prio 50->29", self.job("ep-a")["note"])
+        (ev,) = self.box_events()
+        self.assertEqual((ev["run"], ev["limit_h"], ev["prio"], sorted(m["episode"] for m in ev["moved"])), (run, 30.0, 29, ["ep-a", "ep-a-short"]))
+        self.assertIn("box_guard", (self.home / "daily/runs" / run / "SUPERVISOR.log").read_text())
+        self.assertNotIn("box_guard", self.sup(DAILY_MAX_PARALLEL=1))  # at 29 nothing changes: one log line per job
+        self.assertEqual(len(self.box_events()), 1)
+
+    def test_box_guard_leaves_a_run_alone_while_it_has_time_or_nothing_to_render(self):
+        run = self.normal_run_with_renders(10)  # 20 h left
+        self.sup(DAILY_MAX_PARALLEL=1)
+        self.assertEqual((self.job("ep-a")["prio"], self.job("ep-a-short")["prio"]), (50, 51))
+        self.age_run(run, 23, "render")
+        (self.home / "daily/runs" / run / "STATUS.json").write_text(json.dumps({"stage": "render", "episodes": ["ep-a", "ep-a-short"]}))
+        self.queue_job("ep-a", "done", 50)
+        self.queue_job("ep-a-short", "held", 51)  # a job that is finished or held has no queued parts
+        self.sup(DAILY_MAX_PARALLEL=1)
+        self.assertEqual((self.job("ep-a")["prio"], self.job("ep-a-short")["prio"]), (50, 51))
+        self.assertEqual(self.box_events(), [])
+
+    def test_box_guard_never_touches_the_breaking_lane(self):
+        self.priority_file(("P1", "OPEN", "Alpha"))
+        self.sup(DAILY_MAX_PARALLEL=0)
+        (run,) = self.runs()
+        self.age_run(run, 19, "render")  # 1 h of its 20 h box left
+        (self.home / "daily/runs" / run / "STATUS.json").write_text(json.dumps({"stage": "render", "episodes": ["ep-b"]}))
+        self.queue_job("ep-b", "queued", 30)
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertEqual(self.job("ep-b")["prio"], 30)
+        self.assertEqual(self.box_events(), [])
 
     def test_the_breaking_lane_waits_for_memory_and_for_pause(self):
         self.priority_file(("P1", "OPEN", "Alpha"))

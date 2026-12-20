@@ -6,7 +6,8 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
   b. services: tmux session `hermes`; the render-queue daemon (window `rq`); the live dashboard window `factory` (bin/factory_view.sh); the ytauto tick + verify cron lines (re-added if missing, nothing else is ever removed).
   c. guards: MemAvailable, disk free, load; yt-automation/NEEDS_LOGIN -> ALERT.md and no new builder.
   d. builders = tmux windows pair-<RUNID> with run folders daily/runs/<RUNID>/ {meta.json, STATUS.json, LOG.md, DONE | FAILED + REASON.txt}: a builder whose copilot process is
-     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; 20 h time-box -> FAILED (30 h once the run reached stage render).
+     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; 20 h time-box -> FAILED (30 h once the run reached stage render or has a render queued);
+     breaking lane: 14 h, 20 h in a late stage or with a render queued, +2 h while uploading, hard cap 22 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
   f. launch: taken_pairs_ahead + running < TARGET(6) and running < MAX_PARALLEL(2), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
   g. housekeeping of old episodes and ytauto work copies.   h. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
@@ -53,6 +54,10 @@ PY = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
 ENV = {**os.environ, "PATH": f"{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"}
 BREAKING_TIMEBOX_H = float(os.environ.get("DAILY_BREAKING_TIMEBOX_H", 14))  # lane breaking: uploaded AND verified within this many hours of the launch
 BREAKING_UPLOAD_GRACE_H = float(os.environ.get("DAILY_BREAKING_UPLOAD_GRACE_H", 2))  # a breaking run already uploading is not cut off in the middle
+BREAKING_LATE_EXTRA_H = float(os.environ.get("DAILY_BREAKING_LATE_EXTRA_H", 6))  # a breaking run in a late stage (render ... verify) or with a render in the queue may pass its box by this much: failing it would throw a night of rendering away
+BREAKING_HARD_CAP_H = float(os.environ.get("DAILY_BREAKING_HARD_CAP_H", 22))  # nothing extends a breaking run beyond this many hours from its launch
+BOX_GUARD_H = float(os.environ.get("DAILY_BOX_GUARD_H", 8))  # a normal run with less than this many hours of time-box left and renders in the queue jumps ahead of the breaking lane
+BOX_GUARD_PRIO = int(os.environ.get("DAILY_BOX_GUARD_PRIO", 29))  # rq priority of such a run's jobs (breaking jobs are 30-39, normal ones 40 and up)
 BREAKING_MIN_MEM_GB = float(os.environ.get("DAILY_BREAKING_MIN_MEM_GB", 8))
 BREAKING_MAX_ATTEMPTS = int(os.environ.get("DAILY_BREAKING_MAX_ATTEMPTS", 2))  # runs per priority entry; then the entry is SKIPPED
 LOW_MEM_GB = float(os.environ.get("DAILY_LOW_MEM_GB", 5))  # below this the supervisor closes idle helper windows (never the owner's agents)
@@ -434,6 +439,50 @@ def render_active(run):
     return False
 
 
+def box_limit_h(run):
+    """Hours from the first launch until the supervisor fails the run. Normal lane: TIMEBOX_H (+ LATE_EXTRA_H once it is in a late stage or has a render in the queue: cap 30 h).
+    Breaking lane (a trend loses value by the hour, but a night of rendering must not be thrown away): BREAKING_TIMEBOX_H + BREAKING_LATE_EXTRA_H in a late stage or with a render in the
+    queue + BREAKING_UPLOAD_GRACE_H while uploading, never more than BREAKING_HARD_CAP_H."""
+    stage = str(run["status"].get("stage") or "")
+    late = stage in LATE_STAGES or render_active(run)
+    if run_lane(run) == "breaking":
+        return min(BREAKING_TIMEBOX_H + (BREAKING_LATE_EXTRA_H if late else 0) + (BREAKING_UPLOAD_GRACE_H if stage in UPLOAD_STAGES else 0), BREAKING_HARD_CAP_H)
+    return TIMEBOX_H + (LATE_EXTRA_H if late else 0)
+
+
+@guarded("box_guard")
+def box_guard(runs):
+    """Fairness for the render queue: breaking jobs (priority 30-39) go ahead of normal ones, so a normal run could starve until its time-box ends (Meshtastic, 20 Dec). A normal run with
+    less than BOX_GUARD_H hours of box left whose jobs are queued or running gets priority BOX_GUARD_PRIO (29) on them: ahead of the breaking lane (the queue lets a part that is rendering
+    finish first). Logged as box_guard; once the jobs are at 29 or better nothing changes, so it fires once per job."""
+    now = now_utc()
+    for run in runs:
+        if run["done"] or run["failed"] or run_lane(run) == "breaking":
+            continue
+        first = parse_iso(run["meta"].get("first_launch_utc")) or parse_iso(run["meta"].get("created_utc"))
+        if not first:
+            continue
+        limit_h = box_limit_h(run)
+        left_h = limit_h - (now - first).total_seconds() / 3600
+        if left_h >= BOX_GUARD_H:
+            continue
+        moved = []
+        for e in run_episodes(run):
+            p = QUEUE_JOBS / f"{e}.json"
+            j = read_json(p)
+            if not j or j.get("status") not in ("queued", "running") or int(j.get("prio", 99)) <= BOX_GUARD_PRIO:
+                continue
+            moved.append({"episode": e, "status": j["status"], "prio_from": j["prio"]})
+            if not DRY:
+                j["note"] = f"{j.get('note', '')} [box_guard prio {j['prio']}->{BOX_GUARD_PRIO} {iso(now)}]".strip()
+                j["prio"] = BOX_GUARD_PRIO
+                write_json(p, j)
+        if moved:
+            log_event("box_guard", run=run["id"], topic=(run["status"].get("topic") or {}).get("name"), left_h=round(left_h, 1), limit_h=limit_h, prio=BOX_GUARD_PRIO, moved=moved)
+            append_run_log(run["id"], f"box_guard {ist(now, '%H:%M')} IST: {left_h:.1f} h of your time-box left, so your render jobs now have queue priority {BOX_GUARD_PRIO} (ahead of the breaking lane): "
+                                      + ", ".join(m["episode"] for m in moved))
+
+
 def last_activity(run):
     """Newest builder-written file in the run folder or its episode folders (the supervisor's own files do not count)."""
     mine = newest_mtime([run["dir"]], exclude=SUPERVISOR_OWN, include_root=False)
@@ -504,10 +553,7 @@ def handle_runs(g, windows, procs):
                     write_json(d / "meta.json", meta)
             continue
         first = parse_iso(meta.get("first_launch_utc")) or parse_iso(meta.get("created_utc")) or now
-        if run_lane(run) == "breaking":  # a trend loses value by the hour: hard box from the launch, only an upload in progress gets a short grace
-            limit_h = BREAKING_TIMEBOX_H + (BREAKING_UPLOAD_GRACE_H if str(run["status"].get("stage") or "") in UPLOAD_STAGES else 0)
-        else:
-            limit_h = TIMEBOX_H + (LATE_EXTRA_H if str(run["status"].get("stage") or "") in LATE_STAGES or render_active(run) else 0)
+        limit_h = box_limit_h(run)  # breaking: a hard box from the launch, extended in late stages (render ... verify) and while uploading, capped; normal: see box_limit_h
         if (now - first) > timedelta(hours=limit_h):
             mark_failed(run, f"time-box of {limit_h:g} h exceeded (first launch {ist(first)} IST, stage {run['status'].get('stage')})")
             active.remove(run)
@@ -1033,8 +1079,9 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
         topic = (st.get("topic") or {}).get("name", "-")
         first = parse_iso(meta.get("first_launch_utc"))
         age = f"{(now - first).total_seconds() / 3600:.1f} h" if first else "-"
+        box = f"  box ends {ist(first + timedelta(hours=box_limit_h(r)), '%a %H:%M')} IST ({box_limit_h(r):g} h)" if first and state == "running" else ""
         quiet = f"{(time.time() - act) / 60:.0f} min ago" if act else "-"
-        lines.append(f"- {r['id']}  {state}  alive={'yes' if alive else 'no'}  attempt {meta.get('attempt')}  age {age}  stage: {st.get('stage')}  topic: {topic}  last write: {quiet}"
+        lines.append(f"- {r['id']}  {state}  alive={'yes' if alive else 'no'}  attempt {meta.get('attempt')}  age {age}{box}  stage: {st.get('stage')}  topic: {topic}  last write: {quiet}"
                      + (f"  REASON: {(r['dir'] / 'REASON.txt').read_text().strip()[:140]}" if r["failed"] and (r["dir"] / "REASON.txt").exists() else ""))
     if not shown:
         lines.append("- none")
@@ -1078,7 +1125,10 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))
-        lines.append(f"- breaking run {r['id']} for {r['meta'].get('priority_entry')}: stage {r['status'].get('stage')}, age {((now - first).total_seconds() / 3600 if first else 0):.1f} h of {BREAKING_TIMEBOX_H:g} h")
+        limit = box_limit_h(r)
+        lines.append(f"- breaking run {r['id']} for {r['meta'].get('priority_entry')}: stage {r['status'].get('stage')}, age {((now - first).total_seconds() / 3600 if first else 0):.1f} h of {limit:g} h"
+                     f" (the box is {BREAKING_TIMEBOX_H:g} h, +{BREAKING_LATE_EXTRA_H:g} h in a late stage or with a render queued, +{BREAKING_UPLOAD_GRACE_H:g} h while uploading, cap {BREAKING_HARD_CAP_H:g} h)"
+                     + (f"; ends {ist(first + timedelta(hours=limit), '%a %H:%M')} IST" if first else ""))
     if breaking:
         lines.append(f"- breaking lane waiting: {breaking}")
     lines += ["", "## Last events", *[f"- {e}" for e in tail_events(10)], ""]
@@ -1123,6 +1173,7 @@ def main():
         log_event("low_memory", mem_gb=g["mem_gb"])
         janitor(windows, procs, limit_h=LOW_MEM_IDLE_MIN / 60)
     runs = list_runs()
+    box_guard(runs)  # a normal run that is close to the end of its time-box must not starve behind the breaking lane in the render queue
     alerts = alerts_state(g, runs)
     write_alerts(alerts)
     prev = read_json(DAILY / "heartbeat.json", {}) or {}
