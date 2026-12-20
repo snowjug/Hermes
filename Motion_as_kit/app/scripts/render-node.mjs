@@ -9,6 +9,8 @@
 //           one Vite server, a pool of --workers browsers each rendering one part at a time (dynamic: a free worker takes the next part),
 //           then the join. Resumable (finished parts are kept); parts.json remembers the settings and a hash of the episode's sources, and a
 //           run with other settings or after a plate edit starts from scratch; an edit DURING a run stops it. `join` = only the join step.
+//           Graceful stop (the render queue uses it to let a more urgent job in): create <out dir>/picture_parts/.drain and the parts that are rendering
+//           finish, no new part starts, the process exits with code 75 and the finished parts are kept (remove the file before the next start).
 //           After a plate fix: `--adopt --redo "12-30,55-60"` keeps the finished parts, deletes only the parts overlapping those time ranges
 //           (seconds) and renders them again under the new source hash. `--samples-map "6-12:8,30-36:6"` raises the motion-blur samples of the
 //           parts overlapping a range (a part whose recorded samples differ from the wanted ones is rendered again).
@@ -300,20 +302,23 @@ async function fanout() {
     });
   });
   const running = new Set();
+  const drainFile = path.join(dir, '.drain'); // rq asks for a graceful stop by creating this file: the parts that are rendering finish, no new part starts, exit code 75 (the finished parts are kept)
+  const draining = () => existsSync(drainFile);
   await new Promise((resolve) => {
     const pump = () => {
-      while (!failed && !changed && running.size < workers && queue.length) {
+      while (!failed && !changed && !draining() && running.size < workers && queue.length) {
         const p = queue.shift(), w = [...Array(workers).keys()].find((i) => ![...running].some((r) => r.w === i));
         const rec = { w };
         running.add(rec);
         runPart(p, w).then(() => { running.delete(rec); pump(); });
       }
-      if (!running.size && (failed || changed || !queue.length)) resolve();
+      if (!running.size && (failed || changed || draining() || !queue.length)) resolve();
     };
     pump();
   });
   stop();
   if (failed || changed) throw new Error(failed ? `part ${failed.k} failed 3 times` : 'sources changed during the render');
+  if (queue.length) { console.log(`drain: stopped with ${queue.length} of ${todo.length} parts still to render (${done} finished in this run, the finished parts are kept)`); process.exit(75); }
   const n = await joinParts(dir, out);
   console.log(`joined ${n} parts into ${out} (${((performance.now() - t0) / 60000).toFixed(1)} min)`);
 }
