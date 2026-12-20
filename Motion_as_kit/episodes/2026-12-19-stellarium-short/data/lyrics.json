@@ -3,12 +3,12 @@
  "lines": [
   {
    "text": "The North Star won't always be north. Stellarium, a free app, shows you why.",
-   "start": 0.12,
-   "end": 4.34,
+   "start": 0.18,
+   "end": 4.23,
    "words": [
     {
      "w": "The",
-     "start": 0.12,
+     "start": 0.18,
      "end": 0.28
     },
     {
@@ -19,11 +19,11 @@
     {
      "w": "Star",
      "start": 0.54,
-     "end": 0.88
+     "end": 0.9
     },
     {
      "w": "won't",
-     "start": 0.88,
+     "start": 0.9,
      "end": 1.18
     },
     {
@@ -34,11 +34,11 @@
     {
      "w": "be",
      "start": 1.62,
-     "end": 1.78
+     "end": 1.8
     },
     {
      "w": "north.",
-     "start": 1.78,
+     "start": 1.8,
      "end": 2.07
     },
     {
@@ -54,34 +54,34 @@
     {
      "w": "free",
      "start": 3.18,
-     "end": 3.44
+     "end": 3.42
     },
     {
      "w": "app,",
-     "start": 3.44,
+     "start": 3.42,
      "end": 3.54
     },
     {
      "w": "shows",
      "start": 3.54,
-     "end": 3.84
+     "end": 3.82
     },
     {
      "w": "you",
-     "start": 3.84,
-     "end": 3.94
+     "start": 3.82,
+     "end": 3.96
     },
     {
      "w": "why.",
-     "start": 3.94,
-     "end": 4.34
+     "start": 3.96,
+     "end": 4.23
     }
    ]
   },
   {
    "text": "Earth's axis wobbles in a circle about once every 26,000 years. Slide the clock forward, and the pole leaves Polaris behind.",
    "start": 4.64,
-   "end": 12.68,
+   "end": 12.59,
    "words": [
     {
      "w": "Earth's",
@@ -116,11 +116,11 @@
     {
      "w": "about",
      "start": 6.68,
-     "end": 7.06
+     "end": 7.04
     },
     {
      "w": "once",
-     "start": 7.06,
+     "start": 7.04,
      "end": 7.32
     },
     {
@@ -139,7 +139,7 @@
       ],
       [
        7.96,
-       8.26
+       8.1
       ],
       [
        8.26,
@@ -150,7 +150,7 @@
     {
      "w": "years.",
      "start": 8.68,
-     "end": 8.95
+     "end": 9.07
     },
     {
      "w": "Slide",
@@ -190,28 +190,28 @@
     {
      "w": "leaves",
      "start": 11.24,
-     "end": 11.56
+     "end": 11.58
     },
     {
      "w": "Polaris",
-     "start": 11.56,
+     "start": 11.58,
      "end": 12.18
     },
     {
      "w": "behind.",
      "start": 12.18,
-     "end": 12.68
+     "end": 12.59
     }
    ]
   },
   {
    "text": "The project's own guide says: in 14,000 years, Polaris will be nearly 47 degrees from the pole.",
-   "start": 12.68,
+   "start": 12.96,
    "end": 19.67,
    "words": [
     {
      "w": "The",
-     "start": 12.68,
+     "start": 12.96,
      "end": 13.08
     },
     {
@@ -317,141 +317,146 @@
    ]
   },
   {
-   "text": "The catch: dates that far out are only useful for the stars and Earth's wobble.",
-   "start": 20.18,
-   "end": 24.49,
+   "text": "The catch: dates that far out only work for drifting stars and Earth's wobble.",
+   "start": 20.2,
+   "end": 24.4,
    "words": [
     {
      "w": "The",
-     "start": 20.18,
+     "start": 20.2,
      "end": 20.3
     },
     {
      "w": "catch:",
      "start": 20.3,
-     "end": 20.77
+     "end": 20.78
     },
     {
      "w": "dates",
-     "start": 20.77,
-     "end": 21.12
+     "start": 20.78,
+     "end": 21.04
     },
     {
      "w": "that",
-     "start": 21.12,
-     "end": 21.35
+     "start": 21.04,
+     "end": 21.24
     },
     {
      "w": "far",
-     "start": 21.35,
-     "end": 21.76
+     "start": 21.24,
+     "end": 21.6
     },
     {
      "w": "out",
-     "start": 21.76,
-     "end": 21.94
-    },
-    {
-     "w": "are",
-     "start": 21.94,
-     "end": 22.13
+     "start": 21.6,
+     "end": 21.83
     },
     {
      "w": "only",
-     "start": 22.13,
-     "end": 22.58
+     "start": 21.83,
+     "end": 22.18
     },
     {
-     "w": "useful",
-     "start": 22.58,
-     "end": 22.92
+     "w": "work",
+     "start": 22.18,
+     "end": 22.39
     },
     {
      "w": "for",
-     "start": 22.92,
+     "start": 22.39,
+     "end": 22.6
+    },
+    {
+     "w": "drifting",
+     "start": 22.6,
      "end": 23.06
     },
     {
-     "w": "the",
-     "start": 23.06,
-     "end": 23.18
-    },
-    {
      "w": "stars",
-     "start": 23.18,
-     "end": 23.68
+     "start": 23.06,
+     "end": 23.58
     },
     {
      "w": "and",
-     "start": 23.68,
-     "end": 23.82
+     "start": 23.58,
+     "end": 23.72
     },
     {
      "w": "Earth's",
-     "start": 23.82,
-     "end": 24.08
+     "start": 23.72,
+     "end": 23.99
     },
     {
      "w": "wobble.",
-     "start": 24.08,
-     "end": 24.49
+     "start": 23.99,
+     "end": 24.4
     }
    ]
   },
   {
-   "text": "It's open source. Subscribe for a new tool every day.",
-   "start": 25.2,
-   "end": 28.21,
+   "text": "Full video on the channel. Subscribe for a new tool every day.",
+   "start": 24.64,
+   "end": 27.92,
    "words": [
     {
-     "w": "It's",
-     "start": 25.2,
-     "end": 25.44
+     "w": "Full",
+     "start": 24.64,
+     "end": 24.86
     },
     {
-     "w": "open",
-     "start": 25.44,
-     "end": 25.72
+     "w": "video",
+     "start": 24.86,
+     "end": 25.24
     },
     {
-     "w": "source.",
-     "start": 25.72,
-     "end": 26.12
+     "w": "on",
+     "start": 25.24,
+     "end": 25.34
+    },
+    {
+     "w": "the",
+     "start": 25.34,
+     "end": 25.41
+    },
+    {
+     "w": "channel.",
+     "start": 25.41,
+     "end": 25.81
     },
     {
      "w": "Subscribe",
-     "start": 26.44,
-     "end": 26.97
+     "start": 26.15,
+     "end": 26.67
     },
     {
      "w": "for",
-     "start": 26.97,
-     "end": 27.12
+     "start": 26.67,
+     "end": 26.82
     },
     {
      "w": "a",
-     "start": 27.12,
-     "end": 27.18
+     "start": 26.82,
+     "end": 26.88
     },
     {
      "w": "new",
-     "start": 27.18,
-     "end": 27.32
+     "start": 26.88,
+     "end": 27.02
     },
     {
      "w": "tool",
+     "start": 27.02,
+     "end": 27.32
+    },
+    {
+     "w": "every",
      "start": 27.32,
      "end": 27.62
     },
     {
-     "w": "every",
+     "w": "day.",
      "start": 27.62,
      "end": 27.92
-    },
-    {
-     "w": "day.",
-     "start": 27.92,
-     "end": 28.21
     }
    ]
   }

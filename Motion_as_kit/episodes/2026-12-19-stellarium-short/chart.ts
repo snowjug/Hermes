@@ -153,9 +153,10 @@ export function drawChart(chart: Chart, N: number): HTMLCanvasElement {
   }
   c.globalAlpha = 1;
 
-  // stars: faint first
+  // stars: faint first (Polaris is drawn last, as a star of its own)
   const order = chart.stars.map((s, i) => i).sort((a, b) => chart.stars[b]![2] - chart.stars[a]![2]);
   for (const i of order) {
+    if (chart.hip[i] === 11767) continue;
     const [ra, dec, v] = chart.stars[i]!;
     const [x, y] = projectRaDec(ra, dec);
     if (Math.hypot(x, y) > CHART_R + 0.004) continue;
@@ -167,6 +168,22 @@ export function drawChart(chart: Chart, N: number): HTMLCanvasElement {
       const L = r * 3.6; c.lineWidth = px(2.2);
       c.beginPath(); c.moveTo(qx - L, qy); c.lineTo(qx + L, qy); c.moveTo(qx, qy - L); c.lineTo(qx, qy + L); c.stroke();
     }
+  }
+  // Polaris, the hero star: an eight-pointed navy star in a fine brass ring, its name engraved in italic beside it (what the pole leaves behind)
+  {
+    const n = chart.named['11767']!, [x, y] = projectRaDec(n.ra, n.dec), [qx, qy] = P(x, y);
+    c.save(); c.translate(qx, qy);
+    c.fillStyle = INK; c.globalAlpha = 1; c.beginPath();
+    for (let j = 0; j < 16; j++) {
+      const a = (j * Math.PI) / 8 - Math.PI / 2, rr = j % 2 ? px(8) : j % 4 === 0 ? px(50) : px(32);
+      j ? c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    c.closePath(); c.fill();
+    c.fillStyle = BONE; c.beginPath(); c.arc(0, 0, px(4.5), 0, TAU); c.fill();
+    c.strokeStyle = BRASS; c.lineWidth = px(3.6); c.beginPath(); c.arc(0, 0, px(60), 0, TAU); c.stroke();
+    c.strokeStyle = INK; c.globalAlpha = 0.5; c.lineWidth = px(1.2); c.beginPath(); c.arc(0, 0, px(66), 0, TAU); c.stroke(); c.globalAlpha = 1;
+    c.font = font(SERIF_I, px(80)); c.fillStyle = NAVY; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('Polaris', px(212), px(30));
+    c.restore();
   }
   // names of the figures, set where the figure sits (italic caps)
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = NAVY; c.globalAlpha = 0.85;
@@ -180,7 +197,7 @@ export function drawChart(chart: Chart, N: number): HTMLCanvasElement {
   c.globalAlpha = 1;
 
   // the title on the near margin and a tiny cross at the J2000 pole
-  arcText(c, 'NORTH POLAR STAR CHART · J2000', h, h, (CHART_R + 0.0465) * S, -Math.PI / 2, px(44), SERIF, NAVY, px(7), true);
+  arcText(c, 'NORTH POLAR STAR CHART · EPOCH 2000 · SIMPLIFIED MODEL', h, h, (CHART_R + 0.0465) * S, -Math.PI / 2, px(44), SERIF, NAVY, px(7), true);
   c.restore();
   const [cx0, cy0] = P(0, 0);
   c.strokeStyle = NAVY; c.lineWidth = px(2.4); c.globalAlpha = 0.9;
@@ -198,7 +215,7 @@ export function drawRing(N: number): { map: HTMLCanvasElement; bump: HTMLCanvasE
   const h = N / 2, S = h / RING_OUT;   // px per world unit
   const rnd = mulberry32(11);
   // brass: a slightly warm base with concentric brushing
-  c.fillStyle = '#B98A33'; c.fillRect(0, 0, N, N);
+  c.fillStyle = '#B98F40'; c.fillRect(0, 0, N, N);
   b.fillStyle = '#808080'; b.fillRect(0, 0, N, N);
   r.fillStyle = '#5a5a5a'; r.fillRect(0, 0, N, N);
   for (let i = 0; i < 2600; i++) {
@@ -220,7 +237,8 @@ export function drawRing(N: number): { map: HTMLCanvasElement; bump: HTMLCanvasE
     const per = PERIOD / 360;   // years per degree
     void per;
     for (let k = 0; k < 104; k++) {   // every 250 years = 3.49 degrees; the index mark (year 0) at the front (-90 degrees), numbers counter-clockwise
-      const a = -Math.PI / 2 + (k * 250) / PERIOD * TAU, major = k % 4 === 0;
+      if (k % 4 === 0) continue;      // the thousands carry their numerals: a tick through a numeral strikes it out, so the numeral is the mark
+      const a = -Math.PI / 2 + (k * 250) / PERIOD * TAU, major = k % 2 === 0;   // the long ticks are the 500s
       const r0 = RING_OUT - 0.04, r1 = r0 - (major ? 0.062 : 0.032);
       g.lineWidth = (major ? 4.2 : 2.4) * (N / 2048);
       g.beginPath(); g.moveTo(h + Math.cos(a) * r0 * S, h - Math.sin(a) * r0 * S); g.lineTo(h + Math.cos(a) * r1 * S, h - Math.sin(a) * r1 * S); g.stroke();

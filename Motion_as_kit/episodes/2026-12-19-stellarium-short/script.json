@@ -1,5 +1,5 @@
 {
-  "title": "The North Star Won't Always Be North (Free App Shows It)",
+  "title": "The North Star Won't Always Be North (Stellarium, a Free App)",
   "notes": "SCRIPT v2 (Short builder, Sat 19 Dec 2026 ~19:00 UTC, after the hook doctor). ONE IDEA: Stellarium's own guide says the North Star changes; the picture is the channel's own star wheel (an ILLUSTRATION from Hipparcos data and a simplified precession model). HOOK DOCTOR (scored 1-5: stops the scroll in 2 s / true + in FACTS / open loop / fits the frame-0 picture / echoes the title; total of 25): (1, PICKED) 'The North Star won't always be north. Stellarium, a free app, shows you why.' = 5/5/5/5/5 = 25: a belief most people hold is broken in 7 words, the tool is named inside 4.5 s, 'shows you why' opens the loop that line 2 (the wobble) and the picture (the pole leaving Polaris) close; (2) 'In fourteen thousand years, Polaris will be nearly forty-seven degrees from the pole.' = 3/5/3/3/2 = 16: a strong number but abstract in the first 3 s, and it is the PAYOFF (kept as line 3, attributed to the guide); (3) 'Which star is the North Star in the year sixteen thousand?' = 4/2/4/3/2 = 15: a calendar year is not in FACTS and the answer (Vega) is not the guide's claim; (4) 'Slide this clock forward and the North Star slides away.' = 3/4/3/4/2 = 16: poetic, vague about 'why'; (5) 'The star we call north is on a timer.' = 3/3/2/2/1 = 11: a metaphor that overstates. v1 -> v2 changes: the tool is named in the hook (v1 named it only at the end), 'about once every 26,000 years' (the guide says 'about'), the catch is the guide's own words ('only useful to visualize ... stellar proper motions and the wobbling motion of Earth's axis') and not 'trustworthy', the end line drops 'Stellarium:' (said in the hook) and says 'open source' (A2: GPL-2.0, shown on the plaque). FACTS rows (daily/runs/r20261219-2319-2/FACTS.md, checked 19 Dec 2026): C3 guide section 18.8 Precession: 'The axis of rotation twists through a full 360 degrees about once every 26,000 years' and 'In 14,000 years time Polaris will be nearly 47 degrees away from the celestial pole!'; C4 the guide's Precession Circles (View menu F4, Markings); C1 calendar range -200,000..+200,000; C2/E5 guide F.1: 'The extended date range is only useful to visualize the effect of stellar proper motions and the wobbling motion of Earth's axis known as precession. All other components of Stellarium have not made for this extended date range'; A1 'free open source planetarium'; A2 GPL-2.0. On-screen only (not spoken): POLARIS / ERRAI / ALDERAMIN / DENEB / VEGA names (Hipparcos HIP numbers verified), 'about 3000 BC' Thuban and Kochab labels (F1, Wikipedia Pole star / Norton's Star Atlas). The drifting pole, the precession circle and the 47 degrees on the chart are the channel's own simplified model (a 23.44 degree circle around the ecliptic pole, 25,772-year period; tools/pole_model.py checks it: 46.96 degrees from Polaris at +14,000 years, Polaris closest 0.46 degrees in 2100): tagged ILLUSTRATION.",
   "lines": [
     {
@@ -15,12 +15,13 @@
       "say": ["The project's own guide says: in fourteen thousand years, Polaris will be nearly forty-seven degrees from the pole."]
     },
     {
-      "text": "The catch: dates that far out are only useful for the stars and Earth's wobble.",
-      "say": ["The catch: dates that far out are only useful for the stars and Earth's wobble."]
+      "text": "The catch: dates that far out only work for drifting stars and Earth's wobble.",
+      "say": ["The catch: dates that far out only work for drifting stars and Earth's wobble."]
     },
     {
-      "text": "It's open source. Subscribe for a new tool every day.",
-      "say": ["It's open source.", "Subscribe for a new tool every day."]
+      "text": "Full video on the channel. Subscribe for a new tool every day.",
+      "say": ["Full video on the channel.", "Subscribe for a new tool every day."],
+      "speed": 1.0
     }
   ],
   "spoken": {

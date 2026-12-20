@@ -182,7 +182,7 @@
   {
    "name": "full circle",
    "start": 24.644444,
-   "end": 29.912,
+   "end": 29.917,
    "kind": "drop2",
    "bars": 2,
    "bar0": 11,
@@ -201,7 +201,7 @@
  "beat_len": 0.555556,
  "swing": 0.0,
  "swing_level": "16",
- "duration": 29.912,
+ "duration": 29.917,
  "last_bar_line": 29.088889,
  "tail": 0.6,
  "events": [

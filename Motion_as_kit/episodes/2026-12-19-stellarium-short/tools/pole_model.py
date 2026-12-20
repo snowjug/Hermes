@@ -37,7 +37,7 @@ def sep(a, b):
 if __name__ == "__main__":
     d = hipload.load()
     hip = {int(h): i for i, h in enumerate(d["hip"])}
-    NAMES = {11767: "Polaris", 91262: "Vega", 102098: "Deneb", 105199: "Alderamin", 116727: "Errai", 72607: "Kochab", 68756: "Thuban", 87833: "Eltanin", 79992: "Tau Her", 94376: "Delta Cyg"}
+    NAMES = {11767: "Polaris", 91262: "Vega", 102098: "Deneb", 105199: "Alderamin", 116727: "Errai", 72607: "Kochab", 68756: "Thuban", 87833: "Eltanin", 79992: "Tau Her", 94376: "Altais (d Dra)", 97165: "Delta Cyg"}
     ts = np.arange(-30000, 30001, 10)
     P = np.array([pole(t) for t in ts])
     print("sep(pole(t), pole(0)) at +14,000 y:", round(sep(pole(14000), pole(0)), 3), "deg   (guide: nearly 47)")

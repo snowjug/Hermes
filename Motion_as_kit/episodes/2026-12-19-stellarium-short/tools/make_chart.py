@@ -5,7 +5,7 @@
 
 Input: the ESA Hipparcos main catalogue (CDS VizieR I/239/hip_main, assets/hip_main.tsv of the run folder), positions carried from J1991.25 to J2000.0 with the proper motions.
 Output data/chart.json: every star with Dec >= +25 deg and V <= 6.3 as [ra_deg, dec_deg, V] (J2000), the HIP numbers of the stick figures and the named stars (each one checked against
-the catalogue: name, position and magnitude), and the figures themselves (the channel's own simplified stick figures).
+the catalogue: name, position and magnitude), and the figures themselves (the HIP line lists of Stellarium's Modern sky culture, CC BY-SA 4.0, skycultures/modern/index.json; Ursa Major simplified to 14 of its 19 lines).
 """
 import json, math, os, sys
 import numpy as np
@@ -25,7 +25,7 @@ NAMED = {
     100453: ("Sadr", 20.370, 40.26, 2.23), 95947: ("Albireo", 19.512, 27.96, 3.18), 106032: ("Alfirk", 21.477, 70.56, 3.23), 85670: ("Rastaban", 17.507, 52.30, 2.79),
     94376: ("Altais", 19.209, 67.66, 3.07), 75097: ("Pherkad", 15.345, 71.83, 3.05),
 }
-# the channel's own stick figures (HIP polylines; every number is in the catalogue, checked below)
+# the figures: the HIP line lists of Stellarium's Modern sky culture (CC BY-SA 4.0; Ursa Major simplified to 14 of its 19 lines); every HIP number is in the catalogue, checked below
 FIGURES = {
     "Ursa Minor": [[11767, 85822, 82080, 77055, 79822, 75097, 72607, 77055]],
     "Draco": [[87585, 87833, 85670, 85829, 87585, 94376, 97433, 94648, 89937, 83895, 80331, 78527, 75458, 68756, 61281, 56211]],
@@ -74,7 +74,7 @@ def main():
     if missing:
         sys.exit(f"figure/named stars missing from the list: {missing}")
     out = dict(
-        source="ESA Hipparcos (1997) via CDS VizieR I/239, positions carried to J2000.0 with the proper motions; the figures are the channel's own simplified stick figures",
+        source="ESA Hipparcos (1997) via CDS VizieR I/239, positions carried to J2000.0 with the proper motions; the figures are the HIP line lists of Stellarium's Modern sky culture (CC BY-SA 4.0; Ursa Major simplified to 14 of its 19 lines)",
         stars=stars, hip=hips,
         named={str(h): dict(name=n, ra=round(float(d["ra"][H[h]]), 3), dec=round(float(d["dec"][H[h]]), 3), v=round(float(d["vmag"][H[h]]), 2)) for h, (n, *_r) in NAMED.items()},
         figures=FIGURES,

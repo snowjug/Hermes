@@ -1,7 +1,7 @@
 {
   "fmt": "short",
   "theme": "planisphere",
-  "title": "The North Star Won't Always Be North (Free App Shows It)",
+  "title": "The North Star Won't Always Be North (Stellarium, a Free App)",
   "voice": {
     "engine": "kokoro",
     "voice": "af_kore",
@@ -9,7 +9,7 @@
     "lead": 0.2,
     "line_gap": 0.3,
     "sentence_gap": 0.2,
-    "tail": 1.6,
+    "tail": 1.9,
     "snap": {
       "mode": "beat",
       "min_gap": 0.2,

@@ -59,9 +59,10 @@ export class Wheel {
   arm = new THREE.Group();
   eye = new THREE.Group();
   ring = new THREE.Group();
-  ink!: Ribbon; glint!: Ribbon; guide!: Ribbon;
+  ink!: Ribbon; glint!: Ribbon; glintCore!: Ribbon; guide!: Ribbon;
   dim = new THREE.Group();
   dimMat!: THREE.MeshStandardMaterial;
+  dimHotMat!: THREE.MeshBasicMaterial;
   stamp!: THREE.Mesh;
   stampShadow!: THREE.Mesh;
   sweep!: THREE.Mesh;
@@ -71,6 +72,7 @@ export class Wheel {
   paperMat!: THREE.MeshLambertMaterial;
   brass!: THREE.MeshStandardMaterial;
   halo!: THREE.Mesh;
+  polGlow!: THREE.Mesh;
   readonly pivot: [number, number] = eclipticPole();
   private bar!: THREE.Mesh;
   /** shared depth-of-field uniforms: the textures of the paper, ring and desk are sampled with a LOD bias that grows with the distance (in view depth) from the focus plane */
@@ -100,7 +102,7 @@ export class Wheel {
     const env = this.makeEnv(renderer);
 
     // ---- materials (each carries its own environment map so envMapIntensity applies)
-    this.brass = new THREE.MeshStandardMaterial({ color: col('#D4B263'), metalness: 1, roughness: 0.38, envMap: env, envMapIntensity: 1.2 });
+    this.brass = new THREE.MeshStandardMaterial({ color: col('#D4B56E'), metalness: 1, roughness: 0.38, envMap: env, envMapIntensity: 0.9 });
     const brassDark = new THREE.MeshStandardMaterial({ color: col('#9C7C3A'), metalness: 1, roughness: 0.5, envMap: env, envMapIntensity: 1 });
     const lacquer = new THREE.MeshPhysicalMaterial({ color: col(HEX.signal), metalness: 0.15, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, emissive: col(HEX.signal, 0.18), envMap: env, envMapIntensity: 0.8 });
 
@@ -118,14 +120,15 @@ export class Wheel {
           varying vec3 vW; varying vec3 vV; uniform sampler2D tGrain; uniform float uFocus; uniform float uDof;
           void main() {
             vec2 p = vW.xz - vec2(0.12, -0.1);
-            float pool = exp(-dot(p, p) / 9.0);                                   // the lamp's pool, soft
+            float pool = exp(-dot(p, p) / 5.0);                                   // the lamp's pool: a tighter, warmer pool around the wheel
             vec2 sp = p - vec2(0.26, -0.2);                                       // the wheel's shadow falls away from the lamp
             float sh = 0.42 + 0.58 * smoothstep(1.28, 2.1, length(sp));
+            float contact = 0.42 + 0.58 * smoothstep(1.34, 1.7, length(vW.xz));    // a soft contact shadow at the plate's foot: the wheel sits on the desk, it does not float
             float bias = clamp((abs(-vV.z - uFocus) / max(uFocus, 0.5) - 0.06) * 26.0 * uDof, 0.0, 5.0);
             vec3 grain = texture2D(tGrain, vW.xz * 0.7, bias).rgb;
             vec3 navy = vec3(0.013, 0.021, 0.066);                                // linear navy (the palette's ink2)
             vec3 warm = vec3(1.0, 0.84, 0.62);
-            vec3 col = navy * grain * 2.0 * (0.30 + 1.15 * pool * sh) * mix(vec3(1.0), warm, 0.55 * pool);
+            vec3 col = navy * grain * 2.0 * (0.30 + 1.5 * pool * sh) * contact * mix(vec3(1.0), warm, 0.6 * pool);
             col += vec3(0.002, 0.003, 0.008);
             gl_FragColor = vec4(col, 1.0);
           }`,
@@ -181,9 +184,13 @@ export class Wheel {
       const inkMat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: 0.55, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       this.ink = mk(0.0075, Y_PAPER + 0.0012, inkMat);
       const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-      this.glint = mk(0.012, Y_PAPER + 0.0025, glowMat);
+      // the comet: a dark brass core (normal blending: additive light alone washes out on cream paper) under a white-hot additive head and tail
+      const coreMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+      this.glintCore = mk(0.009, Y_PAPER + 0.0022, coreMat);
+      this.glint = mk(0.02, Y_PAPER + 0.0025, glowMat);
+      this.glint.mesh.renderOrder = 3;
       this.guide = mk(0.0055, Y_PAPER + 0.0016, glowMat);
-      s.add(this.ink.mesh, this.glint.mesh, this.guide.mesh);
+      s.add(this.ink.mesh, this.glintCore.mesh, this.glint.mesh, this.guide.mesh);
     }
 
     // ---- the arm: a brass bar from the hub (the ecliptic pole) to the eye (the pole of date); its length is set each frame
@@ -196,44 +203,67 @@ export class Wheel {
       const slot = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.004, 0.006), brassDark); slot.position.y = 0.052; slot.rotation.y = 0.6; hub.add(slot);
       hub.position.set(this.pivot[0], Y_PAPER, -this.pivot[1]); s.add(hub);
       this.arm.position.set(this.pivot[0], Y_PAPER + 0.046, -this.pivot[1]); s.add(this.arm);
-      // the eye: a lacquered vermilion ring on a brass collar
-      const tor = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.0085, 20, 64), lacquer); tor.rotation.x = Math.PI / 2; tor.castShadow = true; this.eye.add(tor);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.0555, 0.0045, 12, 64), this.brass); collar.rotation.x = Math.PI / 2; collar.position.y = -0.003; collar.castShadow = true; this.eye.add(collar);
+      // the eye: a lacquered vermilion ring on a brass collar (big enough to be the hero next to the plates: 0.062 ring, 0.073 collar)
+      const tor = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.011, 20, 64), lacquer); tor.rotation.x = Math.PI / 2; tor.castShadow = true; this.eye.add(tor);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.0058, 12, 64), this.brass); collar.rotation.x = Math.PI / 2; collar.position.y = -0.004; collar.castShadow = true; this.eye.add(collar);
       this.eye.position.y = Y_PAPER + EYE_H; s.add(this.eye);
-      // a soft vermilion glow on the paper under the eye (the marker is the focus: it carries a little light)
+      // a soft vermilion glow on the paper around the eye (the marker is the focus: it carries a little light); hollow at the centre, so whatever the ring encloses (Polaris) stays readable
       const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gg = gc.getContext('2d')!;
-      const rg = gg.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(255,150,100,0.85)'); rg.addColorStop(0.35, 'rgba(255,90,50,0.3)'); rg.addColorStop(1, 'rgba(255,60,30,0)');
+      const rg = gg.createRadialGradient(64, 64, 0, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(255,150,100,0.12)'); rg.addColorStop(0.2, 'rgba(255,140,90,0.22)'); rg.addColorStop(0.33, 'rgba(255,110,60,0.62)'); rg.addColorStop(0.55, 'rgba(255,90,50,0.24)'); rg.addColorStop(1, 'rgba(255,60,30,0)');
       gg.fillStyle = rg; gg.fillRect(0, 0, 128, 128);
-      this.halo = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: tex(gc, true, 1, false), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+      this.halo = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: tex(gc, true, 1, false), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
       this.halo.rotation.x = -Math.PI / 2; this.halo.position.y = Y_PAPER + 0.003; this.halo.renderOrder = 4; s.add(this.halo);
+      // Polaris keeps a glint of its own (a warm ring of light and eight fine spikes, clear of the star's body) that keeps shining once the eye has left it
+      const pc = document.createElement('canvas'); pc.width = pc.height = 128; const pg = pc.getContext('2d')!;
+      const pr = pg.createRadialGradient(64, 64, 0, 64, 64, 64);
+      pr.addColorStop(0, 'rgba(255,225,150,0)'); pr.addColorStop(0.26, 'rgba(255,215,140,0)'); pr.addColorStop(0.34, 'rgba(255,200,110,0.55)'); pr.addColorStop(0.5, 'rgba(255,180,90,0.18)'); pr.addColorStop(1, 'rgba(255,160,60,0)');
+      pg.fillStyle = pr; pg.fillRect(0, 0, 128, 128);
+      pg.save(); pg.translate(64, 64);
+      for (let k = 0; k < 8; k++) {
+        pg.save(); pg.rotate((k * Math.PI) / 4);
+        const L = k % 2 ? 40 : 63, gr = pg.createLinearGradient(17, 0, L, 0); gr.addColorStop(0, 'rgba(255,236,190,0.75)'); gr.addColorStop(1, 'rgba(255,220,150,0)');
+        pg.fillStyle = gr; pg.beginPath(); pg.moveTo(17, -1.8); pg.lineTo(L, 0); pg.lineTo(17, 1.8); pg.closePath(); pg.fill(); pg.restore();
+      }
+      pg.restore();
+      this.polGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({ map: tex(pc, true, 1, false), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+      this.polGlow.rotation.x = -Math.PI / 2; this.polGlow.renderOrder = 4; s.add(this.polGlow);
     }
 
     // ---- the dimension (drafting style): a line parallel to the measured one with extension lines and end caps; every part is a thin box set by seg()
+    // (wine, not the figures' navy, and heavier: the payoff graphic must not read as one more constellation line); a brass overlay runs along it on "47"
     {
-      this.dimMat = new THREE.MeshStandardMaterial({ color: col(HEX.ink2), roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-      const box = (name: string, w: number) => { const g = new THREE.BoxGeometry(1, 0.0008, w); g.translate(0.5, 0, 0); const m = new THREE.Mesh(g, this.dimMat); m.name = name; return m; };
-      this.dim.add(box('line', 0.0075), box('e0', 0.0036), box('e1', 0.0036), box('c0', 0.0075), box('c1', 0.0075));
+      this.dimMat = new THREE.MeshStandardMaterial({ color: col(HEX.blood), roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+      const box = (name: string, w: number, mat: THREE.Material = this.dimMat) => { const g = new THREE.BoxGeometry(1, 0.0008, w); g.translate(0.5, 0, 0); const m = new THREE.Mesh(g, mat); m.name = name; return m; };
+      this.dim.add(box('line', 0.0105), box('e0', 0.0048), box('e1', 0.0048), box('c0', 0.0105), box('c1', 0.0105));
+      this.dimHotMat = new THREE.MeshBasicMaterial({ color: col(HEX.ember, 1.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+      this.dim.add(box('hot', 0.026, this.dimHotMat));
       this.dim.position.y = Y_PAPER + 0.0025; this.dim.visible = false; s.add(this.dim);
     }
 
-    // ---- a scanning sweep over the stars (a radar-like wedge that runs once round the chart on "the stars")
+    // ---- a scanning sweep over the stars on "the stars": the ink behind the line (stars, figures, names) lights up amber and cools back, so the sweep reads the chart
     {
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uA: { value: 0 }, uAlpha: { value: 0 }, uW: { value: 0.0189 } },
+        uniforms: { uA: { value: 0 }, uAlpha: { value: 0 }, uW: { value: 0.0189 }, uMap: { value: this.paperMat.map } },
         transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
         vertexShader: /* glsl */ `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         fragmentShader: /* glsl */ `
-          varying vec2 vP; uniform float uA; uniform float uAlpha; uniform float uW;
+          varying vec2 vP; uniform float uA; uniform float uAlpha; uniform float uW; uniform sampler2D uMap;
           void main() {
             float ang = atan(vP.x, vP.y);                       // 0 at the chart's top, growing clockwise
             float d = mod(uA - ang, 6.2831853);                 // how far behind the head of the sweep
-            float s = d > 3.1415927 ? d - 6.2831853 : d;        // signed: the bright line is smeared both ways (uW = the width that hides the stepped sub-frame copies)
-            float w = max(uW, 0.0189);
-            float trail = exp(-d * 2.4) * step(d, 4.6);
+            float s = d > 3.1415927 ? d - 6.2831853 : d;        // signed: > 0 behind the head
+            float w = max(uW, 0.0189);                          // uW grows with the sweep's speed: the soft front hides the stepped sub-frame copies
             float line = (0.0189 / w) * exp(-s * s / (2.0 * w * w));
+            float lead = max(0.06, 4.0 * w);
+            float lit = smoothstep(-0.5 * lead, 0.5 * lead, s) * exp(-max(s, 0.0) * 1.7) * step(s, 3.2);
+            vec2 uv = vP * 0.5 + 0.5;                           // the chart texture covers the paper disc (radius 1)
+            float lum = dot(texture2D(uMap, uv).rgb, vec3(0.3, 0.59, 0.11));
+            float ink = 1.0 - smoothstep(0.03, 0.22, lum);
+            float soft = 1.0 - smoothstep(0.3, 0.55, dot(texture2D(uMap, uv, 3.0).rgb, vec3(0.3, 0.59, 0.11)));
             float edge = 1.0 - smoothstep(0.88, 0.9, length(vP));
-            float a = (0.2 * trail + 0.85 * line) * edge * uAlpha;
-            gl_FragColor = vec4(vec3(0.95, 0.42, 0.14) * a, a);
+            float a = clamp(lit * (0.97 * ink + 0.4 * soft) + 0.22 * line + 0.05 * lit, 0.0, 1.0) * edge * uAlpha;
+            gl_FragColor = vec4(0.95, 0.42, 0.06, a);
           }`,
       });
       this.sweep = new THREE.Mesh(new THREE.CircleGeometry(CHART_R, 160), mat);
@@ -272,7 +302,7 @@ export class Wheel {
       const rg = dg.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,225,170,1)'); rg.addColorStop(0.4, 'rgba(255,200,140,0.35)'); rg.addColorStop(1, 'rgba(255,190,120,0)');
       dg.fillStyle = rg; dg.fillRect(0, 0, 64, 64);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      this.dust = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex(dc, true, 1, false), size: 0.07, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, color: col('#FFE2B0') }));
+      this.dust = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex(dc, true, 1, false), size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, color: col('#FFE2B0') }));
       this.dust.frustumCulled = false; s.add(this.dust);
     }
   }
@@ -340,12 +370,12 @@ export class Wheel {
   /** a chart point (x, y up) on the paper */
   chartToScreen(x: number, y: number, h = 0): [number, number, number] { return this.toScreen(x, Y_PAPER + h, -y); }
 
-  /** the arm and the eye at the pole of date `years` after the epoch; the ink trail covers [tail, head] years; `glow` scales the marker's light */
-  setPole(years: number, tail: number, head: number, glow = 1) {
-    const [x, y] = polePos(years), [px, py] = this.pivot;
+  /** the arm and the eye at the pole of date `years` after the epoch (+ `off`, a small chart-plane offset: the eye sits on Polaris, not on the model's pole, while the hook and the landing show "today's pole star"); the ink trail covers [tail, head] years; `glow` scales the marker's light */
+  setPole(years: number, tail: number, head: number, glow = 1, off: [number, number] = [0, 0]) {
+    const [x0, y0] = polePos(years), [px, py] = this.pivot, x = x0 + off[0], y = y0 + off[1];
     const dx = x - px, dy = y - py, L = Math.hypot(dx, dy);
     this.arm.rotation.y = Math.atan2(dy, dx);   // world z = -chart y
-    this.bar.scale.set(Math.max(0.01, L - 0.05), 1, 1);
+    this.bar.scale.set(Math.max(0.01, L - 0.068), 1, 1);
     this.bar.rotation.z = -Math.atan2(0.046 - EYE_H, L);   // the bar slopes down from the hub to the eye
     this.eye.position.set(x, Y_PAPER + EYE_H, -y);
     this.halo.position.set(x, Y_PAPER + 0.003, -y); (this.halo.material as THREE.MeshBasicMaterial).opacity = Math.min(1, glow);
@@ -353,15 +383,23 @@ export class Wheel {
     // the ink is solid from its start; once the tail leaves the start (the eraser at the end) the tail end fades in over 600 years
     this.ink.paint([HEX2.sr, HEX2.sg, HEX2.sb], (u) => (tail <= 1 ? 0.94 : 0.94 * Math.max(0, Math.min(1, (u * PERIOD - tail) / 600))), tail * k, head * k);
   }
-  /** a bright comet running along the circle: its head at `a` years, length `len` years */
+  /** Polaris' own glow on the paper: p = its chart position, a = strength, s = scale (a slow pulse is the caller's) */
+  setPolGlow(p: [number, number], a: number, s: number) {
+    this.polGlow.visible = a > 0.002;
+    this.polGlow.position.set(p[0], Y_PAPER + 0.0035, -p[1]); this.polGlow.scale.setScalar(s);
+    (this.polGlow.material as THREE.MeshBasicMaterial).opacity = Math.min(1, a);
+  }
+  /** a bright comet running along the circle: its head at `a` years, length `len` years (a dark brass core under a white-hot additive streak) */
   setGlint(head: number, len: number, alpha: number) {
-    const n = this.glint.pts.length - 1;
+    const n = this.glint.pts.length - 1, i1 = alpha > 0.002 ? n : 0;
     // cyclic: a vertex's alpha depends on how far behind the head it sits along the circle
-    this.glint.paint([1.5, 0.82, 0.5], (u) => {
+    const fall = (u: number) => {
       const d = (((head - u * PERIOD) % PERIOD) + PERIOD) % PERIOD;
       const q = 1 - d / len;
-      return q > 0 ? alpha * q * q : 0;
-    }, 0, alpha > 0.002 ? n : 0);
+      return q > 0 ? q * q : 0;
+    };
+    this.glint.paint([1.5, 0.82, 0.5], (u) => alpha * fall(u), 0, i1);
+    this.glintCore.paint([0.3, 0.09, 0.015], (u) => 0.65 * alpha * fall(u), 0, i1);
   }
   /** the full circle's guide, brightened (0..1) */
   setGuide(alpha: number) {
@@ -380,22 +418,25 @@ export class Wheel {
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
     return { a2: [a[0] + nx * off, a[1] + ny * off] as [number, number], b2: [b[0] + nx * off, b[1] + ny * off] as [number, number], n: [nx, ny] as [number, number] };
   }
-  setDim(a: [number, number], b: [number, number], off: number, k: number, alpha: number) {
+  /** the dimension of the distance a-b, drawn parallel to it and offset to its left by `off` (world units); k 0..1: extension lines first, then the line runs from a's side to b's, then the far cap;
+   *  hotK 0..1 runs a brass glow along the line (alpha hotA) */
+  setDim(a: [number, number], b: [number, number], off: number, k: number, alpha: number, hotK = 0, hotA = 0) {
     this.dim.visible = alpha > 0.002 && k > 0;
     if (!this.dim.visible) return;
-    this.dimMat.opacity = alpha;
+    this.dimMat.opacity = alpha; this.dimHotMat.opacity = hotA * alpha;
     const { a2, b2, n } = this.dimPoints(a, b, off);
     const seg = (name: string, p: [number, number], q: [number, number], f: number) => {
       const m = this.dim.getObjectByName(name)!, ddx = q[0] - p[0], ddy = q[1] - p[1];
       m.position.set(p[0], 0, -p[1]); m.rotation.y = Math.atan2(ddy, ddx); m.scale.x = Math.max(1e-4, Math.hypot(ddx, ddy) * f); m.visible = f > 0.002;
     };
-    const ext = Math.min(1, k / 0.22), run = Math.max(0, Math.min(1, (k - 0.2) / 0.8)), far = k > 0.97 ? 1 : 0, c = 0.04;
+    const ext = Math.min(1, k / 0.22), run = Math.max(0, Math.min(1, (k - 0.2) / 0.8)), far = k > 0.97 ? 1 : 0, c = 0.055;
     const over = (p: [number, number], d: number): [number, number] => [p[0] + n[0] * d, p[1] + n[1] * d];
     seg('e0', a, over(a2, off > 0 ? 0.035 : -0.035), ext);
     seg('e1', b, over(b2, off > 0 ? 0.035 : -0.035), far);
     seg('c0', [a2[0] - n[0] * c, a2[1] - n[1] * c], [a2[0] + n[0] * c, a2[1] + n[1] * c], ext);
     seg('c1', [b2[0] - n[0] * c, b2[1] - n[1] * c], [b2[0] + n[0] * c, b2[1] + n[1] * c], far);
     seg('line', a2, b2, run);
+    seg('hot', a2, b2, hotA > 0.002 ? hotK : 0);
   }
   /** the scanning sweep: head at angle `a` (radians clockwise from the chart's top), alpha 0 hides it, w = the line's angular width (widened with the speed so the sub-frame copies blend) */
   setSweep(a: number, alpha: number, w = 0.0189) {
