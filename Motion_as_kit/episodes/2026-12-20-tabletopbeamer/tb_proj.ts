@@ -129,8 +129,10 @@ void main() {
   vec3 col = vec3(0.0);
   vec2 uvL = vUv;
 
-  if (uMode == 0) {
+#ifndef PJ_MODE1
+  {
     // ---- the station board: outside the board, drifting parallax stars ("Outside Space")
+#ifdef PJ_STARS
     vec2 bq = abs(P) - vec2(15.0, 10.0);
     float outside = smoothstep(-0.4, 1.2, max(bq.x, bq.y));
     if (uStars > 0.001 && outside > 0.0) {
@@ -145,6 +147,8 @@ void main() {
       }
       col += vec3(0.55, 0.75, 1.0) * s * outside * uStars * 0.8;
     }
+#endif
+#if defined(PJ_FX_SNOW) || defined(PJ_FX_HEAT) || defined(PJ_FX_ALARM)
     // ---- room effects: snow, heat, alarm
     for (int i = 0; i < ${ROOMS.length}; i++) {
       vec4 fx = uRoomFx[i];
@@ -153,33 +157,46 @@ void main() {
       float d = sdHex(P - R.xy, R.z * 0.97);
       float inside = sdn(0.12, -0.05, d);
       if (inside <= 0.0 && d > 1.5) continue;
+#ifdef PJ_FX_SNOW
       if (fx.x > 0.001) { // snow: cold wash + flakes
         float w = 0.10 + 0.18 * (0.5 + 0.5 * snoise(vec3((P - R.xy) * 0.5, t * 0.3)));
         col += inside * fx.x * (vec3(0.30, 0.55, 1.0) * w + vec3(0.9, 0.97, 1.0) * flakes(P - R.xy + R.xy * 0.37, t) * 1.5);
       }
+#endif
+#ifdef PJ_FX_HEAT
       if (fx.y > 0.001) { // heat: a shimmering orange wash from the middle
         float n = 0.5 + 0.5 * snoise(vec3((P - R.xy) * 0.9 + vec2(0.0, -t * 0.8), t * 0.5));
         float rc = length(P - R.xy) / R.z;
         col += inside * fx.y * vec3(1.0, 0.26, 0.04) * (0.28 + 0.62 * n) * (1.05 - 0.6 * rc);
       }
+#endif
+#ifdef PJ_FX_ALARM
       if (fx.z > 0.001) { // alarm: slow red pulse (under 1 Hz) with a bright rim
         float pulse = 0.5 + 0.5 * sin(t * 5.2);
         float rim = exp(-pow(d / 0.28, 2.0));
         col += fx.z * (inside * vec3(0.9, 0.04, 0.03) * (0.22 + 0.5 * pulse) + rim * vec3(1.0, 0.16, 0.08) * (0.55 + 0.6 * pulse));
       }
+#endif
     }
+#endif
     // ---- calibration test pattern: a grid of dots and a scan line
+#ifdef PJ_DOTS
     if (uDots > 0.001) {
       vec2 g = P / 2.4 + 0.5, id = floor(g), f = fract(g) - 0.5;
       float on = step(hash12(id + 17.0), uDots);
       float dd = sdn(0.12, 0.035, length(f));
       col += vec3(0.25, 0.55, 1.0) * dd * on * 1.8;
     }
+#endif
+#ifdef PJ_SCAN
     if (uScan > -900.0) {
       float d = abs(P.y - uScan);
       col += vec3(0.30, 0.95, 0.72) * (exp(-d * d * 30.0) * 1.4 + exp(-d * 1.6) * 0.06);
     }
-  } else {
+#endif
+  }
+#else
+  {
     // ---- the RPG battlemap on a white mat, under fog of war and with brush effects
     vec3 map = texture(uMap, uvL).rgb * 1.35;
     // brushes (masks painted by the plate: r fire, g ice, b water)
@@ -206,6 +223,7 @@ void main() {
       map += bm.b * vec3(0.35, 0.8, 1.0) * (c1 + c2) * 0.9;
     }
     // fog of war: arcane violet clouds, cleared around the reveal circles with a glowing rim
+#ifdef PJ_FOG
     float fn = fbm(vec3(P * 0.20, t * 0.10), 5) * 0.5 + 0.5;
     float fn2 = fbm(vec3(P * 0.55 + 8.0, t * 0.22), 3) * 0.5 + 0.5;
     float vis = 0.0, rimSum = 0.0;
@@ -220,6 +238,9 @@ void main() {
     float fa = uFogAmt * (1.0 - vis);
     vec3 shown = mix(map, fogCol * 1.25, fa);
     shown += vec3(0.42, 0.24, 1.0) * min(rimSum, 1.2) * uFogAmt * 0.55;
+#else
+    vec3 shown = map;
+#endif
     col = shown * uMapAmt;
     // black cutouts: the projector draws pure black there
     for (int i = 0; i < ${MAX_CUT}; i++) {
@@ -229,13 +250,16 @@ void main() {
       col *= 1.0 - sdn(0.1, -0.1, sdBox(q, h));
     }
   }
+#endif
 
   // ---- fire (any mode): blobs anywhere
-  for (int i = 0; i < ${MAX_FIRE}; i++) {
+#if PJ_NFIRE > 0
+  for (int i = 0; i < PJ_NFIRE; i++) {
     vec4 f = uFire[i];
     if (f.w <= 0.001) continue;
     col += fireAt(P, f.xy, f.z, f.w, t, float(i) * 19.0 + 2.0);
   }
+#endif
 
   // ---- the line work (outlines, templates, labels, rulers): premultiplied by alpha, added
   vec4 L = texture(uLines, uvL);
@@ -248,12 +272,42 @@ void main() {
   fragColor = vec4(col, 1.0);
 }`;
 
+/** which parts of the projection shader a frame needs */
+export interface ProjVariant { mode: 0 | 1; nfire: number; snow: boolean; heat: boolean; alarm: boolean; stars: boolean; dots: boolean; scan: boolean; fog: boolean }
+
+/**
+ * Software GL (SwiftShader, what the render farm runs) executes every branch of a shader whether its uniform guard is open or not: with every
+ * feature compiled in, one projection frame costs about 11 CPU-seconds even on a dark board. So each combination of features that is actually on
+ * gets its own program: FRAG is the same code under `#ifdef`s, and the guards that stay are the same tests, so the picture is identical and
+ * only the code behind a closed guard is gone. (Mode 0 never reads the fog flag, mode 1 never reads the board flags.)
+ */
+export function variantOf(s: ProjState): ProjVariant {
+  let snow = false, heat = false, alarm = false;
+  for (const r of s.roomFx) { if (r[0] > 0.001) snow = true; if (r[1] > 0.001) heat = true; if (r[2] > 0.001) alarm = true; }
+  const m0 = s.mode === 0;
+  return {
+    mode: s.mode, nfire: Math.min(MAX_FIRE, s.fires.length), snow: m0 && snow, heat: m0 && heat, alarm: m0 && alarm, stars: m0 && s.stars > 0.001,
+    dots: m0 && s.dots > 0.001, scan: m0 && !Number.isNaN(s.scan) && s.scan > -900, fog: !m0 && s.fogAmt > 0,
+  };
+}
+/** every feature of the mode compiled in: the shader as authored (a check that a variant draws the same picture) */
+export function fullVariant(mode: 0 | 1): ProjVariant {
+  const m0 = mode === 0;
+  return { mode, nfire: MAX_FIRE, snow: m0, heat: m0, alarm: m0, stars: m0, dots: m0, scan: m0, fog: !m0 };
+}
+const variantKey = (v: ProjVariant) => [v.mode, v.nfire, +v.snow, +v.heat, +v.alarm, +v.stars, +v.dots, +v.scan, +v.fog].join('');
+const variantDefs = (v: ProjVariant) => [
+  v.mode ? '#define PJ_MODE1' : '', `#define PJ_NFIRE ${v.nfire}`, v.snow ? '#define PJ_FX_SNOW' : '', v.heat ? '#define PJ_FX_HEAT' : '', v.alarm ? '#define PJ_FX_ALARM' : '',
+  v.stars ? '#define PJ_STARS' : '', v.dots ? '#define PJ_DOTS' : '', v.scan ? '#define PJ_SCAN' : '', v.fog ? '#define PJ_FOG' : '',
+].filter(Boolean).join('\n') + '\n';
+
 export class Projection {
   rt = makeRT(PRW, PRH, { depthBuffer: false, pxScale: 1 });
   lines = new CpuLayer(PRW, PRH, 1);
   brush = new CpuLayer(PRW / 2, PRH / 2, 1);
   mapTex: THREE.CanvasTexture;
-  pass: FSPass;
+  private uni: Record<string, THREE.IUniform>;
+  private passes = new Map<string, FSPass>();
   private fire = Array.from({ length: MAX_FIRE }, () => new THREE.Vector4());
   private rfx = ROOMS.map(() => new THREE.Vector4());
   private rev = Array.from({ length: MAX_REVEAL }, () => new THREE.Vector4());
@@ -262,12 +316,19 @@ export class Projection {
   constructor(battlemap: HTMLCanvasElement) {
     this.mapTex = new THREE.CanvasTexture(battlemap);
     this.mapTex.colorSpace = THREE.SRGBColorSpace; this.mapTex.minFilter = THREE.LinearFilter; this.mapTex.generateMipmaps = false;
-    this.pass = new FSPass(FRAG, {
+    this.uni = {
       uTime: { value: 0 }, uGain: { value: 1 }, uStars: { value: 0 }, uDots: { value: 0 }, uScan: { value: -999 }, uMapAmt: { value: 0 }, uFogAmt: { value: 0 }, uFogDark: { value: 0 },
       uMode: { value: 0 }, uSize: { value: new THREE.Vector2(TW, TD) }, uTint: { value: new THREE.Vector3(1, 1, 1) },
       uFire: { value: this.fire }, uRoomFx: { value: this.rfx }, uReveal: { value: this.rev }, uCut: { value: this.cut },
       uMap: { value: this.mapTex }, uLines: { value: this.lines.texture }, uBrush: { value: this.brush.texture },
-    });
+    };
+  }
+
+  private passFor(v: ProjVariant) {
+    const k = variantKey(v);
+    let p = this.passes.get(k);
+    if (!p) { p = new FSPass(variantDefs(v) + FRAG, this.uni); this.passes.set(k, p); }
+    return p;
   }
 
   /** table-space 2D: the callback draws in inches (x right, z toward the viewer, origin at the table's centre) */
@@ -280,14 +341,15 @@ export class Projection {
     const c = L.ctx; c.save(); c.setTransform(PPI / 2, 0, 0, PPI / 2, PRW / 4, PRH / 4); fn(c); c.restore(); L.upload();
   }
 
-  render(renderer: THREE.WebGLRenderer, s: ProjState) {
-    const u = this.pass.u;
+  /** `full` draws with every feature compiled in (only to check a variant against it) */
+  render(renderer: THREE.WebGLRenderer, s: ProjState, full = false) {
+    const u = this.uni;
     u.uTime!.value = s.t; u.uGain!.value = s.gain; u.uStars!.value = s.stars; u.uDots!.value = s.dots; u.uScan!.value = Number.isNaN(s.scan) ? -999 : s.scan;
     u.uMapAmt!.value = s.mapAmt; u.uFogAmt!.value = s.fogAmt; u.uFogDark!.value = s.fogDark; u.uMode!.value = s.mode; (u.uTint!.value as THREE.Vector3).set(...s.tint);
     for (let i = 0; i < MAX_FIRE; i++) { const f = s.fires[i]; if (f) this.fire[i]!.set(f[0], f[1], f[2], f[3]); else this.fire[i]!.set(0, 0, 1, 0); }
     ROOMS.forEach((_, i) => { const r = s.roomFx[i]!; this.rfx[i]!.set(r[0], r[1], r[2], r[3]); });
     for (let i = 0; i < MAX_REVEAL; i++) { const v = s.reveals[i]; if (v) this.rev[i]!.set(v[0], v[1], v[2], v[3]); else this.rev[i]!.set(0, 0, 0, 0); }
     for (let i = 0; i < MAX_CUT; i++) { const v = s.cuts[i]; if (v) this.cut[i]!.set(v[0], v[1], v[2], v[3]); else this.cut[i]!.set(0, 0, 0, 0); }
-    this.pass.render(renderer, this.rt, true);
+    this.passFor(full ? fullVariant(s.mode) : variantOf(s)).render(renderer, this.rt, true);
   }
 }

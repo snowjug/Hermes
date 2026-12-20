@@ -333,6 +333,8 @@ export default class TableTopBeamer extends Stage {
     const dark = pr(t, s('only', -0.3), s('only', 0.5)) * (1 - pr(t, s('upload', -0.4), s('upload', 0.1)));
     w.ambient.intensity = w.ambient.intensity * (1 - 0.8 * dark); w.rim.intensity = 1.1 * (1 - 0.7 * dark);
     (w.board.material as THREE.MeshStandardMaterial[])[2]!.emissiveIntensity = 0.55 * (1 - 0.85 * dark);
+    // software GL shades every light of the scene in every lit pixel, on or off: a light that is off is hidden instead (the same picture, fewer lights per pixel)
+    for (const l of [...w.fireLights, w.pcLight, w.castleLight]) l.visible = l.intensity > 0;
   }
 
   /** the PC monitor and the phone: canvases, painted once per frame while they are on screen */
