@@ -497,7 +497,7 @@ export default class TableTopBeamer extends Stage {
     }
     // ---------- the hook: where the token trick comes from (README demo: Nemesis board + the optional camera)
     {
-      const aD = win(t, s('move1', -0.3), s('token', 0.9), 0.3, 0.4);
+      const aD = win(t, s('move1', -0.3), s('token', 1.3), 0.3, 0.4);
       if (aD > 0.01) { c.save(); c.globalAlpha = aD; this.topChip(c, 'README DEMO: NEMESIS BOARD + CAMERA', { line: EMBER, col: BONE }); c.restore(); }
       // the camera "sees" the token land: mint corner ticks around it
       const tL = s('token', 0.55), kd = pr(t, tL - 0.05, tL + 0.3) * (1 - pr(t, tL + 0.75, tL + 1.15));
@@ -508,7 +508,7 @@ export default class TableTopBeamer extends Stage {
     }
     // ---------- 14.8 the camera
     {
-      const a = win(t, s('nemesis', -0.15), s('above', 0.0), 0.3, 0.4);
+      const a = win(t, s('nemesis', -0.15), s('above', 0.2), 0.3, 0.4);
       if (a > 0.01) { c.save(); c.globalAlpha = a; this.topChip(c, 'CAMERA FEATURES: NEMESIS BOARDS (README)', { line: MINT, col: BONE }); c.restore(); }
       const u = pop(t, s('usb', -0.1), 0.4) * (1 - pr(t, s('above', -0.1), s('above', 0.1)));
       if (u > 0.01) { const [ax, ay] = this.scr(A.camera!.x, A.camera!.y, A.camera!.z); callout(c, ax, ay, ax + 240, ay - 330, 'USB CAMERA', { sub: '4K OR HIGHER . OPTIONAL', k: u, t: ph }); }
@@ -565,7 +565,10 @@ export default class TableTopBeamer extends Stage {
         [x, y] = this.scr(A.lens!.x, A.lens!.y, A.lens!.z);
         callout(c, x, y, x + 150, y + 170, 'PROJECTOR', { sub: 'CEILING-MOUNTED', k: pop(t, s('projector3', -0.1), 0.4) * (1 - pr(t, s('phone', -0.15), s('phone', 0.25))), t: ph });
         const sa = win(t, s('streams', -0.1), s('projector3', 0.9), 0.3, 0.4);
-        if (sa > 0.01) { const [mx, my] = this.scr(-22, 27, 0); c.globalAlpha = sa; chip(c, 'LIVE VIDEO STREAM', mx + 270, my + 30, { size: 34, line: MINT, col: MINT }); lab(c, '1080p . 30 fps . H.264 OR VP9 (README)', mx + 270, my + 94, 28, MONO, rgb(ASH, 0.97), { align: 'center', sp: 0.3 }); c.globalAlpha = 1; }
+        if (sa > 0.01) {
+          const [mx, my] = this.scr(-22, 27, 0), lx = mx + 270, eK = sm(260, 520, lx); // the pan carries the label off the left edge: it fades out before its left end can be clipped
+          if (eK > 0.01) { c.globalAlpha = sa * eK; chip(c, 'LIVE VIDEO STREAM', lx, my + 30, { size: 34, line: MINT, col: MINT }); lab(c, '1080p . 30 fps . H.264 OR VP9 (README)', lx, my + 94, 28, MONO, rgb(ASH, 0.97), { align: 'center', sp: 0.3 }); c.globalAlpha = 1; }
+        }
         [x, y] = this.scr(A.phone!.x, A.phone!.y + 2, A.phone!.z);
         callout(c, x, y, x - 800, y - 260, 'ANY PHONE, TABLET OR LAPTOP', { sub: 'ON YOUR NETWORK . ALL SYNCED LIVE', k: pop(t, s('phone', -0.05), 0.4) * (1 - pr(t, s('dlp', -0.8), s('dlp', -0.3))), t: ph });
         c.restore();
@@ -588,7 +591,7 @@ export default class TableTopBeamer extends Stage {
     }
     // ---------- 39.0 board games: the photo, the rooms, the tap
     {
-      const aP = win(t, s('upload', -0.1), s('draw', 0.5), 0.25, 0.3);
+      const aP = win(t, s('upload', -0.1), s('draw', 0.8), 0.25, 0.3);
       if (aP > 0.01) {
         const k = ease.outBack(clamp((t - s('upload', -0.1)) / 0.5), 1.4), fl = t >= s('photo', 0) ? Math.exp(-(t - s('photo', 0)) * 9) : 0;
         c.save(); c.globalAlpha = aP; c.translate(1450, 360); c.rotate(0.07 - 0.04 * k); c.scale(0.5 + 0.5 * k, 0.5 + 0.5 * k);
@@ -617,13 +620,15 @@ export default class TableTopBeamer extends Stage {
     {
       const aV = win(t, s('version', -0.05), s('fog', -0.2), 0.3, 0.4);
       if (aV > 0.01) {
-        c.save(); c.globalAlpha = aV; const k = pop(t, s('version', 0.0), 0.5); c.translate(300, 470); c.scale(k, k);
-        const g = c.createLinearGradient(-300, 0, 600, 0); g.addColorStop(0, 'rgba(6,7,11,0.8)'); g.addColorStop(1, 'rgba(6,7,11,0)'); c.fillStyle = g; c.fillRect(-300, -190, 900, 340);
+        c.save(); c.globalAlpha = aV; const k = pop(t, s('version', 0.0), 0.5); c.translate(300, 470);
+        const g = c.createLinearGradient(-300, 0, 700, 0); g.addColorStop(0, 'rgba(6,7,11,0.82)'); g.addColorStop(0.55, 'rgba(6,7,11,0.55)'); g.addColorStop(1, 'rgba(6,7,11,0)'); c.fillStyle = g;
+        { const a1 = c.globalAlpha * clamp(k); for (let y = 0; y < 400; y += 6) { const m = Math.min(6, 400 - y); c.globalAlpha = a1 * sm(0, 70, y + m / 2) * sm(0, 70, 400 - y - m / 2); c.fillRect(-300, -190 + y, 1000, m); } c.globalAlpha = aV; } // feathered top, bottom and right edges (a hard edge reads as a band across the map), drawn unscaled so the slices stay on whole pixels
+        c.scale(k, k);
         lightText(c, 'v2.3.0', -180, 40, 160, DISPW, { k: 1, col: BONE, halo: 'rgba(255,107,31,0.9)', sp: -2 });
-        lab(c, 'RELEASED 18 DEC 2026', -176, 94, 34, MONOB, EMBER, { sp: 3 }); lab(c, 'TABLETOP RPG & WARGAME MODE (CHANGELOG)', -176, 140, 26, MONO, rgb(ASH, 0.95), { sp: 0.8 });
+        lab(c, 'RELEASED 18 DEC 2026', -176, 94, 34, MONOB, EMBER, { sp: 3 }); lab(c, 'TABLETOP RPG & WARGAME MODE (CHANGELOG)', -176, 140, 26, MONO, rgb(BONE, 0.95), { sp: 0.8 });
         c.restore();
       }
-      const aF = win(t, s('fog', -0.05), s('brushes', 0.75), 0.2, 0.3);
+      const aF = win(t, s('fog', -0.05), s('brushes', 1.0), 0.2, 0.3);
       if (aF > 0.01) { c.save(); c.globalAlpha = aF; this.topChip(c, 'FOG OF WAR', { line: '#8B5CFF', col: BONE, k: pop(t, s('fog', -0.05), 0.35), fill: 'rgba(50,20,120,0.7)', size: 36 }); c.restore(); }
       for (const b of this.brushes()) {
         const a = win(t, b.t0 - 0.1, b.t1 + 1.1, 0.15, 0.5); if (a < 0.02) continue;
@@ -672,7 +677,7 @@ export default class TableTopBeamer extends Stage {
           c.restore();
         };
         tag('1', 'SHORT-THROW DLP PROJECTOR', rows[0]![2], this.scr(A.projector!.x, A.projector!.y, A.projector!.z), 80, -50, 1);
-        tag('2', 'RASPBERRY PI', rows[1]![2], this.scr(A.pi!.x, A.pi!.y, A.pi!.z), -80, -50, -1);
+        tag('2', 'PI', rows[1]![2], this.scr(A.pi!.x, A.pi!.y, A.pi!.z), -80, -50, -1);   // short, so its plate stays clear of the THE CATCH title at the left
         tag('3', 'PC', rows[2]![2], this.scr(A.pc!.x, A.pc!.y, A.pc!.z), -80, -50, -1);
         c.restore();
       }
@@ -690,13 +695,16 @@ export default class TableTopBeamer extends Stage {
         const kk = pop(t, s('n350', -0.05), 0.35), ofCol = rgb(BONE, 0.95 * Math.max(kk, 0.3));
         lab(c, 'OF 350', 1490, 412, 50, DISPW, ofCol, { sp: 2 }); lab(c, 'FRAMES', 1490, 470, 50, DISPW, ofCol, { sp: 2 });
         tickBar(c, 1000, 540, 800, 70, 350, 327, pr(tf, s('correctly', 0.15), s('n350', 0.0), ease.linear));
+        // before the count starts a soft cursor scans the track, so the proof card is never a still frame
+        const scan = 1 - pr(tf, s('correctly', 0.0), s('correctly', 0.2));
+        if (scan > 0.01) { const u = ((((tf - s('test', 0.4)) * 0.7) % 1) + 1) % 1, cx0 = 960 + u * 760, cg = c.createLinearGradient(cx0, 0, cx0 + 120, 0); cg.addColorStop(0, 'rgba(244,239,228,0)'); cg.addColorStop(0.5, 'rgba(244,239,228,1)'); cg.addColorStop(1, 'rgba(244,239,228,0)'); c.save(); c.globalAlpha *= 0.34 * scan; c.fillStyle = cg; c.fillRect(cx0, 540, 120, 70); c.restore(); }
         lab(c, 'ORDER ILLUSTRATIVE', 1800, 528, 22, MONO, rgb(ASH, 0.9), { align: 'right', sp: 0.8 });
         lab(c, 'MINT: READ CORRECTLY . RED: NOT READ CORRECTLY', 1000, 656, 26, MONO, rgb(ASH, 0.95), { sp: 0.4 });
         const kp = pop(t, s('n350', 0.5), 0.4); if (kp > 0.001) chip(c, '= 93.4 % (OUR ARITHMETIC)', 1330, 702, { size: 28, line: MINT, col: MINT, fill: 'rgba(52,231,169,0.16)', k: kp });
         lab(c, 'SOURCE: README, KNOWN ISSUES', 1000, 772, 28, MONO, rgb(BONE, 0.95), { sp: 0.6 });
         c.restore();
       }
-      const aH = win(t, s('author', 0.05), s('download', 0.15), 0.35, 0.4);
+      const aH = win(t, s('author', 0.05), s('download', 0.5), 0.35, 0.4);
       if (aH > 0.01) {
         c.save(); c.globalAlpha = aH;
         plate(c, 300, 738, 1320, 160, { r: 18, fill: 'rgba(6,8,12,0.9)', line: 'rgba(255,199,104,0.7)', lw: 2.5 });
@@ -708,7 +716,7 @@ export default class TableTopBeamer extends Stage {
     }
     // ---------- 72.9 try it
     {
-      const aT = win(t, s('download', -0.05), s('opens', -0.3), 0.3, 0.45);
+      const aT = win(t, s('download', -0.05), s('opens', 0.1), 0.3, 0.45);
       if (aT > 0.01) {
         c.save(); c.globalAlpha = aT;
         terminal(c, 112, 200, 700, 200, [{ s: '$ ./start.sh', t0: s('run', 0.0), dur: 0.5 }], t, { title: 'LINUX' });
@@ -717,7 +725,7 @@ export default class TableTopBeamer extends Stage {
         chip(c, 'RUN ITS START SCRIPT', 376, 560, { size: 34, line: MINT, col: BONE, k: pop(t, s('run', 0.0), 0.3) });
         c.restore();
       }
-      const aM = win(t, s('opens', -0.1), s('tt9', -0.3), 0.3, 0.45), aC = win(t, s('opens', -0.1), s('minutes', -0.3), 0.3, 0.3);
+      const aM = win(t, s('opens', -0.1), s('tt9', -0.3), 0.3, 0.45), aC = win(t, s('opens', -0.1), s('minutes', 0.1), 0.3, 0.3);
       if (aM > 0.01) {
         const [x, y] = this.scr(A.monitor!.x, A.monitor!.y, A.monitor!.z);
         c.save(); c.globalAlpha = aC;
