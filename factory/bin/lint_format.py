@@ -15,7 +15,7 @@ Checks
                   a missing format.json is a WARN for the runs that predate the rule, a FAIL when the claim says "transformation" or the run was claimed after short_craft.RULES_SINCE;
                   the claim and the piece agree: claim "transformation" and piece something else, or the other way round = FAIL (fix with `topic_claim.py format`), other mismatches = WARN.
   every Short     short_craft (a)-(g): measured on out/final.mp4 (hook motion in 2 s, a new visual every 3.5 s, no silence over 0.4 s: FAIL) and declared in format.json (FAIL when the
-                  block is missing or incomplete). Runs that predate the rule and have no format.json get the same lines as WARN (advisory).
+                  block is missing or incomplete). Runs that predate the rule, are not breaking-lane runs and carry no short_craft block get the same lines as WARN (advisory).
   transformation  format.json has input, before (recreated | measured | docs), before_source and after_source (FAIL);
                   the description has a "Before/after:" line that says "same input", speaks of BEFORE and AFTER, says how BEFORE was made (illustration / recreated / constructed /
                   measured / default) and where AFTER comes from (docs / examples / gallery / README); before=recreated needs the word illustration or recreated, before=measured the word measured (FAIL);
@@ -121,14 +121,17 @@ def spoken_text(ep: Path) -> str:
 
 
 def run_short_craft(r: Report, ep: Path, fm: dict, claim_rec: dict | None, run: str | None, desc: str) -> None:
-    """(a)-(g) for a Short: FAIL for every piece that has a publish/format.json or was claimed after the rule, WARN (advisory) for the older runs"""
-    strict = bool(fm) or claimed_after_rule(claim_rec)
+    """(a)-(g) for a Short: FAIL for every piece whose publish/format.json carries a short_craft block, whose run was claimed after the rule or that is a breaking-lane run;
+    WARN (advisory) for the older runs that never opted in"""
+    craft = fm.get("short_craft") if isinstance(fm, dict) else None
+    craft = craft if isinstance(craft, dict) else None
+    breaking = bool(claim_rec and claim_rec.get("lane") == "breaking")
+    strict = craft is not None or claimed_after_rule(claim_rec) or breaking
     final = ep / "out" / "final.mp4"
     r.measured = short_craft.measure(final) if final.is_file() else None
     if not strict:
-        print("INFO  short_craft: advisory only, this run predates the Short-craft rule and has no publish/format.json")
-    craft = fm.get("short_craft") if isinstance(fm, dict) else None
-    short_craft.check(r, ep, craft if isinstance(craft, dict) else None, r.measured, strict, run, desc, spoken_text(ep))
+        print("INFO  short_craft: advisory only, this run predates the Short-craft rule and has no short_craft block in publish/format.json")
+    short_craft.check(r, ep, craft, r.measured, strict, run, desc, spoken_text(ep))
 
 
 def record_measured(ep: Path, measured: dict | None) -> bool:

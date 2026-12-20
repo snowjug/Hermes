@@ -60,12 +60,13 @@ class FormatLintTests(unittest.TestCase):
             r, fmt = self.m.lint(ep, run)
         return r, fmt
 
-    def claim(self, run, fmt):
+    def claim(self, run, fmt, lane=None, now=None):
         env = dict(os.environ, DAILY_HOME=str(self.root))
         cats = ["dev-tools", "creative", "games-fun", "education", "maps-geo"]  # the registry refuses a category used by one of the last 4 topics
         self.claims = getattr(self, "claims", 0) + 1
+        extra = (["--lane", lane] if lane else []) + (["--now", now] if now else [])
         p = subprocess.run([sys.executable, str(BIN / "topic_claim.py"), "claim", "--run", run, "--name", f"Tool {run}", "--repo", f"o/{run}",
-                            "--category", cats[self.claims % len(cats)], "--format", fmt], capture_output=True, text=True, env=env)
+                            "--category", cats[self.claims % len(cats)], "--format", fmt, *extra], capture_output=True, text=True, env=env)
         self.assertEqual(p.returncode, 0, p.stdout)
 
     def test_complete_transformation_piece_passes(self):
@@ -144,9 +145,17 @@ class FormatLintTests(unittest.TestCase):
         r, _ = self.lint(self.episode(name="2026-12-21-toolx2", title="Tool X diagrams"))
         self.assertTrue(any(w.startswith("title shape") for w in r.warns), r.warns)
 
-    def test_a_short_with_a_format_file_must_carry_its_short_craft_block(self):
-        r, _ = self.lint(self.episode(name="2026-12-21-toolx-short", title="Ugly diagram, fixed"))  # GOOD_FORMAT has no short_craft
+    def test_a_short_must_carry_its_short_craft_block_when_the_rule_applies_to_its_run(self):
+        short = lambda n: self.episode(name=n, title="Ugly diagram, fixed")  # GOOD_FORMAT has no short_craft block
+        self.claim("r-new", "other")  # claimed now, after the rule
+        r, _ = self.lint(short("2026-12-21-new-short"), run="r-new")
         self.assertTrue(any(f.startswith("short_craft") and "no \"short_craft\" block" in f for f in r.fails), r.fails)
+        self.claim("r-old", "other", now="2026-12-19 10:00")  # claimed before the rule: advisory unless the run opts in
+        r, _ = self.lint(short("2026-12-21-old-short"), run="r-old")
+        self.assertFalse(any(f.startswith("short_craft") for f in r.fails), r.fails)
+        self.claim("r-hot", "other", lane="breaking", now="2026-12-19 11:00")  # a breaking-lane run is always held to it
+        r, _ = self.lint(short("2026-12-21-hot-short"), run="r-hot")
+        self.assertTrue(any(f.startswith("short_craft") for f in r.fails), r.fails)
 
     def test_recreated_before_without_an_illustration_tag_warns(self):
         r, _ = self.lint(self.episode(scene="// nothing here\n"))

@@ -13,7 +13,7 @@ What is DECLARED in publish/format.json under "short_craft" (checked for shape a
   "captions":  {"keyword_pills": true}                                                                                                 (f)
   "cta":       {"kind": "question|comment_word", "text": "...", "word": "LOCAL"}  (a comment word needs publish/pinned_comment.txt naming it and an OWNER ACTION line)  (g)
   "measured":  written by `lint_format.py <short> --record`: cuts, longest gap, longest silence, hook motion, thresholds
-Strict (FAIL) for every Short whose publish/format.json exists or whose run was claimed after RULES_SINCE; advisory (WARN) for the older runs that never heard of the rule.
+Strict (FAIL) for every Short whose publish/format.json carries a short_craft block, whose run was claimed after RULES_SINCE or that belongs to a breaking-lane run; advisory (WARN) for the older runs that never opted in.
 """
 from __future__ import annotations
 
