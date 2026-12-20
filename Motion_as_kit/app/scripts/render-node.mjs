@@ -26,6 +26,7 @@ import { mkdirSync, existsSync, writeFileSync, renameSync, readdirSync, readFile
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hashablePalette } from './palette-hash.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(APP, '..');
@@ -182,8 +183,10 @@ async function video(page, from, to, fps, out) {
 /**
  * A hash of everything that decides how the episode looks: the files its plates import (followed through the @ep, @kit and @engine
  * aliases and relative paths), its config and its data. A file nobody imports (a new kit module for the next episode) does not count.
+ * engine/palette.ts lists the themes of every episode: only this episode's theme block counts (see palette-hash.mjs), so another builder
+ * registering a theme never stops a render in flight. `legacy` = the older rule (the whole file), to recognise parts made before it.
  */
-function sourceHash() {
+function sourceHash(legacy = false) {
   const h = createHash('sha1');
   const roots = { '@ep': EP, '@kit': path.join(APP, 'src/scenes'), '@engine': path.join(APP, 'src/engine'), '@root': ROOT };
   const seen = new Set();
@@ -208,7 +211,10 @@ function sourceHash() {
   for (const n of ['timeline.ts', 'main.ts']) if (existsSync(path.join(APP, 'src', n))) visit(path.join(APP, 'src', n));
   visit(path.join(EP, 'timeline.ts'));
   const files = [...seen, path.join(EP, 'episode.json'), path.join(EP, 'data/lyrics.json'), path.join(EP, 'data/audio.json'), path.join(APP, 'vite.config.ts')].filter((f) => existsSync(f)).sort();
-  for (const f of files) { h.update(path.relative(ROOT, f)); h.update(readFileSync(f)); }
+  const palette = path.join(APP, 'src/engine/palette.ts');
+  let theme;
+  try { theme = JSON.parse(readFileSync(path.join(EP, 'episode.json'), 'utf8')).theme; } catch { /* no theme: the fallback block only */ }
+  for (const f of files) { h.update(path.relative(ROOT, f)); h.update(!legacy && f === palette ? hashablePalette(readFileSync(f, 'utf8'), theme) : readFileSync(f)); }
   const vo = path.join(EP, 'audio', 'voiceover.mp3');
   if (existsSync(vo)) h.update(String(statSync(vo).size));
   return h.digest('hex').slice(0, 16);
@@ -237,19 +243,20 @@ async function fanout() {
   const samplesFor = (p) => (baseSamples === 'auto' ? 'auto' : String(Math.max(+baseSamples, ...sMap.filter((r) => r.a < p.n1 / fps && r.b > p.n0 / fps).map((r) => r.s))));
   // --redo "12-30,55-60": delete the finished parts that overlap these time ranges (seconds) so they are rendered again
   const redo = opt('redo', '').split(',').filter(Boolean).map((r) => { const m = r.match(/^([\d.]+)-([\d.]+)$/); if (!m) throw new Error(`bad --redo entry ${r}`); return { a: +m[1], b: +m[2] }; });
-  const hash = sourceHash();
+  const hash = sourceHash(), legacyHash = sourceHash(true); // parts made under the older whole-palette rule still count when the sources are unchanged
   const metaFile = path.join(dir, 'parts.json');
   ensureDir(dir);
   let meta = { hash, settings, parts: {}, started: new Date().toISOString() };
   if (existsSync(metaFile)) {
     const old = JSON.parse(readFileSync(metaFile, 'utf8'));
     const sameSettings = JSON.stringify(old.settings) === JSON.stringify(settings);
-    if (flag('force') || !sameSettings || (old.hash !== hash && !flag('adopt'))) {
+    const srcChanged = old.hash !== hash && old.hash !== legacyHash;
+    if (flag('force') || !sameSettings || (srcChanged && !flag('adopt'))) {
       console.log(flag('force') ? 'forced: starting from scratch' : !sameSettings ? `render settings changed since the parts in ${dir} were made: starting from scratch` : `sources changed since the parts in ${dir} were made (${old.hash} -> ${hash}): starting from scratch (use --adopt --redo <ranges> to keep the unaffected parts)`);
       for (const n of readdirSync(dir)) rmSync(path.join(dir, n), { recursive: true, force: true });
     } else {
       meta = { ...old, hash, parts: old.parts ?? {} };
-      if (old.hash !== hash) console.log(`--adopt: sources changed (${old.hash} -> ${hash}); keeping the finished parts that are not in --redo`);
+      if (srcChanged) console.log(`--adopt: sources changed (${old.hash} -> ${hash}); keeping the finished parts that are not in --redo`);
     }
   }
   for (const n of readdirSync(dir)) if (n.endsWith('.tmp.mp4')) rmSync(path.join(dir, n));
@@ -311,6 +318,7 @@ async function fanout() {
   console.log(`joined ${n} parts into ${out} (${((performance.now() - t0) / 60000).toFixed(1)} min)`);
 }
 
+if (mode === 'hash') { console.log(JSON.stringify({ episode: EPISODE, hash: sourceHash(), legacy: sourceHash(true) })); process.exit(0); } // what fanout compares (no browser)
 if (mode === 'fanout') { await fanout(); process.exit(0); }
 if (mode === 'join') {
   const out = path.resolve(opt('out', path.join(EP, 'out/picture.mp4')));
