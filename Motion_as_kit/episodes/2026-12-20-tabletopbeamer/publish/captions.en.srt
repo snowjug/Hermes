@@ -1,0 +1,163 @@
+1
+00:00:00,280 --> 00:00:02,140
+That fire isn't real.
+
+2
+00:00:02,200 --> 00:00:04,100
+It's light from a ceiling projector,
+
+3
+00:00:04,120 --> 00:00:05,880
+and a free app can move it when you move
+
+4
+00:00:05,900 --> 00:00:06,770
+the token.
+
+5
+00:00:07,560 --> 00:00:09,330
+It's called TableTop Beamer:
+
+6
+00:00:09,350 --> 00:00:11,580
+free, open-source projection mapping for
+
+7
+00:00:11,600 --> 00:00:14,510
+real board games and tabletop RPGs.
+
+8
+00:00:14,810 --> 00:00:17,570
+On Nemesis boards, a USB camera above the
+
+9
+00:00:17,590 --> 00:00:19,970
+table lines everything up by itself,
+
+10
+00:00:20,060 --> 00:00:22,710
+and recognizes 24 kinds of pieces,
+
+11
+00:00:22,740 --> 00:00:24,820
+so effects can trigger on their own.
+
+12
+00:00:24,960 --> 00:00:27,400
+Your PC renders the effects and streams
+
+13
+00:00:27,420 --> 00:00:28,660
+them to a Raspberry Pi,
+
+14
+00:00:28,680 --> 00:00:30,210
+which feeds the projector.
+
+15
+00:00:30,270 --> 00:00:32,020
+Your phone is the remote.
+
+16
+00:00:32,250 --> 00:00:34,980
+Why does it need a DLP projector?
+
+17
+00:00:35,020 --> 00:00:37,240
+Black pixels send out almost no light,
+
+18
+00:00:37,260 --> 00:00:38,960
+so only the effects glow.
+
+19
+00:00:39,010 --> 00:00:40,760
+For board games, upload a photo,
+
+20
+00:00:40,780 --> 00:00:42,770
+draw the rooms, then tap one to fill it
+
+21
+00:00:42,790 --> 00:00:44,700
+with snow, heat or an alarm.
+
+22
+00:00:44,800 --> 00:00:47,650
+Version 2.3 adds an RPG mode:
+
+23
+00:00:47,800 --> 00:00:49,590
+fog of war, brushes for fire,
+
+24
+00:00:49,610 --> 00:00:51,900
+ice and water, rulers in real inches,
+
+25
+00:00:51,920 --> 00:00:53,480
+and cutouts that keep light off your
+
+26
+00:00:53,500 --> 00:00:54,640
+physical terrain.
+
+27
+00:00:54,980 --> 00:00:56,340
+Now the catch.
+
+28
+00:00:56,400 --> 00:00:58,420
+You need a ceiling short-throw DLP
+
+29
+00:00:58,440 --> 00:01:00,020
+projector, a Raspberry Pi,
+
+30
+00:01:00,040 --> 00:01:01,050
+and a PC.
+
+31
+00:01:01,100 --> 00:01:03,490
+The camera is optional and not perfect:
+
+32
+00:01:03,740 --> 00:01:05,710
+in one test it read the round counter
+
+33
+00:01:05,730 --> 00:01:09,570
+correctly in 327 of 350 frames.
+
+34
+00:01:09,620 --> 00:01:11,680
+The author calls it a hobby project,
+
+35
+00:01:11,700 --> 00:01:12,640
+with bugs.
+
+36
+00:01:12,880 --> 00:01:14,980
+Download a release from GitHub and run its
+
+37
+00:01:15,000 --> 00:01:17,490
+start script. It opens the dashboard;
+
+38
+00:01:17,510 --> 00:01:19,450
+the first start takes a few minutes.
+
+39
+00:01:19,640 --> 00:01:21,000
+That's TableTop Beamer:
+
+40
+00:01:21,020 --> 00:01:22,530
+free and open source.
+
+41
+00:01:22,600 --> 00:01:25,070
+Subscribe for a new tool every day.

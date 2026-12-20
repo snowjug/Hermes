@@ -1,0 +1,142 @@
+{
+ "title": "TableTop Beamer: Free App That Projects Fire onto Real Board Games",
+ "notes": "SCRIPT v1 (Sun 20 Dec 2026 ~11:30 IST). FACTS: runs/r20261220-1110-1/FACTS.md (ids in brackets), checked 2026-12-20, all from github.com/McFredward/TableTop-Beamer (README.md, docs/INSTALL.md, docs/USAGE.md, CHANGELOG.md, release v2.3.0, LICENCE; GPL-3.0). HOOK OPTIONS (first ~9 s): (1, PICKED) 'That fire isn't on the board. It's light from a ceiling projector, and a free app can move it when you move the token.' = a concrete image (fire in a room), an open loop (how?) and the payoff on screen at 5-8 s (the token moves, the fire follows: README demo caption [E4]); (2) 'Your board game table, but alive: fire, snow, fog of war. All projected. All free.'; (3) 'A projector, a Raspberry Pi and a free app turn any tabletop into a living battlemap.' (rejected: 'any' is more than the README says). CLAIMS: L1 what it is [A1 A2 A3: README title + pitch, GPL-3.0]; L2 camera auto-calibration and 24 piece types, Nemesis boards only [E2 E3 E4]; L3 PC renders and streams live video to a Raspberry Pi that feeds the projector, phone is the remote [B2 B4 B6]; L4 why DLP: 'The project asks for a DLP projector' (README requirements + 'Why DLP?': black pixels send almost no light) [B5]; L5 custom board from a photo, draw rooms, tap a room, built-in snow / heat / alarm effects [D2 D4 USAGE Tap action]; L6 v2.3.0 RPG mode: fog of war, fire / ice / water brushes, rulers in real inches, black terrain cutouts [C1 C2 C3 CHANGELOG 2.3.0]; L7 the catch: ceiling short-throw DLP projector + Raspberry Pi + PC [G1 F3], camera optional and not perfect, 327 of 350 frames in one test recording [G2], hobby project with bugs [G4]; L8 try it: download a release and run its start script, output view also runs on a second display [F1 B2]. TITLE CANDIDATES (score = specific / search keyword first / true / <=70 chars; /10): 'TableTop Beamer: Free Projection Mapping for Real Board Games' 8.5 (59 chars, PICKED: tool + search phrase + true); 'TableTop Beamer: Free Open-Source Projection Mapping for Board Games' 8 (68); 'TableTop Beamer: Free Projected Fire and Fog for Real Board Games' 8 (64); 'TableTop Beamer: Fog of War and Live Fire on a Real Table (Free)' 7.5 (63); 'TableTop Beamer: The Free App That Makes Board Games Glow' 7 (57); 'Project Fire, Fog and Snow onto Your Game Table (Free App)' 7 (58); 'TableTop Beamer: Turn Your Game Table Into a Living Battlemap' 7 (61); 'TableTop Beamer: A Free Projector Layer for Board Games' 6.5 (55); 'This Free App Turns Your Game Table Into a Battlemap' 6 (51, no tool name); 'Free Projection Mapping for Tabletop Games (TT-Beamer)' 6 (54). Volatile (re-fetch before upload): stars 516 (20 Dec), latest release v2.3.0 (18 Dec), last push 2026-12-18.",
+ "lines": [
+  {
+   "text": "That fire isn't real. It's light from a ceiling projector, and a free app can move it when you move the token.",
+   "say": [
+    "That fire isn't real.",
+    "It's light from a ceiling projector, and a free app can move it when you move the token."
+   ],
+   "pause_after": 0.95
+  },
+  {
+   "text": "It's called TableTop Beamer: free, open-source projection mapping for real board games and tabletop RPGs.",
+   "say": [
+    "It's called Table Top Beamer: free, open-source projection mapping for real board games and tabletop R P Gs."
+   ]
+  },
+  {
+   "text": "On Nemesis boards, a USB camera above the table lines everything up by itself, and recognizes 24 kinds of pieces, so effects can trigger on their own.",
+   "say": [
+    "On Nemesis boards, a U S B camera above the table lines everything up by itself, and recognizes twenty-four kinds of pieces, so effects can trigger on their own."
+   ]
+  },
+  {
+   "text": "Your PC renders the effects and streams them to a Raspberry Pi, which feeds the projector. Your phone is the remote.",
+   "say": [
+    "Your P C renders the effects and streams them to a Raspberry Pi, which feeds the projector.",
+    "Your phone is the remote."
+   ]
+  },
+  {
+   "text": "Why does it need a DLP projector? Black pixels send out almost no light, so only the effects glow.",
+   "say": [
+    "Why does it need a D L P projector?",
+    "Black pixels send out almost no light, so only the effects glow."
+   ]
+  },
+  {
+   "text": "For board games, upload a photo, draw the rooms, then tap one to fill it with snow, heat or an alarm.",
+   "say": [
+    "For board games, upload a photo, draw the rooms, then tap one to fill it with snow, heat or an alarm."
+   ]
+  },
+  {
+   "text": "Version 2.3 adds an RPG mode: fog of war, brushes for fire, ice and water, rulers in real inches, and cutouts that keep light off your physical terrain.",
+   "say": [
+    "Version two point three adds an R P G mode: fog of war, brushes for fire, ice and water, rulers in real inches, and cutouts that keep light off your physical terrain."
+   ]
+  },
+  {
+   "text": "Now the catch. You need a ceiling short-throw DLP projector, a Raspberry Pi, and a PC. The camera is optional and not perfect: in one test it read the round counter correctly in 327 of 350 frames. The author calls it a hobby project, with bugs.",
+   "say": [
+    "Now the catch.",
+    "You need a ceiling short-throw D L P projector, a Raspberry Pi, and a P C.",
+    "The camera is optional and not perfect: in one test it read the round counter correctly in three hundred twenty-seven of three hundred fifty frames.",
+    "The author calls it a hobby project, with bugs."
+   ]
+  },
+  {
+   "text": "Download a release from GitHub and run its start script. It opens the dashboard; the first start takes a few minutes.",
+   "say": [
+    "Download a release from GitHub and run its start script.",
+    "It opens the dashboard; the first start takes a few minutes."
+   ],
+   "speed": 1.12
+  },
+  {
+   "text": "That's TableTop Beamer: free and open source. Subscribe for a new tool every day.",
+   "say": [
+    "That's Table Top Beamer: free and open source.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "TableTop": [
+   "TABLE",
+   "TOP"
+  ],
+  "RPGs.": [
+   "R",
+   "P",
+   "GS"
+  ],
+  "RPG": [
+   "R",
+   "P",
+   "G"
+  ],
+  "USB": [
+   "U",
+   "S",
+   "B"
+  ],
+  "24": [
+   "TWENTY",
+   "FOUR"
+  ],
+  "PC": [
+   "P",
+   "C"
+  ],
+  "DLP": [
+   "D",
+   "L",
+   "P"
+  ],
+  "2.3": [
+   "TWO",
+   "POINT",
+   "THREE"
+  ],
+  "327": [
+   "THREE",
+   "HUNDRED",
+   "TWENTY",
+   "SEVEN"
+  ],
+  "350": [
+   "THREE",
+   "HUNDRED",
+   "FIFTY"
+  ],
+  "PC.": [
+   "P",
+   "C"
+  ],
+  "Pi,": [
+   "PIE"
+  ],
+  "short-throw": [
+   "SHORT",
+   "THROW"
+  ],
+  "open-source": [
+   "OPEN",
+   "SOURCE"
+  ]
+ },
+ "fix": {}
+}

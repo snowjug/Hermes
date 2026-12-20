@@ -1,0 +1,43 @@
+1
+00:00:00,200 --> 00:00:02,470
+Your players see just what you reveal.
+
+2
+00:00:02,540 --> 00:00:06,010
+A free app and a projector put fog of war on a real table.
+
+3
+00:00:06,030 --> 00:00:08,810
+Paint fire, ice or water straight onto the map.
+
+4
+00:00:09,370 --> 00:00:11,140
+Drag out a cone or a circle,
+
+5
+00:00:11,160 --> 00:00:12,800
+measured in real inches.
+
+6
+00:00:13,520 --> 00:00:16,520
+Black cutouts keep the light off your physical terrain.
+
+7
+00:00:16,860 --> 00:00:18,850
+The catch: you need a ceiling projector,
+
+8
+00:00:18,870 --> 00:00:20,810
+a Raspberry Pi, and a PC.
+
+9
+00:00:21,030 --> 00:00:23,940
+It's TableTop Beamer, free and open source.
+
+10
+00:00:24,040 --> 00:00:25,780
+Full video on the channel.
+
+11
+00:00:26,040 --> 00:00:28,470
+Subscribe for a new tool every day.

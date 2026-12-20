@@ -1,0 +1,5 @@
+Would you run your next game night with fog of war on the table, and what would you hide first?
+
+Full video on the channel: "TableTop Beamer: Free App That Projects Fire onto Real Board Games" (the RPG part starts at 0:45).
+
+As of 20 Dec 2026: TableTop Beamer v2.3.0 (released 18 Dec 2026, GPL-3.0) added the tabletop RPG & wargame mode shown here: fog of war, live FX brushes, real-inch templates (after a one-time table-size calibration) and black terrain cutouts. Everything on screen is our own illustration, not the project's footage. The catch, from the README: a ceiling-mounted short-throw DLP projector, a Raspberry Pi 4/5 (or a Linux mini PC / second display) and a 64-bit Linux or Windows PC.

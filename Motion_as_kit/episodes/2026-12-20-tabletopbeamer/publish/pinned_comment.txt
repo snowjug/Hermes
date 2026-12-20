@@ -1,0 +1,5 @@
+Which would you project onto your table first: fire in the corridors, or fog of war over the battlemap?
+
+The catch: a ceiling-mounted short-throw DLP projector, a Raspberry Pi 4/5 (or a mini PC / second display) and a 64-bit Linux or Windows PC. We quote no prices.
+
+Checked 20 Dec 2026 against v2.3.0 (released 18 Dec); the README and the hardware list can change, so check the project page before you buy anything. We did not run TableTop Beamer ourselves: every picture in the video is our own redraw of what its README describes, and the 93.4 % (327 of 350 frames) is our arithmetic on the README's one-test number. The camera features are optional and written for the Nemesis boards; the RPG mode (fog of war, brushes, inch templates after a one-time table calibration, cutouts) is v2.3's addition.

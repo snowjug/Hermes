@@ -1,0 +1,484 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Your players see just what you reveal. A free app and a projector put fog of war on a real table.",
+   "start": 0.2,
+   "end": 5.77,
+   "words": [
+    {
+     "w": "Your",
+     "start": 0.2,
+     "end": 0.39
+    },
+    {
+     "w": "players",
+     "start": 0.39,
+     "end": 0.82
+    },
+    {
+     "w": "see",
+     "start": 0.82,
+     "end": 1.09
+    },
+    {
+     "w": "just",
+     "start": 1.09,
+     "end": 1.4
+    },
+    {
+     "w": "what",
+     "start": 1.4,
+     "end": 1.56
+    },
+    {
+     "w": "you",
+     "start": 1.56,
+     "end": 1.74
+    },
+    {
+     "w": "reveal.",
+     "start": 1.74,
+     "end": 2.22
+    },
+    {
+     "w": "A",
+     "start": 2.54,
+     "end": 2.66
+    },
+    {
+     "w": "free",
+     "start": 2.66,
+     "end": 2.98
+    },
+    {
+     "w": "app",
+     "start": 2.98,
+     "end": 3.08
+    },
+    {
+     "w": "and",
+     "start": 3.21,
+     "end": 3.34
+    },
+    {
+     "w": "a",
+     "start": 3.34,
+     "end": 3.4
+    },
+    {
+     "w": "projector",
+     "start": 3.4,
+     "end": 3.92
+    },
+    {
+     "w": "put",
+     "start": 3.92,
+     "end": 4.02
+    },
+    {
+     "w": "fog",
+     "start": 4.13,
+     "end": 4.44
+    },
+    {
+     "w": "of",
+     "start": 4.44,
+     "end": 4.56
+    },
+    {
+     "w": "war",
+     "start": 4.56,
+     "end": 4.92
+    },
+    {
+     "w": "on",
+     "start": 4.92,
+     "end": 5.02
+    },
+    {
+     "w": "a",
+     "start": 5.02,
+     "end": 5.1
+    },
+    {
+     "w": "real",
+     "start": 5.1,
+     "end": 5.37
+    },
+    {
+     "w": "table.",
+     "start": 5.37,
+     "end": 5.77
+    }
+   ]
+  },
+  {
+   "text": "Paint fire, ice or water straight onto the map.",
+   "start": 6.03,
+   "end": 8.56,
+   "words": [
+    {
+     "w": "Paint",
+     "start": 6.03,
+     "end": 6.27
+    },
+    {
+     "w": "fire,",
+     "start": 6.38,
+     "end": 6.78
+    },
+    {
+     "w": "ice",
+     "start": 7.02,
+     "end": 7.3
+    },
+    {
+     "w": "or",
+     "start": 7.3,
+     "end": 7.48
+    },
+    {
+     "w": "water",
+     "start": 7.48,
+     "end": 7.82
+    },
+    {
+     "w": "straight",
+     "start": 7.82,
+     "end": 8.14
+    },
+    {
+     "w": "onto",
+     "start": 8.14,
+     "end": 8.26
+    },
+    {
+     "w": "the",
+     "start": 8.26,
+     "end": 8.38
+    },
+    {
+     "w": "map.",
+     "start": 8.38,
+     "end": 8.56
+    }
+   ]
+  },
+  {
+   "text": "Drag out a cone or a circle, measured in real inches.",
+   "start": 9.37,
+   "end": 12.55,
+   "words": [
+    {
+     "w": "Drag",
+     "start": 9.37,
+     "end": 9.61
+    },
+    {
+     "w": "out",
+     "start": 9.61,
+     "end": 9.8
+    },
+    {
+     "w": "a",
+     "start": 9.8,
+     "end": 9.89
+    },
+    {
+     "w": "cone",
+     "start": 9.89,
+     "end": 10.38
+    },
+    {
+     "w": "or",
+     "start": 10.38,
+     "end": 10.48
+    },
+    {
+     "w": "a",
+     "start": 10.48,
+     "end": 10.6
+    },
+    {
+     "w": "circle,",
+     "start": 10.6,
+     "end": 11.03
+    },
+    {
+     "w": "measured",
+     "start": 11.16,
+     "end": 11.58
+    },
+    {
+     "w": "in",
+     "start": 11.58,
+     "end": 11.76
+    },
+    {
+     "w": "real",
+     "start": 11.76,
+     "end": 12.1
+    },
+    {
+     "w": "inches.",
+     "start": 12.1,
+     "end": 12.55
+    }
+   ]
+  },
+  {
+   "text": "Black cutouts keep the light off your physical terrain.",
+   "start": 13.52,
+   "end": 16.27,
+   "words": [
+    {
+     "w": "Black",
+     "start": 13.52,
+     "end": 13.84
+    },
+    {
+     "w": "cutouts",
+     "start": 13.84,
+     "end": 14.36
+    },
+    {
+     "w": "keep",
+     "start": 14.36,
+     "end": 14.6
+    },
+    {
+     "w": "the",
+     "start": 14.6,
+     "end": 14.76
+    },
+    {
+     "w": "light",
+     "start": 14.76,
+     "end": 15.01
+    },
+    {
+     "w": "off",
+     "start": 15.01,
+     "end": 15.2
+    },
+    {
+     "w": "your",
+     "start": 15.2,
+     "end": 15.38
+    },
+    {
+     "w": "physical",
+     "start": 15.38,
+     "end": 15.77
+    },
+    {
+     "w": "terrain.",
+     "start": 15.77,
+     "end": 16.27
+    }
+   ]
+  },
+  {
+   "text": "The catch: you need a ceiling projector, a Raspberry Pi, and a PC.",
+   "start": 16.86,
+   "end": 20.56,
+   "words": [
+    {
+     "w": "The",
+     "start": 16.86,
+     "end": 16.98
+    },
+    {
+     "w": "catch:",
+     "start": 16.98,
+     "end": 17.53
+    },
+    {
+     "w": "you",
+     "start": 17.53,
+     "end": 17.66
+    },
+    {
+     "w": "need",
+     "start": 17.66,
+     "end": 17.84
+    },
+    {
+     "w": "a",
+     "start": 17.84,
+     "end": 17.92
+    },
+    {
+     "w": "ceiling",
+     "start": 17.92,
+     "end": 18.28
+    },
+    {
+     "w": "projector,",
+     "start": 18.28,
+     "end": 18.87
+    },
+    {
+     "w": "a",
+     "start": 18.87,
+     "end": 19.0
+    },
+    {
+     "w": "Raspberry",
+     "start": 19.0,
+     "end": 19.5
+    },
+    {
+     "w": "Pi,",
+     "start": 19.5,
+     "end": 19.82
+    },
+    {
+     "w": "and",
+     "start": 19.82,
+     "end": 19.94
+    },
+    {
+     "w": "a",
+     "start": 19.94,
+     "end": 20.02
+    },
+    {
+     "w": "PC.",
+     "start": 20.02,
+     "end": 20.56,
+     "syl": [
+      [
+       20.02,
+       20.09
+      ],
+      [
+       20.3,
+       20.56
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "It's TableTop Beamer, free and open source. Full video on the channel.",
+   "start": 21.03,
+   "end": 25.53,
+   "words": [
+    {
+     "w": "It's",
+     "start": 21.03,
+     "end": 21.23
+    },
+    {
+     "w": "TableTop",
+     "start": 21.23,
+     "end": 21.86,
+     "syl": [
+      [
+       21.23,
+       21.62
+      ],
+      [
+       21.62,
+       21.86
+      ]
+     ]
+    },
+    {
+     "w": "Beamer,",
+     "start": 21.96,
+     "end": 22.34
+    },
+    {
+     "w": "free",
+     "start": 22.44,
+     "end": 22.7
+    },
+    {
+     "w": "and",
+     "start": 22.7,
+     "end": 22.81
+    },
+    {
+     "w": "open",
+     "start": 22.81,
+     "end": 23.22
+    },
+    {
+     "w": "source.",
+     "start": 23.22,
+     "end": 23.69
+    },
+    {
+     "w": "Full",
+     "start": 24.04,
+     "end": 24.34
+    },
+    {
+     "w": "video",
+     "start": 24.34,
+     "end": 24.79
+    },
+    {
+     "w": "on",
+     "start": 24.79,
+     "end": 24.94
+    },
+    {
+     "w": "the",
+     "start": 24.94,
+     "end": 25.03
+    },
+    {
+     "w": "channel.",
+     "start": 25.03,
+     "end": 25.53
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 26.04,
+   "end": 28.22,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 26.04,
+     "end": 26.74
+    },
+    {
+     "w": "for",
+     "start": 26.74,
+     "end": 26.92
+    },
+    {
+     "w": "a",
+     "start": 26.92,
+     "end": 27.0
+    },
+    {
+     "w": "new",
+     "start": 27.0,
+     "end": 27.2
+    },
+    {
+     "w": "tool",
+     "start": 27.2,
+     "end": 27.61
+    },
+    {
+     "w": "every",
+     "start": 27.61,
+     "end": 27.92
+    },
+    {
+     "w": "day.",
+     "start": 27.92,
+     "end": 28.22
+    }
+   ]
+  }
+ ]
+}

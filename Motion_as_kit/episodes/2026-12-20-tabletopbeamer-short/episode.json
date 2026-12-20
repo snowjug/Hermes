@@ -1,0 +1,73 @@
+{
+ "fmt": "short",
+ "theme": "arcana",
+ "title": "TableTop Beamer Short",
+ "voice": {
+  "engine": "kokoro",
+  "speed": 1.04,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.2,
+  "tail": 1.4,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.2,
+   "max_gap": 1.1,
+   "fallback": "finer"
+  },
+  "voice": "af_nova"
+ },
+ "music": {
+  "mood": "deep-sea-pulse",
+  "bpm": 72,
+  "key": "A phrygian",
+  "seed": 2012,
+  "downbeat_offset": 0.2,
+  "file": "music_raw.wav",
+  "db": -10,
+  "duck": 14,
+  "fade_in": 0.02,
+  "fade_out": 0.04,
+  "voice_dip": 6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {
+    "name": "intro",
+    "bars": 1,
+    "intensity": 0.3
+   },
+   {
+    "name": "build",
+    "bars": 1,
+    "intensity": [
+     0.45,
+     0.95
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 3
+   },
+   {
+    "name": "break",
+    "bars": 1,
+    "intensity": 0.3,
+    "stop": true
+   },
+   {
+    "name": "drop2",
+    "bars": 1,
+    "intensity": 1.0
+   },
+   {
+    "name": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.6,
+     0.2
+    ]
+   }
+  ],
+  "tail": 0.9
+ }
+}

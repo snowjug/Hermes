@@ -1,0 +1,230 @@
+{
+ "schema": 3,
+ "bpm": 72.0,
+ "key": "A phrygian",
+ "mood": "deep-sea-pulse",
+ "time_signature": 4,
+ "downbeat_offset": 0.2,
+ "beats": [
+  0.2,
+  1.033333,
+  1.866667,
+  2.7,
+  3.533333,
+  4.366667,
+  5.2,
+  6.033333,
+  6.866667,
+  7.7,
+  8.533333,
+  9.366667,
+  10.2,
+  11.033333,
+  11.866667,
+  12.7,
+  13.533333,
+  14.366667,
+  15.2,
+  16.033333,
+  16.866667,
+  17.7,
+  18.533333,
+  19.366667,
+  20.2,
+  21.033333,
+  21.866667,
+  22.7,
+  23.533333,
+  24.366667,
+  25.2,
+  26.033333,
+  26.866667,
+  27.7,
+  28.533333,
+  29.366667
+ ],
+ "downbeats": [
+  0.2,
+  3.533333,
+  6.866667,
+  10.2,
+  13.533333,
+  16.866667,
+  20.2,
+  23.533333,
+  26.866667
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "start": 0.0,
+   "end": 3.533333,
+   "kind": "intro",
+   "bars": 1,
+   "bar0": 0,
+   "bar_start": 0.2,
+   "intensity": [
+    0.3,
+    0.3
+   ],
+   "elements": {}
+  },
+  {
+   "name": "build",
+   "start": 3.533333,
+   "end": 6.866667,
+   "kind": "build",
+   "bars": 1,
+   "bar0": 1,
+   "bar_start": 3.533333,
+   "intensity": [
+    0.45,
+    0.95
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 6.866667,
+   "end": 16.866667,
+   "kind": "drop",
+   "bars": 3,
+   "bar0": 2,
+   "bar_start": 6.866667,
+   "intensity": [
+    1.0,
+    1.0
+   ],
+   "elements": {}
+  },
+  {
+   "name": "break",
+   "start": 16.866667,
+   "end": 20.2,
+   "kind": "breakdown",
+   "bars": 1,
+   "bar0": 5,
+   "bar_start": 16.866667,
+   "intensity": [
+    0.3,
+    0.3
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop2",
+   "start": 20.2,
+   "end": 23.533333,
+   "kind": "drop2",
+   "bars": 1,
+   "bar0": 6,
+   "bar_start": 20.2,
+   "intensity": [
+    1.0,
+    1.0
+   ],
+   "elements": {}
+  },
+  {
+   "name": "outro",
+   "start": 23.533333,
+   "end": 29.714,
+   "kind": "outro",
+   "bars": 1,
+   "bar0": 7,
+   "bar_start": 23.533333,
+   "intensity": [
+    0.6,
+    0.2
+   ],
+   "elements": {}
+  }
+ ],
+ "drop_at": 6.866667,
+ "seed": 2012,
+ "bars": 8,
+ "bar_len": 3.333333,
+ "beat_len": 0.833333,
+ "swing": 0.0,
+ "swing_level": "16",
+ "duration": 29.714,
+ "last_bar_line": 26.866667,
+ "tail": 0.9,
+ "events": [
+  {
+   "type": "riser",
+   "t": 3.533333,
+   "bar": 2,
+   "bars": 1,
+   "ends": 6.866667
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 5.066667,
+   "bar": 2,
+   "ends": 6.866667
+  },
+  {
+   "type": "impact",
+   "t": 6.866667,
+   "bar": 2
+  },
+  {
+   "type": "fill",
+   "t": 3.533333,
+   "bar": 1
+  },
+  {
+   "type": "fill",
+   "t": 13.533333,
+   "bar": 4
+  },
+  {
+   "type": "downlifter",
+   "t": 16.866667,
+   "bar": 5
+  },
+  {
+   "type": "riser",
+   "t": 16.866667,
+   "bar": 6,
+   "bars": 1,
+   "ends": 20.2
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 18.4,
+   "bar": 6,
+   "ends": 20.2
+  },
+  {
+   "type": "impact",
+   "t": 20.2,
+   "bar": 6
+  },
+  {
+   "type": "fill",
+   "t": 16.866667,
+   "bar": 5
+  },
+  {
+   "type": "fill",
+   "t": 20.2,
+   "bar": 6
+  },
+  {
+   "type": "downlifter",
+   "t": 23.533333,
+   "bar": 7
+  },
+  {
+   "type": "button",
+   "t": 26.866667,
+   "bar": 8
+  }
+ ],
+ "lufs": -14.0,
+ "true_peak_db": -3.72,
+ "engine": 3,
+ "voice_dip_db": 6.0
+}

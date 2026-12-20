@@ -1,0 +1,65 @@
+{
+ "title": "Fog of War on a Real Table (TableTop Beamer, a Free App)",
+ "notes": "SCRIPT v1 (Sun 20 Dec 2026 ~11:35 IST). One idea: fog of war on a REAL table, the tabletop RPG mode of TableTop Beamer v2.3.0 (the video covers the whole tool). Projector's-eye look: the picture is only what the projector draws, light on black. Built to loop: the fog that opens in the first second closes again on the last frame. FACTS: runs/r20261220-1110-1/FACTS.md (ids in brackets), checked 2026-12-20, all from github.com/McFredward/TableTop-Beamer (README.md, CHANGELOG.md v2.3.0, GPL-3.0). HOOK OPTIONS: (1, PICKED) 'Fog of war, on a real table. A free app and a projector hide the map until you reveal it.' = the payoff words first, an image (fog parts on the beat), an open loop (how?); (2) 'Your game table is about to get fog of war. For free.'; (3) 'This map hides itself until you reveal it. It is projected onto a real table.' CLAIMS: L0 fog of war, classic or animated arcane, soft reveals [C1]; L1 live fire / ice / water brushes (also blood, poison, smoke, arcane) [C1]; L2 radius and cone templates in real inches or centimeters after a one-time table-size calibration [C2]; L3 black terrain cutouts keep projected light off physical terrain [C3]; L4 the catch: ceiling projector + Raspberry Pi + PC [G1 F3]; L5 free and open source, GPL-3.0 [A3]; the picture is the channel's own illustration (tagged ILLUSTRATION), not the project's footage [G6]. TITLE CANDIDATES (benefit / curiosity gap, no POV): 'This Free App Puts Fog of War on a Real Table' 8.5 (45, PICKED); 'Real Fog of War on Your Game Table (Free App)' 7.5 (45); 'Fog of War on a Real Table, Projected (Free)' 7 (44); 'Free Projection Mapping for Tabletop RPG Maps' 6.5 (45); 'A Free Projector Trick for Your RPG Map' 6 (39). Volatile (re-fetch before upload): latest release v2.3.0, stars 516 (20 Dec). | SCRIPT v2 (Short builder, Sun 20 Dec 2026 ~11:45 IST): line 3 'your painted terrain' -> 'your physical terrain' (the README, FACTS C3, says 'physical buildings and terrain'; 'painted' was our flourish and could be read as the fire/ice brushes of line 1). Line 4 keeps 'a Raspberry Pi': it is the README's reference output device (FACTS F3 says 'Raspberry Pi 4/5 (or a Linux mini PC / second display)'): the description carries the full requirement. 81 spoken words, 7 lines, every claim as v1.",
+ "lines": [
+  {
+   "text": "Your players see just what you reveal. A free app and a projector put fog of war on a real table.",
+   "speed": 1.09,
+   "say": [
+    "Your players see just what you reveal.",
+    "A free app and a projector put fog of war on a real table."
+   ]
+  },
+  {
+   "text": "Paint fire, ice or water straight onto the map.",
+   "say": [
+    "Paint fire, ice or water straight onto the map."
+   ]
+  },
+  {
+   "text": "Drag out a cone or a circle, measured in real inches.",
+   "say": [
+    "Drag out a cone or a circle, measured in real inches."
+   ]
+  },
+  {
+   "text": "Black cutouts keep the light off your physical terrain.",
+   "say": [
+    "Black cutouts keep the light off your physical terrain."
+   ]
+  },
+  {
+   "text": "The catch: you need a ceiling projector, a Raspberry Pi, and a PC.",
+   "say": [
+    "The catch: you need a ceiling projector, a Raspberry Pi, and a P C."
+   ]
+  },
+  {
+   "text": "It's TableTop Beamer, free and open source. Full video on the channel.",
+   "say": [
+    "It's Table Top Beamer, free and open source.",
+    "Full video on the channel."
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "say": [
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "TableTop": [
+   "TABLE",
+   "TOP"
+  ],
+  "PC.": [
+   "P",
+   "C"
+  ],
+  "Pi,": [
+   "PIE"
+  ]
+ },
+ "fix": {}
+}
