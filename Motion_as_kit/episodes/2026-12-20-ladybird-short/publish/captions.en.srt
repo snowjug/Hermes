@@ -1,0 +1,58 @@
+1
+00:00:00,180 --> 00:00:01,800
+What if a website turns hostile?
+
+2
+00:00:02,050 --> 00:00:03,580
+Ladybird, a free browser,
+
+3
+00:00:03,690 --> 00:00:05,490
+is designed for that, its docs say.
+
+4
+00:00:05,750 --> 00:00:07,690
+Open source,
+backed by a non-profit.
+
+5
+00:00:07,960 --> 00:00:11,010
+Here's how: different sites run in
+different sandboxed rooms.
+
+6
+00:00:11,310 --> 00:00:13,620
+So if a hostile page
+takes over its room,
+
+7
+00:00:13,790 --> 00:00:15,510
+it should reach
+as little as possible.
+
+8
+00:00:16,310 --> 00:00:19,970
+Even image decoding is split off
+into its own sandboxed helper.
+
+9
+00:00:20,180 --> 00:00:22,730
+The catch: it's an alpha,
+for Linux and macOS.
+
+10
+00:00:22,970 --> 00:00:24,100
+Some sites won't work,
+
+11
+00:00:24,400 --> 00:00:27,170
+and its makers make no promises
+about security yet.
+
+12
+00:00:27,380 --> 00:00:28,820
+Would you try an alpha browser?
+
+13
+00:00:29,060 --> 00:00:30,450
+Which site would you open first?

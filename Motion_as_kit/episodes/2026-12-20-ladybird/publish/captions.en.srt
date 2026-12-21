@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:03,170
+Chrome. Firefox. Safari.
+
+2
+00:00:03,230 --> 00:00:05,180
+Each runs on its own engine.
+
+3
+00:00:05,220 --> 00:00:07,580
+This browser's makers say they built a new
+
+4
+00:00:07,600 --> 00:00:08,890
+one, from scratch.
+
+5
+00:00:09,300 --> 00:00:10,750
+It's called Ladybird:
+
+6
+00:00:10,840 --> 00:00:13,610
+free, open source, backed by a non-profit.
+
+7
+00:00:13,720 --> 00:00:16,550
+The alpha is out for Linux and macOS.
+
+8
+00:00:17,100 --> 00:00:19,400
+Look inside, and it's a small city.
+
+9
+00:00:19,460 --> 00:00:21,940
+The docs list eleven kinds of process.
+
+10
+00:00:22,500 --> 00:00:25,380
+A UI. A hub that launches the rest.
+
+11
+00:00:25,510 --> 00:00:27,130
+A compositor that paints.
+
+12
+00:00:27,170 --> 00:00:29,310
+Renderers that run your pages.
+
+13
+00:00:29,350 --> 00:00:30,700
+And helpers for network,
+
+14
+00:00:30,760 --> 00:00:32,660
+images, audio and video.
+
+15
+00:00:32,680 --> 00:00:34,870
+Different sites get different renderers.
+
+16
+00:00:34,920 --> 00:00:37,560
+By design, a compromised renderer should
+
+17
+00:00:37,580 --> 00:00:39,200
+reach as little as possible.
+
+18
+00:00:39,260 --> 00:00:42,000
+Everything but the UI and the hub runs in
+
+19
+00:00:42,020 --> 00:00:42,790
+a sandbox.
+
+20
+00:00:43,500 --> 00:00:45,200
+If the compositor crashes,
+
+21
+00:00:45,240 --> 00:00:47,400
+the hub starts a new one and reconnects
+
+22
+00:00:47,420 --> 00:00:48,380
+the renderers.
+
+23
+00:00:48,900 --> 00:00:51,710
+Inside a renderer is the engine itself.
+
+24
+00:00:51,790 --> 00:00:54,210
+Read the HTML, work out the styles,
+
+25
+00:00:54,230 --> 00:00:56,040
+lay it out, stack the layers,
+
+26
+00:00:56,060 --> 00:00:56,720
+and paint.
+
+27
+00:00:57,300 --> 00:00:59,390
+It even runs some extensions,
+
+28
+00:00:59,440 --> 00:01:01,730
+like the ad blocker uBlock Origin.
+
+29
+00:01:02,100 --> 00:01:03,590
+In the project's own test,
+
+30
+00:01:03,720 --> 00:01:06,310
+uBlock Origin's first start held pages up
+
+31
+00:01:06,330 --> 00:01:08,320
+for 19.2 seconds.
+
+32
+00:01:08,370 --> 00:01:09,910
+Now, 2.7.
+
+33
+00:01:10,500 --> 00:01:12,060
+The catch: it's an alpha.
+
+34
+00:01:12,120 --> 00:01:13,600
+Some sites won't work,
+
+35
+00:01:13,690 --> 00:01:15,260
+it will crash sometimes,
+
+36
+00:01:15,340 --> 00:01:17,460
+and its makers make no promises about
+
+37
+00:01:17,480 --> 00:01:20,590
+security yet. Windows isn't supported yet
+
+38
+00:01:20,610 --> 00:01:21,280
+either.
+
+39
+00:01:21,300 --> 00:01:23,600
+Its makers say it isn't ready to replace
+
+40
+00:01:23,620 --> 00:01:26,040
+your everyday browser, but it's ready to
+
+41
+00:01:26,060 --> 00:01:26,840
+explore.
+
+42
+00:01:27,280 --> 00:01:29,260
+That's Ladybird: its own engine,
+
+43
+00:01:29,280 --> 00:01:30,370
+still in alpha.
+
+44
+00:01:30,430 --> 00:01:32,830
+Subscribe for a new tool every day.

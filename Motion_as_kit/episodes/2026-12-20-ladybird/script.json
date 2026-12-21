@@ -1,0 +1,171 @@
+{
+ "title": "Ladybird Browser Alpha Explained: A City of 11 Kinds of Process",
+ "notes": "SCRIPT v1 (20 Dec 2026 23:30 IST). FACTS: ~/hermes-run/daily/runs/r20261220-2230-1/FACTS.md (rows A-E, checked 20 Dec 2026; primary sources: github.com/LadybirdBrowser/ladybird README + Documentation/{ProcessArchitecture,LibWebFromLoadingToPainting,FAQ}.md, ladybird.org home + /posts/alpha/ + /trademark/, release 2026.51.1). LINE->ROWS: L1 A3 A5 (attributed: its makers say) | L2 A2 A7 B1 | L3 D2 | L4 D2 D3 D4 D5 | L5 D1 D6 D7 | L6 D4 | L7 E1 E4 | L8 B5? C1 C2 C3 | L9 B2 B3 B8 B7 | L10 B9 | L11 channel CTA. HOOK OPTIONS (first ~7 s): (1) 'A browser, built from scratch. Its makers say it has no code from Chromium, Gecko or WebKit.' = a claim + three named giants on screen (chosen: the from-scratch promise is the thing a stranger can repeat). (2) 'Eleven programs. One browser. And none of the engine is borrowed, its makers say.' = a number in the first 2 s but the promise comes late. (3) 'Only a few engines power the whole web, its makers say. This one is new.' = abstract. TITLE CANDIDATES (<= 70, keyword first, no POV, true): 1 Ladybird Browser: Free, Open-Source, Built From Scratch (55) | 2 Ladybird: The Free Browser Built From Scratch (Alpha Is Out) (59) | 3 Ladybird Browser: Inside the Free Engine Built From Scratch (58) | 4 Ladybird Browser: What Happens Inside When You Open a Tab (56) | 5 New Free Browser Engine: Ladybird Explained in 90 Seconds (55) | 6 Ladybird: A Free Browser With Its Own Engine (Alpha Tour) (55) | 7 Ladybird Browser Explained: 11 Kinds of Process Inside (52) | 8 Ladybird: The Free Open-Source Browser, Explained From Inside (60) | 9 Ladybird Browser: Free, From-Scratch Engine, Alpha for Linux and Mac (64) | 10 Ladybird: A Free Browser Engine Built From Scratch, Tested by You (NO: we did not test it). Working title = 3; click_through picks. WORDS: ~217 spoken (target 220-250, <= 95 s). On-screen dating: 'as of 20 Dec 2026'. The three engine names are text only (A3); Chrome / Firefox / Safari sublabels are general knowledge (G1: Chromium is the base of Chrome, Gecko is Firefox's engine, WebKit is Safari's engine; checked against each project's own page at the freshness stage). Numbers 2.7 s / 19.2 s are the project's own measurement of uBlock Origin's FIRST start (release 2026.51.1, PR 18717). 'eleven kinds of process' = the rows of the docs table, not eleven running at once.\n\nSCRIPT v2 (21 Dec 2026 00:20 IST): round-1 script_hook + fact_checker applied: hook A (Chrome / Firefox / Safari, own engine, makers say), small city, plain renderers/design goal wording, 'inside a renderer is the engine itself', ad blocker + 'in the project's own test' before->after, crash sometimes, verdict from the site FAQ, roadmap reduced to 'stable in 2028' (no 'beta' on air).",
+ "lines": [
+  {
+   "text": "Chrome. Firefox. Safari. Each runs on its own engine. This browser's makers say they built a new one, from scratch.",
+   "say": [
+    "Chrome.",
+    "Firefox.",
+    "Safari.",
+    "Each runs on its own engine.",
+    "This browser's makers say they built a new one, from scratch."
+   ]
+  },
+  {
+   "text": "It's called Ladybird: free, open source, backed by a non-profit. The alpha is out for Linux and macOS.",
+   "say": [
+    "It's called Ladybird.",
+    "Free, open source, backed by a non-profit.",
+    "The alpha is out for Linux and mac O S."
+   ]
+  },
+  {
+   "text": "Look inside, and it's a small city. The docs list eleven kinds of process.",
+   "say": [
+    "Look inside, and it's a small city.",
+    "The docs list eleven kinds of process."
+   ]
+  },
+  {
+   "text": "A UI. A hub that launches the rest. A compositor that paints. Renderers that run your pages. And helpers for network, images, audio and video.",
+   "say": [
+    "A U I.",
+    "A hub that launches the rest.",
+    "A compositor that paints.",
+    "Renderers that run your pages.",
+    "And helpers for network, images, audio and video."
+   ]
+  },
+  {
+   "text": "Different sites get different renderers. By design, a compromised renderer should reach as little as possible. Everything but the UI and the hub runs in a sandbox.",
+   "say": [
+    "Different sites get different renderers.",
+    "By design, a compromised renderer should reach as little as possible.",
+    "Everything but the U I and the hub runs in a sandbox."
+   ]
+  },
+  {
+   "text": "If the compositor crashes, the hub starts a new one and reconnects the renderers.",
+   "say": [
+    "If the compositor crashes, the hub starts a new one and reconnects the renderers."
+   ]
+  },
+  {
+   "text": "Inside a renderer is the engine itself. Read the HTML, work out the styles, lay it out, stack the layers, and paint.",
+   "say": [
+    "Inside a renderer is the engine itself.",
+    "Read the HTML, work out the styles, lay it out, stack the layers, and paint."
+   ]
+  },
+  {
+   "text": "It even runs some extensions, like the ad blocker uBlock Origin.",
+   "say": [
+    "It even runs some extensions, like the ad blocker you-Block Origin."
+   ]
+  },
+  {
+   "text": "In the project's own test, uBlock Origin's first start held pages up for 19.2 seconds. Now, 2.7.",
+   "say": [
+    "In the project's own test, you-Block Origin's first start held pages up for nineteen point two seconds.",
+    "Now, two point seven."
+   ]
+  },
+  {
+   "text": "The catch: it's an alpha. Some sites won't work, it will crash sometimes, and its makers make no promises about security yet. Windows isn't supported yet either.",
+   "say": [
+    "The catch: it's an alpha.",
+    "Some sites won't work, it will crash sometimes, and its makers make no promises about security yet.",
+    "Windows isn't supported yet either."
+   ]
+  },
+  {
+   "text": "Its makers say it isn't ready to replace your everyday browser, but it's ready to explore.",
+   "say": [
+    "Its makers say it isn't ready to replace your everyday browser, but it's ready to explore."
+   ]
+  },
+  {
+   "text": "That's Ladybird: its own engine, still in alpha. Subscribe for a new tool every day.",
+   "say": [
+    "That's Ladybird: its own engine, still in alpha.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "macOS.": [
+   "MAC",
+   "O",
+   "S"
+  ],
+  "UI.": [
+   "U",
+   "I"
+  ],
+  "UI": [
+   "U",
+   "I"
+  ],
+  "non-profit.": [
+   "NON",
+   "PROFIT"
+  ],
+  "WebKit.": [
+   "WEB",
+   "KIT"
+  ],
+  "uBlock": [
+   "YOU",
+   "BLOCK"
+  ],
+  "2.7": [
+   "TWO",
+   "POINT",
+   "SEVEN"
+  ],
+  "19.2.": [
+   "NINETEEN",
+   "POINT",
+   "TWO"
+  ],
+  "2027,": [
+   "TWENTY",
+   "TWENTY",
+   "SEVEN"
+  ],
+  "2028.": [
+   "TWENTY",
+   "TWENTY",
+   "EIGHT"
+  ],
+  "19.2": [
+   "NINETEEN",
+   "POINT",
+   "TWO"
+  ],
+  "2.7.": [
+   "TWO",
+   "POINT",
+   "SEVEN"
+  ],
+  "Origin's": [
+   "ORIGINS"
+  ]
+ },
+ "fix": {
+  "lady bird": "ladybird",
+  "web kit": "webkit",
+  "you block": "ublock",
+  "u block": "ublock",
+  "mac os": "macos",
+  "mac o s": "macos",
+  "u i": "ui",
+  "non profit": "nonprofit",
+  "ui": "a u i",
+  "are you i": "a u i",
+  "beater": "beta",
+  "beta": "beta",
+  "2028": "twenty twenty eight"
+ }
+}

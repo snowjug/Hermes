@@ -1,0 +1,74 @@
+{
+ "title": "Ladybird Browser: Hostile Page? Different Sites, Different Sandboxes",
+ "notes": "SHORT SCRIPT v2 (20 Dec 2026, after the round-1 critics: hook H-A, hedges, 'rooms', platforms, CTA-B). ONE idea: different sites run in different sandboxed rooms (site isolation), built to loop. FACTS: ~/hermes-run/daily/runs/r20261220-2230-1/FACTS.md (section I lists the v2 wording). LINE->ROWS (v2): L1 S1 question (the stake) | L1 S2 'Ladybird, a free browser, is designed for that, its docs say' = D1 (the architecture exists 'in the face of arbitrary (and possibly hostile) web content') + A2 | L2 A2 A7 (open source, backed by a non-profit) | L3 D1 D6 (rooms = the ILLUSTRATION metaphor for sandboxed processes) | L4 D1 D6 H4 (the docs' goal, hedged: 'should') | L5 D1 D5 | L6 S1 B1 A2 B8 (alpha builds are for Linux and macOS) S2 B2 B3 | L7 CTA question 1 | L8 CTA question 2 (which site would you open first: an easy, specific answer for the comments). v1 hook was 'A browser built from scratch, with over seventy thousand stars.' (credential first; the 'from scratch' claim is the makers' and now lives only in the description, attributed). SHORT CRAFT PLAN (RUNBOOK section 17): (a) hook = typed headline WHAT IF A WEBSITE TURNS HOSTILE? + a star counter rolling within 2 s; (b) a new full-frame visual every <= 3 s; (c) no silence > 0.4 s (music bed under every gap); (d) proof beat = the stats slab (licence BSD-2-Clause and the stars ringed, source GITHUB / LADYBIRD.ORG; text and shapes only, no logos, 'Not affiliated with Ladybird Browser Initiative'); (e) intuition animation = a grid of sealed rooms, one turns red (a hostile page) and pushes at its wall; (f) captions word by word, the KEYWORD on a pill; (g) CTA = a question, no DM promises. Numbers: 70,000+ stars is the GitHub count of 20 Dec 2026 (72,441), re-fetched before the upload; show it dated.",
+ "lines": [
+  {
+   "text": "What if a website turns hostile? Ladybird, a free browser, is designed for that, its docs say.",
+   "say": [
+    "What if a website turns hostile?",
+    "Ladybird, a free browser, is designed for that, its docs say."
+   ]
+  },
+  {
+   "text": "Open source, backed by a non-profit.",
+   "say": [
+    "Open source, backed by a non-profit."
+   ]
+  },
+  {
+   "text": "Here's how: different sites run in different sandboxed rooms.",
+   "say": [
+    "Here's how: different sites run in different sandboxed rooms."
+   ]
+  },
+  {
+   "text": "So if a hostile page takes over its room, it should reach as little as possible.",
+   "pause_after": 0.5,
+   "say": [
+    "So if a hostile page takes over its room, it should reach as little as possible."
+   ]
+  },
+  {
+   "text": "Even image decoding is split off into its own sandboxed helper.",
+   "say": [
+    "Even image decoding is split off into its own sandboxed helper."
+   ]
+  },
+  {
+   "text": "The catch: it's an alpha, for Linux and macOS. Some sites won't work, and its makers make no promises about security yet.",
+   "say": [
+    "The catch: it's an alpha, for Linux and mac O S.",
+    "Some sites won't work, and its makers make no promises about security yet."
+   ]
+  },
+  {
+   "text": "Would you try an alpha browser?",
+   "say": [
+    "Would you try an alpha browser?"
+   ]
+  },
+  {
+   "text": "Which site would you open first?",
+   "say": [
+    "Which site would you open first?"
+   ]
+  }
+ ],
+ "spoken": {
+  "macOS.": [
+   "MAC",
+   "O",
+   "S"
+  ],
+  "non-profit.": [
+   "NON",
+   "PROFIT"
+  ]
+ },
+ "fix": {
+  "lady bird": "ladybird",
+  "mac os": "macos",
+  "mac o s": "macos",
+  "non profit": "nonprofit"
+ }
+}

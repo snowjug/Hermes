@@ -1,0 +1,7 @@
+Which site would you open first in an alpha browser? Name one of the twelve rooms or a real site.
+
+Watch it twice: the red room pushes at its wall three times, and in our drawing the third push leaves a crack (the docs' goal is "as little as possible", not nothing).
+
+Full video on the channel: "Ladybird Browser Alpha Explained: A City of 11 Kinds of Process".
+
+As of 20 Dec 2026: Ladybird is an alpha with builds for Linux and macOS. Its makers say some websites won't work, it will crash sometimes and "we make no promises about security today" (alpha post, 23 Nov 2026); the isolation in its docs is a design goal, not a guarantee. We did not run or test Ladybird: the rooms are our illustration. Repo: github.com/LadybirdBrowser/ladybird. Not affiliated with the Ladybird Browser Initiative.

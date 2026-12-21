@@ -1,0 +1,550 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "What if a website turns hostile? Ladybird, a free browser, is designed for that, its docs say.",
+   "start": 0.18,
+   "end": 5.45,
+   "words": [
+    {
+     "w": "What",
+     "start": 0.18,
+     "end": 0.32
+    },
+    {
+     "w": "if",
+     "start": 0.32,
+     "end": 0.42
+    },
+    {
+     "w": "a",
+     "start": 0.42,
+     "end": 0.48
+    },
+    {
+     "w": "website",
+     "start": 0.48,
+     "end": 0.91
+    },
+    {
+     "w": "turns",
+     "start": 0.91,
+     "end": 1.26
+    },
+    {
+     "w": "hostile?",
+     "start": 1.26,
+     "end": 1.76
+    },
+    {
+     "w": "Ladybird,",
+     "start": 2.05,
+     "end": 2.68
+    },
+    {
+     "w": "a",
+     "start": 2.68,
+     "end": 2.78
+    },
+    {
+     "w": "free",
+     "start": 2.78,
+     "end": 3.02
+    },
+    {
+     "w": "browser,",
+     "start": 3.02,
+     "end": 3.54
+    },
+    {
+     "w": "is",
+     "start": 3.69,
+     "end": 3.85
+    },
+    {
+     "w": "designed",
+     "start": 3.85,
+     "end": 4.28
+    },
+    {
+     "w": "for",
+     "start": 4.28,
+     "end": 4.42
+    },
+    {
+     "w": "that,",
+     "start": 4.42,
+     "end": 4.64
+    },
+    {
+     "w": "its",
+     "start": 4.64,
+     "end": 4.86
+    },
+    {
+     "w": "docs",
+     "start": 4.86,
+     "end": 5.2
+    },
+    {
+     "w": "say.",
+     "start": 5.2,
+     "end": 5.45
+    }
+   ]
+  },
+  {
+   "text": "Open source, backed by a non-profit.",
+   "start": 5.75,
+   "end": 7.65,
+   "words": [
+    {
+     "w": "Open",
+     "start": 5.75,
+     "end": 6.1
+    },
+    {
+     "w": "source,",
+     "start": 6.1,
+     "end": 6.52
+    },
+    {
+     "w": "backed",
+     "start": 6.62,
+     "end": 6.9
+    },
+    {
+     "w": "by",
+     "start": 6.9,
+     "end": 7.06
+    },
+    {
+     "w": "a",
+     "start": 7.06,
+     "end": 7.1
+    },
+    {
+     "w": "non-profit.",
+     "start": 7.1,
+     "end": 7.65,
+     "syl": [
+      [
+       7.1,
+       7.3
+      ],
+      [
+       7.3,
+       7.65
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Here's how: different sites run in different sandboxed rooms.",
+   "start": 7.96,
+   "end": 10.97,
+   "words": [
+    {
+     "w": "Here's",
+     "start": 7.96,
+     "end": 8.24
+    },
+    {
+     "w": "how:",
+     "start": 8.24,
+     "end": 8.58
+    },
+    {
+     "w": "different",
+     "start": 8.68,
+     "end": 8.98
+    },
+    {
+     "w": "sites",
+     "start": 8.98,
+     "end": 9.31
+    },
+    {
+     "w": "run",
+     "start": 9.31,
+     "end": 9.56
+    },
+    {
+     "w": "in",
+     "start": 9.56,
+     "end": 9.66
+    },
+    {
+     "w": "different",
+     "start": 9.66,
+     "end": 9.98
+    },
+    {
+     "w": "sandboxed",
+     "start": 9.98,
+     "end": 10.56
+    },
+    {
+     "w": "rooms.",
+     "start": 10.56,
+     "end": 10.97
+    }
+   ]
+  },
+  {
+   "text": "So if a hostile page takes over its room, it should reach as little as possible.",
+   "start": 11.31,
+   "end": 15.47,
+   "words": [
+    {
+     "w": "So",
+     "start": 11.31,
+     "end": 11.52
+    },
+    {
+     "w": "if",
+     "start": 11.52,
+     "end": 11.64
+    },
+    {
+     "w": "a",
+     "start": 11.64,
+     "end": 11.74
+    },
+    {
+     "w": "hostile",
+     "start": 11.74,
+     "end": 12.19
+    },
+    {
+     "w": "page",
+     "start": 12.19,
+     "end": 12.62
+    },
+    {
+     "w": "takes",
+     "start": 12.62,
+     "end": 12.92
+    },
+    {
+     "w": "over",
+     "start": 12.92,
+     "end": 13.08
+    },
+    {
+     "w": "its",
+     "start": 13.08,
+     "end": 13.26
+    },
+    {
+     "w": "room,",
+     "start": 13.26,
+     "end": 13.58
+    },
+    {
+     "w": "it",
+     "start": 13.79,
+     "end": 13.9
+    },
+    {
+     "w": "should",
+     "start": 13.9,
+     "end": 14.12
+    },
+    {
+     "w": "reach",
+     "start": 14.12,
+     "end": 14.44
+    },
+    {
+     "w": "as",
+     "start": 14.44,
+     "end": 14.58
+    },
+    {
+     "w": "little",
+     "start": 14.58,
+     "end": 14.88
+    },
+    {
+     "w": "as",
+     "start": 14.88,
+     "end": 15.02
+    },
+    {
+     "w": "possible.",
+     "start": 15.02,
+     "end": 15.47
+    }
+   ]
+  },
+  {
+   "text": "Even image decoding is split off into its own sandboxed helper.",
+   "start": 16.31,
+   "end": 19.93,
+   "words": [
+    {
+     "w": "Even",
+     "start": 16.31,
+     "end": 16.66
+    },
+    {
+     "w": "image",
+     "start": 16.66,
+     "end": 16.95
+    },
+    {
+     "w": "decoding",
+     "start": 16.95,
+     "end": 17.51
+    },
+    {
+     "w": "is",
+     "start": 17.64,
+     "end": 17.8
+    },
+    {
+     "w": "split",
+     "start": 17.8,
+     "end": 18.1
+    },
+    {
+     "w": "off",
+     "start": 18.1,
+     "end": 18.3
+    },
+    {
+     "w": "into",
+     "start": 18.3,
+     "end": 18.5
+    },
+    {
+     "w": "its",
+     "start": 18.5,
+     "end": 18.7
+    },
+    {
+     "w": "own",
+     "start": 18.7,
+     "end": 18.94
+    },
+    {
+     "w": "sandboxed",
+     "start": 18.94,
+     "end": 19.56
+    },
+    {
+     "w": "helper.",
+     "start": 19.56,
+     "end": 19.93
+    }
+   ]
+  },
+  {
+   "text": "The catch: it's an alpha, for Linux and macOS. Some sites won't work, and its makers make no promises about security yet.",
+   "start": 20.18,
+   "end": 27.13,
+   "words": [
+    {
+     "w": "The",
+     "start": 20.18,
+     "end": 20.27
+    },
+    {
+     "w": "catch:",
+     "start": 20.27,
+     "end": 20.64
+    },
+    {
+     "w": "it's",
+     "start": 20.64,
+     "end": 20.78
+    },
+    {
+     "w": "an",
+     "start": 20.78,
+     "end": 20.9
+    },
+    {
+     "w": "alpha,",
+     "start": 20.9,
+     "end": 21.28
+    },
+    {
+     "w": "for",
+     "start": 21.28,
+     "end": 21.46
+    },
+    {
+     "w": "Linux",
+     "start": 21.46,
+     "end": 21.68
+    },
+    {
+     "w": "and",
+     "start": 21.84,
+     "end": 21.96
+    },
+    {
+     "w": "macOS.",
+     "start": 21.96,
+     "end": 22.69,
+     "syl": [
+      [
+       21.96,
+       22.17
+      ],
+      [
+       22.17,
+       22.54
+      ],
+      [
+       22.54,
+       22.69
+      ]
+     ]
+    },
+    {
+     "w": "Some",
+     "start": 22.97,
+     "end": 23.26
+    },
+    {
+     "w": "sites",
+     "start": 23.26,
+     "end": 23.6
+    },
+    {
+     "w": "won't",
+     "start": 23.6,
+     "end": 23.86
+    },
+    {
+     "w": "work,",
+     "start": 23.86,
+     "end": 24.06
+    },
+    {
+     "w": "and",
+     "start": 24.4,
+     "end": 24.52
+    },
+    {
+     "w": "its",
+     "start": 24.52,
+     "end": 24.65
+    },
+    {
+     "w": "makers",
+     "start": 24.65,
+     "end": 25.16
+    },
+    {
+     "w": "make",
+     "start": 25.16,
+     "end": 25.35
+    },
+    {
+     "w": "no",
+     "start": 25.35,
+     "end": 25.64
+    },
+    {
+     "w": "promises",
+     "start": 25.64,
+     "end": 26.22
+    },
+    {
+     "w": "about",
+     "start": 26.22,
+     "end": 26.48
+    },
+    {
+     "w": "security",
+     "start": 26.48,
+     "end": 26.96
+    },
+    {
+     "w": "yet.",
+     "start": 26.96,
+     "end": 27.13
+    }
+   ]
+  },
+  {
+   "text": "Would you try an alpha browser?",
+   "start": 27.38,
+   "end": 28.78,
+   "words": [
+    {
+     "w": "Would",
+     "start": 27.38,
+     "end": 27.52
+    },
+    {
+     "w": "you",
+     "start": 27.52,
+     "end": 27.59
+    },
+    {
+     "w": "try",
+     "start": 27.59,
+     "end": 27.9
+    },
+    {
+     "w": "an",
+     "start": 27.9,
+     "end": 28.02
+    },
+    {
+     "w": "alpha",
+     "start": 28.02,
+     "end": 28.34
+    },
+    {
+     "w": "browser?",
+     "start": 28.34,
+     "end": 28.78
+    }
+   ]
+  },
+  {
+   "text": "Which site would you open first?",
+   "start": 29.06,
+   "end": 30.41,
+   "words": [
+    {
+     "w": "Which",
+     "start": 29.06,
+     "end": 29.3
+    },
+    {
+     "w": "site",
+     "start": 29.3,
+     "end": 29.52
+    },
+    {
+     "w": "would",
+     "start": 29.52,
+     "end": 29.66
+    },
+    {
+     "w": "you",
+     "start": 29.66,
+     "end": 29.8
+    },
+    {
+     "w": "open",
+     "start": 29.8,
+     "end": 30.06
+    },
+    {
+     "w": "first?",
+     "start": 30.06,
+     "end": 30.41
+    }
+   ]
+  }
+ ]
+}

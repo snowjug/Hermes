@@ -1,0 +1,145 @@
+{
+ "fmt": "main",
+ "theme": "isocity",
+ "title": "Ladybird",
+ "voice": {
+  "engine": "kokoro",
+  "blend": {
+   "bm_george": 0.6,
+   "am_fenrir": 0.4
+  },
+  "speed": 1.05,
+  "lead": 0.3,
+  "line_gap": 0.4,
+  "sentence_gap": 0.2,
+  "tail": 1.5,
+  "master": {
+   "presence_db": 1.0,
+   "deess": 1.0,
+   "deess_pct": 75,
+   "ceiling_dbtp": -5.0,
+   "threshold_pct": 55,
+   "ratio": 3.5
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.25,
+   "max_gap": 0.85,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "synthwave",
+  "bpm": 100,
+  "key": "D minor",
+  "seed": 2012,
+  "downbeat_offset": 0.3,
+  "file": "music_raw.wav",
+  "db": -9.5,
+  "duck": 11,
+  "fade_in": 0.1,
+  "fade_out": 0.8,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {
+    "name": "intro",
+    "bars": 4,
+    "intensity": [
+     0.25,
+     0.7
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 3,
+    "intensity": 0.65
+   },
+   {
+    "name": "break",
+    "bars": 1,
+    "intensity": 0.4,
+    "elements": {
+     "drums": false,
+     "lead": false
+    }
+   },
+   {
+    "name": "build",
+    "bars": 2,
+    "intensity": [
+     0.45,
+     0.95
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 4,
+    "intensity": 0.95
+   },
+   {
+    "name": "drop2",
+    "bars": 4,
+    "intensity": 0.9
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.3,
+    "stop": true,
+    "elements": {
+     "drums": false,
+     "bass": false,
+     "lead": false
+    }
+   },
+   {
+    "name": "drop",
+    "bars": 4,
+    "intensity": 0.7
+   },
+   {
+    "name": "drop2",
+    "bars": 5,
+    "intensity": 0.95
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.3,
+    "elements": {
+     "drums": false,
+     "bass": false,
+     "lead": false
+    }
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.45,
+    "elements": {
+     "hat": true,
+     "bass": true,
+     "lead": false
+    },
+    "hit": false,
+    "fill": false
+   },
+   {
+    "name": "build",
+    "bars": 3,
+    "intensity": [
+     0.4,
+     0.95
+    ]
+   },
+   {
+    "name": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.6,
+     0.15
+    ]
+   }
+  ]
+ }
+}

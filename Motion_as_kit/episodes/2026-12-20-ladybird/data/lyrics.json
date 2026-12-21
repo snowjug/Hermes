@@ -1,0 +1,1311 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Chrome. Firefox. Safari. Each runs on its own engine. This browser's makers say they built a new one, from scratch.",
+   "start": 0.3,
+   "end": 8.64,
+   "words": [
+    {
+     "w": "Chrome.",
+     "start": 0.3,
+     "end": 0.83
+    },
+    {
+     "w": "Firefox.",
+     "start": 1.15,
+     "end": 1.88
+    },
+    {
+     "w": "Safari.",
+     "start": 2.2,
+     "end": 2.92
+    },
+    {
+     "w": "Each",
+     "start": 3.23,
+     "end": 3.52
+    },
+    {
+     "w": "runs",
+     "start": 3.52,
+     "end": 3.9
+    },
+    {
+     "w": "on",
+     "start": 3.99,
+     "end": 4.1
+    },
+    {
+     "w": "its",
+     "start": 4.1,
+     "end": 4.3
+    },
+    {
+     "w": "own",
+     "start": 4.3,
+     "end": 4.54
+    },
+    {
+     "w": "engine.",
+     "start": 4.54,
+     "end": 4.93
+    },
+    {
+     "w": "This",
+     "start": 5.22,
+     "end": 5.42
+    },
+    {
+     "w": "browser's",
+     "start": 5.42,
+     "end": 5.96
+    },
+    {
+     "w": "makers",
+     "start": 5.96,
+     "end": 6.42
+    },
+    {
+     "w": "say",
+     "start": 6.55,
+     "end": 6.8
+    },
+    {
+     "w": "they",
+     "start": 6.8,
+     "end": 6.98
+    },
+    {
+     "w": "built",
+     "start": 6.98,
+     "end": 7.17
+    },
+    {
+     "w": "a",
+     "start": 7.17,
+     "end": 7.34
+    },
+    {
+     "w": "new",
+     "start": 7.34,
+     "end": 7.6
+    },
+    {
+     "w": "one,",
+     "start": 7.6,
+     "end": 7.77
+    },
+    {
+     "w": "from",
+     "start": 7.88,
+     "end": 8.12
+    },
+    {
+     "w": "scratch.",
+     "start": 8.12,
+     "end": 8.64
+    }
+   ]
+  },
+  {
+   "text": "It's called Ladybird: free, open source, backed by a non-profit. The alpha is out for Linux and macOS.",
+   "start": 9.3,
+   "end": 16.3,
+   "words": [
+    {
+     "w": "It's",
+     "start": 9.3,
+     "end": 9.5
+    },
+    {
+     "w": "called",
+     "start": 9.5,
+     "end": 9.88
+    },
+    {
+     "w": "Ladybird:",
+     "start": 9.88,
+     "end": 10.5
+    },
+    {
+     "w": "free,",
+     "start": 10.84,
+     "end": 11.26
+    },
+    {
+     "w": "open",
+     "start": 11.26,
+     "end": 11.62
+    },
+    {
+     "w": "source,",
+     "start": 11.62,
+     "end": 12.05
+    },
+    {
+     "w": "backed",
+     "start": 12.24,
+     "end": 12.54
+    },
+    {
+     "w": "by",
+     "start": 12.54,
+     "end": 12.72
+    },
+    {
+     "w": "a",
+     "start": 12.72,
+     "end": 12.78
+    },
+    {
+     "w": "non-profit.",
+     "start": 12.78,
+     "end": 13.36,
+     "syl": [
+      [
+       12.78,
+       13.0
+      ],
+      [
+       13.0,
+       13.36
+      ]
+     ]
+    },
+    {
+     "w": "The",
+     "start": 13.72,
+     "end": 13.92
+    },
+    {
+     "w": "alpha",
+     "start": 13.92,
+     "end": 14.26
+    },
+    {
+     "w": "is",
+     "start": 14.26,
+     "end": 14.42
+    },
+    {
+     "w": "out",
+     "start": 14.42,
+     "end": 14.58
+    },
+    {
+     "w": "for",
+     "start": 14.58,
+     "end": 14.74
+    },
+    {
+     "w": "Linux",
+     "start": 14.74,
+     "end": 15.01
+    },
+    {
+     "w": "and",
+     "start": 15.34,
+     "end": 15.5
+    },
+    {
+     "w": "macOS.",
+     "start": 15.5,
+     "end": 16.3,
+     "syl": [
+      [
+       15.5,
+       15.72
+      ],
+      [
+       15.72,
+       16.08
+      ],
+      [
+       16.08,
+       16.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Look inside, and it's a small city. The docs list eleven kinds of process.",
+   "start": 17.1,
+   "end": 21.69,
+   "words": [
+    {
+     "w": "Look",
+     "start": 17.1,
+     "end": 17.3
+    },
+    {
+     "w": "inside,",
+     "start": 17.3,
+     "end": 17.9
+    },
+    {
+     "w": "and",
+     "start": 18.04,
+     "end": 18.16
+    },
+    {
+     "w": "it's",
+     "start": 18.16,
+     "end": 18.32
+    },
+    {
+     "w": "a",
+     "start": 18.32,
+     "end": 18.4
+    },
+    {
+     "w": "small",
+     "start": 18.4,
+     "end": 18.78
+    },
+    {
+     "w": "city.",
+     "start": 18.78,
+     "end": 19.15
+    },
+    {
+     "w": "The",
+     "start": 19.46,
+     "end": 19.6
+    },
+    {
+     "w": "docs",
+     "start": 19.6,
+     "end": 19.98
+    },
+    {
+     "w": "list",
+     "start": 19.98,
+     "end": 20.16
+    },
+    {
+     "w": "eleven",
+     "start": 20.28,
+     "end": 20.74
+    },
+    {
+     "w": "kinds",
+     "start": 20.74,
+     "end": 21.02
+    },
+    {
+     "w": "of",
+     "start": 21.02,
+     "end": 21.12
+    },
+    {
+     "w": "process.",
+     "start": 21.12,
+     "end": 21.69
+    }
+   ]
+  },
+  {
+   "text": "A UI. A hub that launches the rest. A compositor that paints. Renderers that run your pages. And helpers for network, images, audio and video.",
+   "start": 22.5,
+   "end": 32.44,
+   "words": [
+    {
+     "w": "A",
+     "start": 22.5,
+     "end": 22.7
+    },
+    {
+     "w": "UI.",
+     "start": 22.7,
+     "end": 23.21,
+     "syl": [
+      [
+       22.7,
+       22.98
+      ],
+      [
+       22.98,
+       23.21
+      ]
+     ]
+    },
+    {
+     "w": "A",
+     "start": 23.53,
+     "end": 23.68
+    },
+    {
+     "w": "hub",
+     "start": 23.68,
+     "end": 23.98
+    },
+    {
+     "w": "that",
+     "start": 23.98,
+     "end": 24.11
+    },
+    {
+     "w": "launches",
+     "start": 24.11,
+     "end": 24.68
+    },
+    {
+     "w": "the",
+     "start": 24.68,
+     "end": 24.82
+    },
+    {
+     "w": "rest.",
+     "start": 24.82,
+     "end": 25.13
+    },
+    {
+     "w": "A",
+     "start": 25.51,
+     "end": 25.62
+    },
+    {
+     "w": "compositor",
+     "start": 25.62,
+     "end": 26.28
+    },
+    {
+     "w": "that",
+     "start": 26.28,
+     "end": 26.43
+    },
+    {
+     "w": "paints.",
+     "start": 26.43,
+     "end": 26.88
+    },
+    {
+     "w": "Renderers",
+     "start": 27.17,
+     "end": 27.74
+    },
+    {
+     "w": "that",
+     "start": 27.74,
+     "end": 27.9
+    },
+    {
+     "w": "run",
+     "start": 27.9,
+     "end": 28.26
+    },
+    {
+     "w": "your",
+     "start": 28.26,
+     "end": 28.46
+    },
+    {
+     "w": "pages.",
+     "start": 28.46,
+     "end": 29.06
+    },
+    {
+     "w": "And",
+     "start": 29.35,
+     "end": 29.48
+    },
+    {
+     "w": "helpers",
+     "start": 29.48,
+     "end": 29.9
+    },
+    {
+     "w": "for",
+     "start": 29.9,
+     "end": 30.06
+    },
+    {
+     "w": "network,",
+     "start": 30.06,
+     "end": 30.45
+    },
+    {
+     "w": "images,",
+     "start": 30.76,
+     "end": 31.33
+    },
+    {
+     "w": "audio",
+     "start": 31.43,
+     "end": 31.92
+    },
+    {
+     "w": "and",
+     "start": 31.92,
+     "end": 32.04
+    },
+    {
+     "w": "video.",
+     "start": 32.04,
+     "end": 32.44
+    }
+   ]
+  },
+  {
+   "text": "Different sites get different renderers. By design, a compromised renderer should reach as little as possible. Everything but the UI and the hub runs in a sandbox.",
+   "start": 32.68,
+   "end": 42.54,
+   "words": [
+    {
+     "w": "Different",
+     "start": 32.68,
+     "end": 33.06
+    },
+    {
+     "w": "sites",
+     "start": 33.06,
+     "end": 33.52
+    },
+    {
+     "w": "get",
+     "start": 33.52,
+     "end": 33.72
+    },
+    {
+     "w": "different",
+     "start": 33.72,
+     "end": 34.06
+    },
+    {
+     "w": "renderers.",
+     "start": 34.06,
+     "end": 34.62
+    },
+    {
+     "w": "By",
+     "start": 34.92,
+     "end": 35.14
+    },
+    {
+     "w": "design,",
+     "start": 35.14,
+     "end": 35.7
+    },
+    {
+     "w": "a",
+     "start": 35.92,
+     "end": 36.04
+    },
+    {
+     "w": "compromised",
+     "start": 36.04,
+     "end": 36.7
+    },
+    {
+     "w": "renderer",
+     "start": 36.86,
+     "end": 37.34
+    },
+    {
+     "w": "should",
+     "start": 37.34,
+     "end": 37.58
+    },
+    {
+     "w": "reach",
+     "start": 37.58,
+     "end": 37.9
+    },
+    {
+     "w": "as",
+     "start": 37.9,
+     "end": 38.04
+    },
+    {
+     "w": "little",
+     "start": 38.04,
+     "end": 38.32
+    },
+    {
+     "w": "as",
+     "start": 38.32,
+     "end": 38.46
+    },
+    {
+     "w": "possible.",
+     "start": 38.46,
+     "end": 38.95
+    },
+    {
+     "w": "Everything",
+     "start": 39.26,
+     "end": 39.76
+    },
+    {
+     "w": "but",
+     "start": 39.76,
+     "end": 39.91
+    },
+    {
+     "w": "the",
+     "start": 39.91,
+     "end": 40.14
+    },
+    {
+     "w": "UI",
+     "start": 40.14,
+     "end": 40.66,
+     "syl": [
+      [
+       40.14,
+       40.48
+      ],
+      [
+       40.48,
+       40.66
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 40.86,
+     "end": 40.98
+    },
+    {
+     "w": "the",
+     "start": 40.98,
+     "end": 41.1
+    },
+    {
+     "w": "hub",
+     "start": 41.1,
+     "end": 41.35
+    },
+    {
+     "w": "runs",
+     "start": 41.52,
+     "end": 41.92
+    },
+    {
+     "w": "in",
+     "start": 41.92,
+     "end": 42.02
+    },
+    {
+     "w": "a",
+     "start": 42.02,
+     "end": 42.12
+    },
+    {
+     "w": "sandbox.",
+     "start": 42.12,
+     "end": 42.54
+    }
+   ]
+  },
+  {
+   "text": "If the compositor crashes, the hub starts a new one and reconnects the renderers.",
+   "start": 43.5,
+   "end": 48.13,
+   "words": [
+    {
+     "w": "If",
+     "start": 43.5,
+     "end": 43.63
+    },
+    {
+     "w": "the",
+     "start": 43.63,
+     "end": 43.76
+    },
+    {
+     "w": "compositor",
+     "start": 43.76,
+     "end": 44.36
+    },
+    {
+     "w": "crashes,",
+     "start": 44.36,
+     "end": 44.95
+    },
+    {
+     "w": "the",
+     "start": 45.24,
+     "end": 45.38
+    },
+    {
+     "w": "hub",
+     "start": 45.38,
+     "end": 45.66
+    },
+    {
+     "w": "starts",
+     "start": 45.66,
+     "end": 46.06
+    },
+    {
+     "w": "a",
+     "start": 46.06,
+     "end": 46.18
+    },
+    {
+     "w": "new",
+     "start": 46.18,
+     "end": 46.46
+    },
+    {
+     "w": "one",
+     "start": 46.46,
+     "end": 46.71
+    },
+    {
+     "w": "and",
+     "start": 46.71,
+     "end": 46.86
+    },
+    {
+     "w": "reconnects",
+     "start": 46.86,
+     "end": 47.42
+    },
+    {
+     "w": "the",
+     "start": 47.42,
+     "end": 47.56
+    },
+    {
+     "w": "renderers.",
+     "start": 47.56,
+     "end": 48.13
+    }
+   ]
+  },
+  {
+   "text": "Inside a renderer is the engine itself. Read the HTML, work out the styles, lay it out, stack the layers, and paint.",
+   "start": 48.9,
+   "end": 56.47,
+   "words": [
+    {
+     "w": "Inside",
+     "start": 48.9,
+     "end": 49.36
+    },
+    {
+     "w": "a",
+     "start": 49.36,
+     "end": 49.48
+    },
+    {
+     "w": "renderer",
+     "start": 49.48,
+     "end": 49.93
+    },
+    {
+     "w": "is",
+     "start": 50.18,
+     "end": 50.32
+    },
+    {
+     "w": "the",
+     "start": 50.32,
+     "end": 50.45
+    },
+    {
+     "w": "engine",
+     "start": 50.45,
+     "end": 50.9
+    },
+    {
+     "w": "itself.",
+     "start": 50.9,
+     "end": 51.46
+    },
+    {
+     "w": "Read",
+     "start": 51.79,
+     "end": 52.04
+    },
+    {
+     "w": "the",
+     "start": 52.04,
+     "end": 52.34
+    },
+    {
+     "w": "HTML,",
+     "start": 52.34,
+     "end": 53.14
+    },
+    {
+     "w": "work",
+     "start": 53.14,
+     "end": 53.31
+    },
+    {
+     "w": "out",
+     "start": 53.31,
+     "end": 53.49
+    },
+    {
+     "w": "the",
+     "start": 53.49,
+     "end": 53.62
+    },
+    {
+     "w": "styles,",
+     "start": 53.62,
+     "end": 54.11
+    },
+    {
+     "w": "lay",
+     "start": 54.23,
+     "end": 54.5
+    },
+    {
+     "w": "it",
+     "start": 54.5,
+     "end": 54.66
+    },
+    {
+     "w": "out,",
+     "start": 54.66,
+     "end": 54.8
+    },
+    {
+     "w": "stack",
+     "start": 55.07,
+     "end": 55.44
+    },
+    {
+     "w": "the",
+     "start": 55.44,
+     "end": 55.58
+    },
+    {
+     "w": "layers,",
+     "start": 55.58,
+     "end": 56.06
+    },
+    {
+     "w": "and",
+     "start": 56.06,
+     "end": 56.19
+    },
+    {
+     "w": "paint.",
+     "start": 56.19,
+     "end": 56.47
+    }
+   ]
+  },
+  {
+   "text": "It even runs some extensions, like the ad blocker uBlock Origin.",
+   "start": 57.3,
+   "end": 61.48,
+   "words": [
+    {
+     "w": "It",
+     "start": 57.3,
+     "end": 57.48
+    },
+    {
+     "w": "even",
+     "start": 57.48,
+     "end": 57.78
+    },
+    {
+     "w": "runs",
+     "start": 57.78,
+     "end": 58.1
+    },
+    {
+     "w": "some",
+     "start": 58.1,
+     "end": 58.32
+    },
+    {
+     "w": "extensions,",
+     "start": 58.32,
+     "end": 59.14
+    },
+    {
+     "w": "like",
+     "start": 59.44,
+     "end": 59.65
+    },
+    {
+     "w": "the",
+     "start": 59.65,
+     "end": 59.79
+    },
+    {
+     "w": "ad",
+     "start": 59.79,
+     "end": 60.12
+    },
+    {
+     "w": "blocker",
+     "start": 60.12,
+     "end": 60.54
+    },
+    {
+     "w": "uBlock",
+     "start": 60.54,
+     "end": 61.0,
+     "syl": [
+      [
+       60.54,
+       60.7
+      ],
+      [
+       60.7,
+       61.0
+      ]
+     ]
+    },
+    {
+     "w": "Origin.",
+     "start": 61.0,
+     "end": 61.48
+    }
+   ]
+  },
+  {
+   "text": "In the project's own test, uBlock Origin's first start held pages up for 19.2 seconds. Now, 2.7.",
+   "start": 62.1,
+   "end": 69.66,
+   "words": [
+    {
+     "w": "In",
+     "start": 62.1,
+     "end": 62.2
+    },
+    {
+     "w": "the",
+     "start": 62.2,
+     "end": 62.31
+    },
+    {
+     "w": "project's",
+     "start": 62.31,
+     "end": 62.84
+    },
+    {
+     "w": "own",
+     "start": 62.84,
+     "end": 63.04
+    },
+    {
+     "w": "test,",
+     "start": 63.04,
+     "end": 63.34
+    },
+    {
+     "w": "uBlock",
+     "start": 63.72,
+     "end": 64.03,
+     "syl": [
+      [
+       63.72,
+       63.84
+      ],
+      [
+       63.84,
+       64.03
+      ]
+     ]
+    },
+    {
+     "w": "Origin's",
+     "start": 64.03,
+     "end": 64.7
+    },
+    {
+     "w": "first",
+     "start": 64.7,
+     "end": 64.98
+    },
+    {
+     "w": "start",
+     "start": 64.98,
+     "end": 65.32
+    },
+    {
+     "w": "held",
+     "start": 65.32,
+     "end": 65.62
+    },
+    {
+     "w": "pages",
+     "start": 65.62,
+     "end": 66.18
+    },
+    {
+     "w": "up",
+     "start": 66.18,
+     "end": 66.33
+    },
+    {
+     "w": "for",
+     "start": 66.33,
+     "end": 66.5
+    },
+    {
+     "w": "19.2",
+     "start": 66.5,
+     "end": 67.56,
+     "syl": [
+      [
+       66.5,
+       66.98
+      ],
+      [
+       66.98,
+       67.3
+      ],
+      [
+       67.3,
+       67.56
+      ]
+     ]
+    },
+    {
+     "w": "seconds.",
+     "start": 67.56,
+     "end": 68.07
+    },
+    {
+     "w": "Now,",
+     "start": 68.37,
+     "end": 68.71
+    },
+    {
+     "w": "2.7.",
+     "start": 68.71,
+     "end": 69.66,
+     "syl": [
+      [
+       68.71,
+       68.92
+      ],
+      [
+       68.92,
+       69.24
+      ],
+      [
+       69.24,
+       69.66
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The catch: it's an alpha. Some sites won't work, it will crash sometimes, and its makers make no promises about security yet. Windows isn't supported yet either.",
+   "start": 70.5,
+   "end": 81.05,
+   "words": [
+    {
+     "w": "The",
+     "start": 70.5,
+     "end": 70.59
+    },
+    {
+     "w": "catch:",
+     "start": 70.59,
+     "end": 71.03
+    },
+    {
+     "w": "it's",
+     "start": 71.03,
+     "end": 71.24
+    },
+    {
+     "w": "an",
+     "start": 71.24,
+     "end": 71.38
+    },
+    {
+     "w": "alpha.",
+     "start": 71.38,
+     "end": 71.81
+    },
+    {
+     "w": "Some",
+     "start": 72.12,
+     "end": 72.42
+    },
+    {
+     "w": "sites",
+     "start": 72.42,
+     "end": 72.75
+    },
+    {
+     "w": "won't",
+     "start": 72.75,
+     "end": 73.02
+    },
+    {
+     "w": "work,",
+     "start": 73.02,
+     "end": 73.35
+    },
+    {
+     "w": "it",
+     "start": 73.69,
+     "end": 73.78
+    },
+    {
+     "w": "will",
+     "start": 73.78,
+     "end": 73.95
+    },
+    {
+     "w": "crash",
+     "start": 73.95,
+     "end": 74.34
+    },
+    {
+     "w": "sometimes,",
+     "start": 74.34,
+     "end": 75.01
+    },
+    {
+     "w": "and",
+     "start": 75.34,
+     "end": 75.46
+    },
+    {
+     "w": "its",
+     "start": 75.46,
+     "end": 75.66
+    },
+    {
+     "w": "makers",
+     "start": 75.66,
+     "end": 76.12
+    },
+    {
+     "w": "make",
+     "start": 76.12,
+     "end": 76.31
+    },
+    {
+     "w": "no",
+     "start": 76.31,
+     "end": 76.62
+    },
+    {
+     "w": "promises",
+     "start": 76.62,
+     "end": 77.22
+    },
+    {
+     "w": "about",
+     "start": 77.22,
+     "end": 77.48
+    },
+    {
+     "w": "security",
+     "start": 77.48,
+     "end": 78.22
+    },
+    {
+     "w": "yet.",
+     "start": 78.22,
+     "end": 78.4
+    },
+    {
+     "w": "Windows",
+     "start": 78.77,
+     "end": 79.3
+    },
+    {
+     "w": "isn't",
+     "start": 79.3,
+     "end": 79.54
+    },
+    {
+     "w": "supported",
+     "start": 79.54,
+     "end": 80.16
+    },
+    {
+     "w": "yet",
+     "start": 80.36,
+     "end": 80.61
+    },
+    {
+     "w": "either.",
+     "start": 80.61,
+     "end": 81.05
+    }
+   ]
+  },
+  {
+   "text": "Its makers say it isn't ready to replace your everyday browser, but it's ready to explore.",
+   "start": 81.3,
+   "end": 86.59,
+   "words": [
+    {
+     "w": "Its",
+     "start": 81.3,
+     "end": 81.5
+    },
+    {
+     "w": "makers",
+     "start": 81.5,
+     "end": 81.98
+    },
+    {
+     "w": "say",
+     "start": 81.98,
+     "end": 82.33
+    },
+    {
+     "w": "it",
+     "start": 82.33,
+     "end": 82.48
+    },
+    {
+     "w": "isn't",
+     "start": 82.48,
+     "end": 82.72
+    },
+    {
+     "w": "ready",
+     "start": 82.72,
+     "end": 82.96
+    },
+    {
+     "w": "to",
+     "start": 82.96,
+     "end": 83.1
+    },
+    {
+     "w": "replace",
+     "start": 83.1,
+     "end": 83.62
+    },
+    {
+     "w": "your",
+     "start": 83.62,
+     "end": 83.82
+    },
+    {
+     "w": "everyday",
+     "start": 83.91,
+     "end": 84.42
+    },
+    {
+     "w": "browser,",
+     "start": 84.42,
+     "end": 84.94
+    },
+    {
+     "w": "but",
+     "start": 85.28,
+     "end": 85.42
+    },
+    {
+     "w": "it's",
+     "start": 85.42,
+     "end": 85.6
+    },
+    {
+     "w": "ready",
+     "start": 85.6,
+     "end": 85.86
+    },
+    {
+     "w": "to",
+     "start": 85.86,
+     "end": 86.06
+    },
+    {
+     "w": "explore.",
+     "start": 86.06,
+     "end": 86.59
+    }
+   ]
+  },
+  {
+   "text": "That's Ladybird: its own engine, still in alpha. Subscribe for a new tool every day.",
+   "start": 87.28,
+   "end": 92.58,
+   "words": [
+    {
+     "w": "That's",
+     "start": 87.28,
+     "end": 87.54
+    },
+    {
+     "w": "Ladybird:",
+     "start": 87.54,
+     "end": 88.15
+    },
+    {
+     "w": "its",
+     "start": 88.36,
+     "end": 88.58
+    },
+    {
+     "w": "own",
+     "start": 88.58,
+     "end": 88.82
+    },
+    {
+     "w": "engine,",
+     "start": 88.82,
+     "end": 89.28
+    },
+    {
+     "w": "still",
+     "start": 89.28,
+     "end": 89.6
+    },
+    {
+     "w": "in",
+     "start": 89.6,
+     "end": 89.76
+    },
+    {
+     "w": "alpha.",
+     "start": 89.76,
+     "end": 90.12
+    },
+    {
+     "w": "Subscribe",
+     "start": 90.43,
+     "end": 91.08
+    },
+    {
+     "w": "for",
+     "start": 91.08,
+     "end": 91.24
+    },
+    {
+     "w": "a",
+     "start": 91.24,
+     "end": 91.32
+    },
+    {
+     "w": "new",
+     "start": 91.32,
+     "end": 91.53
+    },
+    {
+     "w": "tool",
+     "start": 91.53,
+     "end": 91.85
+    },
+    {
+     "w": "every",
+     "start": 91.97,
+     "end": 92.26
+    },
+    {
+     "w": "day.",
+     "start": 92.26,
+     "end": 92.58
+    }
+   ]
+  }
+ ]
+}

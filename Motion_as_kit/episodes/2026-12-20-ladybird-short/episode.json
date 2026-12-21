@@ -1,0 +1,55 @@
+{
+ "fmt": "short",
+ "theme": "brutal",
+ "title": "Ladybird Short",
+ "voice": {
+  "engine": "kokoro",
+  "blend": {
+   "af_kore": 0.5,
+   "af_sarah": 0.5
+  },
+  "speed": 1.1,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.18,
+  "tail": 3.4,
+  "master": {
+   "presence_db": 1.0,
+   "deess": 1.0,
+   "deess_pct": 75,
+   "ceiling_dbtp": -5.0,
+   "threshold_pct": 55,
+   "ratio": 3.5
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.2,
+   "max_gap": 0.8,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "industrial-lab",
+  "bpm": 108,
+  "key": "D# phrygian",
+  "seed": 3301,
+  "downbeat_offset": 0.2,
+  "file": "music_raw.wav",
+  "db": -10.5,
+  "duck": 11,
+  "fade_in": 0.01,
+  "fade_out": 0.6,
+  "voice_dip": 3,
+  "tail": 2.6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {"name": "hook", "kind": "drop", "bars": 2, "intensity": 0.9},
+   {"name": "proof", "kind": "build", "bars": 2, "intensity": [0.5, 0.95]},
+   {"name": "trick", "kind": "drop", "bars": 2, "intensity": 1.0},
+   {"name": "reach", "kind": "drop2", "bars": 3, "intensity": 1.0},
+   {"name": "catch", "kind": "breakdown", "bars": 3, "intensity": 0.4},
+   {"name": "ask", "kind": "drop2", "bars": 1, "intensity": 1.0},
+   {"name": "outro", "kind": "outro", "bars": "rest", "intensity": [0.55, 0.2]}
+  ]
+ }
+}

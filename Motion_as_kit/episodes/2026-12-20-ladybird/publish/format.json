@@ -1,0 +1,5 @@
+{
+ "format": "other",
+ "style": "exploded view",
+ "note": "An exploded view of the documented process architecture (ProcessArchitecture.md) and page pipeline (LibWebFromLoadingToPainting.md). The only before/after is the project's own uBlock Origin timing (release 2026.51.1, PR 18717), shown as its measurement with the same PR's Firefox figure."
+}

@@ -1,0 +1,16 @@
+{
+ "title": "Ladybird Browser: Hostile Page? Different Sites, Different Sandboxes",
+ "description": "What if a website turns hostile? Ladybird, a free, open-source browser in alpha, is designed for that, its docs say.\nSite isolation, as Ladybird Browser's docs describe it: different sites run in different sandboxed processes, and image decoding is split off into its own sandboxed helper.\nThe catch: it's an alpha for Linux and macOS, and its makers make no promises about security yet.\n\nFull breakdown: {{VIDEO_URL}}\n\nThe idea, as the project's own docs describe it: a multi-process architecture \"to improve stability and security in the face of arbitrary (and possibly hostile) web content\". Documents from different sites run in separate sandboxed renderer processes, and image decoding is split off into its own sandboxed helper. The docs' goal: if a hostile page takes over its renderer, it reaches as little as possible. That is a design goal, not a security promise: the makers' alpha post says \"we make no promises about security today\".\n\nThe catch: Ladybird is an alpha. Its makers say some websites won't work and it will crash sometimes. The project says it is not ready to replace your everyday browser yet, but it is ready to explore and report issues. The repo FAQ says daily use or banking is at your own risk. Alpha builds exist for Linux and macOS (as of 20 Dec 2026).\n\nNumbers as of 20 Dec 2026: 72,441 GitHub stars, BSD-2-Clause licence (the project's code; releases also use some LGPL libraries, per the download page). \"Built from scratch\" is the makers' wording (ladybird.org: \"A new engine written from scratch. Not a fork of Chromium, Gecko or WebKit.\"; repo FAQ: \"using no code from any other browser engine\"). The project still uses third-party libraries (its FAQ names HarfBuzz, Skia, simdutf and libcurl) and various libraries from the SerenityOS project (site FAQ). It is backed by a 501(c)(3) non-profit and funded by donations and sponsorships.\n\nSource: https://github.com/LadybirdBrowser/ladybird\nWebsite: https://ladybird.org\nDocs used: README.md, Documentation/ProcessArchitecture.md and Documentation/FAQ.md in the repository; the alpha post of 23 Nov 2026 (https://ladybird.org/posts/alpha/).\n\nAn illustration drawn from the project's public docs: the rooms and the pages are not the project's footage; the star count is GitHub's public count for the project, dated. We did not run or test Ladybird. AI voice (Kokoro), AI music. Animated in code. Not affiliated with Ladybird Browser Initiative.\n\n#Ladybird #Browser #OpenSource #Shorts",
+ "tags": [
+  "Ladybird browser",
+  "Ladybird browser alpha",
+  "Ladybird browser security",
+  "site isolation",
+  "browser sandbox",
+  "sandboxed processes",
+  "open source browser",
+  "new browser engine",
+  "free web browser",
+  "web browser security"
+ ]
+}
