@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="28" viewBox="0 0 880 28" fill="none" aria-hidden="true">
+  <style>
+    .head { transform: translateX(440px); }
+    .ping { opacity: 0; }
+    .ping, .core, .halo { transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: no-preference) {
+      .head { animation: sweep 16s linear infinite; }
+      .ping { animation: ping 3.2s ease-out infinite; }
+      .core { animation: breathe 3.2s ease-in-out infinite; }
+      .halo { animation: glow 3.2s ease-in-out infinite; }
+    }
+    @keyframes sweep { from { transform: translateX(-20px); } to { transform: translateX(900px); } }
+    @keyframes ping { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.3); } }
+    @keyframes breathe { 0%, 100% { opacity: .8; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes glow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  </style>
+  <defs>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF6B2C" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#FF6B2C" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#22D3EE" stop-opacity=".55"/>
+      <stop offset=".82" stop-color="#8B5CF6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".88" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="m"><rect width="880" height="28" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#m)">
+    <!-- timeline ticks -->
+    <g stroke="#94A3B8" stroke-opacity=".22" stroke-width="1">
+      <path d="M20 11V17 M40 11V17 M60 11V17 M80 11V17 M100 11V17 M120 11V17 M140 11V17 M160 11V17 M180 11V17 M200 11V17 M220 11V17 M240 11V17 M260 11V17 M280 11V17 M300 11V17 M320 11V17 M340 11V17 M360 11V17 M380 11V17 M400 11V17 M420 11V17 M440 11V17 M460 11V17 M480 11V17 M500 11V17 M520 11V17 M540 11V17 M560 11V17 M580 11V17 M600 11V17 M620 11V17 M640 11V17 M660 11V17 M680 11V17 M700 11V17 M720 11V17 M740 11V17 M760 11V17 M780 11V17 M800 11V17 M820 11V17 M840 11V17 M860 11V17"/>
+      <path d="M100 8V20 M200 8V20 M300 8V20 M400 8V20 M500 8V20 M600 8V20 M700 8V20 M800 8V20" stroke-opacity=".34"/>
+    </g>
+    <rect x="0" y="13" width="880" height="2" rx="1" fill="url(#hair)"/>
+    <!-- playhead -->
+    <g class="head">
+      <circle class="halo" cx="0" cy="14" r="9" fill="#FF6B2C" fill-opacity=".22"/>
+      <circle class="ping" cx="0" cy="14" r="5" stroke="#FF6B2C" stroke-width="1.5"/>
+      <circle class="core" cx="0" cy="14" r="3.6" fill="#FF6B2C"/>
+    </g>
+  </g>
+</svg>

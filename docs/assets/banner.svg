@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" role="img" aria-labelledby="t d">
+  <title id="t">Tool Man: one new open-source tool, explained in 90 seconds, every day</title>
+  <desc id="d">Tool Man (@tooladay) is a YouTube channel that runs itself. Every video and Short is animated in code, voiced by AI, reviewed by critics and gates, scheduled by a robot and measured afterwards so the next one is better.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06080D"/>
+      <stop offset="0.55" stop-color="#0B1018"/>
+      <stop offset="1" stop-color="#141C2B"/>
+    </linearGradient>
+    <radialGradient id="glowOr" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF6B2C" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#FF6B2C" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FF6B2C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCy" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowVi" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C5D0E2"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E1A2C"/>
+      <stop offset="1" stop-color="#1B2D4B"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B1650"/>
+      <stop offset="1" stop-color="#5B2A86"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF6B2C" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#FF6B2C"/>
+      <stop offset="0.6" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="k1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#062B33"/><stop offset="1" stop-color="#0E6B73"/></linearGradient>
+    <linearGradient id="k2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2026"/><stop offset="1" stop-color="#47515C"/></linearGradient>
+    <linearGradient id="k3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14211C"/><stop offset="1" stop-color="#2F4A3F"/></linearGradient>
+    <linearGradient id="k4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1233"/><stop offset="1" stop-color="#6A3079"/></linearGradient>
+    <linearGradient id="k5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2A6E"/><stop offset="1" stop-color="#FF8A7A"/></linearGradient>
+    <linearGradient id="k6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23325A"/><stop offset="1" stop-color="#4A6AAA"/></linearGradient>
+    <linearGradient id="k7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A1A1A"/><stop offset="1" stop-color="#D9D9D9"/></linearGradient>
+    <linearGradient id="k8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F2226"/><stop offset="1" stop-color="#3B424C"/></linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22 0H0V22" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+    <clipPath id="card"><rect width="1280" height="500" rx="26"/></clipPath>
+    <clipPath id="track"><rect x="720" y="352" width="518" height="30" rx="8"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)" font-family="Inter, 'Segoe UI', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif">
+    <!-- backdrop -->
+    <rect width="1280" height="500" fill="url(#bg)"/>
+    <rect width="1280" height="500" fill="url(#dots)"/>
+    <ellipse cx="960" cy="170" rx="470" ry="280" fill="url(#glowOr)">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="6s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="40" cy="500" rx="380" ry="170" fill="url(#glowCy)"/>
+    <ellipse cx="1250" cy="500" rx="330" ry="170" fill="url(#glowVi)"/>
+
+    <!-- title block; every line has a locked width so a different fallback font cannot overflow -->
+    <text x="80" y="64" font-size="16" font-weight="600" fill="#22D3EE" textLength="304" lengthAdjust="spacing">A YOUTUBE CHANNEL THAT RUNS ITSELF</text>
+    <text x="76" y="168" font-size="112" font-weight="800" fill="url(#word)" textLength="620" lengthAdjust="spacing">TOOL MAN</text>
+    <text x="82" y="218" font-size="32" font-weight="600" fill="#F1F5F9" textLength="549" lengthAdjust="spacing">One new open-source tool, every day.</text>
+    <text x="82" y="256" font-size="24" fill="#94A3B8" textLength="521" lengthAdjust="spacing">Written, voiced, animated and uploaded by <tspan fill="#FF6B2C" font-weight="600">code.</tspan></text>
+
+    <!-- channel pill -->
+    <rect x="80" y="282" width="382" height="36" rx="19" fill="#172338" stroke="#334155" stroke-width="1.2"/>
+    <path d="M104 291 L104 309 L120 300 Z" fill="#FF6B2C"/>
+    <text x="134" y="306" font-size="17" font-weight="600" fill="#E2E8F0" textLength="303" lengthAdjust="spacing">@tooladay<tspan font-weight="400" fill="#94A3B8">  ·  2 videos + 2 Shorts a day</tspan></text>
+
+    <!-- stack chips -->
+    <g font-size="14" font-weight="600" fill="#CBD5E1">
+      <rect x="80" y="344" width="162" height="30" rx="15" fill="#10192A" stroke="#2A3A55"/>
+      <text x="96" y="364" textLength="130" lengthAdjust="spacing">TypeScript + WebGL</text>
+      <rect x="252" y="344" width="115" height="30" rx="15" fill="#10192A" stroke="#2A3A55"/>
+      <text x="268" y="364" textLength="83" lengthAdjust="spacing">Kokoro voice</text>
+      <rect x="377" y="344" width="139" height="30" rx="15" fill="#10192A" stroke="#2A3A55"/>
+      <text x="393" y="364" textLength="107" lengthAdjust="spacing">Playwright robot</text>
+      <rect x="526" y="344" width="111" height="30" rx="15" fill="#10192A" stroke="#2A3A55"/>
+      <text x="542" y="364" textLength="79" lengthAdjust="spacing">daily factory</text>
+    </g>
+    <text x="82" y="414" font-size="15" fill="#64748B" textLength="439" lengthAdjust="spacing">Critics review the render. Gates check the file. A robot schedules it.</text>
+    <text x="82" y="438" font-size="15" fill="#64748B" textLength="376" lengthAdjust="spacing">Every result is measured, so the next piece starts smarter.</text>
+
+    <!-- hero 16:9 frame -->
+    <g>
+      <rect x="720" y="70" width="440" height="248" rx="18" fill="url(#screen)" stroke="#2C3B57" stroke-width="1.5"/>
+      <rect x="720" y="70" width="440" height="248" rx="18" fill="url(#grid)"/>
+      <circle cx="744" cy="92" r="5" fill="#FF5F57"/><circle cx="762" cy="92" r="5" fill="#FEBC2E"/><circle cx="780" cy="92" r="5" fill="#28C840"/>
+      <g>
+        <circle cx="1118" cy="92" r="6" fill="#F43F5E">
+          <animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+        <text x="1130" y="97" font-size="13" font-weight="700" fill="#E2E8F0">REC</text>
+      </g>
+      <!-- the tool: a node graph that "plates" draw in code -->
+      <g stroke="#3B4B6A" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M800 190 H872 V150 H950"/>
+        <path d="M872 190 V232 H950"/>
+        <path d="M1030 150 H1070"/>
+        <path d="M1030 232 H1070"/>
+      </g>
+      <g fill="#142238" stroke="#4D6590" stroke-width="1.5">
+        <rect x="760" y="170" width="70" height="40" rx="9"/>
+        <rect x="950" y="130" width="80" height="40" rx="9"/>
+        <rect x="950" y="212" width="80" height="40" rx="9"/>
+        <rect x="1070" y="130" width="60" height="122" rx="9"/>
+      </g>
+      <circle cx="795" cy="190" r="9" fill="#FF6B2C">
+        <animate attributeName="r" values="8;11;8" dur="3.4s" repeatCount="indefinite"/>
+      </circle>
+      <rect x="962" y="145" width="44" height="8" rx="4" fill="#22D3EE"/>
+      <rect x="962" y="227" width="56" height="8" rx="4" fill="#8B5CF6"/>
+      <rect x="1084" y="150" width="32" height="8" rx="4" fill="#FF6B2C"/>
+      <rect x="1084" y="170" width="24" height="8" rx="4" fill="#64748B"/>
+      <rect x="1084" y="190" width="30" height="8" rx="4" fill="#64748B"/>
+      <!-- caption pill with the spoken word highlighted -->
+      <rect x="800" y="276" width="180" height="26" rx="13" fill="#0A1220" fill-opacity="0.92" stroke="#2C3B57"/>
+      <text x="817" y="294" font-size="14" font-weight="600" fill="#CBD5E1" textLength="147" lengthAdjust="spacing">this is the <tspan fill="#FF6B2C">spoken</tspan> word</text>
+    </g>
+
+    <!-- 9:16 phone frame (the Short) -->
+    <g>
+      <rect x="1100" y="132" width="138" height="246" rx="20" fill="url(#phone)" stroke="#6D4AA6" stroke-width="1.5"/>
+      <rect x="1100" y="132" width="138" height="246" rx="20" fill="url(#grid)"/>
+      <rect x="1148" y="142" width="42" height="7" rx="3.5" fill="#0B0714" fill-opacity="0.6"/>
+      <text x="1169" y="200" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="middle" textLength="35" lengthAdjust="spacing">NO</text>
+      <text x="1169" y="228" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="middle" textLength="96" lengthAdjust="spacing">BOUNDS</text>
+      <text x="1169" y="256" font-size="22" font-weight="800" fill="#FF6B2C" text-anchor="middle" textLength="73" lengthAdjust="spacing">CHECK</text>
+      <rect x="1118" y="338" width="102" height="22" rx="11" fill="#0B0714" fill-opacity="0.7"/>
+      <rect x="1126" y="346" width="52" height="6" rx="3" fill="#E9D5FF"/>
+    </g>
+
+    <!-- timeline: eight clips, eight looks, one playhead -->
+    <g clip-path="url(#track)">
+      <rect x="720" y="352" width="518" height="30" fill="#0F1726"/>
+      <rect x="720" y="352" width="64" height="30" fill="url(#k1)"/>
+      <rect x="788" y="352" width="64" height="30" fill="url(#k2)"/>
+      <rect x="856" y="352" width="64" height="30" fill="url(#k3)"/>
+      <rect x="924" y="352" width="64" height="30" fill="url(#k4)"/>
+      <rect x="992" y="352" width="64" height="30" fill="url(#k5)"/>
+      <rect x="1060" y="352" width="64" height="30" fill="url(#k6)"/>
+      <rect x="1128" y="352" width="64" height="30" fill="url(#k7)"/>
+      <rect x="1196" y="352" width="42" height="30" fill="url(#k8)"/>
+    </g>
+    <rect x="720" y="352" width="518" height="30" rx="8" fill="none" stroke="#2C3B57" stroke-width="1.5"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;500 0;0 0" keyTimes="0;0.5;1" dur="14s" repeatCount="indefinite"/>
+      <rect x="736" y="344" width="2.5" height="46" rx="1.2" fill="#FFFFFF"/>
+      <circle cx="737.2" cy="344" r="5.5" fill="#FF6B2C"/>
+    </g>
+
+    <!-- looks row -->
+    <g>
+      <rect x="720" y="404" width="52" height="40" rx="9" fill="url(#k1)" stroke="#2C3B57"/>
+      <rect x="780" y="404" width="52" height="40" rx="9" fill="url(#k2)" stroke="#2C3B57"/>
+      <rect x="840" y="404" width="52" height="40" rx="9" fill="url(#k3)" stroke="#2C3B57"/>
+      <rect x="900" y="404" width="52" height="40" rx="9" fill="url(#k4)" stroke="#2C3B57"/>
+      <rect x="960" y="404" width="52" height="40" rx="9" fill="url(#k5)" stroke="#2C3B57"/>
+      <rect x="1020" y="404" width="52" height="40" rx="9" fill="url(#k6)" stroke="#2C3B57"/>
+      <rect x="1080" y="404" width="52" height="40" rx="9" fill="url(#k7)" stroke="#2C3B57"/>
+      <rect x="1140" y="404" width="52" height="40" rx="9" fill="url(#k8)" stroke="#2C3B57"/>
+    </g>
+    <g font-size="11" fill="#94A3B8" text-anchor="middle">
+      <text x="746" y="462">sonar</text><text x="806" y="462">vhs</text><text x="866" y="462">slate</text><text x="926" y="462">foil</text>
+      <text x="986" y="462">voxel</text><text x="1046" y="462">papercut</text><text x="1106" y="462">thermal</text><text x="1166" y="462">flap</text>
+    </g>
+    <text x="1238" y="478" font-size="12" font-weight="600" fill="#64748B" text-anchor="end" textLength="170" lengthAdjust="spacing">A NEW LOOK FOR EVERY PIECE</text>
+
+    <!-- top edge -->
+    <rect x="0" y="0" width="1280" height="3" fill="url(#edge)"/>
+  </g>
+</svg>
