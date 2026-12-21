@@ -283,6 +283,13 @@ def write_catalog(info: dict) -> None:
                "gain to start from, relative to a take at -1 dBFS peak (sfx_mix.py normalises takes to -1 dBFS after decoding); mode is the placement mode "
                "(onset | peak | end | raw) as sfx_mix.py understands it", modes=MODES, categories=cats, sounds=sounds,
                kits={k: dict(look=v["look"], sounds=[n for n in v["sounds"] if n in sounds]) for k, v in synth_sfx_kits.KITS.items()})
+    try:  # the roles (RUNBOOK section 18, analysis/sfx_sparse.py) are written by hand: a rebuild keeps them
+        old = json.loads(CATALOG.read_text(encoding="utf-8"))
+        for k in ("roles", "role_by_category", "role_overrides"):
+            if k in old:
+                doc[k] = old[k]
+    except (OSError, ValueError):
+        pass
     CATALOG.write_text(json.dumps(doc, indent=1), encoding="utf-8")
 
 

@@ -102,3 +102,12 @@ CHECKING WITHOUT LISTENING
   chiptune-arcade 148  -14.0 -2.0  14.6  0.96  -0.5              +0.07/0.09        0.09          0.000
   paper-folk      100  -14.0 -2.6  14.4  0.93  -0.7              +0.23/0.31        3.15 (brush)  0.000
   ffmpeg ebur128 agrees with the own meter to 0.1 LU / 0.1 dB; no clipped samples, DC < 2e-3, no clicks; most alike pair: mission-control / corporate-tech.
+
+SPARSE SOUND (RUNBOOK section 18; analysis/sfx_sparse.py, analysis/sfx_mix.py, analysis/qa_audio.py)   added Mon 21 Dec 2026 after the owner's friend found the effects distracting (152-771 a minute)
+  Effects are punctuation, the voice comes first. sfx_catalog.json gives every sound a role: transition (whooshes, swipes, page turns), accent (impacts, stamps, risers, chimes), micro (ticks, clicks, taps,
+  blips, pops, key strikes, small knocks, rustles), texture (loops, streams, rolls, beds). After a cue sheet ran, sfx_sparse.sparsify() keeps one hit per burst, drops micro sounds first, keeps a transition per
+  cut > impacts > risers > the hook hit (first 2 s) > the end-card sound, holds a piece to about 21 hits a minute (video) / 28 (Short) and makes micro sounds 6 dB quieter than the accents. The limits the gates
+  enforce: video <= 30 a minute (<= 45 in 90 s), Short <= 40 (<= 20 in 30 s), textures <= 6 a minute, micro <= 25 % of the hits and never 3 within 1.5 s, one sound at most 6 a minute except ONE signature.
+  Level (S5): where the voice speaks the effects sit >= 12 dB under it (median) and >= 6 dB at the 10th percentile; sfx_mix.py trims the whole effect stem when a mix is louder (never raises it). It writes
+  out/sound_report.json (before/after counts, every dropped cue and why, the trim) and out/stems/sfx_hits.wav. Measured on the dense pieces of 21 Dec (data in daily/tests/fixtures/sound): Magnitude Short
+  372 hits = 734 a minute -> 14 (28 a minute), Ladybird Short 339 (599) -> 15 (27), DeskDive video 429 (273) -> 31 (20). SFX_PROFILE=dense switches the profile off (tests and diffs only).

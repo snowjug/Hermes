@@ -10,6 +10,11 @@ Checks (limits are options):
   silence      no stretch below -50 dBFS longer than 1.5 s inside the programme (the first 0.3 s and the last 1.0 s are left out)
   voice>music  in the stretches where the voice speaks, the voice stem is at least 10 dB (median) and 6 dB (10th percentile) above the music
                stem; needs the stems sfx_mix.py writes to out/stems for a mix with a music bed (or --stems DIR), else SKIP
+  voice>sfx    RUNBOOK section 18, S5: in the stretches where the voice speaks AND an effect is audible, the effect stem (out/stems/sfx_hits.wav, else the older
+               sfx.wav with its beds) is at least 12 dB (median) and 6 dB (10th percentile) under the voice; needs the stems, else SKIP
+  sfx_density  RUNBOOK section 18, S1-S3, measured on out/sfx_cues.json (the cues of the mix) with analysis/sfx_sparse.py: hits per minute (video <= 30, <= 45 in any 90 s;
+               Short <= 40, <= 20 in any 30 s), sustained textures <= 6 a minute, micro sounds <= 25 % and never 3 within 1.5 s, bursts, one sound at most 6 a minute except the
+               signature in out/sound_report.json; needs the episode (the path in episodes/<id>/out/ or --episode), a missing out/sfx_cues.json is a FAIL there
   duration     the audio is as long as the video (within 0.1 s) when the file has a video stream or --video is given, else SKIP
   whisper      faster-whisper base.en on the FINAL mix, compared with the script's spoken text: letters-only similarity >= 0.95 after
                tts_kokoro.py's fix-ups (misheard names, digits spelled out; script.json "spoken" and "fix" are honoured); the mismatches are printed
@@ -23,6 +28,7 @@ import numpy as np
 from scipy.signal import lfilter, resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sfx_sparse  # noqa: E402  (RUNBOOK section 18: the sfx_density and voice>sfx checks)
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
 # BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
@@ -271,6 +277,44 @@ def main() -> int:
     else:
         check("voice>music", "SKIP", "no stems (sfx_mix.py writes out/stems for a mix with a music bed, or pass --stems DIR)")
 
+    # S5 (RUNBOOK section 18): the effects stay under the voice (only the windows in which the voice speaks AND an effect is audible count)
+    sfx_stem = next((stems / n for n in ("sfx_hits.wav", "sfx.wav") if stems and (stems / n).exists()), None)
+    level = None
+    if stems and (stems / "voice.wav").exists() and sfx_stem is not None:
+        level = sfx_sparse.voice_over_sfx(decode(stems / "voice.wav", 1), decode(sfx_stem, 2), SR)
+        if level is None:
+            check("voice>sfx", "SKIP", "the voice stem has no speech")
+        elif level["median"] is None:
+            check("voice>sfx", "PASS", f"no effect is audible under the voice ({level['active']} of {level['windows']} speaking windows)")
+        else:
+            legacy = "" if sfx_stem.name == "sfx_hits.wav" else " [older stem sfx.wav, beds included]"
+            check("voice>sfx", "PASS" if sfx_sparse.level_ok(level) else "FAIL",
+                  f"effects are {level['median']:.1f} dB under the voice (median), {level['p10']:.1f} dB (10th percentile) over {level['active']} of {level['windows']} speaking windows "
+                  f"(need {sfx_sparse.VOICE_OVER_SFX_MEDIAN_DB:g} / {sfx_sparse.VOICE_OVER_SFX_P10_DB:g}){legacy}")
+    else:
+        check("voice>sfx", "SKIP", "no stems with an effect stem (sfx_mix.py writes out/stems for a mix with a music bed, or pass --stems DIR)")
+
+    # S1-S3 (RUNBOOK section 18): how many effects, measured on the cue list of the mix
+    density = None
+    cues_file = ep_dir / "out" / "sfx_cues.json" if ep_dir else None
+    if cues_file is None:
+        check("sfx_density", "SKIP", "no episode (the path is not in episodes/<id>/out/; pass --episode)")
+    elif not cues_file.exists():
+        check("sfx_density", "FAIL", f"{cues_file} does not exist: the effects of the mix cannot be counted (sfx_mix.py writes it)")
+    else:
+        sound_report = ep_dir / "out" / "sound_report.json"
+        signature = None
+        if sound_report.exists():
+            try:
+                signature = ((json.loads(sound_report.read_text(encoding="utf-8")).get("signature") or {}).get("name"))
+            except ValueError:
+                signature = None
+        density = sfx_sparse.measure(json.loads(cues_file.read_text(encoding="utf-8")), dur, sfx_sparse.kind_of(ep_dir.name), signature=signature)
+        lim = sfx_sparse.LIMITS[density["kind"]]
+        check("sfx_density", "PASS" if density["ok"] else "FAIL",
+              f"{density['hits']} hits = {density['hits_per_min']:g} a minute (limit {lim['per_min']:g}), at most {density['max_in_window']} in {lim['window_s']:g} s (limit {lim['window_hits']}), "
+              f"{density['textures']} textures, micro sounds {100 * density['micro_share']:.0f} %" + ("" if density["ok"] else "; " + "; ".join(density["violations"])))
+
     if vdur is None:
         check("duration", "SKIP", "no video to compare with (pass --video)")
     else:
@@ -294,7 +338,10 @@ def main() -> int:
     print(("RESULT FAIL: " + ", ".join(failed)) if failed else "RESULT PASS", f"({time.time() - t_start:.0f}s)")
     r = lambda v, n=2: None if v is None else round(float(v), n)
     summary.update({"pass": not failed, "lufs": r(ld["lufs"]), "true_peak_db": r(tp), "lra": r(ld["lra"], 1), "silence_max_s": r(sil), "similarity": r(sim, 3),
-                    "voice_over_music_db": r(margin[0], 1) if margin else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1)})
+                    "voice_over_music_db": r(margin[0], 1) if margin else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1),
+                    "sound": {"voice_over_sfx": (None if level is None else {k: (r(v, 1) if isinstance(v, float) else v) for k, v in level.items()}),
+                              "stem": sfx_stem.name if sfx_stem is not None else None,
+                              "sfx_density": (None if density is None else {k: density[k] for k in ("kind", "hits", "hits_per_min", "max_in_window", "window_s", "textures", "micro_share", "violations")})}})
     print(json.dumps(summary, separators=(",", ":")))
     return 1 if failed else 0
 

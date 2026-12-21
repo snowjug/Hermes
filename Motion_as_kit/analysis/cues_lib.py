@@ -13,21 +13,30 @@ trim, is honoured) and also keeps the cue in `.cues`. Without a namespace (tests
     S.hit(S.cut_before("Hand it", snap=True), "whoosh_fast", -20)            # the cut before a line, put on the nearest beat (voice.snap: the line's own beat)
     S.at_cuts("whoosh_soft", -24, dt=0.04, snap=True, back=1)                 # or one whoosh at every cut between lines; back=1: the beat before, when the pause has one
     S.on_line("POV", "impact_small", -17, rate=0.85)                          # on a line's first word
-    S.on_words("It profiles", ["run,", "then", ("the", 1)], "ui_blip", -23)    # a blip on each word; ("the", 1) is the second "the"
+    S.on_words("It profiles", ["run,", "then", ("the", 1)], "ui_blip", -23)    # ONE blip at "run," (a burst is one hit); each=True: a blip on each word; ("the", 1) is the second "the"
     t = S.t("You get", "diff")                                                # a word's start (end=True: its end)
     S.hit(S.beat_after(t), "ui_tick", -28)                                    # on the next beat; S.bar_after(t) for the next downbeat
-    S.on_beats(S.t("Subscribe"), DUR - 1.0, "ui_tick", -30, every=2)          # every second beat in a span
-    S.ticks(S.t("On a copy", "237"), S.t("On a copy", "upstream"), 38, "ui_tick", -30, 0.9, 1.5)   # n ticks, pitch rising
+    S.on_beats(S.t("Subscribe"), DUR - 1.0, "ui_tick", -30, every=2)          # ONE cue on the span's first beat; each=True: every second beat in the span
+    S.ticks(S.t("On a copy", "237"), S.t("On a copy", "upstream"), 38, "ui_tick", -30, 0.9, 1.5)   # ONE tick at the start of the roll; each=True: n ticks, pitch rising
+
+SPARSE SOUND (RUNBOOK section 18): effects are punctuation (a transition per cut, an impact on a reveal, a riser, the hook hit, the end-card sound, ONE signature sound), never one per word,
+caption or counter step. So on_words, on_beats and ticks (and sfx_mix.typing / type_words) cue ONE hit per burst unless each=True; SFX_PROFILE=dense brings the old one-per-item behaviour back
+(tests, diffs, never an upload). A sheet may declare SIGNATURE = "<sound>" (the one sound allowed more than 6 times a minute). sfx_mix.py then thins the sheet to the policy (analysis/sfx_sparse.py).
 
 Queries are matched like sfx_mix.line()/W(): case and punctuation folded, `q` only has to appear in the line's text.
 The beat grid is data/audio.json's (audio_vo.py: music_meta.json, else episode.json music.bpm); with a nominal grid `S.nominal` is True and
 the beat helpers still work but mean nothing musical.
 """
-import bisect, json, re
+import bisect, json, os, re
 from pathlib import Path
 
 fold = lambda s: s.lower().replace("’", "'").replace("“", '"').replace("”", '"')
 norm = lambda s: re.sub(r"[^a-z0-9()]", "", fold(s))
+
+
+def _each(each):
+    """RUNBOOK section 18: a burst (a counter, typing, a list of words) is ONE hit. `each=None` means one cue per burst, unless SFX_PROFILE=dense brings the old one-per-item back."""
+    return each if each is not None else os.environ.get("SFX_PROFILE", "sparse").strip().lower() == "dense"
 
 
 class Sheet:
@@ -143,15 +152,18 @@ class Sheet:
             self.ns["cue"](t, name, db, **kw)
         return t
 
-    def on_words(self, line_q, words, name, db, dt=0.0, at="start", **kw):
+    def on_words(self, line_q, words, name, db, dt=0.0, at="start", each=None, **kw):
         """A cue at each word of a line. words: queries, or (query, nth) for a repeated word. at: "start", "mid" or "end" of the word;
-        dt shifts it (negative: ahead of the word)."""
+        dt shifts it (negative: ahead of the word). A burst is ONE hit (RUNBOOK section 18): by default only the FIRST word gets its cue;
+        each=True (or SFX_PROFILE=dense) cues every word as before."""
         out = []
         for w in words:
             q, nth = w if isinstance(w, tuple) else (w, 0)
             o = self.word(line_q, q, nth)
             t = {"start": o["start"], "end": o["end"], "mid": (o["start"] + o["end"]) / 2}[at]
             out.append(self.hit(t + dt, name, db, **kw))
+            if not _each(each):
+                break
         return out
 
     def on_line(self, line_q, name, db, dt=0.0, nth=0, **kw):
@@ -162,14 +174,18 @@ class Sheet:
         """A cue at every cut between lines (skip: leave out the first `skip` cuts). Returns the times."""
         return [self.hit(t + dt, name, db, **kw) for t in self.cuts(snap, back=back)[skip:]]
 
-    def on_beats(self, t0, t1, name, db, every=1, offset=0, dt=0.0, **kw):
-        """A cue on the beats in [t0, t1) (every=4 with the first beat a downbeat: once a bar)."""
-        return [self.hit(b + dt, name, db, **kw) for b in self.beats_between(t0, t1, every, offset)]
+    def on_beats(self, t0, t1, name, db, every=1, offset=0, dt=0.0, each=None, **kw):
+        """A cue on the beats in [t0, t1) (every=4 with the first beat a downbeat: once a bar). A burst is ONE hit (RUNBOOK section 18): by default only the
+        first beat of the span gets its cue; each=True (or SFX_PROFILE=dense) cues every beat as before."""
+        bs = self.beats_between(t0, t1, every, offset)
+        return [self.hit(b + dt, name, db, **kw) for b in (bs if _each(each) else bs[:1])]
 
-    def ticks(self, t0, t1, n, name, db, r0=1.0, r1=1.0, shape=None, **kw):
-        """n cues from t0 to t1, their pitch (rate) going from r0 to r1; shape bends the spacing (u in 0..1 -> 0..1)."""
+    def ticks(self, t0, t1, n, name, db, r0=1.0, r1=1.0, shape=None, each=None, **kw):
+        """n cues from t0 to t1, their pitch (rate) going from r0 to r1; shape bends the spacing (u in 0..1 -> 0..1). A burst is ONE hit (RUNBOOK section 18):
+        by default only the first tick is cued; each=True (or SFX_PROFILE=dense) cues all n as before."""
         shape = shape or (lambda u: u)
-        return [self.hit(t0 + (t1 - t0) * shape((i + 0.5) / n), name, db, rate=r0 + (r1 - r0) * (i + 0.5) / n, **kw) for i in range(n)]
+        count = n if _each(each) else min(n, 1)
+        return [self.hit(t0 + (t1 - t0) * shape((i + 0.5) / n), name, db, rate=r0 + (r1 - r0) * (i + 0.5) / n, **kw) for i in range(count)]
 
     # ------------------------------------------------------------ checks
     def emit(self, cue):

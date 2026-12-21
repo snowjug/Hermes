@@ -9,6 +9,26 @@
   "end": "the last sample lands on the cue time (risers, reverse sounds)",
   "raw": "the file starts on the cue time (beds, rolls, falls); beds loop with sfx_mix.bed()"
  },
+ "roles": {
+  "transition": "marks a change of scene: whooshes, swipes, page turns, downlifters (one per cut, never one per element)",
+  "accent": "marks a moment the viewer must notice: impacts, stamps, risers into a reveal, chimes on a result, the end-card sound",
+  "micro": "tiny detail sounds: ticks, clicks, taps, blips, pops, key strikes, small knocks, rustles; the first to go (RUNBOOK section 18, S2)",
+  "texture": "sustained sound over 1 s: loops, streams, rolls, room tone, tape runs; counted apart from the hits (at most 6 a minute)"
+ },
+ "role_by_category": {
+  "whoosh": "transition", "ui": "accent", "keyboard": "micro", "impact": "accent", "hit": "accent", "scan": "accent", "riser": "accent", "downlifter": "transition",
+  "counter": "micro", "clock": "micro", "body": "texture", "power": "accent", "glitch": "accent", "tape": "accent", "camera": "accent", "paper": "micro", "card": "micro",
+  "arcade": "micro", "splitflap": "micro", "zap": "accent", "bed": "texture", "electric": "accent", "mechanical": "accent"
+ },
+ "role_overrides": {
+  "ui_blip": "micro", "ui_tick": "micro", "mouse_click": "micro", "ui_click": "micro", "ui_toggle_on": "micro", "ui_toggle_off": "micro", "ui_ping": "micro", "ui_pop": "micro",
+  "ui_bubble": "micro", "soft_tap": "micro", "pencil_tick": "micro", "lens_clink": "micro", "ui_swipe": "transition",
+  "hull_knock": "micro", "book_knock": "micro",
+  "scan_sweep": "transition", "radar_blip": "micro", "data_stream": "texture",
+  "count_roll": "texture", "vhs_tracking": "texture", "tape_rewind": "texture", "card_shuffle": "texture", "splitflap_long": "texture", "flap_cascade": "texture",
+  "spark_sizzle": "texture", "projector_run": "texture", "pressure_creak": "texture", "printer_feed": "texture", "focus_whirr": "micro", "slide_click": "micro", "level_up": "accent",
+  "paper_rip": "accent", "paper_slide": "transition", "page_turn": "transition", "page_flick": "transition", "paper_flip": "transition"
+ },
  "categories": {
   "whoosh": [
    "whoosh_soft",

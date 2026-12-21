@@ -10,18 +10,26 @@ loudest point ('peak', whooshes), by its end ('end', reverse sucks and risers) o
 Writes out/mix.wav (48 kHz stereo) and out/sfx_cues.json; mux with:
     ffmpeg -i out/motion-as-code.mp4 -i out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest out/…
 --dry checks the cue sheet and stops (cues per sound, cues outside the programme, sounds missing from audio/sfx/). A mix with a music bed also
-writes out/stems/{voice,sfx,music}.wav (as mixed, before loudness normalisation) for analysis/qa_audio.py's voice-above-music check;
+writes out/stems/{voice,sfx,music}.wav (as mixed, before loudness normalisation) for analysis/qa_audio.py's voice-above-music check, and out/stems/sfx_hits.wav (the effects without the beds,
+for its voice-above-effects check);
 --stems writes them for a voice-only mix too, --no-stems writes none. analysis/cues_lib.py builds cue sheets from the word timings and the beat grid.
+SPARSE SOUND (RUNBOOK section 18): after the sheet ran, analysis/sfx_sparse.py thins the cues to the policy (one hit per burst, micro sounds first, about 21 a minute at most in a video and 28 in a Short,
+transitions > impacts > risers > hook > end card), makes the micro sounds quieter than the accents, and writes out/sound_report.json (before/after counts, every dropped cue with its reason, the voice-over-effects
+margin and the trim that was needed). The effects stay at least 12 dB under the voice (median) and 6 dB at the 10th percentile: if a mix is louder than that the whole effect stem is trimmed (never raised).
+SFX_PROFILE=dense in the environment switches all of that off (and brings the old one-cue-per-word helpers back): for diffs and tests, never for an upload. The sheet may declare
+SIGNATURE = "<sound name>" (the one sound allowed more than 6 times a minute).
 """
-import argparse, json, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep import EP, CONFIG  # noqa: E402
+import sfx_sparse  # noqa: E402
 SFX = ROOT / "audio" / "sfx"
 SR = 48000
+DENSE = os.environ.get("SFX_PROFILE", "sparse").strip().lower() == "dense"  # the old behaviour: every helper cue kept, no profile
 DUR = json.loads((EP / "data" / "audio.json").read_text(encoding="utf-8"))["duration"]
 
 # ------------------------------------------------------------------ the script
@@ -132,8 +140,13 @@ def jitter(i, a=0.05):
     return 1.0 + a * (((i * 7919) % 101) / 50.0 - 1.0)
 
 
-def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0):
-    """Key strikes from t0 to t1 at ~step intervals (with a little swing)."""
+def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0, each=None):
+    """Key strikes from t0 to t1 at ~step intervals (with a little swing). A burst is ONE hit (RUNBOOK section 18): by default a single strike at t0;
+    each=True (or SFX_PROFILE=dense) strikes at every step as before. Returns the next strike index."""
+    each = DENSE if each is None else each
+    if not each:
+        cue(t0, name, db, pan=pan, rate=jitter(start))
+        return start + 1
     t, i = t0, start
     while t < t1 - 0.01:
         cue(t, name, db + (((i * 37) % 7) - 3) * 0.6, pan=pan, rate=jitter(i))
@@ -142,8 +155,14 @@ def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0):
     return i
 
 
-def type_words(name, words, db, pan=0.0, frac=0.75, per=2.6):
-    """Key clicks for words typed as they are said: ~one strike per `per` chars, over frac of each word."""
+def type_words(name, words, db, pan=0.0, frac=0.75, per=2.6, each=None):
+    """Key clicks for words typed as they are said: ~one strike per `per` chars, over frac of each word. A burst is ONE hit (RUNBOOK section 18): by default
+    a single strike at the first word; each=True (or SFX_PROFILE=dense) clicks for every character group as before."""
+    each = DENSE if each is None else each
+    if not each:
+        for w in words[:1]:
+            cue(w["start"], name, db, pan=pan, rate=jitter(0))
+        return
     i = 0
     for w in words:
         n = max(1, round(len(w["w"]) / per))
@@ -156,6 +175,18 @@ def type_words(name, words, db, pan=0.0, frac=0.75, per=2.6):
 # ------------------------------------------------------------------ the episode's cue sheet
 _cues = EP / "sfx_cues.py"
 exec(compile(_cues.read_text(encoding="utf-8"), str(_cues), "exec"))
+
+# ------------------------------------------------------------------ the sparse profile (RUNBOOK section 18)
+KIND = sfx_sparse.kind_of(EP.name)
+AUD = json.loads((EP / "data" / "audio.json").read_text(encoding="utf-8"))
+SPARSE_REPORT = None
+if not DENSE:
+    _kept, SPARSE_REPORT = sfx_sparse.sparsify(CUES, DUR, KIND, beats=AUD.get("beats"), signature=globals().get("SIGNATURE"))
+    CUES[:] = _kept
+    _kk = {}
+    for _c in CUES:  # the take alternation counts the cues that are left, so a sound's takes still alternate
+        _c["k"] = _kk.get(_c["name"], 0)
+        _kk[_c["name"]] = _c["k"] + 1
 
 
 # ------------------------------------------------------------------ render the mix
@@ -172,6 +203,12 @@ def dry_run():
         secs[int(c["t"])] = secs.get(int(c["t"]), 0) + 1
     print(f"{EP.name}: {len(CUES)} cues over {DUR:.2f}s, {len(counts)} sounds")
     print("  " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
+    if SPARSE_REPORT:
+        b, a = SPARSE_REPORT["before"], SPARSE_REPORT["after"]
+        print(f"  sparse profile: {b['hits']} hits ({b['hits_per_min']}/min) -> {a['hits']} ({a['hits_per_min']}/min), {len(SPARSE_REPORT['dropped'])} cues dropped, "
+              f"{len(SPARSE_REPORT['level_changes'])} made quieter; signature {SPARSE_REPORT['signature']['name']}" + ("" if a["ok"] else "; STILL FAILS: " + "; ".join(a["violations"])))
+    else:
+        print("  SFX_PROFILE=dense: no sparse profile (never for an upload)")
     if secs:
         busy = max(secs, key=secs.get)
         print(f"  busiest second: {busy}s with {secs[busy]} cues")
@@ -199,7 +236,8 @@ def main():
     if args.dry:
         return dry_run()
     n = int(DUR * SR)
-    bus = np.zeros((2, n), np.float32)
+    bus = np.zeros((2, n), np.float32)  # the effects (every cue that is not a bed)
+    bed_bus = np.zeros((2, n), np.float32)  # the beds (room tone, crackle, hiss): not effects, not trimmed
     report = []
     for c in CUES:
         tk = takes(c["name"])
@@ -236,9 +274,10 @@ def main():
         m = min(len(seg), n - i0)
         if m <= 0:
             continue
-        bus[0, i0:i0 + m] += seg[:m] * g * np.cos(a)
-        bus[1, i0:i0 + m] += seg[:m] * g * np.sin(a)
-        report.append({**{k: c[k] for k in ("t", "name", "db", "pan", "rate", "mode")}, "start": round(start, 3)})
+        tgt = bed_bus if mode == "bed" else bus
+        tgt[0, i0:i0 + m] += seg[:m] * g * np.cos(a)
+        tgt[1, i0:i0 + m] += seg[:m] * g * np.sin(a)
+        report.append({**{k: c[k] for k in ("t", "name", "db", "pan", "rate", "mode")}, "start": round(start, 3), **({"length": c["length"]} if c.get("length") else {})})
     # the voice
     vo = decode(EP / "audio" / "voiceover.mp3")[:n]
     vo = np.pad(vo, (0, n - len(vo)))
@@ -256,6 +295,19 @@ def main():
         prev = coef * prev + (1 - coef) * e
         sm[i:i + hop] = prev
     duck = 10 ** (-7 * np.clip(sm, 0, 1) / 20)
+    # S5 (RUNBOOK section 18): where the voice speaks the effects sit >= 12 dB under it (median) and >= 6 dB at the 10th percentile. A louder mix is trimmed as a whole, never raised.
+    level = {"median_min_db": sfx_sparse.VOICE_OVER_SFX_MEDIAN_DB, "p10_min_db": sfx_sparse.VOICE_OVER_SFX_P10_DB, "trim_db": 0.0}
+    m_before = sfx_sparse.voice_over_sfx(vo[None, :], bus * duck[None, :], SR)
+    level["voice_over_sfx_before"] = m_before
+    if not DENSE:
+        need = min(sfx_sparse.trim_needed_db(m_before), 12.0)
+        if need > 0:
+            bus *= 10 ** (-need / 20)
+            level["trim_db"] = round(-need, 2)
+            print(f"effects trimmed by {need:.1f} dB: voice over effects was {m_before['median']:.1f} dB (median) / {m_before['p10']:.1f} dB (10th percentile)")
+        level["voice_over_sfx_after"] = sfx_sparse.voice_over_sfx(vo[None, :], bus * duck[None, :], SR)
+    hits_stem = bus * duck[None, :]
+    bus = bus + bed_bus
     mix = bus * duck[None, :] + vo[None, :]
     # an optional music bed (episode.json "music": {"file", "db" below the voice's RMS, "duck" dB under speech})
     mus = CONFIG.get("music")
@@ -280,7 +332,7 @@ def main():
     if (args.stems or music_stem is not None) and not args.no_stems:  # the parts as they sit in mix_raw.wav, for qa_audio.py's voice-above-music check
         stems_dir.mkdir(exist_ok=True)
         k = 0.99 / peak if peak > 0.99 else 1.0
-        for name, x in (("voice", vo[None, :]), ("sfx", bus * duck[None, :]), ("music", music_stem)):
+        for name, x in (("voice", vo[None, :]), ("sfx", bus * duck[None, :]), ("sfx_hits", hits_stem), ("music", music_stem)):
             if x is not None:
                 wav16(stems_dir / f"{name}.wav", x * k)
             else:
@@ -294,6 +346,8 @@ def main():
     with wave.open(str(out), "wb") as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(pcm.tobytes())
     (EP / "out" / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    sound_report = {**(SPARSE_REPORT or {"profile": "dense"}), "episode": EP.name, "level": level}
+    (EP / "out" / "sound_report.json").write_text(json.dumps(sound_report, indent=1), encoding="utf-8")
     sfx_rms = float(np.sqrt((bus ** 2).mean())); vo_rms = float(np.sqrt((vo ** 2).mean()))
     print(f"{len(report)} cues; SFX bus {20*np.log10(sfx_rms+1e-9):.1f} dB RMS vs voice {20*np.log10(vo_rms+1e-9):.1f} dB RMS; mix peak {20*np.log10(peak+1e-9):.1f} dBFS")
     # loudness: two-pass loudnorm to -14 LUFS, true peak -1.5

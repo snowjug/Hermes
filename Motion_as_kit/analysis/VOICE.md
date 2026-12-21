@@ -65,14 +65,20 @@ CUE SHEETS (cues_lib.py, from episodes/<id>/sfx_cues.py)
     S = Sheet(globals())                                   # binds sfx_mix's cue(), LY, DUR
     S.at_cuts("whoosh_soft", -24, dt=0.04, snap=True)       # a whoosh at each cut; snap = nearest beat in the pause or on the line's own beat
     S.on_line("Meet Pixel", "impact_small", -20)            # first word of a line;  S.t(line, word, nth=0, end=False) = a time
-    S.on_words("One command", ["500", ("the", 1)], "ui_blip", -23)    # a cue per word; (word, nth) picks a repeat
+    S.on_words("One command", ["500", ("the", 1)], "ui_blip", -23)    # ONE blip, on "500" (a burst is one hit: RUNBOOK section 18); each=True: a cue per word; (word, nth) picks a repeat
     S.hit(S.bar_after(S.t("The catch", "PNG")), "stamp", -22)         # beat_after, bar_after, beat_near, beats_between
-    S.on_beats(S.t("Install it"), DUR - 1.2, "ui_tick", -30, every=2);  S.ticks(t0, t1, 6, "ui_tick", -30, 0.9, 1.4)
+    S.on_beats(S.t("Install it"), DUR - 1.2, "ui_tick", -30, every=2);  S.ticks(t0, t1, 6, "ui_tick", -30, 0.9, 1.4)   # ONE cue each (the first beat, the first tick); each=True: every beat / all 6
+  SPARSE SOUND (RUNBOOK section 18, analysis/sfx_sparse.py): effects are punctuation (a transition per cut, an impact on a reveal, a riser, the hook hit, the end-card sound, ONE signature sound),
+  never one per word, caption or counter step. on_words, on_beats, ticks, sfx_mix.typing and type_words cue ONE hit per burst unless each=True; SFX_PROFILE=dense brings the old behaviour back
+  (tests and diffs, never an upload). A sheet may declare SIGNATURE = "<sound>" (the one sound allowed more than 6 times a minute). After the sheet ran, sfx_mix.py thins it to the policy and writes
+  out/sound_report.json; analysis/sfx_catalog.json gives every sound a role (transition / accent / micro / texture). The music bed and room tone carry the gaps, never extra effects.
   Sheet.load(<episode dir>) collects without sfx_mix. sfx_mix.py --dry lists cues per sound and any outside 0..DUR; a mix with a music bed writes
-  out/stems/{voice,sfx,music}.wav (--stems: also voice-only, --no-stems: none).
+  out/stems/{voice,sfx,sfx_hits,music}.wav (--stems: also voice-only, --no-stems: none).
 
 AUDIO GATE (qa_audio.py)
     nice -n 10 python analysis/qa_audio.py out/final.mp4 [--script script.json] [--episode <id>] [--video v.mp4] [--stems DIR] [--no-whisper]
   PASS/FAIL per check, exit 0 / 1 (failed) / 2 (unreadable), last stdout line JSON. Checks: -14 +/-0.7 LUFS, true peak <= -1.0 dBTP, no clipping run > 3 samples,
-  no silence > 1.5 s, voice >= 10 dB (median) / 6 dB (10th pct) over the music stem (needs out/stems, else SKIP), audio = video length within 0.1 s, whisper
+  no silence > 1.5 s, voice >= 10 dB (median) / 6 dB (10th pct) over the music stem (needs out/stems, else SKIP), voice>sfx: the effects >= 12 dB (median) / 6 dB (10th pct) under the voice
+  where the voice speaks and an effect is audible (S5; out/stems/sfx_hits.wav), sfx_density: S1-S3 on out/sfx_cues.json (hits a minute, micro share, bursts, one sound at most 6 a minute except the
+  signature; a missing cue list FAILS), audio = video length within 0.1 s, whisper
   round trip of the FINAL mix against the script (letters similarity >= 0.95; misheard names go in script.json "fix"). 110 s file: 12 s.
