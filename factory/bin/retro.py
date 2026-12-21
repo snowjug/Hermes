@@ -44,6 +44,7 @@ BASE_N = 8  # the baseline is the median of the last 8 pieces of the same type
 MIN_BASE = 3  # fewer earlier pieces than this: no baseline
 HIT_X, MISS_X = 1.5, 0.5
 THIN_VIEWS = 30  # fewer views than this: no hypothesis about shares (search, feed) is drawn from the reading
+FEW_IMPRESSIONS = 500  # a video that reached fewer impressions than this in its first 24-48 h had little reach whatever its verdict
 SLOT_NAME = {"d1": "24-48 h", "d7": "7 days"}
 WEEKLY_MAX_LINES = 25
 NOT_RECORDED = "not recorded"
@@ -91,6 +92,7 @@ def write_atomic(path: Path, text: str) -> bool:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
+        os.chmod(tmp, 0o644)  # mkstemp makes files 0600: the review and the builders read the retros
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -287,6 +289,22 @@ def trend_feature(claim, status):
     return f"{NOT_RECORDED} (the topic was not in the trend scan when it was claimed)", {"score": None, "hn": None, "source": None}
 
 
+def vidiq_feature(names):
+    """what vidIQ's keyword research (daily/vidiq/keywords.json, written by bin/vidiq_digest.py) says about the tool's name: (text, facts). 'not recorded' when nobody asked: never a guess"""
+    cache = (read_json(DAILY / "vidiq" / "keywords.json", {}) or {}).get("keywords") or {}
+    for n in names:
+        e = cache.get(n)
+        if isinstance(e, dict) and e.get("asked_utc"):
+            s = e.get("seed") or {}
+            related = [r.get("keyword") for r in (e.get("related") or [])[:3] if r.get("keyword")]
+            monthly = s.get("monthly_text") or s.get("monthly")
+            monthly = f"{monthly:,}" if isinstance(monthly, int) else (monthly or "?")
+            text = (f"{e.get('label')} demand for {e.get('name')!r}: volume {s.get('volume', '?')}/100, competition {s.get('competition', '-')}, overall {s.get('overall', '-')}, about "
+                    f"{monthly} searches a month; people also type: {', '.join(related) or '-'} (asked {when_ist(parse_iso(e['asked_utc']), '%a %d %b')}; a hint from vidIQ, not a fact)")
+            return text, {"label": e.get("label"), "volume": s.get("volume"), "related": related}
+    return f"{NOT_RECORDED} (no vidIQ lookup for this name)", {}
+
+
 def starts_with_name(title, names):
     """does the title hold one of the tool's names within its first 4 words (the rule lint_publish enforces)? None when no name is known"""
     names = [n for n in names if n]
@@ -329,6 +347,7 @@ def gather(rec, claims):
     pub = parse_iso(rec.get("published_utc"))
     name_first = starts_with_name(title, names)
     trend_text, trend = trend_feature(claim, status)
+    vidiq_text, vidiq = vidiq_feature(names)
     thumb = one_line(read_text(epd / "publish/thumb_text.txt").strip(), 120) if epd and kind == "video" else ""
     hook_file = one_line(read_text(epd / "publish/hook.txt").strip(), 160) if epd else ""
     craft = ((fmt.get("short_craft") or {}).get("hook") or {}) if isinstance(fmt, dict) else {}
@@ -354,6 +373,7 @@ def gather(rec, claims):
         ("format", (rec.get("format") if rec.get("format") not in (None, "", "-") else None) or (claim or {}).get("format") or "none recorded (a piece of the first batch)"),
         ("category", (claim or {}).get("category") or (status.get("topic") or {}).get("category") or NOT_RECORDED),
         ("trend at claim time", trend_text),
+        ("vidIQ search demand (the name)", vidiq_text),
         ("title", f"{title!r}" if title else NOT_RECORDED),
         ("title starts with the tool's name", NOT_RECORDED if name_first is None else ("yes" if name_first else "NO (the name is not in the first 4 words)")),
         ("title length", f"{len(title)} characters" if title else NOT_RECORDED),
@@ -365,7 +385,7 @@ def gather(rec, claims):
         ("hook", hook),
         ("slot and weekday", f"{slot_dt:%a %d %b %H:%M} IST ({slot_dt:%A})" if slot_dt else NOT_RECORDED),
     ]
-    facts = {"kind": kind, "lane": rec.get("lane"), "name_first": name_first, "trend": trend, "thumb": thumb, "hook_kind": hook_kind, "hook": hook, "slot": slot_dt, "names": names,
+    facts = {"kind": kind, "lane": rec.get("lane"), "name_first": name_first, "trend": trend, "vidiq": vidiq, "thumb": thumb, "hook_kind": hook_kind, "hook": hook, "slot": slot_dt, "names": names,
              "run": run, "episode": ep, "claim": claim}
     return feats, facts
 
@@ -405,6 +425,13 @@ def hypotheses(rec, facts, v1, v7):
         what = "An evergreen topic" if lane == "evergreen" else "A topic chosen without trend data (the first batch)"
         out.append(("TOP-1", f"{what} reached {reach}{'' if share is None else f' and {share:g}% of its views came from search'}{vs}: reach follows what is searched that week, not how good the piece is.",
                     "evergreen pieces keep landing at or below the median of their type while trend pieces land above it (n >= 3 each)"))
+    # 1b. vidIQ said the name is searched, and yet few people saw the piece: the name probably means something else to searchers (PLAYBOOK TOP-4)
+    vq = facts.get("vidiq") or {}
+    if vq.get("label") in ("high", "medium") and (label == "MISS" or (impr is not None and impr < FEW_IMPRESSIONS)):
+        around = ", ".join(vq.get("related") or []) or "its related searches"
+        out.append(("TOP-4", f"vidIQ called the search demand for the name {vq['label']} (volume {vq.get('volume', '?')}/100), yet the piece reached only {reach}: the name probably means something else to the people "
+                             f"who search it (around it they type: {around}).", "a name whose related searches describe the tool reaches far more people than one whose related searches are about something else, "
+                             "volume being equal (compare the next topics that were looked up before their claim)"))
     # 2. videos: the name in the title, the thumbnail, the retention; Shorts: where the views came from
     if kind == "video":
         nf = facts["name_first"]

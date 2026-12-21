@@ -21,6 +21,9 @@ def left():
     return json.loads(state.read_text())["left"] if state.exists() else int(os.environ.get("FAKE_LEFT", 25))
 cmd = sys.argv[1]
 if cmd == "status":
+    if os.environ.get("FAKE_STATUS_LOG"):
+        with open(os.environ["FAKE_STATUS_LOG"], "a") as f:
+            f.write("status\\n")
     if os.environ.get("FAKE_KEY", "accepted") != "accepted":
         print(json.dumps({"ok": False, "key": "missing"})); sys.exit(3)
     print(json.dumps({"ok": True, "key": "accepted", "tools": 112})); sys.exit(0)

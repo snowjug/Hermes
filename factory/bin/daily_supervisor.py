@@ -17,7 +17,9 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
   i. learning loop (daily/DAILY-ADDENDUM-learning.md section 3): from 15:00 IST, when readings exist that no review has covered, bin/retro.py writes the retros (daily/retros/), the supervisor writes daily/REVIEW-DUE and
      types ONE line (at most one a day) into tmux window `agent` of session `hermes`, the main agent's, never a builder's; deleting REVIEW-DUE marks those readings as reviewed. Every Monday from 09:00 IST
      (or the next pass after it) daily/WEEKLY.md is written by `retro.py weekly`. State in daily/review-state.json; kill switch daily/NO-REVIEW. Not part of the 10-minute critical path: both phases are guarded.
-  j. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+  j. vidIQ (RUNBOOK section 3 step 3b): every Monday from 06:30 IST, or at the first pass after it, ONE weekly trend-radar call (5 credits) through bin/vidiq_digest.py and the budget-guarded bin/vidiq.py;
+     silent without a key or credits; state in daily/vidiq-state.json; kill switch daily/NO-VIDIQ. The builders make the other lookups themselves (topic, title scores, forecast).
+  k. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
@@ -87,6 +89,9 @@ ANALYTICS_TIMEOUT_S = int(os.environ.get("DAILY_ANALYTICS_TIMEOUT_S", 480))  # t
 REVIEW_AT = os.environ.get("DAILY_REVIEW_AT", "15:00")  # IST: from this time of day the learning loop looks for readings that no review has covered (daily/DAILY-ADDENDUM-learning.md section 3)
 REVIEW_WINDOW = os.environ.get("DAILY_REVIEW_WINDOW", "agent")  # the tmux window of the MAIN agent: the one review line goes there and nowhere else, never into a builder's window
 REVIEW_LINE = "REVIEW DUE: read daily/ANALYTICS.md, daily/retros/, daily/MISTAKES.md and daily/vidiq/LATEST.md, update daily/PLAYBOOK.md, then delete daily/REVIEW-DUE; no reply needed."
+VIDIQ_AT = os.environ.get("DAILY_VIDIQ_AT", "06:30")  # IST, Mondays: the weekly vidIQ trend radar (P2 of the spend plan in bin/vidiq_digest.py); the other lookups are made by the builders
+VIDIQ_MAX_TRIES = int(os.environ.get("DAILY_VIDIQ_MAX_TRIES", 3))  # per week, for tries that failed (a missing key or an empty budget does not count)
+VIDIQ_TIMEOUT_S = int(os.environ.get("DAILY_VIDIQ_TIMEOUT_S", 240))
 UPLOAD_STAGES = {"upload", "verify", "commit", "done"}
 sys.path.insert(0, str(BIN))
 try:
@@ -1382,6 +1387,90 @@ def weekly_phase():
     return st["weekly"]
 
 
+def vidiq_switched_off():
+    return os.environ.get("DAILY_NO_VIDIQ") == "1" or (DAILY / "NO-VIDIQ").exists()
+
+
+@guarded("vidiq")
+def vidiq_phase():
+    """P2 of the vidIQ spend plan (bin/vidiq_digest.py, RUNBOOK section 3 step 3b): every Monday from VIDIQ_AT (06:30 IST), or at the first pass after it, ONE trend-radar call (5 credits) through the
+    budget-guarded bin/vidiq.py; the tool reads the budget and the key itself. SILENT without a key (no event, no alert: the factory works without vidIQ; checked again after 6 hours) and with an empty
+    budget (tomorrow). A failed call is not retried by the tool; the supervisor tries again after 6 hours, at most VIDIQ_MAX_TRIES times a week. DAILY_NO_VIDIQ=1 or the file daily/NO-VIDIQ switch it off.
+    State (shown in STATUS.md): daily/vidiq-state.json {week (the Monday), done, tries, next_try, state}."""
+    if vidiq_switched_off():
+        return None
+    now = now_utc()
+    n = now.astimezone(IST)
+    try:
+        hh, mm = (int(x) for x in VIDIQ_AT.split(":"))
+    except ValueError:
+        hh, mm = 6, 30
+    due = n.replace(hour=hh, minute=mm, second=0, microsecond=0) - timedelta(days=n.weekday())
+    if due > n:
+        due -= timedelta(days=7)
+    week = due.date().isoformat()
+    sp = DAILY / "vidiq-state.json"
+    st = read_json(sp, {}) or {}
+    if st.get("week") != week:
+        st = {"week": week, "done": False, "tries": 0, "last_ok": st.get("last_ok")}
+
+    def save(state):
+        st.update(state=state, checked=iso(now))
+        if not DRY:
+            write_json(sp, st)
+        return st
+
+    if st.get("done"):
+        return st
+    nxt = parse_iso(st.get("next_try"))
+    if nxt and now < nxt:
+        return st
+    if st["tries"] >= VIDIQ_MAX_TRIES:
+        return save(f"gave up for this week after {st['tries']} failed tries ({st.get('state')})")
+    if DRY:
+        log_event("would_vidiq", week=week)
+        return st
+    t0 = time.time()
+    rc, out = sh([PY, str(BIN / "vidiq_digest.py"), "--json", "radar"], timeout=VIDIQ_TIMEOUT_S)
+    res = {}
+    for line in reversed(out.strip().splitlines()):
+        if line.startswith("{"):
+            try:
+                res = json.loads(line)
+                break
+            except ValueError:
+                continue
+    status = res.get("status")
+    tomorrow = (n + timedelta(days=1)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if rc == 0 and status in ("asked", "cached"):
+        st.update(done=True, last_ok=iso(now))
+        state = f"weekly radar {status}{' (' + str(res['source']) + ')' if res.get('source') else ''} on {ist(now)} IST"
+    elif status == "no_key" or rc == 3:
+        st["next_try"] = iso(now + timedelta(hours=6))
+        state = "no key yet: silent, looked again in 6 hours"
+    elif status == "no_budget":
+        st["next_try"] = iso(tomorrow)
+        state = f"no credits left today: tries again {ist(tomorrow)} IST"
+    else:
+        st["tries"] += 1
+        st["next_try"] = iso(now + timedelta(hours=6))
+        state = f"try {st['tries']} failed (rc {rc}): {str(res.get('error') or out.strip()[-120:])[:120]}"
+    if status not in ("no_key",) and rc != 3 and st.get("state") != state:  # a missing key is not worth a line in the log every 6 hours
+        log_event("vidiq", rc=rc, status=status, tries=st["tries"], secs=round(time.time() - t0, 1), **({"source": res["source"]} if res.get("source") else {}))
+    return save(state)
+
+
+def vidiq_status_line() -> str:
+    """STATUS.md: the weekly vidIQ radar, the credit balance the wrapper last saw (daily/vidiq/usage.json: no network here) and how old LATEST.md is"""
+    st = read_json(DAILY / "vidiq-state.json", {}) or {}
+    use = read_json(DAILY / "vidiq" / "usage.json", {}) or {}
+    bal = use.get("balance") or {}
+    today = (use.get("days") or {}).get(now_utc().astimezone(IST).date().isoformat()) or {}
+    state = "switched off" if vidiq_switched_off() else (st.get("state") or "not run yet")
+    return (f"- vidIQ: weekly radar: {state}; balance {bal.get('credits', '?')} credits (reset {bal.get('reset', '?')}), spent today {today.get('spent', 0)}; "
+            f"LATEST.md updated {age_text(DAILY / 'vidiq' / 'LATEST.md')} (lookups: python3 ~/hermes-run/bin/vidiq_digest.py plan)")
+
+
 OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
 OWNER_SKIP = re.compile(r"(none|n/a|nothing|no)\b", re.I)
 
@@ -1550,7 +1639,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if q:
         lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
                      f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
-    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW") if (DAILY / n).exists()]
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW", "NO-VIDIQ") if (DAILY / n).exists()]
     if switches:
         lines.append(f"- kill switches set: {', '.join(switches)}")
     ast = read_json(DAILY / "analytics-state.json", {}) or {}
@@ -1559,6 +1648,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
                  + f"; refreshed daily from {ANALYTICS_AT} IST when no run is uploading; last good refresh {ist(last_ok) + ' IST' if last_ok else 'never'}")
     lines.append(learning_status_line())
     lines.append(results_status_line())
+    lines.append(vidiq_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))
@@ -1649,6 +1739,7 @@ def main():
     analytics_phase(g, runs)  # after the launch decisions and housekeeping: a slow digest never delays a builder; its state is in daily/analytics-state.json
     review_phase()  # the learning loop: from 15:00 IST the retros, daily/REVIEW-DUE and one line to the main agent's window; guarded, after everything that launches or watches builders
     weekly_phase()  # Mondays from 09:00 IST: daily/WEEKLY.md
+    vidiq_phase()  # Mondays from 06:30 IST: the weekly vidIQ trend radar (one 5-credit call, silent without a key or credits)
     todo = owner_todo(runs)
     write_status(g, runs, services, rw, plan, alerts, hk, windows, proc_table(), todo, blocked)
     return 0

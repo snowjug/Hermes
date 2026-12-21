@@ -35,6 +35,7 @@ class SupervisorTests(unittest.TestCase):
                     "DAILY_DISK_TIER_A_GB": "0", "DAILY_DISK_TIER_B_GB": "0", "DAILY_DISK_TIER_C_GB": "0", "DAILY_RENDER_QUEUE_MIN_DISK_GB": "0",  # the real disk must not decide a test; the pressure tests raise these
                     "DAILY_NO_ANALYTICS": "1",  # the analytics digest (Studio) is off unless a test turns it on with a fake studio_stats
                     "DAILY_NO_REVIEW": "1",  # the daily review trigger and the Monday report (they would type into a tmux window named `agent`) are off unless a test turns them on
+                    "DAILY_NO_VIDIQ": "1",  # the weekly vidIQ radar (it spends credits) is off unless a test turns it on with a fake client
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -1196,6 +1197,114 @@ class SupervisorTests(unittest.TestCase):
         self.window("agent")
         self.sup(DAILY_NO_REVIEW=0, DAILY_MAX_PARALLEL=0, DAILY_FAKE_NOW=self.MON_1505)  # asserts rc 0 inside sup()
         self.assertTrue((self.home / "daily/STATUS.md").exists())  # the status report was still written
+
+    # ---- the weekly vidIQ radar (P2 of the spend plan in bin/vidiq_digest.py) ---------------------------------------------------------------------------------------------
+    def vidiq_env(self, **extra):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import test_vidiq_digest as VD
+        (self.home / "fake_vidiq.py").write_text(VD.FAKE)
+        self.vlog, self.vstatus = self.home / "vidiq-calls.log", self.home / "vidiq-status.log"
+        env = dict(DAILY_NO_VIDIQ=0, DAILY_MAX_PARALLEL=0, VIDIQ_CMD=f"{sys.executable} {self.home / 'fake_vidiq.py'}", FAKE_FX=VD.FX, FAKE_LOG=self.vlog, FAKE_STATE=self.home / "vidiq-state-fake.json",
+                   FAKE_STATUS_LOG=self.vstatus, FAKE_LEFT=25)
+        env.update(extra)
+        return env
+
+    def vidiq_calls(self):
+        return len(self.vlog.read_text().splitlines()) if self.vlog.exists() else 0
+
+    def vidiq_status_calls(self):
+        return len(self.vstatus.read_text().splitlines()) if self.vstatus.exists() else 0
+
+    def vidiq_state(self):
+        return json.loads((self.home / "daily/vidiq-state.json").read_text())
+
+    def test_the_vidiq_radar_is_asked_once_a_week_from_monday_06_30_ist_and_the_status_line_says_so(self):
+        env = self.vidiq_env()
+        (self.home / "daily/vidiq-state.json").write_text(json.dumps({"week": "2026-12-14", "done": True}))  # last Monday's radar is done
+        (self.home / "daily/vidiq").mkdir(parents=True)
+        (self.home / "daily/vidiq/usage.json").write_text(json.dumps({"days": {"2026-12-21": {"spent": 10, "calls": 2}}, "balance": {"credits": 184, "reset": "2026-12-27"}}))
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T00:50:00+00:00")  # Mon 06:20 IST: not yet
+        self.assertEqual(self.vidiq_calls(), 0)
+        out = self.sup(**env, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")  # Mon 06:30 IST
+        self.assertEqual(self.vidiq_calls(), 1)
+        self.assertIn('"event": "vidiq"', out)
+        st = self.vidiq_state()
+        self.assertEqual((st["week"], st["done"], st["tries"]), ("2026-12-21", True, 0))
+        self.assertRegex(st["state"], r"^weekly radar asked \((rising|x)\) on Mon 21 Dec 06:30 IST$")
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("- vidIQ: weekly radar: weekly radar asked", status)
+        self.assertIn("balance 184 credits (reset 2026-12-27), spent today 10; LATEST.md updated", status)
+        self.assertIn("errors this pass: none", status)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:55:00+00:00")  # the same Monday, later
+        later = self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:55:00+00:00")  # and once more: a done week is not even looked at (no digest run, no log line, the state text stays)
+        self.assertNotIn('"event": "vidiq"', later)
+        self.assertEqual(self.vidiq_state()["state"], st["state"])
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-23T09:55:00+00:00")  # Wednesday
+        self.assertEqual(self.vidiq_calls(), 1)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-28T00:59:00+00:00")  # next Monday 06:29 IST: still last week's
+        self.assertEqual(self.vidiq_state()["week"], "2026-12-21")
+        (self.home / "daily/vidiq/keywords.json").unlink()  # the digest's own cache is on the REAL clock, which has not moved a week
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-28T01:00:00+00:00")  # next Monday 06:30 IST
+        self.assertEqual((self.vidiq_state()["week"], self.vidiq_calls()), ("2026-12-28", 2))
+
+    def test_without_a_key_the_vidiq_phase_is_silent_and_looks_again_after_six_hours(self):
+        env = self.vidiq_env(FAKE_KEY="missing")
+        out = self.sup(**env, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")
+        self.assertEqual((self.vidiq_calls(), self.vidiq_status_calls()), (0, 1))
+        self.assertNotIn('"event": "vidiq"', out)  # nothing in the log: the factory works without vidIQ
+        self.assertEqual((self.vidiq_state()["done"], self.vidiq_state()["tries"]), (False, 0))  # a missing key is not a failed try
+        self.assertIn("no key yet: silent", (self.home / "daily/STATUS.md").read_text())
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T05:00:00+00:00")  # 4 hours later: not asked again
+        self.assertEqual(self.vidiq_status_calls(), 1)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T07:05:00+00:00")  # 6 hours later
+        self.assertEqual(self.vidiq_status_calls(), 2)
+        env["FAKE_KEY"] = "accepted"  # the owner stores the key
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T13:10:00+00:00")
+        self.assertEqual(self.vidiq_calls(), 1)
+        self.assertTrue(self.vidiq_state()["done"])
+
+    def test_an_empty_budget_waits_for_tomorrow_and_a_failed_call_is_retried_after_six_hours_at_most_three_times(self):
+        env = self.vidiq_env(FAKE_LEFT=3)
+        out = self.sup(**env, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")
+        self.assertEqual(self.vidiq_calls(), 0)
+        self.assertEqual(self.vidiq_state()["state"], "no credits left today: tries again Tue 22 Dec 06:30 IST")
+        self.assertIn('"status": "no_budget"', out)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T12:00:00+00:00")  # the same day: not asked again
+        self.assertEqual(self.vidiq_status_calls(), 1)
+        env["FAKE_LEFT"] = 25
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-22T01:00:00+00:00")  # tomorrow
+        self.assertEqual(self.vidiq_calls(), 1)
+        (self.home / "daily/vidiq-state.json").unlink()
+        (self.home / "daily/vidiq/keywords.json").unlink()
+        fail = self.vidiq_env(FAKE_RC=5)
+        for hours, tries in ((1, 1), (3, 1), (7, 2), (14, 3), (21, 3)):
+            self.sup(**fail, DAILY_FAKE_NOW=(datetime(2026, 12, 21, 0, 0, tzinfo=timezone.utc) + timedelta(hours=hours)).isoformat())
+            self.assertEqual(self.vidiq_state()["tries"], tries, hours)
+        self.assertIn("gave up for this week after 3 failed tries", self.vidiq_state()["state"])
+        self.assertEqual(self.vidiq_calls() - 1, 3)  # the three failed tries, no fourth
+
+    def test_a_radar_that_was_asked_by_hand_this_week_counts_as_done_and_costs_nothing_more(self):
+        env = self.vidiq_env()
+        by_hand = subprocess.run([sys.executable, str(BIN / "vidiq_digest.py"), "--json", "radar"], capture_output=True, text=True, env={**self.env, **{k: str(v) for k, v in env.items()}}, timeout=120)
+        self.assertEqual(by_hand.returncode, 0, by_hand.stderr)
+        self.assertEqual(self.vidiq_calls(), 1)  # the owner's own call
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")
+        self.assertEqual(self.vidiq_calls(), 1)  # the digest answered from its cache: nothing spent
+        st = self.vidiq_state()
+        self.assertEqual((st["done"], st["tries"]), (True, 0))  # a cache hit is a success, not a failed try
+        self.assertRegex(st["state"], r"^weekly radar cached")
+
+    def test_the_vidiq_switch_stops_the_radar_and_is_shown(self):
+        env = self.vidiq_env()
+        (self.home / "daily/NO-VIDIQ").write_text("")
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")
+        self.assertEqual((self.vidiq_calls(), self.vidiq_status_calls()), (0, 0))
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("weekly radar: switched off", status)
+        self.assertIn("kill switches set: NO-VIDIQ", status)
+        (self.home / "daily/NO-VIDIQ").unlink()
+        self.sup(**{**env, "DAILY_NO_VIDIQ": 1}, DAILY_FAKE_NOW="2026-12-21T01:00:00+00:00")  # the environment switch
+        self.assertEqual(self.vidiq_calls(), 0)
 
 
 if __name__ == "__main__":

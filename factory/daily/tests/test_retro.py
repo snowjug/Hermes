@@ -252,6 +252,58 @@ class RetroFileTests(Base):
         dry = self.R.run(dry=True)
         self.assertEqual(dry["written"], [])  # a dry run touches nothing and reports what would change
 
+    def vidiq_cache(self, **entries):
+        (self.daily / "vidiq").mkdir(exist_ok=True)
+        (self.daily / "vidiq/keywords.json").write_text(json.dumps({"keywords": entries}))
+
+    def test_vidiqs_demand_for_the_name_is_a_feature_and_high_demand_with_few_impressions_is_a_hypothesis(self):
+        entry = {"name": "Gizmo", "asked_utc": "2026-12-21T10:00:00+00:00", "label": "high", "seed": {"volume": 71, "competition": 52, "overall": 62, "monthly": 55681, "monthly_text": None},
+                 "related": [{"keyword": "after effects tutorial", "volume": 100}, {"keyword": "ui design", "volume": 92}, {"keyword": "motion graphics", "volume": 80}, {"keyword": "ae templates", "volume": 70}]}
+        base = self.videos([100, 120, 140], [2.0, 2.5, 3.0])
+        few = rec("G", "video", 5, 3, ctr=0.9, impressions=111, name="Gizmo", title="Gizmo: a free tool for things")
+        self.store(*base, few)
+        self.vidiq_cache(gizmo=entry)
+        text = self.retro_text("G")
+        self.assertIn("| vidIQ search demand (the name) | high demand for 'Gizmo': volume 71/100, competition 52, overall 62, about 55,681 searches a month; people also type: after effects tutorial, ui design, motion graphics "
+                      "(asked Mon 21 Dec; a hint from vidIQ, not a fact) |", text)
+        self.assertNotIn("ae templates", text)  # three related searches are enough
+        self.assertIn("relates to PLAYBOOK TOP-4): vidIQ called the search demand for the name high (volume 71/100), yet the piece reached only 111 impressions: the name probably means something else", text)
+        self.assertIn("(around it they type: after effects tutorial, ui design, motion graphics)", text)
+        many = rec("G", "video", 5, 900, ctr=4.0, impressions=9000, name="Gizmo", title="Gizmo: a free tool for things")  # many impressions and no MISS: the name did mean the tool
+        self.store(*base, many)
+        self.assertNotIn("TOP-4", self.retro_text("G"))
+        self.store(*base, few)
+        self.vidiq_cache(gizmo=dict(entry, label="low"))  # low or no demand: nothing to contradict
+        self.assertNotIn("TOP-4", self.retro_text("G"))
+        self.vidiq_cache(gizmo=dict(entry, label="medium"))  # medium demand counts as demand
+        self.assertIn("TOP-4", self.retro_text("G"))
+        miss = rec("G", "video", 5, 20, ctr=1.0, impressions=2000, name="Gizmo", title="Gizmo: a free tool for things")  # 2,000 impressions but a MISS against the baseline
+        self.store(*base, miss)
+        self.vidiq_cache(gizmo=entry)
+        self.assertIn("TOP-4", self.retro_text("G"))
+        quiet = rec("G", "video", 5, 115, ctr=2.5, impressions=111, name="Gizmo", title="Gizmo: a free tool for things")  # on the baseline (not a MISS) but only 111 impressions
+        self.store(*base, quiet)
+        text = self.retro_text("G")
+        self.assertIn("TOP-4", text)
+        self.assertIn("RESULT at 24-48 h: **OK**", text)  # on the baseline: the hypothesis comes from the few impressions, not from a MISS
+
+    def test_without_a_vidiq_lookup_the_feature_says_not_recorded_and_a_broken_cache_is_harmless(self):
+        self.store(*self.videos([100, 120, 140]), rec("G", "video", 5, 3, impressions=111, name="Gizmo", title="Gizmo: a free tool for things"))
+        self.assertIn("| vidIQ search demand (the name) | not recorded (no vidIQ lookup for this name) |", self.retro_text("G"))
+        (self.daily / "vidiq").mkdir()
+        (self.daily / "vidiq/keywords.json").write_text("{not json")
+        self.assertIn("| vidIQ search demand (the name) | not recorded", self.retro_text("G"))
+        self.vidiq_cache(other={"name": "Other", "asked_utc": "2026-12-21T10:00:00+00:00", "label": "high", "seed": {}, "related": []})  # a lookup of ANOTHER name is no record for this one
+        self.assertIn("| vidIQ search demand (the name) | not recorded", self.retro_text("G"))
+        self.vidiq_cache(gizmo={"name": "Gizmo", "label": "high", "seed": {"volume": 71}, "related": []})  # an entry without the date it was asked is no record either (and must not crash the retro)
+        self.assertIn("| vidIQ search demand (the name) | not recorded", self.retro_text("G"))
+
+    def test_the_files_the_retro_writes_can_be_read_by_everybody(self):
+        self.world()
+        self.R.run()
+        for name in ("2026-12-15-rattle.md", "INDEX.md"):
+            self.assertTrue(os.stat(self.daily / "retros" / name).st_mode & 0o004, name)  # mkstemp makes files 0600
+
     def test_a_piece_of_the_first_batch_finds_its_episode_by_title(self):
         self.store(rec("DD", "video", 5, 1300, ctr=5.0, impressions=9000, name="DeskDive", title="DeskDive: The Free 17 MB AI Agent That Controls Your Desktop"))
         self.episode("2026-12-19-deskdive", episode={"theme": "sonar"}, publish={"metadata.json": {"title": "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop"}})
