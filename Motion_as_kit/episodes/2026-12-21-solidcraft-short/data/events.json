@@ -1,0 +1,617 @@
+{
+ "E": 32.667,
+ "P": 0.612,
+ "T": {
+  "row0": -0.3,
+  "row0e": -0.05,
+  "row1": 0.52,
+  "row1e": 1.06,
+  "caseIn0": 0.16,
+  "caseIn1": 0.92,
+  "caseFwd0": -0.05,
+  "caseVis0": -0.28,
+  "cnt0": -0.22,
+  "cntRoll0": 1.24,
+  "land": 2.649,
+  "tag0": 1.45,
+  "strike0": 2.669,
+  "strike1": 2.829,
+  "notNeeded": 2.879,
+  "nameStamp": 4.02,
+  "nameCraft": 4.2,
+  "ghSettle": 5.41,
+  "ghType0": 5.36,
+  "badge0": 5.45,
+  "webHl0": 6.18,
+  "webHl1": 6.68,
+  "glint0": 6.93,
+  "starsSettle": 7.807,
+  "starRoll0": 7.807,
+  "starRoll1": 8.6,
+  "starRing0": 8.58,
+  "starRing1": 9.08,
+  "starsDate": 8.057,
+  "tkSettle": 9.684,
+  "tkStamp": 10.47,
+  "pen0": 11.04,
+  "pen1": 11.42,
+  "dim0": 11.4,
+  "extrude0": 11.64,
+  "extrude1": 11.98,
+  "edges0": 11.98,
+  "round0": 12.12,
+  "round1": 12.44,
+  "shell0": 12.91,
+  "shell1": 13.41,
+  "stand0": 14.72,
+  "ports0": 15.66,
+  "end0": 15.96,
+  "vents0": 16.04,
+  "tilt0": 15.88,
+  "tilt1": 16.32,
+  "text0": 16.63,
+  "text1": 17.05,
+  "pill": 18.793,
+  "dlSettle": 19.93,
+  "dlRow": 20.13,
+  "dlType0": 21.26,
+  "dlType1": 21.48,
+  "dlOk": 21.7,
+  "rb0": 22.541,
+  "rbDone": 23.541,
+  "rebuiltStamp": 23.581,
+  "catchStamp": 24.381,
+  "docs": 24.81,
+  "early0": 25.36,
+  "early1": 25.66,
+  "dis": 26.23,
+  "wrong0": 26.53,
+  "wrong1": 26.87,
+  "qual0": 27.34,
+  "qual1": 27.89,
+  "rely": 27.56,
+  "them": 28.04,
+  "ctaHit": 29.588,
+  "sub0": 30.02,
+  "sub1": 31.789,
+  "undim": 31.739,
+  "rew0": 31.759,
+  "rew1": 32.367,
+  "shrink0": 32.2,
+  "series0": 30.2,
+  "seriesB": 30.812,
+  "series1": 31.599,
+  "askErase0": 31.709
+ },
+ "cuts": [
+  {
+   "id": "land",
+   "tb": 2.549,
+   "td": 0.28,
+   "kind": "flood",
+   "from": {
+    "scene": "hook",
+    "scheme": "ink"
+   },
+   "to": {
+    "scene": "hook",
+    "scheme": "yellow"
+   }
+  },
+  {
+   "id": "name",
+   "tb": 3.724,
+   "td": 0.32,
+   "kind": "press",
+   "from": {
+    "scene": "hook",
+    "scheme": "yellow"
+   },
+   "to": {
+    "scene": "name",
+    "scheme": "ink"
+   }
+  },
+  {
+   "id": "gh",
+   "tb": 5.07,
+   "td": 0.34,
+   "kind": "stripe",
+   "from": {
+    "scene": "name",
+    "scheme": "ink"
+   },
+   "to": {
+    "scene": "github",
+    "scheme": "bone"
+   }
+  },
+  {
+   "id": "stars",
+   "tb": 7.507,
+   "td": 0.28,
+   "kind": "flood",
+   "from": {
+    "scene": "github",
+    "scheme": "bone"
+   },
+   "to": {
+    "scene": "stars",
+    "scheme": "yellow"
+   }
+  },
+  {
+   "id": "ticket",
+   "tb": 9.344,
+   "td": 0.34,
+   "kind": "stripe",
+   "from": {
+    "scene": "stars",
+    "scheme": "yellow"
+   },
+   "to": {
+    "scene": "ticket",
+    "scheme": "steel"
+   }
+  },
+  {
+   "id": "grid",
+   "tb": 10.9,
+   "td": 0.26,
+   "kind": "flood",
+   "from": {
+    "scene": "ticket",
+    "scheme": "steel"
+   },
+   "to": {
+    "scene": "build",
+    "scheme": "ink",
+    "cam": 0
+   }
+  },
+  {
+   "id": "ext",
+   "tb": 11.492,
+   "td": 0.32,
+   "kind": "press",
+   "from": {
+    "scene": "build",
+    "scheme": "ink",
+    "cam": 0
+   },
+   "to": {
+    "scene": "build",
+    "scheme": "yellow",
+    "cam": 1
+   }
+  },
+  {
+   "id": "shell",
+   "tb": 12.7,
+   "td": 0.34,
+   "kind": "stripe",
+   "from": {
+    "scene": "build",
+    "scheme": "yellow",
+    "cam": 1
+   },
+   "to": {
+    "scene": "build",
+    "scheme": "steel",
+    "cam": 2
+   }
+  },
+  {
+   "id": "stand",
+   "tb": 14.56,
+   "td": 0.24,
+   "kind": "slats",
+   "from": {
+    "scene": "build",
+    "scheme": "steel",
+    "cam": 2
+   },
+   "to": {
+    "scene": "build",
+    "scheme": "bone",
+    "cam": 3
+   }
+  },
+  {
+   "id": "ports",
+   "tb": 15.5,
+   "td": 0.24,
+   "kind": "flood",
+   "from": {
+    "scene": "build",
+    "scheme": "bone",
+    "cam": 3
+   },
+   "to": {
+    "scene": "build",
+    "scheme": "ink",
+    "cam": 4
+   }
+  },
+  {
+   "id": "timeline",
+   "tb": 17.307,
+   "td": 0.32,
+   "kind": "press",
+   "from": {
+    "scene": "build",
+    "scheme": "ink",
+    "cam": 4
+   },
+   "to": {
+    "scene": "timeline",
+    "scheme": "steel"
+   }
+  },
+  {
+   "id": "dialog",
+   "tb": 19.65,
+   "td": 0.28,
+   "kind": "flood",
+   "from": {
+    "scene": "timeline",
+    "scheme": "steel"
+   },
+   "to": {
+    "scene": "dialog",
+    "scheme": "bone"
+   }
+  },
+  {
+   "id": "rebuild",
+   "tb": 22.141,
+   "td": 0.28,
+   "kind": "flood",
+   "from": {
+    "scene": "dialog",
+    "scheme": "bone"
+   },
+   "to": {
+    "scene": "rebuild",
+    "scheme": "yellow"
+   }
+  },
+  {
+   "id": "catch1",
+   "tb": 24.101,
+   "td": 0.34,
+   "kind": "stripe",
+   "from": {
+    "scene": "rebuild",
+    "scheme": "yellow"
+   },
+   "to": {
+    "scene": "catch1",
+    "scheme": "ink"
+   }
+  },
+  {
+   "id": "catch2",
+   "tb": 26.074,
+   "td": 0.32,
+   "kind": "press",
+   "from": {
+    "scene": "catch1",
+    "scheme": "ink"
+   },
+   "to": {
+    "scene": "catch2",
+    "scheme": "bone"
+   }
+  },
+  {
+   "id": "cta",
+   "tb": 28.82,
+   "td": 0.26,
+   "kind": "slats",
+   "from": {
+    "scene": "catch2",
+    "scheme": "bone"
+   },
+   "to": {
+    "scene": "cta",
+    "scheme": "yellow"
+   }
+  },
+  {
+   "id": "dim",
+   "tb": 29.92,
+   "td": 0.2,
+   "kind": "dim",
+   "from": {
+    "scene": "cta",
+    "scheme": "yellow"
+   },
+   "to": {
+    "scene": "cta",
+    "scheme": "yellow"
+   }
+  },
+  {
+   "id": "rewind",
+   "tb": 31.709,
+   "td": 0.26,
+   "kind": "flood",
+   "from": {
+    "scene": "cta",
+    "scheme": "yellow"
+   },
+   "to": {
+    "scene": "cta",
+    "scheme": "ink"
+   }
+  }
+ ],
+ "head": [
+  [
+   -0.3,
+   -0.264,
+   -0.229,
+   -0.193,
+   -0.158,
+   -0.157,
+   -0.121,
+   -0.086,
+   -0.05
+  ],
+  [
+   0.52,
+   0.58,
+   0.64,
+   0.699,
+   0.7,
+   0.76,
+   0.82,
+   0.88,
+   0.94,
+   1,
+   1.06
+  ]
+ ],
+ "ask": [
+  [
+   28.92,
+   28.956,
+   28.993,
+   29.029,
+   29.064,
+   29.065,
+   29.102,
+   29.138,
+   29.175,
+   29.211,
+   29.246,
+   29.247,
+   29.284,
+   29.32
+  ],
+  [
+   29.3,
+   29.354,
+   29.407,
+   29.461,
+   29.514,
+   29.568,
+   29.568,
+   29.628,
+   29.722,
+   29.817,
+   29.911,
+   30.006,
+   30.1
+  ]
+ ],
+ "askGone": [
+  [
+   32.209,
+   32.19,
+   32.171,
+   32.152,
+   32.132,
+   32.113,
+   32.094,
+   32.075,
+   32.055,
+   32.036,
+   32.017,
+   31.998,
+   31.978,
+   31.959
+  ],
+  [
+   31.94,
+   31.921,
+   31.902,
+   31.882,
+   31.863,
+   31.844,
+   31.825,
+   31.805,
+   31.786,
+   31.767,
+   31.748,
+   31.728,
+   31.709
+  ]
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "t0": 11.24,
+   "t1": 11.66
+  },
+  {
+   "n": 2,
+   "t0": 11.66,
+   "t1": 12.08
+  },
+  {
+   "n": 3,
+   "t0": 12.08,
+   "t1": 12.89
+  },
+  {
+   "n": 4,
+   "t0": 12.89,
+   "t1": 14.7
+  },
+  {
+   "n": 5,
+   "t0": 14.7,
+   "t1": 15.64
+  },
+  {
+   "n": 6,
+   "t0": 15.64,
+   "t1": 16.02
+  },
+  {
+   "n": 7,
+   "t0": 16.02,
+   "t1": 16.63
+  },
+  {
+   "n": 8,
+   "t0": 16.63,
+   "t1": 17.603
+  }
+ ],
+ "tiles": [
+  17.643,
+  17.768,
+  17.893,
+  18.018,
+  18.143,
+  18.268,
+  18.393,
+  18.518,
+  18.643
+ ],
+ "ripple": [
+  23.581,
+  22.541,
+  22.684,
+  22.827,
+  22.969,
+  23.112,
+  23.255,
+  23.398,
+  23.541
+ ],
+ "visuals": [
+  2.689,
+  3.884,
+  5.24,
+  7.647,
+  9.514,
+  11.03,
+  11.652,
+  12.87,
+  14.68,
+  15.62,
+  17.467,
+  19.79,
+  22.281,
+  24.271,
+  26.234,
+  28.95,
+  31.839
+ ],
+ "gaps": [
+  [
+   2.689,
+   0,
+   2.689
+  ],
+  [
+   1.195,
+   2.689,
+   3.884
+  ],
+  [
+   1.356,
+   3.884,
+   5.24
+  ],
+  [
+   2.407,
+   5.24,
+   7.647
+  ],
+  [
+   1.867,
+   7.647,
+   9.514
+  ],
+  [
+   1.516,
+   9.514,
+   11.03
+  ],
+  [
+   0.622,
+   11.03,
+   11.652
+  ],
+  [
+   1.218,
+   11.652,
+   12.87
+  ],
+  [
+   1.81,
+   12.87,
+   14.68
+  ],
+  [
+   0.94,
+   14.68,
+   15.62
+  ],
+  [
+   1.847,
+   15.62,
+   17.467
+  ],
+  [
+   2.323,
+   17.467,
+   19.79
+  ],
+  [
+   2.491,
+   19.79,
+   22.281
+  ],
+  [
+   1.99,
+   22.281,
+   24.271
+  ],
+  [
+   1.963,
+   24.271,
+   26.234
+  ],
+  [
+   2.716,
+   26.234,
+   28.95
+  ],
+  [
+   2.889,
+   28.95,
+   31.839
+  ],
+  [
+   0.828,
+   31.839,
+   32.667
+  ]
+ ]
+}

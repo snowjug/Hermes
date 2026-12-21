@@ -1,0 +1,70 @@
+{
+ "title": "SolidCraft: Free CAD, Change One Number and It Rebuilds",
+ "notes": "SCRIPT v4 (round 1b, S1 of r1-short-script_hook.md): line 2 is now 'That's SolidCraft: open source, runs in your browser, over 22,000 GitHub stars.' (was 'open source, MIT or Apache, over 22,000 stars'; the licence MIT OR Apache-2.0 stays on the badge and the repo card, 'runs in your browser' = F1 site line / F6 / F22, the stars = F4); every line start is unchanged (the retake ends at 9.55 s, inside the 9.18-9.80 s window of the beat grid). SCRIPT v3 (Short builder, Mon 21 Dec 2026 ~15:15 UTC). v1 (pair builder, 8 lines / 73 words) -> v3 (8 lines / 88 spoken words, est. 31-32 s): line 3 'Sketch, extrude, round the corners, shell it hollow.' now starts 'In its own demo:' (voice attribution to the project's demo, F9; v2 had it as its own line but that cost 3 s); line 6 'Change the height from 24 to 32, and the whole timeline rebuilds.' (the docs' own word 'rebuild' instead of 'replays', F7/F8); line 7 'The catch: its docs say it's early, so check results before you rely on them.' (attributed, F15/F16); every other line unchanged. v1 notes follow. Format WALKTHROUGH; its own idea = the SPEED RUN of the project's demo (a Raspberry Pi 4 case from an empty sketch) with the one-number punchline, built to LOOP (the taller case dissolves back into the empty grid). Not a reframe of the video. HOOK OPTIONS: (1, PICKED) 'Change one number in this free CAD, and the whole model rebuilds.' with the SHORT CRAFT hook (typed headline FREE CAD. ONE NUMBER. + counter 24 -> 32 mm + strike-through REDRAW IT ALL / tag NOT NEEDED in the first 2 s); (2) 'A Raspberry Pi case, from an empty screen, in free CAD.'; (3) 'This free CAD never makes you redraw.' FACTS (FACTS.md, 21 Dec 2026): S1 F9/F9b (demo: height 24 -> 32 mm rebuilds), S2 F4 (repo created 7 Oct, 22,403 stars on 21 Dec 09:03Z; say 'over twenty-two thousand', dated on screen), F2 MIT OR Apache-2.0; S3-S4 F9 demo steps (sketch, extrude, round the corners, shell, standoff patterned four times, side ports, USB/Ethernet end opening, floor vents, engraved Pi 4); S5-S6 F7/F8 (features on a timeline; change a parameter and the timeline rebuilds from the first feature that uses it); S7 F15 ('SolidCraft is early') + F16 (disclaimer: a qualified person must check results before relying on them); S8 CTA question. All recreated screens are tagged ILLUSTRATION: RECREATED FROM THE PROJECT'S DEMO; the channel did not run SolidCraft; no paid CAD product is named. Source: https://github.com/tangency-labs/solidcraft . TITLE CANDIDATES (also the first on-screen line): (1) SolidCraft: Free CAD, Change One Number and It Rebuilds [8.5 PICKED]; (2) Free Open-Source CAD: One Number Rebuilds the Model [7.5]; (3) SolidCraft: A Pi Case in Free CAD, Then One Number Changes It [7.5]; (4) Free CAD in Your Browser: SolidCraft [7]; (5) SolidCraft: Free CAD That Never Makes You Redraw [7]; (6) Change One Number, Rebuild the Whole 3D Model (Free CAD) [7]; (7) SolidCraft Free CAD: 24 mm to 32 mm in One Edit [6.5]; (8) This Free CAD Rebuilds Itself From One Number [7]; (9) SolidCraft: Open-Source CAD With a Timeline [6]; (10) A Free CAD Where Numbers Run the Model [6.5].",
+ "lines": [
+  {
+   "text": "Change one number in this free CAD, and the whole model rebuilds.",
+   "say": [
+    "Change one number in this free cad,",
+    "and the whole model rebuilds."
+   ]
+  },
+  {
+   "text": "That's SolidCraft: open source, runs in your browser, over 22,000 GitHub stars.",
+   "say": [
+    "That's Solid Craft:",
+    "open source, runs in your browser, over twenty-two thousand GitHub stars."
+   ]
+  },
+  {
+   "text": "In its own demo: sketch, extrude, round the corners, shell it hollow.",
+   "say": [
+    "In its own demo:",
+    "sketch, extrude, round the corners, shell it hollow."
+   ]
+  },
+  {
+   "text": "Add four standoffs, then ports, vents, even the name.",
+   "say": [
+    "Add four standoffs, then ports, vents, even the name."
+   ]
+  },
+  {
+   "text": "Every step lands on a timeline.",
+   "say": [
+    "Every step lands on a timeline."
+   ]
+  },
+  {
+   "text": "Change the height from 24 to 32, and the whole timeline rebuilds.",
+   "say": [
+    "Change the height from twenty-four to thirty-two,",
+    "and the whole timeline rebuilds."
+   ]
+  },
+  {
+   "text": "The catch: its docs say it's early, so check results before you rely on them.",
+   "say": [
+    "The catch: its docs say it's early,",
+    "so check results before you rely on them."
+   ]
+  },
+  {
+   "text": "What would you design first?",
+   "say": [
+    "What would you design first?"
+   ]
+  }
+ ],
+ "spoken": {
+  "SolidCraft:": ["SOLID", "CRAFT"],
+  "MIT": ["EM", "EYE", "TEE"],
+  "22,000": ["TWENTY", "TWO", "THOUSAND"],
+  "24": ["TWENTY", "FOUR"],
+  "32,": ["THIRTY", "TWO"]
+ },
+ "fix": {
+  "its dock": "its docs",
+  "dock": "docs"
+ }
+}

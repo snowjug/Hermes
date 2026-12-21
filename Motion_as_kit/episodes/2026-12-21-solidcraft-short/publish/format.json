@@ -1,0 +1,71 @@
+{
+ "format": "walkthrough",
+ "kind": "one real task end to end, as the project's own demo shows it: a Raspberry Pi 4 case from an empty design in eight condensed steps, then one height change (24 to 32 mm) that rebuilds the whole timeline",
+ "numbers_source": "The project's own README demo (docs/screenshots/demo.mp4, UI v0.22.1, the Pi 4 case 95 x 66 x 24 mm, user parameters board_w 85, board_d 56, wall 2, height 24 -> 32 mm) and the docs (https://docs.solidcraft.io, 'change a parameter to watch the whole timeline rebuild'); licence and stars from https://github.com/tangency-labs/solidcraft (MIT OR Apache-2.0; 22,403 stars on 21 Dec 2026 09:03 UTC). The channel did not install or run SolidCraft: the case and the screens are recreated illustrations.",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.3,
+   "text": "FREE CAD. ONE NUMBER.: the first row is typed in the last 0.3 s of the loop and is complete at frame 0, the second row types in under it + a stencil counter (24 mm: it pops in during the last 0.22 s of the loop and is at rest on frame 0) that accelerates to 32 mm on the drop at 2.65 s while the Pi 4 case assembles and rises + REDRAW IT ALL (in from 1.45 s) struck through and a NOT NEEDED stamp"
+  },
+  "proof": {
+   "at": 5.4,
+   "licence": "MIT OR Apache-2.0 (on the recreated README card from 5.4 s, where the badge slams in on 'open', and on the badge all through; the voice says: open source, runs in your browser, over twenty-two thousand GitHub stars)",
+   "stars": "22.4K (GitHub, 21 Dec 2026)"
+  },
+  "intuition": {
+   "at": 17.6,
+   "what": "nine feature tiles (sketch, extrude, fillet, shell, standoff, pattern, ports, vents, text) land on a timeline one by one at 17.6 s while the pill height = 24 mm waits; at 22.4 s a ripple lights them one after another along the strip while the height parameter changes and the case rises with every feature following"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What would you design first? (typed on a hazard-yellow panel, the part jumps on the answer drop at 29.59 s, then the silent series line A NEW TOOL EVERY DAY strikes in the slab at 30.2 s, then the question is backspaced on the empty ink grid while the case un-builds and the last slab shrinks to nothing; the last 0.3 s of the file are the first 0.3 s of the hook, with its counter and a slab growing out of the grid: the loop is a seam)"
+  },
+  "measured": {
+   "checked_utc": "2026-12-21T16:39:50Z",
+   "file": "out/final.mp4",
+   "size_bytes": 14814709,
+   "duration_s": 32.67,
+   "cuts": 18,
+   "cut_times": [
+    2.65,
+    3.8,
+    5.25,
+    7.6,
+    9.55,
+    11.0,
+    11.55,
+    12.9,
+    14.6,
+    15.6,
+    16.65,
+    17.4,
+    19.75,
+    22.25,
+    24.3,
+    26.15,
+    28.9,
+    31.8
+   ],
+   "max_gap_s": 2.6,
+   "longest_gap": [
+    29.05,
+    31.65
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

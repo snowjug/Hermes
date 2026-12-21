@@ -1,0 +1,63 @@
+1
+00:00:00,200 --> 00:00:02,020
+Change one number in this free CAD,
+
+2
+00:00:02,090 --> 00:00:03,720
+and the whole model rebuilds.
+
+3
+00:00:03,860 --> 00:00:06,200
+That's SolidCraft: open source,
+
+4
+00:00:06,280 --> 00:00:07,500
+runs in your browser,
+
+5
+00:00:07,600 --> 00:00:09,800
+over 22,000 GitHub stars.
+
+6
+00:00:09,990 --> 00:00:11,170
+In its own demo:
+
+7
+00:00:11,240 --> 00:00:12,870
+sketch, extrude, round the corners,
+
+8
+00:00:12,890 --> 00:00:13,850
+shell it hollow.
+
+9
+00:00:14,280 --> 00:00:16,000
+Add four standoffs, then ports,
+
+10
+00:00:16,020 --> 00:00:17,320
+vents, even the name.
+
+11
+00:00:17,340 --> 00:00:19,350
+Every step lands on a timeline.
+
+12
+00:00:19,790 --> 00:00:22,110
+Change the height from 24 to 32,
+
+13
+00:00:22,170 --> 00:00:23,960
+and the whole timeline rebuilds.
+
+14
+00:00:24,060 --> 00:00:26,090
+The catch: its docs say it's early,
+
+15
+00:00:26,150 --> 00:00:28,500
+so check results before you rely on them.
+
+16
+00:00:28,940 --> 00:00:30,370
+What would you design first?

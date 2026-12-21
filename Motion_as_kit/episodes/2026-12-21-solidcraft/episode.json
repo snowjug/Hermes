@@ -1,0 +1,115 @@
+{
+ "fmt": "main",
+ "theme": "filament",
+ "title": "SolidCraft",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "bm_lewis",
+  "speed": 1.1,
+  "lead": 0.3,
+  "line_gap": 0.4,
+  "sentence_gap": 0.22,
+  "tail": 1.8,
+  "master": {
+   "presence_db": 3.5,
+   "deess": 0.8,
+   "ratio": 4.0,
+   "threshold_pct": 55.0,
+   "ceiling_dbtp": -6.5
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 1.0,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "documentary-lite",
+  "bpm": 100,
+  "key": "E major",
+  "seed": 2121,
+  "downbeat_offset": 0.3,
+  "form": [
+   {
+    "name": "intro",
+    "bars": 2,
+    "intensity": [
+     0.25,
+     0.4
+    ]
+   },
+   {
+    "name": "build",
+    "bars": 1,
+    "intensity": [
+     0.45,
+     0.95
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 6,
+    "intensity": 1.0
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 0.8
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 0.9
+   },
+   {
+    "name": "break",
+    "bars": 2,
+    "intensity": 0.4,
+    "stop": true
+   },
+   {
+    "name": "drop2",
+    "bars": 4,
+    "intensity": 1.0
+   },
+   {
+    "name": "drop",
+    "bars": 6,
+    "intensity": 0.85
+   },
+   {
+    "name": "break",
+    "bars": 4,
+    "intensity": 0.35
+   },
+   {
+    "name": "build",
+    "bars": 2,
+    "intensity": [
+     0.4,
+     0.95
+    ]
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 1.0
+   },
+   {
+    "name": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.5,
+     0.15
+    ]
+   }
+  ],
+  "file": "music_raw.wav",
+  "db": -13,
+  "duck": 5,
+  "fade_in": 0.1,
+  "fade_out": 1.2,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

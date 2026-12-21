@@ -1,0 +1,1238 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Change one number. 24 to 32. And the whole 3D model rebuilds, step by step.",
+   "start": 0.3,
+   "end": 6.5,
+   "words": [
+    {
+     "w": "Change",
+     "start": 0.3,
+     "end": 0.86
+    },
+    {
+     "w": "one",
+     "start": 0.86,
+     "end": 1.02
+    },
+    {
+     "w": "number.",
+     "start": 1.02,
+     "end": 1.35
+    },
+    {
+     "w": "24",
+     "start": 1.66,
+     "end": 2.3,
+     "syl": [
+      [
+       1.66,
+       2.02
+      ],
+      [
+       2.02,
+       2.3
+      ]
+     ]
+    },
+    {
+     "w": "to",
+     "start": 2.49,
+     "end": 2.74
+    },
+    {
+     "w": "32.",
+     "start": 2.74,
+     "end": 3.28,
+     "syl": [
+      [
+       2.74,
+       3.08
+      ],
+      [
+       3.08,
+       3.28
+      ]
+     ]
+    },
+    {
+     "w": "And",
+     "start": 3.62,
+     "end": 3.7
+    },
+    {
+     "w": "the",
+     "start": 3.7,
+     "end": 3.82
+    },
+    {
+     "w": "whole",
+     "start": 3.82,
+     "end": 4.16
+    },
+    {
+     "w": "3D",
+     "start": 4.16,
+     "end": 4.62,
+     "syl": [
+      [
+       4.16,
+       4.42
+      ],
+      [
+       4.42,
+       4.62
+      ]
+     ]
+    },
+    {
+     "w": "model",
+     "start": 4.62,
+     "end": 4.96
+    },
+    {
+     "w": "rebuilds,",
+     "start": 4.96,
+     "end": 5.35
+    },
+    {
+     "w": "step",
+     "start": 5.69,
+     "end": 6.0
+    },
+    {
+     "w": "by",
+     "start": 6.0,
+     "end": 6.24
+    },
+    {
+     "w": "step.",
+     "start": 6.24,
+     "end": 6.5
+    }
+   ]
+  },
+  {
+   "text": "That's SolidCraft's own demo, redrawn: free, open-source parametric CAD, plus an honest catch.",
+   "start": 6.88,
+   "end": 12.82,
+   "words": [
+    {
+     "w": "That's",
+     "start": 6.88,
+     "end": 7.06
+    },
+    {
+     "w": "SolidCraft's",
+     "start": 7.06,
+     "end": 7.88,
+     "syl": [
+      [
+       7.06,
+       7.4
+      ],
+      [
+       7.4,
+       7.88
+      ]
+     ]
+    },
+    {
+     "w": "own",
+     "start": 7.88,
+     "end": 8.1
+    },
+    {
+     "w": "demo,",
+     "start": 8.1,
+     "end": 8.42
+    },
+    {
+     "w": "redrawn:",
+     "start": 8.66,
+     "end": 9.13
+    },
+    {
+     "w": "free,",
+     "start": 9.5,
+     "end": 9.97
+    },
+    {
+     "w": "open-source",
+     "start": 9.97,
+     "end": 10.61,
+     "syl": [
+      [
+       9.97,
+       10.3
+      ],
+      [
+       10.3,
+       10.61
+      ]
+     ]
+    },
+    {
+     "w": "parametric",
+     "start": 10.61,
+     "end": 11.2
+    },
+    {
+     "w": "CAD,",
+     "start": 11.2,
+     "end": 11.48
+    },
+    {
+     "w": "plus",
+     "start": 11.83,
+     "end": 12.06
+    },
+    {
+     "w": "an",
+     "start": 12.06,
+     "end": 12.19
+    },
+    {
+     "w": "honest",
+     "start": 12.19,
+     "end": 12.49
+    },
+    {
+     "w": "catch.",
+     "start": 12.61,
+     "end": 12.82
+    }
+   ]
+  },
+  {
+   "text": "The GitHub repo is from October, with over 22,000 stars. License: MIT or Apache 2.",
+   "start": 13.48,
+   "end": 20.14,
+   "words": [
+    {
+     "w": "The",
+     "start": 13.48,
+     "end": 13.6
+    },
+    {
+     "w": "GitHub",
+     "start": 13.6,
+     "end": 14.04
+    },
+    {
+     "w": "repo",
+     "start": 14.04,
+     "end": 14.52
+    },
+    {
+     "w": "is",
+     "start": 14.52,
+     "end": 14.62
+    },
+    {
+     "w": "from",
+     "start": 14.62,
+     "end": 14.8
+    },
+    {
+     "w": "October,",
+     "start": 14.8,
+     "end": 15.28
+    },
+    {
+     "w": "with",
+     "start": 15.64,
+     "end": 15.78
+    },
+    {
+     "w": "over",
+     "start": 15.78,
+     "end": 16.01
+    },
+    {
+     "w": "22,000",
+     "start": 16.01,
+     "end": 17.02,
+     "syl": [
+      [
+       16.01,
+       16.34
+      ],
+      [
+       16.34,
+       16.58
+      ],
+      [
+       16.58,
+       17.02
+      ]
+     ]
+    },
+    {
+     "w": "stars.",
+     "start": 17.02,
+     "end": 17.43
+    },
+    {
+     "w": "License:",
+     "start": 17.76,
+     "end": 18.27
+    },
+    {
+     "w": "MIT",
+     "start": 18.49,
+     "end": 19.18,
+     "syl": [
+      [
+       18.49,
+       18.66
+      ],
+      [
+       18.66,
+       18.8
+      ],
+      [
+       18.8,
+       19.18
+      ]
+     ]
+    },
+    {
+     "w": "or",
+     "start": 19.18,
+     "end": 19.36
+    },
+    {
+     "w": "Apache",
+     "start": 19.36,
+     "end": 19.9
+    },
+    {
+     "w": "2.",
+     "start": 19.9,
+     "end": 20.14
+    }
+   ]
+  },
+  {
+   "text": "Rewind, and the demo builds a Raspberry Pi case. Sketch a rectangle. Extrude it. Round the corners. Shell it hollow.",
+   "start": 20.7,
+   "end": 28.48,
+   "words": [
+    {
+     "w": "Rewind,",
+     "start": 20.7,
+     "end": 21.2
+    },
+    {
+     "w": "and",
+     "start": 21.48,
+     "end": 21.6
+    },
+    {
+     "w": "the",
+     "start": 21.6,
+     "end": 21.7
+    },
+    {
+     "w": "demo",
+     "start": 21.7,
+     "end": 22.02
+    },
+    {
+     "w": "builds",
+     "start": 22.02,
+     "end": 22.34
+    },
+    {
+     "w": "a",
+     "start": 22.34,
+     "end": 22.48
+    },
+    {
+     "w": "Raspberry",
+     "start": 22.48,
+     "end": 22.76
+    },
+    {
+     "w": "Pi",
+     "start": 23.01,
+     "end": 23.35
+    },
+    {
+     "w": "case.",
+     "start": 23.35,
+     "end": 24.02
+    },
+    {
+     "w": "Sketch",
+     "start": 24.02,
+     "end": 24.44
+    },
+    {
+     "w": "a",
+     "start": 24.44,
+     "end": 24.62
+    },
+    {
+     "w": "rectangle.",
+     "start": 24.62,
+     "end": 25.14
+    },
+    {
+     "w": "Extrude",
+     "start": 25.48,
+     "end": 25.98
+    },
+    {
+     "w": "it.",
+     "start": 25.98,
+     "end": 26.11
+    },
+    {
+     "w": "Round",
+     "start": 26.51,
+     "end": 26.86
+    },
+    {
+     "w": "the",
+     "start": 26.86,
+     "end": 26.97
+    },
+    {
+     "w": "corners.",
+     "start": 26.97,
+     "end": 27.45
+    },
+    {
+     "w": "Shell",
+     "start": 27.78,
+     "end": 28.0
+    },
+    {
+     "w": "it",
+     "start": 28.0,
+     "end": 28.14
+    },
+    {
+     "w": "hollow.",
+     "start": 28.14,
+     "end": 28.48
+    }
+   ]
+  },
+  {
+   "text": "Add a standoff, repeat it four times, cut the ports and vents, even engrave the board's name.",
+   "start": 29.1,
+   "end": 35.16,
+   "words": [
+    {
+     "w": "Add",
+     "start": 29.1,
+     "end": 29.26
+    },
+    {
+     "w": "a",
+     "start": 29.26,
+     "end": 29.32
+    },
+    {
+     "w": "standoff,",
+     "start": 29.32,
+     "end": 29.75
+    },
+    {
+     "w": "repeat",
+     "start": 30.03,
+     "end": 30.42
+    },
+    {
+     "w": "it",
+     "start": 30.42,
+     "end": 30.49
+    },
+    {
+     "w": "four",
+     "start": 30.49,
+     "end": 30.85
+    },
+    {
+     "w": "times,",
+     "start": 30.85,
+     "end": 31.31
+    },
+    {
+     "w": "cut",
+     "start": 31.62,
+     "end": 31.81
+    },
+    {
+     "w": "the",
+     "start": 31.81,
+     "end": 32.0
+    },
+    {
+     "w": "ports",
+     "start": 32.0,
+     "end": 32.45
+    },
+    {
+     "w": "and",
+     "start": 32.61,
+     "end": 32.84
+    },
+    {
+     "w": "vents,",
+     "start": 32.84,
+     "end": 33.19
+    },
+    {
+     "w": "even",
+     "start": 33.53,
+     "end": 33.82
+    },
+    {
+     "w": "engrave",
+     "start": 33.82,
+     "end": 34.33
+    },
+    {
+     "w": "the",
+     "start": 34.42,
+     "end": 34.56
+    },
+    {
+     "w": "board's",
+     "start": 34.56,
+     "end": 34.92
+    },
+    {
+     "w": "name.",
+     "start": 34.92,
+     "end": 35.16
+    }
+   ]
+  },
+  {
+   "text": "Every step lands on a timeline, and every dimension can be a named number.",
+   "start": 35.7,
+   "end": 40.58,
+   "words": [
+    {
+     "w": "Every",
+     "start": 35.7,
+     "end": 36.02
+    },
+    {
+     "w": "step",
+     "start": 36.02,
+     "end": 36.24
+    },
+    {
+     "w": "lands",
+     "start": 36.54,
+     "end": 37.02
+    },
+    {
+     "w": "on",
+     "start": 37.02,
+     "end": 37.14
+    },
+    {
+     "w": "a",
+     "start": 37.14,
+     "end": 37.21
+    },
+    {
+     "w": "timeline,",
+     "start": 37.21,
+     "end": 37.75
+    },
+    {
+     "w": "and",
+     "start": 38.12,
+     "end": 38.28
+    },
+    {
+     "w": "every",
+     "start": 38.28,
+     "end": 38.59
+    },
+    {
+     "w": "dimension",
+     "start": 38.59,
+     "end": 39.2
+    },
+    {
+     "w": "can",
+     "start": 39.51,
+     "end": 39.68
+    },
+    {
+     "w": "be",
+     "start": 39.68,
+     "end": 39.82
+    },
+    {
+     "w": "a",
+     "start": 39.82,
+     "end": 39.92
+    },
+    {
+     "w": "named",
+     "start": 39.92,
+     "end": 40.25
+    },
+    {
+     "w": "number.",
+     "start": 40.25,
+     "end": 40.58
+    }
+   ]
+  },
+  {
+   "text": "Change one, like height, and the timeline rebuilds.",
+   "start": 41.1,
+   "end": 44.41,
+   "words": [
+    {
+     "w": "Change",
+     "start": 41.1,
+     "end": 41.62
+    },
+    {
+     "w": "one,",
+     "start": 41.62,
+     "end": 41.83
+    },
+    {
+     "w": "like",
+     "start": 41.97,
+     "end": 42.22
+    },
+    {
+     "w": "height,",
+     "start": 42.22,
+     "end": 42.46
+    },
+    {
+     "w": "and",
+     "start": 42.87,
+     "end": 42.98
+    },
+    {
+     "w": "the",
+     "start": 42.98,
+     "end": 43.07
+    },
+    {
+     "w": "timeline",
+     "start": 43.07,
+     "end": 43.66
+    },
+    {
+     "w": "rebuilds.",
+     "start": 43.85,
+     "end": 44.41
+    }
+   ]
+  },
+  {
+   "text": "Thicker walls? The site says one number rebuilds every feature that uses it.",
+   "start": 46.51,
+   "end": 51.26,
+   "words": [
+    {
+     "w": "Thicker",
+     "start": 46.51,
+     "end": 46.9
+    },
+    {
+     "w": "walls?",
+     "start": 46.9,
+     "end": 47.33
+    },
+    {
+     "w": "The",
+     "start": 47.6,
+     "end": 47.76
+    },
+    {
+     "w": "site",
+     "start": 47.76,
+     "end": 48.08
+    },
+    {
+     "w": "says",
+     "start": 48.08,
+     "end": 48.36
+    },
+    {
+     "w": "one",
+     "start": 48.36,
+     "end": 48.56
+    },
+    {
+     "w": "number",
+     "start": 48.56,
+     "end": 48.85
+    },
+    {
+     "w": "rebuilds",
+     "start": 49.22,
+     "end": 49.76
+    },
+    {
+     "w": "every",
+     "start": 49.76,
+     "end": 50.1
+    },
+    {
+     "w": "feature",
+     "start": 50.1,
+     "end": 50.52
+    },
+    {
+     "w": "that",
+     "start": 50.62,
+     "end": 50.9
+    },
+    {
+     "w": "uses",
+     "start": 50.9,
+     "end": 51.06
+    },
+    {
+     "w": "it.",
+     "start": 51.06,
+     "end": 51.26
+    }
+   ]
+  },
+  {
+   "text": "It also lists assemblies where joints let parts move, and sheet metal that unfolds into a flat pattern.",
+   "start": 51.88,
+   "end": 58.37,
+   "words": [
+    {
+     "w": "It",
+     "start": 51.88,
+     "end": 52.02
+    },
+    {
+     "w": "also",
+     "start": 52.02,
+     "end": 52.36
+    },
+    {
+     "w": "lists",
+     "start": 52.36,
+     "end": 52.56
+    },
+    {
+     "w": "assemblies",
+     "start": 52.8,
+     "end": 53.4
+    },
+    {
+     "w": "where",
+     "start": 53.65,
+     "end": 53.9
+    },
+    {
+     "w": "joints",
+     "start": 53.9,
+     "end": 54.29
+    },
+    {
+     "w": "let",
+     "start": 54.29,
+     "end": 54.55
+    },
+    {
+     "w": "parts",
+     "start": 54.55,
+     "end": 54.88
+    },
+    {
+     "w": "move,",
+     "start": 54.88,
+     "end": 55.14
+    },
+    {
+     "w": "and",
+     "start": 55.53,
+     "end": 55.68
+    },
+    {
+     "w": "sheet",
+     "start": 55.68,
+     "end": 55.93
+    },
+    {
+     "w": "metal",
+     "start": 55.93,
+     "end": 56.28
+    },
+    {
+     "w": "that",
+     "start": 56.56,
+     "end": 56.76
+    },
+    {
+     "w": "unfolds",
+     "start": 56.76,
+     "end": 57.4
+    },
+    {
+     "w": "into",
+     "start": 57.4,
+     "end": 57.62
+    },
+    {
+     "w": "a",
+     "start": 57.62,
+     "end": 57.76
+    },
+    {
+     "w": "flat",
+     "start": 57.76,
+     "end": 57.98
+    },
+    {
+     "w": "pattern.",
+     "start": 58.08,
+     "end": 58.37
+    }
+   ]
+  },
+  {
+   "text": "Export STEP, STL or 3MF, or, on desktop, send it to your slicer.",
+   "start": 59.1,
+   "end": 64.5,
+   "words": [
+    {
+     "w": "Export",
+     "start": 59.1,
+     "end": 59.54
+    },
+    {
+     "w": "STEP,",
+     "start": 59.54,
+     "end": 59.76
+    },
+    {
+     "w": "STL",
+     "start": 59.76,
+     "end": 60.76,
+     "syl": [
+      [
+       59.76,
+       60.26
+      ],
+      [
+       60.26,
+       60.52
+      ],
+      [
+       60.52,
+       60.76
+      ]
+     ]
+    },
+    {
+     "w": "or",
+     "start": 60.86,
+     "end": 61.08
+    },
+    {
+     "w": "3MF,",
+     "start": 61.08,
+     "end": 62.22,
+     "syl": [
+      [
+       61.08,
+       61.42
+      ],
+      [
+       61.42,
+       61.6
+      ],
+      [
+       61.6,
+       62.22
+      ]
+     ]
+    },
+    {
+     "w": "or,",
+     "start": 62.22,
+     "end": 62.38
+    },
+    {
+     "w": "on",
+     "start": 62.38,
+     "end": 62.54
+    },
+    {
+     "w": "desktop,",
+     "start": 62.54,
+     "end": 62.98
+    },
+    {
+     "w": "send",
+     "start": 63.34,
+     "end": 63.6
+    },
+    {
+     "w": "it",
+     "start": 63.6,
+     "end": 63.69
+    },
+    {
+     "w": "to",
+     "start": 63.69,
+     "end": 63.8
+    },
+    {
+     "w": "your",
+     "start": 63.8,
+     "end": 64.04
+    },
+    {
+     "w": "slicer.",
+     "start": 64.04,
+     "end": 64.5
+    }
+   ]
+  },
+  {
+   "text": "The catch: the project's own docs say SolidCraft is early.",
+   "start": 65.1,
+   "end": 68.99,
+   "words": [
+    {
+     "w": "The",
+     "start": 65.1,
+     "end": 65.26
+    },
+    {
+     "w": "catch:",
+     "start": 65.26,
+     "end": 65.69
+    },
+    {
+     "w": "the",
+     "start": 66.02,
+     "end": 66.12
+    },
+    {
+     "w": "project's",
+     "start": 66.12,
+     "end": 66.64
+    },
+    {
+     "w": "own",
+     "start": 66.64,
+     "end": 66.82
+    },
+    {
+     "w": "docs",
+     "start": 66.82,
+     "end": 67.14
+    },
+    {
+     "w": "say",
+     "start": 67.36,
+     "end": 67.66
+    },
+    {
+     "w": "SolidCraft",
+     "start": 67.66,
+     "end": 68.3,
+     "syl": [
+      [
+       67.66,
+       68.0
+      ],
+      [
+       68.0,
+       68.3
+      ]
+     ]
+    },
+    {
+     "w": "is",
+     "start": 68.5,
+     "end": 68.74
+    },
+    {
+     "w": "early.",
+     "start": 68.74,
+     "end": 68.99
+    }
+   ]
+  },
+  {
+   "text": "Its disclaimer says results can be wrong, so a qualified person must check anything you rely on.",
+   "start": 69.3,
+   "end": 75.34,
+   "words": [
+    {
+     "w": "Its",
+     "start": 69.3,
+     "end": 69.5
+    },
+    {
+     "w": "disclaimer",
+     "start": 69.5,
+     "end": 70.11
+    },
+    {
+     "w": "says",
+     "start": 70.36,
+     "end": 70.62
+    },
+    {
+     "w": "results",
+     "start": 70.62,
+     "end": 71.08
+    },
+    {
+     "w": "can",
+     "start": 71.08,
+     "end": 71.26
+    },
+    {
+     "w": "be",
+     "start": 71.26,
+     "end": 71.4
+    },
+    {
+     "w": "wrong,",
+     "start": 71.4,
+     "end": 71.67
+    },
+    {
+     "w": "so",
+     "start": 72.02,
+     "end": 72.18
+    },
+    {
+     "w": "a",
+     "start": 72.18,
+     "end": 72.25
+    },
+    {
+     "w": "qualified",
+     "start": 72.25,
+     "end": 72.86
+    },
+    {
+     "w": "person",
+     "start": 72.86,
+     "end": 73.26
+    },
+    {
+     "w": "must",
+     "start": 73.57,
+     "end": 73.82
+    },
+    {
+     "w": "check",
+     "start": 73.82,
+     "end": 74.02
+    },
+    {
+     "w": "anything",
+     "start": 74.22,
+     "end": 74.64
+    },
+    {
+     "w": "you",
+     "start": 74.64,
+     "end": 74.8
+    },
+    {
+     "w": "rely",
+     "start": 74.8,
+     "end": 75.24
+    },
+    {
+     "w": "on.",
+     "start": 75.24,
+     "end": 75.34
+    }
+   ]
+  },
+  {
+   "text": "And CNC machining is still just a plan.",
+   "start": 75.9,
+   "end": 78.64,
+   "words": [
+    {
+     "w": "And",
+     "start": 75.9,
+     "end": 76.06
+    },
+    {
+     "w": "CNC",
+     "start": 76.06,
+     "end": 76.8,
+     "syl": [
+      [
+       76.06,
+       76.36
+      ],
+      [
+       76.36,
+       76.58
+      ],
+      [
+       76.58,
+       76.8
+      ]
+     ]
+    },
+    {
+     "w": "machining",
+     "start": 76.8,
+     "end": 77.22
+    },
+    {
+     "w": "is",
+     "start": 77.49,
+     "end": 77.62
+    },
+    {
+     "w": "still",
+     "start": 77.62,
+     "end": 77.92
+    },
+    {
+     "w": "just",
+     "start": 77.92,
+     "end": 78.16
+    },
+    {
+     "w": "a",
+     "start": 78.16,
+     "end": 78.32
+    },
+    {
+     "w": "plan.",
+     "start": 78.32,
+     "end": 78.64
+    }
+   ]
+  },
+  {
+   "text": "Free, open source, and you can try it in your browser, no install. Subscribe for a new tool every day.",
+   "start": 79.51,
+   "end": 86.1,
+   "words": [
+    {
+     "w": "Free,",
+     "start": 79.51,
+     "end": 79.88
+    },
+    {
+     "w": "open",
+     "start": 79.97,
+     "end": 80.38
+    },
+    {
+     "w": "source,",
+     "start": 80.38,
+     "end": 80.7
+    },
+    {
+     "w": "and",
+     "start": 81.06,
+     "end": 81.16
+    },
+    {
+     "w": "you",
+     "start": 81.16,
+     "end": 81.28
+    },
+    {
+     "w": "can",
+     "start": 81.28,
+     "end": 81.46
+    },
+    {
+     "w": "try",
+     "start": 81.46,
+     "end": 81.78
+    },
+    {
+     "w": "it",
+     "start": 81.78,
+     "end": 81.9
+    },
+    {
+     "w": "in",
+     "start": 81.9,
+     "end": 81.98
+    },
+    {
+     "w": "your",
+     "start": 81.98,
+     "end": 82.18
+    },
+    {
+     "w": "browser,",
+     "start": 82.18,
+     "end": 82.64
+    },
+    {
+     "w": "no",
+     "start": 82.81,
+     "end": 83.06
+    },
+    {
+     "w": "install.",
+     "start": 83.06,
+     "end": 83.52
+    },
+    {
+     "w": "Subscribe",
+     "start": 83.89,
+     "end": 84.48
+    },
+    {
+     "w": "for",
+     "start": 84.62,
+     "end": 84.74
+    },
+    {
+     "w": "a",
+     "start": 84.74,
+     "end": 84.8
+    },
+    {
+     "w": "new",
+     "start": 84.8,
+     "end": 85.01
+    },
+    {
+     "w": "tool",
+     "start": 85.01,
+     "end": 85.33
+    },
+    {
+     "w": "every",
+     "start": 85.54,
+     "end": 85.84
+    },
+    {
+     "w": "day.",
+     "start": 85.84,
+     "end": 86.1
+    }
+   ]
+  }
+ ]
+}

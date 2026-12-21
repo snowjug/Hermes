@@ -1,0 +1,184 @@
+{
+ "title": "SolidCraft: Free Open-Source CAD, One Number Rebuilds the Whole Model",
+ "notes": "SCRIPT v2 (21 Dec ~17:20 IST, after the round-1 script critic S1-S12): hook H1 'Change one number. 24 to 32. And the whole 3D model rebuilds, step by step.'; L1 'own demo, redrawn' + 'parametric CAD, plus an honest catch' (platform list moved to the on-screen chips); L2 'GitHub repo'; L3 'Rewind,'; L4 'board's name'; L6 ends at 'rebuilds' and the replay runs wordless; L7 'The site says' (attribution); L8 'lists ... where joints let parts move'; L9 'on desktop' (Send to Slicer is desktop only, F11); L13 'try it in your browser, no install' (F6). v1 notes follow. SCRIPT v1 (Mon 21 Dec 2026 ~15:30 IST). Format WALKTHROUGH. HOOK OPTIONS (first ~6 s): (1, PICKED) 'One number. Twenty-four millimeters to thirty-two. And this whole three-D model rebuilds itself.' (caption: 'One number. 24 mm to 32. ...': the second mm is not spoken) = a number and an image in the first 2 s (the caliper readout counts 24 -> 32 while the walls rise), the open loop is paid off by line 6-7 (timeline + named parameters); (2) 'What if changing one number could redraw a whole 3D design? In this free CAD, it can.'; (3) 'Every 3D print starts as a model. This free CAD lets one number reshape all of it.'. Attribution: the hook is a RECREATED ILLUSTRATION of the project's own README demo (tag on screen from frame 0: ILLUSTRATION . RECREATED FROM THE PROJECT'S DEMO); line 2 says 'SolidCraft's own demo'. The channel did not run SolidCraft. FACTS (see FACTS.md, checked 21 Dec 2026): L1 F9/F9b demo height 24 -> 32 mm; L2 F1/F6 free, open-source, Windows/macOS/Linux + browser; L3 F4 repo created 7 Oct 2026, 22,403 stars on 21 Dec (say 'over twenty-two thousand', dated on screen), F2 MIT OR Apache-2.0; L4-L5 F9 demo steps (Sketch and dimension / Extrude to height / Round the corners / Shell it, open on top / A standoff with an M2.5 hole / Pattern it on 58 x 49 mm = 4 standoffs / Cut the side ports / Open the end for USB and Ethernet / Vent slots in the floor / Engrave 'Pi 4' in the floor); L6-L7 F7/F8 'Every step lands on a timeline'=features on a timeline, 'every dimension can be a named number'=F8, 'the timeline replays from the first step that uses it'=guide parameters.md ('The timeline rebuilds from the first feature that uses them'); L8 F8 site card ('wall thickness ... every feature that uses it is rebuilt'); L9 F10 (assemblies: joints, motion studies; sheet metal: unfold, flat patterns); L10 F10/F11 (STEP, STL, 3MF; Send to Slicer opens the bodies as 3MF in an installed slicer, desktop); L11 F15 ('SolidCraft is early'), L12 F16 (disclaimer: results can be wrong; a qualified person must check before anyone relies on them), L13 F17 (CNC: the plan is CamCraft as a workspace); L14 F6 (browser app, no install). Not said anywhere: surfaces, drawings, AI/MCP, 'best/fastest', any paid CAD product by name (F15 conflict between docs intro and roadmap is avoided on purpose). TITLE CANDIDATES (specific / curiosity / true / <=70 / keyword first / no POV): (1) SolidCraft: Free Open-Source CAD, Change One Number and It Rebuilds [8.5 PICKED]; (2) SolidCraft: Free Open-Source CAD That Rebuilds From One Number [8]; (3) SolidCraft: Change One Number, This Free CAD Rebuilds the Model [8]; (4) SolidCraft: Free CAD That Rebuilds Your 3D Model From One Number [8]; (5) SolidCraft: How One Number Rebuilds a Whole 3D Model (Free CAD) [7.5]; (6) SolidCraft: Free Open-Source 3D CAD You Can Try in a Browser [7]; (7) SolidCraft: Free Open-Source CAD in Your Browser (Written in Rust) [6.5]; (8) SolidCraft: This Free CAD Redraws Your Whole Model From One Number [7.5]; (9) SolidCraft: Free Parametric CAD, Open Source, Windows Mac Linux [6]; (10) SolidCraft: Free CAD for 3D Printing, Open Source, 22K Stars [5.5, volatile number in the title]. Sources: https://github.com/tangency-labs/solidcraft (README, ROADMAP.md, DISCLAIMER.md, NOTICE, LICENSE-BRAND), https://solidcraft.io , https://docs.solidcraft.io , demo https://github.com/tangency-labs/solidcraft/blob/main/docs/screenshots/demo.mp4 ; checked 21 Dec 2026.",
+ "lines": [
+  {
+   "text": "Change one number. 24 to 32. And the whole 3D model rebuilds, step by step.",
+   "plan": [3, 3, 3, 3, 3],
+   "say": [
+    "Change one number.",
+    "Twenty-four to thirty-two.",
+    "And the whole three-D model rebuilds, step by step."
+   ]
+  },
+  {
+   "text": "That's SolidCraft's own demo, redrawn: free, open-source parametric CAD, plus an honest catch.",
+   "plan": [4, 1, 2, 2, 4],
+   "say": [
+    "That's SolidCraft's own demo, redrawn:",
+    "free, open-source parametric cad, plus an honest catch."
+   ]
+  },
+  {
+   "text": "The GitHub repo is from October, with over 22,000 stars. License: MIT or Apache 2.",
+   "plan": [3, 3, 4, 2, 3],
+   "say": [
+    "The GitHub repo is from October, with over twenty-two thousand stars.",
+    "License: MIT or Apache two."
+   ]
+  },
+  {
+   "text": "Rewind, and the demo builds a Raspberry Pi case. Sketch a rectangle. Extrude it. Round the corners. Shell it hollow.",
+   "plan": [4, 3, 2, 3, 2, 3, 3],
+   "speed": 1.14,
+   "say": [
+    "Rewind, and the demo builds a Raspberry Pi case.",
+    "Sketch a rectangle.",
+    "Extrude it.",
+    "Round the corners.",
+    "Shell it hollow."
+   ]
+  },
+  {
+   "text": "Add a standoff, repeat it four times, cut the ports and vents, even engrave the board's name.",
+   "plan": [3, 4, 3, 2, 2, 3],
+   "say": [
+    "Add a standoff, repeat it four times.",
+    "Cut the ports and the vents.",
+    "Even engrave the board's name."
+   ]
+  },
+  {
+   "text": "Every step lands on a timeline, and every dimension can be a named number.",
+   "plan": [3, 3, 3, 2, 3],
+   "say": [
+    "Every step lands on a timeline.",
+    "And every dimension can be a named number."
+   ]
+  },
+  {
+   "text": "Change one, like height, and the timeline rebuilds.",
+   "plan": [2, 2, 3, 1],
+   "pause_after": 1.9,
+   "say": [
+    "Change one, like height,",
+    "and the timeline rebuilds."
+   ]
+  },
+  {
+   "text": "Thicker walls? The site says one number rebuilds every feature that uses it.",
+   "plan": [2, 3, 3, 2, 3],
+   "say": [
+    "Thicker walls?",
+    "The site says one number rebuilds every feature that uses it."
+   ]
+  },
+  {
+   "text": "It also lists assemblies where joints let parts move, and sheet metal that unfolds into a flat pattern.",
+   "plan": [4, 2, 3, 3, 3, 3],
+   "say": [
+    "It also lists assemblies where joints let parts move,",
+    "and sheet metal that unfolds into a flat pattern."
+   ]
+  },
+  {
+   "text": "Export STEP, STL or 3MF, or, on desktop, send it to your slicer.",
+   "plan": [2, 3, 3, 3, 2],
+   "say": [
+    "Export STEP, S T L, or three M F,",
+    "or, on desktop, send it to your slicer."
+   ]
+  },
+  {
+   "text": "The catch: the project's own docs say SolidCraft is early.",
+   "plan": [2, 4, 2, 2],
+   "say": [
+    "The catch:",
+    "the project's own docs say SolidCraft is early."
+   ]
+  },
+  {
+   "text": "Its disclaimer says results can be wrong, so a qualified person must check anything you rely on.",
+   "plan": [3, 4, 4, 2, 4],
+   "say": [
+    "Its disclaimer says results can be wrong,",
+    "so a qualified person must check anything you rely on."
+   ]
+  },
+  {
+   "text": "And CNC machining is still just a plan.",
+   "plan": [3, 2, 3],
+   "say": [
+    "And C N C machining is still just a plan."
+   ]
+  },
+  {
+   "text": "Free, open source, and you can try it in your browser, no install. Subscribe for a new tool every day.",
+   "plan": [3, 3, 3, 2, 2, 3, 2, 2],
+   "say": [
+    "Free, open source, and you can try it in your browser, no install.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "24": [
+   "TWENTY",
+   "FOUR"
+  ],
+  "mm": [
+   "MILLIMETERS"
+  ],
+  "32.": [
+   "THIRTY",
+   "TWO"
+  ],
+  "3D": [
+   "THREE",
+   "D"
+  ],
+  "SolidCraft's": [
+   "SOLID",
+   "CRAFTS"
+  ],
+  "SolidCraft": [
+   "SOLID",
+   "CRAFT"
+  ],
+  "open-source": [
+   "OPEN",
+   "SOURCE"
+  ],
+  "22,000": [
+   "TWENTY",
+   "TWO",
+   "THOUSAND"
+  ],
+  "MIT": [
+   "EM",
+   "EYE",
+   "TEE"
+  ],
+  "2.": [
+   "TWO"
+  ],
+  "STL": [
+   "ESS",
+   "TEE",
+   "ELL"
+  ],
+  "3MF,": [
+   "THREE",
+   "EM",
+   "EFF"
+  ],
+  "CNC": [
+   "SEE",
+   "EN",
+   "SEE"
+  ]
+ },
+ "fix": {
+  "extruded": "extrude it"
+ }
+}

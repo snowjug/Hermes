@@ -1,0 +1,16 @@
+{
+  "title": "SolidCraft: Free CAD, Change One Number and It Rebuilds",
+  "description": "SolidCraft (free, open-source CAD): in the project's own demo, one change to the height parameter, 24 to 32 mm, rebuilds a whole Raspberry Pi 4 case.\n\nFull breakdown: https://youtu.be/fk_6C6txuR8\n\nIn 30 seconds: what SolidCraft is, the demo's Pi 4 case in eight condensed steps (sketch, extrude, round the corners, shell, standoffs, ports, vents, engraved text), why one number rebuilds everything, and the honest catch.\n\nWhat the project says (Tangency Labs, github.com/tangency-labs/solidcraft): SolidCraft is open-source parametric 3D CAD for Windows, macOS, Linux and the web. You sketch on a plane, constrain and dimension the sketch, turn profiles into solids with features on a timeline, and when you change a parameter the timeline rebuilds from the first feature that uses it. (The case in the Short is our own drawing of the demo's Pi 4 case, built from the demo's dimensions: 95 x 66 x 24 mm, user parameters board_w 85, board_d 56, wall 2, height 24 changed to 32 mm. It is not output of the app, and the interface screens are recreated, not the project's footage.)\n\nThe catch, in the project's own words: its docs say \"SolidCraft is early\", and its disclaimer says results \"can be wrong\" and \"a qualified person must check them\" before anyone relies on them for a design, manufacturing or safety decision. Its version numbers are still 0.x. We did not install or run SolidCraft.\n\nAs of 21 Dec 2026: licence MIT OR Apache-2.0 (at your option), 22,403 GitHub stars (GitHub, read at 09:03 UTC).\n\nSource: https://github.com/tangency-labs/solidcraft\nWebsite: https://solidcraft.io\nDocs: https://docs.solidcraft.io\nCredits: the Pi 4 case workflow recreated from the project's README demo (docs/screenshots/demo.mp4, UI v0.22.1); claims from its README, docs and site; stars and licence from GitHub.\nAI voice (Kokoro), AI music. Animated in code; the case, the Parameters dialog, the README card and the star graphic are illustrations recreated from the project's demo and README, not the project's footage. Not affiliated with SolidCraft or Tangency Labs.\n\n#SolidCraft #CAD #OpenSource #Shorts",
+  "tags": [
+    "SolidCraft",
+    "SolidCraft CAD",
+    "free CAD",
+    "open source CAD",
+    "parametric CAD",
+    "free 3D CAD software",
+    "Raspberry Pi 4 case",
+    "Tangency Labs",
+    "3D modeling",
+    "CAD"
+  ]
+}

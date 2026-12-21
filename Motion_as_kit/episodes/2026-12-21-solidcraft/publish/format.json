@@ -1,0 +1,6 @@
+{
+ "format": "walkthrough",
+ "task": "One real task end to end: a Raspberry Pi 4 case, from an empty design to a finished part, then one edit to a named parameter (height 24 to 32 mm) and the whole timeline rebuilds.",
+ "source": "The project's own README demo (docs/screenshots/demo.mp4, UI v0.22.1, 35 s) for the step order, the captions and the dimensions (95 x 66 x 24 mm, wall 2 mm, board_w 85, board_d 56, standoffs on 58 x 49 mm); the project's docs (Introduction, Parameters guide) and site for how parameters rebuild the timeline; README, DISCLAIMER and ROADMAP for the catch.",
+ "note": "Every screen is a recreated ILLUSTRATION (tag on screen from frame 0); the 3D case is the channel's own construction from the demo's dimensions, not output of the app, and the channel did not install or run SolidCraft. No before/after, no race, no benchmark."
+}

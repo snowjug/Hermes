@@ -1,0 +1,520 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Change one number in this free CAD, and the whole model rebuilds.",
+   "start": 0.2,
+   "end": 3.47,
+   "words": [
+    {
+     "w": "Change",
+     "start": 0.2,
+     "end": 0.58
+    },
+    {
+     "w": "one",
+     "start": 0.58,
+     "end": 0.74
+    },
+    {
+     "w": "number",
+     "start": 0.74,
+     "end": 1.04
+    },
+    {
+     "w": "in",
+     "start": 1.04,
+     "end": 1.12
+    },
+    {
+     "w": "this",
+     "start": 1.12,
+     "end": 1.28
+    },
+    {
+     "w": "free",
+     "start": 1.28,
+     "end": 1.45
+    },
+    {
+     "w": "CAD,",
+     "start": 1.45,
+     "end": 1.77
+    },
+    {
+     "w": "and",
+     "start": 2.09,
+     "end": 2.18
+    },
+    {
+     "w": "the",
+     "start": 2.18,
+     "end": 2.28
+    },
+    {
+     "w": "whole",
+     "start": 2.28,
+     "end": 2.52
+    },
+    {
+     "w": "model",
+     "start": 2.52,
+     "end": 2.88
+    },
+    {
+     "w": "rebuilds.",
+     "start": 2.88,
+     "end": 3.47
+    }
+   ]
+  },
+  {
+   "text": "That's SolidCraft: open source, runs in your browser, over 22,000 GitHub stars.",
+   "start": 3.86,
+   "end": 9.55,
+   "words": [
+    {
+     "w": "That's",
+     "start": 3.86,
+     "end": 4.1
+    },
+    {
+     "w": "SolidCraft:",
+     "start": 4.1,
+     "end": 4.84,
+     "syl": [
+      [
+       4.1,
+       4.45
+      ],
+      [
+       4.45,
+       4.84
+      ]
+     ]
+    },
+    {
+     "w": "open",
+     "start": 5.23,
+     "end": 5.6
+    },
+    {
+     "w": "source,",
+     "start": 5.6,
+     "end": 6.04
+    },
+    {
+     "w": "runs",
+     "start": 6.28,
+     "end": 6.58
+    },
+    {
+     "w": "in",
+     "start": 6.58,
+     "end": 6.66
+    },
+    {
+     "w": "your",
+     "start": 6.66,
+     "end": 6.79
+    },
+    {
+     "w": "browser,",
+     "start": 6.79,
+     "end": 7.29
+    },
+    {
+     "w": "over",
+     "start": 7.6,
+     "end": 7.82
+    },
+    {
+     "w": "22,000",
+     "start": 7.82,
+     "end": 8.7,
+     "syl": [
+      [
+       7.82,
+       8.1
+      ],
+      [
+       8.1,
+       8.32
+      ],
+      [
+       8.32,
+       8.7
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 8.7,
+     "end": 9.01
+    },
+    {
+     "w": "stars.",
+     "start": 9.01,
+     "end": 9.55
+    }
+   ]
+  },
+  {
+   "text": "In its own demo: sketch, extrude, round the corners, shell it hollow.",
+   "start": 9.99,
+   "end": 13.6,
+   "words": [
+    {
+     "w": "In",
+     "start": 9.99,
+     "end": 10.12
+    },
+    {
+     "w": "its",
+     "start": 10.12,
+     "end": 10.34
+    },
+    {
+     "w": "own",
+     "start": 10.34,
+     "end": 10.52
+    },
+    {
+     "w": "demo:",
+     "start": 10.52,
+     "end": 10.92
+    },
+    {
+     "w": "sketch,",
+     "start": 11.24,
+     "end": 11.66
+    },
+    {
+     "w": "extrude,",
+     "start": 11.66,
+     "end": 12.08
+    },
+    {
+     "w": "round",
+     "start": 12.08,
+     "end": 12.26
+    },
+    {
+     "w": "the",
+     "start": 12.26,
+     "end": 12.35
+    },
+    {
+     "w": "corners,",
+     "start": 12.35,
+     "end": 12.89
+    },
+    {
+     "w": "shell",
+     "start": 12.89,
+     "end": 13.16
+    },
+    {
+     "w": "it",
+     "start": 13.16,
+     "end": 13.26
+    },
+    {
+     "w": "hollow.",
+     "start": 13.26,
+     "end": 13.6
+    }
+   ]
+  },
+  {
+   "text": "Add four standoffs, then ports, vents, even the name.",
+   "start": 14.28,
+   "end": 17.1,
+   "words": [
+    {
+     "w": "Add",
+     "start": 14.28,
+     "end": 14.48
+    },
+    {
+     "w": "four",
+     "start": 14.48,
+     "end": 14.7
+    },
+    {
+     "w": "standoffs,",
+     "start": 14.7,
+     "end": 15.29
+    },
+    {
+     "w": "then",
+     "start": 15.46,
+     "end": 15.64
+    },
+    {
+     "w": "ports,",
+     "start": 15.64,
+     "end": 16.02
+    },
+    {
+     "w": "vents,",
+     "start": 16.02,
+     "end": 16.44
+    },
+    {
+     "w": "even",
+     "start": 16.44,
+     "end": 16.68
+    },
+    {
+     "w": "the",
+     "start": 16.68,
+     "end": 16.8
+    },
+    {
+     "w": "name.",
+     "start": 16.8,
+     "end": 17.1
+    }
+   ]
+  },
+  {
+   "text": "Every step lands on a timeline.",
+   "start": 17.34,
+   "end": 19.1,
+   "words": [
+    {
+     "w": "Every",
+     "start": 17.34,
+     "end": 17.64
+    },
+    {
+     "w": "step",
+     "start": 17.64,
+     "end": 17.84
+    },
+    {
+     "w": "lands",
+     "start": 18.03,
+     "end": 18.38
+    },
+    {
+     "w": "on",
+     "start": 18.38,
+     "end": 18.48
+    },
+    {
+     "w": "a",
+     "start": 18.48,
+     "end": 18.52
+    },
+    {
+     "w": "timeline.",
+     "start": 18.52,
+     "end": 19.1
+    }
+   ]
+  },
+  {
+   "text": "Change the height from 24 to 32, and the whole timeline rebuilds.",
+   "start": 19.79,
+   "end": 23.71,
+   "words": [
+    {
+     "w": "Change",
+     "start": 19.79,
+     "end": 20.06
+    },
+    {
+     "w": "the",
+     "start": 20.06,
+     "end": 20.18
+    },
+    {
+     "w": "height",
+     "start": 20.18,
+     "end": 20.36
+    },
+    {
+     "w": "from",
+     "start": 20.52,
+     "end": 20.7
+    },
+    {
+     "w": "24",
+     "start": 20.7,
+     "end": 21.22,
+     "syl": [
+      [
+       20.7,
+       20.96
+      ],
+      [
+       20.96,
+       21.22
+      ]
+     ]
+    },
+    {
+     "w": "to",
+     "start": 21.22,
+     "end": 21.34
+    },
+    {
+     "w": "32,",
+     "start": 21.34,
+     "end": 21.86,
+     "syl": [
+      [
+       21.34,
+       21.6
+      ],
+      [
+       21.6,
+       21.86
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 22.17,
+     "end": 22.26
+    },
+    {
+     "w": "the",
+     "start": 22.26,
+     "end": 22.36
+    },
+    {
+     "w": "whole",
+     "start": 22.36,
+     "end": 22.56
+    },
+    {
+     "w": "timeline",
+     "start": 22.56,
+     "end": 23.12
+    },
+    {
+     "w": "rebuilds.",
+     "start": 23.12,
+     "end": 23.71
+    }
+   ]
+  },
+  {
+   "text": "The catch: its docs say it's early, so check results before you rely on them.",
+   "start": 24.06,
+   "end": 28.25,
+   "words": [
+    {
+     "w": "The",
+     "start": 24.06,
+     "end": 24.16
+    },
+    {
+     "w": "catch:",
+     "start": 24.16,
+     "end": 24.53
+    },
+    {
+     "w": "its",
+     "start": 24.65,
+     "end": 24.86
+    },
+    {
+     "w": "docs",
+     "start": 24.86,
+     "end": 25.2
+    },
+    {
+     "w": "say",
+     "start": 25.2,
+     "end": 25.38
+    },
+    {
+     "w": "it's",
+     "start": 25.38,
+     "end": 25.54
+    },
+    {
+     "w": "early,",
+     "start": 25.54,
+     "end": 25.84
+    },
+    {
+     "w": "so",
+     "start": 26.15,
+     "end": 26.35
+    },
+    {
+     "w": "check",
+     "start": 26.35,
+     "end": 26.57
+    },
+    {
+     "w": "results",
+     "start": 26.57,
+     "end": 27.07
+    },
+    {
+     "w": "before",
+     "start": 27.18,
+     "end": 27.44
+    },
+    {
+     "w": "you",
+     "start": 27.44,
+     "end": 27.56
+    },
+    {
+     "w": "rely",
+     "start": 27.56,
+     "end": 27.94
+    },
+    {
+     "w": "on",
+     "start": 27.94,
+     "end": 28.04
+    },
+    {
+     "w": "them.",
+     "start": 28.04,
+     "end": 28.25
+    }
+   ]
+  },
+  {
+   "text": "What would you design first?",
+   "start": 28.94,
+   "end": 30.12,
+   "words": [
+    {
+     "w": "What",
+     "start": 28.94,
+     "end": 29.06
+    },
+    {
+     "w": "would",
+     "start": 29.06,
+     "end": 29.22
+    },
+    {
+     "w": "you",
+     "start": 29.22,
+     "end": 29.34
+    },
+    {
+     "w": "design",
+     "start": 29.34,
+     "end": 29.76
+    },
+    {
+     "w": "first?",
+     "start": 29.76,
+     "end": 30.12
+    }
+   ]
+  }
+ ]
+}

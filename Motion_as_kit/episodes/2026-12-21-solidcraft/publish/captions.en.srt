@@ -1,0 +1,159 @@
+1
+00:00:00,300 --> 00:00:01,600
+Change one number.
+
+2
+00:00:01,660 --> 00:00:03,530
+24 to 32.
+
+3
+00:00:03,620 --> 00:00:05,600
+And the whole 3D model rebuilds,
+
+4
+00:00:05,690 --> 00:00:06,750
+step by step.
+
+5
+00:00:06,880 --> 00:00:09,380
+That's SolidCraft's own demo, redrawn:
+
+6
+00:00:09,500 --> 00:00:11,730
+free, open-source parametric CAD,
+
+7
+00:00:11,830 --> 00:00:13,070
+plus an honest catch.
+
+8
+00:00:13,480 --> 00:00:15,530
+The GitHub repo is from October,
+
+9
+00:00:15,640 --> 00:00:17,680
+with over 22,000 stars.
+
+10
+00:00:17,760 --> 00:00:20,390
+License: MIT or Apache 2.
+
+11
+00:00:20,700 --> 00:00:22,000
+Rewind, and the demo
+
+12
+00:00:22,020 --> 00:00:24,000
+builds a Raspberry Pi case.
+
+13
+00:00:24,020 --> 00:00:25,390
+Sketch a rectangle.
+
+14
+00:00:25,480 --> 00:00:26,360
+Extrude it.
+
+15
+00:00:26,510 --> 00:00:27,700
+Round the corners.
+
+16
+00:00:27,780 --> 00:00:28,730
+Shell it hollow.
+
+17
+00:00:29,100 --> 00:00:31,560
+Add a standoff, repeat it four times,
+
+18
+00:00:31,620 --> 00:00:33,440
+cut the ports and vents,
+
+19
+00:00:33,530 --> 00:00:35,410
+even engrave the board's name.
+
+20
+00:00:35,700 --> 00:00:38,000
+Every step lands on a timeline,
+
+21
+00:00:38,120 --> 00:00:40,830
+and every dimension can be a named number.
+
+22
+00:00:41,100 --> 00:00:42,710
+Change one, like height,
+
+23
+00:00:42,870 --> 00:00:44,660
+and the timeline rebuilds.
+
+24
+00:00:46,510 --> 00:00:47,580
+Thicker walls?
+
+25
+00:00:47,600 --> 00:00:49,740
+The site says one number rebuilds
+
+26
+00:00:49,760 --> 00:00:51,510
+every feature that uses it.
+
+27
+00:00:51,880 --> 00:00:54,270
+It also lists assemblies where joints
+
+28
+00:00:54,290 --> 00:00:56,530
+let parts move, and sheet metal
+
+29
+00:00:56,560 --> 00:00:58,620
+that unfolds into a flat pattern.
+
+30
+00:00:59,100 --> 00:01:02,200
+Export STEP, STL or 3MF,
+
+31
+00:01:02,220 --> 00:01:04,750
+or, on desktop, send it to your slicer.
+
+32
+00:01:05,100 --> 00:01:07,340
+The catch: the project's own docs
+
+33
+00:01:07,360 --> 00:01:09,240
+say SolidCraft is early.
+
+34
+00:01:09,300 --> 00:01:11,920
+Its disclaimer says results can be wrong,
+
+35
+00:01:12,020 --> 00:01:13,510
+so a qualified person
+
+36
+00:01:13,570 --> 00:01:15,590
+must check anything you rely on.
+
+37
+00:01:15,900 --> 00:01:18,890
+And CNC machining is still just a plan.
+
+38
+00:01:19,510 --> 00:01:21,440
+Free, open source, and you can
+
+39
+00:01:21,460 --> 00:01:23,770
+try it in your browser, no install.
+
+40
+00:01:23,890 --> 00:01:26,350
+Subscribe for a new tool every day.

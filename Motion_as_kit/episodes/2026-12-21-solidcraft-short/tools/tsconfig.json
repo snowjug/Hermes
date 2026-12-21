@@ -1,0 +1,12 @@
+{
+  "extends": "../../../app/tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "@engine/*": ["../../../app/src/engine/*"],
+      "@kit/*": ["../../../app/src/scenes/*"],
+      "@ep/*": ["../*"]
+    }
+  },
+  "include": ["../look.ts", "../case3d.ts", "../art.ts", "../tl.ts", "../s_common.ts", "../s_hook.ts", "../s_proof.ts", "../s_build.ts", "../cuts.ts", "../caps.ts", "../scenes/main.ts"]
+}
