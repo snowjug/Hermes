@@ -635,7 +635,7 @@ What the numbers say so far:
 - [x] Gates and independent critics on every rendered file
 - [x] **The learning loop:** retros, a playbook with confidence labels and a mistakes log with a guard per row
 - [x] Search demand from vidIQ, behind a credit budget
-- [ ] The robot posts the pinned comment and sets each Short's "Related video" (today they are manual chores)
+- [x] The robot posts each piece's pinned comment and sets each Short's "Related video" once it is public, reading both back (first done on the Rattle pair, 21 December)
 - [ ] Instagram Reels for every Short (needs a one-time sign-in)
 - [ ] Title and thumbnail tests read back into the playbook
 - [ ] Enough readings (8 or more videos per slot) to say which publish slot works best
