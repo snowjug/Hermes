@@ -61,6 +61,11 @@ class LauncherTests(unittest.TestCase):
                      "write(~/hermes-run/bin/lint_publish.py)", "write(~/hermes-run/bin/lint_format.py)", "write(~/hermes-run/bin/final_gate.sh)",  # the gates
                      "write(~/hermes-run/daily/PLAYBOOK.md)", "write(~/hermes-run/daily/MISTAKES.md)",  # rows go in through bin/mistakes.py, rules through the review
                      "write(~/hermes-run/daily/NO-CHORES)", "write(~/hermes-run/daily/NO-ANALYTICS)",  # a builder never sets the owner's kill switches
+                     # SOUND (RUNBOOK section 18): the sparse profile, its gates, the SOUND-READY marker and the replacement tools of the main agent are not a builder's to change or run
+                     "write(~/hermes-run/daily/SOUND-READY)", "write(~/hermes-run/daily/NO-REPLACE)", "write(~/hermes-run/daily/replace.json)", "write(~/hermes-run/daily/retire.json)",
+                     "write(~/hermes-run/bin/upload_piece.py)", "write(~/hermes-run/bin/studio_retire.py)", "write(~/hermes-run/bin/sound_replace.py)",
+                     "shell(python3 ~/hermes-run/bin/studio_retire.py:*)", "shell(python3 ~/hermes-run/bin/sound_replace.py:*)",
+                     "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_sparse.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_mix.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/qa_audio.py)",
                      # the rules that were there before must all still be there
                      "shell(git push)", "shell(git push:*)", "shell(pkill:*)", "shell(crontab:*)", "write(~/Tailgate/**)", "write(~/.tailgate/**)", "read(~/.tailgate/**)",
                      "write(~/Beekeeper/**)", "read(~/beekeeper-run/**)", "read(~/.ssh/**)", "write(~/hermes-run/bin/daily_supervisor.py)", "write(~/hermes-run/bin/start-pair.sh)",

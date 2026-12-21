@@ -22,7 +22,9 @@ from ytauto.pipeline import AlreadyRunning, lock_path, single_instance  # noqa: 
 ap = argparse.ArgumentParser()
 ap.add_argument("video")
 ap.add_argument("--episode")
-a = ap.parse_args()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ytid import dash_ids  # noqa: E402  (a video id may start with '-': MISTAKES M22)
+a = ap.parse_args(dash_ids(sys.argv[1:], ap))
 
 vid = re.search(r"([A-Za-z0-9_-]{11})(?:[/?&#].*)?$", a.video.strip()).group(1)
 cfg = load_config(YT / "config.yaml")

@@ -143,7 +143,7 @@ def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, 
             r.ok("short_craft (c) no dead air", f"longest silence {m['max_silence_s']} s")
         else:
             worst = max(m["silences"], key=lambda x: x[1])
-            bad("short_craft (c) no dead air", f"a silence of {m['max_silence_s']} s at {worst[0]} s (limit {SILENCE_MAX_S} s, {SILENCE_DB} dB): let music, a sound cue or the voice carry through it" + tag)
+            bad("short_craft (c) no dead air", f"a silence of {m['max_silence_s']} s at {worst[0]} s (limit {SILENCE_MAX_S} s, {SILENCE_DB} dB): let the music bed, room tone or the voice carry through it (never extra effects: RUNBOOK section 18, S6)" + tag)
 
     if craft is None:
         if strict:

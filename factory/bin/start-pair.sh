@@ -46,4 +46,10 @@ exec copilot --autopilot --yolo --no-ask-user \
   --deny-tool='write(~/hermes-run/daily/NO-ANALYTICS)' --deny-tool='write(~/hermes-run/daily/NO-CHORES)' \
   --deny-tool='write(~/hermes-run/bin/lint_publish.py)' --deny-tool='write(~/hermes-run/bin/mistakes.py)' --deny-tool='write(~/hermes-run/bin/retro.py)' \
   --deny-tool='write(~/hermes-run/bin/stats_digest.py)' --deny-tool='write(~/hermes-run/bin/studio_stats.py)' --deny-tool='write(~/hermes-run/bin/studio_chores.py)' \
+  --deny-tool='write(~/hermes-run/daily/SOUND-READY)' --deny-tool='write(~/hermes-run/daily/SOUND-REMIX.md)' --deny-tool='write(~/hermes-run/daily/DAILY-ADDENDUM-sound.md)' \
+  --deny-tool='write(~/hermes-run/daily/replace.json)' --deny-tool='write(~/hermes-run/daily/retire.json)' --deny-tool='write(~/hermes-run/daily/NO-REPLACE)' \
+  --deny-tool='write(~/hermes-run/bin/upload_piece.py)' --deny-tool='write(~/hermes-run/bin/studio_retire.py)' --deny-tool='write(~/hermes-run/bin/sound_replace.py)' \
+  --deny-tool='shell(python3 ~/hermes-run/bin/studio_retire.py:*)' --deny-tool='shell(~/hermes-run/bin/studio_retire.py:*)' --deny-tool='shell(python3 ~/hermes-run/bin/sound_replace.py:*)' --deny-tool='shell(~/hermes-run/bin/sound_replace.py:*)' \
+  --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_sparse.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_mix.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/qa_audio.py)' \
+  --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/cues_lib.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_catalog.json)' \
   -i "$PROMPT"

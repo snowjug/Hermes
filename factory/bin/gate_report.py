@@ -168,6 +168,9 @@ def cmd_assemble(a) -> int:
     }
     if craft_ran:
         doc["short_craft"] = {"pass": craft_pass, "fails": craft.get("fails", []), "warns": craft.get("warns", []), "measured": craft.get("measured")}
+    snd_checks = aj.get("checks", {})  # RUNBOOK section 18: the two sound gates of qa_audio.py, named on their own in gates.json
+    if audio_ran and ("sfx_density" in snd_checks or "voice>sfx" in snd_checks):
+        doc["sound"] = {"sfx_density": snd_checks.get("sfx_density"), "voice>sfx": snd_checks.get("voice>sfx"), "measured": aj.get("sound")}
     (ep / "out" / "gates.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
 
     def row(name, passed, ran, text):
@@ -189,6 +192,17 @@ def cmd_assemble(a) -> int:
         print(f"      FAIL {x}")
     if audio_ran and aj.get("checks", {}).get("voice>music") == "SKIP":
         print("      note: voice>music was not measured (no out/stems: sfx_mix.py writes them next to the mix); re-run the gate once they exist")
+    sd = aj.get("sound") or {}
+    for gate, text in (("sfx_density", lambda d: (f"{d['hits']} hits = {d['hits_per_min']:g} a minute ({d['kind']}), at most {d['max_in_window']} in {d['window_s']:g} s, {d['textures']} textures, "
+                                                  f"micro sounds {100 * d['micro_share']:.0f} %") if d else "no cue list measured"),
+                       ("voice>sfx", lambda d: (f"effects {d['median']:.1f} dB under the voice (median), {d['p10']:.1f} dB (10th percentile)" if d and d.get("median") is not None
+                                               else "no effect audible under the voice" if d else "not measured"))):
+        st = aj.get("checks", {}).get(gate) if audio_ran else None
+        if st is None and audio_ran:
+            print(f"  {gate:<14}NOT RUN  qa_audio.py of this kit version has no such check (RUNBOOK section 18)")
+        elif st is not None:
+            d = sd.get("sfx_density") if gate == "sfx_density" else sd.get("voice_over_sfx")
+            row(gate, st == "PASS", st in ("PASS", "FAIL"), text(d) + ("" if st != "SKIP" else " (skipped: no episode folder / stems)"))
     row("check_video", video_pass, video_ran, ("no black or error frames, streams as long as each other" if video_pass else f"{len(problems)} problem(s)") if video_ran else "did not run (no final.mp4)")
     for x in problems:
         print(f"      {x}")

@@ -884,7 +884,9 @@ def main():
     ap.add_argument("--reset", metavar="VIDEO_ID", help="forget the failed attempts of a piece")
     ap.add_argument("--json", action="store_true", help="(accepted: the output is always JSON lines)")
     ap.add_argument("--now", help="test clock (ISO time)")
-    args = ap.parse_args()
+    sys.path.insert(0, str(BIN))
+    from ytid import dash_ids  # a video id may start with '-': MISTAKES M22
+    args = ap.parse_args(dash_ids(sys.argv[1:], ap))
     now = parse_iso(args.now) if args.now else now_utc()
     if args.due:
         return cmd_due(args, now)

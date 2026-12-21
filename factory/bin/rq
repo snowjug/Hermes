@@ -87,6 +87,9 @@ def cmd_list(_):
 
 def cmd_show(a):
     j = load(a.episode)
+    if a.json:  # machine-readable: ONLY the job's JSON (null when there is none); the plain form appends a '--- log tail' block (MISTAKES M21)
+        print(json.dumps(j, indent=1))
+        return
     print(json.dumps(j, indent=1) if j else "no job")
     lg = LOGS / f"{a.episode}.log"
     if lg.exists(): print("--- log tail"); print("".join(lg.read_text().splitlines(True)[-12:]))
@@ -310,7 +313,7 @@ def main():
     p.add_argument("--crf"); p.add_argument("--preset"); p.add_argument("--tune"); p.add_argument("--part-sec", dest="part_sec"); p.add_argument("--workers"); p.add_argument("--to")
     p.add_argument("--adopt", action="store_true"); p.add_argument("--redo"); p.add_argument("--label"); p.set_defaults(f=cmd_add)
     sub.add_parser("list").set_defaults(f=cmd_list)
-    p = sub.add_parser("show"); p.add_argument("episode"); p.set_defaults(f=cmd_show)
+    p = sub.add_parser("show"); p.add_argument("episode"); p.add_argument("--json", action="store_true", help="print only the job's JSON, no log tail"); p.set_defaults(f=cmd_show)
     p = sub.add_parser("cancel"); p.add_argument("episode"); p.set_defaults(f=cmd_cancel)
     sub.add_parser("pause").set_defaults(f=lambda a: (Q.mkdir(parents=True, exist_ok=True), (Q / "PAUSE").write_text(now()), print("paused")))
     sub.add_parser("resume").set_defaults(f=lambda a: ((Q / "PAUSE").unlink(missing_ok=True), print("resumed")))

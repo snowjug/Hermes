@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""upload_piece.py <episode-folder> --at "YYYY-MM-DD HH:MM" [--video-url URL] [--dry-run] [--hold]
+"""upload_piece.py <episode-folder> --at "YYYY-MM-DD HH:MM" [--video-url URL] [--dry-run] [--hold] [--replace-of JOB]
 
 The producer's one-stop upload of ONE finished piece (run it only for pieces that passed their gates):
+  0. SOUND (RUNBOOK section 18): refuses an unheld upload (exit 7) until ~/hermes-run/daily/SOUND-READY exists; after that it refuses (exit 8) a piece whose out/gates.json is missing, older than
+     out/final.mp4, or lacks PASS for the `sfx_density` and `voice>sfx` gates, or whose out/sound_report.json is not the sparse profile's. --dry-run and --hold only print a NOTE.
   1. checks out/final.mp4, publish/metadata.json (and publish/thumbnail.jpg for a video); runs lint_publish.py and lint_format.py when they exist (FAIL aborts);
   2. for a Short: replaces the literal {{VIDEO_URL}} in the description with --video-url (written to publish/metadata.upload.json, the source metadata is untouched);
   3. refuses to add when a ytauto job with the same title already exists (never upload twice);
@@ -14,8 +16,10 @@ import argparse, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 YT = Path.home() / "hermes-run/Hermes/yt-automation"
-KIT = Path.home() / "hermes-run/Hermes/Motion_as_kit"
-CLI = str(YT / ".venv/bin/ytauto")
+KIT = Path(os.environ.get("UPLOAD_KIT") or (Path.home() / "hermes-run/Hermes/Motion_as_kit"))  # UPLOAD_KIT: tests
+CLI = os.environ.get("UPLOAD_CLI") or str(YT / ".venv/bin/ytauto")  # UPLOAD_CLI: tests
+HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
+SOUND_READY = HOME / "daily/SOUND-READY"  # RUNBOOK section 18: no upload until the sparse sound profile and its gates exist
 
 def run(cmd, timeout=1800, check=False):
     p = subprocess.run(cmd, cwd=YT, capture_output=True, text=True, timeout=timeout)
@@ -27,7 +31,19 @@ def run(cmd, timeout=1800, check=False):
 ap = argparse.ArgumentParser()
 ap.add_argument("episode"); ap.add_argument("--at", required=True); ap.add_argument("--video-url")
 ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--hold", action="store_true")
+ap.add_argument("--replace-of", metavar="JOB", help="the ytauto job this upload REPLACES (the sound re-mix of a scheduled piece, bin/sound_replace.py): the one job allowed to carry the same title")
 a = ap.parse_args()
+
+# the SOUND hold (RUNBOOK section 18): a ytauto job that is not held is uploaded by the 10-minute tick, so the add itself must wait
+if not SOUND_READY.exists():
+    hold_msg = (f"HOLD: {SOUND_READY} does not exist yet: the sparse sound profile and its gates (RUNBOOK section 18) are still being built. "
+                "Do not upload: write `pair_status.py --log \"waiting for SOUND-READY\"`, keep working on everything else and re-check every 15 minutes; "
+                "when the file exists, re-sound your pair with the profile, re-run bin/final_gate.sh and upload then.")
+    if a.dry_run or a.hold:
+        print("NOTE: " + hold_msg + " (a real, unheld upload is refused)")
+    else:
+        print(hold_msg, file=sys.stderr)
+        sys.exit(7)
 
 ep = KIT / "episodes" / a.episode.strip("/").split("/")[-1]
 final = ep / "out/final.mp4"
@@ -37,6 +53,42 @@ short = ep.name.endswith("-short")
 for f in (final, meta):
     if not f.exists(): sys.exit(f"missing {f}")
 if not short and not thumb.exists(): sys.exit(f"a video needs {thumb}")
+
+def sound_gate_problem():
+    """RUNBOOK section 18: after SOUND-READY a piece goes up only with the sound gates of ITS current mix (out/gates.json written after out/final.mp4, sfx_density and voice>sfx PASS, mixed with the sparse profile)."""
+    g, rep = ep / "out/gates.json", ep / "out/sound_report.json"
+    if not g.exists():
+        return "out/gates.json is missing: run bin/final_gate.sh <episode> < /dev/null first (RUNBOOK section 9)"
+    try:
+        gj = json.loads(g.read_text(encoding="utf-8"))
+    except ValueError:
+        return "out/gates.json is unreadable: re-run bin/final_gate.sh"
+    if g.stat().st_mtime + 1 < final.stat().st_mtime:
+        return "out/gates.json is older than out/final.mp4: re-run bin/final_gate.sh on the file you upload"
+    s = gj.get("sound")
+    if not s:
+        return "out/gates.json has no `sound` block (sfx_density, voice>sfx): re-run bin/final_gate.sh, its qa_audio.py now measures the sound (RUNBOOK section 18)"
+    bad = [f"{k}={s.get(k)}" for k in ("sfx_density", "voice>sfx") if s.get(k) != "PASS"]
+    if bad:
+        return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
+    if not rep.exists():
+        return "out/sound_report.json is missing: the mix was not made by the sparse analysis/sfx_mix.py (RUNBOOK section 18)"
+    try:
+        profile = json.loads(rep.read_text(encoding="utf-8")).get("profile")
+    except ValueError:
+        profile = None
+    if profile != "sparse":
+        return f"out/sound_report.json says the profile was {profile!r}: SFX_PROFILE=dense is never for an upload (RUNBOOK section 18)"
+    return None
+
+if SOUND_READY.exists():
+    problem = sound_gate_problem()
+    if problem:
+        if a.dry_run:
+            print("NOTE: " + problem + " (a real upload is refused)")
+        else:
+            print("SOUND GATE: " + problem, file=sys.stderr)
+            sys.exit(8)
 
 # 60-minute lead
 import datetime as dt
@@ -73,7 +125,8 @@ if "{{" in json.dumps(md): sys.exit("unfilled {{placeholder}} left in metadata")
 title = md["title"]
 
 rc, out = run([CLI, "status", "--all"])
-if title in out:
+same_title = [ln.split()[0] for ln in out.splitlines() if title in ln and re.match(r"^\d{8}-[0-9a-f]{6}\s", ln.strip())]
+if title in out and not (a.replace_of and same_title and set(same_title) == {a.replace_of}):
     sys.exit(f"a ytauto job with this title already exists (never upload twice):\n{out[-800:]}")
 
 cmd = [CLI, "add", str(final), "--metadata", str(use), "--altered-content", "--visibility", "public", "--at", a.at]
@@ -105,7 +158,7 @@ summary = {"job": job, "url": url, "status": state.group(1) if state else "?", "
 vid = re.search(r"([A-Za-z0-9_-]{11})$", url or "")
 if vid:
     rc, out = run(["xvfb-run", "-a", str(YT / ".venv/bin/python"), str(Path(__file__).with_name("studio_schedule.py")),
-                   vid.group(1), "--expect", a.at], timeout=600)
+                   "--expect", a.at, "--", vid.group(1)], timeout=600)  # '--': a video id may start with '-' (MISTAKES M22)
     line = next((l for l in reversed(out.splitlines()) if l.startswith("{")), "")
     try:
         summary["studio_schedule"] = json.loads(line)
