@@ -1,0 +1,7 @@
+Which function in your own code would you most want a compiler to make you prove first? Tell me below.
+
+Facts as of 20 and 21 Dec 2026 (README and docs; stars and dates from its GitHub page): Rattle is a Rust-like, dependently-typed language from Anthropic, Apache-2.0, with 23,563 GitHub stars at 13:01 UTC, 2 days and 21 hours after it was created on 17 Dec 2026 (the basis of the video's "over 23,000 stars in under three days"; it kept climbing: 26,262 at 03:16 UTC on 21 Dec 2026, when the repo was 3 days and 12 hours old). The README calls it a "Research preview. Not maintained and not accepting contributions.", says it is not security audited and asks "Please do not use either for production use cases." Builds made with rattle build --unproved (or proved = False in a rule) skip the proofs, and the project says it makes no guarantees for them; its threat model adds that you still need to review the contracts and specifications. The function in the video is plain Rattle; the Rust dialect, which starts without proofs, still panics on out-of-bounds indices (guide, "Starting without proofs"). We did not build or run it: the code marked FROM THE README, the quotes and the ray-traced room are the project's own; the BEFORE panel, the crash message, the refusal screen, the compiler card's terminal, the zlib bars and the diagrams are our labelled illustrations.
+
+Repo: https://github.com/anthropics/rattle  (the guide: rattle/docs/GUIDE.md, the threat model: rattle/docs/THREAT_MODEL.md)
+
+Not affiliated with Anthropic.

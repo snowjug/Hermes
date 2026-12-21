@@ -1,0 +1,10 @@
+Which function in your own code would you make a compiler PROVE before it builds? Name it below.
+
+Watch it twice: the MOVED stamp on the first ticket makes sense once you have seen the last one.
+
+Full breakdown on this channel: "Anthropic's Rattle: Out of Bounds? This Free Language Won't Build It".
+
+Facts as of 20 and 21 Dec 2026 (stars, dates and the commit count are GitHub's data; the rest is the README and the guide): Rattle is Anthropic's free, open-source (Apache-2.0), Rust-like language, with 23,563 GitHub stars at 13:01 UTC, 2 days and 21 hours after the repo was created on 17 Dec 2026 (the basis of the Short's "over 23,000 stars in under three days"; it kept climbing: 26,262 at 03:16 UTC on 21 Dec 2026, when the repo was 3 days and 12 hours old). Its README calls it a "Research preview. Not maintained and not accepting contributions." and says it is not security audited, and it asks that neither Rattle nor its proof assistant AnTT be used for production ("Please do not use either for production use cases"). Builds made with rattle build --unproved (or proved = False in a rule) skip the proofs, and the project says it makes no guarantees for them. The function in the Short is plain Rattle, whose unsafe body is verified in a verified build (rattle/README.md); the Rust dialect, which starts without proofs, still panics on out-of-bounds indices (guide, "Starting without proofs"). We did not build or run Rattle: the code marked FROM THE README is the project's own, shortened or reflowed for the screen; the counter, the crash ticket, the ruler and gate diagrams, the refusal ticket and the proved ticket are our labelled illustrations.
+
+Repo: github.com/anthropics/rattle (the guide: rattle/docs/GUIDE.md, the threat model: rattle/docs/THREAT_MODEL.md)
+Not affiliated with Anthropic.

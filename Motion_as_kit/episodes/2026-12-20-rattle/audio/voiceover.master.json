@@ -1,0 +1,43 @@
+{
+ "opts": {
+  "hp": 80.0,
+  "presence_db": 1.5,
+  "presence_hz": 4000.0,
+  "presence_q": 0.8,
+  "deess": 1.2,
+  "deess_lo": 5000.0,
+  "deess_hi": 8000.0,
+  "deess_pct": 90.0,
+  "ratio": 3.0,
+  "threshold_pct": 65.0,
+  "knee_db": 8.0,
+  "attack_ms": 6.0,
+  "release_ms": 140.0,
+  "lookahead_ms": 4.0,
+  "makeup_db": 0.0,
+  "ceiling_dbtp": -1.5,
+  "fade_ms": 8.0
+ },
+ "src_sha1": "a450642cb23b756cdfeb0ce834f4c080a4ba9695",
+ "out_sha1": "7dca7882245fa42b9c8b283a485762b12f1ac19a",
+ "stats": {
+  "before": {
+   "rms_db": -18.85,
+   "peak_db": -1.01,
+   "true_peak_db": -0.75
+  },
+  "after": {
+   "rms_db": -18.85,
+   "peak_db": -1.79,
+   "true_peak_db": -1.75
+  },
+  "compressor": {
+   "threshold_db": -19.5,
+   "gr_max_db": 7.2,
+   "gr_mean_db": 1.8
+  },
+  "deess_gr_db": 7.2,
+  "limiter_samples": 20596,
+  "limiter_gr_db": 0.7
+ }
+}

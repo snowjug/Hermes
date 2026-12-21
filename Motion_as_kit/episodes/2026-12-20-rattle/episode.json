@@ -1,0 +1,100 @@
+{
+ "fmt": "main",
+ "theme": "slate",
+ "title": "Rattle",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_puck",
+  "speed": 1.06,
+  "lead": 0.3,
+  "line_gap": 0.36,
+  "sentence_gap": 0.2,
+  "tail": 2.0,
+  "master": {
+   "presence_db": 1.5,
+   "deess": 1.2
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.3,
+   "max_gap": 1.0,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "documentary-lite",
+  "bpm": 88,
+  "key": "A major",
+  "seed": 1220,
+  "downbeat_offset": 0.3,
+  "form": [
+   {
+    "name": "intro",
+    "bars": 3,
+    "intensity": [
+     0.25,
+     0.5
+    ]
+   },
+   {
+    "name": "drop",
+    "bars": 2,
+    "intensity": 0.8
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 0.95
+   },
+   {
+    "name": "break",
+    "bars": 3,
+    "intensity": 0.4
+   },
+   {
+    "name": "drop",
+    "bars": 3,
+    "intensity": 0.85
+   },
+   {
+    "name": "drop2",
+    "bars": 4,
+    "intensity": 1.0
+   },
+   {
+    "name": "drop",
+    "bars": 4,
+    "intensity": 0.9
+   },
+   {
+    "name": "drop2",
+    "bars": 3,
+    "intensity": 1.0
+   },
+   {
+    "name": "break",
+    "bars": 6,
+    "intensity": 0.38
+   },
+   {
+    "name": "drop2",
+    "bars": 2,
+    "intensity": 0.95
+   },
+   {
+    "name": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.6,
+     0.15
+    ]
+   }
+  ],
+  "file": "music_raw.wav",
+  "db": -12.5,
+  "duck": 7,
+  "fade_in": 0.1,
+  "fade_out": 0.8,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

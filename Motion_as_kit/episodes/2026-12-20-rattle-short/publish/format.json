@@ -1,0 +1,76 @@
+{
+ "format": "transformation",
+ "input": "the same accessor function and the same call with index 7 on a list of three items (shown as printed tickets: a function-call receipt per story beat)",
+ "before": "recreated",
+ "before_source": "A typical run-time bounds-check crash, recreated as an ILLUSTRATION (a red crash message and a CRASHED stamp on the ticket). Basis: the project's own guide says that in Rattle's Rust dialect 'overflows and out of bounds indices panic'; the message text is illustrated, not measured; no named product is criticised.",
+ "after_source": "The project's own README ('this accessor of a Vec has no bounds check, since each caller proves that the index is in bounds'; the real file is rattle/third_party/nomicon/tests/programs/vec/vec/src/lib.rt) and its guide rattle/docs/GUIDE.md ('Each verified caller must prove P. Nothing checks it at run time.'; 'the build fails unless every proof checks'). The build-refusal screen (goal: 7 is not below 3) is a CONSTRUCTED EXAMPLE that follows those documented rules, labelled on screen; it is not real compiler output.",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.2,
+   "text": "WHERE DID THE BOUNDS CHECK GO? (typed from 0.2 s) + RUN-TIME BOUNDS CHECKS PER CALL: TYPICAL ACCESSOR 1 to Vec::at (README) 0 (counter rolls 1.1-1.5 s, struck through and stamped MOVED at 1.6 s)"
+  },
+  "proof": {
+   "at": 14.6,
+   "licence": "Apache-2.0",
+   "stars": "23,563 (20 Dec 2026)"
+  },
+  "intuition": {
+   "at": 10.45,
+   "what": "a ruler of cells a b c with a proof zone 'index below 3' and a gate (constructed example): index 0, 1 and 2 tick green and pass the gate, index 7 is stopped at it (NO PROOF); BEFORE, the same pointer runs off the end of the list and crashes (illustration)"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "So where did the bounds check go? Into the proof. (the loop re-asks the hook); the pinned comment asks which function you would want proved first"
+  },
+  "measured": {
+   "checked_utc": "2026-12-20T21:59:02Z",
+   "file": "out/final.mp4",
+   "size_bytes": 76089274,
+   "duration_s": 29.8,
+   "cuts": 21,
+   "cut_times": [
+    1.45,
+    1.75,
+    2.3,
+    4.35,
+    4.85,
+    5.9,
+    7.85,
+    9.9,
+    10.65,
+    12.1,
+    13.85,
+    14.2,
+    14.7,
+    16.7,
+    18.3,
+    20.5,
+    21.9,
+    23.7,
+    24.0,
+    24.7,
+    27.35
+   ],
+   "max_gap_s": 1.95,
+   "longest_gap": [
+    27.85,
+    29.8
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

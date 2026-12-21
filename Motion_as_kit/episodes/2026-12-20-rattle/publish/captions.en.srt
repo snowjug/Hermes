@@ -1,0 +1,187 @@
+1
+00:00:00,300 --> 00:00:02,530
+Ask a program for item seven in a list of
+
+2
+00:00:02,550 --> 00:00:03,080
+three.
+
+3
+00:00:03,710 --> 00:00:05,540
+In many languages, it finds out while it
+
+4
+00:00:05,560 --> 00:00:07,440
+runs. Then it crashes.
+
+5
+00:00:07,800 --> 00:00:08,660
+Now the same function,
+
+6
+00:00:08,680 --> 00:00:09,430
+in Rattle.
+
+7
+00:00:09,840 --> 00:00:11,100
+No bounds check at all.
+
+8
+00:00:11,220 --> 00:00:12,960
+The build won't pass until you prove the
+
+9
+00:00:12,980 --> 00:00:14,330
+index is in range.
+
+10
+00:00:14,620 --> 00:00:16,730
+This is Rattle, an Anthropic research
+
+11
+00:00:16,750 --> 00:00:19,280
+preview: a free, Rust-like language with
+
+12
+00:00:19,300 --> 00:00:22,160
+over 23,000 GitHub stars in under three
+
+13
+00:00:22,180 --> 00:00:22,810
+days.
+
+14
+00:00:23,480 --> 00:00:24,720
+Its README says why:
+
+15
+00:00:24,740 --> 00:00:27,660
+verification becomes critical when LLMs
+
+16
+00:00:27,680 --> 00:00:28,720
+write most code.
+
+17
+00:00:29,620 --> 00:00:31,250
+A function can carry a contract.
+
+18
+00:00:31,440 --> 00:00:33,220
+The compiler turns it into proofs,
+
+19
+00:00:33,240 --> 00:00:35,560
+and verified backends carry those down to
+
+20
+00:00:35,580 --> 00:00:37,080
+the executable's bytes.
+
+21
+00:00:37,780 --> 00:00:38,400
+Here's the trick:
+
+22
+00:00:38,420 --> 00:00:39,930
+the check doesn't disappear.
+
+23
+00:00:40,060 --> 00:00:41,960
+It moves, from run time to a proof for
+
+24
+00:00:41,980 --> 00:00:42,810
+every input.
+
+25
+00:00:43,250 --> 00:00:45,940
+Overflow, zero divisors, bad indexes,
+
+26
+00:00:45,960 --> 00:00:47,920
+bad casts: each becomes a proof
+
+27
+00:00:47,940 --> 00:00:48,730
+obligation.
+
+28
+00:00:49,310 --> 00:00:51,220
+A compiler whose whole correctness theorem
+
+29
+00:00:51,240 --> 00:00:52,210
+is one line.
+
+30
+00:00:52,800 --> 00:00:55,380
+A zlib that, in its preliminary benchmark,
+
+31
+00:00:55,400 --> 00:00:58,660
+decompresses about 1.5 times faster than
+
+32
+00:00:58,680 --> 00:00:59,630
+libdeflate.
+
+33
+00:01:00,300 --> 00:01:02,320
+A ray tracer, proved against the rendering
+
+34
+00:01:02,340 --> 00:01:04,590
+equation. This room is its output.
+
+35
+00:01:05,070 --> 00:01:08,050
+Even Linux and Doom run on its x86 model.
+
+36
+00:01:08,460 --> 00:01:09,940
+The catch: research preview,
+
+37
+00:01:09,960 --> 00:01:12,240
+not maintained, not security audited.
+
+38
+00:01:12,570 --> 00:01:14,020
+Its proofs trust a tested,
+
+39
+00:01:14,040 --> 00:01:16,870
+not proved, model of x86 and Linux,
+
+40
+00:01:16,890 --> 00:01:18,270
+and a trusted front end.
+
+41
+00:01:18,710 --> 00:01:21,140
+It needs x86-64 Linux and a
+
+42
+00:01:21,160 --> 00:01:23,740
+four-to-six-hour build. Its README says:
+
+43
+00:01:23,760 --> 00:01:25,110
+don't use it in production.
+
+44
+00:01:25,520 --> 00:01:27,390
+So item seven in a list of three?
+
+45
+00:01:27,600 --> 00:01:29,090
+Rattle says: prove it first.
+
+46
+00:01:29,600 --> 00:01:30,790
+That's today's tool.
+
+47
+00:01:30,860 --> 00:01:32,700
+Subscribe for a new tool every day.

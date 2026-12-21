@@ -1,0 +1,46 @@
+{
+ "fmt": "short",
+ "theme": "thermal",
+ "title": "Rattle Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_sky",
+  "speed": 1.08,
+  "lead": 0.2,
+  "line_gap": 0.2,
+  "sentence_gap": 0.12,
+  "tail": 2.25,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.12,
+   "max_gap": 0.6,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "glitch-idm",
+  "bpm": 150,
+  "key": "G# phrygian",
+  "seed": 1221,
+  "downbeat_offset": 0.2,
+  "file": "music_raw.wav",
+  "db": -8,
+  "duck": 8,
+  "fade_in": 0.01,
+  "fade_out": 0.01,
+  "voice_dip": 5,
+  "carve": 4,
+  "tail": 0.792,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {"name": "hook", "kind": "drop", "bars": 2, "intensity": [0.5, 0.6], "elements": {"bass": false}},
+   {"name": "build", "kind": "build", "bars": 4, "intensity": [0.45, 0.9]},
+   {"name": "after", "kind": "drop", "bars": 2, "intensity": 1.0},
+   {"name": "refused", "kind": "breakdown", "bars": 1, "intensity": 0.6, "elements": {"fx": false, "drums": false}},
+   {"name": "proof beat", "kind": "drop2", "bars": 5, "intensity": 1.0, "riser": 0},
+   {"name": "the catch", "kind": "breakdown", "bars": 2, "intensity": 0.35},
+   {"name": "answer", "kind": "drop2", "bars": 1, "intensity": 1.0},
+   {"name": "outro", "kind": "outro", "bars": "rest", "intensity": [0.55, 0.2]}
+  ]
+ }
+}

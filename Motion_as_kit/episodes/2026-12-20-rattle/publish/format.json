@@ -1,0 +1,7 @@
+{
+ "format": "transformation",
+ "input": "ONE accessor function (read item `index` of a list) called with index 7 on a list of three items",
+ "before": "recreated",
+ "before_source": "A typical accessor with a run-time bounds check, recreated as an ILLUSTRATION: the same body as the README's Vec::at plus an `if index >= self.len { panic }` line. Basis: the project's own guide says that in Rattle's Rust dialect 'overflows and out of bounds indices panic', and in many languages an out-of-range index is only found while the program runs. The crash text is a typical panic message, illustrated, not measured; no named product is criticised.",
+ "after_source": "The project's own README ('this accessor of a Vec has no bounds check, since each caller proves that the index is in bounds'; the real file is rattle/third_party/nomicon/tests/programs/vec/vec/src/lib.rt) and its guide rattle/docs/GUIDE.md ('Each verified caller must prove P. Nothing checks it at run time.'; 'the build fails unless every proof checks'). The build-refusal screen (goal 7 < 3) is a CONSTRUCTED EXAMPLE that follows those documented rules, labelled on screen; it is not real compiler output."
+}

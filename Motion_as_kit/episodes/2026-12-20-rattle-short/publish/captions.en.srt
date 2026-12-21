@@ -1,0 +1,63 @@
+1
+00:00:00,200 --> 00:00:01,760
+Where did the bounds check go?
+
+2
+00:00:01,780 --> 00:00:04,250
+This function reads one item from a list.
+
+3
+00:00:04,320 --> 00:00:05,730
+Look: no bounds check.
+
+4
+00:00:05,800 --> 00:00:08,320
+In many languages, a bad index crashes the
+
+5
+00:00:08,340 --> 00:00:09,690
+program while it runs.
+
+6
+00:00:09,800 --> 00:00:11,940
+Here, each caller must prove the index is
+
+7
+00:00:11,960 --> 00:00:12,810
+in range.
+
+8
+00:00:13,000 --> 00:00:14,580
+No proof, no build.
+
+9
+00:00:14,600 --> 00:00:15,880
+It's Rattle, a free,
+
+10
+00:00:15,900 --> 00:00:18,260
+open-source Anthropic research preview.
+
+11
+00:00:18,280 --> 00:00:21,020
+Over 23,000 GitHub stars in under three
+
+12
+00:00:21,040 --> 00:00:21,690
+days.
+
+13
+00:00:21,800 --> 00:00:23,810
+The catch: its README says don't use it in
+
+14
+00:00:23,830 --> 00:00:24,580
+production.
+
+15
+00:00:24,600 --> 00:00:26,490
+So where did the bounds check go?
+
+16
+00:00:26,510 --> 00:00:27,560
+Into the proof.

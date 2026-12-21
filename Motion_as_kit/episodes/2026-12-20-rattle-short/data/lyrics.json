@@ -1,0 +1,495 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Where did the bounds check go?",
+   "start": 0.2,
+   "end": 1.66,
+   "words": [
+    {
+     "w": "Where",
+     "start": 0.2,
+     "end": 0.42
+    },
+    {
+     "w": "did",
+     "start": 0.42,
+     "end": 0.56
+    },
+    {
+     "w": "the",
+     "start": 0.56,
+     "end": 0.65
+    },
+    {
+     "w": "bounds",
+     "start": 0.65,
+     "end": 1.06
+    },
+    {
+     "w": "check",
+     "start": 1.06,
+     "end": 1.22
+    },
+    {
+     "w": "go?",
+     "start": 1.32,
+     "end": 1.66
+    }
+   ]
+  },
+  {
+   "text": "This function reads one item from a list. Look: no bounds check.",
+   "start": 1.78,
+   "end": 5.48,
+   "words": [
+    {
+     "w": "This",
+     "start": 1.78,
+     "end": 2.02
+    },
+    {
+     "w": "function",
+     "start": 2.02,
+     "end": 2.61
+    },
+    {
+     "w": "reads",
+     "start": 2.61,
+     "end": 3.06
+    },
+    {
+     "w": "one",
+     "start": 3.06,
+     "end": 3.28
+    },
+    {
+     "w": "item",
+     "start": 3.28,
+     "end": 3.54
+    },
+    {
+     "w": "from",
+     "start": 3.54,
+     "end": 3.7
+    },
+    {
+     "w": "a",
+     "start": 3.7,
+     "end": 3.78
+    },
+    {
+     "w": "list.",
+     "start": 3.78,
+     "end": 4.0
+    },
+    {
+     "w": "Look:",
+     "start": 4.32,
+     "end": 4.52
+    },
+    {
+     "w": "no",
+     "start": 4.72,
+     "end": 4.92
+    },
+    {
+     "w": "bounds",
+     "start": 4.92,
+     "end": 5.24
+    },
+    {
+     "w": "check.",
+     "start": 5.24,
+     "end": 5.48
+    }
+   ]
+  },
+  {
+   "text": "In many languages, a bad index crashes the program while it runs.",
+   "start": 5.8,
+   "end": 9.44,
+   "words": [
+    {
+     "w": "In",
+     "start": 5.8,
+     "end": 5.94
+    },
+    {
+     "w": "many",
+     "start": 5.94,
+     "end": 6.18
+    },
+    {
+     "w": "languages,",
+     "start": 6.18,
+     "end": 6.81
+    },
+    {
+     "w": "a",
+     "start": 7.02,
+     "end": 7.12
+    },
+    {
+     "w": "bad",
+     "start": 7.12,
+     "end": 7.42
+    },
+    {
+     "w": "index",
+     "start": 7.42,
+     "end": 7.68
+    },
+    {
+     "w": "crashes",
+     "start": 7.82,
+     "end": 8.22
+    },
+    {
+     "w": "the",
+     "start": 8.22,
+     "end": 8.34
+    },
+    {
+     "w": "program",
+     "start": 8.34,
+     "end": 8.76
+    },
+    {
+     "w": "while",
+     "start": 8.76,
+     "end": 8.92
+    },
+    {
+     "w": "it",
+     "start": 8.92,
+     "end": 8.98
+    },
+    {
+     "w": "runs.",
+     "start": 8.98,
+     "end": 9.44
+    }
+   ]
+  },
+  {
+   "text": "Here, each caller must prove the index is in range.",
+   "start": 9.8,
+   "end": 12.56,
+   "words": [
+    {
+     "w": "Here,",
+     "start": 9.8,
+     "end": 10.1
+    },
+    {
+     "w": "each",
+     "start": 10.25,
+     "end": 10.5
+    },
+    {
+     "w": "caller",
+     "start": 10.5,
+     "end": 10.84
+    },
+    {
+     "w": "must",
+     "start": 10.84,
+     "end": 11.08
+    },
+    {
+     "w": "prove",
+     "start": 11.08,
+     "end": 11.32
+    },
+    {
+     "w": "the",
+     "start": 11.32,
+     "end": 11.46
+    },
+    {
+     "w": "index",
+     "start": 11.46,
+     "end": 11.66
+    },
+    {
+     "w": "is",
+     "start": 11.78,
+     "end": 11.96
+    },
+    {
+     "w": "in",
+     "start": 11.96,
+     "end": 12.08
+    },
+    {
+     "w": "range.",
+     "start": 12.08,
+     "end": 12.56
+    }
+   ]
+  },
+  {
+   "text": "No proof, no build.",
+   "start": 13.0,
+   "end": 14.35,
+   "words": [
+    {
+     "w": "No",
+     "start": 13.0,
+     "end": 13.31
+    },
+    {
+     "w": "proof,",
+     "start": 13.31,
+     "end": 13.67
+    },
+    {
+     "w": "no",
+     "start": 13.67,
+     "end": 13.94
+    },
+    {
+     "w": "build.",
+     "start": 13.94,
+     "end": 14.35
+    }
+   ]
+  },
+  {
+   "text": "It's Rattle, a free, open-source Anthropic research preview. Over 23,000 GitHub stars in under three days.",
+   "start": 14.6,
+   "end": 21.44,
+   "words": [
+    {
+     "w": "It's",
+     "start": 14.6,
+     "end": 14.8
+    },
+    {
+     "w": "Rattle,",
+     "start": 14.8,
+     "end": 15.18
+    },
+    {
+     "w": "a",
+     "start": 15.3,
+     "end": 15.44
+    },
+    {
+     "w": "free,",
+     "start": 15.44,
+     "end": 15.79
+    },
+    {
+     "w": "open-source",
+     "start": 15.9,
+     "end": 16.57,
+     "syl": [
+      [
+       15.9,
+       16.24
+      ],
+      [
+       16.24,
+       16.57
+      ]
+     ]
+    },
+    {
+     "w": "Anthropic",
+     "start": 16.57,
+     "end": 17.1
+    },
+    {
+     "w": "research",
+     "start": 17.1,
+     "end": 17.55
+    },
+    {
+     "w": "preview.",
+     "start": 17.55,
+     "end": 18.04
+    },
+    {
+     "w": "Over",
+     "start": 18.28,
+     "end": 18.53
+    },
+    {
+     "w": "23,000",
+     "start": 18.53,
+     "end": 19.52,
+     "syl": [
+      [
+       18.53,
+       18.84
+      ],
+      [
+       18.84,
+       19.12
+      ],
+      [
+       19.12,
+       19.52
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 19.52,
+     "end": 20.04
+    },
+    {
+     "w": "stars",
+     "start": 20.04,
+     "end": 20.48
+    },
+    {
+     "w": "in",
+     "start": 20.48,
+     "end": 20.6
+    },
+    {
+     "w": "under",
+     "start": 20.6,
+     "end": 20.85
+    },
+    {
+     "w": "three",
+     "start": 20.85,
+     "end": 21.04
+    },
+    {
+     "w": "days.",
+     "start": 21.04,
+     "end": 21.44
+    }
+   ]
+  },
+  {
+   "text": "The catch: its README says don't use it in production.",
+   "start": 21.8,
+   "end": 24.41,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.8,
+     "end": 21.9
+    },
+    {
+     "w": "catch:",
+     "start": 21.9,
+     "end": 22.45
+    },
+    {
+     "w": "its",
+     "start": 22.45,
+     "end": 22.64
+    },
+    {
+     "w": "README",
+     "start": 22.64,
+     "end": 22.98,
+     "syl": [
+      [
+       22.64,
+       22.84
+      ],
+      [
+       22.84,
+       22.98
+      ]
+     ]
+    },
+    {
+     "w": "says",
+     "start": 22.98,
+     "end": 23.24
+    },
+    {
+     "w": "don't",
+     "start": 23.24,
+     "end": 23.54
+    },
+    {
+     "w": "use",
+     "start": 23.54,
+     "end": 23.66
+    },
+    {
+     "w": "it",
+     "start": 23.66,
+     "end": 23.76
+    },
+    {
+     "w": "in",
+     "start": 23.76,
+     "end": 23.83
+    },
+    {
+     "w": "production.",
+     "start": 23.83,
+     "end": 24.41
+    }
+   ]
+  },
+  {
+   "text": "So where did the bounds check go? Into the proof.",
+   "start": 24.6,
+   "end": 27.31,
+   "words": [
+    {
+     "w": "So",
+     "start": 24.6,
+     "end": 24.86
+    },
+    {
+     "w": "where",
+     "start": 24.86,
+     "end": 25.04
+    },
+    {
+     "w": "did",
+     "start": 25.04,
+     "end": 25.16
+    },
+    {
+     "w": "the",
+     "start": 25.16,
+     "end": 25.26
+    },
+    {
+     "w": "bounds",
+     "start": 25.26,
+     "end": 25.64
+    },
+    {
+     "w": "check",
+     "start": 25.64,
+     "end": 25.92
+    },
+    {
+     "w": "go?",
+     "start": 25.92,
+     "end": 26.27
+    },
+    {
+     "w": "Into",
+     "start": 26.51,
+     "end": 26.84
+    },
+    {
+     "w": "the",
+     "start": 26.84,
+     "end": 26.96
+    },
+    {
+     "w": "proof.",
+     "start": 26.96,
+     "end": 27.31
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "title": "Anthropic's Rattle: This Function Has No Bounds Check",
+ "notes": "SHORT SCRIPT v4 (Short builder, Sun 20 Dec 2026 ~19:30 IST; v1 by the pair builder). FORMAT T (transformation): the ONE input is the call at(7) on a list of three items (shown as a printed receipt per story beat); BEFORE = recreated ILLUSTRATION of a run-time bounds-check crash, AFTER = the README's Vec::at where the same call at(7) cannot be built because the caller cannot prove 7 < 3 (CONSTRUCTED EXAMPLE), and at(2) goes through (2 < 3). Its own idea (not a reframe of the video): the RECEIPT of one call. ONE idea: 'the bounds check moved into the caller's proof'. Built to LOOP: the last line answers the first ('So where did the bounds check go? Into the proof.' -> 'Where did the bounds check go?').\nFacts (FACTS.md in the run folder, rows in brackets): L1 [C1: README's Vec::at has no bounds check 'since each caller proves that the index is in bounds'; the code on screen is the README's own, checked line by line against rattle/third_party/nomicon/tests/programs/vec/vec/src/lib.rt]; L2 [same]; L3 [C4: in the Rust dialect out-of-bounds indices panic (GUIDE 'Starting without proofs'); the crash receipt is an ILLUSTRATION of what a run-time check does, its message is Rust-style]; L4 [C2: 'requires { P }: Each verified caller must prove P. Nothing checks it at run time.']; L5 [C5: 'the build fails unless every proof checks'; the refusal receipt is a CONSTRUCTED EXAMPLE, not real compiler output]; L6 [A1-A5: created 17 Dec 15:10 UTC, 23,563 stars on 20 Dec 13:01 UTC = 2 days 21 h 50 min after creation = 'in under three days', Apache-2.0, Anthropic PBC research preview]; L7 [E1, E2: 'Research preview. Not maintained and not accepting contributions.' / 'Please do not use either for production use cases.']; L8 callback.\nNot said: bug-free, unhackable, proven safe, 'zero run-time checks in the whole program' (only Vec::at), anything about the channel having built or run Rattle.\nChanges from v1 (wording only, no fact changed): L1 'Rattle' dropped from the second sentence (the name now comes with the proof beat); L3 'crashes it' -> 'crashes the program'; L4 'the caller has to prove the index is in range, before it builds' -> 'each caller must prove the index is in range' (the README's own 'each caller'; L5 'No proof, no build.' says the rest); L6 split into two sentences, the star line is the owner's 'Over 23,000 GitHub stars in under three days'.",
+ "lines": [
+  {
+   "text": "Where did the bounds check go?",
+   "say": [
+    "Where did the bounds check go?"
+   ]
+  },
+  {
+   "text": "This function reads one item from a list. Look: no bounds check.",
+   "say": [
+    "This function reads one item from a list.",
+    "Look: no bounds check."
+   ]
+  },
+  {
+   "text": "In many languages, a bad index crashes the program while it runs.",
+   "say": [
+    "In many languages, a bad index crashes the program while it runs."
+   ]
+  },
+  {
+   "text": "Here, each caller must prove the index is in range.",
+   "say": [
+    "Here, each caller must prove the index is in range."
+   ]
+  },
+  {
+   "text": "No proof, no build.",
+   "say": [
+    "No proof, no build."
+   ]
+  },
+  {
+   "text": "It's Rattle, a free, open-source Anthropic research preview. Over 23,000 GitHub stars in under three days.",
+   "say": [
+    "It's Rattle, a free, open-source Anthropic research preview.",
+    "Over twenty-three thousand GitHub stars in under three days."
+   ]
+  },
+  {
+   "text": "The catch: its README says don't use it in production.",
+   "say": [
+    "The catch: its read me says don't use it in production."
+   ]
+  },
+  {
+   "text": "So where did the bounds check go? Into the proof.",
+   "say": [
+    "So where did the bounds check go?",
+    "Into the proof."
+   ]
+  }
+ ],
+ "spoken": {
+  "23,000": [
+   "TWENTY",
+   "THREE",
+   "THOUSAND"
+  ],
+  "open-source": [
+   "OPEN",
+   "SOURCE"
+  ],
+  "README": [
+   "READ",
+   "ME"
+  ]
+ },
+ "fix": {
+  "read me": "readme",
+  "and thoropic": "an anthropic",
+  "thoropic": "anthropic",
+  "get hubs": "github",
+  "get hub": "github"
+ }
+}

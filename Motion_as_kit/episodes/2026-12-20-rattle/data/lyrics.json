@@ -1,0 +1,1491 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Ask a program for item seven in a list of three.",
+   "start": 0.3,
+   "end": 2.83,
+   "words": [
+    {
+     "w": "Ask",
+     "start": 0.3,
+     "end": 0.48
+    },
+    {
+     "w": "a",
+     "start": 0.48,
+     "end": 0.6
+    },
+    {
+     "w": "program",
+     "start": 0.6,
+     "end": 1.08
+    },
+    {
+     "w": "for",
+     "start": 1.08,
+     "end": 1.3
+    },
+    {
+     "w": "item",
+     "start": 1.3,
+     "end": 1.58
+    },
+    {
+     "w": "seven",
+     "start": 1.58,
+     "end": 2.04
+    },
+    {
+     "w": "in",
+     "start": 2.04,
+     "end": 2.16
+    },
+    {
+     "w": "a",
+     "start": 2.16,
+     "end": 2.22
+    },
+    {
+     "w": "list",
+     "start": 2.22,
+     "end": 2.42
+    },
+    {
+     "w": "of",
+     "start": 2.42,
+     "end": 2.55
+    },
+    {
+     "w": "three.",
+     "start": 2.55,
+     "end": 2.83
+    }
+   ]
+  },
+  {
+   "text": "In many languages, it finds out while it runs. Then it crashes.",
+   "start": 3.71,
+   "end": 7.19,
+   "words": [
+    {
+     "w": "In",
+     "start": 3.71,
+     "end": 3.84
+    },
+    {
+     "w": "many",
+     "start": 3.84,
+     "end": 4.06
+    },
+    {
+     "w": "languages,",
+     "start": 4.06,
+     "end": 4.7
+    },
+    {
+     "w": "it",
+     "start": 4.7,
+     "end": 4.81
+    },
+    {
+     "w": "finds",
+     "start": 4.81,
+     "end": 5.16
+    },
+    {
+     "w": "out",
+     "start": 5.16,
+     "end": 5.28
+    },
+    {
+     "w": "while",
+     "start": 5.28,
+     "end": 5.46
+    },
+    {
+     "w": "it",
+     "start": 5.46,
+     "end": 5.56
+    },
+    {
+     "w": "runs.",
+     "start": 5.56,
+     "end": 5.96
+    },
+    {
+     "w": "Then",
+     "start": 6.4,
+     "end": 6.56
+    },
+    {
+     "w": "it",
+     "start": 6.56,
+     "end": 6.61
+    },
+    {
+     "w": "crashes.",
+     "start": 6.61,
+     "end": 7.19
+    }
+   ]
+  },
+  {
+   "text": "Now the same function, in Rattle.",
+   "start": 7.8,
+   "end": 9.18,
+   "words": [
+    {
+     "w": "Now",
+     "start": 7.8,
+     "end": 7.98
+    },
+    {
+     "w": "the",
+     "start": 7.98,
+     "end": 8.1
+    },
+    {
+     "w": "same",
+     "start": 8.1,
+     "end": 8.28
+    },
+    {
+     "w": "function,",
+     "start": 8.28,
+     "end": 8.68
+    },
+    {
+     "w": "in",
+     "start": 8.68,
+     "end": 8.8
+    },
+    {
+     "w": "Rattle.",
+     "start": 8.8,
+     "end": 9.18
+    }
+   ]
+  },
+  {
+   "text": "No bounds check at all. The build won't pass until you prove the index is in range.",
+   "start": 9.84,
+   "end": 14.08,
+   "words": [
+    {
+     "w": "No",
+     "start": 9.84,
+     "end": 9.98
+    },
+    {
+     "w": "bounds",
+     "start": 9.98,
+     "end": 10.26
+    },
+    {
+     "w": "check",
+     "start": 10.26,
+     "end": 10.5
+    },
+    {
+     "w": "at",
+     "start": 10.5,
+     "end": 10.64
+    },
+    {
+     "w": "all.",
+     "start": 10.64,
+     "end": 10.85
+    },
+    {
+     "w": "The",
+     "start": 11.22,
+     "end": 11.32
+    },
+    {
+     "w": "build",
+     "start": 11.32,
+     "end": 11.58
+    },
+    {
+     "w": "won't",
+     "start": 11.58,
+     "end": 11.81
+    },
+    {
+     "w": "pass",
+     "start": 11.81,
+     "end": 12.28
+    },
+    {
+     "w": "until",
+     "start": 12.28,
+     "end": 12.48
+    },
+    {
+     "w": "you",
+     "start": 12.48,
+     "end": 12.61
+    },
+    {
+     "w": "prove",
+     "start": 12.61,
+     "end": 12.84
+    },
+    {
+     "w": "the",
+     "start": 12.84,
+     "end": 12.98
+    },
+    {
+     "w": "index",
+     "start": 12.98,
+     "end": 13.21
+    },
+    {
+     "w": "is",
+     "start": 13.34,
+     "end": 13.48
+    },
+    {
+     "w": "in",
+     "start": 13.48,
+     "end": 13.62
+    },
+    {
+     "w": "range.",
+     "start": 13.62,
+     "end": 14.08
+    }
+   ]
+  },
+  {
+   "text": "This is Rattle, an Anthropic research preview: a free, Rust-like language with over 23,000 GitHub stars in under three days.",
+   "start": 14.62,
+   "end": 22.56,
+   "words": [
+    {
+     "w": "This",
+     "start": 14.62,
+     "end": 14.84
+    },
+    {
+     "w": "is",
+     "start": 14.84,
+     "end": 15.0
+    },
+    {
+     "w": "Rattle,",
+     "start": 15.0,
+     "end": 15.44
+    },
+    {
+     "w": "an",
+     "start": 15.44,
+     "end": 15.6
+    },
+    {
+     "w": "Anthropic",
+     "start": 15.6,
+     "end": 16.22
+    },
+    {
+     "w": "research",
+     "start": 16.22,
+     "end": 16.75
+    },
+    {
+     "w": "preview:",
+     "start": 16.75,
+     "end": 17.23
+    },
+    {
+     "w": "a",
+     "start": 17.36,
+     "end": 17.52
+    },
+    {
+     "w": "free,",
+     "start": 17.52,
+     "end": 18.02
+    },
+    {
+     "w": "Rust-like",
+     "start": 18.02,
+     "end": 18.57,
+     "syl": [
+      [
+       18.02,
+       18.3
+      ],
+      [
+       18.3,
+       18.57
+      ]
+     ]
+    },
+    {
+     "w": "language",
+     "start": 18.57,
+     "end": 19.1
+    },
+    {
+     "w": "with",
+     "start": 19.1,
+     "end": 19.3
+    },
+    {
+     "w": "over",
+     "start": 19.3,
+     "end": 19.51
+    },
+    {
+     "w": "23,000",
+     "start": 19.51,
+     "end": 20.54,
+     "syl": [
+      [
+       19.51,
+       19.82
+      ],
+      [
+       19.82,
+       20.1
+      ],
+      [
+       20.1,
+       20.54
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 20.54,
+     "end": 21.08
+    },
+    {
+     "w": "stars",
+     "start": 21.08,
+     "end": 21.52
+    },
+    {
+     "w": "in",
+     "start": 21.52,
+     "end": 21.7
+    },
+    {
+     "w": "under",
+     "start": 21.7,
+     "end": 21.9
+    },
+    {
+     "w": "three",
+     "start": 21.9,
+     "end": 22.18
+    },
+    {
+     "w": "days.",
+     "start": 22.18,
+     "end": 22.56
+    }
+   ]
+  },
+  {
+   "text": "Its README says why: verification becomes critical when LLMs write most code.",
+   "start": 23.48,
+   "end": 28.47,
+   "words": [
+    {
+     "w": "Its",
+     "start": 23.48,
+     "end": 23.66
+    },
+    {
+     "w": "README",
+     "start": 23.66,
+     "end": 24.02,
+     "syl": [
+      [
+       23.66,
+       23.88
+      ],
+      [
+       23.88,
+       24.02
+      ]
+     ]
+    },
+    {
+     "w": "says",
+     "start": 24.02,
+     "end": 24.28
+    },
+    {
+     "w": "why:",
+     "start": 24.28,
+     "end": 24.74
+    },
+    {
+     "w": "verification",
+     "start": 24.74,
+     "end": 25.54
+    },
+    {
+     "w": "becomes",
+     "start": 25.54,
+     "end": 25.95
+    },
+    {
+     "w": "critical",
+     "start": 25.95,
+     "end": 26.44
+    },
+    {
+     "w": "when",
+     "start": 26.44,
+     "end": 26.6
+    },
+    {
+     "w": "LLMs",
+     "start": 26.78,
+     "end": 27.68,
+     "syl": [
+      [
+       26.78,
+       26.88
+      ],
+      [
+       27.06,
+       27.18
+      ],
+      [
+       27.32,
+       27.68
+      ]
+     ]
+    },
+    {
+     "w": "write",
+     "start": 27.68,
+     "end": 27.9
+    },
+    {
+     "w": "most",
+     "start": 27.9,
+     "end": 28.13
+    },
+    {
+     "w": "code.",
+     "start": 28.13,
+     "end": 28.47
+    }
+   ]
+  },
+  {
+   "text": "A function can carry a contract. The compiler turns it into proofs, and verified backends carry those down to the executable's bytes.",
+   "start": 29.62,
+   "end": 36.83,
+   "words": [
+    {
+     "w": "A",
+     "start": 29.62,
+     "end": 29.72
+    },
+    {
+     "w": "function",
+     "start": 29.72,
+     "end": 30.1
+    },
+    {
+     "w": "can",
+     "start": 30.1,
+     "end": 30.24
+    },
+    {
+     "w": "carry",
+     "start": 30.24,
+     "end": 30.48
+    },
+    {
+     "w": "a",
+     "start": 30.48,
+     "end": 30.56
+    },
+    {
+     "w": "contract.",
+     "start": 30.56,
+     "end": 31.0
+    },
+    {
+     "w": "The",
+     "start": 31.44,
+     "end": 31.54
+    },
+    {
+     "w": "compiler",
+     "start": 31.54,
+     "end": 32.08
+    },
+    {
+     "w": "turns",
+     "start": 32.08,
+     "end": 32.42
+    },
+    {
+     "w": "it",
+     "start": 32.42,
+     "end": 32.52
+    },
+    {
+     "w": "into",
+     "start": 32.52,
+     "end": 32.71
+    },
+    {
+     "w": "proofs,",
+     "start": 32.71,
+     "end": 33.24
+    },
+    {
+     "w": "and",
+     "start": 33.24,
+     "end": 33.38
+    },
+    {
+     "w": "verified",
+     "start": 33.38,
+     "end": 33.94
+    },
+    {
+     "w": "backends",
+     "start": 33.94,
+     "end": 34.5
+    },
+    {
+     "w": "carry",
+     "start": 34.5,
+     "end": 34.84
+    },
+    {
+     "w": "those",
+     "start": 34.84,
+     "end": 35.11
+    },
+    {
+     "w": "down",
+     "start": 35.11,
+     "end": 35.46
+    },
+    {
+     "w": "to",
+     "start": 35.46,
+     "end": 35.58
+    },
+    {
+     "w": "the",
+     "start": 35.58,
+     "end": 35.72
+    },
+    {
+     "w": "executable's",
+     "start": 35.72,
+     "end": 36.4
+    },
+    {
+     "w": "bytes.",
+     "start": 36.4,
+     "end": 36.83
+    }
+   ]
+  },
+  {
+   "text": "Here's the trick: the check doesn't disappear. It moves, from run time to a proof for every input.",
+   "start": 37.78,
+   "end": 42.56,
+   "words": [
+    {
+     "w": "Here's",
+     "start": 37.78,
+     "end": 38.02
+    },
+    {
+     "w": "the",
+     "start": 38.02,
+     "end": 38.12
+    },
+    {
+     "w": "trick:",
+     "start": 38.12,
+     "end": 38.42
+    },
+    {
+     "w": "the",
+     "start": 38.42,
+     "end": 38.56
+    },
+    {
+     "w": "check",
+     "start": 38.56,
+     "end": 38.82
+    },
+    {
+     "w": "doesn't",
+     "start": 38.82,
+     "end": 39.08
+    },
+    {
+     "w": "disappear.",
+     "start": 39.08,
+     "end": 39.68
+    },
+    {
+     "w": "It",
+     "start": 40.06,
+     "end": 40.18
+    },
+    {
+     "w": "moves,",
+     "start": 40.18,
+     "end": 40.56
+    },
+    {
+     "w": "from",
+     "start": 40.56,
+     "end": 40.76
+    },
+    {
+     "w": "run",
+     "start": 40.76,
+     "end": 40.98
+    },
+    {
+     "w": "time",
+     "start": 40.98,
+     "end": 41.26
+    },
+    {
+     "w": "to",
+     "start": 41.26,
+     "end": 41.42
+    },
+    {
+     "w": "a",
+     "start": 41.42,
+     "end": 41.45
+    },
+    {
+     "w": "proof",
+     "start": 41.45,
+     "end": 41.76
+    },
+    {
+     "w": "for",
+     "start": 41.76,
+     "end": 41.98
+    },
+    {
+     "w": "every",
+     "start": 41.98,
+     "end": 42.24
+    },
+    {
+     "w": "input.",
+     "start": 42.24,
+     "end": 42.56
+    }
+   ]
+  },
+  {
+   "text": "Overflow, zero divisors, bad indexes, bad casts: each becomes a proof obligation.",
+   "start": 43.25,
+   "end": 48.48,
+   "words": [
+    {
+     "w": "Overflow,",
+     "start": 43.25,
+     "end": 43.98
+    },
+    {
+     "w": "zero",
+     "start": 43.98,
+     "end": 44.34
+    },
+    {
+     "w": "divisors,",
+     "start": 44.34,
+     "end": 45.04
+    },
+    {
+     "w": "bad",
+     "start": 45.04,
+     "end": 45.32
+    },
+    {
+     "w": "indexes,",
+     "start": 45.32,
+     "end": 45.96
+    },
+    {
+     "w": "bad",
+     "start": 45.96,
+     "end": 46.25
+    },
+    {
+     "w": "casts:",
+     "start": 46.25,
+     "end": 46.79
+    },
+    {
+     "w": "each",
+     "start": 46.93,
+     "end": 47.19
+    },
+    {
+     "w": "becomes",
+     "start": 47.19,
+     "end": 47.56
+    },
+    {
+     "w": "a",
+     "start": 47.56,
+     "end": 47.61
+    },
+    {
+     "w": "proof",
+     "start": 47.61,
+     "end": 47.94
+    },
+    {
+     "w": "obligation.",
+     "start": 47.94,
+     "end": 48.48
+    }
+   ]
+  },
+  {
+   "text": "A compiler whose whole correctness theorem is one line.",
+   "start": 48.48,
+   "end": 51.96,
+   "words": [
+    {
+     "w": "A",
+     "start": 49.31,
+     "end": 49.37
+    },
+    {
+     "w": "compiler",
+     "start": 49.38,
+     "end": 49.92
+    },
+    {
+     "w": "whose",
+     "start": 49.92,
+     "end": 50.1
+    },
+    {
+     "w": "whole",
+     "start": 50.1,
+     "end": 50.33
+    },
+    {
+     "w": "correctness",
+     "start": 50.33,
+     "end": 50.82
+    },
+    {
+     "w": "theorem",
+     "start": 50.82,
+     "end": 51.24
+    },
+    {
+     "w": "is",
+     "start": 51.24,
+     "end": 51.5
+    },
+    {
+     "w": "one",
+     "start": 51.5,
+     "end": 51.66
+    },
+    {
+     "w": "line.",
+     "start": 51.66,
+     "end": 51.96
+    }
+   ]
+  },
+  {
+   "text": "A zlib that, in its preliminary benchmark, decompresses about 1.5 times faster than libdeflate.",
+   "start": 52.8,
+   "end": 59.38,
+   "words": [
+    {
+     "w": "A",
+     "start": 52.8,
+     "end": 52.92
+    },
+    {
+     "w": "zlib",
+     "start": 52.92,
+     "end": 53.46,
+     "syl": [
+      [
+       52.92,
+       53.2
+      ],
+      [
+       53.2,
+       53.46
+      ]
+     ]
+    },
+    {
+     "w": "that,",
+     "start": 53.46,
+     "end": 53.71
+    },
+    {
+     "w": "in",
+     "start": 53.71,
+     "end": 53.88
+    },
+    {
+     "w": "its",
+     "start": 53.88,
+     "end": 54.02
+    },
+    {
+     "w": "preliminary",
+     "start": 54.02,
+     "end": 54.66
+    },
+    {
+     "w": "benchmark,",
+     "start": 54.66,
+     "end": 55.2
+    },
+    {
+     "w": "decompresses",
+     "start": 55.4,
+     "end": 56.16
+    },
+    {
+     "w": "about",
+     "start": 56.16,
+     "end": 56.56
+    },
+    {
+     "w": "1.5",
+     "start": 56.56,
+     "end": 57.56,
+     "syl": [
+      [
+       56.56,
+       56.8
+      ],
+      [
+       56.8,
+       57.11
+      ],
+      [
+       57.23,
+       57.56
+      ]
+     ]
+    },
+    {
+     "w": "times",
+     "start": 57.56,
+     "end": 58.0
+    },
+    {
+     "w": "faster",
+     "start": 58.0,
+     "end": 58.48
+    },
+    {
+     "w": "than",
+     "start": 58.48,
+     "end": 58.68
+    },
+    {
+     "w": "libdeflate.",
+     "start": 58.68,
+     "end": 59.38,
+     "syl": [
+      [
+       58.68,
+       58.91
+      ],
+      [
+       58.91,
+       59.38
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A ray tracer, proved against the rendering equation. This room is its output.",
+   "start": 60.3,
+   "end": 64.34,
+   "words": [
+    {
+     "w": "A",
+     "start": 60.3,
+     "end": 60.38
+    },
+    {
+     "w": "ray",
+     "start": 60.38,
+     "end": 60.62
+    },
+    {
+     "w": "tracer,",
+     "start": 60.62,
+     "end": 61.12
+    },
+    {
+     "w": "proved",
+     "start": 61.21,
+     "end": 61.56
+    },
+    {
+     "w": "against",
+     "start": 61.56,
+     "end": 61.84
+    },
+    {
+     "w": "the",
+     "start": 61.84,
+     "end": 61.96
+    },
+    {
+     "w": "rendering",
+     "start": 61.96,
+     "end": 62.34
+    },
+    {
+     "w": "equation.",
+     "start": 62.34,
+     "end": 62.83
+    },
+    {
+     "w": "This",
+     "start": 63.36,
+     "end": 63.52
+    },
+    {
+     "w": "room",
+     "start": 63.52,
+     "end": 63.7
+    },
+    {
+     "w": "is",
+     "start": 63.7,
+     "end": 63.82
+    },
+    {
+     "w": "its",
+     "start": 63.82,
+     "end": 63.98
+    },
+    {
+     "w": "output.",
+     "start": 63.98,
+     "end": 64.34
+    }
+   ]
+  },
+  {
+   "text": "Even Linux and Doom run on its x86 model.",
+   "start": 65.07,
+   "end": 67.8,
+   "words": [
+    {
+     "w": "Even",
+     "start": 65.07,
+     "end": 65.3
+    },
+    {
+     "w": "Linux",
+     "start": 65.3,
+     "end": 65.55
+    },
+    {
+     "w": "and",
+     "start": 65.68,
+     "end": 65.8
+    },
+    {
+     "w": "Doom",
+     "start": 65.8,
+     "end": 66.18
+    },
+    {
+     "w": "run",
+     "start": 66.18,
+     "end": 66.46
+    },
+    {
+     "w": "on",
+     "start": 66.46,
+     "end": 66.54
+    },
+    {
+     "w": "its",
+     "start": 66.54,
+     "end": 66.74
+    },
+    {
+     "w": "x86",
+     "start": 66.74,
+     "end": 67.43,
+     "syl": [
+      [
+       66.74,
+       66.91
+      ],
+      [
+       66.91,
+       67.18
+      ],
+      [
+       67.18,
+       67.43
+      ]
+     ]
+    },
+    {
+     "w": "model.",
+     "start": 67.43,
+     "end": 67.8
+    }
+   ]
+  },
+  {
+   "text": "The catch: research preview, not maintained, not security audited.",
+   "start": 68.46,
+   "end": 71.99,
+   "words": [
+    {
+     "w": "The",
+     "start": 68.46,
+     "end": 68.57
+    },
+    {
+     "w": "catch:",
+     "start": 68.57,
+     "end": 69.06
+    },
+    {
+     "w": "research",
+     "start": 69.06,
+     "end": 69.5
+    },
+    {
+     "w": "preview,",
+     "start": 69.5,
+     "end": 69.96
+    },
+    {
+     "w": "not",
+     "start": 69.96,
+     "end": 70.14
+    },
+    {
+     "w": "maintained,",
+     "start": 70.14,
+     "end": 70.87
+    },
+    {
+     "w": "not",
+     "start": 70.87,
+     "end": 71.12
+    },
+    {
+     "w": "security",
+     "start": 71.12,
+     "end": 71.66
+    },
+    {
+     "w": "audited.",
+     "start": 71.66,
+     "end": 71.99
+    }
+   ]
+  },
+  {
+   "text": "Its proofs trust a tested, not proved, model of x86 and Linux, and a trusted front end.",
+   "start": 72.57,
+   "end": 78.02,
+   "words": [
+    {
+     "w": "Its",
+     "start": 72.57,
+     "end": 72.75
+    },
+    {
+     "w": "proofs",
+     "start": 72.75,
+     "end": 73.1
+    },
+    {
+     "w": "trust",
+     "start": 73.1,
+     "end": 73.42
+    },
+    {
+     "w": "a",
+     "start": 73.42,
+     "end": 73.48
+    },
+    {
+     "w": "tested,",
+     "start": 73.48,
+     "end": 74.04
+    },
+    {
+     "w": "not",
+     "start": 74.04,
+     "end": 74.31
+    },
+    {
+     "w": "proved,",
+     "start": 74.31,
+     "end": 74.71
+    },
+    {
+     "w": "model",
+     "start": 74.81,
+     "end": 75.3
+    },
+    {
+     "w": "of",
+     "start": 75.3,
+     "end": 75.52
+    },
+    {
+     "w": "x86",
+     "start": 75.52,
+     "end": 76.16,
+     "syl": [
+      [
+       75.52,
+       75.55
+      ],
+      [
+       75.72,
+       76.02
+      ],
+      [
+       76.02,
+       76.16
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 76.32,
+     "end": 76.44
+    },
+    {
+     "w": "Linux,",
+     "start": 76.44,
+     "end": 76.7
+    },
+    {
+     "w": "and",
+     "start": 76.89,
+     "end": 77.02
+    },
+    {
+     "w": "a",
+     "start": 77.02,
+     "end": 77.07
+    },
+    {
+     "w": "trusted",
+     "start": 77.07,
+     "end": 77.52
+    },
+    {
+     "w": "front",
+     "start": 77.52,
+     "end": 77.78
+    },
+    {
+     "w": "end.",
+     "start": 77.78,
+     "end": 78.02
+    }
+   ]
+  },
+  {
+   "text": "It needs x86-64 Linux and a four-to-six-hour build. Its README says: don't use it in production.",
+   "start": 78.71,
+   "end": 84.86,
+   "words": [
+    {
+     "w": "It",
+     "start": 78.71,
+     "end": 78.84
+    },
+    {
+     "w": "needs",
+     "start": 78.84,
+     "end": 79.22
+    },
+    {
+     "w": "x86-64",
+     "start": 79.22,
+     "end": 80.56,
+     "syl": [
+      [
+       79.22,
+       79.4
+      ],
+      [
+       79.4,
+       79.72
+      ],
+      [
+       79.72,
+       79.98
+      ],
+      [
+       79.98,
+       80.34
+      ],
+      [
+       80.34,
+       80.56
+      ]
+     ]
+    },
+    {
+     "w": "Linux",
+     "start": 80.56,
+     "end": 80.83
+    },
+    {
+     "w": "and",
+     "start": 81.0,
+     "end": 81.12
+    },
+    {
+     "w": "a",
+     "start": 81.12,
+     "end": 81.16
+    },
+    {
+     "w": "four-to-six-hour",
+     "start": 81.16,
+     "end": 81.98,
+     "syl": [
+      [
+       81.16,
+       81.36
+      ],
+      [
+       81.36,
+       81.48
+      ],
+      [
+       81.48,
+       81.68
+      ],
+      [
+       81.68,
+       81.98
+      ]
+     ]
+    },
+    {
+     "w": "build.",
+     "start": 81.98,
+     "end": 82.23
+    },
+    {
+     "w": "Its",
+     "start": 82.85,
+     "end": 83.04
+    },
+    {
+     "w": "README",
+     "start": 83.04,
+     "end": 83.36,
+     "syl": [
+      [
+       83.04,
+       83.22
+      ],
+      [
+       83.22,
+       83.36
+      ]
+     ]
+    },
+    {
+     "w": "says:",
+     "start": 83.36,
+     "end": 83.76
+    },
+    {
+     "w": "don't",
+     "start": 83.76,
+     "end": 84.04
+    },
+    {
+     "w": "use",
+     "start": 84.04,
+     "end": 84.18
+    },
+    {
+     "w": "it",
+     "start": 84.18,
+     "end": 84.26
+    },
+    {
+     "w": "in",
+     "start": 84.26,
+     "end": 84.36
+    },
+    {
+     "w": "production.",
+     "start": 84.36,
+     "end": 84.86
+    }
+   ]
+  },
+  {
+   "text": "So item seven in a list of three? Rattle says: prove it first.",
+   "start": 85.52,
+   "end": 88.84,
+   "words": [
+    {
+     "w": "So",
+     "start": 85.52,
+     "end": 85.76
+    },
+    {
+     "w": "item",
+     "start": 85.76,
+     "end": 86.04
+    },
+    {
+     "w": "seven",
+     "start": 86.04,
+     "end": 86.38
+    },
+    {
+     "w": "in",
+     "start": 86.38,
+     "end": 86.48
+    },
+    {
+     "w": "a",
+     "start": 86.48,
+     "end": 86.54
+    },
+    {
+     "w": "list",
+     "start": 86.54,
+     "end": 86.74
+    },
+    {
+     "w": "of",
+     "start": 86.74,
+     "end": 86.83
+    },
+    {
+     "w": "three?",
+     "start": 86.83,
+     "end": 87.14
+    },
+    {
+     "w": "Rattle",
+     "start": 87.6,
+     "end": 87.92
+    },
+    {
+     "w": "says:",
+     "start": 87.92,
+     "end": 88.2
+    },
+    {
+     "w": "prove",
+     "start": 88.2,
+     "end": 88.44
+    },
+    {
+     "w": "it",
+     "start": 88.44,
+     "end": 88.51
+    },
+    {
+     "w": "first.",
+     "start": 88.51,
+     "end": 88.84
+    }
+   ]
+  },
+  {
+   "text": "That's today's tool. Subscribe for a new tool every day.",
+   "start": 89.6,
+   "end": 92.45,
+   "words": [
+    {
+     "w": "That's",
+     "start": 89.6,
+     "end": 89.81
+    },
+    {
+     "w": "today's",
+     "start": 89.81,
+     "end": 90.18
+    },
+    {
+     "w": "tool.",
+     "start": 90.18,
+     "end": 90.54
+    },
+    {
+     "w": "Subscribe",
+     "start": 90.86,
+     "end": 91.34
+    },
+    {
+     "w": "for",
+     "start": 91.34,
+     "end": 91.46
+    },
+    {
+     "w": "a",
+     "start": 91.46,
+     "end": 91.52
+    },
+    {
+     "w": "new",
+     "start": 91.52,
+     "end": 91.65
+    },
+    {
+     "w": "tool",
+     "start": 91.65,
+     "end": 91.98
+    },
+    {
+     "w": "every",
+     "start": 91.98,
+     "end": 92.22
+    },
+    {
+     "w": "day.",
+     "start": 92.22,
+     "end": 92.45
+    }
+   ]
+  }
+ ]
+}

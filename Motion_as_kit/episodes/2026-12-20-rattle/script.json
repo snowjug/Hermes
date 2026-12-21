@@ -1,0 +1,192 @@
+{
+ "title": "Anthropic's Rattle: a language that makes you prove your code",
+ "notes": "SCRIPT v1 (Sun 20 Dec 2026 ~19:50 IST). Format T (transformation). Every claim maps to FACTS.md (run folder, rows in brackets). Sources: github.com/anthropics/rattle (README, rattle/docs/GUIDE.md, rattle/docs/THREAT_MODEL.md, rattle/README.md, examples READMEs, antt/README.md, x86-model READMEs), GitHub API; all read 20 Dec 2026 (13:01Z-13:35Z).\nHOOK OPTIONS (first ~9 s): (1) 'Ask a program for item seven in a list of three. In many languages, it finds out while it runs. Then it crashes.' = the relatable BEFORE the viewer has lived, an image on screen by second 3, an open loop answered by the pivot and by the last line (PICKED); (2) 'This picture was drawn by a program that comes with a proof.' (the verified ray tracer's room, D3) = spectacle first but breaks the T beat sheet; (3) 'Over twenty-three thousand stars in three days, for a language its authors say not to use in production.' = honest-catch hook, kept for the Short/description.\nBEFORE (ILLUSTRATION, fair baseline from the project's own guide, C4): in the Rust dialect 'overflows and out of bounds indices panic'; the usual accessor checks at run time. AFTER (README, C1/C2): Vec::at has no bounds check 'since each caller proves that the index is in bounds'; GUIDE: 'Each verified caller must prove P. Nothing checks it at run time.' (C2) The refusal screen is a CONSTRUCTED EXAMPLE following the guide's rule 'the build fails unless every proof checks' (C5), labelled on screen.\nLine facts: L4 [C1, C2, C5]; L5 [A1-A5, B1; 23,563 stars on 20 Dec 13:01Z = 'over 23,000', repo created 17 Dec 15:10:54Z = 2 days 21 h 50 min earlier, hence 'in under three days']; L6 [B4]; L7 [C2, C7: contracts lifted into proof obligations over MIR, verified backends, executable's bytes (B2)]; L8-9 [C3: 'Rattle doesn't check for overflows or out of bounds indices at run time. Instead, each of these operators creates a proof obligation.'; THREAT_MODEL C9 'for any input and any thread schedule']; L10 [D1]; L11 [D2: README 'about 1.5x as fast as libdeflate ... in our preliminary benchmark'; one CPU, 42 held-out files]; L12 [D3: README image room.jpg = output of the verified renderer; credit in the description]; L13 [D6]; L14 [E1]; L15 [E3, E5, C7: 'the frontend's compilation of Rattle source to MIR is trusted']; L16 [E6, E7, E2]; L17 callback to L0 (loop); L18 CTA.\nNOT SAID: bug-free, unhackable, proven safe, best/fastest in our voice, that the channel built or ran Rattle, Claude. On screen: text-only 'Anthropic'; recreated code = ILLUSTRATION or 'FROM THE README'.\nTITLE CANDIDATES (<=70 chars, search keyword first, no POV): scored in publish/title_candidates.txt.",
+ "lines": [
+  {
+   "text": "Ask a program for item seven in a list of three.",
+   "say": [
+    "Ask a program for item seven in a list of three."
+   ]
+  },
+  {
+   "text": "In many languages, it finds out while it runs. Then it crashes.",
+   "say": [
+    "In many languages, it finds out while it runs.",
+    "Then it crashes."
+   ]
+  },
+  {
+   "text": "Now the same function, in Rattle.",
+   "say": [
+    "Now the same function, in Rattle."
+   ]
+  },
+  {
+   "text": "No bounds check at all. The build won't pass until you prove the index is in range.",
+   "say": [
+    "No bounds check at all.",
+    "The build won't pass until you prove the index is in range."
+   ]
+  },
+  {
+   "text": "This is Rattle, an Anthropic research preview: a free, Rust-like language with over 23,000 GitHub stars in under three days.",
+   "say": [
+    "This is Rattle, an Anthropic research preview: a free, Rust-like language with over twenty-three thousand GitHub stars in under three days."
+   ]
+  },
+  {
+   "text": "Its README says why: verification becomes critical when LLMs write most code.",
+   "say": [
+    "Its read me says why: verification becomes critical when L L Ms write most code."
+   ]
+  },
+  {
+   "text": "A function can carry a contract. The compiler turns it into proofs, and verified backends carry those down to the executable's bytes.",
+   "say": [
+    "A function can carry a contract.",
+    "The compiler turns it into proofs, and verified backends carry those down to the executable's bytes."
+   ]
+  },
+  {
+   "text": "Here's the trick: the check doesn't disappear. It moves, from run time to a proof for every input.",
+   "say": [
+    "Here's the trick: the check doesn't disappear.",
+    "It moves, from run time to a proof for every input."
+   ]
+  },
+  {
+   "text": "Overflow, zero divisors, bad indexes, bad casts: each becomes a proof obligation.",
+   "say": [
+    "Overflow, zero divisors, bad indexes, bad casts: each becomes a proof obligation."
+   ]
+  },
+  {
+   "text": "A compiler whose whole correctness theorem is one line.",
+   "say": [
+    "A compiler whose whole correctness theorem is one line."
+   ]
+  },
+  {
+   "text": "A zlib that, in its preliminary benchmark, decompresses about 1.5 times faster than libdeflate.",
+   "say": [
+    "A zee lib that, in its preliminary benchmark, decompresses about one point five times faster than lib deflate."
+   ]
+  },
+  {
+   "text": "A ray tracer, proved against the rendering equation. This room is its output.",
+   "say": [
+    "A ray tracer, proved against the rendering equation.",
+    "This room is its output."
+   ]
+  },
+  {
+   "text": "Even Linux and Doom run on its x86 model.",
+   "say": [
+    "Even Linux and Doom run on its x eighty-six model."
+   ]
+  },
+  {
+   "text": "The catch: research preview, not maintained, not security audited.",
+   "say": [
+    "The catch: research preview, not maintained, not security audited."
+   ]
+  },
+  {
+   "text": "Its proofs trust a tested, not proved, model of x86 and Linux, and a trusted front end.",
+   "say": [
+    "Its proofs trust a tested, not proved, model of x eighty-six and Linux, and a trusted front end."
+   ]
+  },
+  {
+   "text": "It needs x86-64 Linux and a four-to-six-hour build. Its README says: don't use it in production.",
+   "say": [
+    "It needs x eighty-six sixty-four Linux and a four to six hour build.",
+    "Its read me says: don't use it in production."
+   ]
+  },
+  {
+   "text": "So item seven in a list of three? Rattle says: prove it first.",
+   "say": [
+    "So item seven in a list of three?",
+    "Rattle says: prove it first."
+   ]
+  },
+  {
+   "text": "That's today's tool. Subscribe for a new tool every day.",
+   "say": [
+    "That's today's tool.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "23,000": [
+   "TWENTY",
+   "THREE",
+   "THOUSAND"
+  ],
+  "README": [
+   "READ",
+   "ME"
+  ],
+  "README's": [
+   "READ",
+   "MES"
+  ],
+  "LLMs": [
+   "L",
+   "L",
+   "MS"
+  ],
+  "x86": [
+   "X",
+   "EIGHTY",
+   "SIX"
+  ],
+  "x86-64": [
+   "X",
+   "EIGHTY",
+   "SIX",
+   "SIXTY",
+   "FOUR"
+  ],
+  "four-to-six-hour": [
+   "FOUR",
+   "TO",
+   "SIX",
+   "HOUR"
+  ],
+  "libdeflate.": [
+   "LIB",
+   "DEFLATE"
+  ],
+  "zlib": [
+   "ZEE",
+   "LIB"
+  ],
+  "1.5": [
+   "ONE",
+   "POINT",
+   "FIVE"
+  ],
+  "Rust-like": [
+   "RUST",
+   "LIKE"
+  ],
+  "AI": [
+   "A",
+   "I"
+  ]
+ },
+ "fix": {
+  "read me": "readme",
+  "zee lib": "zlib",
+  "lib deflate": "libdeflate",
+  "x86-64": "x eighty six sixty four",
+  "x86": "x eighty six",
+  "4-6": "four to six",
+  "item 7": "item seven",
+  "list of 3": "list of three",
+  "23,000": "twenty three thousand"
+ }
+}

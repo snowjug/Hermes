@@ -1,0 +1,20 @@
+TITLE CANDIDATES for the Rattle VIDEO (<= 70 chars, search keyword first, never 'POV:', no ALL CAPS); score = specific + curiosity gap + true + length + keyword first + no-POV/no-caps, each 1-5 (max 30)
+
+29  [68 chars]  S5 C4 T5 L5 K5 N5  Anthropic's Rattle: The Free Language That Makes You Prove Your Code
+26  [65 chars]  S4 C4 T3 L5 K5 N5  Anthropic's Rattle: A Language That Proves Code Down to the Bytes
+29  [63 chars]  S5 C5 T4 L5 K5 N5  Anthropic's Rattle Explained: The Language With No Bounds Check
+28  [64 chars]  S4 C4 T5 L5 K5 N5  What Is Anthropic's Rattle? The Language That Makes You Prove It
+29  [55 chars]  S5 C4 T5 L5 K5 N5  Anthropic's Rattle: The Bounds Check Moves Into a Proof
+28  [64 chars]  S4 C5 T4 L5 K5 N5  Anthropic's Rattle: Free Language, 23,000 Stars, One Big Warning
+27  [61 chars]  S4 C4 T4 L5 K5 N5  Anthropic's Rattle: The Language Where Compilers Demand Proof
+26  [58 chars]  S4 C4 T4 L5 K4 N5  Rattle by Anthropic: Prove Your Code Before It Even Builds
+27  [59 chars]  S4 C3 T5 L5 K5 N5  Anthropic's Rattle: Free Language, Proofs Instead of Checks
+29  [52 chars]  S5 C5 T4 L5 K5 N5  Anthropic's Rattle: Why Its Code Has No Bounds Check
+
+PICKED (first round): #1 'Anthropic's Rattle: The Free Language That Makes You Prove Your Code' (68 chars): the channel's winning shape '<Tool>: <Free ...> <vivid true payoff>', both search words first, a benefit a stranger understands, true to the guide ('Rattle asks for a proof wherever the type system can't show that code is safe'); the thumbnail carries the 'NO BOUNDS CHECK' hook.
+
+FINAL (after the click-through critic, round 1, 20 Dec): 'Anthropic's Rattle: Every Index Needs a Proof, or the Build Fails' (65 chars). Why: the old title's object ('prove your code') read as proving correctness, which the GUIDE calls optional; the new one is the GUIDE's own rule ('Operators need proofs': a[i] -> 'i is in bounds'; 'the build fails unless every proof checks') and uses the word the first 3 s show (index). Thumbnail: C ('items[7]' hero, padlocked cell 7, 'PROVE, DON'T CHECK.') is primary, A2 ('NO BOUNDS CHECK' + the boxed contract line) is the alternate for Studio Test & compare; the Short owns the phrase 'no bounds check'. The old A and B are in the run's scratch/old_thumbs.
+Rejected on truth: 'Proves Code Down to the Bytes' states the project's goal as a fact; 'Language With No Bounds Check' is only true for plain Rattle and invites a misreading (the Rust dialect panics on out-of-bounds indices); '23,000 Stars' ages.
+
+FINAL 2 (after the click-through critic's T-format follow-up, 20 Dec; RUNBOOK section 16 sets the T title shape '<pain statement>. This Free <thing> Fixes <it>' and lint_format warns when it is missing): 'Anthropic's Rattle: Out of Bounds? This Free Language Won't Build It' (68 chars). Why: it is the only shape that passes BOTH lints (lint_format: a sentence break plus 'Free'; lint_publish: 'Tool: ...' with a colon), keeps Anthropic and Rattle first for search, names the pain a programmer has lived (the red 'index out of bounds' typed at 2-3 s) and uses the video's own line ('the build won't pass until you prove the index is in range'). Thumbnail C is the pain (red-ringed 7) plus the verdict (padlock), so no word is spent twice. Fallback if 'Out of Bounds?' alone reads as sports: 'Anthropic's Rattle: Index Out of Bounds? This Free Language Rejects It' (70 chars).
+Rejected on truth in the T-shaped round: 'Fixes It' / 'Stops Them' (nothing is repaired, the failure moves to the build; a verified program can still abort on stack, heap or threads; the Rust dialect panics exactly like the BEFORE; --unproved gives no guarantee). Also rejected: pain-first titles without Anthropic and Rattle first (fail the breaking-lane entry and lint_publish's colon shape).
