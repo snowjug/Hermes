@@ -13,6 +13,129 @@ C_VIDEO = "Which part of your own code would you want a compiler to prove first?
 C_SHORT = "Name one thing you would make the tool do in a single second.\n\nFull breakdown on this channel: \"Gizmo: A Free Tool That Does Things\"."
 
 
+class Loc:
+    """just enough of a Playwright locator for the driver's waiting logic"""
+
+    def __init__(self, count, text=""):
+        self._count, self.text = count, text
+
+    def count(self):
+        return self._count()
+
+    @property
+    def first(self):
+        return self
+
+    def scroll_into_view_if_needed(self, timeout=None):
+        pass
+
+    def click(self, timeout=None):
+        pass
+
+    def wait_for(self, state=None, timeout=None):
+        pass
+
+    def inner_text(self, timeout=None):
+        return self.text
+
+
+class FakePage:
+    """a watch page on a slow machine: the clock only counts (wait_for_timeout never sleeps), the avatar and the comment box render after the given number of seconds"""
+
+    def __init__(self, box_after_s=0, avatar_after_s=0, off=False, who="Tool Man\n@tooladay\nView your channel"):
+        import types
+        self.t, self.box_after_s, self.avatar_after_s, self.off, self.who = 0.0, box_after_s, avatar_after_s, off, who
+        self.wheels, self.gotos = 0, []
+        self.mouse = types.SimpleNamespace(wheel=self.wheel)
+        self.keyboard = types.SimpleNamespace(press=lambda key: None)
+        self.url = "https://www.youtube.com/watch?v=X"
+
+    def wheel(self, dx, dy):
+        self.wheels += 1
+
+    def goto(self, url, wait_until=None):
+        self.gotos.append(url)
+
+    def wait_for_timeout(self, ms):
+        self.t += ms / 1000
+
+    def get_by_text(self, text, exact=False):
+        return Loc(lambda: 1 if (self.off and text == "Comments are turned off") else 0)
+
+    def locator(self, sel):
+        if sel == "button#avatar-btn":
+            return Loc(lambda: 1 if self.t >= self.avatar_after_s else 0)
+        if sel == "ytd-multi-page-menu-renderer":
+            return Loc(lambda: 1, text=self.who)
+        if sel == "ytd-comment-simplebox-renderer #placeholder-area":
+            return Loc(lambda: 1 if (not self.off and self.t >= self.box_after_s) else 0)
+        return Loc(lambda: 1)  # the comments section itself and anything else the driver only scrolls to
+
+
+class RealDriverWaitingTests(unittest.TestCase):
+    """StudioDriver.open_watch against a fake page: YouTube's real pages are only checked by --dry-run, but how long the driver waits for them is logic (the first automatic chore, Magnitude at 20:40 IST,
+    found no comment box 2.5 s after the header and failed)"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        sys.path.insert(0, str(BIN))
+        spec = importlib.util.spec_from_file_location("studio_chores_under_test", TOOL)
+        cls.M = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.M)
+
+    def driver(self, page):
+        import types
+        d = self.M.StudioDriver()
+        d.page = page
+        d.uploader = types.SimpleNamespace(_check_signed_in=lambda p: None, NeedsLogin=type("NeedsLogin", (Exception,), {}))
+        return d
+
+    def test_a_comment_box_that_renders_late_is_waited_for_and_the_comments_are_nudged_into_view(self):
+        page = FakePage(box_after_s=17)
+        self.driver(page).open_watch("X")  # returns: the box was there after 17 s
+        self.assertGreaterEqual(page.t, 17)
+        self.assertGreaterEqual(page.wheels, 1 + 2)  # the one scroll into the page and a nudge every 6 s while it waited
+        self.assertEqual(page.gotos, ["https://www.youtube.com/watch?v=X"])
+
+    def test_the_box_is_not_waited_for_longer_than_it_takes(self):
+        page = FakePage(box_after_s=0)
+        self.driver(page).open_watch("X")
+        self.assertLess(page.t, 12)  # an immediate box costs only the pauses of the page, not the 40 s budget
+
+    def test_a_box_that_never_comes_fails_after_the_whole_wait_budget_and_says_why(self):
+        page = FakePage(box_after_s=10_000)
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).open_watch("X")
+        self.assertIn("no comment box on the watch page after 40 s", str(cm.exception))
+        self.assertGreaterEqual(page.t, 40)
+
+    def test_comments_that_are_turned_off_end_the_wait_at_once_with_their_own_message(self):
+        page = FakePage(off=True)
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).open_watch("X")
+        self.assertIn("comments are turned off for this video", str(cm.exception))
+        self.assertLess(page.t, 12)
+
+    def test_an_avatar_that_renders_late_is_waited_for_and_one_that_never_comes_is_a_lost_login(self):
+        page = FakePage(avatar_after_s=9)
+        self.driver(page).open_watch("X")
+        self.assertGreaterEqual(page.t, 9)
+        with self.assertRaises(self.M.SignedOut) as cm:
+            self.driver(FakePage(avatar_after_s=10_000)).open_watch("X")
+        self.assertIn("no signed-in avatar after 40 s", str(cm.exception))
+
+    def test_the_browser_must_be_signed_in_as_the_channel_before_anything_is_looked_at(self):
+        page = FakePage(who="Somebody Else\n@someoneelse\nView your channel")
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).open_watch("X")
+        self.assertIn("is signed in as @someoneelse, not @tooladay: nothing was posted", str(cm.exception))
+        self.assertEqual(page.wheels, 0)  # it never got as far as the comments
+        page = FakePage(who="Somebody Else\n@someoneelse")
+        self.driver(page).open_watch("X", check=False)  # a reload after posting does not ask again
+        self.assertGreaterEqual(page.wheels, 1)
+
+
 class ChoresTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

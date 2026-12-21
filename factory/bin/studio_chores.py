@@ -43,7 +43,7 @@ YT = HOME / "Hermes/yt-automation"
 STATE = DAILY / "chores.json"
 UTC = timezone.utc
 
-DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "2"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (2: the pinned badge is a ytw- element)
+DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "3"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (2: the pinned badge is a ytw- element; 3: the comment box and the avatar are polled for, not looked at once)
 HANDLE = "@tooladay"  # the channel that posts; the avatar menu of the watch page is checked against it
 KEY_LEN = 60  # a comment of the channel with the same first 60 characters is "the same comment"
 MAX_COMMENT = 9500  # YouTube allows 10,000 characters
@@ -620,20 +620,43 @@ class StudioDriver:
         self.cur = vid
         page.goto(f"https://www.youtube.com/watch?v={vid}", wait_until="domcontentloaded")
         self.check_signed_in()
-        page.wait_for_timeout(4000)
-        if page.locator("button#avatar-btn").count() == 0:
-            raise SignedOut("the watch page shows no signed-in avatar")
+        self.wait_for_avatar()
         if check:
             who = self.identity()
             if not who or who.lower() != HANDLE.lower():
                 raise ChoreError(f"the browser is signed in as {who or 'an unknown channel'}, not {HANDLE}: nothing was posted")
         page.mouse.wheel(0, 700)
         page.wait_for_timeout(2500)
+        self.wait_for_comment_box()
+
+    PAGE_WAIT_S = 40  # the machine is busy with renders and the chores run niced: YouTube's page parts arrive late (the first automatic chore, Magnitude at 20:40 IST, found no comment box after 2.5 s)
+
+    def wait_for_avatar(self):
+        """the signed-in avatar is the proof of a login; it renders a while after domcontentloaded, so poll for it instead of looking once after a fixed pause"""
+        page = self.page
+        for _ in range(self.PAGE_WAIT_S):
+            if page.locator("button#avatar-btn").count():
+                return
+            page.wait_for_timeout(1000)
+        raise SignedOut(f"the watch page shows no signed-in avatar after {self.PAGE_WAIT_S} s")
+
+    def wait_for_comment_box(self):
+        """scroll to the comments and poll for the box itself (its header comes first and is no proof) for up to PAGE_WAIT_S seconds; 'Comments are turned off' ends the wait early with its own message"""
+        page = self.page
+        box = page.locator("ytd-comment-simplebox-renderer #placeholder-area")
+        off = page.get_by_text("Comments are turned off")
         page.locator("ytd-comments#comments").first.scroll_into_view_if_needed(timeout=20000)
-        page.locator("ytd-comments-header-renderer").first.wait_for(state="visible", timeout=30000)
-        page.wait_for_timeout(2500)
-        if page.locator("ytd-comment-simplebox-renderer #placeholder-area").count() == 0:
-            raise ChoreError("no comment box on the watch page (comments are off, or the video is not public)")
+        for i in range(self.PAGE_WAIT_S):
+            if box.count() or off.count():
+                break
+            if i % 6 == 5:
+                page.mouse.wheel(0, 300)  # a nudge: YouTube loads the comments when they come into view
+            page.wait_for_timeout(1000)
+        if off.count():
+            raise ChoreError("comments are turned off for this video: that is the owner's decision")
+        if box.count() == 0:
+            raise ChoreError(f"no comment box on the watch page after {self.PAGE_WAIT_S} s (the video is not public yet, comments are restricted, or the page is too slow)")
+        page.wait_for_timeout(1000)
 
     def read_comments(self):
         threads = self.page.locator("ytd-comment-thread-renderer")
