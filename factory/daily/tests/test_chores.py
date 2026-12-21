@@ -16,8 +16,8 @@ C_SHORT = "Name one thing you would make the tool do in a single second.\n\nFull
 class Loc:
     """just enough of a Playwright locator for the driver's waiting logic"""
 
-    def __init__(self, count, text=""):
-        self._count, self.text = count, text
+    def __init__(self, count, text="", child=None):
+        self._count, self.text, self.child = count, text, child
 
     def count(self):
         return self._count()
@@ -26,10 +26,25 @@ class Loc:
     def first(self):
         return self
 
+    def locator(self, sel):
+        return self.child if self.child is not None else Loc(lambda: 1)
+
+    def filter(self, **kw):
+        return self
+
+    def get_by_role(self, role, name=None):
+        return self
+
+    def get_by_text(self, text, exact=False):
+        return self
+
     def scroll_into_view_if_needed(self, timeout=None):
         pass
 
     def click(self, timeout=None):
+        pass
+
+    def fill(self, text):
         pass
 
     def wait_for(self, state=None, timeout=None):
@@ -39,13 +54,49 @@ class Loc:
         return self.text
 
 
+class Card(Loc):
+    """one card of the Related video dialog; clicking it is recorded on the page"""
+
+    def __init__(self, page, title):
+        super().__init__(lambda: 1, text=title)
+        self.page = page
+
+    def click(self, timeout=None):
+        self.page.clicks.append(self.text)
+
+
+class Cards:
+    """the Related video dialog's list: its cards show up once the page clock passes after_s; `late` cards (title, seconds) join the list later, like a list that is still being filled"""
+
+    def __init__(self, page, titles, after_s, late=()):
+        self.page, self.titles, self.after_s, self.late = page, titles, after_s, list(late)
+
+    def visible(self):
+        shown = list(self.titles) if self.page.t >= self.after_s else []
+        return shown + [title for title, at in self.late if self.page.t >= at]
+
+    def count(self):
+        return len(self.visible())
+
+    def nth(self, i):
+        return Card(self.page, self.visible()[i])
+
+
 class FakePage:
     """a watch page on a slow machine: the clock only counts (wait_for_timeout never sleeps), the avatar and the comment box render after the given number of seconds"""
 
-    def __init__(self, box_after_s=0, avatar_after_s=0, off=False, who="Tool Man\n@tooladay\nView your channel"):
+    def __init__(self, box_after_s=0, avatar_after_s=0, off=False, who="Tool Man\n@tooladay\nView your channel", cards=(), cards_after_s=0, late_cards=()):
         import types
         self.t, self.box_after_s, self.avatar_after_s, self.off, self.who = 0.0, box_after_s, avatar_after_s, off, who
-        self.wheels, self.gotos = 0, []
+        self.wheels, self.gotos, self.clicks = 0, [], []
+        self.cards = Cards(self, list(cards), cards_after_s, late_cards)
+        page = self
+
+        class Dialog(Loc):
+            def locator(self, sel):
+                return page.cards if sel == "#videos #content" else Loc(lambda: 1)
+
+        self.dialog = Dialog(lambda: 1)
         self.mouse = types.SimpleNamespace(wheel=self.wheel)
         self.keyboard = types.SimpleNamespace(press=lambda key: None)
         self.url = "https://www.youtube.com/watch?v=X"
@@ -59,6 +110,9 @@ class FakePage:
     def wait_for_timeout(self, ms):
         self.t += ms / 1000
 
+    def screenshot(self, path=None):
+        pass
+
     def get_by_text(self, text, exact=False):
         return Loc(lambda: 1 if (self.off and text == "Comments are turned off") else 0)
 
@@ -69,7 +123,9 @@ class FakePage:
             return Loc(lambda: 1, text=self.who)
         if sel == "ytd-comment-simplebox-renderer #placeholder-area":
             return Loc(lambda: 1 if (not self.off and self.t >= self.box_after_s) else 0)
-        return Loc(lambda: 1)  # the comments section itself and anything else the driver only scrolls to
+        if sel == "tp-yt-paper-dialog":
+            return Loc(lambda: 1, child=self.dialog)
+        return Loc(lambda: 1)  # the comments section itself and anything else the driver only scrolls to or clicks
 
 
 class RealDriverWaitingTests(unittest.TestCase):
@@ -134,6 +190,57 @@ class RealDriverWaitingTests(unittest.TestCase):
         page = FakePage(who="Somebody Else\n@someoneelse")
         self.driver(page).open_watch("X", check=False)  # a reload after posting does not ask again
         self.assertGreaterEqual(page.wheels, 1)
+
+    # ---- the Related video dialog and the pin read-back: the same lesson (fixed pauses are too short on a busy machine) -------------------------------------------------------------------
+    TITLE = "Gizmo: A Free Tool That Does Things"
+
+    def test_a_related_card_that_renders_late_is_waited_for_and_clicked_exactly_once(self):
+        page = FakePage(cards=["Another video", self.TITLE, "A third one"], cards_after_s=11)
+        self.driver(page).choose_related(self.TITLE)
+        self.assertEqual(page.clicks, [self.TITLE])  # the right card, once
+        self.assertGreaterEqual(page.t, 11)
+
+    def test_a_related_card_that_never_renders_fails_after_the_wait_budget_with_zero_cards(self):
+        page = FakePage(cards=[self.TITLE], cards_after_s=10_000)
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).choose_related(self.TITLE)
+        self.assertIn("shows 0 cards titled", str(cm.exception))
+        self.assertGreaterEqual(page.t, 40)
+        self.assertEqual(page.clicks, [])
+
+    def test_two_related_cards_with_the_same_title_are_still_refused_after_the_wait(self):
+        page = FakePage(cards=[self.TITLE, "Other", self.TITLE], cards_after_s=5)
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).choose_related(self.TITLE)
+        self.assertIn("shows 2 cards titled", str(cm.exception))
+        self.assertEqual(page.clicks, [])  # which one? neither
+
+    def test_a_duplicate_that_shows_up_while_the_list_settles_is_still_refused(self):
+        page = FakePage(cards=[self.TITLE], cards_after_s=5, late_cards=[(self.TITLE, 6.2)])  # one card at 5 s, its twin a moment after the first look
+        with self.assertRaises(self.M.ChoreError) as cm:
+            self.driver(page).choose_related(self.TITLE)
+        self.assertIn("shows 2 cards titled", str(cm.exception))
+        self.assertEqual(page.clicks, [])
+
+    def pin_driver(self, badge_after_s):
+        page = FakePage()
+        d = self.driver(page)
+        d.open_menu = lambda key: Loc(lambda: 1)
+        d.shot = lambda *a, **k: None
+        d.read_comments = lambda: [{"author": "@tooladay", "text": "Hello world, this is the comment", "pinned": page.t >= badge_after_s}]
+        return page, d
+
+    def test_the_pin_waits_for_its_badge_and_stops_as_soon_as_it_shows(self):
+        page, d = self.pin_driver(badge_after_s=9)
+        d.pin("X", self.M.norm_key("Hello world, this is the comment"))
+        self.assertGreaterEqual(page.t, 9)
+        self.assertLess(page.t, 16)  # not the whole 20 s budget
+
+    def test_a_badge_that_never_shows_ends_the_pin_after_the_budget_and_leaves_the_verdict_to_the_read_back(self):
+        page, d = self.pin_driver(badge_after_s=10_000)
+        d.pin("X", self.M.norm_key("Hello world, this is the comment"))  # no exception: comment_chore reads it back and fails with its own message
+        self.assertGreaterEqual(page.t, 20)
+        self.assertLess(page.t, 30)
 
 
 class ChoresTests(unittest.TestCase):

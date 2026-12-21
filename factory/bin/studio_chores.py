@@ -43,7 +43,7 @@ YT = HOME / "Hermes/yt-automation"
 STATE = DAILY / "chores.json"
 UTC = timezone.utc
 
-DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "3"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (2: the pinned badge is a ytw- element; 3: the comment box and the avatar are polled for, not looked at once)
+DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "4"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (2: the pinned badge is a ytw- element; 3: the comment box and the avatar are polled for, not looked at once; 4: the pin badge and the Related video cards are polled for too)
 HANDLE = "@tooladay"  # the channel that posts; the avatar menu of the watch page is checked against it
 KEY_LEN = 60  # a comment of the channel with the same first 60 characters is "the same comment"
 MAX_COMMENT = 9500  # YouTube allows 10,000 characters
@@ -756,7 +756,10 @@ class StudioDriver:
         dlg = page.locator("yt-confirm-dialog-renderer").locator("visible=true").first
         self.shot(vid, "pin-dialog")
         dlg.get_by_role("button", name="Pin").first.click(timeout=8000)
-        page.wait_for_timeout(4000)
+        for _ in range(20):  # the "Pinned by" badge shows a moment after the confirm, and later on a busy machine: wait for it, up to 20 s (the caller reads it back once more)
+            page.wait_for_timeout(1000)
+            if any(c["pinned"] and is_mine(c) and norm_key(c["text"]) == key for c in self.read_comments()):
+                break
 
     # -- Studio, Details --------------------------------------------------------------------------------------------------------------
     def open_edit(self, vid):
@@ -780,9 +783,24 @@ class StudioDriver:
         dlg = page.locator("tp-yt-paper-dialog").locator("visible=true").first
         dlg.locator("input#search-yours").wait_for(state="visible", timeout=15000)
         dlg.locator("input#search-yours").fill(title)
-        page.wait_for_timeout(3500)
         cards = dlg.locator("#videos #content")
-        hits = [cards.nth(i) for i in range(cards.count()) if norm_title(title) in norm_title(cards.nth(i).inner_text(timeout=3000))]
+
+        def matching():
+            out = []
+            for i in range(cards.count()):
+                try:
+                    if norm_title(title) in norm_title(cards.nth(i).inner_text(timeout=3000)):
+                        out.append(cards.nth(i))
+                except Exception:  # noqa: BLE001 - a card that is being re-rendered right now
+                    continue
+            return out
+
+        for _ in range(self.PAGE_WAIT_S):  # Studio fills the list after the search, later on a busy machine: wait for the card itself, not for a fixed time
+            page.wait_for_timeout(1000)
+            if matching():
+                break
+        page.wait_for_timeout(1500)  # let the filtered list settle, then count again: a title that is listed twice is still refused
+        hits = matching()
         self.shot("related", "dialog")
         if len(hits) != 1:
             raise ChoreError(f"the Related video dialog shows {len(hits)} cards titled {title!r}, not exactly one")
