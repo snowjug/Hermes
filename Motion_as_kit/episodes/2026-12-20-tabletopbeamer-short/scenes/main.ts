@@ -388,6 +388,8 @@ export default class TableTopShort extends Stage {
     const fl = this.fall(t, T.castleLand, 0.36, 260);
     if (fl.a <= 0.01) return;
     const dropZ = fl.z;
+    // the room is dark: the falling model is only seen where the projector lights it, so nothing of it hangs outside the table's rim
+    c.save(); c.beginPath(); c.rect(sx(cam, 0), sy(cam, 0), sx(cam, TW) - sx(cam, 0), sy(cam, TH) - sy(cam, 0)); c.clip();
     // 1. the contact shadow on the table (sharper and closer as it lands)
     const [dx, dy] = shadowDir(CASTLE.x, CASTLE.y);
     const so = 26 + dropZ * 0.55, gx = sx(cam, CASTLE.x), gy = sy(cam, CASTLE.y);
@@ -429,6 +431,7 @@ export default class TableTopShort extends Stage {
     c.restore();
     // 4. a pennant on the keep, waving (a physical paper flag at the top of the model)
     this.pennant(c, cam, t, ga * fl.a, dropZ);
+    c.restore();
   }
   pennant(c: C, cam: Cam, t: number, a: number, dropZ: number) {
     const z = 150 + dropZ, X = sx(cam, CASTLE.x + 0, z), Y = sy(cam, CASTLE.y - 18, z), s = cam.s;
@@ -934,7 +937,7 @@ export default class TableTopShort extends Stage {
     const kick = (t0: number, z: number, fl: number) => { const d = t - t0; if (d > 0 && d < 0.6) { zoom += z * Math.pow(0.5, d / 0.07); flash += fl * Math.pow(0.5, d / 0.05); } };
     kick(T.snap, 0.012, 0.008); kick(T.open0 + 0.02, 0.012, 0.01); kick(T.hide, 0.012, 0.006); kick(T.reveal, 0.014, 0.01); kick(T.fire, 0.01, 0.008); kick(T.ice, 0.008, 0.006); kick(T.water, 0.008, 0.006);
     kick(T.castleLand, 0.016, 0.006); kick(T.projector + 0.45, 0.008, 0.008);
-    kick(T.projLand, 0.008, 0.008); kick(T.piLand, 0.008, 0.008); kick(T.pcLand, 0.016, 0.012);   // the catch: each icon lands with a small kick of the whole frame (the SFX landings get a visual partner)
+    kick(T.projLand, 0.008, 0); kick(T.piLand, 0.008, 0); kick(T.pcLand, 0.016, 0);   // the catch: each icon lands with a small kick of the whole frame (zoom only: a flash would lift the black room to grey for a frame)
     return { bloom: 0.5, bloomThreshold: 0.82, bloomKnee: 0.5, bloomRadius: 0.7, halation: 0.32, ca: 0.9, grain: 0.05, vignette: 0.5, exposure: 1.0, zoom, flash };
   }
 }

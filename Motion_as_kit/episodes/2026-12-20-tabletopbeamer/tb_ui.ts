@@ -9,8 +9,8 @@ export const BONE = '#F4EFE4', SIG = '#FF6B1F', EMBER = '#FFC768', MINT = '#34E7
 export const DISP = F.archivo(100, 800), DISPW = F.archivo(125, 900), DISPN = F.archivo(75, 700), DISPM = F.archivo(100, 500), MONO = F.mono(500), MONOB = F.mono(600), MONOX = F.mono(700);
 export const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const pr = (t: number, a: number, b: number, fn: (x: number) => number = ease.outCubic) => fn(clamp((t - a) / (b - a)));
-/** a pop with a little overshoot, 0 before t0 */
-export const pop = (t: number, t0: number, d = 0.35) => (t < t0 ? 0 : ease.outBack(clamp((t - t0) / d), 1.9));
+/** a pop-in: outBack over d s, 0 before t0. `ov` = the overshoot (a hero pop is slower and bigger, a minor chip quick and small), `s0` = the start value (0.6 = no zero-size first frame) */
+export const pop = (t: number, t0: number, d = 0.35, ov = 1.9, s0 = 0) => (t < t0 ? 0 : s0 + (1 - s0) * ease.outBack(clamp((t - t0) / d), ov));
 /** a 0..1 window that rises over fi from a and falls over fo ending at b */
 export const win = (t: number, a: number, b: number, fi = 0.2, fo = 0.25) => clamp((t - a) / fi) * clamp((b - t) / fo);
 
@@ -100,8 +100,8 @@ export function bbox(c: C, x: number, y: number, w: number, h: number, label: st
   c.restore();
 }
 
-/** projector-light type: bone fill, a soft halo, optional per-letter reveal. Returns the width. */
-export function lightText(c: C, s: string, x: number, y: number, size: number, fam: string, o: { col?: string; halo?: string; a?: number; sp?: number; k?: number; align?: CanvasTextAlign; glow?: number } = {}) {
+/** projector-light type: bone fill, a soft halo, optional per-letter reveal and (sw 0..1, after the reveal) a light sweep along the letters. Returns the width. */
+export function lightText(c: C, s: string, x: number, y: number, size: number, fam: string, o: { col?: string; halo?: string; a?: number; sp?: number; k?: number; align?: CanvasTextAlign; glow?: number; sw?: number } = {}) {
   const sp = o.sp ?? 0, w = measure(s, fam, size, sp), k = o.k ?? 1;
   const x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
   c.save(); c.globalAlpha *= o.a ?? 1; c.font = font(fam, size); c.letterSpacing = `${sp}px`; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
@@ -114,6 +114,10 @@ export function lightText(c: C, s: string, x: number, y: number, size: number, f
       c.save(); c.globalAlpha *= clamp(e * 1.6); c.translate(cx + cw / 2, y); c.scale(1, 0.55 + 0.45 * ob); c.translate(-cw / 2, (1 - ob) * size * 0.3);
       c.shadowColor = o.halo ?? 'rgba(255,200,120,0.85)'; c.shadowBlur = (o.glow ?? 26) * e; c.fillStyle = o.col ?? BONE; c.fillText(ch, 0, 0);
       c.shadowBlur = 0; c.fillText(ch, 0, 0); c.restore();
+    }
+    if (o.sw !== undefined && o.sw > 0 && o.sw < 1 && k >= 1) {   // the sweep: a band of white light runs along the finished word, each letter flares as it passes
+      const bw = Math.exp(-Math.pow((cx + cw / 2 - (x0 + (-0.25 + 1.5 * o.sw) * w)) / (w * 0.17), 2));
+      if (bw > 0.03) { c.save(); c.globalAlpha *= bw; c.fillStyle = '#FFFFFF'; c.shadowColor = o.halo ?? 'rgba(255,200,120,0.95)'; c.shadowBlur = 46; c.fillText(ch, cx, y); c.fillText(ch, cx, y); c.restore(); }
     }
     cx += cw;
   }

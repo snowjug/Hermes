@@ -128,6 +128,7 @@ pop(tr_ - 0.07, -1, 1.0, D7)
 tf = w(3, "feeds")
 H(tf + 0.05, "whoosh_soft", g("whoosh_soft", -5), rate=0.9)
 H(tf + 0.1, "thump", g("thump", -7), rate=0.8)
+pop(w(3, "projector") - 0.1, -1, 1.0, E7)
 H(w(3, "phone") - 0.65, "whoosh_long", g("whoosh_long", -4), pan=0.3)  # the camera goes to the phone
 pop(w(3, "phone") - 0.05, -2, 1.0, C7, pan=0.3)
 t_tap = w(3, "remote") + 0.15
@@ -256,8 +257,8 @@ H(th - 0.02, "heavy_stamp", g("heavy_stamp", -2), take=2)  # HOBBY PROJECT
 H(th, "thunk_stamp", g("thunk_stamp", 1), take=3)
 H(th + 0.03, "impact_medium", g("impact_medium", -3))
 tbg = w(7, "bugs")
-H(tbg - 0.04, "thunk_stamp", g("thunk_stamp", 2), take=3, rate=1.1)  # BUGS, on the downbeat of bar 38 (71.91)
-H(tbg - 0.03, "impact_medium", g("impact_medium", -1))
+H(tbg, "thunk_stamp", g("thunk_stamp", 2), take=3, rate=1.1)  # BUGS, on the downbeat of bar 38 (71.91): keyed on the word (71.90), the stamp, the music's kick (71.913) and the picture now land within 15 ms
+H(tbg + 0.01, "impact_medium", g("impact_medium", -1))
 
 # ---- 8 try it: the terminal card, the two typed commands, the camera glides to the monitor, the dashboard opens on it, a callout and the first-start chip
 tdw = w(8, "download")
