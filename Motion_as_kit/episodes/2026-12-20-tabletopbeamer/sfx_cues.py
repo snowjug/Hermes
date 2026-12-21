@@ -128,7 +128,6 @@ pop(tr_ - 0.07, -1, 1.0, D7)
 tf = w(3, "feeds")
 H(tf + 0.05, "whoosh_soft", g("whoosh_soft", -5), rate=0.9)
 H(tf + 0.1, "thump", g("thump", -7), rate=0.8)
-pop(w(3, "projector") - 0.1, -1, 1.0, E7)
 H(w(3, "phone") - 0.65, "whoosh_long", g("whoosh_long", -4), pan=0.3)  # the camera goes to the phone
 pop(w(3, "phone") - 0.05, -2, 1.0, C7, pan=0.3)
 t_tap = w(3, "remote") + 0.15
@@ -240,10 +239,10 @@ tte = w(7, "test")
 H(tte - 0.4, "whoosh_long", g("whoosh_long", -3), rate=1.1, pan=-0.2)  # down onto the board (63.1 - 64.6 s)
 H(tte - 0.05, "ui_swipe", g("ui_swipe", 1))
 pop(tte + 0.3, -3)
-tcr = w(7, "correctly") + 0.15
-H(tcr, "count_roll", g("count_roll", -3), rate=1.9)  # the counter rolls 0 -> 327 and lands on "327" (65.9 - 66.55 s)
-S.ticks(tcr + 0.4, tcr + 0.75, 6, "ticker_tick", g("ticker_tick", 1), 1.0, 0.8, shape=lambda u: u)
-H(tcr + 0.05, "data_stream", g("data_stream", -5), rate=0.95)  # the bar fills (65.9 - 67.9 s)
+tcr = w(7, "counter")  # the counter starts on "counter" (65.24) and lands on "327" (66.55): a 1.3 s roll
+H(tcr, "count_roll", g("count_roll", -3), rate=0.95)  # the counter rolls 0 -> 327 and lands on "327" (65.24 - 66.5 s)
+S.ticks(w(7, "correctly") + 0.55, w(7, "correctly") + 0.9, 6, "ticker_tick", g("ticker_tick", 1), 1.0, 0.8, shape=lambda u: u)  # the last ticks, as before (66.28 - 66.63 s)
+H(tcr + 0.05, "data_stream", g("data_stream", -5), rate=0.95)  # the bar fills (65.3 - 67.9 s)
 t350 = w(7, "350")
 pop(t350 - 0.07, -2, 1.0)
 H(t350 - 0.03, "thunk_stamp", g("thunk_stamp", -4), take=3)

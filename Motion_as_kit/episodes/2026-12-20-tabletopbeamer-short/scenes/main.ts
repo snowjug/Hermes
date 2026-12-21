@@ -250,7 +250,7 @@ export default class TableTopShort extends Stage {
     if (on > 0.01 && t > T.drag - 0.6 && t < T.dark1 + 0.2) {
       if (!a && !b) { this.fxB.clear(); this.fxA.clear(); }
       this.world(A, cam, () => { if (this.templatesGlow(A, t)) a = true; });
-      this.world(B, cam, () => { if (this.cutoutBlack(B, t)) b = true; });
+      this.world(B, cam, () => { if (this.cutoutBlack(B, t, on)) b = true; });
     }
     if (b) comp.draw(renderer, this.fxB.upload(), out);
     if (a) comp.draw(renderer, this.fxA.upload(), out, { mode: 'add', premult: true, opacity: 1.0 });
@@ -306,11 +306,13 @@ export default class TableTopShort extends Stage {
   circleP(t: number) { return prog(t, this.T.cone + 0.62, this.T.circle + 0.12, ease.outBack); }
   /** how far the black cutout has been dragged (0..1) */
   cutP(t: number) { return prog(t, this.T.cutouts - 0.02, this.T.keep + 0.4, ease.inOutCubic); }
-  cutoutBlack(B: C, t: number): boolean {
+  cutoutBlack(B: C, t: number, on = 1): boolean {
     const p = this.cutP(t);
     if (p <= 0) return false;
     const x1 = CUT.x0 + (CUT.x1 - CUT.x0) * p, y1 = CUT.y0 + (CUT.y1 - CUT.y0) * p;
+    B.globalAlpha = on;   // the slab goes dark with the table's light (it used to stay at full strength and vanish in one frame)
     B.fillStyle = '#1a1826'; B.fillRect(CUT.x0, CUT.y0, x1 - CUT.x0, y1 - CUT.y0);
+    B.globalAlpha = 1;
     return true;
   }
 
@@ -322,19 +324,19 @@ export default class TableTopShort extends Stage {
     return { z: u >= 1 ? 0 : z, a: clamp(u * 3), sq, landed: t >= tl };
   }
   drawMini(c: C, cam: Cam, m: Mini, x: number, y: number, o: { z?: number; rot?: number; a?: number; lightK?: number; sq?: number; tintC?: string } = {}) {
-    const z = o.z ?? 0, a = o.a ?? 1;
+    const z = o.z ?? 0, a = o.a ?? 1, ga = c.globalAlpha;   // ga = the group alpha draw() set (the table's light, the subscribe card): it is multiplied in, never overwritten
     if (a <= 0.01) return;
     const [dx, dy] = shadowDir(x, y), r = m.r;
     // the contact shadow: soft, offset away from the projector and wider as the mini is lifted
     const off = 7 + z * 0.35, X = sx(cam, x + dx * off), Y = sy(cam, y + dy * off), rr1 = r * cam.s * (1.12 + z * 0.004);
-    c.save(); c.globalAlpha = a * clamp(0.62 - z * 0.003, 0.15, 0.62);
+    c.save(); c.globalAlpha = ga * a * clamp(0.62 - z * 0.003, 0.15, 0.62);
     const g = c.createRadialGradient(X, Y, rr1 * 0.2, X, Y, rr1 * 1.35);
     g.addColorStop(0, 'rgba(0,0,8,0.95)'); g.addColorStop(0.6, 'rgba(0,0,8,0.6)'); g.addColorStop(1, 'rgba(0,0,8,0)');
     c.fillStyle = g; c.beginPath(); c.arc(X, Y, rr1 * 1.35, 0, TAU); c.fill(); c.restore();
     // the sprite, tinted by the light that falls on it (violet in fog, warm green in the map)
     const zz = z + 14, P = sx(cam, x, zz), Q = sy(cam, y, zz), sc = cam.s * (1 + z * 0.0011) * (o.sq ?? 1), sz = m.size * sc;
     const lk = o.lightK ?? 0.3;
-    c.save(); c.translate(P, Q); c.rotate(o.rot ?? 0); c.globalAlpha = a;
+    c.save(); c.translate(P, Q); c.rotate(o.rot ?? 0); c.globalAlpha = ga * a;
     if (o.tintC && lk > 0.01) {
       const tc = this.tint.getContext('2d')!, n = Math.ceil(m.size * m.S);
       tc.clearRect(0, 0, 290, 290); tc.globalCompositeOperation = 'source-over'; tc.drawImage(m.cv, 0, 0, n, n);
@@ -357,7 +359,7 @@ export default class TableTopShort extends Stage {
   }
   override draw(c: C, f: Frame) {
     const t = f.t, T = this.T, cam = this.cam(t), on = this.tableOn(t);
-    if (on < 0.02) return;
+    if (on < 0.003) return;
     c.save(); c.globalAlpha = on * (1 - 0.8 * prog(t, T.sub0 - 0.05, T.sub0 + 0.3, ease.inOutCubic) * (1 - prog(t, T.sub1 + 0.05, T.sub1 + 0.6, ease.inOutCubic)));   // the minis step back while the subscribe card is up (no ghosts through it)
     const hp = this.heroPos(t);
     const lamp = (x: number, y: number) => this.lightAt(t, x, y);
@@ -382,14 +384,14 @@ export default class TableTopShort extends Stage {
     void t;
   }
   drawCastle(c: C, cam: Cam, t: number) {
-    const T = this.T, cs = this.castle, S = cs.S;
+    const T = this.T, cs = this.castle, S = cs.S, ga = c.globalAlpha;   // ga = the group alpha draw() set (the table's light): multiplied in, so the castle fades with the light instead of popping off
     const fl = this.fall(t, T.castleLand, 0.36, 260);
     if (fl.a <= 0.01) return;
     const dropZ = fl.z;
     // 1. the contact shadow on the table (sharper and closer as it lands)
     const [dx, dy] = shadowDir(CASTLE.x, CASTLE.y);
     const so = 26 + dropZ * 0.55, gx = sx(cam, CASTLE.x), gy = sy(cam, CASTLE.y);
-    c.save(); c.globalAlpha = fl.a * clamp(0.9 - dropZ * 0.004, 0.3, 0.9);
+    c.save(); c.globalAlpha = ga * fl.a * clamp(0.9 - dropZ * 0.004, 0.3, 0.9);
     const ssc = cam.s * (1 + dropZ * 0.0016);
     c.drawImage(cs.shadow, gx + dx * so * cam.s - cs.ox * ssc, gy + dy * so * cam.s - cs.oy * ssc, cs.size * ssc, cs.size * ssc);
     c.restore();
@@ -416,7 +418,7 @@ export default class TableTopShort extends Stage {
     // 3. paint: garish outside the cutout, clean inside (the cutout grows from its top left corner)
     const p = this.cutP(t);
     const rx0 = sx(cam, CUT.x0), ry0 = sy(cam, CUT.y0), rx1 = sx(cam, CUT.x0 + (CUT.x1 - CUT.x0) * p), ry1 = sy(cam, CUT.y0 + (CUT.y1 - CUT.y0) * p);
-    c.save(); c.globalAlpha = fl.a;
+    c.save(); c.globalAlpha = ga * fl.a;
     c.translate(gx, gy);
     c.save(); c.beginPath(); c.rect(-gx, -gy, W, H); c.rect(rx0 - gx, ry0 - gy, rx1 - rx0, ry1 - ry0); c.clip('evenodd');
     c.drawImage(this.scratchB, -half, -half);
@@ -426,7 +428,7 @@ export default class TableTopShort extends Stage {
     c.restore();
     c.restore();
     // 4. a pennant on the keep, waving (a physical paper flag at the top of the model)
-    this.pennant(c, cam, t, fl.a, dropZ);
+    this.pennant(c, cam, t, ga * fl.a, dropZ);
   }
   pennant(c: C, cam: Cam, t: number, a: number, dropZ: number) {
     const z = 150 + dropZ, X = sx(cam, CASTLE.x + 0, z), Y = sy(cam, CASTLE.y - 18, z), s = cam.s;
@@ -707,7 +709,7 @@ export default class TableTopShort extends Stage {
       if (hot > 0.02) drawIcon(X, o.ic, 1, (x, y) => [o.cx + x * sc, o.cy + y * sc], 3.6, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], hot * out, false);
     });
     // the links between them: dashes that flow up (the PC streams the picture to the Pi, the Pi drives the projector)
-    const link = (y0: number, y1: number, tOn: number) => {
+    const link = (y0: number, y1: number, tOn: number, tp: number) => {
       const p = prog(t, tOn, tOn + 0.5, ease.inOutCubic);
       if (p <= 0) return;
       const n = Math.floor((y1 - y0) / 18);
@@ -716,8 +718,11 @@ export default class TableTopShort extends Stage {
         if (yy < y0 || yy > y1) continue;
         X.seg2(270, yy, 270, yy - 9, 2.4, [col[0] * 0.8, col[1] * 0.8, col[2] * 0.8], 0.7 * out);
       }
+      // once the PC has landed one bright pulse runs up each link (the picture goes to the Pi, the Pi drives the projector): something moves in the hold before the title
+      const pp = prog(t, tp, tp + 0.5, ease.linear);
+      if (pp > 0 && pp < 1) { const yy = y1 - pp * (y1 - y0); X.seg2(270, yy, 270, yy - 30, 5.5, [col[0] * 1.5, col[1] * 1.5, col[2] * 1.5], 0.95 * out); }
     };
-    link(548, 620, T.piLand - 0.3); link(862, 934, T.pcLand - 0.3);
+    link(548, 620, T.piLand - 0.3, T.pcLand + 0.45); link(862, 934, T.pcLand - 0.3, T.pcLand + 0.05);
   }
   titleLines(X: LineBatch, t: number) {
     const T = this.T;
@@ -765,13 +770,13 @@ export default class TableTopShort extends Stage {
   idPill(c: C, t: number) {
     const T = this.T, a = prog(t, -0.2, 0.15, ease.outCubic) * (1 - prog(t, T.projector - 0.4, T.projector - 0.1, ease.inOutCubic)); // already up on frame 0: the auto-poster carries the name
     if (a <= 0.01) return;
-    const s = 'TABLETOP BEAMER \u00B7 RPG MODE', size = 34, sp = 2.4;
+    const s = 'TABLETOP BEAMER \u00B7 RPG MODE', size = 40, sp = 2.4;
     c.save(); c.font = font(TAGF, size); const w = measure(s, TAGF, size, sp);
-    const x = 482 - (w + 52) / 2, y = 180 + 8 * (1 - a);
+    const x = 482 - (w + 56) / 2, y = 214 + 8 * (1 - a);   // under the alignment grid's top line (y ~200) and clear of the ILLUSTRATION pill above
     c.globalAlpha = a * 0.95;
-    rr(c, x, y, w + 52, 54, 27); c.fillStyle = 'rgba(22,10,70,0.84)'; c.fill();
+    rr(c, x, y, w + 56, 62, 31); c.fillStyle = 'rgba(22,10,70,0.84)'; c.fill();
     c.lineWidth = 2.4; c.strokeStyle = 'rgba(139,92,255,0.95)'; c.stroke();
-    lab(c, s, x + 26, y + 37, size, TAGF, BONE, { sp });
+    lab(c, s, x + 28, y + 44, size, TAGF, BONE, { sp });
     c.restore();
   }
   /** "ILLUSTRATION . NOT THE PROJECT'S FOOTAGE": top of the frame, inside the safe area (y >= 120) and clear of the table's top edge */
@@ -806,8 +811,8 @@ export default class TableTopShort extends Stage {
     if (t > T.inches - 0.1 && t < T.inchesEnd + 0.9) {
       pill('12 in', sx(cam, (ARCHER.x + OGRE.x) / 2), sy(cam, (ARCHER.y + OGRE.y) / 2) - 62, prog(t, T.inches, T.inches + 0.16, ease.outBack), '#BFF8FF', 56);
     }
-    if (t > T.measured - 0.05 && t < T.inchesEnd + 0.9) {   // the README: real inches need a one-time calibration of the table size
-      pill('ONE-TIME TABLE CALIBRATION', 482, sy(cam, (ARCHER.y + OGRE.y) / 2) + 108, prog(t, T.measured, T.measured + 0.25, ease.outBack), '#BFF8FF', 40);
+    if (t > T.measured + 0.25 && t < T.inchesEnd + 0.9) {   // the README: real inches need a one-time calibration of the table size (a footnote: smaller, lower and a beat later than the two numbers that carry the claim)
+      pill('ONE-TIME TABLE CALIBRATION', 482, sy(cam, (ARCHER.y + OGRE.y) / 2) + 148, prog(t, T.measured + 0.3, T.measured + 0.55, ease.outBack), '#BFF8FF', 34);
     }
     if (t > T.cutouts - 0.1 && t < T.dark0 + 0.35) {
       const p = this.cutP(t), x0 = sx(cam, CUT.x0), y0 = sy(cam, CUT.y0);
@@ -819,7 +824,7 @@ export default class TableTopShort extends Stage {
   needed(c: C, t: number) {
     const T = this.T;
     if (t < T.need - 0.05 || t > T.tt + 0.2) return;
-    const k = prog(t, T.need, T.need + 0.2, ease.outBack), out = 1 - prog(t, T.tt - 0.15, T.tt + 0.12, ease.inOutCubic);
+    const k = prog(t, T.need, T.need + 0.2, ease.outBack), out = 1 - prog(t, T.tt - 0.30, T.tt - 0.05, ease.inOutCubic);
     c.save(); c.globalAlpha = clamp(k) * out; c.translate(700, 252); c.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k);
     const s = 'NEEDED', size = 44; c.font = font(TAGF, size); const w = measure(s, TAGF, size, 3) + 46;
     rr(c, -w / 2, -35, w, 70, 35); c.fillStyle = 'rgba(3,6,18,0.8)'; c.fill(); c.lineWidth = 3; c.strokeStyle = CYAN; c.stroke();
@@ -830,13 +835,13 @@ export default class TableTopShort extends Stage {
   specs(c: C, t: number) {
     const T = this.T;
     if (t < T.projLand - 0.4 || t > T.tt + 0.2) return;
-    const out = 1 - prog(t, T.tt - 0.15, T.tt + 0.12, ease.inOutCubic);
+    const out = 1 - prog(t, T.tt - 0.30, T.tt - 0.05, ease.inOutCubic);   // the pills leave 0.15 s before the line art (they used to read as grey-black text while the icons dissolved)
     const rows: [string, string, number, number][] = [
       ['SHORT-THROW', 'DLP PROJECTOR', 380, T.projLand],
       ['PI 4/5', 'OR MINI PC', 735, T.piLand],
-      ['64-BIT LINUX', 'OR WINDOWS', 1100, T.pcLand],
+      ['64-BIT LINUX', 'OR WINDOWS', 1100, T.pcLand - 0.25],   // the README requirement is the longest read: its pill is up 0.25 s earlier
     ];
-    const z1 = 42, z2 = 34, wOf = (s1: string, s2: string) => { c.save(); c.font = font(TAGF, z1); const a = measure(s1, TAGF, z1, 2.4); c.font = font(TAGF, z2); const b = measure(s2, TAGF, z2, 2.4); c.restore(); return Math.max(a, b) + 52; };
+    const z1 = 42, z2 = 38, wOf = (s1: string, s2: string) => { c.save(); c.font = font(TAGF, z1); const a = measure(s1, TAGF, z1, 2.4); c.font = font(TAGF, z2); const b = measure(s2, TAGF, z2, 2.4); c.restore(); return Math.max(a, b) + 52; };
     const x0 = Math.min(500, 892 - Math.max(...rows.map(([s1, s2]) => wOf(s1, s2))));   // one left edge for the three pills, inside x 40..900
     for (const [s1, s2, cy, tl] of rows) {
       const k = prog(t, tl - 0.15, tl + 0.15, ease.outBack);
@@ -929,6 +934,7 @@ export default class TableTopShort extends Stage {
     const kick = (t0: number, z: number, fl: number) => { const d = t - t0; if (d > 0 && d < 0.6) { zoom += z * Math.pow(0.5, d / 0.07); flash += fl * Math.pow(0.5, d / 0.05); } };
     kick(T.snap, 0.012, 0.008); kick(T.open0 + 0.02, 0.012, 0.01); kick(T.hide, 0.012, 0.006); kick(T.reveal, 0.014, 0.01); kick(T.fire, 0.01, 0.008); kick(T.ice, 0.008, 0.006); kick(T.water, 0.008, 0.006);
     kick(T.castleLand, 0.016, 0.006); kick(T.projector + 0.45, 0.008, 0.008);
+    kick(T.projLand, 0.008, 0.008); kick(T.piLand, 0.008, 0.008); kick(T.pcLand, 0.016, 0.012);   // the catch: each icon lands with a small kick of the whole frame (the SFX landings get a visual partner)
     return { bloom: 0.5, bloomThreshold: 0.82, bloomKnee: 0.5, bloomRadius: 0.7, halation: 0.32, ca: 0.9, grain: 0.05, vignette: 0.5, exposure: 1.0, zoom, flash };
   }
 }
