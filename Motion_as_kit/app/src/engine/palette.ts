@@ -222,6 +222,16 @@ const THEMES = {
     ink: '#0E0E0D', ink2: '#1A1A18', graphite: '#4A4944', ash: '#A29E94', bone: '#E8E4D8',
     signal: '#FF5A1F', ember: '#FFC21A', blood: '#E5251B', acid: '#D4FF3A', halation: [1.0, 0.45, 0.15],
   },
+  // stacks: stacks: a library at night: green-black shelves, parchment, brass lamp light, mint for what is proven, stamp red for the catch (Magnitude video; plates set paper only for index cards)
+  stacks: {
+    ink: '#08110E', ink2: '#0E1C17', graphite: '#2C3A33', ash: '#8E9C8F', bone: '#F2E8D0',
+    signal: '#F0B03C', ember: '#FFDB8C', blood: '#C8463A', acid: '#72D8A6', halation: [1.0, 0.72, 0.36],
+  },
+  // broadsheet: broadsheet: a bold newspaper EXTRA: newsprint cream, black ink, masthead red, highlighter yellow, blue ballpoint for the grid (Magnitude Short; plates set paper)
+  broadsheet: {
+    ink: '#141311', ink2: '#1F1D1A', graphite: '#4A463F', ash: '#8C8578', bone: '#F3ECDC',
+    signal: '#E1352B', ember: '#FF8A1F', blood: '#A8231B', acid: '#FFE14A', halation: [1.0, 0.45, 0.2],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
