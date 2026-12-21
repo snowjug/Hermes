@@ -4,7 +4,8 @@ The robot's own "done" proved nothing once: a final click that Studio never conf
 while the job said "scheduled". This module reads Studio's Content list (read-only), finds each job's row by
 its exact title and compares the row with what the job intended. The only thing it ever changes is a Draft,
 which it finishes through Review and publish. A wrong time, a wrong visibility, a missing row or two rows with
-the same title are reported for a human and left alone. It never uploads and never deletes.
+the same title are reported for a human and left alone (unless the job already knows its own video id: it is then
+judged on the row that carries it). It never uploads and never deletes.
 
 The decisions (`judge`, `plan_finish`, `intent_for`) are plain functions; the browser sits behind `Session`,
 so most of this is tested without Chrome.
@@ -321,13 +322,27 @@ def _select(pipeline: Pipeline, job_id: str | None, check_all: bool, now: dateti
     return checks, "" if checks else "nothing to verify: every uploaded job has already verified fine"
 
 
+def own_rows(matches: list[studio.Row], job: Job) -> list[studio.Row]:
+    """Rows that carry the job's exact title: when several do (a same-titled sibling, e.g. the Private original of a
+    replaced upload) and the job already knows its own video id, its row is the one with that id; the others are
+    not its business. Without an id (or when the id is in none of the rows) every row stays a match."""
+    if len(matches) < 2 or not job.video_url:
+        return matches
+    try:
+        vid = uploader_mod.video_id(job.video_url)
+    except ValueError:
+        return matches
+    own = [m for m in matches if m.video_id == vid]
+    return own if len(own) == 1 else matches
+
+
 def _judge_all(pipeline: Pipeline, checks: list[Check], scan: Scan, st: Settings) -> None:
     now, tz = pipeline.now(), pipeline.cfg.tz
     for c in checks:
         if c.title is None:
             c.verdict = Verdict("NotFound", problem="the job has no metadata.json title to match against")
             continue
-        c.verdict = judge(studio.rows_titled(scan.rows, c.title), c.intent, now, tz, st, pipeline.fmt)
+        c.verdict = judge(own_rows(studio.rows_titled(scan.rows, c.title), c.job), c.intent, now, tz, st, pipeline.fmt)
         if scan.gaps:
             c.verdict.note = "; ".join(filter(None, [c.verdict.note,
                                                      f"the list may be incomplete ({'; '.join(scan.gaps)})"]))

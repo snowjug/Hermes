@@ -233,6 +233,38 @@ def test_duplicate_titles_are_ambiguous_and_neither_is_touched(tmp_path):
     assert events(p, job)[0].startswith("needs a human: 2 rows share")
 
 
+def test_a_job_that_knows_its_video_id_is_judged_on_its_own_row_among_same_titled_ones(tmp_path):
+    # a replaced upload: the Private original keeps the title next to the new, scheduled video
+    p = new(tmp_path)
+    job = job_in(p)
+    p.store.update(job.id, video_url="https://youtu.be/vid00000002")
+    session = FakeSession([row(state="Private", date_cell="", vid="vid00000001", tab="upload"), scheduled(vid="vid00000002", tab="upload")])
+    report = run(p, session)
+    verdict = report.checks[0].verdict
+    assert report.exit_code == 0 and verdict.ok and verdict.state == "Scheduled" and verdict.row.video_id == "vid00000002"
+    assert session.finished == []
+
+
+def test_a_same_titled_draft_is_not_touched_when_the_job_has_its_own_row(tmp_path):
+    p = new(tmp_path)
+    job = job_in(p, slot=NOW - timedelta(hours=1))  # the slot has passed: the job's own row says Public
+    p.store.update(job.id, video_url="https://youtube.com/shorts/vid00000002")
+    session = FakeSession([row(state="Draft", date_cell="", vid="vid00000001", tab="upload"), row(state="Public", vid="vid00000002")])
+    report = run(p, session)
+    assert report.exit_code == 0 and report.checks[0].verdict.state == "Public"
+    assert session.finished == []  # the stray draft is nobody's business
+
+
+@pytest.mark.parametrize("url", ["https://youtu.be/vid00000009", "not a url", ""])
+def test_a_job_whose_video_id_is_in_none_of_the_same_titled_rows_stays_ambiguous(tmp_path, url):
+    p = new(tmp_path)
+    job = job_in(p)
+    p.store.update(job.id, video_url=url)
+    session = FakeSession([row(state="Public", vid="vid00000001"), row(state="Public", vid="vid00000002")])
+    report = run(p, session)
+    assert report.exit_code == 1 and report.checks[0].verdict.state == "Ambiguous" and session.finished == []
+
+
 def test_unreadable_state_is_reported(tmp_path):
     p = new(tmp_path)
     job_in(p)
