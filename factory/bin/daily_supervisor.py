@@ -884,7 +884,7 @@ def pid_alive(s):
 
 def old_builder_sessions(done_at, keep_h=None):
     """Copilot transcripts (<state>/<session-id>/) of pair-builder runs that finished (DONE/FAILED) more than SESSION_KEEP_DAYS ago (or keep_h hours: the disk-pressure tier A uses
-    PRESSURE_KEEP_H). A directory qualifies only when its OWN first user message says 'You are pair builder <RUNID> for the Tool Man' for such a run, so the owner's other agents
+    PRESSURE_KEEP_H). A directory qualifies only when its OWN events.jsonl (the first 64 KB: the prompt the supervisor started it with) says 'You are pair builder <RUNID> for the Tool Man' for such a run, so the owner's other agents
     (Tailgate, Beekeeper, this agent) can never match; a run that is not finished and a session whose process is still alive are skipped. Returns [(dir, bytes, run id)]."""
     out = []
     if not COPILOT_STATE.is_dir():
