@@ -232,6 +232,16 @@ const THEMES = {
     ink: '#141311', ink2: '#1F1D1A', graphite: '#4A463F', ash: '#8C8578', bone: '#F3ECDC',
     signal: '#E1352B', ember: '#FF8A1F', blood: '#A8231B', acid: '#FFE14A', halation: [1.0, 0.45, 0.2],
   },
+  // filament: filament: a maker's bench at night (the SolidCraft video): near-black desk, label-white type, PETG teal for the part, bright aqua cores, deep teal shadow, hot-end orange as the rare accent
+  filament: {
+    ink: '#0C0D0F', ink2: '#15171B', graphite: '#3B4047', ash: '#8C9299', bone: '#EFEBE0',
+    signal: '#19B3B8', ember: '#8DF0EA', blood: '#0B6C73', acid: '#FF7A1F', halation: [1.0, 0.55, 0.25],
+  },
+  // stencil: stencil: industrial work-order graphics (the SolidCraft Short): hazard yellow on black, steel greys, alarm red for the catch, PETG teal for the part
+  stencil: {
+    ink: '#0E0E0C', ink2: '#1A1A17', graphite: '#44443F', ash: '#9B9A92', bone: '#F4F1E6',
+    signal: '#FFD21F', ember: '#FFE98A', blood: '#E5322D', acid: '#19B3B8', halation: [1.0, 0.8, 0.25],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
