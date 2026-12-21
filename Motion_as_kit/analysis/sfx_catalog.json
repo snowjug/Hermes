@@ -44,7 +44,9 @@
    "glass_chime_mid",
    "glass_chime_high",
    "glass_cascade",
-   "soft_tap"
+   "soft_tap",
+   "desk_bell",
+   "pencil_tick"
   ],
   "keyboard": [
    "key_click",
@@ -67,7 +69,8 @@
    "hull_knock",
    "thunk_stamp",
    "vcr_clunk",
-   "block_thud"
+   "block_thud",
+   "book_knock"
   ],
   "scan": [
    "scan_sweep",
@@ -131,7 +134,8 @@
    "paper_rustle",
    "paper_fold",
    "scissor_snip",
-   "page_turn"
+   "page_turn",
+   "page_flick"
   ],
   "card": [
    "card_flip",
@@ -4726,6 +4730,178 @@
     3830,
     3942
    ]
+  },
+  "desk_bell": {
+   "category": "ui",
+   "description": "a brass desk bell, 1.6 s: a bright strike with a short click, a clear tone with an octave and two inharmonic partials and a slow shimmer; takes F6, A6, C7 (use rate for the other notes of F major)",
+   "mode": "onset",
+   "gain_db": -18.5,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "peak_db": [
+    -1.25,
+    -1.23,
+    -1.24
+   ],
+   "lufs_m": [
+    -8.7,
+    -8.4,
+    -7.8
+   ],
+   "mix_peak_db": [
+    -19.5,
+    -19.5,
+    -19.5
+   ],
+   "mix_lufs_m": [
+    -27.2,
+    -26.9,
+    -26.3
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    1554,
+    2008,
+    2395
+   ]
+  },
+  "book_knock": {
+   "category": "hit",
+   "description": "a knock on a book spine or a wooden desk, 0.3 s: a damped wooden tone, the desk under it and a dry contact tick; takes at about 175, 215 and 262 Hz",
+   "mode": "onset",
+   "gain_db": -19.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "peak_db": [
+    -1.32,
+    -1.36,
+    -1.76
+   ],
+   "lufs_m": [
+    -18.6,
+    -18.9,
+    -16.4
+   ],
+   "mix_peak_db": [
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "mix_lufs_m": [
+    -37.6,
+    -37.9,
+    -35.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    211,
+    258,
+    314
+   ]
+  },
+  "page_flick": {
+   "category": "paper",
+   "description": "a page flicked open, 0.28 s: a crisp flap and a short falling swish",
+   "mode": "onset",
+   "gain_db": -23.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.28,
+    0.28,
+    0.28
+   ],
+   "peak_db": [
+    -1.35,
+    -1.4,
+    -1.41
+   ],
+   "lufs_m": [
+    -20.9,
+    -21.7,
+    -19.4
+   ],
+   "mix_peak_db": [
+    -24.0,
+    -24.0,
+    -24.0
+   ],
+   "mix_lufs_m": [
+    -43.9,
+    -44.7,
+    -42.4
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    6730,
+    6859,
+    6955
+   ]
+  },
+  "pencil_tick": {
+   "category": "ui",
+   "description": "a pencil tick on paper, 0.07 s: a bright woody tick (a check mark drawn on a slip)",
+   "mode": "onset",
+   "gain_db": -26.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "peak_db": [
+    -1.82,
+    -1.31,
+    -2.44
+   ],
+   "lufs_m": [
+    -13.7,
+    -12.9,
+    -13.8
+   ],
+   "mix_peak_db": [
+    -27.0,
+    -27.0,
+    -27.0
+   ],
+   "mix_lufs_m": [
+    -39.7,
+    -38.9,
+    -39.8
+   ],
+   "placement_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    2146,
+    2302,
+    2439
+   ]
   }
  },
  "kits": {
@@ -4865,6 +5041,35 @@
     "card_deal",
     "card_shuffle",
     "thump"
+   ]
+  },
+  "magnitude-video": {
+   "look": "Magnitude video: a night reading room (paper, wood, brass, typewriter keys, rubber stamps)",
+   "sounds": [
+    "desk_bell",
+    "book_knock",
+    "page_flick",
+    "pencil_tick",
+    "page_turn",
+    "paper_slide",
+    "paper_slap",
+    "paper_rustle",
+    "card_deal",
+    "card_shuffle",
+    "key_mech",
+    "ticker_tick",
+    "stamp",
+    "heavy_stamp",
+    "thump",
+    "room_tone",
+    "whoosh_soft",
+    "whoosh_long",
+    "rise_short",
+    "rumble",
+    "mouse_click",
+    "ui_blip",
+    "sub_drop",
+    "impact_small"
    ]
   }
  }

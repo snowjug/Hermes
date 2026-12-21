@@ -1,0 +1,6 @@
+{
+ "format": "other",
+ "kind": "why everyone is talking about it: what it is, how it works, the project's own numbers, the honest catch",
+ "numbers_source": "The project's own benchmark page https://magnitude.dev/benchmarks (rows measured on Magnitude v0.3.20 to v0.3.40, page labelled 'Latest v0.3.40 - Dec 18, 2026', fetched 21 Dec 2026): a 4k-token coding prompt (BigCodeBench), single stream, prompt cache off, speculative decoding on. Every number in the video is the project's, attributed on screen and in the description; the channel did not install or run Magnitude.",
+ "note": "No before/after and no race: the project withdrew its own comparison with another engine on 1 Dec 2026, so the video compares nothing with a named product."
+}

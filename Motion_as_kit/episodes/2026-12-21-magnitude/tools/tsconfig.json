@@ -1,0 +1,12 @@
+{
+  "extends": "../../../app/tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "@engine/*": ["../../../app/src/engine/*"],
+      "@kit/*": ["../../../app/src/scenes/*"],
+      "@ep/*": ["../*"]
+    }
+  },
+  "include": ["../tl.ts", "../world.ts", "../art.ts", "../ui.ts", "../thumbkit.ts", "../scenes/main.ts", "../scenes/thumb.ts", "../scenes/thumb2.ts"]
+}

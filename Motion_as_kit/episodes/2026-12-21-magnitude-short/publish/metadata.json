@@ -1,0 +1,16 @@
+{
+  "title": "Magnitude: A 44 GB AI Model on a 12 GB GPU? (Its Own Benchmark)",
+  "description": "Magnitude (free, open source): in its own benchmark a 44 GB AI model runs at 77 tokens a second on an RTX 3060 12 GB + 32 GB RAM + SSD. We did not run it.\n\nFull breakdown: {{VIDEO_URL}}\n\nIn 30 seconds: the idea, the project's own numbers and the honest catch.\n\nWhat the project says (Magnitude AI Inc., github.com/magnitudedev/magnitude, Apache-2.0): Magnitude is an inference engine that spreads a model across your GPU, RAM and SSD. Most large open models today are mixtures of experts, and only about 5% of the experts activate for each token. Per its README, the GPU's memory holds the shared layers and the most used experts, system RAM the next tier and the SSD the rest, and on every token the engine predicts and prefetches the upcoming experts before the GPU needs them. (The grid and the tier rows in the Short are our drawings, not the project's footage: 19 of 384 cells is the README's \"~5%\" drawn on a made-up grid, not any model's real per-token count. The benchmark page lists Qwen 4 35B A3B as 35B total, 3B active, 8 of 256 experts per token, and the 384-expert DeepSeek V4.1 Flash as 6 per token.)\nThe project's own benchmark (magnitude.dev/benchmarks, row measured on Magnitude v0.3.20, page read on 21 Dec 2026): Qwen 4 35B A3B, NVFP4, 44 GB on disk, on an RTX 3060 12 GB + 32 GB system RAM + PCIe 4.0 SSD: 77 tokens a second decode. One stream, a 4k-token coding prompt, speculative decoding on, Magnitude at its default settings.\n\nThe catch: those are the project's own numbers, not ours, measured on one workload. On that same machine the page lists between 6 and 77 tokens a second depending on the model: 28 for a 66 GB model, 6 for a 249 GB model (DeepSeek V4.1 Flash). The benchmark page says a model bigger than memory is read from the SSD as needed, so a slower drive gives slower decode. Open issues on the project's own tracker (github.com/magnitudedev/magnitude/issues/460, /532 and /383: reports on versions 0.3.19 to 0.3.41, all still open on 21 Dec 2026) report speeds below the app's estimate; the maintainers say they shipped fixes in later releases. Only the model families the project supports run, and every model has its own licence.\n\nAs of 21 Dec 2026: Apache-2.0, 23,458 GitHub stars (GitHub, read at 03:40 UTC).\n\nSource: https://github.com/magnitudedev/magnitude\nWebsite: https://magnitude.dev\nBenchmark: https://magnitude.dev/benchmarks\nCredits: numbers and claims from the project's README, docs and benchmark page (Magnitude AI Inc.); star count and licence from GitHub. Model names are text only.\nAI voice (Kokoro), AI music. Animated in code; the grid, the tier rows, the headline and the newspaper are illustrations, not the project's footage. We did not install or run Magnitude. Not affiliated with Magnitude AI Inc. or any model named.\n\n#Magnitude #LocalLLM #Shorts",
+  "tags": [
+    "Magnitude",
+    "Magnitude inference engine",
+    "run AI models locally",
+    "local LLM",
+    "open source AI",
+    "AI on a budget GPU",
+    "RTX 3060 12GB",
+    "mixture of experts",
+    "run LLM on a small GPU",
+    "Magnitude AI"
+  ]
+}

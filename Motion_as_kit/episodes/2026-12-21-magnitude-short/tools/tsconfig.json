@@ -1,0 +1,12 @@
+{
+  "extends": "../../../app/tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "@engine/*": ["../../../app/src/engine/*"],
+      "@kit/*": ["../../../app/src/scenes/*"],
+      "@ep/*": ["../*"]
+    }
+  },
+  "include": ["../tl.ts", "../look.ts", "../art.ts", "../caps.ts", "../pages.ts", "../cuts.ts", "../scenes/main.ts"]
+}

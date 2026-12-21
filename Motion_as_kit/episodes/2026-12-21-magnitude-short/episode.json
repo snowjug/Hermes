@@ -1,0 +1,111 @@
+{
+ "fmt": "short",
+ "theme": "broadsheet",
+ "title": "Magnitude Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_aoede",
+  "speed": 1.08,
+  "lead": 0.2,
+  "line_gap": 0.2,
+  "sentence_gap": 0.12,
+  "tail": 2.6,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.12,
+   "max_gap": 0.6,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "newspaper-swing",
+  "bpm": 166,
+  "key": "Bb major",
+  "seed": 2113,
+  "downbeat_offset": 0.2,
+  "file": "music_raw.wav",
+  "db": -10,
+  "duck": 8,
+  "fade_in": 0.01,
+  "fade_out": 0.01,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "tail": 1.3,
+  "voice_dip": 4,
+  "form": [
+   {
+    "name": "hook",
+    "kind": "drop",
+    "bars": 2,
+    "intensity": 0.8
+   },
+   {
+    "name": "build",
+    "kind": "build",
+    "bars": 2,
+    "intensity": [
+     0.5,
+     0.95
+    ]
+   },
+   {
+    "name": "proof",
+    "kind": "drop",
+    "bars": 3,
+    "intensity": 1.0,
+    "riser": 1
+   },
+   {
+    "name": "grid",
+    "kind": "breakdown",
+    "bars": 3,
+    "intensity": 0.4,
+    "stop": true
+   },
+   {
+    "name": "tiers",
+    "kind": "drop2",
+    "bars": 2,
+    "intensity": 0.9,
+    "riser": 1
+   },
+   {
+    "name": "receipt",
+    "kind": "breakdown",
+    "bars": 1,
+    "intensity": 0.35
+   },
+   {
+    "name": "speed",
+    "kind": "drop",
+    "bars": 2,
+    "intensity": 1.0,
+    "riser": 1
+   },
+   {
+    "name": "catch",
+    "kind": "breakdown",
+    "bars": 2,
+    "intensity": 0.35,
+    "elements": {
+     "drums": false
+    }
+   },
+   {
+    "name": "slow",
+    "kind": "drop2",
+    "bars": 2,
+    "intensity": 0.9,
+    "riser": 0
+   },
+   {
+    "name": "outro",
+    "kind": "outro",
+    "bars": "rest",
+    "intensity": [
+     0.55,
+     0.15
+    ]
+   }
+  ]
+ }
+}

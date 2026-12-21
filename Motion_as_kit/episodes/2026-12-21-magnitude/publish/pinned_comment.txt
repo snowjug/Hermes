@@ -1,0 +1,7 @@
+Which model would you run first if graphics memory were not the limit? Tell me below.
+
+Repo: https://github.com/magnitudedev/magnitude  |  Benchmarks: https://magnitude.dev/benchmarks  |  Website: https://magnitude.dev
+
+Facts as of 21 Dec 2026 (GitHub, the project's docs and its benchmark page): Magnitude is Apache-2.0 with over 23,000 GitHub stars (23,458 on the card, read at 03:40 UTC). The project ships fast (eight releases, 0.3.40 to 0.3.47, between 18 and 21 Dec); the 31, 77 and 56 tokens a second in the video are its own numbers, measured on release v0.3.20: one stream, a 4k-token coding prompt, speculative decoding on. The 249 GB is the benchmark table's on-disk size for the 2-bit build it measured (the model's own page lists 258 GB for its smallest download). The same page lists that model at 6 tokens a second on an RTX 3060 (12 GB) with 32 GB of RAM. Open issues 460, 532 and 383 on its tracker report speeds below the app's estimates (user reports from version 0.3.19 on; the team says it shipped fixes in later releases and users kept reporting less than the estimate; all three were still open on 21 Dec). We did not install or run Magnitude. The library, the cards and the book flights are our illustrations, not the app.
+
+Not affiliated with Magnitude AI Inc. or any model, agent or hardware maker named.

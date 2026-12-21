@@ -1,0 +1,143 @@
+1
+00:00:00,300 --> 00:00:03,400
+A 249 GB AI model.
+
+2
+00:00:03,740 --> 00:00:06,260
+One 32 GB graphics card.
+
+3
+00:00:06,370 --> 00:00:07,500
+And it runs.
+
+4
+00:00:07,600 --> 00:00:09,510
+That's the makers' own benchmark:
+
+5
+00:00:09,580 --> 00:00:11,190
+31 tokens a second.
+
+6
+00:00:12,000 --> 00:00:14,280
+It's Magnitude: free, open source,
+
+7
+00:00:14,300 --> 00:00:18,270
+Apache 2.0, with over 23,000 GitHub stars.
+
+8
+00:00:18,590 --> 00:00:21,550
+How? Big models are mixtures of experts:
+
+9
+00:00:21,570 --> 00:00:23,250
+hundreds of small specialists,
+
+10
+00:00:23,270 --> 00:00:25,940
+and the project says only about 5% wake up
+
+11
+00:00:25,960 --> 00:00:26,560
+per token.
+
+12
+00:00:27,370 --> 00:00:29,670
+So Magnitude keeps the busiest experts in
+
+13
+00:00:29,690 --> 00:00:32,080
+graphics memory, the next in RAM,
+
+14
+00:00:32,100 --> 00:00:33,370
+the rest on your SSD,
+
+15
+00:00:33,580 --> 00:00:35,450
+and fetches them before the card asks.
+
+16
+00:00:36,150 --> 00:00:37,340
+Its benchmark page:
+
+17
+00:00:37,410 --> 00:00:42,920
+a 12 GB RTX 3060 runs a 44 GB model at 77
+
+18
+00:00:42,940 --> 00:00:43,930
+tokens a second.
+
+19
+00:00:44,110 --> 00:00:47,540
+A Mac mini, a 66 GB one at 56.
+
+20
+00:00:47,840 --> 00:00:49,540
+The app measures your machine and
+
+21
+00:00:49,560 --> 00:00:51,860
+recommends models. Agents like Claude
+
+22
+00:00:51,880 --> 00:00:54,230
+Code, Codex and Hermes connect in one
+
+23
+00:00:54,250 --> 00:00:55,890
+click, the project says.
+
+24
+00:00:56,620 --> 00:00:58,360
+The catch: those are the project's own
+
+25
+00:00:58,380 --> 00:01:00,520
+numbers, from one stream and one coding
+
+26
+00:01:00,540 --> 00:01:02,220
+prompt, and the biggest models are
+
+27
+00:01:02,240 --> 00:01:03,610
+squeezed to two bits.
+
+28
+00:01:03,940 --> 00:01:06,470
+A slower SSD means slower words,
+
+29
+00:01:06,530 --> 00:01:08,320
+and some users report less than the app
+
+30
+00:01:08,340 --> 00:01:08,830
+estimates.
+
+31
+00:01:09,810 --> 00:01:12,100
+And open models aren't frontier models:
+
+32
+00:01:12,120 --> 00:01:14,130
+the project's own scale rates its top
+
+33
+00:01:14,150 --> 00:01:16,620
+model at 70% of the frontier.
+
+34
+00:01:17,130 --> 00:01:19,380
+Still: free, private, no token bill,
+
+35
+00:01:19,400 --> 00:01:20,560
+the project says.
+
+36
+00:01:20,620 --> 00:01:23,060
+Subscribe for a new tool every day.

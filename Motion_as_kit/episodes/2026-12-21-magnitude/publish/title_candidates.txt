@@ -1,0 +1,20 @@
+TITLE CANDIDATES for the Magnitude VIDEO (<= 70 chars, search keyword first, never 'POV:', no ALL CAPS); score = specific + curiosity gap + true + length + keyword first + no-POV/no-caps, each 1-5 (max 30)
+
+27  [65 chars]  S4 C4 T4 L5 K5 N5  Magnitude: Run AI Models Bigger Than Your GPU (Free, Open Source)
+28  [62 chars]  S5 C5 T3 L5 K5 N5  Magnitude: A 249 GB AI Model on a 32 GB GPU? Free, Open Source
+26  [65 chars]  S4 C3 T4 L5 K5 N5  Magnitude: Free Engine Runs AI Models Bigger Than Your GPU Memory
+28  [55 chars]  S5 C5 T3 L5 K5 N5  Magnitude: How a 249 GB AI Model Runs on One 32 GB Card
+28  [62 chars]  S4 C5 T4 L5 K5 N5  Magnitude: The Free Engine That Spills AI Models Onto Your SSD
+28  [57 chars]  S3 C5 T5 L5 K5 N5  Magnitude: Big AI Models on a Small GPU? The Honest Catch
+27  [51 chars]  S5 C4 T3 L5 K5 N5  Magnitude: Run a 44 GB AI Model on a 12 GB RTX 3060
+26  [55 chars]  S3 C4 T4 L5 K5 N5  Magnitude Explained: Run AI Models Bigger Than Your GPU
+28  [67 chars]  S5 C4 T5 L4 K5 N5  Magnitude: 249 GB Model, 32 GB GPU, 31 Tokens a Second (Their Test)
+26  [65 chars]  S3 C4 T4 L5 K5 N5  Magnitude: Free, Open Source, and It Runs AI Bigger Than Your GPU
+
+CLICK-THROUGH CRITIC (21 Dec, round 1, scores title 8 / thumbnail 7 / first frame 8 / description 7 / packaging 8): its best alternative was 'Magnitude: Run AI Models Bigger Than Your GPU. What's the Catch?' (64 chars, 8.5 against 8 for the pick). DECISION: the pick stays. A half point is within noise; the pick carries the two trigger words the channel's winners carry (Free, Open Source: Apache-2.0, README 'Magnitude is 100% free and open source under Apache 2.0') and the honest catch is already the channel's signature inside the video and in the first lines of the description. The critic's other finding on the package (the straight '249 GB -> 32 GB' arrow reads as compression) is fixed in the thumbnail instead: an amber '?' on the card corner (nothing is shrunk; the model is spread over GPU, RAM and SSD) and a small line 'THEIR OWN BENCHMARK . +64 GB RAM' (the fact checker's P2: the number is the project's own measurement and the row used 64 GB of RAM). One question per package: the title stays declarative.
+Thumbnail A ('249 GB -> 32 GB ?', zoom 1.45 on the wall so the spines read as books, no lamp blob, warm key light on the card) = publish/thumbnail.jpg; B ('44 GB -> RTX 3060' + 'THEIR OWN BENCHMARK . +32 GB RAM') = publish/thumbnail_alt.jpg, a backup only: never pair 249 GB with an RTX 3060 (the project's own page lists that pair at 6 tokens a second), and the 44 GB / 3060 row first appears at 0:37.
+Sums corrected (#2 and #4 are 28, not 27).
+
+PICKED (first round): #1 'Magnitude: Run AI Models Bigger Than Your GPU (Free, Open Source)' (65 chars): the channel's winning shape '<Tool>: <vivid payoff> (Free ...)', the tool name first for search, the payoff a stranger understands in one read ('bigger than your GPU' is the project's own FAQ question: "How does it run models bigger than my memory?"), and the audience's trigger words (Free, Open Source) which the docs and LICENSE support. The thumbnails carry the numbers (A: 249 GB -> 32 GB, B: 44 GB -> RTX 3060), so no number is spent twice.
+Truth notes: T3 on the number-only titles because '32 GB GPU' leaves out the 64 GB of system RAM that the project's benchmark row also used (and a bare '44 GB on a 12 GB RTX 3060' states in our voice what only the project measured); 'Their Test' (#9) is true but cramped. '(Free, Open Source)' = Apache-2.0, README 'Magnitude is 100% free and open source under Apache 2.0'. The models have their own licences (the description says so).
+Rejected on truth: any title that says 'faster than Ollama / llama.cpp' (the project removed its Ollama chart on 1 Dec; the pieces make no engine comparison), 'no GPU needed', 'any model' (only supported families run), and 'now runs ChatGPT-level AI at home' (the project's own scale rates its top open model at 70 % of the frontier).

@@ -1,0 +1,194 @@
+{
+ "title": "Magnitude: Run AI Models Bigger Than Your GPU",
+ "notes": "SCRIPT v1 (Mon 21 Dec 2026, run r20261221-0910-1, lane breaking, entry P2). Every claim maps to FACTS.md (run folder; rows in brackets). Sources: https://github.com/magnitudedev/magnitude (README, LICENSE, API, releases, issues #460/#532/#383), https://docs.magnitude.dev (.md pages), https://magnitude.dev/benchmarks and https://magnitude.dev/models; all read 21 Dec 2026 03:40-04:10 UTC. HOOK OPTIONS: (1) 'A 249 GB AI model. One 32 GB graphics card. And it runs.' [D1] (2) 'This graphics card can't hold this AI model. It runs it anyway.' (3) 'Your graphics card is too small for the best open AI models. This free tool runs them anyway.' Chosen: (1) concrete number first. L0 249 GB IQ2_XXS (2-bit) DeepSeek V4.1 Flash on an RTX 5090 (32 GB) + 64 GB RAM + PCIe 5.0 SSD: 31 tok/s decode [D1; on screen: the machine and the 2-bit quant]. L1 'the makers' own benchmark' = magnitude.dev/benchmarks, v0.3.20, 4k-token coding prompt, single stream [D]. L2 Apache-2.0 + 23,458 stars at 21 Dec [A2, B1; 'over 23,000']. L3 only ~5 % activate per token = the project's own statement [C2]. L4 tiers + prefetch [C3] (ILLUSTRATION: the library is our metaphor). L5 RTX 3060 12 GB + 32 GB RAM, Qwen 4 35B A3B NVFP4 44 GB: 77 tok/s [D5]; Mac mini M5 Pro 48 GB, Qwen 3.8 Flash Next Q2_0 66 GB: 56 tok/s [D7]. L6 [C12, C13: 'the project says' one click connects]. L7 own numbers, single stream, 4k coding prompt [F2]; the biggest models squeezed to two bits = IQ2_XXS / Q2_0 quants in [D]. L8 slower drive = slower decode [F3]; users report less than the app's estimate: issues #460, #532, #383 [F4]. L9 the project's own intelligence scale: DeepSeek V4.1 Flash 70 % of the frontier (Epoch AI index) [E1]. L10 'free, private, no token bill' = README 'Why Magnitude?' [A2, C10], attributed. Not affiliated with Magnitude AI Inc. or any model or agent named.",
+ "lines": [
+  {
+   "text": "A 249 GB AI model. One 32 GB graphics card. And it runs.",
+   "say": [
+    "A two hundred and forty-nine gigabyte AI model.",
+    "One thirty-two gigabyte graphics card.",
+    "And it runs."
+   ]
+  },
+  {
+   "text": "That's the makers' own benchmark: 31 tokens a second.",
+   "say": [
+    "That's the makers' own benchmark: thirty-one tokens a second."
+   ]
+  },
+  {
+   "text": "It's Magnitude: free, open source, Apache 2.0, with over 23,000 GitHub stars.",
+   "say": [
+    "It's Magnitude: free, open source, Apache two point zero, with over twenty-three thousand GitHub stars."
+   ]
+  },
+  {
+   "text": "How? Big models are mixtures of experts: hundreds of small specialists, and the project says only about 5% wake up per token.",
+   "say": [
+    "How?",
+    "Big models are mixtures of experts: hundreds of small specialists, and the project says only about five percent wake up per token."
+   ]
+  },
+  {
+   "text": "So Magnitude keeps the busiest experts in graphics memory, the next in RAM, the rest on your SSD, and fetches them before the card asks.",
+   "say": [
+    "So Magnitude keeps the busiest experts in graphics memory, the next in RAM, the rest on your SSD, and fetches them before the card asks."
+   ]
+  },
+  {
+   "text": "Its benchmark page: a 12 GB RTX 3060 runs a 44 GB model at 77 tokens a second. A Mac mini, a 66 GB one at 56.",
+   "say": [
+    "Its benchmark page: a twelve gigabyte R T X thirty sixty runs a forty-four gigabyte model at seventy-seven tokens a second.",
+    "A Mac mini, a sixty-six gigabyte one at fifty-six."
+   ]
+  },
+  {
+   "text": "The app measures your machine and recommends models. Agents like Claude Code, Codex and Hermes connect in one click, the project says.",
+   "say": [
+    "The app measures your machine and recommends models.",
+    "Agents like Claude Code, Codex and Hermes connect in one click, the project says."
+   ]
+  },
+  {
+   "text": "The catch: those are the project's own numbers, from one stream and one coding prompt, and the biggest models are squeezed to two bits.",
+   "say": [
+    "The catch: those are the project's own numbers, from one stream and one coding prompt, and the biggest models are squeezed to two bits."
+   ]
+  },
+  {
+   "text": "A slower SSD means slower words, and some users report less than the app estimates.",
+   "say": [
+    "A slower S S D means slower words, and some users report less than the app estimates."
+   ]
+  },
+  {
+   "text": "And open models aren't frontier models: the project's own scale rates its top model at 70% of the frontier.",
+   "say": [
+    "And open models aren't frontier models: the project's own scale rates its top model at seventy percent of the frontier."
+   ]
+  },
+  {
+   "text": "Still: free, private, no token bill, the project says. Subscribe for a new tool every day.",
+   "say": [
+    "Still: free, private, no token bill, the project says.",
+    "Subscribe for a new tool every day."
+   ]
+  }
+ ],
+ "spoken": {
+  "249": [
+   "TWO",
+   "HUNDRED",
+   "AND",
+   "FORTY",
+   "NINE"
+  ],
+  "GB": [
+   "GIGABYTE"
+  ],
+  "AI": [
+   "A",
+   "I"
+  ],
+  "32": [
+   "THIRTY",
+   "TWO"
+  ],
+  "31": [
+   "THIRTY",
+   "ONE"
+  ],
+  "Apache": [
+   "APACHE"
+  ],
+  "2.0,": [
+   "TWO",
+   "POINT",
+   "ZERO"
+  ],
+  "23,000": [
+   "TWENTY",
+   "THREE",
+   "THOUSAND"
+  ],
+  "5%": [
+   "FIVE",
+   "PERCENT"
+  ],
+  "RAM,": [
+   "RAM"
+  ],
+  "SSD,": [
+   "S",
+   "S",
+   "D"
+  ],
+  "12": [
+   "TWELVE"
+  ],
+  "RTX": [
+   "R",
+   "T",
+   "X"
+  ],
+  "3060": [
+   "THIRTY",
+   "SIXTY"
+  ],
+  "44": [
+   "FORTY",
+   "FOUR"
+  ],
+  "77": [
+   "SEVENTY",
+   "SEVEN"
+  ],
+  "66": [
+   "SIXTY",
+   "SIX"
+  ],
+  "56.": [
+   "FIFTY",
+   "SIX"
+  ],
+  "Claude": [
+   "CLAWD"
+  ],
+  "Codex": [
+   "CODEX"
+  ],
+  "Hermes": [
+   "HERMES"
+  ],
+  "SSD": [
+   "S",
+   "S",
+   "D"
+  ],
+  "70%": [
+   "SEVENTY",
+   "PERCENT"
+  ]
+ },
+ "fix": {
+  "clod code": "claude code",
+  "claud code": "claude code",
+  "cloud code": "claude code",
+  "code x": "codex",
+  "hermies": "hermes",
+  "magnitudes": "magnitude",
+  "mag knee tude": "magnitude",
+  "132 gb": "one thirty two gigabyte",
+  "249": "two hundred and forty nine",
+  "66gb 1": "sixty six gigabyte one",
+  "66 gb 1": "sixty six gigabyte one",
+  "rtx3060": "r t x thirty sixty",
+  "rtx 3060": "r t x thirty sixty",
+  "rtx": "r t x",
+  "ssd": "s s d",
+  "gb": " gigabyte",
+  "in open models": "and open models",
+  "its magnitude": "it's magnitude",
+  "howd": "how"
+ }
+}

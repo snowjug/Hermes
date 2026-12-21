@@ -8,6 +8,7 @@ lens / slide (Argus Short)  focus_whirr lens_clink slide_click macro_tick
 glass (Liquid Glass)        glass_chime_low glass_chime_mid glass_chime_high glass_cascade refraction_swoosh soft_tap foil_crinkle
 voxel (Cloud Lab video)     voxel_place voxel_stack block_thud block_break arp_pickup
 paper (Cloud Lab Short)     paper_rustle paper_fold scissor_snip page_turn
+library (Magnitude video)   desk_bell book_knock page_flick pencil_tick
 KITS (bottom): which sounds, old and new, belong to which look; make_sfx.py writes it into sfx_catalog.json under "kits".
 """
 from __future__ import annotations
@@ -424,6 +425,47 @@ def page_turn(r, k):
     return x
 
 
+# ------------------------------------------------------------------ library (Magnitude video): a night reading room
+@sfx("desk_bell", "ui", "onset", -22, "a brass desk bell, 1.6 s: a bright strike with a short click, a clear tone with an octave and two inharmonic partials and a slow shimmer; takes F6, A6, C7 (use rate for the other notes of F major)", takes=3)
+def desk_bell(r, k):
+    f = (1396.9, 1760.0, 2093.0)[k % 3]
+    n = ns(1.6)
+    t = tt(n)
+    x = np.zeros(n)
+    for i, (p, a, d) in enumerate(((1.0, 1.0, 1.0), (2.0, 0.42, 0.62), (2.76, 0.30, 0.42), (5.4, 0.12, 0.25))):
+        ph = L.TAU * np.cumsum(f * p * (1 + 0.010 * np.exp(-t / 0.006))) / SR       # the clapper pushes the pitch up for a few ms
+        x += a * 0.5 * (np.sin(ph) + np.sin(ph * (1 + 0.0009 * (1 + i)))) * _fall(t, 0.38 * d)   # two slightly detuned copies: a slow beating shimmer
+    x += 0.3 * bpn(r, n, 2500, 9000, 1) * _fall(t, 0.0025)
+    return x * np.minimum(1, t / 0.0008)
+
+
+@sfx("book_knock", "hit", "onset", -19, "a knock on a book spine or a wooden desk, 0.3 s: a damped wooden tone, the desk under it and a dry contact tick; takes at about 175, 215 and 262 Hz", takes=3)
+def book_knock(r, k):
+    f = (175.0, 215.0, 262.0)[k % 3]
+    n = ns(0.3)
+    t = tt(n)
+    x = np.sin(L.TAU * np.cumsum(f * (1 + 0.16 * np.exp(-t / 0.012))) / SR) * _fall(t, 0.05)          # the pitch falls a little in the first 20 ms
+    x += 0.8 * np.sin(L.TAU * f * 2.3 * t) * _fall(t, 0.03) + 0.35 * np.sin(L.TAU * f * 4.1 * t) * _fall(t, 0.016) + 0.35 * np.sin(L.TAU * 78 * t) * _fall(t, 0.045)
+    x += 1.3 * bpn(r, n, 600, 3500, 1) * _fall(t, 0.003)
+    return x * np.minimum(1, t / 0.0004)
+
+
+@sfx("page_flick", "paper", "onset", -23, "a page flicked open, 0.28 s: a crisp flap and a short falling swish", takes=3)
+def page_flick(r, k):
+    n = ns(0.28)
+    t = tt(n)
+    flap = 1.2 * bpn(r, n, 1200, 6500, 1) * _fall(t, 0.006)
+    swish = 0.5 * L.sweep(nz(r, n), L.expcurve(n, 7000, 1800 + 150 * k, 1.0), 1.0, "bp", 96) * np.sin(np.pi * np.clip(t / 0.2, 0, 1)) ** 0.8 * _fall(t, 0.07)
+    return flap + swish
+
+
+@sfx("pencil_tick", "ui", "onset", -26, "a pencil tick on paper, 0.07 s: a bright woody tick (a check mark drawn on a slip)", takes=3)
+def pencil_tick(r, k):
+    n = ns(0.07)
+    t = tt(n)
+    return 0.9 * np.sin(L.TAU * (2700 + 220 * k) * t) * _fall(t, 0.006) + 0.6 * bpn(r, n, 1800, 7500, 1) * _fall(t, 0.0018) + 0.3 * np.sin(L.TAU * 900 * t) * _fall(t, 0.012)
+
+
 # ------------------------------------------------------------------ which sounds belong to which look (old and new)
 KITS = {
     "deskdive-video": dict(look="DeskDive video: deep-sea sonar", sounds=[
@@ -445,4 +487,7 @@ KITS = {
         "falling_pieces", "laser_zap"]),
     "cloudlab-short": dict(look="Cloud Lab Short: paper craft", sounds=[
         "paper_rustle", "paper_fold", "scissor_snip", "page_turn", "paper_rip", "paper_flip", "paper_slide", "paper_crumple", "paper_slap", "card_deal", "card_shuffle", "thump"]),
+    "magnitude-video": dict(look="Magnitude video: a night reading room (paper, wood, brass, typewriter keys, rubber stamps)", sounds=[
+        "desk_bell", "book_knock", "page_flick", "pencil_tick", "page_turn", "paper_slide", "paper_slap", "paper_rustle", "card_deal", "card_shuffle", "key_mech", "ticker_tick",
+        "stamp", "heavy_stamp", "thump", "room_tone", "whoosh_soft", "whoosh_long", "rise_short", "rumble", "mouse_click", "ui_blip", "sub_drop", "impact_small"]),
 }

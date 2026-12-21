@@ -1,0 +1,128 @@
+{
+ "title": "Magnitude: A 44 GB AI Model on a 12 GB GPU",
+ "notes": "SHORT SCRIPT v1 (Mon 21 Dec 2026, run r20261221-0910-1). Its own idea: 'Too big for the card? Not here.' = the project's RTX 3060 row. S0 Qwen 4 35B A3B NVFP4 = 44 GB on disk; RTX 3060 (12 GB) + 32 GB RAM + PCIe 4.0 SSD: 77 tok/s [D5; on screen: the 32 GB of RAM]. S2 Apache-2.0, 23,458 stars at 21 Dec [A2, B1]. S3 ~5 % per token and the tiers [C2, C3] (the crossword grid is an ILLUSTRATION). S4 [D5]. S5 own numbers [F2], slow SSD = slow decode [F3]. CTA = a question (no comment word, no DM). Not affiliated with Magnitude AI Inc. or any model named.",
+ "lines": [
+  {
+   "text": "A 44 GB AI model. A 12 GB graphics card.",
+   "say": [
+    "A forty-four gigabyte AI model.",
+    "A twelve gigabyte graphics card."
+   ]
+  },
+  {
+   "text": "Too big for the card? Not here.",
+   "say": [
+    "Too big for the card?",
+    "Not here."
+   ]
+  },
+  {
+   "text": "It's Magnitude: free, open source, over 23,000 GitHub stars.",
+   "say": [
+    "It's Magnitude: free, open source, over twenty-three thousand GitHub stars."
+   ]
+  },
+  {
+   "text": "The project says only about 5% of a big model wakes up per token. The rest waits in RAM and on your SSD.",
+   "say": [
+    "The project says only about five percent of a big model wakes up per token.",
+    "The rest waits in RAM and on your S S D."
+   ]
+  },
+  {
+   "text": "Its own benchmark: 77 tokens a second on an RTX 3060.",
+   "say": [
+    "Its own benchmark: seventy-seven tokens a second on an R T X thirty sixty."
+   ]
+  },
+  {
+   "text": "The catch: those are their numbers, and a slow SSD means slow words.",
+   "say": [
+    "The catch: those are their numbers, and a slow S S D means slow words."
+   ]
+  },
+  {
+   "text": "What would you run on yours?",
+   "say": [
+    "What would you run on yours?"
+   ]
+  }
+ ],
+ "spoken": {
+  "44": [
+   "FORTY",
+   "FOUR"
+  ],
+  "GB": [
+   "GIGABYTE"
+  ],
+  "AI": [
+   "A",
+   "I"
+  ],
+  "12": [
+   "TWELVE"
+  ],
+  "23,000": [
+   "TWENTY",
+   "THREE",
+   "THOUSAND"
+  ],
+  "5%": [
+   "FIVE",
+   "PERCENT"
+  ],
+  "RAM": [
+   "RAM"
+  ],
+  "SSD.": [
+   "S",
+   "S",
+   "D"
+  ],
+  "77": [
+   "SEVENTY",
+   "SEVEN"
+  ],
+  "RTX": [
+   "R",
+   "T",
+   "X"
+  ],
+  "3060.": [
+   "THIRTY",
+   "SIXTY"
+  ],
+  "SSD": [
+   "S",
+   "S",
+   "D"
+  ]
+ },
+ "fix": {
+  "clod code": "claude code",
+  "claud code": "claude code",
+  "cloud code": "claude code",
+  "code x": "codex",
+  "hermies": "hermes",
+  "magnitudes": "magnitude",
+  "mag knee tude": "magnitude",
+  "132 gb": "one thirty two gigabyte",
+  "249": "two hundred and forty nine",
+  "66gb 1": "sixty six gigabyte one",
+  "66 gb 1": "sixty six gigabyte one",
+  "rtx3060": "r t x thirty sixty",
+  "rtx 3060": "r t x thirty sixty",
+  "rtx": "r t x",
+  "ssd": "s s d",
+  "gb": "gigabyte",
+  "in open models": "and open models",
+  "its magnitude": "it's magnitude",
+  "howd": "how",
+  "3060": "thirty sixty",
+  "r t x": "rtx",
+  "s s d": "ssd",
+  "what would you run on yours wars": "what would you run on yours",
+  "scores": ""
+ }
+}

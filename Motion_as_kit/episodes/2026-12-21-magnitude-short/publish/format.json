@@ -1,0 +1,69 @@
+{
+ "format": "other",
+ "kind": "why everyone is talking about it, in one idea: a 44 GB model on a 12 GB graphics card (the project's RTX 3060 row)",
+ "numbers_source": "The project's own benchmark page https://magnitude.dev/benchmarks (Qwen 4 35B A3B, NVFP4, 44 GB on disk; RTX 3060 12 GB + 32 GB system RAM + PCIe 4.0 SSD; 77 tokens a second decode; Magnitude v0.3.20; a 4k-token coding prompt, single stream, speculative decoding on), fetched 21 Dec 2026. The channel did not install or run Magnitude.",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.2,
+   "text": "A 44 GB AI MODEL. A 12 GB GRAPHICS CARD. (typed letter by letter from frame 0, the first three characters already struck for the loop) + an orange counter rolling 12 to 44 GB + the RTX 3060 12 GB + 32 GB RAM tag (the project's benchmark machine) before 1 s + the red EXTRA stamp at 0.56 s"
+  },
+  "proof": {
+   "at": 5.98,
+   "licence": "Apache-2.0",
+   "stars": "23,458 (GitHub, 21 Dec 2026)"
+  },
+  "intuition": {
+   "at": 11.24,
+   "what": "a crossword-style grid of 384 cells (ILLUSTRATION) where about 5 % (19 cells, the project's own figure) light up per spoken beat, a different set each time; then the same cells split into CARD / RAM / SSD rows and the lit ones are fetched up to the card row just in time (ILLUSTRATION of the project's tier description)"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What would you run on yours? (typed on the returning front page, then backspaced to the first three letters of the hook: the loop)"
+  },
+  "measured": {
+   "checked_utc": "2026-12-21T10:28:06Z",
+   "file": "out/final.mp4",
+   "size_bytes": 33814716,
+   "duration_s": 30.43,
+   "cuts": 16,
+   "cut_times": [
+    2.25,
+    4.1,
+    5.35,
+    6.2,
+    8.5,
+    10.45,
+    13.65,
+    14.8,
+    17.75,
+    19.1,
+    20.6,
+    22.55,
+    24.45,
+    26.55,
+    27.45,
+    29.3
+   ],
+   "max_gap_s": 2.9,
+   "longest_gap": [
+    10.65,
+    13.55
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

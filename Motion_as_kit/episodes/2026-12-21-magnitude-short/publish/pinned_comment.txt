@@ -1,0 +1,5 @@
+What would you run on yours? Your GPU + RAM, and the model you'd try first.
+
+The numbers, dated and attributed: the project's own benchmark page (magnitude.dev/benchmarks, Magnitude v0.3.20, read on 21 Dec 2026) lists Qwen 4 35B A3B (NVFP4, 44 GB on disk) at 77 tokens a second on an RTX 3060 12 GB + 32 GB RAM + PCIe 4.0 SSD (one stream, a 4k-token coding prompt, speculative decoding on). Those are the project's numbers, not ours: we did not install or run Magnitude. On that same machine the page lists 6 to 77 tokens a second depending on the model (a 249 GB model: 6), and it says a slower drive gives slower decode.
+
+Magnitude: Apache-2.0, 23,458 GitHub stars as of 21 Dec 2026 (read at 03:40 UTC). https://github.com/magnitudedev/magnitude
