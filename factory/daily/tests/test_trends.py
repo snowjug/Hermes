@@ -38,6 +38,12 @@ class TrendScanTests(unittest.TestCase):
         self.ts.START = time.time()
         return self.ts.scan(now=NOW)
 
+    def freeze_clock(self):
+        """main() has no clock argument: left alone, a test that calls it ages with the REAL clock against a world built at NOW, and about 23 h later alpha/breaker's freshness score
+        (53.4) drops below delta/trendy's (53.5): the suite went red at 17:46 IST on 21 Dec for exactly that reason"""
+        real_scan = self.ts.scan
+        self.ts.scan = lambda now=None: real_scan(now=NOW)
+
     def test_real_trending_markup_is_parsed(self):
         rows = self.ts.parse_trending((HERE / "fixtures/trending_real_sample.html").read_text(), "daily")
         self.assertEqual(len(rows), 5)
@@ -129,6 +135,7 @@ class TrendScanTests(unittest.TestCase):
         self.assertNotIn("theta/covered", [c["repo"] for c in res["candidates"]])
 
     def test_outputs_are_atomic_and_an_outage_keeps_the_last_good_picture(self):
+        self.freeze_clock()
         out = self.root / "out"
         self.ts.START = time.time()
         self.assertEqual(self.ts.main(["--out", str(out)]), 0)
