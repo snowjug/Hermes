@@ -17,6 +17,8 @@ from pathlib import Path
 fx, mode = Path(os.environ["FAKE_FX"]), os.environ.get("FAKE_MODE", "ok")
 if os.environ.get("FAKE_LOG"):
     open(os.environ["FAKE_LOG"], "a").write(" ".join(sys.argv[1:]) + "\\n")
+if os.environ.get("FAKE_BUSY_AFTER") is not None and len(open(os.environ["FAKE_LOG"]).read().splitlines()) > int(os.environ["FAKE_BUSY_AFTER"]):  # the robot gets busy from this call on
+    sys.exit("the robot (tick or verifier) is running: try again in a minute")
 if mode == "busy":
     sys.exit("the robot (tick or verifier) is running: try again in a minute")
 files = json.loads(os.environ.get("FAKE_MAP", "{}"))
@@ -241,6 +243,32 @@ class DigestTests(unittest.TestCase):
         self.assertIn("not read:", md)
         self.assertIn("## Not readable yet (4)", md)
 
+    def test_a_robot_that_gets_busy_between_two_calls_keeps_what_was_read_and_exits_3(self):
+        vids = [f"V{i:010d}" for i in range(8)]  # 8 due pieces = two calls of at most 6
+        for i, v in enumerate(vids):
+            self.job(f"j{i}", v, 30 + i, f"Piece {i}: a free tool")
+        r = self.digest("--json", FAKE_BUSY_AFTER=1)
+        self.assertEqual(r.returncode, 3)
+        summary = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual((summary["status"], summary["measured"]), ("partial", 6))
+        self.assertEqual(self.log.read_text().splitlines(), [" ".join(vids[:6]), " ".join(vids[6:])])  # newest first, 6 per call; the second call is the one that found the robot busy
+        self.assertEqual(sorted(self.store()), sorted(vids[:6]))  # the six that were read are kept, nothing is recorded for the other two
+        self.assertEqual(sum(1 for l in self.report().splitlines() if l.startswith("| ") and "| Piece " in l), 6)  # and the report was written from them
+        self.assertIn("6 of 8 read", json.loads((self.daily / "analytics.json").read_text())["last_run"]["note"])
+        ok = self.digest("--json")  # the robot is free again: the two that stayed due are read, the rest is re-read in place
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(len(self.store()), 8)
+
+    def test_a_missing_tool_is_an_error_record_and_exit_2_not_a_traceback(self):
+        self.job("j1", "WF1TVUDHgpE", 30, "DeskDive: x")
+        r = self.digest("--json", DIGEST_STATS_CMD="/nonexistent/xvfb-run")
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
+        rec = self.store()["WF1TVUDHgpE"]
+        self.assertFalse(rec["ok"])
+        self.assertIn("FileNotFoundError", rec["error"])
+        self.assertIn("not read:", self.report())
+
     def test_a_timeout_kills_the_whole_process_group_not_only_the_wrapper(self):
         S = load_digest()
         pidfile = self.home / "child.pid"
@@ -252,9 +280,15 @@ class DigestTests(unittest.TestCase):
             if pidfile.exists() and pidfile.read_text().strip():
                 break
             time.sleep(0.1)
+        def gone(pid):  # reaped (no /proc entry, which can vanish between two looks) or a zombie
+            try:
+                return Path(f"/proc/{pid}/stat").read_text().split(") ")[-1][:1] == "Z"
+            except OSError:
+                return True
+
         pid = int(pidfile.read_text())
         for _ in range(50):  # the orphaned sleep is reaped by init a moment after the kill
-            if not Path(f"/proc/{pid}").exists() or "Z" in Path(f"/proc/{pid}/stat").read_text().split(") ")[-1][:2]:
+            if gone(pid):
                 break
             time.sleep(0.1)
         else:

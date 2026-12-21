@@ -14,7 +14,8 @@ builder chooses with numbers. Read-only on YouTube: the only thing that touches 
 Lane and format: the claim of the run that made the piece (daily/topics.jsonl) and the episode's publish/format.json; pieces made before the daily factory (the first batch) are lane "batch".
 
 The supervisor calls it once a day at 14:30 IST when no run is uploading (RUNBOOK section 3 tells the topic stage to read ANALYTICS.md). By hand:  python3 ~/hermes-run/bin/stats_digest.py
-Exit: 0 fine (also when nothing was due), 2 every reading failed, 3 the robot was busy (try again later), 4 YouTube is signed out (the owner signs in; nothing was changed).
+Exit: 0 fine (also when nothing was due), 2 every reading failed, 3 the robot was busy (try again later; when it got busy only after some pieces were read, those are kept: status "partial"),
+4 YouTube is signed out (the owner signs in; nothing was changed).
 --json prints one summary line (the supervisor reads it).  --dry-run lists what would be read and changes nothing.  --ids reads exactly these video ids (any age).
 Environment: DAILY_HOME (default ~/hermes-run); DIGEST_STATS_CMD replaces the studio_stats command (the tests use a fake); DIGEST_BUSY_WAIT_S (default 90): how long to wait for the robot.
 """
@@ -271,7 +272,10 @@ def stats_command():
 
 def run_group(cmd, timeout):
     """run cmd in its own process group; on a timeout kill the whole group (xvfb-run, python, Chrome). -> (rc, stdout, stderr, timed_out)"""
-    p = subprocess.Popen(cmd, cwd=str(YT) if YT.is_dir() else None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        p = subprocess.Popen(cmd, cwd=str(YT) if YT.is_dir() else None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    except OSError as exc:  # nice / xvfb-run / the venv python missing: an error record, not a traceback
+        return 127, "", f"{type(exc).__name__}: {exc}", False
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out, err, False
@@ -288,7 +292,7 @@ def run_group(cmd, timeout):
 
 
 def read_studio(ids, budget_s):
-    """-> (status, {id: {"text", "error"}}, note). status: ok | busy (the robot holds the lock) | timeout"""
+    """-> (status, {id: {"text", "error"}}, note). status: ok | busy (the robot holds the lock: `results` has what was read before, not the rest) | timeout (the rest is marked)"""
     results, pending = {}, list(ids)
     wait_s = float(os.environ.get("DIGEST_BUSY_WAIT_S", 90))
     deadline = time.time() + budget_s
@@ -467,7 +471,7 @@ def main(argv=None):
     status, measured, failed, note, results = "nothing_due", 0, 0, "", {}
     if due:
         status, results, note = read_studio([j["vid"] for j in due], a.timeout)
-        if status == "busy":
+        if status == "busy" and not results:
             return emit(a, {"ok": False, "status": "busy", "due": len(due), "note": note}, 3)
         errors = [r.get("error") or "" for r in results.values() if not r.get("text")]
         if results and len(errors) == len(results) and all("NeedsLogin" in e for e in errors):
@@ -476,7 +480,9 @@ def main(argv=None):
             write_atomic(REPORT, render_report(store, now))
             return emit(a, {"ok": False, "status": "needs_login", "due": len(due), "note": "YouTube is signed out"}, 4)
         for j in due:
-            rec = make_record(j, results.get(j["vid"], {"error": "not read"}), ctx, now)
+            if j["vid"] not in results:  # the robot got busy before this one: it stays due, nothing is recorded for it
+                continue
+            rec = make_record(j, results[j["vid"]], ctx, now)
             old = store["pieces"].get(j["vid"])
             if rec["ok"]:
                 measured += 1
@@ -485,15 +491,19 @@ def main(argv=None):
                 if old and old.get("ok"):  # a good reading is never replaced by a failed one
                     continue
             store["pieces"][j["vid"]] = rec
-        status = "ok" if measured or not failed else "failed"
+        if status == "busy":
+            status, note = "partial", f"{measured + failed} of {len(due)} read, then the robot was busy"  # what was read is kept; exit 3 so that the supervisor tries again
+        else:
+            status = "ok" if measured or not failed else "failed"
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
     store["pieces"] = {k: v for k, v in store["pieces"].items() if (v.get("published_utc") or "9") >= cutoff}
     store["updated"] = now.isoformat(timespec="seconds")
     store["last_run"] = {"at": now.isoformat(timespec="seconds"), "status": status, "due": len(due), "measured": measured, "failed": failed, "note": note}
     write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
     write_atomic(REPORT, render_report(store, now))
+    code = 3 if status == "partial" else (0 if status in ("ok", "nothing_due") or measured > 0 else 2)
     return emit(a, {"ok": status in ("ok", "nothing_due") or measured > 0, "status": status, "due": len(due), "measured": measured, "failed": failed, "pieces": len(store["pieces"]),
-                    "elapsed_s": round(time.time() - t0, 1), "note": note}, 0 if status in ("ok", "nothing_due") or measured > 0 else 2)
+                    "elapsed_s": round(time.time() - t0, 1), "note": note}, code)
 
 
 def emit(a, summary, code):
