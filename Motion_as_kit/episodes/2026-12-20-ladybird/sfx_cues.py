@@ -73,7 +73,7 @@ for wk, rt, dt in (("kinds", 1.25, -0.05), ("process", 1.0, 0.02)):             
 ts = W(2, "small")                                                                    # "a small city": ten dark boxes grow, 0.07 s apart
 H(ts, "rise_mid", g("rise_mid", -8))
 S.ticks(ts, ts + 0.63, 10, "block_thud", g("block_thud", -13), 0.8, 1.3)
-H(bar(11), "rise_long", g("rise_long", -1))                                          # ends on the bar line (24.3, "launches"): the roll call
+H(bar(11) - 0.4, "rise_long", g("rise_long", -1))                                  # ends 0.4 s BEFORE the bar line (24.3, "launches"): the roll call (RE-SOUND 22 Dec: see the block at the end of this sheet)
 H(bar(11), "rise_noise", g("rise_noise", -4))
 
 # ---- 22.5 - 32.4 the roll call: the UI stands first, then a streak leaves the hub on each name, the building rises when it lands, its label pops
@@ -205,3 +205,40 @@ for dt, nm, db in ((0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92,
 H(92.7, "success_ding", g("success_ding", -2))
 H(92.7, "glass_chime_mid", g("glass_chime_mid", -2))
 H(92.7, "impact_small", g("impact_small", -2))
+
+# ---- RE-SOUND 22 Dec 2026 (RUNBOOK section 18, DAILY-ADDENDUM-sound.md section 3): fewer, better effects. Everything above is the shipped sheet (kept as sfx_cues.dense.py) except the time of rise_long (-0.4 s).
+# The sparse profile (analysis/sfx_sparse.py) chooses among equally ranked cues by level and distance to the beat, which cannot see meaning. RESOUND_KEEP is the list of hits that survive: the profile's own result
+# (out/resound/scratch/plan_dump.py) with three swaps, each a structural cue in for a worse one out; no cue is added, nothing is made louder. Beds and textures are left to the profile.
+#   in : rise_long 23.90      the riser into the roll call (the big reveal). It ended ON the impact (24.30), so the profile merged it into the impact as a "layer of the same event"; it now ends 0.4 s earlier
+#        impact_medium 20.30  the counter lands on 11, the key number of the title ("11 kinds of process"); the profile kept four catch-row stamps (-17 dB) over it (-18 dB)
+#        heavy_stamp 37.30    the stamp THE DOCS' GOAL: REACH AS LITTLE AS POSSIBLE (same reason)
+#   out: ui_swipe 58.02       0.12 s after the release impact: the same event
+#        ui_swipe 11.56       the fine print under the name, the quietest transition of the piece (-31 dB)
+#        whoosh_soft 75.26    the small subscribe reminder in the corner of the catch plate
+RESOUND_KEEP = [
+    (0.09, "whoosh_soft"), (0.22, "thunk_stamp"), (1.07, "thunk_stamp"), (2.12, "thunk_stamp"),            # the hook: the zoom settles, one stamp per brand tag
+    (9.50, "descent_whoosh"), (9.90, "boom_hit"),                                                           # the name
+    (20.30, "impact_medium"), (23.90, "rise_long"), (24.30, "impact_large"),                                 # eleven kinds of process: the counter lands, the riser, the roll call
+    (25.25, "whoosh_soft"), (26.80, "whoosh_soft"), (29.69, "whoosh_soft"),                                  # three of the nine streaks of the roll call
+    (34.22, "refraction_swoosh"), (37.30, "heavy_stamp"),                                                    # site isolation: the second renderer, the docs' goal
+    (44.31, "boom_hit"), (45.46, "whoosh_long"),                                                             # the compositor crashes, the hub starts a new one
+    (50.80, "ui_swipe"), (52.94, "whoosh_soft"), (54.87, "whoosh_soft"),                                     # inside a renderer
+    (57.90, "impact_medium"), (62.01, "ui_swipe"), (68.27, "thunk_stamp"),                                   # the release: the card, the numbers, NOW
+    (70.49, "downlifter_long"), (70.59, "heavy_stamp"),                                                      # the catch
+    (72.02, "thunk_stamp"), (73.85, "thunk_stamp"), (76.52, "thunk_stamp"), (78.67, "thunk_stamp"),         # its four slabs
+    (81.05, "ui_swipe"), (87.18, "ui_swipe"), (90.25, "whoosh_soft"), (92.70, "impact_small"),               # the verdict, the outro, the end card, the button
+]
+if not DENSE:
+    _used, _left = set(), []
+    for _c in CUES:
+        if _c["mode"] == "bed" or sfx_sparse.role_of(_c["name"]) == "texture":
+            _left.append(_c)
+            continue
+        _i = next((i for i, (_t, _n) in enumerate(RESOUND_KEEP) if i not in _used and _n == _c["name"] and abs(_c["t"] - _t) < 0.006), None)
+        if _i is not None:
+            _used.add(_i)
+            _left.append(_c)
+    _lost = [RESOUND_KEEP[i] for i in range(len(RESOUND_KEEP)) if i not in _used]
+    assert not _lost, f"RESOUND_KEEP entries without a cue in the sheet: {_lost}"
+    RESOUND = {"sheet_hits_before": sum(1 for _c in CUES if _c["mode"] != "bed" and sfx_sparse.role_of(_c["name"]) != "texture"), "kept_hits": len(RESOUND_KEEP), "keep": RESOUND_KEEP}
+    CUES[:] = _left

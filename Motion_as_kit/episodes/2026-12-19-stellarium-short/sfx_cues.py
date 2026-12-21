@@ -227,3 +227,43 @@ if "CUES" in globals() and "HALL" in globals():   # mix_short.py only (the stand
     dB("rise_mid", E - 0.05, 7)
     dB("whoosh_long", 1.10, -7, tol=0.05)       # its 2.5-6 kHz noise sat 9 dB over the voice's 't' of "won't" (0.90-1.18 s): the hook's one negation must be heard
 
+# ---- RE-SOUND of 21 Dec 2026 (RUNBOOK section 18, owner feedback: "many, sometimes unnecessary, sound effects"): the SPARSE CUT. Everything above is the full design (the shipped dense mix; kept as sfx_cues.dense.py);
+# the sparse mix keeps only the cues listed here, ONE per moment: a transition per scene cut, an impact on each reveal / stamp / key number, one riser, the hook hit and the loop's closing riser. This Short has no beds:
+# the music bed and the pauses between the lines carry every gap (S6), no effect fills them. Why a list: analysis/sfx_sparse.py ranks every transition above every impact and sees layers by cue time only, so left
+# alone it keeps a ui_swipe over the stamp of "The catch" and the 14,000 stamp as a camera click, and always throws the risers out (they sit 60 ms before their hit). Nothing is added and no level is changed:
+# every line below is a cue of the sheet (after its v3 block). (time of the cue in the sheet, sound): the line it marks.
+RESOUND_KEEP = [
+    (0.02, "thump"),              # frame 0: the wheel is set down (the loop's thump, the hook hit)
+    (1.10, "whoosh_long"),        # cut: the camera pulls back and reveals the wheel ("won't always be north")
+    (4.64, "thunk_stamp"),        # the first drop, the camera pushes in on "Earth's axis wobbles in a circle"
+    (9.10, "whoosh_soft"),        # "years." the camera swings wide on the bar line
+    (13.91, "ui_swipe"),          # "the project's own guide says": the citation plate pops in
+    (15.74, "heavy_stamp"),       # "14,000" lands on the bar line (key number)
+    (17.98, "thunk_stamp"),       # "47" degrees slams in (key number)
+    (20.14, "rise_short", "riser"),   # the riser into the stamp (see below: it keeps its place, only its cue time becomes its start)
+    (20.20, "heavy_stamp"),       # "The catch:" the stamp prints (reveal)
+    (24.62, "paper_flip"),        # "Full video": the title plate (the final drop)
+    (25.96, "whoosh_soft"),       # the subscribe card slides in
+    (29.09, "thunk_stamp"),       # home: the eye lands on Polaris on the last bar line (the loop's landing)
+    (29.87, "rise_mid"),          # the closing riser that releases into frame 0's thump (the end sound, the loop)
+]
+if "CUES" in globals() and not globals().get("DENSE"):   # the standard analysis/sfx_mix.py and tools/mix_short.py; SFX_PROFILE=dense plays the whole sheet as shipped
+    _keep, _used = [], set()
+    _all = [(i, round(c["t"], 2), c["name"]) for i, c in enumerate(CUES) if c["mode"] != "bed"]
+    for _e in RESOUND_KEEP:
+        _hits = [i for i, c in enumerate(CUES) if c["mode"] != "bed" and c["name"] == _e[1] and abs(c["t"] - _e[0]) < 0.02 and i not in _used]
+        if not _hits:
+            raise KeyError(("RESOUND_KEEP: no such cue in the sheet", _e))
+        _used.add(_hits[0])
+        _c = CUES[_hits[0]]
+        if len(_e) > 2 and _e[2] == "riser":
+            # the profile sees layers by cue time, and a riser's cue time is its END (mode 'end': it stops 60 ms before the hit it announces), so it would always be thrown out as a layer of that hit.
+            # The same take, placed by its start (mode 'raw') plays exactly the same samples at exactly the same time; only the cue time that the profile and out/sfx_cues.json report is the true start.
+            _c["take"] = _c["take"] or _c["k"] % len(takes(_c["name"])) + 1   # the take the shipped mix used (k = how many cues of this sound came before it in the sheet)
+            _x = resample(takes(_c["name"])[(_c["take"] - 1) % len(takes(_c["name"]))], _c["rate"])
+            _c["t"], _c["mode"] = _c["t"] - len(_x) / SR, "raw"
+        _keep.append(_hits[0])
+    # what the cut removed, for out/sound_report.json (the profile's own report starts after this cut; the shipped dense mix had 104 hits: out/resound/dense/sfx_cues.json)
+    RESOUND_STATS = {"effects_in_sheet_before_the_cut": len(_all), "kept_by_hand": len(_keep), "cut_by_hand": [[t, n] for i, t, n in _all if i not in _keep]}
+    CUES[:] = [c for i, c in enumerate(CUES) if c["mode"] == "bed" or i in _keep]
+

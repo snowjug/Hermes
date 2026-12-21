@@ -298,3 +298,38 @@ for dt, n, d in SUB:
     H(t_sub + dt, n, d, **({"take": 1, "rate": A6} if n == "ui_blip" else {}))
 H(DUR - 1.8, "power_down", g("power_down", 0))  # the lamp goes out (the scene dims it from 86.1 s)
 H(DUR - 1.7, "sub_drop", g("sub_drop", -8), take=2)
+
+# ---- RESOUND 21 Dec 2026 (the owner's order: fewer, better effects; RUNBOOK section 18). Everything above is the original sheet (out/resound/dense/sfx_cues.dense.py); only these cues stay.
+# analysis/sfx_sparse.py alone also keeps 30 hits, but 26 of them are transitions (it ranks every transition above an impact and cannot see meaning): the key number 24, the v2.3 card, the HOBBY PROJECT and BUGS
+# stamps, the dashboard and the subscribe chime did not make it (out/resound/profile_asis.json). One hit per beat that matters: the camera whips, the slams, the stamps; the music carries the rest.
+SIGNATURE = "impact_large"              # the slam on the title drop, THE CATCH and the final drop
+_keep = [(0.3, "whoosh_soft"),          # the hook: a swell into the first word, over the ignition crackle
+         (2.4, "whoosh_long"),          # the camera climbs to the lens
+         (4.4, "whoosh_fast"),          # ... and back down onto the table
+         (8.04, "impact_large"),        # the title drop on the downbeat
+         (15.6, "whoosh_fast"),         # the camera flies to the USB camera
+         (17.87, "whoosh_fast"),        # ... and drops onto the table: AUTO CALIBRATION
+         (18.96, "impact_small"),       # the outlines snap onto the printed rooms: LOCKED ON
+         (20.94, "impact_medium"),      # the key number: 24 piece types
+         (24.68, "whoosh_fast"),        # the camera pulls far back: PC, Pi, projector
+         (32.34, "whoosh_long"),        # the camera climbs to the lens: the DLP chip
+         (37.12, "downlifter_short"),   # the room goes dark, only the effects glow
+         (39.72, "paper_slide"),        # the photo of the board
+         (44.82, "impact_medium"),      # the v2.3 card
+         (54.93, "whoosh_long"),        # the camera pulls back to the room ...
+         (55.5, "impact_large"),        # ... THE CATCH
+         (61.59, "whoosh_fast"),        # the whip to the USB camera
+         (63.72, "whoosh_long"),        # down onto the board for the counter
+         (70.82, "heavy_stamp"),        # HOBBY PROJECT
+         (71.9, "thunk_stamp"),         # BUGS
+         (75.5, "whoosh_long"),         # the camera glides to the monitor
+         (76.35, "power_up"),           # the dashboard opens
+         (78.95, "whoosh_long"),        # the pull-back from the monitor
+         (79.66, "impact_large"),       # the final drop
+         (84.07, "confirm_chime"),      # subscribed: the end-card sound
+         (DUR - 1.8, "power_down"),     # the lamp goes out
+         (0.0, "spark_sizzle"), (4.3, "spark_sizzle"), (5.7, "spark_sizzle"),         # the projected fire: the ignition and the token's move
+         (26.92, "data_stream"), (28.42, "data_stream"), (47.7, "rumble"),            # the stream from the PC to the Pi, the fog of war
+         (49.97, "bubble_stream"), (65.24, "count_roll")]                             # the water brush, the 327 counter
+if globals().get("CUES") is not None and not globals().get("DENSE"):
+    CUES[:] = [c for c in CUES if c["mode"] == "bed" or any(c["name"] == n and abs(c["t"] - t) < 0.02 for t, n in _keep)]

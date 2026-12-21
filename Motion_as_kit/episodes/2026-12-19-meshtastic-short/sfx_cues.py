@@ -203,3 +203,18 @@ S.hit(reset, "radar_blip", g("radar_blip", 1), rate=0.8, pan=-0.1)
 for k in range(2):
     S.hit(reset + k * P, "macro_tick", g("macro_tick", 3), rate=1.0 + 0.1 * k, pan=-0.2 + 0.1 * k)
 S.hit(E - 0.02, "rise_mid", g("rise_mid", -6))                         # the riser ends at the loop point: the thump of frame 0 is its release
+
+# ---- RE-SOUND 22 Dec 2026 (RUNBOOK section 18: fewer, better effects; the dense sheet above is kept untouched as sfx_cues.dense.py: 205 hits in 31.7 s = 388 a minute).
+# analysis/sfx_sparse.py picks by rank (every transition first, then the loudest impacts) and does not see meaning: its own plan for this sheet (14 hits) kept the downlifter before the second STOP but not the STOP,
+# a whoosh into the REALLY, 3 IS FINE sign but not the sign's hit, a whoosh into the banner but not its slam, and dropped THE CATCH (the coin flipping to the red padlock) altogether. So the sheet itself now keeps only the
+# effects that mark a change the viewer must notice (everything else of the sheet above is cut); the music bed carries the rest (room tone under everything, and audio/music_events.json: a riser, a reverse cymbal
+# and an impact into the name plate 3.36, the 7 at 14.41, the sign 20.73 and the banner 25.46, so the sheet's own risers would be the same event twice):
+#   the ticket office's two hop sequences are ONE burst each (three punches and a dead fourth hop): one hit at the start of the burst, the STOP slam at its end (the first punch 0.59 + the STOP 2.17 in the hook,
+#   the first punch 10.07 + the STOP at "no one repeats your message" 13.23); the name plate lands (whoosh 3.38 + hit 3.52); NO INTERNET stamped (8.09); the cut to the mechanism (9.30); the sign REALLY, 3 IS FINE
+#   (20.73); THE CATCH (22.31); the banner ANYONE CAN READ slams (24.62); the subscribe card's click (28.84, the card's own chime); the ticket slides out of the coin = the loop (30.27).
+#   Cut on purpose: the ticket-flight whooshes, the plate and board slides and slaps, the pops of the chips, the radios' blips and bubble hops, the 7's flip, the second prohibition stamp, the key clicks and the 7 buzzes.
+# heavy_stamp is the one sound the piece is built around (the rubber stamp of the ticket office: STOP, NO INTERNET, STOP, the sign, the banner) and is declared its signature.
+SIGNATURE = "heavy_stamp"
+KEEP = [(0.5947, "thunk_stamp"), (2.1737, "heavy_stamp"), (3.3779, "whoosh_fast"), (3.5179, "impact_small"), (8.0947, "heavy_stamp"), (9.3, "paper_slide"), (10.0684, "thunk_stamp"), (13.2263, "heavy_stamp"),
+        (20.7263, "heavy_stamp"), (22.3053, "impact_medium"), (24.62, "heavy_stamp"), (28.84, "confirm_chime"), (30.2747, "paper_slide")]
+CUES[:] = [c for c in CUES if c["mode"] == "bed" or any(c["name"] == n and abs(c["t"] - t0) < 0.01 for t0, n in KEEP)]

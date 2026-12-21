@@ -289,3 +289,23 @@ for dt, nm, d in ((0.02, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, 
         H(SUB + dt, nm, d)
 H(LAST_BAR + 0.68, "glass_chime_high", g("glass_chime_high", -1), take=2)                 # the button: the final bell just after "day." (80.07 = beat 2 of bar 30), not under the voice (A12)
 H(LAST_BAR + 0.70, "sub_drop", g("sub_drop", -3), take=2, rate=0.85)
+
+# ---- RE-SOUND 22 Dec 2026 (RUNBOOK section 18: fewer, better effects; the dense sheet above is kept untouched as sfx_cues.dense.py: 246 hits in 82.5 s = 179 a minute).
+# analysis/sfx_sparse.py picks by rank (every transition first, then the loudest impacts) and does not see meaning: its own plan for this sheet kept 18 whooshes and slides, among them five that sit on a plaque
+# that slides in or out inside a scene, and dropped the laser-engraved name landing on the bar line (8.48), the stamp on "zero: not repeated" (35.38) and the closing bell (80.07). So the sheet itself now keeps
+# only the effects that mark a change the viewer must notice (everything else of the sheet above is cut; the beds: see KEEP_BEDS below):
+#   a transition per scene (7.00 plaque / 10.34 plaque leaves / 15.93 phone-radio / 23.36 the clever part / 32.26 hop limit / 49.77 how to start), the camera's own moves with the radio's transmissions
+#   (2.23, 20.14, 29.55 whoosh_sub), the impact on every reveal / stamp / key number (KILOMETERS 5.76, the name 8.48, zero 35.38, the default 3 36.85, HOW FAR 39.81, THE RECORD 43.94, THE CATCH 59.39, PUBLISHED 61.08,
+#   200 bytes 67.28, kilobit 70.47, no nodes 71.83, the revival 73.94), the duct (47.78), the radios going dark (69.19), the end card (78.27 card, 80.07 bell). Risers are the MUSIC's: audio/music_events.json has its own
+#   riser, reverse cymbal and impact at 3.03-5.75 (into KILOMETERS), 22.12-24.85 (the clever part), 38.48-41.21 (HOW FAR?) and 71.21-73.94 (into the revival), so a riser effect on top of them is the same event twice.
+#   Removed on purpose: the plaque slides (26.34, 59.98, 74.05), the quote-card page turns (38.08, 63.32) and the creak (63.35), every pop / tick / blip / ping / key click, the radios' note run, the layers under each impact.
+SIGNATURE = "heavy_stamp"   # the body of the reveals (KILOMETERS, THE RECORD, THE CATCH, the revival): the one sound the piece is built around
+KEEP = [(0.06, "whoosh_soft"), (2.23, "whoosh_sub"), (5.76, "heavy_stamp"), (7.0, "paper_slide"), (8.4818, "impact_medium"), (10.34, "whoosh_soft"), (15.93, "whoosh_soft"), (20.14, "whoosh_sub"),
+        (23.36, "whoosh_soft"), (29.55, "whoosh_sub"), (32.26, "paper_slide"), (35.38, "stamp"), (36.85, "impact_small"), (39.81, "impact_medium"), (43.9364, "heavy_stamp"), (47.78, "refraction_swoosh"),
+        (49.77, "whoosh_sub"), (59.39, "heavy_stamp"), (61.08, "thunk_stamp"), (67.28, "impact_small"), (69.19, "downlifter_long"), (70.47, "impact_small"), (71.83, "thump"), (73.9364, "heavy_stamp"),
+        (78.27, "whoosh_soft"), (80.0709, "glass_chime_high")]
+KEEP_TEXTURES = [(7.5, "spark_sizzle"), (74.3, "spark_sizzle")]   # the laser sizzle on the name (the world's sound): the two textures that stay
+# the beds: this sheet used bed() for rolls and streams too, which the profile does not count; RUNBOOK S1 allows 6 textures a minute (loops, room tone, tape runs), so the beds that repeat the event of an effect that
+# stays are cut (scan_sweep 7.5 = the laser sizzle, scan_sweep 43.28 = the counter and the stamp, data_stream 47.98 = the duct swoosh) and so is the one that marks nothing (data_stream 55.12): 12 textures in 82.5 s -> 8
+KEEP_BEDS = [(0.0, "room_tone"), (3.63, "count_roll"), (17.66, "data_stream"), (25.6, "tick_tock"), (43.76, "count_roll"), (68.92, "tick_tock")]
+CUES[:] = [c for c in CUES if any(c["name"] == n and abs(c["t"] - t0) < 0.01 for t0, n in (KEEP_BEDS if c["mode"] == "bed" else KEEP + KEEP_TEXTURES))]

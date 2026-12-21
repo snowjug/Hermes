@@ -16,6 +16,11 @@ MODE["refraction_swoosh"] = "peak"
 G = 6.0   # every effect is ducked 7 dB while the voice speaks and the paper sounds are soft: lift the whole sheet
 g = lambda n, d=0.0: _cat[n]["gain_db"] + d + G
 t = S.t
+# RE-SOUND (RUNBOOK section 18, 21 Dec 2026). X is S.hit for the cues that mark no change the viewer must notice: SFX_PROFILE=dense still plays them as before, the sparse mix leaves them out.
+# The sparse profile ranks every transition above every impact, so the many small transitions of this sheet used up the whole hit budget (16 in 35 s) and the hook slap, the wordmark stamp
+# and the two THE CATCH thumps were dropped in favour of whooshes. What is left is one transition per scene change, one hit on the hook / the stamp / each catch tag, and the end swell.
+X = S.hit if globals().get("DENSE") else (lambda *a, **k: None)
+SIGNATURE = "refraction_swoosh"   # the piece is built around the light: one glass swoosh per light (the seven names) and one for the storm light of the catch
 L_HOOK, L_RULE, L_REV, L_FEAT, L_CATCH, L_SUB = "One cloud", "Same seed", "That's Cloud Lab", "Eight kinds", "The catch", "Subscribe for"
 NAMES = ["High altitude", "Silver lining", "Pastel dawn", "Golden hour", "Afterglow", "Storm light", "Moonlight"]
 name_t = [t(n) for n in NAMES]
@@ -92,7 +97,7 @@ S.hit(t_bolt + 0.04, "boom_hit", g("boom_hit", -9), rate=0.7)
 #      the one-line card unfolds into the whole call
 t_same = t(L_RULE, "same")
 S.hit(t_same + 0.78, "whoosh_reverse", g("whoosh_reverse", -0.5))
-S.hit(t_same + 0.78, "thump", g("thump", -2), rate=0.9)
+X(t_same + 0.78, "thump", g("thump", -2), rate=0.9)
 S.hit(t_same + 0.15, "paper_fold", g("paper_fold", -1), rate=1.0)
 S.hit(t(L_RULE, "seed") - 0.02, "paper_slide", g("paper_slide", -0.5), rate=1.1)       # the highlighter swipes the constants
 S.hit(t(L_RULE, "shape") + 0.0, "ui_ping", g("ui_ping", -5.5), rate=0.75)              # the cut line pulses
@@ -105,8 +110,8 @@ for i in range(7):
     S.hit(ti + 0.22, "paper_slap", g("paper_slap", -4 + 0.4 * i), rate=0.8 + 0.07 * i, pan=-0.45 + 0.15 * i)
 # the strips lift away at the reveal (0.04 s apart): one flip and a soft whoosh, so the drop below stays audible
 t_out = L9 - 0.32
-S.hit(t_out + 0.14, "paper_flip", g("paper_flip", -4), rate=1.0)
-S.hit(t_out + 0.2, "whoosh_soft", g("whoosh_soft", -3), rate=1.0)
+X(t_out + 0.14, "paper_flip", g("paper_flip", -4), rate=1.0)
+X(t_out + 0.2, "whoosh_soft", g("whoosh_soft", -3), rate=1.0)
 
 # ---- "That's Cloud Lab": three letters land (the first, the middle, the last: first contact, 0.12 s apart), the thunk is on the bar line of the music's
 #      second drop; then the source and the credit pop
@@ -119,12 +124,12 @@ S.hit(t(L_REV, "lab", end=True) + 0.02 + 0.1, "ui_pop", g("ui_pop", 0.5), rate=1
 # ---- "real-time": the print of the project's own render lands, tilted, and develops (shutter at first contact, the slap as it settles); it leaves before
 #      the eight small prints
 t_r0 = t(L_REV, "real-time") - 0.15
-S.hit(t_r0 + 0.02, "whoosh_soft", g("whoosh_soft", -2.5), rate=0.9, pan=0.2)
+X(t_r0 + 0.02, "whoosh_soft", g("whoosh_soft", -2.5), rate=0.9, pan=0.2)
 S.hit(t_r0 + 0.12, "camera_shutter", g("camera_shutter", -2), rate=1.0)
 S.hit(t_r0 + 0.19, "paper_slap", g("paper_slap", 0.5), rate=0.75)
 for k in range(6):                                                                                  # the print flips through the real lights (every 0.2 s from 0.7 s)
-    S.hit(t_r0 + 0.7 + 0.2 * k, "paper_flip", g("paper_flip", -8), rate=0.95 + 0.04 * k, pan=0.15)
-S.hit(L10 - 0.3 + 0.05, "paper_slide", g("paper_slide", -1.5), rate=0.9)
+    X(t_r0 + 0.7 + 0.2 * k, "paper_flip", g("paper_flip", -8), rate=0.95 + 0.04 * k, pan=0.15)
+X(L10 - 0.3 + 0.05, "paper_slide", g("paper_slide", -1.5), rate=0.9)
 
 # ---- "Eight kinds of cloud": eight small real prints dealt like cards (the two over "of" a little softer)
 t_f0 = t(L_FEAT, "eight") + 0.1
@@ -142,7 +147,7 @@ S.hit(t_b1 + 0.05, "falling_pieces", g("falling_pieces", 0), rate=1.0)
 
 # ---- "Copy one folder, serve it"
 S.hit(t(L_FEAT, "copy") + 0.03, "paper_slap", g("paper_slap", -1), rate=0.78)                         # the folder lands (first contact)
-S.hit(t(L_FEAT, "copy") + 0.0, "paper_slide", g("paper_slide", 0.5), rate=1.0, pan=0.25)              # the copy slides out
+X(t(L_FEAT, "copy") + 0.0, "paper_slide", g("paper_slide", 0.5), rate=1.0, pan=0.25)              # the copy slides out
 S.hit(t(L_FEAT, "folder") + 0.1, "ui_blip", g("ui_blip", -1), rate=1.15)                              # the HTTP tag
 
 # ---- "The catch": storm light (an iris from the grey sun), then two hang tags swing in (the thumps on the roots of the chords: A 110 Hz, G 98 Hz,
@@ -152,23 +157,23 @@ t_tag1 = t(L_CATCH, "needs") - 0.3
 t_tag2 = t(L_CATCH, "readme") - 0.1
 S.hit(t_tag1 + 0.22, "impact_small", g("impact_small", -3), rate=1.10)
 S.hit(t_tag1 + 0.22, "thunk_stamp", -16.0, rate=1.4, take=2)
-S.hit(t_tag1 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.8, pan=-0.3)
+X(t_tag1 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.8, pan=-0.3)
 S.hit(t_tag2 + 0.22, "impact_small", g("impact_small", -2), rate=0.98)
 S.hit(t_tag2 + 0.22, "thunk_stamp", -16.0, rate=1.4, take=3)
-S.hit(t_tag2 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.74, pan=0.3)
+X(t_tag2 + 0.2, "whoosh_soft", g("whoosh_soft", -2), rate=0.74, pan=0.3)
 S.hit(t_tag2 + 0.3, "ui_error", g("ui_error", -4), rate=0.9)
-S.hit(t(L_CATCH, "rate", end=True) + 0.10 + 0.30, "whoosh_soft", g("whoosh_soft", -3), rate=1.2)         # the tags leave
+X(t(L_CATCH, "rate", end=True) + 0.10 + 0.30, "whoosh_soft", g("whoosh_soft", -3), rate=1.2)         # the tags leave
 S.hit(L12 - 0.25 + 0.8, "whoosh_reverse", g("whoosh_reverse", -3))                                    # the storm goes out (the swell ends at 32.3 s)
 
 # ---- the subscribe card (scenes/main.ts: subscribe() from t0 = "Subscribe" - 0.9, its first click lands on the word), the pointer to the full video
 t0 = t(L_SUB, "subscribe") - 0.9
-for dt, name, db in [(0.14, "whoosh_soft", -24), (0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.45, "confirm_chime", -24)]:
+for dt, name, db in ([(0.14, "whoosh_soft", -24)] if globals().get("DENSE") else []) + [(0.9, "mouse_click", -18), (0.92, "ui_blip", -22), (1.45, "mouse_click", -19), (1.45, "confirm_chime", -24)]:   # re-sound: no whoosh under the card (the storm swell ends at 32.3)
     S.hit(t0 + dt, name, db + 6, **({"length": 0.22, "fade": 0.12} if name == "confirm_chime" else {}))
 S.hit(t0 + 0.9 + 0.1, "ui_pop", g("ui_pop", 0.5), rate=1.1)
 
 # ---- the card leaves, the seven strips drop back in (0.07 s apart): the plate is the opening poster again (a loop): a last rustle, and a reverse swell
 #      that ends on the first frame's rustle
-S.hit(t(L_SUB, "day", end=True) + 0.1 + 0.05, "paper_slide", g("paper_slide", -2), rate=0.9)
+X(t(L_SUB, "day", end=True) + 0.1 + 0.05, "paper_slide", g("paper_slide", -2), rate=0.9)
 t_e0 = t(L_SUB, "day", end=True) - 0.8
 for i in range(7):                                                                                  # the strips drop in 0.07 s apart over 0.4 s each: the slap on the landing (round-3b sound review D3)
     S.hit(t_e0 + 0.28 + 0.07 * i, "paper_slap", g("paper_slap", -5), rate=0.8 + 0.4 * i / 6)

@@ -17,6 +17,11 @@ MODE.update({k: v["mode"] for k, v in _cat.items()})
 g = lambda n, d=0.0: _cat[n]["gain_db"] + d
 t = S.t
 H = S.hit
+# RE-SOUND (RUNBOOK section 18, 21 Dec 2026). X is H for the cues that mark no change the viewer must notice: SFX_PROFILE=dense still plays them as before, the sparse mix leaves them out.
+# The profile ranks every boot / zap / glitch sound as an impact (category power / zap / glitch), above the riser into the drop, and it keeps only every other of the seven light whooshes
+# (transitions closer than 1.5 s are one scene change): so the boot / zap / glitch cues (power_up x6, laser_zap x4, glitch_burst) and the seven light whooshes are left out and the riser into the first drop stays.
+X = S.hit if globals().get("DENSE") else (lambda *a, **k: None)
+SIGNATURE = "whoosh_soft"   # the piece's punctuation is the soft whoosh: one at every scene change (hook pull-back, eight kinds, keep the seed, stage tabs, ray march, demo, outro, end)
 Q = ["This cloud", "Eight kinds", "Keep the seed", "So how do three", "One, scaffold", "Two, erosion", "Three, light", "Four, the ray", "Five, the finish",
      "It moves", "Now the catch", "Open the live", "That's Cloud Lab"]
 L = [t(q) for q in Q]
@@ -26,7 +31,7 @@ DROP = json.loads((Path(EP) / "audio" / "music_meta.json").read_text(encoding="u
 DROP2 = next(s["start"] for s in json.loads((Path(EP) / "audio" / "music_meta.json").read_text(encoding="utf-8"))["sections"] if s["name"] == "drop2")
 
 # ---- 0 hook: the counter rolls up (a click per million), two pixel scans, the picture pixelates and dissolves into blocks, the voxel cloud grows, the monitor boots, the title
-H(0.03, "power_up", g("power_up", -2))
+X(0.03, "power_up", g("power_up", -2))
 tm = W(0, "million") + 0.1 - 0.08
 bed("count_roll", 0.08, W(0, "million") + 0.1, g("count_roll", -2), fin=0.04, fout=0.08)      # r7 T5: -2 (was +1): the bed masked "a" (1.02)
 for p in (0.4176, 0.611):
@@ -45,7 +50,7 @@ H(nm + 0.3, "voxel_stack", g("voxel_stack", 0))
 H(nm + 0.8, "voxel_stack", g("voxel_stack", 0), rate=1.1)
 H(nm + 1.4, "block_thud", g("block_thud", -2))
 H(nm + 1.85, "whoosh_soft", g("whoosh_soft", 0), rate=0.9)
-H(W(0, "free") - 0.3, "power_up", g("power_up", -3), rate=1.25)
+X(W(0, "free") - 0.3, "power_up", g("power_up", -3), rate=1.25)
 H(W(0, "free") + 0.6, "ui_blip", g("ui_blip", -3), rate=1.2)
 tt = W(0, "cloud", 1)
 S.ticks(tt, tt + 0.42, 9, "ui_blip", g("ui_blip", -3), 0.9, 1.5)
@@ -76,7 +81,8 @@ H(W(2, "keep") + 0.05, "ui_pop", g("ui_pop", 2), rate=0.9)
 H(W(2, "seed") + 0.1, "key_enter", g("key_enter", 2), rate=0.8)
 S.ticks(W(2, "keep") + 0.2, W(2, "change") - 0.1, 8, "voxel_place", g("voxel_place", -2), 0.9, 1.3)
 H(W(2, "change") - 0.05, "ui_blip", g("ui_blip", 0), rate=1.1)
-H(DROP, "rise_long", g("rise_long", -1))
+# re-sound: the riser is registered by its START (raw): placed as before (it ends on the drop), but the profile would otherwise see it at the drop's own time as a layer of the impact
+H(DROP - len(takes("rise_long")[0]) / SR, "rise_long", g("rise_long", -1), take=1, mode="raw")
 H(DROP, "impact_medium", g("impact_medium", 5))       # r6 S1: lands with the bed's own impact; it was 14 dB under the word "High" and masked
 H(DROP, "thump", g("thump", -3))
 # r7 T7: the second drop (the finish stage opens on it) is an event too: the bed's own impact sits under the duck and there was no SFX impact (LF step +0.1 dB)
@@ -88,7 +94,7 @@ H(DROP2, "thump", g("thump", -5))
 for i, (tw, r) in enumerate([(DROP, 1.000), (15.982, 1.498), (17.118, 1.122), (18.482, 1.000), (19.391, 1.498), (20.527, 1.335), (21.664, 2.000)]):
     H(tw, "arp_pickup", g("arp_pickup", -1 if i == 0 else -5), take=1, rate=r, **({"length": 0.3} if i == 0 else {}))
     H(tw + 0.05, "ui_tick", g("ui_tick", 1), rate=1.1)
-    H(tw + 0.12, "whoosh_soft", g("whoosh_soft", -6), rate=1.0 + 0.04 * i)
+    X(tw + 0.12, "whoosh_soft", g("whoosh_soft", -6), rate=1.0 + 0.04 * i)
 tst = W(2, "storm")
 H(tst + 0.05, "zap_short", g("zap_short", -2), rate=0.8)
 H(tst + 0.06, "thump", g("thump", -2), rate=0.9)
@@ -101,7 +107,7 @@ H(W(2, "stays") - 0.05, "block_thud", g("block_thud", -4), rate=1.15)
 H(W(3, "three"), "ui_blip", g("ui_blip", -1), rate=1.1)
 H(W(3, "million") + 0.2, "ui_pop", g("ui_pop", 1), rate=1.1)
 tb = W(3, "become") + 0.05
-H(tb, "glitch_burst", g("glitch_burst", -3))
+X(tb, "glitch_burst", g("glitch_burst", -3))
 H(tb + 0.2, "ui_blip", g("ui_blip", -2), rate=1.4)
 H(tb + 0.7, "block_break", g("block_break", -3), rate=1.2)
 ts3 = W(3, "stages") - 0.35
@@ -118,7 +124,7 @@ H(L[4] + 1.7, "voxel_stack", g("voxel_stack", -2), rate=0.95)
 te4 = W(4, "ellipsoids")
 S.ticks(L[4] + 0.3, te4, 24, "ui_tick", g("ui_tick", 0), 0.9, 1.7)
 H(te4 + 0.05, "coin_pickup", g("coin_pickup", 1))
-H(W(4, "blends") - 0.1, "power_up", g("power_up", -2), rate=1.1)
+X(W(4, "blends") - 0.1, "power_up", g("power_up", -2), rate=1.1)
 H(W(4, "blends") - 0.12, "ui_tick", g("ui_tick", 1), rate=0.9)
 
 # ---- 5 erosion: the front carves the coarse blocks into the fine voxels, the counter rolls to 2,867,200 on "cells", the density view
@@ -132,14 +138,14 @@ for k in range(2):
     H(e0 + (e1 - e0) * (k + 0.5) / 3, "voxel_stack", g("voxel_stack", -1 - k), rate=1.1 - 0.05 * k)
 bed("count_roll", W(5, "noise") - 0.1, W(5, "cells") + 0.2, g("count_roll", -4), fin=0.05, fout=0.3)
 H(W(5, "cells") + 0.34, "level_up", g("level_up", -3), length=0.5)
-H(W(5, "dense") - 0.1, "power_up", g("power_up", -8), rate=1.15)      # r6 S8: was -3, it covered "is"
+X(W(5, "dense") - 0.1, "power_up", g("power_up", -8), rate=1.15)      # r6 S8: was -3, it covered "is"
 
 # ---- 6 light: the cache turns the cloud to false colour, the sun's rays cross it
 H(L[6] - 0.02, "ui_tick", g("ui_tick", 1), rate=1.0)
-H(W(6, "smaller") - 0.2, "power_up", g("power_up", -2), rate=1.0)
+X(W(6, "smaller") - 0.2, "power_up", g("power_up", -2), rate=1.0)
 bed("data_stream", W(6, "smaller") - 0.1, W(6, "spot") + 0.3, g("data_stream", 1), fin=0.2, fout=0.4)
 for k, w in enumerate(["stores", "sun", "reaches"]):
-    H(W(6, w) + 0.02, "laser_zap", g("laser_zap", -4), rate=1.0 + 0.12 * k)
+    X(W(6, w) + 0.02, "laser_zap", g("laser_zap", -4), rate=1.0 + 0.12 * k)
 H(L[7] - 0.35, "pickup", g("pickup", -3))
 
 # ---- 7 ray march: the monitor turns, 144 rays arrive on its pixels
@@ -171,7 +177,7 @@ for k, w in enumerate(["wind", "shear", "lift", "swirl"]):
 tu = W(9, "upfront")
 H(tu - 0.12, "block_break", g("block_break", -3), rate=1.2)
 H(tu + 0.1, "ui_pop", g("ui_pop", 0))
-H(W(9, "solver") - 0.1, "laser_zap", g("laser_zap", -2), rate=0.8)
+X(W(9, "solver") - 0.1, "laser_zap", g("laser_zap", -2), rate=0.8)
 H(W(9, "warp") - 0.05, "ui_blip", g("ui_blip", -2), rate=1.1)
 # the small mid-video subscribe reminder (plate: subscribe(m0 = swirl - 0.3, s 0.42, top left)): the kit's own soft cues, no boost; the bell chime lands in the pause after "clouds."
 tmid = W(9, "swirl") - 0.3
@@ -196,7 +202,7 @@ for b in S.beats_between(W(10, "frame"), L[11] - 0.4, every=2):
 
 # ---- 11 try it: the live demo and the code chips, the terminal on the monitor (two commands typed, the README's lines pop in), the stamp
 H(L[11] + 0.6, "whoosh_soft", g("whoosh_soft", -2), rate=1.1)
-H(L[11] + 0.12, "power_up", g("power_up", -4), rate=1.3)
+X(L[11] + 0.12, "power_up", g("power_up", -4), rate=1.3)
 H(W(11, "demo") - 0.1, "ui_pop", g("ui_pop", 1), rate=1.1)
 H(W(11, "demo") + 0.25, "voxel_stack", g("voxel_stack", -6), rate=0.7)     # the catch cloud packs away as the camera leaves it (plate: eroGrow demo+0.2 -> copy)
 H(W(11, "copy") - 0.1, "ui_pop", g("ui_pop", 1), rate=0.95)

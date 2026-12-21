@@ -9,7 +9,12 @@ What is new against sfx_mix.py (round-2 sound review r2-video-sound_engineer.md)
   SE6  a stereo hall send (synthetic IR) for the cues that ask for `send=` dB and a small voice send; pan can move: pan=(p0, p1)
   SE10 SE11  the voice: light crest reduction (the final loudnorm then stays linear), a little air
   SE12 SE13  fade in from silence, a longer tail
-usage: python3 mix_v2.py [--cues cues_v2.py] [--no-hall]"""
+SPARSE SOUND (RUNBOOK section 18, re-sound of 21 Dec 2026): this chain has its own copy of the cue placing, so it applies analysis/sfx_sparse.py itself, exactly as analysis/sfx_mix.py does:
+after the sheet ran, sfx_sparse.sparsify() thins the cues (one hit per burst, micro sounds first, a transition per cut > impacts > risers > hook > end card, about 21 hits a minute),
+the effects are trimmed as a whole when the voice is not 12 dB (median) / 6 dB (10th percentile) above them (never raised), and out/sound_report.json + stems/sfx_hits.wav (the effects without the beds)
+are written. Voice, music, duck, hall, limiter and loudnorm are the same code as before: only the effect layer changes. SFX_PROFILE=dense runs the original behaviour (the shipped dense mix: mix_v2.dense.py).
+The sheet may declare SIGNATURE = "<sound name>" (the one sound allowed more than 6 times a minute).
+usage: python3 mix_v2.py --cues ../sfx_cues.py --out DIR [--no-hall] [--dry]     (always pass --cues and --out: the defaults are the builder's scratch layout)"""
 import argparse, json, os, re, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
@@ -20,9 +25,11 @@ KIT = Path.home() / "hermes-run/Hermes/Motion_as_kit"
 os.environ.setdefault("EPISODE", "2026-12-19-stellarium")
 sys.path.insert(0, str(KIT / "analysis"))
 from ep import EP, CONFIG  # noqa: E402
+import sfx_sparse  # noqa: E402
 ROOT = KIT
 SFX = ROOT / "audio" / "sfx"
 SR = 48000
+DENSE = os.environ.get("SFX_PROFILE", "sparse").strip().lower() == "dense"  # the old behaviour: every helper cue kept, no profile
 DUR = json.loads((EP / "data" / "audio.json").read_text(encoding="utf-8"))["duration"]
 OUT = HERE / "out"
 OUT.mkdir(exist_ok=True)
@@ -158,7 +165,13 @@ def jitter(i, a=0.05):
     return 1.0 + a * (((i * 7919) % 101) / 50.0 - 1.0)
 
 
-def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0):
+def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0, each=None):
+    """Key strikes from t0 to t1 at ~step intervals (with a little swing). A burst is ONE hit (RUNBOOK section 18): by default a single strike at t0;
+    each=True (or SFX_PROFILE=dense) strikes at every step as before. Returns the next strike index."""
+    each = DENSE if each is None else each
+    if not each:
+        cue(t0, name, db, pan=pan, rate=jitter(start))
+        return start + 1
     t, i = t0, start
     while t < t1 - 0.01:
         cue(t, name, db + (((i * 37) % 7) - 3) * 0.6, pan=pan, rate=jitter(i))
@@ -167,7 +180,13 @@ def typing(name, t0, t1, db, pan=0.0, step=0.075, start=0):
     return i
 
 
-def type_words(name, words, db, pan=0.0, frac=0.75, per=2.6):
+def type_words(name, words, db, pan=0.0, frac=0.75, per=2.6, each=None):
+    """Key clicks for words typed as they are said. A burst is ONE hit (RUNBOOK section 18): by default a single strike at the first word; each=True (or SFX_PROFILE=dense) as before."""
+    each = DENSE if each is None else each
+    if not each:
+        for w in words[:1]:
+            cue(w["start"], name, db, pan=pan, rate=jitter(0))
+        return
     i = 0
     for w in words:
         n = max(1, round(len(w["w"]) / per))
@@ -336,15 +355,37 @@ def main():
     ap.add_argument("--cues", default=str(HERE / "cues_v2.py"))
     ap.add_argument("--no-hall", action="store_true")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--dry", action="store_true", help="run the sheet and the sparse profile, print the cues that are kept and stop (renders and writes nothing)")
     args = ap.parse_args()
     out_dir = Path(args.out)
-    (out_dir / "stems").mkdir(parents=True, exist_ok=True)
     cf = Path(args.cues)
     exec(compile(cf.read_text(encoding="utf-8"), str(cf), "exec"), globals())
+
+    # the sparse profile (RUNBOOK section 18): the same call analysis/sfx_sparse.py makes in analysis/sfx_mix.py
+    sparse_report = None
+    if not DENSE:
+        beats = json.loads((EP / "data" / "audio.json").read_text(encoding="utf-8")).get("beats")
+        kept, sparse_report = sfx_sparse.sparsify(CUES, DUR, sfx_sparse.kind_of(EP.name), beats=beats, signature=globals().get("SIGNATURE"))
+        CUES[:] = kept
+        kk = {}
+        for c in CUES:  # the take alternation counts the cues that are left, so a sound's takes still alternate
+            c["k"] = kk.get(c["name"], 0)
+            kk[c["name"]] = c["k"] + 1
+    if args.dry:
+        if sparse_report:
+            b, a = sparse_report["before"], sparse_report["after"]
+            print(f"{EP.name}: sparse profile {b['hits']} hits ({b['hits_per_min']}/min) -> {a['hits']} ({a['hits_per_min']}/min), signature {sparse_report['signature']['name']}, "
+                  f"{len(sparse_report['dropped'])} dropped" + ("" if a["ok"] else "; STILL FAILS: " + "; ".join(a["violations"])))
+        for c in sorted(CUES, key=lambda c: c["t"]):
+            print(f"{c['t']:8.3f}  {c['name']:18s} {c['db']:6.1f} dB  {c['mode']}")
+        return 0
+    (out_dir / "stems").mkdir(parents=True, exist_ok=True)
 
     n = int(DUR * SR)
     bus = np.zeros((2, n), np.float32)
     send_bus = np.zeros((2, n), np.float32)
+    hits_bus = np.zeros((2, n), np.float32)       # the same without the beds (room tone, rolls, sweeps, rumble ...): S5 and stems/sfx_hits.wav
+    hits_send_bus = np.zeros((2, n), np.float32)
     report = []
     for c in CUES:
         tk = takes(c["name"])
@@ -389,11 +430,17 @@ def main():
         l_, r_ = seg[:m] * g * np.cos(a[j0:j0 + m]), seg[:m] * g * np.sin(a[j0:j0 + m])
         bus[0, i0:i0 + m] += l_
         bus[1, i0:i0 + m] += r_
+        if mode != "bed":
+            hits_bus[0, i0:i0 + m] += l_
+            hits_bus[1, i0:i0 + m] += r_
         if c.get("send") is not None:
             sg = 10 ** (c["send"] / 20)
             send_bus[0, i0:i0 + m] += l_ * sg
             send_bus[1, i0:i0 + m] += r_ * sg
-        report.append({**{k: c[k] for k in ("t", "name", "db", "rate", "mode")}, "pan": c["pan"], "send": c.get("send"), "start": round(start, 3)})
+            if mode != "bed":
+                hits_send_bus[0, i0:i0 + m] += l_ * sg
+                hits_send_bus[1, i0:i0 + m] += r_ * sg
+        report.append({**{k: c[k] for k in ("t", "name", "db", "rate", "mode")}, "pan": c["pan"], "send": c.get("send"), "start": round(start, 3), **({"length": c["length"]} if c.get("length") else {})})
 
     # the voice (processed)
     vo_raw = decode(EP / "audio" / "voiceover.mp3")[:n]
@@ -418,6 +465,28 @@ def main():
         return (x - mid) + mid * (10 ** (-SFX_MID_DUCK * gate * keep / 20))[None, :]
     bus = midduck(bus).astype(np.float32)
     send_bus = midduck(send_bus).astype(np.float32)
+
+    # S5 (RUNBOOK section 18): where the voice speaks the effects (without the beds) sit >= 12 dB under it (median) and >= 6 dB at the 10th percentile. The same filters, duck and hall as the mix below,
+    # so this is the effect stem as it is heard; a louder mix is trimmed as a whole (the hits and their hall send, never the beds, never the voice or the music), never raised.
+    hits_bus = midduck(signal.sosfilt(sos, hits_bus, axis=1)).astype(np.float32)
+    hits_send = midduck(signal.sosfilt(sos, hits_send_bus, axis=1)).astype(np.float32)
+    hits_wet = np.zeros((2, n), np.float32)
+    if not args.no_hall and np.abs(hits_send).max() > 0:
+        hits_wet = hall(hits_send, HALL).astype(np.float32)
+    hits_stem = hits_bus * sfx_duck[None, :] + hits_wet
+    level = {"median_min_db": sfx_sparse.VOICE_OVER_SFX_MEDIAN_DB, "p10_min_db": sfx_sparse.VOICE_OVER_SFX_P10_DB, "trim_db": 0.0}
+    m_before = sfx_sparse.voice_over_sfx(vo[None, :], hits_stem, SR)
+    level["voice_over_sfx_before"] = m_before
+    if not DENSE:
+        need = min(sfx_sparse.trim_needed_db(m_before), 12.0)
+        if need > 0:
+            gt = 10 ** (-need / 20)
+            bus = (bus - (1 - gt) * hits_bus).astype(np.float32)
+            send_bus = (send_bus - (1 - gt) * hits_send).astype(np.float32)
+            hits_stem = (hits_stem * gt).astype(np.float32)
+            level["trim_db"] = round(-need, 2)
+            print(f"effects trimmed by {need:.1f} dB: voice over effects was {m_before['median']:.1f} dB (median) / {m_before['p10']:.1f} dB (10th percentile)")
+        level["voice_over_sfx_after"] = sfx_sparse.voice_over_sfx(vo[None, :], hits_stem, SR)
 
     wet = np.zeros((2, n), np.float32)
     if not args.no_hall:
@@ -452,11 +521,13 @@ def main():
     peak = np.abs(mix).max()
     k = 0.99 / peak if peak > 0.99 else 1.0
     mix *= k
-    for name, x in (("voice", vo[None, :] * fadein[None, :]), ("sfx", sfx_mix * fadein[None, :]), ("music", music * fadein[None, :])):   # the voice stem is MONO as in sfx_mix.py (qa_audio folds a 2-channel stem with +3 dB)
+    for name, x in (("voice", vo[None, :] * fadein[None, :]), ("sfx", sfx_mix * fadein[None, :]), ("sfx_hits", hits_stem * fadein[None, :]), ("music", music * fadein[None, :])):   # the voice stem is MONO as in sfx_mix.py (qa_audio folds a 2-channel stem with +3 dB); sfx_hits = the effects without the beds and without the voice's hall send (the voice>sfx gate reads it)
         wav16(out_dir / "stems" / f"{name}.wav", x * k)
     mr = out_dir / "mix_raw.wav"
     wav16(mr, mix)
     (out_dir / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (out_dir / "sound_report.json").write_text(json.dumps({**(sparse_report or {"profile": "dense"}), "episode": EP.name, "level": level,
+                                                           **({"resound_cut": RESOUND_STATS} if "RESOUND_STATS" in globals() else {})}, indent=1), encoding="utf-8")   # resound_cut: what the sheet's RESOUND_KEEP block cut before the profile ran
     print(f"{len(report)} cues; music gain {20*np.log10(gm):.1f} dB vs voice RMS {vo_db:.1f} dBFS; mix peak {20*np.log10(peak+1e-9):.1f} dBFS (scaled by {20*np.log10(k):.1f} dB)")
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mr), "-af", f"loudnorm=I={LUFS}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
     j = json.loads(meas[meas.rindex("{"): meas.rindex("}") + 1])

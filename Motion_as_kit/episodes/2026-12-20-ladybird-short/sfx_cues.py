@@ -270,3 +270,38 @@ for t_ in _CR_HT:
     _CR_N += 1
 for i in (0, 3, 4, 5):                       # four slabs of the wave, 55-70 ms apart (9.21, 9.28, 9.34, 9.39); the later slabs would cover 'in'
     S.hit(ROOMS[i] + 0.12, "block_break", -15.0, take=i % 3 + 1, length=0.1, fade=0.05, pan=[-0.35, 0.0, 0.35][i % 3])
+
+# ---- RE-SOUND 22 Dec 2026 (RUNBOOK section 18, DAILY-ADDENDUM-sound.md section 3): fewer, better effects. Everything above is the shipped sheet (kept as sfx_cues.dense.py), unchanged.
+# The sparse profile (analysis/sfx_sparse.py) allows 15 hits in this Short (28 a minute at most) and chooses among equally ranked cues by level and distance to the beat, which cannot see meaning: it kept 7 cracks and 8
+# whooshes and dropped THE CATCH (the ALPHA slam), the key number (the stars landing) and the riser into the loop. RESOUND_KEEP is the list of hits that survive: the profile's own result
+# (out/resound/scratch/plan_dump.py) with three swaps, each a structural cue in for a worse one out; no cue is added, nothing is made louder. Beds and textures are left to the profile.
+#   in : block_break 20.94  the ALPHA slam, THE CATCH (the Short's thesis)       out: whoosh_fast 28.86  the second question's tape swipe (the same gesture as 27.20)
+#        block_break  6.54  the star number lands (the key number of the slab)    out: whoosh_soft 30.90  the end card's swipe-in (33.43 and the riser cover the end)
+#        rise_mid    33.90  the riser into the loop that the hit of frame 0 releases   out: whoosh_soft 33.43  the end headline's swipe (the riser fills the same second)
+# block_break is the sound this Short is built around (the crack on every slab slam): declared, so the 3 a minute limit of one sound does not apply to it.
+SIGNATURE = "block_break"
+RESOUND_KEEP = [
+    (0.02, "block_break"), (1.29, "block_break"),                                  # the hook: frame 0 (the loop's release), the HOSTILE? slam
+    (2.06, "whoosh_sub"),                                                           # the card: boards slam across
+    (5.69, "whoosh_fast"), (6.54, "block_break"),                                   # the stats slab: the tape, the star number lands
+    (11.29, "block_break"),                                                         # the alarm: the red flood
+    (13.47, "whoosh_sub"), (13.53, "block_break"),                                  # the dive into the room, its arrival
+    (16.35, "whoosh_sub"), (19.09, "block_break"),                                  # the helper: the pour, the SANDBOXED stamp
+    (20.94, "block_break"), (24.69, "block_break"),                                 # THE CATCH: ALPHA, ITS MAKERS make no promises
+    (27.20, "whoosh_fast"), (28.38, "block_break"),                                 # the question
+    (33.90, "rise_mid"),                                                            # the riser into the loop
+]
+if not DENSE:
+    _used, _left = set(), []
+    for _c in CUES:
+        if _c["mode"] == "bed" or sfx_sparse.role_of(_c["name"]) == "texture":
+            _left.append(_c)
+            continue
+        _i = next((i for i, (_t, _n) in enumerate(RESOUND_KEEP) if i not in _used and _n == _c["name"] and abs(_c["t"] - _t) < 0.006), None)
+        if _i is not None:
+            _used.add(_i)
+            _left.append(_c)
+    _lost = [RESOUND_KEEP[i] for i in range(len(RESOUND_KEEP)) if i not in _used]
+    assert not _lost, f"RESOUND_KEEP entries without a cue in the sheet: {_lost}"
+    RESOUND = {"sheet_hits_before": sum(1 for _c in CUES if _c["mode"] != "bed" and sfx_sparse.role_of(_c["name"]) != "texture"), "kept_hits": len(RESOUND_KEEP), "keep": RESOUND_KEEP}
+    CUES[:] = _left

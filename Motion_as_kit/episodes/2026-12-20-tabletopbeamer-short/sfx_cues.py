@@ -164,3 +164,24 @@ for k in range(4):
     S.hit(E - 1.25 + 0.13 * k, "ui_tick", g("ui_tick", 1), rate=1.1 - 0.06 * k, pan=-0.3 + 0.2 * k)
 S.hit(E - 0.015, "rise_mid", g("rise_mid", 6))
 S.hit(E - 0.015, "rise_tone", g("rise_tone", 3))                                  # a mid-range tone under the (all high-end) riser: it reaches a phone and leads into the thump at 0.02
+
+# ---- RESOUND 21 Dec 2026 (the owner's order: fewer, better effects; RUNBOOK section 18). Everything above is the original sheet (out/resound/dense/sfx_cues.dense.py); only these cues stay.
+# analysis/sfx_sparse.py alone also keeps 13 hits, but it ranks every whoosh above an impact and cannot see meaning: it dropped the reveal, THE CATCH and the subscribe chime for five weaker
+# transitions (out/resound/profile_asis.json). One hit per beat that matters; the music's own risers and drops carry the rest.
+SIGNATURE = "impact_small"              # the piece's landing hit: the fire brush, the PC icon on the music's drop, the title
+_keep = [(0.02, "thump"),               # the hook, and the release of the loop's riser
+         (3.90, "descent_whoosh"),      # the fog closes over the map
+         (5.12, "impact_medium"),       # the fog parts: the reveal
+         (6.39, "impact_small"),        # the fire brush lands
+         (9.54, "refraction_swoosh"),   # the templates
+         (13.24, "thump"),              # the castle lands on the map
+         (14.76, "thunk_stamp"),        # the black cutout stamps over it
+         (16.17, "power_down"),         # the table goes dark: THE CATCH
+         (20.20, "impact_small"),       # the PC icon lands on the music's drop
+         (21.78, "impact_small"),       # the title
+         (24.69, "descent_whoosh"),     # the fog rolls back for the subscribe card
+         (26.61, "confirm_chime"),      # subscribed: the end-card sound
+         (E - 0.015, "rise_mid"),       # the riser into frame 0's thump (the loop)
+         (4.56, "heartbeat"), (6.34, "spark_sizzle"), (7.53, "bubble_stream")]   # the three textures
+if globals().get("CUES") is not None and not globals().get("DENSE"):
+    CUES[:] = [c for c in CUES if c["mode"] == "bed" or any(c["name"] == n and abs(c["t"] - t) < 0.02 for t, n in _keep)]

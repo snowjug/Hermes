@@ -12,6 +12,13 @@ What differs from analysis/sfx_mix.py (same cue sheet, same files, same 94.159 s
   * a 5 ms fade-in at sample 0 and a 25 ms fade-out at the end, deterministic rate jitter on the repeated UI sounds;
   * a look-ahead true-peak limiter (4x detector, 3 ms) on the summed mix, sized so that after the final +dB gain the peaks sit at -1.3 dBTP: the loudnorm
     pass is then genuinely linear (ffmpeg falls back to its dynamic mode when the gain would push a peak over TP, and it did).
+
+SPARSE SOUND (RUNBOOK section 18, re-sound of 22 Dec 2026; the shipped dense chain is ladybird_mix.dense.py, the dense sheet sfx_cues.dense.py): `import sfx_mix` already thins the sheet with analysis/sfx_sparse.py
+(M.CUES = the cues that are left), so the voice, the music bed, the ducks, the per-word budget, the hero bus and the limiter are the shipped ones. What this version adds, and nothing else:
+  * out/stems/sfx_hits.wav = every effect WITHOUT the room tone (what S5 `voice>sfx` measures; sfx.wav keeps the room tone as before);
+  * the S5 trim (sfx_sparse.trim_needed_db, as sfx_mix.py does): when the effects are not >= 12 dB under the voice (median) / 6 dB (10th percentile) the ordinary and the hero buses come down together, never up;
+  * out/sound_report.json (the profile's before / after counts, every dropped cue with its reason, the level block, the sheet's RESOUND block), which sfx_mix.main() writes and this chain did not;
+  * hero.json lists the hero cues that SURVIVED the profile (it is computed from M.CUES, the thinned list).
 """
 import json, os, subprocess, sys, wave
 from pathlib import Path
@@ -22,7 +29,8 @@ HERE = Path(__file__).resolve().parent
 KIT = HERE.parents[1]
 sys.path.insert(0, str(KIT / "analysis"))
 os.environ.setdefault("EPISODE", HERE.name)
-import sfx_mix as M  # noqa: E402  (runs the cue sheet: M.CUES)
+import sfx_mix as M  # noqa: E402  (runs the cue sheet and the sparse profile: M.CUES = the cues that are left)
+import sfx_sparse  # noqa: E402
 
 EP, CONFIG, SR, DUR = M.EP, M.CONFIG, M.SR, M.DUR
 HERO_NAMES = {"boom_hit", "impact_large", "impact_medium", "power_down", "falling_pieces"}
@@ -202,7 +210,9 @@ def render():
     for r0_, r1_, rdb in BED_RIDES:
         bed = bed * window(n, r0_, r1_, 0.04, 0.08, 10 ** (rdb / 20))[None, :]
     bed_b, bed_r = speech_split(bed)
-    hero_post = hero * duck_hero[None, :] + bed_r * duck_sfx[None, :] + bed_b * (10 ** (-(SFX_DUCK_DB + BED_SP_EXTRA) * sm / 20))[None, :]          # hero bus + room tone, after the duck
+    hero_hits = hero * duck_hero[None, :]                                                                                                        # the hero hits, after the duck
+    bed_post = bed_r * duck_sfx[None, :] + bed_b * (10 ** (-(SFX_DUCK_DB + BED_SP_EXTRA) * sm / 20))[None, :]                                  # the room tone, after the duck
+    hero_post = hero_hits + bed_post                                                                                                             # hero bus + room tone, after the duck
     # the music bed
     mus = CONFIG.get("music"); music_stem = None
     if mus and mus.get("file"):
@@ -294,7 +304,20 @@ def render():
     top = sorted(((deepest[ci], report[ordc[ci][2]]["t"], report[ordc[ci][2]]["name"], dipped[ci]) for ci in range(len(ordc)) if deepest[ci] < -3.0))[:14]
     print(f"ordinary cues {len(ordc)} (+{ORD_LIFT_DB:g} dB lift, duck {SFX_DUCK_DB:g}+{SP_EXTRA:g} dB): {nw} of {len(words)} words need a dip (> 1 dB, ramps {TRIM_RAMP*1000:.0f} ms); cues dipped > 3 dB: {int((deepest < -3).sum())}, > 6 dB: {int((deepest < -6).sum())}, "
           f"total dip time {dipped.sum():.1f} s of {sum(st.shape[1] for _, st, _ in ordc) / SR:.1f} s of cues; deepest: " + ", ".join(f"{t:.2f}s {nm} {d:.1f} ({dt * 1000:.0f} ms)" for d, t, nm, dt in top))
-    sfx_stem = sfx_ord + hero_post
+    # S5 (RUNBOOK section 18): where the voice speaks the effects (no room tone) sit >= 12 dB under it (median) and >= 6 dB at the 10th percentile; a louder mix is trimmed as a whole, never raised
+    level = {"median_min_db": sfx_sparse.VOICE_OVER_SFX_MEDIAN_DB, "p10_min_db": sfx_sparse.VOICE_OVER_SFX_P10_DB, "trim_db": 0.0}
+    m_before = sfx_sparse.voice_over_sfx(vo[None, :], sfx_ord + hero_hits, SR)
+    level["voice_over_sfx_before"] = m_before
+    need = 0.0 if M.DENSE else min(sfx_sparse.trim_needed_db(m_before), 12.0)
+    if need > 0:
+        k_trim = 10 ** (-need / 20)
+        sfx_ord = (sfx_ord * k_trim).astype(np.float32)
+        hero_hits = (hero_hits * k_trim).astype(np.float32)
+        level["trim_db"] = round(-need, 2)
+        print(f"effects trimmed by {need:.1f} dB: voice over effects was {m_before['median']:.1f} dB (median) / {m_before['p10']:.1f} dB (10th percentile)")
+    hits_stem = sfx_ord + hero_hits                       # every effect, no room tone: out/stems/sfx_hits.wav
+    level["voice_over_sfx_after"] = sfx_sparse.voice_over_sfx(vo[None, :], hits_stem, SR)
+    sfx_stem = hits_stem + bed_post                       # the older stem sfx.wav: the effects and the room tone
     mix = sfx_stem + vo[None, :]
     if music_stem is not None:
         mix = mix + music_stem
@@ -331,12 +354,15 @@ def render():
           + ", ".join(f"{a / SR:.2f}s -{m:.1f}dB" for a, b, m in ev[:14]))
     peak = np.abs(mix).max()
     stems = EP / "out" / "stems"; stems.mkdir(exist_ok=True)
-    for name, x in (("voice", vo[None, :]), ("sfx", sfx_stem), ("music", music_stem)):
+    for name, x in (("voice", vo[None, :]), ("sfx", sfx_stem), ("sfx_hits", hits_stem), ("music", music_stem)):
         if x is not None:
             M.wav16(stems / f"{name}.wav", x)
     (EP / "out" / "stems" / "hero.json").write_text(json.dumps({"hero_times": ht}), encoding="utf-8")
+    level["voice_over_sfx_final"] = sfx_sparse.voice_over_sfx(vo[None, :], hits_stem, SR)     # on the stems as written (the voice after its limiter)
     write_pcm(out, mix)
     (EP / "out" / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (EP / "out" / "sound_report.json").write_text(json.dumps({**(M.SPARSE_REPORT or {"profile": "dense"}), "episode": EP.name, "level": level, "resound": getattr(M, "RESOUND", None)}, indent=1), encoding="utf-8")
+    print("S5 voice over effects (stems as written): " + (", ".join(f"{k} {v:.1f}" if isinstance(v, float) else f"{k} {v}" for k, v in level["voice_over_sfx_final"].items()) if level["voice_over_sfx_final"] else "n/a"))
     sfx_rms = float(np.sqrt((sfx_stem ** 2).mean())); vo_rms = float(np.sqrt((vo ** 2).mean()))
     print(f"{len(report)} cues ({sum(1 for r in report if r['hero'])} hero); SFX stem {20*np.log10(sfx_rms+1e-9):.1f} dB RMS vs voice {20*np.log10(vo_rms+1e-9):.1f} dB RMS "
           f"(= {20*np.log10(sfx_rms/vo_rms):.1f} dB); mix peak {20*np.log10(peak+1e-9):.1f} dBFS; voice peak {20*np.log10(np.abs(vo).max()):.1f} dBFS")

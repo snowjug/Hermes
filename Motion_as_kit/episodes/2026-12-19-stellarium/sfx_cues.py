@@ -291,3 +291,58 @@ H(tEndC, "station_chime", g("station_chime", -3), take=1, send=-3)              
 H(tEndC + 0.03, "glass_chime_low", g("glass_chime_low", -4), take=2, send=-3)                       # B5
 H(tEndC + 0.06, "glass_chime_mid", g("glass_chime_mid", -3), take=2, send=-3)                       # E6
 H(tEndC, "sub_drop", g("sub_drop", -4), rate=0.9)
+
+# ---- RE-SOUND of 21 Dec 2026 (RUNBOOK section 18, owner feedback: "many, sometimes unnecessary, sound effects"): the SPARSE CUT. Everything above is the full design (the shipped dense mix; kept as sfx_cues.dense.py);
+# the sparse mix keeps only the cues listed here, ONE per moment: a transition per scene cut, an impact on each reveal / stamp / key number, one riser, the hook hit and the end-card chord. The beds (room tone,
+# rolls, sweeps, rumble) are not effects and stay. Why a list: analysis/sfx_sparse.py ranks every transition above every impact and sees layers by cue time only, so left alone it keeps 23 whooshes and drops the
+# '-200,000' / '+200,000' / 'not' / 'nonsense.' stamps, the title and the end chord (and always the risers, which sit 60 ms before their hit). Nothing is added and no level is changed: every line below is a cue of the sheet.
+# (time of the cue in the sheet, sound): the line it marks.
+RESOUND_KEEP = [
+    (0.50, "spark_zip"),          # hook: the first meteor crosses the sky on "Rewind" (the hook hit)
+    (2.97, "thunk_stamp"),        # the date rolls back and lands on "born." (reveal)
+    (6.70, "whoosh_long"),        # cut: the three observatories -> the dome ("It's called Stellarium")
+    (8.25, "impact_small"),       # "Stellarium:" the name lands (title)
+    (17.04, "rise_short", "riser"),   # the riser into the drop on "Now drag the clock" (see below: it keeps its place, only its cue time becomes its start)
+    (17.10, "impact_large"),      # the drop (first big reveal)
+    (17.10, "whoosh_fast"),       # cut into the clock demo
+    (23.37, "heavy_stamp"),       # "-200,000" (key number)
+    (24.52, "heavy_stamp"),       # "+200,000" on "way." (key number)
+    (25.53, "whoosh_soft"),       # cut: "Run it far enough, and even the Big Dipper bends"
+    (30.51, "whoosh_doppler"),    # cut: "It simulates shooting stars" (the camera pulls back, the meteors cross)
+    (33.48, "whoosh_reverse"),    # cut: the eclipse Moon opens like an iris onto the catalogue sky
+    (36.11, "impact_small"),      # "about 600,000 stars" (key number)
+    (42.49, "impact_medium"),     # "200 million" (the biggest download)
+    (44.08, "whoosh_fast"),       # cut: "The sky isn't only Greek" (the deep field zooms out into the cultures)
+    (48.73, "impact_small"),      # "forty-plus" (key number)
+    (52.74, "whoosh_long"),       # "Version 26.3" (the new section)
+    (56.66, "whoosh_fast"),       # cut: "It can fill a real planetarium dome"
+    (57.90, "thunk_stamp"),       # the dome stands on "planetarium"
+    (61.38, "whoosh_soft"),       # cut to the script: "And a script..."
+    (66.30, "impact_large"),      # THE CATCH (the red title)
+    (66.30, "whoosh_fast"),       # cut into the catch
+    (70.16, "thump"),             # "about 490 megabytes" (the counter lands)
+    (72.79, "heavy_stamp"),       # the guide's warning: "NOT for spacecraft" (stamp)
+    (82.62, "heavy_stamp"),       # "nonsense." (second stamp)
+    (83.76, "whoosh_fast"),       # cut: the sign-off "Stellarium: free, open source ..."
+    (88.27, "whoosh_soft"),       # the subscribe card
+    (90.72, "station_chime"),     # the end card: the last chord (E5) after "...every day."
+]
+if "CUES" in globals() and not globals().get("DENSE"):   # the standard analysis/sfx_mix.py and sound_v2/mix_v2.py; SFX_PROFILE=dense plays the whole sheet as shipped
+    _keep, _used = [], set()
+    _all = [(i, round(c["t"], 2), c["name"]) for i, c in enumerate(CUES) if c["mode"] != "bed"]
+    for _e in RESOUND_KEEP:
+        _hits = [i for i, c in enumerate(CUES) if c["mode"] != "bed" and c["name"] == _e[1] and abs(c["t"] - _e[0]) < 0.02 and i not in _used]
+        if not _hits:
+            raise KeyError(("RESOUND_KEEP: no such cue in the sheet", _e))
+        _used.add(_hits[0])
+        _c = CUES[_hits[0]]
+        if len(_e) > 2 and _e[2] == "riser":
+            # the profile sees layers by cue time, and a riser's cue time is its END (mode 'end': it stops 60 ms before the hit it announces), so it would always be thrown out as a layer of that hit.
+            # The same take, placed by its start (mode 'raw') plays exactly the same samples at exactly the same time; only the cue time that the profile and out/sfx_cues.json report is the true start.
+            _c["take"] = _c["take"] or _c["k"] % len(takes(_c["name"])) + 1   # the take the shipped mix used (k = how many cues of this sound came before it in the sheet)
+            _x = resample(takes(_c["name"])[(_c["take"] - 1) % len(takes(_c["name"]))], _c["rate"])
+            _c["t"], _c["mode"] = _c["t"] - len(_x) / SR, "raw"
+        _keep.append(_hits[0])
+    # what the cut removed, for out/sound_report.json (the profile's own report starts after this cut; the shipped dense mix had 261 hits: out/resound/dense/sfx_cues.json)
+    RESOUND_STATS = {"effects_in_sheet_before_the_cut": len(_all), "kept_by_hand": len(_keep), "cut_by_hand": [[t, n] for i, t, n in _all if i not in _keep]}
+    CUES[:] = [c for i, c in enumerate(CUES) if c["mode"] == "bed" or i in _keep]
