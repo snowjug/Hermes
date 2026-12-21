@@ -1570,6 +1570,23 @@ def chores_status_line() -> str:
     return f"- {text}"
 
 
+def sound_status_line() -> str:
+    """STATUS.md: the sound re-mix of the scheduled pieces (bin/sound_replace.py, DAILY-ADDENDUM-sound.md section 3): how many pieces are replaced, the 24 h upload count, failures, the switch"""
+    j = read_json(DAILY / "replace.json", None)
+    ready = "SOUND-READY yes" if (DAILY / "SOUND-READY").exists() else "SOUND-READY not yet (builders hold their uploads)"
+    if not j or not j.get("pieces"):
+        return f"- sound re-mix of the scheduled pieces: not started (no daily/replace.json); {ready}"
+    pieces = j["pieces"]
+    done = sum(1 for p in pieces.values() if p.get("state") in ("done", "registries_updated", "retired_old"))
+    moving = sum(1 for p in pieces.values() if p.get("state") in ("uploaded_new", "scheduled_new"))
+    bad = [ep for ep, p in pieces.items() if p.get("state") in ("failed", "rollback", "rolled_back", "skipped")]
+    recent = [t for t in j.get("uploads", []) if (parse_iso(t) or datetime.min.replace(tzinfo=timezone.utc)) > datetime.now(timezone.utc) - timedelta(hours=24)]
+    off = (DAILY / "NO-REPLACE").exists() or os.environ.get("DAILY_NO_REPLACE") == "1"
+    return (f"- sound re-mix of the scheduled pieces: {done} of {len(pieces)} replaced by their sparse version, {moving} in between"
+            + (f", left as they were: {', '.join(bad)}" if bad else "") + f"; {len(recent)} of 8 replacement uploads in the last 24 h, {j.get('fails_in_a_row', 0)} failure(s) in a row; "
+            + ("STOPPED (daily/NO-REPLACE)" if off else "on") + f"; {ready}")
+
+
 MANUAL_CHORES = ("In Studio set the Short's \"Related video\" to the video; once the video is public pin the comment from its episode's publish/pinned_comment.txt; "
                  "play both once (nobody can listen to audio on this VM).")
 
@@ -1651,6 +1668,12 @@ def owner_todo(runs):
     if INSTAGRAM_ACK not in acked:
         blocks.append("## Instagram Reels (optional; the factory posts nothing to Instagram until you say so)\n" + "\n".join(f"- {i}" for i in INSTAGRAM_TODO))
         total += 1
+    sound_todo = DAILY / "SOUND-OWNER-TODO.md"  # written by bin/sound_replace.py: the private duplicates to delete in Studio, a duplicate risk, the pieces it could not replace
+    if sound_todo.exists():
+        sound_items = [l.strip() for l in sound_todo.read_text(encoding="utf-8").splitlines() if l.strip().startswith("- ")]
+        if sound_items:
+            blocks.append("## Sound re-mix (the owner's friend: too many effects; see daily/SOUND-REMIX.md)\n" + "\n".join(sound_items))
+            total += len(sound_items)
     if not DRY:
         body = ["# Owner to-do: written by the supervisor every 10 minutes from the runs; do not edit.",
                 "Done with a run? Append its id (one per line) to ~/hermes-run/daily/OWNER-TODO.done and it disappears from here (so does the Instagram item once `instagram-login` is in that file).", ""]
@@ -1779,7 +1802,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if q:
         lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
                      f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
-    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW", "NO-VIDIQ", "NO-CHORES") if (DAILY / n).exists()]
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW", "NO-VIDIQ", "NO-CHORES", "NO-REPLACE") if (DAILY / n).exists()]
     if switches:
         lines.append(f"- kill switches set: {', '.join(switches)}")
     ast = read_json(DAILY / "analytics-state.json", {}) or {}
@@ -1790,6 +1813,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     lines.append(results_status_line())
     lines.append(vidiq_status_line())
     lines.append(chores_status_line())
+    lines.append(sound_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))

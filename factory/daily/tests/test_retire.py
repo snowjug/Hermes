@@ -1,8 +1,40 @@
-"""studio_retire.py: retire an old, never-public upload in YouTube Studio (Visibility -> Private) against a fake Studio. The browser driver is checked by its --dry-run on the real page; how long it
-waits for each part of the page, and that it never presses a Save in a dry-run, is checked here against a fake page.
+"""studio_retire.py: retire an old, never-public upload in YouTube Studio (Visibility -> Private), or roll a replacement back to Private, against a fake Studio. The browser driver is checked by its --dry-run on
+the real page; how long it waits for each part of the page, and that it never presses a Save in a dry-run, is checked here against a fake page.  cd ~/hermes-run/daily/tests && python3 -m unittest test_retire
 
-MUTATION CHECKS (the tool was broken one interlock at a time on a copy; each break made the named test fail; the copies are deleted):
-  (filled in at the end of the work)
+MUTATION CHECKS: the tool was broken one line at a time on a copy (41 breaks; the copies are deleted) and every break made a test fail. interlock | the break | the test that failed (the first one, or the dedicated one):
+  1 kill switch | switched_off() is never true            | test_the_kill_switch_stops_every_mode_by_file_and_by_environment_before_any_browser
+  1 kill switch | no re-check before the first Save        | test_a_kill_switch_touched_while_the_tool_runs_stops_it_before_the_first_save
+  2 never delete| a delete selector in the code            | test_no_string_of_the_code_names_a_delete_or_remove_control
+  2 never delete| click() lets a Delete/Remove element by  | test_an_element_named_delete_or_remove_is_never_clicked
+  2 never delete| an unguarded .click()                    | test_nothing_is_clicked_or_typed_except_through_the_guarded_click_helper_and_one_escape_key
+  3 refuse      | a Public card read as Scheduled; no refusal of a card that is not Scheduled | test_a_public_video_is_refused_with_its_state_in_the_answer
+  3 refuse      | slot margin 30 -> 0 minutes              | test_a_slot_in_the_past_or_less_than_30_minutes_away_is_refused
+  3 refuse      | an unreadable slot is not refused        | test_a_slot_that_cannot_be_read_is_refused
+  3 refuse      | the slot read in UTC, not in IST         | test_the_slot_is_read_in_the_factory_time_zone_and_survives_no_break_spaces
+  3 refuse      | a dry-run of an already Private video opens the gate | test_an_already_private_video_still_needs_the_journal_and_a_dry_run_does_not_count_it_as_proof
+  4 journal     | a replacement retired in any state (the rollback rule gone) | test_a_replacement_upload_is_retired_only_when_its_piece_is_in_state_rollback
+  4 journal     | "rollback" misspelled (the replacement of a rollback piece refused); which says old for a replacement; which not reported | the same test
+  4 journal     | the old upload of a piece in state rollback may be retired | test_the_old_upload_of_a_piece_in_state_rollback_is_never_retired_and_an_old_id_still_needs_its_states
+  4 journal     | every state may retire an old upload; a video that is in no piece passes | test_a_real_run_needs_a_journal_entry_in_the_right_state
+  4 journal     | a journal that contradicts itself passes | test_a_journal_that_contradicts_itself_never_retires_a_replacement
+  4 journal     | the journal is skipped in a real run     | test_a_dry_run_needs_no_journal_but_a_named_journal_replaces_the_default
+  4 journal     | the tool writes the journal              | test_the_tool_only_reads_the_journal
+  5 gate        | no gate; any driver version opens it     | test_a_real_run_needs_a_successful_dry_run_of_the_same_driver_version
+  6 dry-run     | the dry-run presses Save (flow)          | test_a_dry_run_selects_private_closes_without_saving_and_proves_nothing_changed
+  6 dry-run     | the dry-run's close presses the dialog's Save (driver) | test_a_dialog_that_cannot_be_closed_at_all_is_an_error
+  6 dry-run     | a change after the reload is not noticed; no ALERT file; the gate stays open | test_a_dry_run_that_changes_the_video_says_so_writes_the_alert_and_closes_the_gate
+  7 real run    | no fresh page load before the read-back  | test_a_real_run_saves_private_and_reads_it_back_after_a_fresh_page_load
+  7 real run    | a read-back that is not Private succeeds | test_a_save_that_does_not_stick_is_a_failure_even_though_studio_showed_private_for_a_moment
+  7 real run    | the page Save pressed while disabled     | test_a_page_save_that_never_enables_is_never_pressed
+  7 real run    | no settle pause after the page Save      | test_after_the_page_save_the_driver_lets_the_request_settle_before_anything_reloads
+  7 real run    | a page Save that never greys out is no error | test_a_page_save_that_does_not_grey_out_after_it_was_pressed_is_an_error_that_names_the_dialogs_on_screen
+  7 real run    | the breaker never opens                  | test_two_failed_real_runs_in_a_row_open_the_breaker_until_reset
+  8 signed out  | exit 4 becomes a plain failure           | test_a_signed_out_browser_a_captcha_or_a_verification_prompt_stop_everything_with_exit_4
+  8 robot lock  | busy is exit 1, not 75                   | test_a_busy_robot_is_exit_75_and_changes_nothing
+  guards        | the radio need not read selected; the dialog button label is not guarded | test_a_dry_run_fails_when_the_radio_or_the_dialog_button_is_not_what_it_should_be
+  M22 ids       | plain parse_args instead of ytid.dash_ids | test_an_id_that_starts_with_a_dash_is_refused_by_an_interlock_never_by_argparse
+  fake Studio   | RETIRE_FAKE honoured without a scratch DAILY_HOME | test_the_fake_studio_only_runs_against_a_relocated_daily_directory
+  waiting       | the page budget 60 s -> 5 s              | test_a_card_that_never_names_a_state_is_returned_as_it_is_for_the_caller_to_refuse
 """
 import ast, importlib.util, json, os, re, subprocess, sys, tempfile, types, unittest
 from datetime import datetime, timedelta, timezone

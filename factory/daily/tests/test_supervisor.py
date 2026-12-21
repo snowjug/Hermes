@@ -602,6 +602,26 @@ class SupervisorTests(unittest.TestCase):
         self.assertIn("the next builder owes a TREND topic and a TRANSFORMATION video", status)
         self.assertIn("kill switches set: NO-BUMP", status)
 
+    def test_status_and_owner_todo_follow_the_sound_remix(self):
+        self.sup(DAILY_MAX_PARALLEL=0)
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("sound re-mix of the scheduled pieces: not started (no daily/replace.json); SOUND-READY not yet", status)
+        (self.home / "daily/SOUND-READY").write_text("ready")
+        recent = (datetime.now(timezone.utc) - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        old = (datetime.now(timezone.utc) - timedelta(hours=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        (self.home / "daily/replace.json").write_text(json.dumps({"version": 1, "uploads": [recent, recent, old], "fails_in_a_row": 1, "pieces": {
+            "a": {"state": "done"}, "b": {"state": "done"}, "c": {"state": "scheduled_new"}, "d": {"state": "pending"}, "e": {"state": "skipped"}}}))
+        (self.home / "daily/NO-REPLACE").write_text("")
+        (self.home / "daily/SOUND-OWNER-TODO.md").write_text("- ladybird: delete the PRIVATE duplicates in Studio when you like: -KoOo8d6u10 (video) and 7UDBRMDV_Vo (Short).\nnot an item\n")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("sound re-mix of the scheduled pieces: 2 of 5 replaced by their sparse version, 1 in between, left as they were: e; 2 of 8 replacement uploads in the last 24 h, 1 failure(s) in a row; STOPPED (daily/NO-REPLACE); SOUND-READY yes", status)
+        self.assertIn("kill switches set: NO-REPLACE", status)
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        self.assertIn("## Sound re-mix", todo)
+        self.assertIn("- ladybird: delete the PRIVATE duplicates in Studio when you like: -KoOo8d6u10 (video) and 7UDBRMDV_Vo (Short).", todo)
+        self.assertNotIn("not an item", todo)
+
     def test_low_memory_closes_idle_helper_windows_but_nothing_else(self):
         t = ["tmux", "-L", self.sock, "new-window", "-d", "-t", f"{self.session}:", "-n"]
         subprocess.run([*t, "gate-old", "bash"], check=True)

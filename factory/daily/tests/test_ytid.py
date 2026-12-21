@@ -66,7 +66,7 @@ class ToolTests(unittest.TestCase):
         for name in ("studio_schedule.py", "studio_read.py", "studio_chores.py", "studio_retire.py"):
             f = BIN / name
             if f.exists():  # studio_retire.py is the main agent's newest tool
-                self.assertIn("dash_ids(sys.argv[1:], ap)", f.read_text(encoding="utf-8"), f"{name} must parse its arguments with ytid.dash_ids (MISTAKES M22)")
+                self.assertRegex(f.read_text(encoding="utf-8"), r"parse_args\(dash_ids\([^\n]*, ap\)", f"{name} must parse its arguments with ytid.dash_ids (MISTAKES M22)")
 
     def test_upload_piece_puts_the_id_behind_a_double_dash(self):
         src = (BIN / "upload_piece.py").read_text(encoding="utf-8")

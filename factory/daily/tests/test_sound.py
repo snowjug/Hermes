@@ -629,6 +629,19 @@ class UploadSoundGateTests(unittest.TestCase):
         two = self.upload("--dry-run", "--replace-of", "20261220-e4879a")
         self.assertEqual(two.returncode, 1)  # a third job with the same title is still a duplicate
 
+    def test_a_dry_run_leaves_the_pieces_upload_metadata_alone(self):
+        self.gates()
+        (self.ep / "publish/metadata.json").write_text(json.dumps({"title": self.TITLE, "description": "Full breakdown: {{VIDEO_URL}}"}), encoding="utf-8")
+        live = self.ep / "publish/metadata.upload.json"
+        r = self.upload("--dry-run", "--video-url", "https://youtu.be/PLACEHOLDER0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(live.exists(), "a dry-run wrote the upload metadata into the piece")
+        add = next(l for l in r.stdout.splitlines() if l.startswith("ADD:"))
+        self.assertIn("PLACEHOLDER0", Path(add.split("--metadata ")[1].split(" ")[0]).read_text(encoding="utf-8"))  # it still shows what a real run would send
+        live.write_text('{"title": "live"}', encoding="utf-8")  # the metadata of the Short that is scheduled right now
+        self.upload("--dry-run", "--video-url", "https://youtu.be/PLACEHOLDER0")
+        self.assertEqual(live.read_text(encoding="utf-8"), '{"title": "live"}')
+
 
 if __name__ == "__main__":
     unittest.main()

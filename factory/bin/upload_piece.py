@@ -5,14 +5,14 @@ The producer's one-stop upload of ONE finished piece (run it only for pieces tha
   0. SOUND (RUNBOOK section 18): refuses an unheld upload (exit 7) until ~/hermes-run/daily/SOUND-READY exists; after that it refuses (exit 8) a piece whose out/gates.json is missing, older than
      out/final.mp4, or lacks PASS for the `sfx_density` and `voice>sfx` gates, or whose out/sound_report.json is not the sparse profile's. --dry-run and --hold only print a NOTE.
   1. checks out/final.mp4, publish/metadata.json (and publish/thumbnail.jpg for a video); runs lint_publish.py and lint_format.py when they exist (FAIL aborts);
-  2. for a Short: replaces the literal {{VIDEO_URL}} in the description with --video-url (written to publish/metadata.upload.json, the source metadata is untouched);
+  2. for a Short: replaces the literal {{VIDEO_URL}} in the description with --video-url (written to publish/metadata.upload.json, the source metadata is untouched; a --dry-run writes it to the temp dir instead);
   3. refuses to add when a ytauto job with the same title already exists (never upload twice);
   4. `ytauto add <final.mp4> --metadata ... [--thumbnail ...] --altered-content --visibility public --at "<IST time>"` (+ --hold when asked);
   5. uploads NOW (`xvfb-run -a ytauto upload <job>`, headed Chrome under Xvfb, takes the robot's lock) instead of waiting for the 10-minute tick;
   6. `ytauto verify --job <job>` (Studio must say Scheduled with the intended time, or Public) and prints a JSON summary {job, url, state, at}.
 Times are IST (config timezone Asia/Kolkata). Never queue a slot < 60 minutes away.
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 
 YT = Path.home() / "hermes-run/Hermes/yt-automation"
@@ -119,7 +119,8 @@ use = meta
 if "{{VIDEO_URL}}" in desc:
     if not a.video_url: sys.exit("the description has {{VIDEO_URL}}: pass --video-url <the video's watch URL>")
     md["description"] = desc.replace("{{VIDEO_URL}}", a.video_url)
-    use = ep / "publish/metadata.upload.json"
+    # a dry-run must not touch the piece: studio_read/slot_check compare a live Short with this file (the previous dry-run left a placeholder URL in a scheduled Short's)
+    use = Path(tempfile.gettempdir()) / f"upload_piece_{ep.name}_metadata.upload.json" if a.dry_run else ep / "publish/metadata.upload.json"
     use.write_text(json.dumps(md, ensure_ascii=False, indent=2))
 if "{{" in json.dumps(md): sys.exit("unfilled {{placeholder}} left in metadata")
 title = md["title"]

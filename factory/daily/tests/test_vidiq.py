@@ -8,12 +8,14 @@ import sys
 import tempfile
 import threading
 import unittest
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BIN = Path(__file__).resolve().parents[2] / "bin"
 VIDIQ = BIN / "vidiq.py"
 GOOD_KEY = "test-key-0123456789"
+IST_TODAY = lambda: datetime.now(ZoneInfo("Asia/Kolkata")).date()  # the client counts days in IST: between 00:00 and 05:30 IST the VM's own date is still yesterday
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -57,7 +59,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif method == "tools/call":
             name = params.get("name")
             if name == "get_credit_balance":
-                result = {"structuredContent": {"credits": st["credits"], "resets_on": (date.today() + timedelta(days=st["days_to_reset"])).isoformat()}, "content": []}
+                result = {"structuredContent": {"credits": st["credits"], "resets_on": (IST_TODAY() + timedelta(days=st["days_to_reset"])).isoformat()}, "content": []}
             elif name in ("keyword_research", "vidiq_x_trending_post_search", "vidiq_video_change_history"):
                 st["credits"] -= 5
                 result = {"content": [{"type": "text", "text": json.dumps({"keyword": (params.get("arguments") or {}).get("query"), "volume": "high"})}]}

@@ -71,7 +71,7 @@ KILL_FILE = DAILY / "NO-REPLACE"
 ALERT = HOME / "ALERT-retire.md"
 UTC = timezone.utc
 
-DRIVER_VERSION = os.environ.get("RETIRE_DRIVER_VERSION") or "1"  # bump when StudioDriver changes: a new successful --dry-run is needed before real runs
+DRIVER_VERSION = os.environ.get("RETIRE_DRIVER_VERSION") or "2"  # bump when StudioDriver changes: a new successful --dry-run is needed before real runs (2: the save path after the dry-run's first proof: the page Save is waited for and the Save button must grey out)
 MIN_LEAD_MIN = 30  # a slot closer than this (or past) is never touched: the video could go public while we work
 BREAKER_FAILS = 2  # failed real runs in a row that stop the tool until --reset
 RETIRABLE = ("scheduled_new", "retired_old")  # journal states in which the OLD upload of a piece may be retired

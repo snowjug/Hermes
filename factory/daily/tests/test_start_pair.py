@@ -64,6 +64,7 @@ class LauncherTests(unittest.TestCase):
                      # SOUND (RUNBOOK section 18): the sparse profile, its gates, the SOUND-READY marker and the replacement tools of the main agent are not a builder's to change or run
                      "write(~/hermes-run/daily/SOUND-READY)", "write(~/hermes-run/daily/NO-REPLACE)", "write(~/hermes-run/daily/replace.json)", "write(~/hermes-run/daily/retire.json)",
                      "write(~/hermes-run/bin/upload_piece.py)", "write(~/hermes-run/bin/studio_retire.py)", "write(~/hermes-run/bin/sound_replace.py)",
+                     "write(~/hermes-run/bin/ytid.py)", "write(~/hermes-run/bin/bed_compare.py)", "write(~/hermes-run/bin/studio_schedule.py)", "write(~/hermes-run/bin/studio_read.py)", "write(~/hermes-run/bin/rq)",
                      "shell(python3 ~/hermes-run/bin/studio_retire.py:*)", "shell(python3 ~/hermes-run/bin/sound_replace.py:*)",
                      "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_sparse.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_mix.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/qa_audio.py)",
                      # the rules that were there before must all still be there
