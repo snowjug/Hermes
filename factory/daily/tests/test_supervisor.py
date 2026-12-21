@@ -718,6 +718,45 @@ class SupervisorTests(unittest.TestCase):
         self.sup(DAILY_MAX_PARALLEL=0)
         self.assertIn("factory", self.windows())  # re-created on the next pass
 
+    def test_the_sound_replace_driver_is_kept_alive_while_a_pair_is_unfinished(self):
+        marker, switch = self.home / "daily/REPLACE-DRIVER", self.home / "daily/NO-REPLACE"
+        journal = self.home / "daily/replace.json"
+        journal.write_text(json.dumps({"pieces": {"ep-a": {"pair": "cloudlab", "state": "pending"}, "ep-b": {"pair": "ladybird", "state": "done"}}}))
+        fake = {"DAILY_REPLACE_CMD": "bash -c 'exec -a \"bash /fake/replace_pairs.sh cloudlab\" sleep 900'", "DAILY_MAX_PARALLEL": 0}
+
+        def driver():
+            return pgrep(r"^bash /fake/replace_pairs\.sh cloudlab 900$")  # the sleeper's own command line: the window's shell also names the script
+
+        try:
+            self.sup(**fake)
+            self.assertNotIn("replace", self.windows())  # no marker: nobody asked for a driver
+            marker.write_text("ladybird cloudlab")
+            self.sup(**fake)
+            self.assertIn("replace", self.windows())
+            first = driver()
+            self.assertEqual(len(first), 1)  # only the pair that is unfinished is the driver's business, and one copy of it
+            self.sup(**fake)
+            self.assertEqual(driver(), first)  # alive: not started again
+            os.kill(first[0], signal.SIGKILL)
+            time.sleep(0.5)
+            self.sup(**fake)
+            again = driver()
+            self.assertEqual(len(again), 1)
+            self.assertNotEqual(again, first)  # died (a reboot, a kill): started again
+            os.kill(again[0], signal.SIGKILL)
+            time.sleep(0.5)
+            switch.write_text("stop")
+            self.sup(**fake)
+            self.assertEqual(driver(), [])  # the kill switch of the operation wins
+            switch.unlink()
+            journal.write_text(json.dumps({"pieces": {"ep-a": {"pair": "cloudlab", "state": "done"}}}))
+            self.sup(**fake)
+            self.assertEqual(driver(), [])
+            self.assertFalse(marker.exists())  # nothing left to do: the request goes away by itself
+        finally:
+            for pid in pgrep(r"^bash /fake/replace_pairs\.sh cloudlab 900$"):
+                os.kill(pid, signal.SIGKILL)
+
     # --- disk-pressure cleanup: the free-space thresholds are forced from outside (DAILY_DISK_TIER_A_GB=1e9 means "the disk is always below it"); the base env switches the tiers off
     TIERS_A = dict(DAILY_DISK_TIER_A_GB=1e9)
     TIERS_AB = dict(DAILY_DISK_TIER_A_GB=1e9, DAILY_DISK_TIER_B_GB=1e9)

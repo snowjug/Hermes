@@ -404,9 +404,54 @@ def ensure_services():
     fw = ensure_factory_window()
     if fw != "n/a":
         out["factory_window"] = fw
+    rd = ensure_replace_driver()
+    if rd and rd != "n/a":
+        out["replace_driver"] = rd
     if os.environ.get("DAILY_NO_CRON") != "1":
         out["cron"] = ensure_cron()
     return out
+
+
+REPLACE_UNFINISHED = ("pending", "uploaded_new", "scheduled_new", "retired_old", "registries_updated")  # a piece in one of these states still needs the sound re-mix driver
+
+
+@guarded("replace_driver")
+def ensure_replace_driver():
+    """Phase 2 of the sound re-mix (DAILY-ADDENDUM-sound.md, bin/replace_pairs.sh) must survive a reboot or a dead window: while the file daily/REPLACE-DRIVER (the pairs the driver still has to do, written by
+    whoever starts Phase 2) names a pair with an unfinished piece in daily/replace.json, window `replace` runs the driver. Not while daily/NO-REPLACE exists. The driver deletes the file when it STOPS on
+    an error (nobody retries a failing pair blindly); a finished pair drops out here, the file goes when none is left."""
+    marker = DAILY / "REPLACE-DRIVER"
+    if not marker.exists():
+        return "n/a"
+    names = marker.read_text(encoding="utf-8").split()
+    pieces = (read_json(DAILY / "replace.json", None) or {}).get("pieces") or {}
+    left = [n for n in names if any(p.get("pair") == n and p.get("state") in REPLACE_UNFINISHED for p in pieces.values())]
+    if not left:
+        if not DRY:
+            marker.unlink(missing_ok=True)
+        log_event("replace_driver_not_needed", pairs=names)
+        return "done"
+    if (DAILY / "NO-REPLACE").exists() or os.environ.get("DAILY_NO_REPLACE") == "1":
+        return "stopped"
+    pane = tmux_windows().get("replace")
+    if pane:  # alive = this session's window `replace` has the driver script running below its shell (a copy elsewhere on the machine is not this session's)
+        procs, below, todo = proc_table(), {pane["pane_pid"]}, [pane["pane_pid"]]
+        while todo:
+            pid = todo.pop()
+            for p, (pp, _c) in procs.items():
+                if pp == pid and p not in below:
+                    below.add(p)
+                    todo.append(p)
+        if any(re.match(r"(?:/usr/bin/env )?(?:\S*/)?bash\s+(?:\S*/)?replace_pairs\.sh\b", procs[p][1]) for p in below):
+            return "ok"
+    if DRY:
+        log_event("would_start_replace_driver", pairs=left)
+        return "missing"
+    tmux("kill-window", "-t", f"{SESSION}:replace")  # a dead leftover window of that name
+    command = os.environ.get("DAILY_REPLACE_CMD") or f"bash {shlex.quote(str(HOME / 'bin/replace_pairs.sh'))} {' '.join(left)}; echo '[replace driver exited]'; exec bash"
+    ok = new_window("replace", command, HOME)
+    log_event("start_replace_driver", ok=ok, pairs=left)
+    return "started" if ok else "failed"
 
 
 def ensure_factory_window():

@@ -3,6 +3,7 @@
 # A pair that is blocked only by the 8-uploads-in-24-hours limit is waited for (every 10 minutes); any other stop ends the run so that nobody retries blindly:
 # exit 0 = every pair done, 1 = a pair failed or stopped (the reason is in daily/replace.log and daily/SOUND-OWNER-TODO.md), 2 = the kill switch daily/NO-REPLACE.
 # Meant for a tmux window (`tmux new-window -d -n replace bin/replace_pairs.sh`); everything it does is journalled by sound_replace.py (resumable: run it again).
+# The supervisor keeps window `replace` alive (reboot, dead window) while the file daily/REPLACE-DRIVER names a pair that is still unfinished; this script deletes that file when it stops on an error or is done.
 set -u
 HOME_DIR="${DAILY_HOME:-$HOME/hermes-run}"
 TOOL="${REPLACE_TOOL:-$HOME_DIR/bin/sound_replace.py}"
@@ -25,8 +26,10 @@ for pair in "${PAIRS[@]}"; do
       continue
     fi
     say "$pair: stopped with exit $rc: not continuing (see daily/SOUND-OWNER-TODO.md)"
+    rm -f "$HOME_DIR/daily/REPLACE-DRIVER"  # the supervisor must not start a failing pair again by itself (it keeps the driver alive while that file exists)
     exit 1
   done
 done
 say "all pairs done"
+rm -f "$HOME_DIR/daily/REPLACE-DRIVER"
 exit 0
