@@ -117,6 +117,27 @@ class TitleLintTests(unittest.TestCase):
         r, s = self.lint(self.episode("Gizmo: A Free Tool", desc="the index must be less than the length\nSource: https://github.com/o/gizmo\n#a #b #c"), "--name", "Gizmo")
         self.assertEqual(self.fails(s, "description <>") + self.fails(s, "title <>"), [])
 
+    def test_the_pinned_comment_the_factory_posts_is_checked_for_a_missing_file_an_at_sign_and_its_length(self):
+        """the factory posts publish/pinned_comment.txt itself (studio_chores.py): a comment it cannot post is a WARN that says why, never a FAIL"""
+        warns = lambda s: [w for w in s["warns"] if w.startswith("pinned comment")]
+        ep = self.episode("Gizmo: A Free Tool")
+        r, s = self.lint(ep, "--name", "Gizmo")
+        self.assertIn("publish/pinned_comment.txt is missing or empty", warns(s)[0])
+        self.assertEqual(self.fails(s, "pinned comment"), [])
+        pc = ep / "publish/pinned_comment.txt"
+        pc.write_text("Which part of your code would you prove first?\n\nMade by Jane Doe (@janedoe): github.com/jane/gizmo\n")
+        self.assertIn("contains an @mention", warns(self.lint(ep, "--name", "Gizmo")[1])[0])
+        pc.write_text("Which part of your code would you prove first? " + "x" * 9600)
+        self.assertIn("is 9647 characters", warns(self.lint(ep, "--name", "Gizmo")[1])[0])
+        pc.write_text("y" * 9500)  # the limit itself is fine, one more is not
+        self.assertEqual(warns(self.lint(ep, "--name", "Gizmo")[1]), [])
+        pc.write_text("y" * 9501)
+        self.assertIn("is 9501 characters", warns(self.lint(ep, "--name", "Gizmo")[1])[0])
+        pc.write_text("Which part of your code would you prove first?\n\nMade by Jane Doe (janedoe, github.com/jane/gizmo); contact: jane at example.org\n")
+        r, s = self.lint(ep, "--name", "Gizmo")
+        self.assertEqual(warns(s), [])
+        self.assertIn("PASS    pinned comment", r.stdout)
+
     def test_a_missing_thumbnail_text_or_hook_is_only_a_warning_and_a_short_needs_no_thumbnail_text(self):
         """what bin/retro.py needs (MISTAKES M18): publish/thumb_text.txt for a video, publish/hook.txt (or a Short's short_craft hook) for every piece; missing = WARN, never a FAIL"""
         warns = lambda s, prefix: [w for w in s["warns"] if w.startswith(prefix)]

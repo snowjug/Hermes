@@ -450,6 +450,23 @@ def check_learning_record(r: Report, ep: Path, kind: str) -> None:
         r.warn("hook record", "publish/hook.txt is missing or empty: write one line '<typed_headline|moving_number|question|cold_open>: <the words or the picture>' (RUNBOOK section 5)")
 
 
+def check_pinned_comment(r: Report, ep: Path) -> None:
+    """The factory posts and pins publish/pinned_comment.txt itself (bin/studio_chores.py). It leaves a comment to the owner when the file is missing, over the limit, or holds an @mention
+    (YouTube would turn it into one): only a WARN, so the builder can still upload, but it says why the chore will not run (RUNBOOK section 10)."""
+    try:
+        text = (ep / "publish" / "pinned_comment.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        text = ""
+    if not text:
+        r.warn("pinned comment", "publish/pinned_comment.txt is missing or empty: the factory has nothing to post and pin after the slot (RUNBOOK section 10)")
+    elif re.search(r"@\w", text):
+        r.warn("pinned comment", "publish/pinned_comment.txt contains an @mention: the factory will NOT post it (YouTube turns @name into a mention); write the handle without the @ (RUNBOOK section 10)")
+    elif len(text) > 9500:
+        r.warn("pinned comment", f"publish/pinned_comment.txt is {len(text)} characters: the factory posts at most 9,500 (RUNBOOK section 10)")
+    else:
+        r.ok("pinned comment", f"publish/pinned_comment.txt ({len(text)} characters, no @)")
+
+
 def srt_time(h, m, s, ms) -> float:
     return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000.0
 
@@ -509,6 +526,7 @@ def main() -> int:
     check_meta(r, ep, facts, expected_names(ep, args.name, args.run))
     check_thumb(r, ep, facts["kind"] or guess_kind(ep))
     check_learning_record(r, ep, facts["kind"] or guess_kind(ep))
+    check_pinned_comment(r, ep)
     check_srt(r, ep, facts["duration_v"])
     ok = not r.fails
     print(("RESULT PASS" if ok else "RESULT FAIL") + f": {len(r.fails)} fail(s), {len(r.warns)} warning(s), {len(r.to_fill)} to fill")

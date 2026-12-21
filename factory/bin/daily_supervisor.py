@@ -19,14 +19,18 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
      (or the next pass after it) daily/WEEKLY.md is written by `retro.py weekly`. State in daily/review-state.json; kill switch daily/NO-REVIEW. Not part of the 10-minute critical path: both phases are guarded.
   j. vidIQ (RUNBOOK section 3 step 3b): every Monday from 06:30 IST, or at the first pass after it, ONE weekly trend-radar call (5 credits) through bin/vidiq_digest.py and the budget-guarded bin/vidiq.py;
      silent without a key or credits; state in daily/vidiq-state.json; kill switch daily/NO-VIDIQ. The builders make the other lookups themselves (topic, title scores, forecast).
-  k. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+  k. Studio chores (daily/DAILY-ADDENDUM-learning.md section 6a): every pass, ONE public piece of a DONE run gets its prepared pinned comment posted and pinned and, for a Short, its Related video set,
+     through bin/studio_chores.py (--due says which piece; the first piece of each kind a --dry-run); never while a run is uploading; a timeout kills the whole browser process group; events
+     chores_dry_ok / chores_done / chores_failed; the tool keeps the attempts (3 per piece, then OWNER-TODO.md and a MISTAKES row); kill switch daily/NO-CHORES.
+  l. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
 DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
-DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_NO_REVIEW=1, DAILY_REVIEW_AT ("HH:MM" IST), DAILY_REVIEW_WINDOW, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
+DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_NO_REVIEW=1, DAILY_REVIEW_AT ("HH:MM" IST), DAILY_REVIEW_WINDOW, DAILY_NO_VIDIQ=1, DAILY_VIDIQ_AT, DAILY_NO_CHORES=1, DAILY_CHORES_CMD,
+DAILY_CHORES_TIMEOUT_S, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
 """
-import argparse, fcntl, json, os, re, shlex, shutil, subprocess, sys, time, traceback
+import argparse, fcntl, json, os, re, shlex, shutil, signal, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -92,6 +96,7 @@ REVIEW_LINE = "REVIEW DUE: read daily/ANALYTICS.md, daily/retros/, daily/MISTAKE
 VIDIQ_AT = os.environ.get("DAILY_VIDIQ_AT", "06:30")  # IST, Mondays: the weekly vidIQ trend radar (P2 of the spend plan in bin/vidiq_digest.py); the other lookups are made by the builders
 VIDIQ_MAX_TRIES = int(os.environ.get("DAILY_VIDIQ_MAX_TRIES", 3))  # per week, for tries that failed (a missing key or an empty budget does not count)
 VIDIQ_TIMEOUT_S = int(os.environ.get("DAILY_VIDIQ_TIMEOUT_S", 240))
+CHORES_TIMEOUT_S = int(os.environ.get("DAILY_CHORES_TIMEOUT_S", 900))  # one piece = one browser session (bin/studio_chores.py has its own, shorter limits): this is only the backstop that kills the whole group
 UPLOAD_STAGES = {"upload", "verify", "commit", "done"}
 sys.path.insert(0, str(BIN))
 try:
@@ -165,6 +170,24 @@ def sh(cmd, timeout=60, cwd=None):
         return 124, "timeout"
     except OSError as exc:
         return 127, str(exc)
+
+
+def sh_group(cmd, timeout=60):
+    """like sh(), for a browser session: the command runs in its own process group and a timeout kills the whole group (xvfb-run, Xvfb, python, Chrome), never only the wrapper"""
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=ENV, start_new_session=True)
+    except OSError as exc:
+        return 127, str(exc)
+    try:
+        out, err = p.communicate(timeout=timeout)
+        return p.returncode, (out or "") + (err or "")
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        p.communicate()
+        return 124, "timeout"
 
 
 def log_event(kind, **kv):
@@ -1473,6 +1496,117 @@ def vidiq_status_line() -> str:
 
 OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
 OWNER_SKIP = re.compile(r"(none|n/a|nothing|no)\b", re.I)
+PIECE_ID = re.compile(r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?v=))([A-Za-z0-9_-]{11})")
+CHORE_DUP = re.compile(r"\bpin\b[^.;]*\bcomment\b|\bset\b[^.;]*\brelated video\b", re.I)  # a builder's OWNER ACTION line about a Studio chore the factory now does itself: pin the comment / set the Related video
+
+
+def chores_switched_off():
+    return os.environ.get("DAILY_NO_CHORES") == "1" or (DAILY / "NO-CHORES").exists()
+
+
+def chores_cmd(browser):
+    """the studio_chores.py command: with the robot's browser (nice, xvfb, the ytauto venv) for the chores themselves, plain python for the read-only --due and --status;
+    DAILY_CHORES_CMD replaces both (the tests use a fake)"""
+    custom = os.environ.get("DAILY_CHORES_CMD")
+    if custom:
+        return shlex.split(custom)
+    tool = str(BIN / "studio_chores.py")
+    return ["nice", "-n", "10", "xvfb-run", "-a", str(YT / ".venv/bin/python"), tool] if browser else [PY, tool]
+
+
+def last_json(text):
+    """the last line of a tool's output that is a JSON object (sh() appends stderr after stdout)"""
+    for line in reversed((text or "").strip().splitlines()):
+        if line.startswith("{"):
+            try:
+                return json.loads(line)
+            except ValueError:
+                continue
+    return None
+
+
+@guarded("chores")
+def chores_phase(g, runs):
+    """L4 (DAILY-ADDENDUM-learning.md section 6a): the Studio chores of a finished piece, ONE piece per pass. bin/studio_chores.py --due (no browser) says which public pieces of DONE runs still need their
+    pinned comment (and, for a Short, its Related video) and why the others wait; the first piece of each kind gets a --dry-run, then the real chores. Not while a run is uploading or verifying (the
+    browser and its lock are the uploader's), not while the YouTube sign-in is gone (NEEDS_LOGIN) and not under STOP. A busy robot is silent (again in 10 minutes); a failure is logged as
+    chores_failed and the tool itself keeps the attempts (3 per piece, 30 minutes apart; then the piece is given up, a MISTAKES row is written and the chore stays on OWNER-TODO.md).
+    DAILY_NO_CHORES=1 or the file daily/NO-CHORES switch it off."""
+    if chores_switched_off() or g["needs_login"] or g["stop"]:
+        return None
+    if any(not (r["done"] or r["failed"]) and str(r["status"].get("stage") or "") in UPLOAD_STAGES for r in runs):
+        return None
+    rc, out = sh(chores_cmd(False) + ["--due"], timeout=60)
+    info = last_json(out) or {}
+    due = info.get("due") or []
+    if rc != 0 or not due:
+        return None
+    item = due[0]
+    if DRY:
+        log_event("would_chores", video=item.get("video"), mode=item.get("mode"))
+        return None
+    t0 = time.time()
+    rc, out = sh_group(chores_cmd(True) + (["--dry-run"] if item.get("mode") == "dry-run" else []) + [item["video"]], timeout=CHORES_TIMEOUT_S)
+    res = last_json(out) or {}
+    secs = round(time.time() - t0, 1)
+    if rc in (3, 75):
+        return None  # switched off meanwhile, or the robot is busy: nothing to say, the next pass looks again
+    if rc == 4:
+        log_event("chores_signed_out", video=item["video"], secs=secs)
+    elif rc == 0 and res.get("ok"):
+        log_event("chores_dry_ok" if res.get("dry_run") else "chores_done", video=item["video"], piece=res.get("kind"), steps=res.get("steps"), secs=secs)
+    else:
+        log_event("chores_failed", video=item["video"], piece=item.get("kind"), mode=item.get("mode"), rc=rc, secs=secs, attempts=res.get("attempts"), **({"gave_up": res["gave_up"]} if res.get("gave_up") else {}),
+                  error=str(res.get("error") or res.get("refused") or out.strip()[-160:])[:200])
+    return res
+
+
+def chores_status_line() -> str:
+    """STATUS.md: the tool's own one-line status (pieces done, given up, which dry-runs passed, stopped kinds)"""
+    if chores_switched_off():
+        return "- chores (the pinned comment and the Short's Related video): switched off (daily/NO-CHORES)"
+    rc, out = sh(chores_cmd(False) + ["--status"], timeout=30)
+    text = out.strip().splitlines()[-1] if rc == 0 and out.strip() else f"chores: unreadable (rc {rc})"
+    return f"- {text}"
+
+
+MANUAL_CHORES = ("In Studio set the Short's \"Related video\" to the video; once the video is public pin the comment from its episode's publish/pinned_comment.txt; "
+                 "play both once (nobody can listen to audio on this VM).")
+
+INSTAGRAM_ACK = "instagram-login"  # written into daily/OWNER-TODO.done: hides the Instagram item below
+INSTAGRAM_TODO = [
+    "The factory does NOT post to Instagram and will not until you say so. Reels need a one-time Instagram sign-in in the robot's browser profile, which only you can do (the robot never types a password).",
+    "1. In an SSH session on the VM start the private sign-in screen without the YouTube login: `YT_LOGIN_NO_LOGIN=1 ~/hermes-run/bin/yt-login.sh`, and follow the tunnel and URL lines it prints (it is the screen of the YouTube sign-in).",
+    "2. In a second SSH session: `cd ~/hermes-run/Hermes/yt-automation && flock .ytauto.lock env DISPLAY=$(cat ~/hermes-run/run/yt-login.display) .venv/bin/ytauto ig-login` (the flock keeps the tick, the verifier and the "
+    "chores away from the browser profile while you sign in). Sign in as tooladay in the Chrome window on that screen, complete any security check yourself and close the window when you see your feed: it prints "
+    "\"signed in to Instagram; Reels are enabled\". Then press Ctrl+C in the first session.",
+    "3. Try it without posting: `.venv/bin/ytauto instagram --dry-run <ytauto job id of a Short>` (it goes through the composer and stops before Share).",
+    "4. To cross-post every Short at its slot, tell the factory: it is one change, `--instagram` added to the `ytauto add` command of bin/upload_piece.py for Shorts (ytauto's config already says instagram: "
+    "username tooladay, AI label on). To hide this item append `instagram-login` to ~/hermes-run/daily/OWNER-TODO.done.",
+]
+
+
+def chores_todo_items(st):
+    """the standing Studio chores of a finished pair as the owner's lines: the factory does the pin and the Related video itself (bin/studio_chores.py) unless it is switched off or gave up on a piece"""
+    if chores_switched_off() or not (BIN / "studio_chores.py").exists():
+        return [MANUAL_CHORES]
+    recs = (read_json(DAILY / "chores.json", {}) or {}).get("videos") or {}
+    items, pending = [], False
+    for kind in ("video", "short"):
+        m = PIECE_ID.search((st.get("urls") or {}).get(kind) or "")
+        rec = recs.get(m.group(1)) or {} if m else {}
+        if rec.get("done_utc"):
+            continue
+        if rec.get("gave_up"):
+            items.append(f"STUDIO CHORE GIVEN UP after {rec.get('attempts', 3)} attempts for the {kind} {m.group(1)} ({str(rec['gave_up'].get('reason', ''))[:140]}): in Studio pin the comment from its episode's "
+                         f"publish/pinned_comment.txt{' and set the Short' + chr(39) + 's Related video to the video' if kind == 'short' else ''} (the factory does not try again unless you run: "
+                         f"python3 ~/hermes-run/bin/studio_chores.py --reset {m.group(1)}).")
+        else:
+            pending = True
+    if pending:
+        items.append("The factory pins the comment and sets the Short's Related video by itself once each piece is public (bin/studio_chores.py; the 'chores' line of STATUS.md shows how it goes): nothing to do.")
+    items.append("Play both once (nobody can listen to audio on this VM).")
+    return items
 
 
 @guarded("owner_todo")
@@ -1484,6 +1618,7 @@ def owner_todo(runs):
     except OSError:
         acked = set()
     now = now_utc()
+    chores_on = not chores_switched_off() and (BIN / "studio_chores.py").exists()
     blocks, total = [], 0
     for r in runs:
         if r["id"] in acked or r["failed"]:
@@ -1495,6 +1630,8 @@ def owner_todo(runs):
                 m = OWNER_RE.search(line)
                 text = m.group(1).strip() if m else ""
                 if text and not OWNER_SKIP.match(text) and text not in items:
+                    if chores_on and CHORE_DUP.search(text):
+                        continue  # a builder's own "pin the comment, set the Related video" line: the factory does both (studio_chores.py), the standing lines below say so
                     items.append(text)
         except OSError:
             pass
@@ -1502,7 +1639,7 @@ def owner_todo(runs):
         if r["done"]:
             if now - (parse_iso(r["meta"].get("done_seen")) or now) > timedelta(days=14):
                 continue
-            items.append("In Studio set the Short's \"Related video\" to the video; once the video is public pin the comment from its episode's publish/pinned_comment.txt; play both once (nobody can listen to audio on this VM).")
+            items.extend(chores_todo_items(st))
         if not items:
             continue
         topic = (st.get("topic") or {}).get("name") or r["id"]
@@ -1511,9 +1648,12 @@ def owner_todo(runs):
             head += f"\nvideo {urls.get('video', '-')} at {slots.get('video_at', '?')} IST; Short {urls.get('short', '-')} at {slots.get('short_at', '?')} IST; episodes {', '.join(run_episodes(r)) or '-'}"
         blocks.append(head + "\n" + "\n".join(f"- {i}" for i in items))
         total += len(items)
+    if INSTAGRAM_ACK not in acked:
+        blocks.append("## Instagram Reels (optional; the factory posts nothing to Instagram until you say so)\n" + "\n".join(f"- {i}" for i in INSTAGRAM_TODO))
+        total += 1
     if not DRY:
         body = ["# Owner to-do: written by the supervisor every 10 minutes from the runs; do not edit.",
-                "Done with a run? Append its id (one per line) to ~/hermes-run/daily/OWNER-TODO.done and it disappears from here.", ""]
+                "Done with a run? Append its id (one per line) to ~/hermes-run/daily/OWNER-TODO.done and it disappears from here (so does the Instagram item once `instagram-login` is in that file).", ""]
         (DAILY / "OWNER-TODO.md").write_text("\n".join(body + (blocks or ["Nothing open."])) + "\n")
     return total
 
@@ -1639,7 +1779,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if q:
         lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
                      f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
-    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW", "NO-VIDIQ") if (DAILY / n).exists()]
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW", "NO-VIDIQ", "NO-CHORES") if (DAILY / n).exists()]
     if switches:
         lines.append(f"- kill switches set: {', '.join(switches)}")
     ast = read_json(DAILY / "analytics-state.json", {}) or {}
@@ -1649,6 +1789,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     lines.append(learning_status_line())
     lines.append(results_status_line())
     lines.append(vidiq_status_line())
+    lines.append(chores_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))
@@ -1736,6 +1877,7 @@ def main():
                 alerts = fresh
                 write_alerts(alerts)
         hk.pop("disk_top", None)  # it is in daily/disk-top.json and ALERT.md; the status line stays short
+    chores_phase(g, runs)  # the Studio chores of a public piece (pinned comment, the Short's Related video): ONE piece per pass, never while a run uploads; guarded; before the daily digest so a slot's chores come first
     analytics_phase(g, runs)  # after the launch decisions and housekeeping: a slow digest never delays a builder; its state is in daily/analytics-state.json
     review_phase()  # the learning loop: from 15:00 IST the retros, daily/REVIEW-DUE and one line to the main agent's window; guarded, after everything that launches or watches builders
     weekly_phase()  # Mondays from 09:00 IST: daily/WEEKLY.md

@@ -36,6 +36,7 @@ class SupervisorTests(unittest.TestCase):
                     "DAILY_NO_ANALYTICS": "1",  # the analytics digest (Studio) is off unless a test turns it on with a fake studio_stats
                     "DAILY_NO_REVIEW": "1",  # the daily review trigger and the Monday report (they would type into a tmux window named `agent`) are off unless a test turns them on
                     "DAILY_NO_VIDIQ": "1",  # the weekly vidIQ radar (it spends credits) is off unless a test turns it on with a fake client
+                    "DAILY_NO_CHORES": "1",  # the Studio chores (a real browser session on YouTube) are off unless a test turns them on with a fake tool
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -378,6 +379,14 @@ class SupervisorTests(unittest.TestCase):
         for hidden in ("acked item", "failed run item", "stale item", "OWNER ACTION: none"):
             self.assertNotIn(hidden, todo)
         self.assertEqual(todo.count("Related video"), 1)  # only the finished, fresh, not acknowledged pair gets the standing Studio chore
+        self.assertIn("Owner to-do: 4 open item(s)", (self.home / "daily/STATUS.md").read_text())  # the 3 of the runs + the standing Instagram item
+        for needle in ("## Instagram Reels (optional; the factory posts nothing to Instagram until you say so)", "YT_LOGIN_NO_LOGIN=1 ~/hermes-run/bin/yt-login.sh", "flock .ytauto.lock env DISPLAY=$(cat ~/hermes-run/run/yt-login.display) .venv/bin/ytauto ig-login",
+                       ".venv/bin/ytauto instagram --dry-run <ytauto job id of a Short>", "`--instagram` added to the `ytauto add` command of bin/upload_piece.py", "append `instagram-login`"):
+            self.assertIn(needle, todo)
+        with open(self.home / "daily/OWNER-TODO.done", "a") as f:
+            f.write("instagram-login\n")  # the owner has read it (or does not want Reels)
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertNotIn("Instagram Reels", (self.home / "daily/OWNER-TODO.md").read_text())
         self.assertIn("Owner to-do: 3 open item(s)", (self.home / "daily/STATUS.md").read_text())
 
     def test_after_a_reboot_the_session_is_recreated_and_builders_resume(self):
@@ -1293,6 +1302,214 @@ class SupervisorTests(unittest.TestCase):
         st = self.vidiq_state()
         self.assertEqual((st["done"], st["tries"]), (True, 0))  # a cache hit is a success, not a failed try
         self.assertRegex(st["state"], r"^weekly radar cached")
+
+    # ---- the Studio chores of a public piece (bin/studio_chores.py; the tests replace it with a fake through DAILY_CHORES_CMD) -------------------------------------------------
+    FAKE_CHORES = '''import json, os, subprocess, sys, time
+args = sys.argv[1:]
+with open(os.environ["FAKE_CHORES_LOG"], "a") as f:
+    f.write(" ".join(args) + "\\n")
+mode = os.environ.get("FAKE_CHORES_MODE", "ok")
+if "--due" in args:
+    print(os.environ["FAKE_CHORES_DUE"])
+    sys.exit(0)
+if "--status" in args:
+    print("chores: on; 3 piece(s) done, 0 given up (-); dry-run passed: video ok, short ok")
+    sys.exit(0)
+vid, dry = args[-1], "--dry-run" in args
+if mode == "busy":
+    print(json.dumps({"busy": True}))
+    sys.exit(75)
+if mode == "signed_out":
+    print(json.dumps({"signed_out": True}))
+    sys.exit(4)
+if mode == "off":
+    print(json.dumps({"switched_off": True}))
+    sys.exit(3)
+if mode == "hang":
+    subprocess.Popen(["sleep", "307"])
+    time.sleep(300)
+if mode == "fail":
+    print(json.dumps({"video": vid, "kind": "video", "dry_run": dry, "ok": False, "error": "no comment box on the watch page", "attempts": 2}))
+    sys.exit(1)
+if mode == "gave_up":
+    print(json.dumps({"video": vid, "kind": "video", "dry_run": dry, "ok": False, "error": "Pin was clicked but the comment is not pinned afterwards", "attempts": 3, "gave_up": "Pin was clicked"}))
+    sys.exit(1)
+print(json.dumps({"video": vid, "kind": "video", "dry_run": dry, "ok": True, "steps": ["comment: posted and read back", "pin: pinned and read back"]}))
+'''
+    VID, SHT = "VIDEO000001", "SHORT000001"
+
+    def chores_env(self, due=None, mode="ok", **extra):
+        (self.home / "fake_chores.py").write_text(self.FAKE_CHORES)
+        self.clog = self.home / "chores-calls.log"
+        env = dict(DAILY_NO_CHORES=0, DAILY_MAX_PARALLEL=0, DAILY_CHORES_CMD=f"{sys.executable} {self.home / 'fake_chores.py'}", FAKE_CHORES_LOG=self.clog,
+                   FAKE_CHORES_DUE=json.dumps({"due": due or []}), FAKE_CHORES_MODE=mode)
+        env.update(extra)
+        return env
+
+    def chores_calls(self):
+        return [l for l in (self.clog.read_text().splitlines() if self.clog.exists() else []) if l != "--status"]
+
+    def test_a_due_piece_gets_its_chores_one_piece_per_pass_and_the_first_piece_of_a_kind_a_dry_run(self):
+        due = [{"video": self.VID, "kind": "video", "mode": "dry-run"}, {"video": self.SHT, "kind": "short", "mode": "real"}]
+        out = self.sup(**self.chores_env(due))
+        self.assertEqual(self.chores_calls(), ["--due", f"--dry-run {self.VID}"])  # only the first piece, and as a dry-run
+        self.assertIn('"event": "chores_dry_ok"', out)
+        self.assertIn(f'"video": "{self.VID}"', out)
+        out = self.sup(**self.chores_env([{"video": self.SHT, "kind": "short", "mode": "real"}]))
+        self.assertEqual(self.chores_calls(), ["--due", f"--dry-run {self.VID}", "--due", self.SHT])  # a real run has no --dry-run
+        self.assertIn('"event": "chores_done"', out)
+        self.assertIn("comment: posted and read back", out)
+        events = [json.loads(l)["event"] for l in (self.home / "daily/supervisor.log").read_text().splitlines() if '"chores_' in l]
+        self.assertEqual(events, ["chores_dry_ok", "chores_done"])
+        self.sup(**self.chores_env([]))  # nothing due: the browser tool is not started at all
+        self.assertEqual(self.chores_calls()[-1], "--due")
+        self.assertIn("errors this pass: none", (self.home / "daily/STATUS.md").read_text())
+
+    def test_a_failed_chores_run_is_logged_with_its_error_and_attempts_and_a_given_up_one_says_so(self):
+        due = [{"video": self.VID, "kind": "video", "mode": "real"}]
+        out = self.sup(**self.chores_env(due, "fail"))
+        self.assertIn('"event": "chores_failed"', out)
+        self.assertIn("no comment box on the watch page", out)
+        self.assertIn('"attempts": 2', out)
+        self.assertNotIn("gave_up", out)
+        out = self.sup(**self.chores_env(due, "gave_up"))
+        self.assertIn('"gave_up": "Pin was clicked"', out)
+
+    def test_a_busy_robot_is_silent_and_a_signed_out_browser_is_one_line_in_the_chores(self):
+        due = [{"video": self.VID, "kind": "video", "mode": "real"}]
+        out = self.sup(**self.chores_env(due, "busy"))
+        self.assertEqual(len([c for c in self.chores_calls() if c == self.VID]), 1)  # it did try
+        self.assertNotIn('"event": "chores', out)
+        out = self.sup(**self.chores_env(due, "off"))  # the switch was set between --due and the run
+        self.assertEqual(len([c for c in self.chores_calls() if c == self.VID]), 2)
+        self.assertNotIn('"event": "chores', out)
+        out = self.sup(**self.chores_env(due, "signed_out"))
+        self.assertIn('"event": "chores_signed_out"', out)
+        self.assertIn("errors this pass: none", (self.home / "daily/STATUS.md").read_text())
+
+    def test_the_chores_wait_for_uploads_a_lost_login_stop_and_the_switches(self):
+        due = [{"video": self.VID, "kind": "video", "mode": "real"}]
+        env = self.chores_env(due)
+        self.sup(DAILY_MAX_PARALLEL=1)
+        (run,) = self.runs()
+        for stage in ("upload", "verify"):
+            self.age_run(run, 1, stage)
+            self.sup(**{**env, "DAILY_MAX_PARALLEL": 1})
+            self.assertEqual(self.chores_calls(), [], stage)  # the browser and its lock are the uploader's
+        self.age_run(run, 1, "metadata")
+        self.sup(**{**env, "DAILY_MAX_PARALLEL": 1})
+        self.assertEqual(self.chores_calls(), ["--due", self.VID])
+        self.clog.unlink()
+        (self.home / "Hermes/yt-automation/NEEDS_LOGIN").write_text("")
+        self.sup(**env)
+        self.assertEqual(self.chores_calls(), [])
+        (self.home / "Hermes/yt-automation/NEEDS_LOGIN").unlink()
+        (self.home / "daily/STOP").write_text("")
+        self.sup(**env)
+        self.assertEqual(self.chores_calls(), [])
+        (self.home / "daily/STOP").unlink()
+        (self.home / "daily/NO-CHORES").write_text("")
+        self.sup(**env)
+        self.assertEqual(self.chores_calls(), [])
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("- chores (the pinned comment and the Short's Related video): switched off (daily/NO-CHORES)", status)
+        self.assertIn("kill switches set: NO-CHORES", status)
+        (self.home / "daily/NO-CHORES").unlink()
+        self.sup(**{**env, "DAILY_NO_CHORES": 1})  # the environment switch
+        self.assertEqual(self.chores_calls(), [])
+        (self.home / "daily/PAUSE").write_text("")  # PAUSE only stops new builders: pinning a comment is harmless
+        self.sup(**env)
+        self.assertEqual(self.chores_calls(), ["--due", self.VID])
+
+    def test_the_chores_browser_command_is_niced_under_xvfb_in_the_ytauto_venv_while_due_and_status_are_plain_python(self):
+        import importlib.util
+        from unittest import mock
+        env = {k: v for k, v in os.environ.items() if k != "DAILY_CHORES_CMD"}
+        env["DAILY_HOME"] = str(self.home)
+        with mock.patch.dict(os.environ, env, clear=True):
+            spec = importlib.util.spec_from_file_location("supervisor_under_test", SUP)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            browser, plain = mod.chores_cmd(True), mod.chores_cmd(False)
+        tool = str(BIN / "studio_chores.py")
+        self.assertEqual(browser, ["nice", "-n", "10", "xvfb-run", "-a", str(self.home / "Hermes/yt-automation/.venv/bin/python"), tool])  # the robot's browser: its venv, a virtual screen, low priority
+        self.assertEqual((plain[0].endswith("python3"), plain[1:]), (True, [tool]))  # --due and --status need neither a browser nor the venv
+
+    def test_a_supervisor_dry_run_only_says_which_chores_it_would_do(self):
+        out = self.sup("--dry-run", **self.chores_env([{"video": self.VID, "kind": "video", "mode": "dry-run"}]))
+        self.assertIn('"event": "would_chores"', out)
+        self.assertEqual(self.chores_calls(), ["--due"])  # asked what is due, started nothing
+
+    def test_a_hung_chores_session_is_killed_with_everything_it_started(self):
+        due = [{"video": self.VID, "kind": "video", "mode": "real"}]
+        t0 = time.time()
+        out = self.sup(**self.chores_env(due, "hang", DAILY_CHORES_TIMEOUT_S=2))
+        self.assertLess(time.time() - t0, 60)
+        self.assertIn('"event": "chores_failed"', out)
+        self.assertIn('"rc": 124', out)
+        time.sleep(0.5)
+        self.assertEqual(pgrep("sleep 307"), [])  # the browser group is gone, not only the wrapper
+
+    def test_the_chores_owner_todo_drops_the_builders_own_pin_and_related_video_lines_while_the_factory_does_them(self):
+        d = self.home / "daily/runs/r20261219-0100-2"
+        d.mkdir()
+        (d / "meta.json").write_text(json.dumps({"runid": "r20261219-0100-2", "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}))
+        (d / "STATUS.json").write_text(json.dumps({"topic": {"name": "Foo"}, "urls": {"video": "https://youtu.be/VIDEO000001", "short": "https://youtube.com/shorts/SHORT000001"}}))
+        (d / "DONE").write_text("x")
+        (d / "LOG.md").write_text("- OWNER ACTION: Foo: once the video is public pin the comment from publish/pinned_comment.txt, and in Studio set the Short's Related video to the video\n"
+                                  "- OWNER ACTION: email the video URL to trademark@example.org within 7 days\n"
+                                  "- OWNER ACTION: Foo is scheduled; In Studio set the Short's 'Related video' to the video; once the video is public (14:00) pin the comment\n"
+                                  "- OWNER ACTION: pin the comment from publish/pinned_comment.txt on the Short\n"
+                                  "- OWNER ACTION: In Studio set the Short's Related video to the video\n"
+                                  "- OWNER ACTION: listen once to the Short at 16.4 s (the Whisper check hears 'spikes')\n"
+                                  "- OWNER ACTION: check that the Related video card of the Short shows the right title\n"
+                                  "- OWNER ACTION: pin the licence note to the trademark folder\n")
+        self.sup(**self.chores_env())
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        for gone in ("once the video is public pin the comment", "is scheduled; In Studio set", "pin the comment from publish/pinned_comment.txt on the Short", "- In Studio set the Short's Related video to the video"):
+            self.assertNotIn(gone, todo)  # the factory does both chores
+        self.assertIn("email the video URL to trademark@example.org within 7 days", todo)  # every other line stays
+        self.assertIn("listen once to the Short at 16.4 s", todo)
+        self.assertIn("check that the Related video card of the Short shows the right title", todo)  # about a chore, but not asking for one
+        self.assertIn("pin the licence note to the trademark folder", todo)  # a pin that is not the comment
+        self.assertIn("The factory pins the comment and sets the Short's Related video by itself", todo)
+        (self.home / "daily/NO-CHORES").write_text("")  # switched off: the owner does them again, so the builders' lines are back
+        self.sup(**self.chores_env())
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        self.assertIn("once the video is public pin the comment", todo)
+        self.assertIn("is scheduled; In Studio set", todo)
+
+    def test_the_chores_status_line_is_the_tools_own_and_the_owner_todo_follows_what_the_factory_did(self):
+        stamp = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="seconds")
+        d = self.home / "daily/runs/r20261219-0100-2"
+        d.mkdir()
+        (d / "meta.json").write_text(json.dumps({"runid": "r20261219-0100-2", "created_utc": stamp}))
+        (d / "STATUS.json").write_text(json.dumps({"topic": {"name": "Foo"}, "urls": {"video": "https://youtu.be/VIDEO000001", "short": "https://youtube.com/shorts/SHORT000001"}, "slots": {}}))
+        (d / "DONE").write_text("x")
+        env = self.chores_env()
+        self.sup(**env)
+        self.assertIn("- chores: on; 3 piece(s) done, 0 given up (-); dry-run passed: video ok, short ok", (self.home / "daily/STATUS.md").read_text())
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        self.assertIn("The factory pins the comment and sets the Short's Related video by itself", todo)  # nothing recorded yet: pending
+        self.assertIn("Play both once", todo)
+        self.assertNotIn("In Studio set the Short's", todo)
+        chores = {"videos": {"VIDEO000001": {"done_utc": stamp}, "SHORT000001": {"done_utc": stamp}}}
+        (self.home / "daily/chores.json").write_text(json.dumps(chores))
+        self.sup(**env)
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        self.assertNotIn("The factory pins the comment", todo)  # both done
+        self.assertIn("Play both once", todo)
+        chores["videos"]["SHORT000001"] = {"attempts": 3, "gave_up": {"reason": "the Related video dialog shows 0 cards"}}
+        (self.home / "daily/chores.json").write_text(json.dumps(chores))
+        self.sup(**env)
+        todo = (self.home / "daily/OWNER-TODO.md").read_text()
+        self.assertIn("STUDIO CHORE GIVEN UP after 3 attempts for the short SHORT000001 (the Related video dialog shows 0 cards)", todo)
+        self.assertIn("set the Short's Related video to the video", todo)
+        self.assertIn("studio_chores.py --reset SHORT000001", todo)
+        self.assertNotIn("VIDEO000001 (", todo)  # the video's chores are done
+        (self.home / "daily/NO-CHORES").write_text("")  # switched off: the owner does it all by hand again
+        self.sup(**env)
+        self.assertIn("In Studio set the Short's \"Related video\" to the video", (self.home / "daily/OWNER-TODO.md").read_text())
 
     def test_the_vidiq_switch_stops_the_radar_and_is_shown(self):
         env = self.vidiq_env()

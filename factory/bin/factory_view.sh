@@ -51,6 +51,7 @@ rv="not run yet"
 [ -f "$D/review-state.json" ] && rv="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state", "?"))' "$D/review-state.json" 2>/dev/null | cut -c1-120)"
 [ -f "$D/NO-REVIEW" ] && rv="switched off (daily/NO-REVIEW)"
 echo "RESULTS: $(python3 "$HOME/hermes-run/bin/retro.py" hitrate 2>/dev/null || echo unreadable) | REVIEW: $rv"
+echo "STUDIO CHORES (pinned comment, Short's Related video; daily/NO-CHORES stops them): $(python3 "$HOME/hermes-run/bin/studio_chores.py" --status 2>/dev/null | cut -c1-140 || echo unreadable)"
 echo
 echo "NEXT SLOTS AND WHO HOLDS THEM"
 python3 "$HOME/hermes-run/bin/next_pair_slots.py" --table 5 2>/dev/null | grep -v "(past)" | cut -c1-120
