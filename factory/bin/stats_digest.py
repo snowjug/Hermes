@@ -10,7 +10,10 @@ builder chooses with numbers. Read-only on YouTube: the only thing that touches 
      traffic sources (with the YouTube search share) and the YouTube search terms. A Short has no impressions or CTR in Studio: its numbers are views and the sources;
   3. the readings are merged into daily/analytics.json (one record per video id, kept 30 days; a good reading is never replaced by a failed one) and daily/ANALYTICS.md is rewritten:
      piece, lane, format, impressions, CTR, views, search share, top search term, main source, plus a few computed lines. A piece is read once, 24-48 h after it went public, so the
-     rows are comparable with each other.
+     rows are comparable with each other;
+  4. SECOND READING at 7 days (learning addendum, L2): a piece that is 7 days public (D7_MIN_H hours; up to D7_MAX_H when a day was skipped) and has no good 7-day reading is read once more
+     the same way and kept as the `d7` part of its record (the 24-48 h numbers stay where they are); bin/retro.py compares the two. Studio's Reach tab also gives "engaged views from
+     impressions" and "watch time from impressions (hours)": they are read as engaged_views and watch_hours.
 Lane and format: the claim of the run that made the piece (daily/topics.jsonl) and the episode's publish/format.json; pieces made before the daily factory (the first batch) are lane "batch".
 
 The supervisor calls it once a day at 14:30 IST when no run is uploading (RUNBOOK section 3 tells the topic stage to read ANALYTICS.md). By hand:  python3 ~/hermes-run/bin/stats_digest.py
@@ -48,7 +51,11 @@ REPORT = DAILY / "ANALYTICS.md"
 IST = ZoneInfo("Asia/Kolkata")
 UTC = timezone.utc
 KEEP_DAYS = 30
+D7_MIN_H = float(os.environ.get("DIGEST_D7_MIN_H", 168))  # the second reading (d7) of a piece: from 7 days after it went public ...
+D7_MAX_H = float(os.environ.get("DIGEST_D7_MAX_H", 288))  # ... until 12 days (a skipped day or two loses nothing; the record says the real age)
 PER_CALL = 1  # videos per studio_stats call: one fresh browser each, so that no page can still show the previous video (see stale_page)
+READING_FIELDS = ("title", "measured_utc", "age_h", "ok", "impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "search_share", "search_total",
+                  "sources", "search_terms", "title_differs", "error", "raw")  # what one reading holds: the d7 part of a record has exactly these
 LANES = ("breaking", "trend", "evergreen", "batch")
 
 LESSON = ("**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK "
@@ -91,7 +98,7 @@ def parse_reach(text):
     toks = [t.strip() for t in (text or "").split(" | ")]
     toks = [t for t in toks if t]
     out = {"ok": False, "kind": None, "title": None, "duration": None, "impressions": None, "ctr": None, "views": None, "unique_viewers": None, "avd": None,
-           "sources": None, "search_share": None, "search_total": None, "search_terms": None}
+           "engaged_views": None, "watch_hours": None, "sources": None, "search_share": None, "search_total": None, "search_terms": None}
     if not toks:
         return out
 
@@ -112,6 +119,8 @@ def parse_reach(text):
     out["ctr"] = after("Thumbnail click-through rate", pct)
     out["unique_viewers"] = after("Unique viewers", num)
     out["avd"] = after("Average view duration", lambda t: t if DUR.match(t) else None)
+    out["engaged_views"] = after("Engaged views from impressions", num)
+    out["watch_hours"] = after("Watch time from impressions (hours)", lambda t: float(t.replace(",", "")) if re.match(r"^[0-9][0-9,]*(?:\.[0-9]+)?$", t) else None)
     for h, t in enumerate(toks):
         m = re.match(r"^How viewers found this (video|Short|live stream|premiere)", t, re.I)
         if not m:
@@ -263,6 +272,21 @@ def pick_due(jobs, store, now, min_h, max_h, late_h, max_pieces, ids=None):
     return due[:max_pieces]
 
 
+def pick_due7(jobs, store, now, max_pieces, ids=None):
+    """the jobs whose SECOND reading (d7) is due: public D7_MIN_H..D7_MAX_H hours (7-12 days) and no good d7 reading yet, newest first. --ids reads the 24-48 h part only"""
+    if ids is not None:
+        return []
+    due = []
+    for j in jobs:
+        age = (now - j["pub"]).total_seconds() / 3600
+        j["age_h"] = round(age, 1)
+        good = bool(((store["pieces"].get(j["vid"]) or {}).get("d7") or {}).get("ok"))
+        if not good and D7_MIN_H <= age < D7_MAX_H:
+            due.append(j)
+    due.sort(key=lambda j: j["pub"], reverse=True)
+    return due[:max_pieces]
+
+
 def known_titles(jobs):
     """{normalised title: video id} of the pieces whose title we know (the ytauto work copy's metadata.json): what tells a Reach page of ANOTHER video from the requested one"""
     return {norm(j["title"]): j["vid"] for j in jobs if j.get("title")}
@@ -355,7 +379,7 @@ def make_record(job, rec, ctx, now, known=None):
     out = {"video_id": job["vid"], "job": job["job"], "kind": d["kind"], "name": d["name"], "title": parsed["title"] or title, "episode": d["episode"], "run": d["run"],
            "lane": d["lane"], "format": d["format"], "published_utc": job["pub"].isoformat(timespec="seconds"), "measured_utc": now.isoformat(timespec="seconds"),
            "age_h": job["age_h"], "ok": parsed["ok"]}
-    for k in ("impressions", "ctr", "views", "unique_viewers", "avd", "duration", "search_share", "search_total", "sources", "search_terms"):
+    for k in ("impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "duration", "search_share", "search_total", "sources", "search_terms"):
         out[k] = parsed[k]
     if parsed["ok"] and job.get("title") and parsed["title"] and norm(parsed["title"]) != norm(job["title"]) and not norm(parsed["title"]).startswith(norm(job["title"])) \
             and not norm(job["title"]).startswith(norm(parsed["title"])):
@@ -367,12 +391,30 @@ def make_record(job, rec, ctx, now, known=None):
 
 
 def purge_stale_records(store, jobs, known):
-    """drop every stored reading whose page title is another piece's title (a reading taken before the stale-page check existed): it becomes due again. Returns the video ids dropped"""
+    """drop every stored reading whose page title is another piece's title (a reading taken before the stale-page check existed): it becomes due again. Returns the video ids dropped
+    (a stale 7-day reading is dropped on its own and listed as '<id> (7 days)')"""
     by_vid = {j["vid"]: j for j in jobs}
     bad = [vid for vid, r in store["pieces"].items() if vid in by_vid and r.get("ok") and stale_page(by_vid[vid], r.get("title"), known)]
     for vid in bad:
         del store["pieces"][vid]
+    for vid, r in list(store["pieces"].items()):
+        d7 = r.get("d7")
+        if vid in by_vid and d7 and d7.get("ok") and stale_page(by_vid[vid], d7.get("title"), known):
+            del r["d7"]
+            bad.append(f"{vid} (7 days)")
     return bad
+
+
+def reading_part(rec):
+    """the measurement fields of a record: the d7 part of a piece's record"""
+    return {k: rec[k] for k in READING_FIELDS if k in rec}
+
+
+def d7_only_shell(rec):
+    """the record of a piece that was never read at 24-48 h and now has its 7-day reading: the descriptive fields, marked d1_missing, so that the report and the retro can say so"""
+    shell = {k: rec.get(k) for k in ("video_id", "job", "kind", "name", "title", "episode", "run", "lane", "format", "published_utc")}
+    shell.update(ok=False, d1_missing=True, error="no 24-48 h reading (the first reading is the 7-day one)", age_h=rec.get("age_h"))
+    return shell
 
 
 def fmt_num(n):
@@ -409,10 +451,10 @@ def render_report(store, now):
     recs = sorted(store["pieces"].values(), key=lambda r: r.get("published_utc") or "", reverse=True)
     good = [r for r in recs if r.get("ok")]
     last = store.get("last_run") or {}
-    L = [f"# ANALYTICS: how the channel's pieces did in their first 24-48 hours (read {now.astimezone(IST):%a %d %b %H:%M} IST)", "",
+    L = [f"# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read {now.astimezone(IST):%a %d %b %H:%M} IST)", "",
          "Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, \"since published\", read-only through `bin/studio_stats.py`. Each piece is read once, "
-         "24-48 h after it went public, so the rows are comparable. The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw "
-         "numbers are in `daily/analytics.json`).", "", LESSON, "", "## Readings (newest first)", ""]
+         "24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file "
+         "every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).", "", LESSON, "", "## Readings at 24-48 h (newest first)", ""]
     if not recs:
         L.append("No piece has been read yet (the first reading is 24 h after a piece goes public).")
     else:
@@ -430,6 +472,18 @@ def render_report(store, now):
                      f"{str(r.get('title'))[:60]} |")
     vids = [r for r in good if r.get("kind") != "short"]
     shorts = [r for r in good if r.get("kind") == "short"]
+    with7 = [r for r in recs if (r.get("d7") or {}).get("ok")]
+    L += ["", "## Readings at 7 days (the second reading of a piece, 7-12 days after it went public)", ""]
+    if not with7:
+        L.append("No piece has a 7-day reading yet (the first is due 7 days after the first piece went public).")
+    else:
+        L += ["| published (IST) | piece | views at 24-48 h | views at 7 d | growth | impressions | CTR | search share | avg view duration | engaged views | age at reading |", "|--|--|--|--|--|--|--|--|--|--|--|"]
+        for r in with7:
+            d7, pub = r["d7"], parse_iso(r.get("published_utc"))
+            first = r.get("views") if r.get("ok") else None
+            growth = f"x{d7['views'] / first:.1f}" if first and d7.get("views") is not None else "-"
+            L.append(f"| {pub.astimezone(IST).strftime('%a %d %b %H:%M') if pub else '?'} | {r.get('name')} {'Short' if r.get('kind') == 'short' else 'video'} | {fmt_num(first)} | {fmt_num(d7.get('views'))} | {growth} | "
+                     f"{fmt_num(d7.get('impressions'))} | {fmt_pct(d7.get('ctr'))} | {fmt_pct(d7.get('search_share'))} | {d7.get('avd') or '-'} | {fmt_num(d7.get('engaged_views'))} | {d7.get('age_h')} h |")
     L += ["", "## What the numbers say (small samples: read them as hints)", ""]
     if not good:
         L.append("- nothing to compare yet.")
@@ -449,7 +503,7 @@ def render_report(store, now):
     if shorts:
         main = Counter((r.get("sources") or [["?", 0]])[0][0] for r in shorts)
         L.append(f"- Shorts read: {len(shorts)}; median views {fmt_num(med([r.get('views') for r in shorts]))}; main source: " + ", ".join(f"{n} in {c}" for n, c in main.most_common()) + ".")
-    failed = [r for r in recs if not r.get("ok")]
+    failed = [r for r in recs if not r.get("ok") and not r.get("d1_missing")]
     if failed:
         L += ["", f"## Not readable yet ({len(failed)}): tried again at the next refresh while the piece is under 96 h old"]
         L += [f"- {r.get('name')} {r.get('kind')}: {str(r.get('error'))[:120]}" for r in failed]
@@ -497,11 +551,17 @@ def main(argv=None):
     ids = {x.strip() for x in a.ids.split(",") if x.strip()} if a.ids else None
     known = known_titles(jobs)
     purged = purge_stale_records(store, jobs, known)  # readings taken before the stale-page check: they are due again below
-    due = pick_due(jobs, store, now, a.min_h, a.max_h, a.late_h, a.max_pieces, ids)
+    due1 = pick_due(jobs, store, now, a.min_h, a.max_h, a.late_h, a.max_pieces, ids)
+    due7 = [j for j in pick_due7(jobs, store, now, a.max_pieces, ids) if j not in due1]
+    for j in due1:
+        j["slot"] = "d1"
+    for j in due7:
+        j["slot"] = "d7"
+    due = due1 + due7  # the 24-48 h readings first, then the 7-day ones: every piece is read by its own studio_stats call anyway
     if a.dry_run:
         for j in due:
             d = describe(j, ctx)
-            print(f"would read {j['vid']}  {d['name']} {d['kind']}  lane {d['lane']}  public {j['age_h']} h")
+            print(f"would read {j['vid']}  {d['name']} {d['kind']}  lane {d['lane']}  public {j['age_h']} h" + ("  (7-day reading)" if j["slot"] == "d7" else ""))
         for vid in purged:
             print(f"would drop the stored reading of {vid}: its page title is another piece's")
         return emit(a, {"ok": True, "status": "dry_run", "due": len(due)}, 0)
@@ -518,13 +578,16 @@ def main(argv=None):
             return emit(a, {"ok": False, "status": "needs_login", "due": len(due), "note": "YouTube is signed out"}, 4)
 
         def ingest(batch, got):
-            """turn readings into records; returns the jobs whose page was stale (another piece's)"""
+            """turn readings into records; returns the jobs whose page was stale (another piece's). A 7-day reading goes into the `d7` part of the piece's record and never touches
+            the 24-48 h numbers; a good reading (of either kind) is never replaced by a failed one"""
             stale = []
             for j in batch:
                 if j["vid"] not in got:  # the robot got busy before this one: it stays due, nothing is recorded for it
                     continue
                 rec = make_record(j, got[j["vid"]], ctx, now, known)
                 old = store["pieces"].get(j["vid"])
+                seven = j.get("slot") == "d7"
+                replaced = (old or {}).get("d7") if seven else old
                 if rec["ok"]:
                     ok_vids.add(j["vid"])
                     failed_vids.discard(j["vid"])
@@ -532,9 +595,16 @@ def main(argv=None):
                     failed_vids.add(j["vid"])
                     if str(rec.get("error")).startswith("stale page"):
                         stale.append(j)
-                    if old and old.get("ok"):  # a good reading is never replaced by a failed one
+                    if replaced and replaced.get("ok"):  # a good reading is never replaced by a failed one
                         continue
-                store["pieces"][j["vid"]] = rec
+                if seven:
+                    piece = old if old is not None else d7_only_shell(rec)
+                    piece["d7"] = reading_part(rec)
+                    store["pieces"][j["vid"]] = piece
+                else:
+                    if old and old.get("d7"):
+                        rec["d7"] = old["d7"]
+                    store["pieces"][j["vid"]] = rec
             return stale
 
         stale = ingest(due, results)
@@ -557,7 +627,7 @@ def main(argv=None):
     write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
     write_atomic(REPORT, render_report(store, now))
     code = 3 if status == "partial" else (0 if status in ("ok", "nothing_due") or measured > 0 else 2)
-    return emit(a, {"ok": status in ("ok", "nothing_due") or measured > 0, "status": status, "due": len(due), "measured": measured, "failed": failed, "pieces": len(store["pieces"]),
+    return emit(a, {"ok": status in ("ok", "nothing_due") or measured > 0, "status": status, "due": len(due), "due7": len(due7), "measured": measured, "failed": failed, "pieces": len(store["pieces"]),
                     "elapsed_s": round(time.time() - t0, 1), "note": note}, code)
 
 

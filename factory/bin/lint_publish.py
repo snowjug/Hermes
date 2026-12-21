@@ -424,6 +424,32 @@ def check_thumb(r: Report, ep: Path, kind: str) -> None:
     r.check(size < 2_000_000, "thumbnail bytes", f"{size / 1e6:.2f} MB (limit 2 MB)", f"{size / 1e6:.2f} MB (limit 2 MB)")
 
 
+def check_learning_record(r: Report, ep: Path, kind: str) -> None:
+    """What bin/retro.py needs in order to learn from the numbers: the exact words on a video's thumbnail (publish/thumb_text.txt) and every piece's hook (publish/hook.txt, or a Short's short_craft hook in
+    publish/format.json). A missing record is only a WARN: the piece's retro then says 'not recorded' (MISTAKES M18, RUNBOOK section 5)."""
+    pub = ep / "publish"
+
+    def text(name):
+        try:
+            return (pub / name).read_text(encoding="utf-8").strip()
+        except OSError:
+            return ""
+
+    if kind == "video":
+        if text("thumb_text.txt"):
+            r.ok("thumb text", "publish/thumb_text.txt")
+        else:
+            r.warn("thumb text", "publish/thumb_text.txt is missing or empty: write the exact words on the chosen thumbnail (one line); the retro says 'not recorded' without it (RUNBOOK section 5)")
+    try:
+        craft = (((json.loads((pub / "format.json").read_text(encoding="utf-8")) or {}).get("short_craft") or {}).get("hook") or {})
+    except (OSError, ValueError, AttributeError):
+        craft = {}
+    if text("hook.txt") or (kind == "short" and craft.get("kind")):
+        r.ok("hook record", "publish/hook.txt" if text("hook.txt") else "short_craft hook in publish/format.json")
+    else:
+        r.warn("hook record", "publish/hook.txt is missing or empty: write one line '<typed_headline|moving_number|question|cold_open>: <the words or the picture>' (RUNBOOK section 5)")
+
+
 def srt_time(h, m, s, ms) -> float:
     return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000.0
 
@@ -482,6 +508,7 @@ def main() -> int:
     facts = check_file(r, ep)
     check_meta(r, ep, facts, expected_names(ep, args.name, args.run))
     check_thumb(r, ep, facts["kind"] or guess_kind(ep))
+    check_learning_record(r, ep, facts["kind"] or guess_kind(ep))
     check_srt(r, ep, facts["duration_v"])
     ok = not r.fails
     print(("RESULT PASS" if ok else "RESULT FAIL") + f": {len(r.fails)} fail(s), {len(r.warns)} warning(s), {len(r.to_fill)} to fill")

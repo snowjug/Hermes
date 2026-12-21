@@ -39,6 +39,8 @@ exec copilot --autopilot --yolo --no-ask-user \
   --deny-tool='write(~/hermes-run/bin/bump_slot.py)' --deny-tool='write(~/hermes-run/bin/lint_format.py)' --deny-tool='write(~/hermes-run/bin/short_craft.py)' --deny-tool='write(~/hermes-run/bin/final_gate.sh)' --deny-tool='write(~/hermes-run/bin/gate_report.py)' \
   --deny-tool='write(~/hermes-run/Hermes/yt-automation/state.db)' --deny-tool='write(~/hermes-run/Hermes/yt-automation/browser-profile/**)' \
   --deny-tool='read(~/.copilot/config.json)' --deny-tool='read(~/.config/gh/**)' \
+  --deny-tool='read(~/hermes-run/secrets/**)' --deny-tool='shell(cat ~/hermes-run/secrets/*)' --deny-tool='write(~/hermes-run/secrets/**)' \
+  --deny-tool='write(~/hermes-run/bin/vidiq.py)' --deny-tool='write(~/hermes-run/bin/vidiq_digest.py)' --deny-tool='write(~/hermes-run/daily/vidiq/**)' \
   --deny-tool='write(~/hermes-run/daily/DAILY-ADDENDUM-learning.md)' --deny-tool='write(~/hermes-run/daily/PLAYBOOK.md)' --deny-tool='write(~/hermes-run/daily/MISTAKES.md)' \
   --deny-tool='write(~/hermes-run/daily/ANALYTICS.md)' --deny-tool='write(~/hermes-run/daily/WEEKLY.md)' --deny-tool='write(~/hermes-run/daily/retros/**)' \
   --deny-tool='write(~/hermes-run/daily/NO-ANALYTICS)' --deny-tool='write(~/hermes-run/daily/NO-CHORES)' \

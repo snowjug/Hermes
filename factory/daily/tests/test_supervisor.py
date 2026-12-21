@@ -34,6 +34,7 @@ class SupervisorTests(unittest.TestCase):
                     "DAILY_NO_CRON": "1", "DAILY_NO_RQ": "1", "DAILY_NO_TREND": "1", "DAILY_LAUNCH_GRACE_S": "0", "DAILY_DEAD_CONFIRM_S": "0", "DAILY_MIN_MEM_GB": "0", "DAILY_MIN_DISK_GB": "0",
                     "DAILY_DISK_TIER_A_GB": "0", "DAILY_DISK_TIER_B_GB": "0", "DAILY_DISK_TIER_C_GB": "0", "DAILY_RENDER_QUEUE_MIN_DISK_GB": "0",  # the real disk must not decide a test; the pressure tests raise these
                     "DAILY_NO_ANALYTICS": "1",  # the analytics digest (Studio) is off unless a test turns it on with a fake studio_stats
+                    "DAILY_NO_REVIEW": "1",  # the daily review trigger and the Monday report (they would type into a tmux window named `agent`) are off unless a test turns them on
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -1032,6 +1033,169 @@ class SupervisorTests(unittest.TestCase):
         status = (self.home / "daily/STATUS.md").read_text()
         self.assertIn("PLAYBOOK.md updated 5 d ago", status)
         self.assertIn("errors this pass: none", status)
+
+    # ---- the learning loop's daily review trigger and the Monday report (retro.py; learning addendum section 3) ------------------------------------------------------------
+    REVIEW_LINE = ("REVIEW DUE: read daily/ANALYTICS.md, daily/retros/, daily/MISTAKES.md and daily/vidiq/LATEST.md, update daily/PLAYBOOK.md, then delete daily/REVIEW-DUE; no reply needed.")
+    MON_1450, MON_1505, MON_1525 = "2026-12-21T09:20:00+00:00", "2026-12-21T09:35:00+00:00", "2026-12-21T09:55:00+00:00"  # Mon 21 Dec, IST
+    TUE_1505 = "2026-12-22T09:35:00+00:00"
+
+    def add_reading(self, vid, kind="video", name="Alpha", views=500):
+        """a reading as bin/stats_digest.py would have written it into daily/analytics.json"""
+        p = self.home / "daily/analytics.json"
+        pieces = (json.loads(p.read_text()) if p.exists() else {"pieces": {}})
+        pieces["pieces"][vid] = {"video_id": vid, "job": f"j-{vid}", "kind": kind, "name": name, "title": f"{name}: a free tool for things", "episode": None, "run": None, "lane": "batch", "format": "-",
+                                 "published_utc": "2026-12-19T14:00:00+00:00", "measured_utc": "2026-12-21T09:00:00+00:00", "age_h": 30.0, "ok": True, "impressions": 9000 if kind == "video" else None,
+                                 "ctr": 4.0 if kind == "video" else None, "views": views, "unique_viewers": 100, "avd": None, "duration": None, "search_share": 50.0, "search_total": None,
+                                 "sources": [["YouTube search", 50.0]], "search_terms": []}
+        p.write_text(json.dumps(pieces))
+
+    def window(self, name):
+        """a tmux window that records everything typed into it in typed-<name>.txt (a stand-in for a Copilot session)"""
+        subprocess.run(["tmux", "-L", self.sock, "new-window", "-d", "-t", self.session, "-n", name, f"cat >> {self.home}/typed-{name}.txt"], check=True)
+
+    def typed(self, name="agent", lines=None):
+        """what was typed into the window (waits for `lines` lines; otherwise gives a typed line half a second to arrive)"""
+        path = self.home / f"typed-{name}.txt"
+        end = time.time() + (5 if lines else 0.6)
+        while time.time() < end:
+            got = path.read_text().splitlines() if path.exists() else []
+            if lines and len(got) >= lines:
+                return got
+            time.sleep(0.1)
+        return path.read_text().splitlines() if path.exists() else []
+
+    def review(self, at, **env):
+        return self.sup(DAILY_NO_REVIEW=0, DAILY_MAX_PARALLEL=0, DAILY_FAKE_NOW=at, **env)
+
+    def review_state(self):
+        return json.loads((self.home / "daily/review-state.json").read_text())
+
+    def test_the_review_waits_for_15_00_ist_then_writes_retros_the_file_and_ONE_line_to_the_agent_window_only(self):
+        self.add_reading("AAAAAAAAAAA", name="Alpha", views=500)
+        self.add_reading("BBBBBBBBBBB", kind="short", name="Beta", views=80)
+        self.window("agent")
+        self.window("voice")  # a bystander: nothing but `agent` may ever be typed into
+        self.review(self.MON_1450)
+        self.assertEqual(self.review_state()["state"], "waits for 15:00 IST")
+        self.assertFalse((self.home / "daily/REVIEW-DUE").exists())
+        self.assertFalse((self.home / "daily/retros").exists())
+        self.assertEqual(self.typed(), [])
+        out = self.review(self.MON_1505)
+        self.assertIn('"event": "review_due"', out)
+        self.assertIn('"event": "review_line"', out)
+        self.assertEqual(self.typed(lines=1), [self.REVIEW_LINE])  # exactly the owner's line, once
+        due = (self.home / "daily/REVIEW-DUE").read_text()
+        self.assertIn("REVIEW DUE since Mon 21 Dec 15:05 IST", due)
+        self.assertIn("2 reading(s) not reviewed yet", due)
+        self.assertIn("- Alpha video, 24-48 h reading: 500 views [NO BASELINE] -> daily/retros/video-AAAAAAAAAAA.md", due)
+        self.assertIn("- Beta Short, 24-48 h reading: 80 views [NO BASELINE] -> daily/retros/short-BBBBBBBBBBB.md", due)
+        self.assertIn("DELETE this file", due)
+        self.assertIn("vidiq.py status", due)  # the review asks for vidIQ only when the key is accepted
+        self.assertTrue((self.home / "daily/retros/video-AAAAAAAAAAA.md").exists())
+        self.assertTrue((self.home / "daily/retros/INDEX.md").exists())
+        self.assertEqual(self.typed("voice"), [])  # the bystander window got nothing
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("review: 2 reading(s) waiting in daily/REVIEW-DUE since Mon 21 Dec 15:05 IST; line sent to dtest:agent at Mon 21 Dec 15:05 IST", status)
+        self.assertIn("- results: hit rate of the last 2 pieces: no verdict yet (2 without a baseline", status)
+        self.assertIn("errors this pass: none", status)
+        before = (self.home / "daily/REVIEW-DUE").stat().st_mtime_ns
+        self.review(self.MON_1525)  # twenty minutes later, nothing new: nothing typed, the file untouched
+        self.review(self.TUE_1505)  # and the next day: the same two readings are still waiting, no second line
+        self.assertEqual(self.typed(), [self.REVIEW_LINE])
+        self.assertEqual((self.home / "daily/REVIEW-DUE").stat().st_mtime_ns, before)
+        self.assertEqual(len(self.pressure_events("review_line")), 1)
+
+    def test_a_late_reading_joins_the_file_at_once_but_its_line_goes_out_once_a_day_and_deleting_the_file_ends_the_review(self):
+        self.add_reading("AAAAAAAAAAA")
+        self.window("agent")
+        self.review(self.MON_1505)
+        self.assertEqual(self.typed(lines=1), [self.REVIEW_LINE])
+        self.add_reading("BBBBBBBBBBB", name="Beta", views=900)
+        self.review(self.MON_1525)  # a second reading arrives the same day: it is in the file now ...
+        self.assertIn("2 reading(s) not reviewed yet", (self.home / "daily/REVIEW-DUE").read_text())
+        self.assertIn("REVIEW DUE since Mon 21 Dec 15:05 IST", (self.home / "daily/REVIEW-DUE").read_text())  # the file keeps saying since when the first reading has been waiting
+        self.assertEqual(self.typed(), [self.REVIEW_LINE])  # ... but the main agent is not typed at twice in one day
+        self.assertIn("the next line goes out tomorrow", (self.home / "daily/STATUS.md").read_text())
+        self.review(self.TUE_1505)  # tomorrow its line is typed
+        self.assertEqual(self.typed(lines=2), [self.REVIEW_LINE, self.REVIEW_LINE])
+        (self.home / "daily/REVIEW-DUE").unlink()  # the review was done
+        self.add_reading("CCCCCCCCCCC", name="Gamma", views=40)
+        out = self.review("2026-12-22T09:55:00+00:00")  # still Tuesday: the done review is noticed, the new reading is the only one waiting
+        self.assertIn('"event": "review_done"', out)
+        due = (self.home / "daily/REVIEW-DUE").read_text()
+        self.assertIn("1 reading(s) not reviewed yet", due)
+        self.assertNotIn("Alpha", due)
+        self.assertNotIn("Beta", due)
+        self.assertEqual(sorted(self.review_state()["reviewed"]), ["AAAAAAAAAAA:d1", "BBBBBBBBBBB:d1"])
+        self.assertEqual(self.typed(), [self.REVIEW_LINE, self.REVIEW_LINE])  # Tuesday's line was already sent
+        self.review("2026-12-23T09:35:00+00:00")
+        self.assertEqual(self.typed(lines=3), [self.REVIEW_LINE] * 3)
+
+    def test_without_an_agent_window_nothing_is_typed_anywhere_and_the_line_follows_when_it_exists(self):
+        self.add_reading("AAAAAAAAAAA")
+        self.window("voice")
+        out = self.review(self.MON_1505)
+        self.assertIn('"event": "review_line_failed"', out)
+        self.assertTrue((self.home / "daily/REVIEW-DUE").exists())  # the file is there for whoever looks
+        self.assertEqual(self.typed("voice"), [])
+        self.assertIn("the line was NOT delivered: no tmux window 'agent' in session 'dtest'", (self.home / "daily/STATUS.md").read_text())
+        out = self.review(self.MON_1525)
+        self.assertNotIn("review_line_failed", out)  # said once, not every ten minutes
+        self.window("agent")
+        self.review("2026-12-21T10:05:00+00:00")
+        self.assertEqual(self.typed(lines=1), [self.REVIEW_LINE])
+        self.assertIsNone(self.review_state()["line_error"])
+
+    def test_no_reading_no_review_and_the_switches_stop_it(self):
+        self.window("agent")
+        self.review(self.MON_1505)
+        self.assertEqual(self.review_state()["state"], "nothing new since the last review")
+        self.assertFalse((self.home / "daily/REVIEW-DUE").exists())
+        self.assertEqual(self.typed(), [])
+        (self.home / "daily/WEEKLY.md").unlink()  # the enabled pass above wrote this week's report (a Monday after 09:00): it must not come back while the loop is switched off
+        self.add_reading("AAAAAAAAAAA")
+        self.sup(DAILY_NO_REVIEW=1, DAILY_MAX_PARALLEL=0, DAILY_FAKE_NOW=self.MON_1525)  # the environment switch
+        (self.home / "daily/NO-REVIEW").write_text("")
+        self.review(self.MON_1525)  # and the file switch
+        self.assertFalse((self.home / "daily/REVIEW-DUE").exists())
+        self.assertFalse((self.home / "daily/WEEKLY.md").exists())
+        self.assertEqual(self.typed(), [])
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("review: switched off", status)
+        self.assertIn("kill switches set: NO-REVIEW", status)
+        (self.home / "daily/NO-REVIEW").unlink()
+        self.review(self.MON_1525)
+        self.assertEqual(self.typed(lines=1), [self.REVIEW_LINE])  # back on: the reading that waited is reviewed
+
+    def test_the_monday_report_is_written_once_per_week_after_09_00_ist_and_late_when_the_supervisor_was_down(self):
+        self.review("2026-12-20T06:30:00+00:00")  # Sun 20 Dec 12:00 IST: the first pass ever catches up with the last Monday (14 Dec)
+        self.assertEqual(self.review_state()["weekly"]["for"], "2026-12-14")
+        weekly = self.home / "daily/WEEKLY.md"
+        self.assertTrue(weekly.read_text().startswith("# WEEKLY: Mon 07 Dec to Sun 13 Dec 2026"))
+        self.review("2026-12-21T03:29:00+00:00")  # Mon 08:59 IST: not yet
+        self.assertEqual(self.review_state()["weekly"]["for"], "2026-12-14")
+        out = self.review("2026-12-21T03:30:00+00:00")  # Mon 09:00 IST
+        self.assertIn('"event": "weekly_written"', out)
+        self.assertTrue(weekly.read_text().startswith("# WEEKLY: Mon 14 Dec to Sun 20 Dec 2026"))
+        self.assertIn("Written Mon 21 Dec 09:00 IST", weekly.read_text())
+        mtime = weekly.stat().st_mtime_ns
+        self.review("2026-12-21T09:55:00+00:00")
+        self.review("2026-12-22T09:35:00+00:00")
+        self.assertEqual(weekly.stat().st_mtime_ns, mtime)  # once a week
+        self.assertEqual(len(self.pressure_events("weekly_written")), 2)
+        self.review("2026-12-28T03:35:00+00:00")  # the next Monday
+        self.assertTrue(weekly.read_text().startswith("# WEEKLY: Mon 21 Dec to Sun 27 Dec 2026"))
+        (self.home / "daily/review-state.json").write_text(json.dumps({"weekly": {"for": "2026-12-28"}}))  # the supervisor was down all Monday: Wednesday 06 Jan 10:00 IST is its first pass
+        self.review("2027-01-06T04:30:00+00:00")
+        self.assertTrue(weekly.read_text().startswith("# WEEKLY: Mon 28 Dec to Sun 03 Jan 2027"))
+        self.assertIn("Written Wed 06 Jan 10:00 IST", weekly.read_text())
+        self.assertIn("WEEKLY.md written 0.0 h ago", (self.home / "daily/STATUS.md").read_text())
+
+    def test_a_broken_retro_never_takes_the_supervisor_down(self):
+        (self.home / "daily/analytics.json").write_text('{"pieces": {"X": {"video_id": "X", "ok": true, "views": "many", "kind": "video", "published_utc": "garbage"}}}')
+        self.window("agent")
+        self.sup(DAILY_NO_REVIEW=0, DAILY_MAX_PARALLEL=0, DAILY_FAKE_NOW=self.MON_1505)  # asserts rc 0 inside sup()
+        self.assertTrue((self.home / "daily/STATUS.md").exists())  # the status report was still written
 
 
 if __name__ == "__main__":

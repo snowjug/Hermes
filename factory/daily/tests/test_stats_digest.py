@@ -80,6 +80,13 @@ class ParserTests(unittest.TestCase):
         self.assertEqual((p["impressions"], p["ctr"], p["views"], p["unique_viewers"]), (110, 0.9, 4, 0))
         self.assertEqual((p["search_share"], p["search_terms"], p["search_total"]), (75.0, [], None))  # "Not enough data" for the search terms
 
+    def test_engaged_views_and_watch_hours_come_from_the_funnel_block_and_a_short_has_none(self):
+        p = self.read("studio_reach_video.txt")
+        self.assertEqual((p["engaged_views"], p["watch_hours"]), (170, 2.2))  # "How impressions lead to watch time": Engaged views from impressions 170, Watch time from impressions (hours) 2.2
+        s = self.read("studio_reach_short.txt")
+        self.assertEqual((s["engaged_views"], s["watch_hours"]), (None, None))
+        self.assertEqual(self.S.parse_reach("Your video | T | Views | 10 | Watch time from impressions (hours) | 1,204.5")["watch_hours"], 1204.5)
+
     def test_a_page_that_is_not_the_reach_tab_is_not_ok(self):
         for text in ("", None, "Video analytics | Skip navigation | Sign in to continue", "Views | not a number | Unique viewers"):
             p = self.S.parse_reach(text)
@@ -154,7 +161,7 @@ class DigestTests(unittest.TestCase):
         self.job("j-f1s", "CCCCCCCCCCC", 28, "Gizmo: One Thing, Fast")
         self.job("j-fresh", "DDDDDDDDDDD", 5, "Fresh")  # not 24 h public yet
         self.job("j-future", "EEEEEEEEEEE", -10, "Scheduled")  # not public at all
-        self.job("j-ancient", "FFFFFFFFFFF", 200, "Ancient")  # far too old and never read
+        self.job("j-ancient", "FFFFFFFFFFF", 400, "Ancient")  # far too old (past the 7-day reading's window as well) and never read
         self.job("j-failed", "GGGGGGGGGGG", 30, "Failed upload", status="failed")
         self.env["FAKE_TITLES"] = json.dumps({"AAAAAAAAAAA": "Gizmo: A Free Tool That Does Things", "CCCCCCCCCCC": "Gizmo: One Thing, Fast"})  # what Studio shows for the Gizmo pair
         self.topics({"op": "seed", "id": "seed:deskdive", "name": "DeskDive", "titles_norm": [norm(T1), norm(T2)]},
@@ -258,6 +265,109 @@ class DigestTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = self.store()["WF1TVUDHgpE"]
         self.assertEqual((rec["ok"], rec["views"], rec.get("title_differs")), (True, 1300, True))
+
+    # ---- the second reading, at 7 days (learning addendum L2) --------------------------------------------------------------------------
+    GIZMO = "Gizmo: A Free Tool That Does Things"
+
+    def seven_day_piece(self, hours_ago=170, vid="AAAAAAAAAAA"):
+        """a piece that is `hours_ago` hours public at NOW and was read at 24-48 h (the first run takes place 140 h before NOW); Studio shows its own title on both occasions"""
+        self.job("j-g", vid, hours_ago, self.GIZMO)
+        self.env["FAKE_TITLES"] = json.dumps({vid: self.GIZMO})
+        self.digest("--now", (NOW - timedelta(hours=hours_ago - 30)).isoformat())  # its page as it looked when it was 30 h public: 4 views (the low-reach capture)
+        self.log.unlink()
+
+    def test_a_piece_that_is_seven_days_public_gets_a_second_reading_kept_beside_the_first(self):
+        self.seven_day_piece()
+        first = self.store()["AAAAAAAAAAA"]
+        self.assertEqual((first["ok"], first["views"], first["age_h"], first.get("d7")), (True, 4, 30.0, None))
+        r = self.digest("--json", FAKE_MAP=json.dumps({"AAAAAAAAAAA": "studio_reach_video.txt"}))  # at 170 h its page shows 1.3K views
+        self.assertEqual(r.returncode, 0, r.stderr)
+        summary = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual((summary["due"], summary["due7"], summary["measured"]), (1, 1, 1))
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertEqual({k: rec[k] for k in first}, first)  # every number of the 24-48 h reading is untouched
+        d7 = rec["d7"]
+        self.assertEqual((d7["ok"], d7["views"], d7["impressions"], d7["ctr"], d7["engaged_views"], d7["watch_hours"], d7["age_h"]), (True, 1300, 8900, 4.9, 170, 2.2, 170.0))
+        self.assertEqual(d7["search_terms"][0], ["deskdive", 59.9])
+        md = self.report()
+        self.assertIn("## Readings at 7 days", md)
+        row = next(l for l in md.splitlines() if l.startswith("| ") and "| Gizmo video |" in l and "x325.0" in l)  # 1,300 views at 7 days against 4 at 24-48 h
+        self.assertIn("| 4 | 1.3K | x325.0 | 8.9K | 4.9% |", row)
+        self.digest()  # and it is not read a third time
+        self.assertEqual(self.calls(), ["AAAAAAAAAAA"])
+
+    def test_the_seven_day_window_is_168_to_288_hours_and_ids_reads_only_the_first_part(self):
+        for jid, vid, h in (("j1", "AAAAAAAAAAA", 167.5), ("j2", "BBBBBBBBBBB", 168), ("j3", "CCCCCCCCCCC", 287.5), ("j4", "DDDDDDDDDDD", 288), ("j5", "EEEEEEEEEEE", 400)):
+            self.job(jid, vid, h, f"P{vid[0]}: a free tool")
+        r = self.digest("--dry-run")
+        seven = sorted(l.split()[2] for l in r.stdout.splitlines() if "(7-day reading)" in l)
+        self.assertEqual(seven, ["BBBBBBBBBBB", "CCCCCCCCCCC"])  # 168 h is in, 288 h is out
+        self.assertNotIn("would read AAAAAAAAAAA", r.stdout)
+        self.digest("--ids", "EEEEEEEEEEE")
+        self.assertEqual(list(self.store()), ["EEEEEEEEEEE"])  # nothing else: the pieces that are due for a 7-day reading are left alone when ids are named
+        rec = self.store()["EEEEEEEEEEE"]
+        self.assertEqual((rec["ok"], rec.get("d7")), (True, None))  # --ids is the 24-48 h part: a 7-day reading is never forced onto the main numbers
+
+    def test_reading_the_first_part_again_keeps_the_seven_day_reading(self):
+        self.seven_day_piece()
+        self.digest()  # the 7-day reading (the low-reach capture: 4 views)
+        self.assertEqual(self.store()["AAAAAAAAAAA"]["d7"]["views"], 4)
+        self.digest("--ids", "AAAAAAAAAAA", FAKE_MAP=json.dumps({"AAAAAAAAAAA": "studio_reach_video.txt"}))
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertEqual(rec["views"], 1300)  # the main numbers were read again ...
+        self.assertEqual((rec["d7"]["ok"], rec["d7"]["views"]), (True, 4))  # ... and the 7-day reading survived it
+
+    def test_a_failed_or_stale_seven_day_reading_never_touches_the_first_and_is_tried_again(self):
+        self.seven_day_piece()
+        first = self.store()["AAAAAAAAAAA"]
+        self.job("j-o", "WF1TVUDHgpE", 400, "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop")  # a known piece whose page can be 'still showing'
+        r = self.digest("--json", FAKE_ERRORS=json.dumps(["AAAAAAAAAAA"]))
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1])["failed"], 1)
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertEqual({k: rec[k] for k in first}, first)  # the 24-48 h reading is as it was
+        self.assertFalse(rec["d7"]["ok"])
+        self.assertIn("TimeoutError", rec["d7"]["error"])
+        self.assertNotIn("## Not readable yet", self.report())  # the piece has its first reading: it is not listed as unread
+        self.log.unlink()
+        r = self.digest("--json", FAKE_STALE=json.dumps({"AAAAAAAAAAA": "studio_reach_video.txt"}))  # the page of the DeskDive video is still on screen
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertFalse(rec["d7"]["ok"])
+        self.assertTrue(rec["d7"]["error"].startswith("stale page: Studio showed the page of WF1TVUDHgpE"))
+        self.assertIsNone(rec["d7"]["views"])  # none of the other video's numbers leaked into the second reading
+        self.assertEqual(self.calls().count("AAAAAAAAAAA"), 2)  # first call and the retry in a fresh browser
+        self.log.unlink()
+        r = self.digest("--json")  # the next day Studio is right: low-reach capture again (4 views)
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertEqual((rec["d7"]["ok"], rec["d7"]["views"]), (True, 4))
+
+    def test_a_piece_that_was_never_read_at_24_48_hours_gets_a_record_with_its_seven_day_reading_only(self):
+        self.job("j-late", "AAAAAAAAAAA", 200, self.GIZMO)
+        self.env["FAKE_TITLES"] = json.dumps({"AAAAAAAAAAA": self.GIZMO})
+        self.digest()
+        rec = self.store()["AAAAAAAAAAA"]
+        self.assertEqual((rec["ok"], rec["d1_missing"], rec["d7"]["ok"], rec["d7"]["views"]), (False, True, True, 4))
+        self.assertEqual((rec["name"], rec["kind"], rec["lane"]), ("Gizmo", "video", "batch"))
+        md = self.report()
+        self.assertNotIn("## Not readable yet", md)  # the missing first reading is not a failure to retry
+        self.assertIn("| Gizmo video | - | 4 | - |", next(l for l in md.splitlines() if l.startswith("| ") and "| Gizmo video |" in l and "| - | 4 |" in l))
+        self.assertIn("nothing to compare yet", md)  # nothing in the 24-48 h statistics
+        self.log.unlink()
+        self.digest()
+        self.assertEqual(self.calls(), [])  # and no further reads: the 24-48 h window is long gone
+
+    def test_a_stored_seven_day_reading_with_another_pieces_page_is_dropped_and_read_again(self):
+        self.seven_day_piece()
+        self.job("j-o", "WF1TVUDHgpE", 400, "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop")
+        r = self.digest("--json")
+        self.assertEqual(self.store()["AAAAAAAAAAA"]["d7"]["views"], 4)
+        store = json.loads((self.daily / "analytics.json").read_text())
+        store["pieces"]["AAAAAAAAAAA"]["d7"].update(title="DeskDive: The Free 17 MB AI Agent That Controls Your Desktop", views=1300, impressions=8900)  # taken from the wrong page
+        (self.daily / "analytics.json").write_text(json.dumps(store))
+        self.log.unlink()
+        r = self.digest("--json")
+        self.assertIn("dropped 1 stored reading", json.loads(r.stdout.strip().splitlines()[-1])["note"])
+        d7 = self.store()["AAAAAAAAAAA"]["d7"]
+        self.assertEqual((d7["views"], d7["impressions"]), (4, 110))  # read again, correctly
 
     def test_a_dry_run_lists_and_changes_nothing(self):
         self.world()

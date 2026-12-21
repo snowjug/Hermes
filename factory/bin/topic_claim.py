@@ -147,6 +147,31 @@ def parse_now(text):
     return (d if d.tzinfo else d.replace(tzinfo=IST)).astimezone(UTC)
 
 
+TREND_SNAPSHOT_MAX_AGE_H = 72  # a trend scan older than this at claim time says nothing about how hot the topic was when it was chosen
+
+
+def trend_snapshot(repo, now):
+    """what the trend scan (daily/trends.json) knew about this repo when the claim was made: score, Hacker News points, stars, age, why. None when the scan did not list the repo or is
+    older than TREND_SNAPSHOT_MAX_AGE_H hours. bin/retro.py prints it as 'trend score and HN points at claim time' (learning addendum, L2)"""
+    key = norm_repo(repo)
+    if not key:
+        return None
+    try:
+        data = json.loads((home() / "daily/trends.json").read_text())
+        scan = datetime.fromisoformat(str(data.get("generated_utc")).replace("Z", "+00:00"))
+        scan = scan if scan.tzinfo else scan.replace(tzinfo=UTC)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    if not (-1 <= (now - scan).total_seconds() / 3600 <= TREND_SNAPSHOT_MAX_AGE_H):
+        return None
+    for c in data.get("candidates") or []:
+        if isinstance(c, dict) and norm_repo(c.get("repo")) == key:
+            snap = {"score": c.get("score"), "hn_points": c.get("hn_points"), "stars": c.get("stars"), "age_days": c.get("age_days"), "breaking": bool(c.get("breaking")),
+                    "why": [str(w)[:100] for w in (c.get("why") or [])[:2]], "scan_utc": data.get("generated_utc")}
+            return snap
+    return None
+
+
 class Locked:
     def __enter__(self):
         lock_file().parent.mkdir(parents=True, exist_ok=True)
@@ -275,8 +300,9 @@ def cmd_claim(a, write=True):
         if write and not info.get("existing"):
             slug = info["category"]
             names = sorted({norm(a.name), *(norm(x) for x in (a.aka or []))} - {""})
+            snap = trend_snapshot(a.repo, now)
             append_entry({"op": "claim", "ts": now.isoformat(), "run": a.run, "name": a.name, "names": names, "repo": norm_repo(a.repo),
-                          "category": slug, "ai": info["ai"], "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other")})
+                          "category": slug, "ai": info["ai"], "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"), **({"trend": snap} if snap else {})})
         print(json.dumps({"ok": True, "run": a.run, "name": a.name, "repo": norm_repo(a.repo), "category": info["category"], "ai": info["ai"],
                           "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"),
                           **({"existing": True} if info.get("existing") else {}), **({} if write else {"dry_run": True})}, ensure_ascii=False))

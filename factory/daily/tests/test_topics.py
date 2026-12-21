@@ -4,10 +4,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parents[2] / "bin"
+TC = Path(os.environ.get("DAILY_TEST_TOPICS") or (BIN / "topic_claim.py"))  # DAILY_TEST_TOPICS: test a working copy before it replaces the live file
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, BIN / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, TC if name == "topic_claim" else BIN / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -55,7 +56,7 @@ class TopicTests(unittest.TestCase):
         return code, json.loads(buf.getvalue())
 
     def cli(self, *args):
-        return subprocess.run([sys.executable, str(BIN / "topic_claim.py"), *args], capture_output=True, text=True, env={**os.environ, "DAILY_HOME": os.environ["DAILY_HOME"]})
+        return subprocess.run([sys.executable, str(TC), *args], capture_output=True, text=True, env={**os.environ, "DAILY_HOME": os.environ["DAILY_HOME"]})
 
     def quota(self, now):
         import io, contextlib
@@ -142,7 +143,7 @@ class TopicTests(unittest.TestCase):
 
     def test_cli_exit_codes(self):
         env = {**os.environ, "DAILY_HOME": os.environ["DAILY_HOME"]}
-        run = lambda *a: subprocess.run([sys.executable, str(BIN / "topic_claim.py"), *a], capture_output=True, text=True, env=env)
+        run = lambda *a: subprocess.run([sys.executable, str(TC), *a], capture_output=True, text=True, env=env)
         r = run("claim", "--run", "x", "--name", "Argus", "--repo", "", "--category", "terminal/CLI", "--now", NOW)
         self.assertEqual(r.returncode, 2, r.stdout)
         self.assertFalse(json.loads(r.stdout)["ok"])
@@ -227,6 +228,44 @@ class TopicTests(unittest.TestCase):
         r = self.cli("format", "--run", "nope", "--format", "race")
         self.assertEqual(r.returncode, 2)
         self.assertIn("no live claim", json.loads(r.stdout)["reason"])
+
+    # the trend scan's numbers at claim time (learning addendum L2: bin/retro.py prints them as "trend score and HN points at claim time")
+    def scan(self, generated, *candidates, raw=None):
+        (Path(os.environ["DAILY_HOME"]) / "daily/trends.json").write_text(raw if raw is not None else json.dumps({"ok": True, "generated_utc": generated, "candidates": list(candidates)}))
+
+    def claim_entry(self, run):
+        return next(e for e in self.m.load_entries() if e.get("op") == "claim" and e.get("run") == run)
+
+    CHONK = {"repo": "V3sr/chonk.cpp", "score": 42.5, "hn_points": 421, "stars": 301, "age_days": 2.9, "breaking": ["HN 421 points within 72 h"], "why": ["HN 421 points (60 h ago)", "created 2.9 days ago, 301 stars", "third"]}
+
+    def test_a_claim_records_what_the_trend_scan_knew_about_its_repo(self):
+        self.scan("2026-12-19T17:30:00+00:00", {"repo": "other/thing", "score": 10, "hn_points": 5}, self.CHONK)  # NOW is 18:00Z: a scan half an hour old
+        self.claim("r1", "Chonk", "https://github.com/v3sr/chonk.cpp.git", "privacy and security", ai="no")  # the repo is matched in its normalised form
+        snap = self.claim_entry("r1")["trend"]
+        self.assertEqual((snap["score"], snap["hn_points"], snap["stars"], snap["age_days"], snap["breaking"], snap["scan_utc"]), (42.5, 421, 301, 2.9, True, "2026-12-19T17:30:00+00:00"))
+        self.assertEqual(snap["why"], ["HN 421 points (60 h ago)", "created 2.9 days ago, 301 stars"])  # the first two reasons only
+        self.claim("r2", "Quiet", "o/quiet", "education and learning", ai="no")
+        self.assertNotIn("trend", self.claim_entry("r2"))  # a repo the scan does not list gets no invented numbers
+        self.assertNotIn("other/thing", json.dumps(self.claim_entry("r1")))  # and a claim never takes another candidate's
+
+    def test_a_scan_that_is_too_old_unreadable_or_missing_gives_no_trend_numbers(self):
+        chonk = lambda n: dict(self.CHONK, repo=f"v3sr/chonk-{n}")  # one repo per claim: a repo can only be claimed once
+        self.scan("2026-12-16T18:00:00+00:00", chonk(1))  # exactly 72 h before the claim: still counts
+        self.claim("r1", "Chonk One", "v3sr/chonk-1", "privacy and security", ai="no")
+        self.assertEqual(self.claim_entry("r1")["trend"]["score"], 42.5)
+        self.scan("2026-12-16T17:00:00+00:00", chonk(2))  # 73 h: the scan says nothing about the day of the claim
+        self.claim("r2", "Chonk Two", "v3sr/chonk-2", "education and learning", ai="no")
+        self.assertNotIn("trend", self.claim_entry("r2"))
+        self.scan("2026-12-20T20:00:00+00:00", chonk(3))  # a scan from the future (a wrong clock) is no evidence either
+        self.claim("r3", "Chonk Three", "v3sr/chonk-3", "maps and geo", ai="no")
+        self.assertNotIn("trend", self.claim_entry("r3"))
+        self.scan("", raw="{not json")
+        self.claim("r4", "Chonk Four", "v3sr/chonk-4", "finance", ai="no")
+        self.assertNotIn("trend", self.claim_entry("r4"))
+        (Path(os.environ["DAILY_HOME"]) / "daily/trends.json").unlink()
+        code, _out = self.claim("r5", "Chonk Five", "v3sr/chonk-5", "accessibility", ai="no")
+        self.assertEqual(code, 0)  # a missing scan never blocks a claim
+        self.assertNotIn("trend", self.claim_entry("r5"))
 
 
 if __name__ == "__main__":

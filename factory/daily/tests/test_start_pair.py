@@ -56,6 +56,8 @@ class LauncherTests(unittest.TestCase):
         argv = run_launcher(self.home)
         denied = {a.split("=", 1)[1] for a in argv if a.startswith("--deny-tool=")}
         for rule in ("read(~/.copilot/config.json)",  # the owner's OAuth token (MISTAKES M8)
+                     "read(~/hermes-run/secrets/**)", "shell(cat ~/hermes-run/secrets/*)", "write(~/hermes-run/secrets/**)",  # the owner's vidIQ key: builders call bin/vidiq.py and never open it (addendum 5b)
+                     "write(~/hermes-run/bin/vidiq.py)", "write(~/hermes-run/bin/vidiq_digest.py)", "write(~/hermes-run/daily/vidiq/**)",  # the budget guard and its output are not a builder's to change
                      "write(~/hermes-run/bin/lint_publish.py)", "write(~/hermes-run/bin/lint_format.py)", "write(~/hermes-run/bin/final_gate.sh)",  # the gates
                      "write(~/hermes-run/daily/PLAYBOOK.md)", "write(~/hermes-run/daily/MISTAKES.md)",  # rows go in through bin/mistakes.py, rules through the review
                      "write(~/hermes-run/daily/NO-CHORES)", "write(~/hermes-run/daily/NO-ANALYTICS)",  # a builder never sets the owner's kill switches

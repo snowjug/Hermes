@@ -14,12 +14,15 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
      that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).
   h. analytics: once a day from 14:30 IST, when no run is uploading and the robot is signed in, bin/stats_digest.py reads the Studio Reach numbers of the pieces that are 24-48 h public and
      rewrites daily/ANALYTICS.md (the topic stage reads it); state in daily/analytics-state.json, up to 8 tries a day 20 min apart, kill switch daily/NO-ANALYTICS.
-  i. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+  i. learning loop (daily/DAILY-ADDENDUM-learning.md section 3): from 15:00 IST, when readings exist that no review has covered, bin/retro.py writes the retros (daily/retros/), the supervisor writes daily/REVIEW-DUE and
+     types ONE line (at most one a day) into tmux window `agent` of session `hermes`, the main agent's, never a builder's; deleting REVIEW-DUE marks those readings as reviewed. Every Monday from 09:00 IST
+     (or the next pass after it) daily/WEEKLY.md is written by `retro.py weekly`. State in daily/review-state.json; kill switch daily/NO-REVIEW. Not part of the 10-minute critical path: both phases are guarded.
+  j. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
 DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
-DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
+DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_NO_REVIEW=1, DAILY_REVIEW_AT ("HH:MM" IST), DAILY_REVIEW_WINDOW, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
 """
 import argparse, fcntl, json, os, re, shlex, shutil, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
@@ -81,6 +84,9 @@ ANALYTICS_AT = os.environ.get("DAILY_ANALYTICS_AT", "14:30")  # IST: from this t
 ANALYTICS_RETRY_MIN = float(os.environ.get("DAILY_ANALYTICS_RETRY_MIN", 20))  # a try that did not finish the job (robot busy, error) is repeated after this many minutes
 ANALYTICS_MAX_TRIES = int(os.environ.get("DAILY_ANALYTICS_MAX_TRIES", 8))  # per day
 ANALYTICS_TIMEOUT_S = int(os.environ.get("DAILY_ANALYTICS_TIMEOUT_S", 480))  # the digest has its own, shorter budget (420 s): this is only the backstop
+REVIEW_AT = os.environ.get("DAILY_REVIEW_AT", "15:00")  # IST: from this time of day the learning loop looks for readings that no review has covered (daily/DAILY-ADDENDUM-learning.md section 3)
+REVIEW_WINDOW = os.environ.get("DAILY_REVIEW_WINDOW", "agent")  # the tmux window of the MAIN agent: the one review line goes there and nowhere else, never into a builder's window
+REVIEW_LINE = "REVIEW DUE: read daily/ANALYTICS.md, daily/retros/, daily/MISTAKES.md and daily/vidiq/LATEST.md, update daily/PLAYBOOK.md, then delete daily/REVIEW-DUE; no reply needed."
 UPLOAD_STAGES = {"upload", "verify", "commit", "done"}
 sys.path.insert(0, str(BIN))
 try:
@@ -91,6 +97,10 @@ try:
     import mistakes as MIST  # the MISTAKES register (daily/MISTAKES.md): its OPEN rows are shown in STATUS.md
 except ImportError:
     MIST = None
+try:
+    import retro as RETRO  # the retros, the hit rate and the weekly report (daily/retros/, daily/WEEKLY.md)
+except ImportError:
+    RETRO = None
 
 CRON_TICK = "*/10 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto tick >> logs/cron.log 2>&1"
 CRON_VERIFY = "7,32 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto verify >> logs/cron.log 2>&1"
@@ -1250,6 +1260,128 @@ def analytics_phase(g, runs):
     return save(state)
 
 
+REVIEW_HOW = """How to do the review (daily/DAILY-ADDENDUM-learning.md section 3; one piece is an anecdote, never overfit):
+1. Read daily/ANALYTICS.md, the retros listed above (daily/retros/INDEX.md has all of them), daily/MISTAKES.md and, if `python3 ~/hermes-run/bin/vidiq.py status` says "key": "accepted",
+   daily/vidiq/LATEST.md when it is under 7 days old (no key: skip vidIQ, nothing depends on it).
+2. For each retro: does it support, contradict or add to a rule of daily/PLAYBOOK.md? Update that rule's evidence (piece ids and numbers), n and confidence (HYPOTHESIS n < 3, SUPPORTED n >= 3 in the same
+   direction, RETIRED when contradicted twice) and date. Add a rule only for something new that the numbers show. The retros' hypotheses are candidates, not findings.
+3. For anything the numbers show went wrong, add a row with `python3 ~/hermes-run/bin/mistakes.py add ...` and give it a guard (a test, a lint, a supervisor rule or a RUNBOOK line).
+4. Write every change into the CHANGELOG at the bottom of daily/PLAYBOOK.md with the date and time (IST). Then run `python3 ~/hermes-run/bin/mistakes.py check` and DELETE this file:
+   that tells the supervisor these readings were reviewed. On Mondays daily/WEEKLY.md (written by the supervisor at 09:00 from the numbers) may get a short paragraph of your own reading. No reply needed."""
+
+
+def review_text(pending, since):
+    """the body of daily/REVIEW-DUE: the readings nobody has reviewed yet, and how to review them"""
+    lines = [f"REVIEW DUE since {ist(since)} IST (written by the supervisor; delete this file when the review is done)", "",
+             f"{len(pending)} reading(s) not reviewed yet (verdicts are against the channel's own baseline; NO BASELINE = fewer than 3 earlier pieces of that type):"]
+    for r in pending:
+        lines.append(f"- {r.get('name') or r.get('piece')} {'Short' if r.get('kind') == 'short' else 'video'}, {'7-day' if r.get('slot') == 'd7' else '24-48 h'} reading: {r.get('views')} views "
+                     f"[{r.get('verdict') or '-'}] -> daily/retros/{r.get('piece')}.md")
+    return "\n".join(lines) + "\n\n" + REVIEW_HOW + "\n"
+
+
+def send_review_line():
+    """type the one review line into the main agent's tmux window; (True, '') or (False, why). Never touches any other window"""
+    if REVIEW_WINDOW not in tmux_windows():
+        return False, f"no tmux window {REVIEW_WINDOW!r} in session {SESSION!r}"
+    target = f"{SESSION}:{REVIEW_WINDOW}"
+    rc1, out1 = tmux("send-keys", "-t", target, "-l", REVIEW_LINE)
+    rc2, out2 = tmux("send-keys", "-t", target, "Enter")
+    return (rc1 == 0 and rc2 == 0), (out1 + out2).strip()[:120]
+
+
+def review_switched_off():
+    return os.environ.get("DAILY_NO_REVIEW") == "1" or (DAILY / "NO-REVIEW").exists() or RETRO is None
+
+
+@guarded("review")
+def review_phase():
+    """The daily review trigger. From REVIEW_AT (15:00 IST) on: when there are readings (analytics.json) that no review has covered, bin/retro.py writes the retros, daily/REVIEW-DUE lists the readings
+    and how to review them, and ONE line (REVIEW_LINE) is typed into the main agent's window `agent`: at most one line a day, only when the readings waiting are not the ones the last line was about.
+    Deleting REVIEW-DUE tells the supervisor that the review was done: the readings it listed are never listed again. A reading that arrives later is added to the file at once; its line goes out the
+    next day. Nothing is typed when the window is missing (the file stays and STATUS.md says so). State: daily/review-state.json {reviewed, file_keys, told, due_since, line_date, state}."""
+    if review_switched_off():
+        return None
+    now = now_utc()
+    now_ist = now.astimezone(IST)
+    sp = DAILY / "review-state.json"
+    st = read_json(sp, {}) or {}
+    due_file = DAILY / "REVIEW-DUE"
+    try:
+        hh, mm = (int(x) for x in REVIEW_AT.split(":"))
+    except ValueError:
+        hh, mm = 15, 0
+
+    def save(state):
+        st.update(state=state, checked=iso(now))
+        if not DRY:
+            write_json(sp, st)
+        return st
+
+    if st.get("file_keys") and not due_file.exists():  # the file is gone: the review was done
+        st["reviewed"] = sorted(set(st.get("reviewed") or []) | set(st["file_keys"]))
+        st.update(file_keys=[], told=[], due_since=None, last_review=iso(now))
+        log_event("review_done", reviewed=len(st["reviewed"]))
+    if now_ist < now_ist.replace(hour=hh, minute=mm, second=0, microsecond=0):
+        return save(f"waits for {REVIEW_AT} IST")
+    reviewed = set(st.get("reviewed") or [])
+    pending = [r for r in RETRO.readings() if r["key"] not in reviewed]
+    if not pending:
+        return save("nothing new since the last review")
+    keys = sorted(r["key"] for r in pending)
+    if DRY:
+        log_event("would_review", pending=len(keys))
+        return st
+    if keys != sorted(st.get("file_keys") or []) or not due_file.exists():
+        res = RETRO.run()
+        st["due_since"] = st.get("due_since") or iso(now)
+        tmp = due_file.with_name(due_file.name + ".tmp")
+        tmp.write_text(review_text(pending, parse_iso(st["due_since"]) or now))
+        os.replace(tmp, due_file)
+        st["file_keys"] = keys
+        log_event("review_due", pending=len(keys), retros_written=len(res.get("written") or []))
+    today = now_ist.date().isoformat()
+    note = ""
+    if sorted(st.get("told") or []) != keys and st.get("line_date") != today:
+        ok, why = send_review_line()
+        if ok:
+            st.update(told=keys, line_date=today, line_at=iso(now), line_error=None)
+            log_event("review_line", window=REVIEW_WINDOW, pending=len(keys))
+        else:
+            if st.get("line_error") != why:
+                log_event("review_line_failed", why=why)
+            st["line_error"] = why
+    if st.get("line_error") and sorted(st.get("told") or []) != keys:
+        note = f"; the line was NOT delivered: {st['line_error']}"
+    elif st.get("line_at") and sorted(st.get("told") or []) == keys:
+        note = f"; line sent to {SESSION}:{REVIEW_WINDOW} at {ist(parse_iso(st['line_at']))} IST"
+    else:
+        note = "; the next line goes out tomorrow"
+    return save(f"{len(keys)} reading(s) waiting in daily/REVIEW-DUE since {ist(parse_iso(st['due_since']))} IST{note}")
+
+
+@guarded("weekly")
+def weekly_phase():
+    """Every Monday from 09:00 IST (or at the first pass after it, e.g. when the supervisor was down) bin/retro.py writes daily/WEEKLY.md for the week that has just ended: what worked, what did not, what changed
+    in the playbook, what the owner must do (plain English, 25 lines, from the numbers). Once per Monday: review-state.json remembers which Monday's report is written."""
+    if review_switched_off():
+        return None
+    now = now_utc()
+    due = RETRO.week_due(now)
+    sp = DAILY / "review-state.json"
+    st = read_json(sp, {}) or {}
+    if (st.get("weekly") or {}).get("for") == due.date().isoformat():
+        return st["weekly"]
+    if DRY:
+        log_event("would_weekly", due=due.date().isoformat())
+        return None
+    res = RETRO.weekly(now)
+    st["weekly"] = {"for": due.date().isoformat(), "week_of": res["week_of"], "written_at": iso(now), "lines": res["lines"]}
+    write_json(sp, st)
+    log_event("weekly_written", week_of=res["week_of"], lines=res["lines"])
+    return st["weekly"]
+
+
 OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
 OWNER_SKIP = re.compile(r"(none|n/a|nothing|no)\b", re.I)
 
@@ -1338,6 +1470,18 @@ def learning_status_line() -> str:
     return f"- learning loop: mistakes: {reg}; PLAYBOOK.md updated {age_text(DAILY / 'PLAYBOOK.md')}"
 
 
+def results_status_line() -> str:
+    """STATUS.md: how the last pieces did against the channel's own baseline (bin/retro.py), where the daily review stands (review-state.json) and how old WEEKLY.md is"""
+    try:
+        hit = RETRO.hitrate_line() if RETRO else "results tool missing"
+    except Exception as exc:  # noqa: BLE001 - a status line never fails the pass
+        hit = f"unreadable ({type(exc).__name__})"
+    rs = read_json(DAILY / "review-state.json", {}) or {}
+    review = "switched off" if review_switched_off() else (rs.get("state") or "not run yet")
+    weekly = f"written {age_text(DAILY / 'WEEKLY.md')}" if (DAILY / "WEEKLY.md").exists() else "not written yet"
+    return f"- results: {hit}; review: {review}; WEEKLY.md {weekly}"
+
+
 @guarded("report")
 def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=None, breaking=None):
     now = now_utc()
@@ -1406,7 +1550,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if q:
         lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
                      f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
-    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS") if (DAILY / n).exists()]
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS", "NO-REVIEW") if (DAILY / n).exists()]
     if switches:
         lines.append(f"- kill switches set: {', '.join(switches)}")
     ast = read_json(DAILY / "analytics-state.json", {}) or {}
@@ -1414,6 +1558,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     lines.append(f"- analytics (daily/ANALYTICS.md, read by the topic stage): " + ("switched off" if os.environ.get("DAILY_NO_ANALYTICS") == "1" or (DAILY / "NO-ANALYTICS").exists() else ast.get("state") or "not run yet")
                  + f"; refreshed daily from {ANALYTICS_AT} IST when no run is uploading; last good refresh {ist(last_ok) + ' IST' if last_ok else 'never'}")
     lines.append(learning_status_line())
+    lines.append(results_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))
@@ -1502,6 +1647,8 @@ def main():
                 write_alerts(alerts)
         hk.pop("disk_top", None)  # it is in daily/disk-top.json and ALERT.md; the status line stays short
     analytics_phase(g, runs)  # after the launch decisions and housekeeping: a slow digest never delays a builder; its state is in daily/analytics-state.json
+    review_phase()  # the learning loop: from 15:00 IST the retros, daily/REVIEW-DUE and one line to the main agent's window; guarded, after everything that launches or watches builders
+    weekly_phase()  # Mondays from 09:00 IST: daily/WEEKLY.md
     todo = owner_todo(runs)
     write_status(g, runs, services, rw, plan, alerts, hk, windows, proc_table(), todo, blocked)
     return 0

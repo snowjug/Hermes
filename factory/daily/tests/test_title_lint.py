@@ -117,6 +117,36 @@ class TitleLintTests(unittest.TestCase):
         r, s = self.lint(self.episode("Gizmo: A Free Tool", desc="the index must be less than the length\nSource: https://github.com/o/gizmo\n#a #b #c"), "--name", "Gizmo")
         self.assertEqual(self.fails(s, "description <>") + self.fails(s, "title <>"), [])
 
+    def test_a_missing_thumbnail_text_or_hook_is_only_a_warning_and_a_short_needs_no_thumbnail_text(self):
+        """what bin/retro.py needs (MISTAKES M18): publish/thumb_text.txt for a video, publish/hook.txt (or a Short's short_craft hook) for every piece; missing = WARN, never a FAIL"""
+        warns = lambda s, prefix: [w for w in s["warns"] if w.startswith(prefix)]
+        ep = self.episode("Gizmo: A Free Tool")
+        r, s = self.lint(ep, "--name", "Gizmo")
+        self.assertTrue(warns(s, "thumb text: publish/thumb_text.txt is missing or empty"))
+        self.assertTrue(warns(s, "hook record: publish/hook.txt is missing or empty"))
+        self.assertEqual(self.fails(s, "thumb text") + self.fails(s, "hook record"), [])  # nothing a builder must fix before the upload
+        (ep / "publish/thumb_text.txt").write_text("  \n")  # blank is as good as missing
+        self.assertTrue(warns(self.lint(ep, "--name", "Gizmo")[1], "thumb text"))
+        (ep / "publish/thumb_text.txt").write_text("WHO'S CLICKING? / 17 MB / DeskDive\n")
+        (ep / "publish/hook.txt").write_text("question: Who is clicking?\n")
+        r, s = self.lint(ep, "--name", "Gizmo")
+        self.assertIn("PASS    thumb text", r.stdout)
+        self.assertIn("PASS    hook record", r.stdout)
+        self.assertEqual(warns(s, "thumb text") + warns(s, "hook record"), [])
+        video = self.episode("Gizmo: A Free Tool", slug="2026-12-22-gizmo")
+        (video / "publish/format.json").write_text(json.dumps({"short_craft": {"hook": {"kind": "both", "text": "x"}}}))  # a Short's plan is no hook record for a VIDEO
+        self.assertTrue(warns(self.lint(video, "--name", "Gizmo")[1], "hook record"))
+        short = self.episode("Gizmo: One Thing, Fast", slug="2026-12-21-gizmo-short")
+        r, s = self.lint(short, "--name", "Gizmo")
+        self.assertEqual(warns(s, "thumb text"), [])  # a Short has no custom thumbnail
+        self.assertTrue(warns(s, "hook record"))
+        (short / "publish/format.json").write_text(json.dumps({"short_craft": {"hook": {"kind": "both", "text": "WHERE DID THE CHECK GO?"}}}))
+        r, s = self.lint(short, "--name", "Gizmo")
+        self.assertEqual(warns(s, "hook record"), [])  # its short_craft plan is the record
+        self.assertIn("short_craft hook in publish/format.json", r.stdout)
+        (short / "publish/format.json").write_text("{not json")
+        self.assertTrue(warns(self.lint(short, "--name", "Gizmo")[1], "hook record"))  # an unreadable plan is no record and no crash
+
 
 if __name__ == "__main__":
     unittest.main()
