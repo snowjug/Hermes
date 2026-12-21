@@ -87,6 +87,10 @@ try:
     import priority as PRIO  # PRIORITY-TOPICS.md: parse + edit under flock <home>/daily/.priority.lock
 except ImportError:  # the supervisor must run without it (tests, partial installs)
     PRIO = None
+try:
+    import mistakes as MIST  # the MISTAKES register (daily/MISTAKES.md): its OPEN rows are shown in STATUS.md
+except ImportError:
+    MIST = None
 
 CRON_TICK = "*/10 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto tick >> logs/cron.log 2>&1"
 CRON_VERIFY = "7,32 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto verify >> logs/cron.log 2>&1"
@@ -1316,6 +1320,24 @@ def port_up(port):
     return f":{port} " in out
 
 
+def age_text(path: Path) -> str:
+    """how long ago a file was last written: '3.2 h ago' / '5 d ago' / 'missing'"""
+    try:
+        hours = (time.time() - path.stat().st_mtime) / 3600
+    except OSError:
+        return "missing"
+    return f"{hours:.1f} h ago" if hours < 48 else f"{hours / 24:.0f} d ago"
+
+
+def learning_status_line() -> str:
+    """STATUS.md: the learning loop in one line: the MISTAKES register (rows without a guard are OPEN) and how old the PLAYBOOK is (DAILY-ADDENDUM-learning.md section 3)"""
+    try:
+        reg = MIST.status_line() if MIST else "register tool missing"
+    except Exception as exc:  # noqa: BLE001 - a status line never fails the pass
+        reg = f"unreadable ({type(exc).__name__})"
+    return f"- learning loop: mistakes: {reg}; PLAYBOOK.md updated {age_text(DAILY / 'PLAYBOOK.md')}"
+
+
 @guarded("report")
 def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=None, breaking=None):
     now = now_utc()
@@ -1391,6 +1413,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     last_ok = parse_iso(ast.get("last_ok"))
     lines.append(f"- analytics (daily/ANALYTICS.md, read by the topic stage): " + ("switched off" if os.environ.get("DAILY_NO_ANALYTICS") == "1" or (DAILY / "NO-ANALYTICS").exists() else ast.get("state") or "not run yet")
                  + f"; refreshed daily from {ANALYTICS_AT} IST when no run is uploading; last good refresh {ist(last_ok) + ' IST' if last_ok else 'never'}")
+    lines.append(learning_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))

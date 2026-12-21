@@ -48,6 +48,7 @@ REPORT = DAILY / "ANALYTICS.md"
 IST = ZoneInfo("Asia/Kolkata")
 UTC = timezone.utc
 KEEP_DAYS = 30
+PER_CALL = 1  # videos per studio_stats call: one fresh browser each, so that no page can still show the previous video (see stale_page)
 LANES = ("breaking", "trend", "evergreen", "batch")
 
 LESSON = ("**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK "
@@ -262,6 +263,22 @@ def pick_due(jobs, store, now, min_h, max_h, late_h, max_pieces, ids=None):
     return due[:max_pieces]
 
 
+def known_titles(jobs):
+    """{normalised title: video id} of the pieces whose title we know (the ytauto work copy's metadata.json): what tells a Reach page of ANOTHER video from the requested one"""
+    return {norm(j["title"]): j["vid"] for j in jobs if j.get("title")}
+
+
+def stale_page(job, title, known):
+    """the video id of the OTHER piece whose page the text shows, or None. Studio is a single-page app: a second video loaded in the same browser can still show the FIRST one's numbers
+    (seen on the first scheduled run, Mon 21 Dec 14:30 IST: the DeskDive Short got the Liquid Glass video's page). The page's title is the evidence: it is not the requested piece's title
+    (neither one is the start of the other) and it IS the title of a different piece we know. A title that matches nobody (the owner edited it in Studio) is accepted, flagged title_differs."""
+    exp, got = norm(job.get("title")), norm(title)
+    if not exp or not got or got == exp or got.startswith(exp) or exp.startswith(got):
+        return None
+    other = known.get(got)
+    return other if other and other != job["vid"] else None
+
+
 # ---- reading Studio -----------------------------------------------------------------------------------------------------------------
 def stats_command():
     custom = os.environ.get("DIGEST_STATS_CMD")
@@ -298,7 +315,7 @@ def read_studio(ids, budget_s):
     deadline = time.time() + budget_s
     waited_from = None
     while pending:
-        chunk = pending[:6]
+        chunk = pending[:PER_CALL]
         rc, out, err, timed_out = run_group(stats_command() + chunk, timeout=max(30, min(60 + 25 * len(chunk), deadline - time.time())))
         got = 0
         for line in out.splitlines():
@@ -327,19 +344,35 @@ def read_studio(ids, budget_s):
 
 
 # ---- the store and the report -------------------------------------------------------------------------------------------------------
-def make_record(job, rec, ctx, now):
+def make_record(job, rec, ctx, now, known=None):
     parsed = parse_reach(rec.get("text"))
     title = job.get("title") or parsed["title"] or ""  # the work copy (and its metadata.json) is gone after 7 days: Studio's own title then names the piece
+    other = stale_page(job, parsed["title"], known or {}) if parsed["ok"] else None
+    if other:  # nothing of the other piece's page may leak into this piece's record
+        rec = {**rec, "error": f"stale page: Studio showed the page of {other} ({str(parsed['title'])[:50]!r}) instead of this video"}
+        parsed = parse_reach(None)
     d = describe({**job, "title": title}, ctx, parsed["kind"])
     out = {"video_id": job["vid"], "job": job["job"], "kind": d["kind"], "name": d["name"], "title": parsed["title"] or title, "episode": d["episode"], "run": d["run"],
            "lane": d["lane"], "format": d["format"], "published_utc": job["pub"].isoformat(timespec="seconds"), "measured_utc": now.isoformat(timespec="seconds"),
            "age_h": job["age_h"], "ok": parsed["ok"]}
     for k in ("impressions", "ctr", "views", "unique_viewers", "avd", "duration", "search_share", "search_total", "sources", "search_terms"):
         out[k] = parsed[k]
+    if parsed["ok"] and job.get("title") and parsed["title"] and norm(parsed["title"]) != norm(job["title"]) and not norm(parsed["title"]).startswith(norm(job["title"])) \
+            and not norm(job["title"]).startswith(norm(parsed["title"])):
+        out["title_differs"] = True  # the title on the page is nobody else's: most likely edited in Studio
     if not parsed["ok"]:
         out["error"] = rec.get("error") or "the Reach text had no views (Studio's page changed?)"
         out["raw"] = (rec.get("text") or "")[:600]
     return out
+
+
+def purge_stale_records(store, jobs, known):
+    """drop every stored reading whose page title is another piece's title (a reading taken before the stale-page check existed): it becomes due again. Returns the video ids dropped"""
+    by_vid = {j["vid"]: j for j in jobs}
+    bad = [vid for vid, r in store["pieces"].items() if vid in by_vid and r.get("ok") and stale_page(by_vid[vid], r.get("title"), known)]
+    for vid in bad:
+        del store["pieces"][vid]
+    return bad
 
 
 def fmt_num(n):
@@ -462,13 +495,17 @@ def main(argv=None):
         ctx = {"claims": {}, "by_vid": {}, "seeds": []}
         print(f"context unreadable: {exc}", file=sys.stderr)
     ids = {x.strip() for x in a.ids.split(",") if x.strip()} if a.ids else None
+    known = known_titles(jobs)
+    purged = purge_stale_records(store, jobs, known)  # readings taken before the stale-page check: they are due again below
     due = pick_due(jobs, store, now, a.min_h, a.max_h, a.late_h, a.max_pieces, ids)
     if a.dry_run:
         for j in due:
             d = describe(j, ctx)
             print(f"would read {j['vid']}  {d['name']} {d['kind']}  lane {d['lane']}  public {j['age_h']} h")
+        for vid in purged:
+            print(f"would drop the stored reading of {vid}: its page title is another piece's")
         return emit(a, {"ok": True, "status": "dry_run", "due": len(due)}, 0)
-    status, measured, failed, note, results = "nothing_due", 0, 0, "", {}
+    status, note, ok_vids, failed_vids = "nothing_due", "", set(), set()
     if due:
         status, results, note = read_studio([j["vid"] for j in due], a.timeout)
         if status == "busy" and not results:
@@ -479,22 +516,40 @@ def main(argv=None):
             write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
             write_atomic(REPORT, render_report(store, now))
             return emit(a, {"ok": False, "status": "needs_login", "due": len(due), "note": "YouTube is signed out"}, 4)
-        for j in due:
-            if j["vid"] not in results:  # the robot got busy before this one: it stays due, nothing is recorded for it
-                continue
-            rec = make_record(j, results[j["vid"]], ctx, now)
-            old = store["pieces"].get(j["vid"])
-            if rec["ok"]:
-                measured += 1
-            else:
-                failed += 1
-                if old and old.get("ok"):  # a good reading is never replaced by a failed one
+
+        def ingest(batch, got):
+            """turn readings into records; returns the jobs whose page was stale (another piece's)"""
+            stale = []
+            for j in batch:
+                if j["vid"] not in got:  # the robot got busy before this one: it stays due, nothing is recorded for it
                     continue
-            store["pieces"][j["vid"]] = rec
+                rec = make_record(j, got[j["vid"]], ctx, now, known)
+                old = store["pieces"].get(j["vid"])
+                if rec["ok"]:
+                    ok_vids.add(j["vid"])
+                    failed_vids.discard(j["vid"])
+                else:
+                    failed_vids.add(j["vid"])
+                    if str(rec.get("error")).startswith("stale page"):
+                        stale.append(j)
+                    if old and old.get("ok"):  # a good reading is never replaced by a failed one
+                        continue
+                store["pieces"][j["vid"]] = rec
+            return stale
+
+        stale = ingest(due, results)
+        if stale and status != "busy":  # one more try, each in a fresh browser: the stale page was most likely a slow render
+            again_status, again, _n = read_studio([j["vid"] for j in stale], max(60.0, a.timeout / 3))
+            ingest(stale, again)
+            if again_status == "busy":
+                status = "busy"
         if status == "busy":
-            status, note = "partial", f"{measured + failed} of {len(due)} read, then the robot was busy"  # what was read is kept; exit 3 so that the supervisor tries again
+            status, note = "partial", f"{len(ok_vids) + len(failed_vids)} of {len(due)} read, then the robot was busy"  # what was read is kept; exit 3 so that the supervisor tries again
         else:
-            status = "ok" if measured or not failed else "failed"
+            status = "ok" if ok_vids or not failed_vids else "failed"
+    measured, failed = len(ok_vids), len(failed_vids)
+    if purged:
+        note = (note + "; " if note else "") + f"dropped {len(purged)} stored reading(s) that showed another piece's page"
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
     store["pieces"] = {k: v for k, v in store["pieces"].items() if (v.get("published_utc") or "9") >= cutoff}
     store["updated"] = now.isoformat(timespec="seconds")

@@ -1,0 +1,122 @@
+"""Tests for the title and text guards of bin/lint_publish.py (DAILY-ADDENDUM-learning.md section 4): the tool's name within the first 4 words of a title, no "POV:", at most 70
+characters, no < or > in the title / description / tags, the 4,900 byte description limit. They run the real script on a throw-away episode folder that holds only publish/metadata.json
+(the FILE gate fails on the missing final.mp4 as it should; the assertions look at the one line each rule prints, or at the summary JSON).
+  python3 -m unittest discover -s ~/hermes-run/daily/tests -v"""
+import json, os, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+BIN = Path(__file__).resolve().parents[2] / "bin"
+LINT = Path(os.environ.get("DAILY_TEST_LINT") or (BIN / "lint_publish.py"))  # DAILY_TEST_LINT: a working copy (or a deliberately broken one) instead of the live file
+
+
+class TitleLintTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        (self.home / "daily").mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def episode(self, title, desc="A free tool.\nSource: https://github.com/o/r\n#a #b #c", tags=("a", "b", "c", "d", "e", "f"), slug="2026-12-21-gizmo", pinned=None):
+        ep = self.home / "episodes" / slug
+        (ep / "publish").mkdir(parents=True, exist_ok=True)
+        (ep / "publish/metadata.json").write_text(json.dumps({"title": title, "description": desc, "tags": list(tags)}))
+        if pinned is not None:
+            (ep / "publish/pinned_comment.txt").write_text(pinned)
+        return ep
+
+    def lint(self, ep, *args, **env):
+        e = {k: v for k, v in os.environ.items() if k != "PAIR_RUNID"}
+        e.update({"DAILY_HOME": str(self.home), **{k: str(v) for k, v in env.items()}})
+        r = subprocess.run([sys.executable, str(LINT), str(ep), *args], capture_output=True, text=True, env=e, timeout=60)
+        summary = json.loads(r.stdout.strip().splitlines()[-1])
+        return r, summary
+
+    def fails(self, summary, prefix):
+        return [f for f in summary["fails"] if f.startswith(prefix)]
+
+    def test_the_tool_name_must_be_within_the_first_four_words(self):
+        r, s = self.lint(self.episode("DeskDive: The Free 17 MB AI Agent"), "--name", "DeskDive")
+        self.assertEqual(self.fails(s, "title name"), [])
+        self.assertIn("PASS    title name", r.stdout)
+        r, s = self.lint(self.episode("The Free 17 MB AI Agent DeskDive Controls Your Desktop"), "--name", "DeskDive")  # the name is the 6th word
+        (f,) = self.fails(s, "title name")
+        self.assertIn("within its first 4 words", f)
+        self.assertEqual(r.returncode, 1)  # a FAIL: upload_piece.py stops before `ytauto add`
+        r, s = self.lint(self.episode("The Free Tool Rattle: Out of Bounds?"), "--name", "Rattle")  # the 4th word counts
+        self.assertEqual(self.fails(s, "title name"), [])
+        r, s = self.lint(self.episode("Liquid Glass UI: Free React Buttons That Bend Light"), "--name", "Liquid Glass UI")  # a name of several words
+        self.assertEqual(self.fails(s, "title name"), [])
+        r, s = self.lint(self.episode("Anthropic's Rattle Language: This Function Checks Itself"), "--name", "Rattle (Anthropic)", "--name", "Rattle")  # punctuation and an aka do not matter
+        self.assertEqual(self.fails(s, "title name"), [])
+        r, s = self.lint(self.episode("Meshtastic® Radios That Text With No Cell Service"), "--name", "Meshtastic")  # a ® does not hide the name
+        self.assertEqual(self.fails(s, "title name"), [])
+
+    def test_an_aka_counts_and_a_very_short_name_must_be_a_whole_word(self):
+        r, s = self.lint(self.episode("TTBeamer: Turn Any Table Into A Game Board"), "--name", "TableTop Beamer", "--name", "TTBeamer")
+        self.assertEqual(self.fails(s, "title name"), [])
+        r, s = self.lint(self.episode("Go: A Free Language For Fast Servers"), "--name", "Go")
+        self.assertEqual(self.fails(s, "title name"), [])
+        r, s = self.lint(self.episode("Gopher Tricks: A Free Language For Servers"), "--name", "Go")  # "go" is inside "Gopher" but is not the name
+        self.assertEqual(len(self.fails(s, "title name")), 1)
+
+    def test_the_name_comes_from_the_topic_claim_of_the_run(self):
+        (self.home / "daily/topics.jsonl").write_text("".join(json.dumps(d) + "\n" for d in (
+            {"op": "claim", "run": "r1", "name": "Rattle (Anthropic)", "names": ["anthropicrattle", "rattle", "rattleanthropic"]},
+            {"op": "claim", "run": "r2", "name": "SolidCraft", "names": ["solidcraft"]})))
+        good = self.episode("Anthropic's Rattle: Out of Bounds? This Free Language Checks It")
+        r, s = self.lint(good, "--run", "r1")
+        self.assertEqual(self.fails(s, "title name"), [])
+        self.assertIn("source: claim", "".join(self.lint(self.episode("Out of Bounds? This Free Language Checks Its Own Code"), "--run", "r1")[1]["fails"]))  # no name in the first 4 words: FAIL, naming the claim
+        r, s = self.lint(self.episode("Out of Bounds? This Free Language Checks Itself"), PAIR_RUNID="r1")  # $PAIR_RUNID does the same as --run
+        self.assertEqual(len(self.fails(s, "title name")), 1)
+        (self.home / "daily/topics.jsonl").write_text((self.home / "daily/topics.jsonl").read_text() + json.dumps({"op": "release", "run": "r1"}) + "\n")
+        r, s = self.lint(self.episode("Out of Bounds? This Free Language Checks Itself"), "--run", "r1")  # a released claim names nobody: back to the folder guess, which only warns
+        self.assertEqual(self.fails(s, "title name"), [])
+
+    def test_a_name_that_is_only_guessed_from_the_folder_is_a_warning_not_a_fail(self):
+        r, s = self.lint(self.episode("Which Program Froze Your PC Yesterday? A Free Task Manager", slug="2026-12-20-gizmo-short"))
+        self.assertEqual(self.fails(s, "title name"), [])
+        self.assertTrue([w for w in s["warns"] if w.startswith("title name") and "guessed from the folder" in w])
+        r, s = self.lint(self.episode("Gizmo: A Free Tool That Does Things", slug="2026-12-20-gizmo"))
+        self.assertIn("PASS    title name", r.stdout)  # the folder slug names the tool and the title starts with it
+
+    def test_pov_and_a_long_title_fail_whatever_the_name(self):
+        r, s = self.lint(self.episode("POV: Gizmo changes everything"), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "title POV"))
+        r, s = self.lint(self.episode("Gizmo: " + "a free tool that does a surprising number of things for you " * 2), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "title:"))
+
+    def test_a_description_over_4900_bytes_fails(self):
+        body = "Gizmo is a free tool.\nSource: https://github.com/o/gizmo\n"
+        long_ok = body + "x" * (4890 - len(body.encode())) + "\n#a #b #c"
+        self.assertLessEqual(len(long_ok.encode()), 4900)
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", desc=long_ok), "--name", "Gizmo")
+        self.assertEqual(self.fails(s, "description"), [])
+        too_long = body + "x" * 4930 + "\n#a #b #c"
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", desc=too_long), "--name", "Gizmo")
+        (f,) = self.fails(s, "description")
+        self.assertIn("UTF-8 bytes", f)
+        wide = body + "é" * 2450 + "\n#a #b #c"  # under 5,000 characters but over 4,900 BYTES (2 bytes each)
+        self.assertLess(len(wide), 5000)
+        self.assertGreater(len(wide.encode()), 4900)
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", desc=wide), "--name", "Gizmo")
+        self.assertEqual(len(self.fails(s, "description")), 1)
+
+    def test_angle_brackets_in_the_title_the_description_or_a_tag_fail(self):
+        r, s = self.lint(self.episode("Gizmo: needs index < length"), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "title <>"))
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", desc="requires { index < length }\nSource: https://github.com/o/gizmo\n#a #b #c"), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "description <>"))
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", tags=("a", "b", "c", "d", "e", "x>y")), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "tags"))  # the older tag rule is still there
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", pinned="the index must be < the length"), "--name", "Gizmo")  # YouTube keeps it in a comment: a warning only
+        self.assertEqual(self.fails(s, "pinned"), [])
+        self.assertTrue([w for w in s["warns"] if w.startswith("pinned comment <>")])
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", desc="the index must be less than the length\nSource: https://github.com/o/gizmo\n#a #b #c"), "--name", "Gizmo")
+        self.assertEqual(self.fails(s, "description <>") + self.fails(s, "title <>"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

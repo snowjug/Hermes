@@ -4,7 +4,7 @@
 The daily factory's SOURCE lives in ~/hermes-run/{bin,daily}, outside the Hermes repo (it must stay there: cron, the builders' deny rules and every path in the RUNBOOK use those locations).
 This copies a snapshot of that source into <repo>/factory/ so it is versioned on the local branch `daily` (never pushed):
     factory/bin/            every script of ~/hermes-run/bin (no backups, *.new, caches)
-    factory/daily/         README.md, RUNBOOK.md, DAILY-SPEC.md, DAILY-ADDENDUM-*.md, LESSONS.md and the tests (daily/tests, with their fixtures)
+    factory/daily/         README.md, RUNBOOK.md, DAILY-SPEC.md, DAILY-ADDENDUM-*.md, LESSONS.md, MISTAKES.md, PLAYBOOK.md and the tests (daily/tests, with their fixtures)
     factory/README.md       generated: what this is and how to refresh it
 NOT copied: state (topics.jsonl, runs/, STATUS.md, OWNER-TODO.md, TRENDS.md, PRIORITY-TOPICS.md, caches, logs, the owner's briefs). Files that look like secrets stop the snapshot (nothing is copied).
 Files that disappeared from the source disappear from the snapshot. --commit then commits ONLY factory/ through bin/gitlock (the shared lock, branch `daily`, no push);
@@ -26,7 +26,7 @@ HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
 REPO = Path(os.environ.get("GITLOCK_REPO") or (HOME / "Hermes"))
 DEST = REPO / "factory"
 SKIP = ("*.bak*", "*.new", "*.new.*", "*.pyc", "__pycache__", "*.log", "*.lock", ".*")
-DOCS = ("README.md", "RUNBOOK.md", "DAILY-SPEC.md", "DAILY-ADDENDUM-*.md", "LESSONS.md")
+DOCS = ("README.md", "RUNBOOK.md", "DAILY-SPEC.md", "DAILY-ADDENDUM-*.md", "LESSONS.md", "MISTAKES.md", "PLAYBOOK.md")  # knowledge the factory keeps (a history of what it learned); WEEKLY.md, ANALYTICS.md, retros/, vidiq/ are outputs or the owner's files
 SECRET = re.compile(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{30,}|xox[bap]-[A-Za-z0-9-]{20,}")
 README = """# factory: the Tool Man daily factory (source snapshot)
 

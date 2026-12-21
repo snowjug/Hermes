@@ -10,6 +10,8 @@ export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 export PAIR_RUNID="$RUNID" PAIR_ATTEMPT="${PAIR_ATTEMPT:-1}" PAIR_LANE="${PAIR_LANE:-}" PAIR_PRIORITY_ENTRY="${PAIR_PRIORITY_ENTRY:-}"
 echo "- $(date -u +%Y-%m-%dT%H:%M:%S+00:00) launcher: starting copilot for $RUNID, attempt $PAIR_ATTEMPT${PAIR_LANE:+, lane $PAIR_LANE $PAIR_PRIORITY_ENTRY}" >> "$HOME/hermes-run/daily/runs/$RUNID/SUPERVISOR.log"
 PROMPT="You are pair builder $RUNID for the Tool Man channel (attempt $PAIR_ATTEMPT). Read ~/hermes-run/daily/DAILY-SPEC.md and ~/hermes-run/daily/RUNBOOK.md and follow the runbook. Your run folder is ~/hermes-run/daily/runs/$RUNID. Continue from whatever is on disk. Never ask questions."
+# What follows is appended AFTER the sentence above on purpose: the supervisor finds builders by "You are pair builder <RUNID> for the Tool Man" (MISTAKES M10: never change the strings a monitor matches on).
+PROMPT="$PROMPT Before the topic, title and thumbnail stages read ~/hermes-run/daily/PLAYBOOK.md (rules with evidence; deviating from a SUPPORTED rule needs a one-line reason in LOG.md), and at the end of your run record every mistake you made or met with ~/hermes-run/bin/mistakes.py (RUNBOOK section 12)."
 if [ "$PAIR_LANE" = "breaking" ]; then
   PROMPT="$PROMPT LANE: breaking. Your topic is priority entry $PAIR_PRIORITY_ENTRY in ~/hermes-run/daily/PRIORITY-TOPICS.md: read it and ~/hermes-run/daily/DAILY-ADDENDUM-trend-formats.md (sections 5-7), claim it, build it. RUNBOOK section 15 lists what differs for the breaking lane."
 fi
@@ -36,4 +38,10 @@ exec copilot --autopilot --yolo --no-ask-user \
   --deny-tool='write(~/hermes-run/daily/NO-BUMP)' --deny-tool='write(~/hermes-run/daily/NO-TREND-AUTO)' --deny-tool='write(~/hermes-run/daily/PRIORITY-TOPICS.md)' --deny-tool='write(~/hermes-run/bin/priority.py)' \
   --deny-tool='write(~/hermes-run/bin/bump_slot.py)' --deny-tool='write(~/hermes-run/bin/lint_format.py)' --deny-tool='write(~/hermes-run/bin/short_craft.py)' --deny-tool='write(~/hermes-run/bin/final_gate.sh)' --deny-tool='write(~/hermes-run/bin/gate_report.py)' \
   --deny-tool='write(~/hermes-run/Hermes/yt-automation/state.db)' --deny-tool='write(~/hermes-run/Hermes/yt-automation/browser-profile/**)' \
+  --deny-tool='read(~/.copilot/config.json)' --deny-tool='read(~/.config/gh/**)' \
+  --deny-tool='write(~/hermes-run/daily/DAILY-ADDENDUM-learning.md)' --deny-tool='write(~/hermes-run/daily/PLAYBOOK.md)' --deny-tool='write(~/hermes-run/daily/MISTAKES.md)' \
+  --deny-tool='write(~/hermes-run/daily/ANALYTICS.md)' --deny-tool='write(~/hermes-run/daily/WEEKLY.md)' --deny-tool='write(~/hermes-run/daily/retros/**)' \
+  --deny-tool='write(~/hermes-run/daily/NO-ANALYTICS)' --deny-tool='write(~/hermes-run/daily/NO-CHORES)' \
+  --deny-tool='write(~/hermes-run/bin/lint_publish.py)' --deny-tool='write(~/hermes-run/bin/mistakes.py)' --deny-tool='write(~/hermes-run/bin/retro.py)' \
+  --deny-tool='write(~/hermes-run/bin/stats_digest.py)' --deny-tool='write(~/hermes-run/bin/studio_stats.py)' --deny-tool='write(~/hermes-run/bin/studio_chores.py)' \
   -i "$PROMPT"

@@ -1015,6 +1015,24 @@ class SupervisorTests(unittest.TestCase):
         self.sup(**env, **late)
         self.assertEqual(self.digest_calls(), 1)
 
+    def test_status_shows_the_open_mistakes_and_the_age_of_the_playbook(self):
+        head = "# MISTAKES\n\n| id | date | piece or area | what happened | root cause | fix | GUARD |\n|--|--|--|--|--|--|--|\n"
+        reg = self.home / "daily/MISTAKES.md"
+        reg.write_text(head + "| M1 | 2026-12-20 | a | w | c | f | RUNBOOK section 8 |\n| M2 | 2026-12-21 | b | w | c | f |  |\n")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("- learning loop: mistakes: 2 rows, 1 without a guard (OPEN): M2; PLAYBOOK.md updated missing", (self.home / "daily/STATUS.md").read_text())
+        reg.write_text(head + "| M1 | 2026-12-20 | a | w | c | f | RUNBOOK section 8 |\n| M2 | 2026-12-21 | b | w | c | f | NONE: nothing can see this from code |\n")
+        pb = self.home / "daily/PLAYBOOK.md"
+        pb.write_text("# PLAYBOOK\n")
+        os.utime(pb, (time.time() - 3 * 3600,) * 2)
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("- learning loop: mistakes: 2 rows, 0 without a guard (OPEN); PLAYBOOK.md updated 3.0 h ago", (self.home / "daily/STATUS.md").read_text())
+        os.utime(pb, (time.time() - 5 * 86400,) * 2)
+        self.sup(DAILY_MAX_PARALLEL=0)
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("PLAYBOOK.md updated 5 d ago", status)
+        self.assertIn("errors this pass: none", status)
+
 
 if __name__ == "__main__":
     unittest.main()

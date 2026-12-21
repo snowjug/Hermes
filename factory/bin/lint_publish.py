@@ -9,7 +9,9 @@ The FILE and METADATA gates of BRIEF2 section 8 (gates 5 and 6) for one finished
 
 FILE (out/final.mp4, via ffprobe)   exists; h264 video + aac audio; 30 fps (constant); 1920x1080 = video (70-110 s) or 1080x1920 = Short (25-40 s);
     audio and video durations within 0.1 s; size < 500 MB; yuv420p; colour tags bt709 (primaries, transfer, matrix) and tv range (WARN).
-METADATA (publish/metadata.json)    title <= 70 chars, not "POV:", no ALL CAPS (WARN), a "Tool: ..." title for videos (WARN); description <= 5000 chars;
+METADATA (publish/metadata.json)    title <= 70 chars, not "POV:", the TOOL'S NAME within the first 4 words (FAIL when a claim or --name says what the name is: --name N (repeatable, akas too),
+    --run RUNID or $PAIR_RUNID reads the claim in daily/topics.jsonl; only a WARN when the name is merely guessed from the folder), no < or > in the title or the description (FAIL: ytauto deletes them
+    silently), no ALL CAPS (WARN), a "Tool: ..." title for videos (WARN); description <= 5000 chars and <= 4,900 UTF-8 bytes;
     chapters in a video (first 0:00, >= 3, ascending, >= 10 s apart, the last one before the end, WARN when the last chapter is shorter than 10 s);
     hashtags at the END (the last line is hashtags only; WARN when not exactly 3, or a Short without #Shorts); tags total <= 500 chars (WARN outside 6-10);
     a Short's "Full breakdown:" with a youtu.be / youtube.com URL (PASS) or the literal {{VIDEO_URL}} (TO-FILL, not a FAIL; fill it before the upload);
@@ -23,12 +25,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
 
+HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
 KIT = Path.home() / "hermes-run" / "Hermes" / "Motion_as_kit"
 LIMITS = {"video": (70.0, 110.0), "short": (25.0, 40.0)}
 MAX_MB = 500.0
@@ -172,7 +176,46 @@ def mmss(t: float) -> str:
     return f"{int(t // 60)}:{int(t % 60):02d}"
 
 
-def check_meta(r: Report, ep: Path, facts: dict) -> None:
+def norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def claim_names(run: str) -> list[str]:
+    """the normalised names (the claim's name and every --aka) of the live topic claim of a run, from daily/topics.jsonl; [] when it has none"""
+    names: list[str] = []
+    try:
+        lines = (HOME / "daily" / "topics.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return names
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("run") != run:
+            continue
+        if d.get("op") == "claim":
+            names = sorted({norm(d.get("name")), *(norm(n) for n in d.get("names") or [])} - {""})
+        elif d.get("op") == "release":
+            names = []
+    return names
+
+
+def expected_names(ep: Path, given: list[str], run: str | None) -> tuple[list[str], str]:
+    """(normalised names the title must contain, where they came from): --name (given), the topic claim of --run / $PAIR_RUNID (claim <run>), else a guess from the episode folder (folder)"""
+    names = sorted({norm(n) for n in given} - {""})
+    if names:
+        return names, "given"
+    run = run or os.environ.get("PAIR_RUNID")
+    if run:
+        names = claim_names(run)
+        if names:
+            return names, f"claim {run}"
+    slug = norm(re.sub(r"-short$", "", re.sub(r"^\d{4}-\d{2}-\d{2}-", "", ep.name)))
+    return ([slug] if slug else []), "folder"
+
+
+def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> None:
     mf = ep / "publish" / "metadata.json"
     if not mf.is_file():
         r.say("FAIL", "metadata.json", f"missing: {mf}")
@@ -220,6 +263,27 @@ def check_meta(r: Report, ep: Path, facts: dict) -> None:
             r.warn("title caps", "mostly upper case")
         if kind == "video" and ":" not in title:
             r.warn("title shape", "a video title is '<Tool>: <payoff>' (search phrase first)")
+        # the tool's name within the first 4 words (people type the name: PLAYBOOK TIT-2, MISTAKES M4); a claim or --name makes it a FAIL, a guess from the folder name only a WARN
+        if names and names[0]:
+            first4 = title.split()[:4]
+            joined, words = norm(" ".join(first4)), {norm(w) for w in first4}
+            if any((n in joined) if len(n) >= 3 else (n in words) for n in names[0]):
+                r.ok("title name", f"the tool's name is within the first 4 words: {' '.join(first4)}")
+            else:
+                shown = ", ".join(sorted(names[0]))
+                msg = f"the title must contain the tool's name ({shown}; source: {names[1]}) within its first 4 words, people search the name: \"{' '.join(first4)}\""
+                if names[1] == "folder":
+                    r.warn("title name", msg + " (the name was guessed from the folder: pass --name or --run)")
+                else:
+                    r.say("FAIL", "title name", msg)
+
+    # ytauto's _clean silently deletes every < and > from the title, the description and the tags: the text would change meaning (MISTAKES M12)
+    for label, s in (("title", title), ("description", desc)):
+        if "<" in s or ">" in s:
+            r.say("FAIL", f"{label} <>", "contains < or >: ytauto deletes them silently and the sentence changes meaning (write 'less than' / 'greater than' / 'to')")
+    pc = ep / "publish" / "pinned_comment.txt"
+    if pc.is_file() and re.search(r"[<>]", pc.read_text(encoding="utf-8", errors="ignore")):
+        r.warn("pinned comment <>", "contains < or >: write it without them")
 
     # description
     if desc:
@@ -406,6 +470,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="file and metadata gates for a finished piece")
     ap.add_argument("episode", help="episode folder (path, or an id under Motion_as_kit/episodes)")
     ap.add_argument("--json", help="also write the summary JSON here")
+    ap.add_argument("--name", action="append", default=[], help="the tool's name (repeatable, also an aka) that the title must contain within its first 4 words")
+    ap.add_argument("--run", help="the pair-builder run whose topic claim names the tool (default $PAIR_RUNID)")
     args = ap.parse_args()
     ep = resolve(args.episode)
     if ep is None:
@@ -414,7 +480,7 @@ def main() -> int:
     r = Report()
     print(f"lint_publish {ep}")
     facts = check_file(r, ep)
-    check_meta(r, ep, facts)
+    check_meta(r, ep, facts, expected_names(ep, args.name, args.run))
     check_thumb(r, ep, facts["kind"] or guess_kind(ep))
     check_srt(r, ep, facts["duration_v"])
     ok = not r.fails

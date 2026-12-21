@@ -13,7 +13,7 @@ class SnapshotTests(unittest.TestCase):
         for d in ("bin/__pycache__", "daily/tests/__pycache__", "daily/tests/fixtures", "daily/runs", "Hermes"):
             (self.home / d).mkdir(parents=True)
         shutil.copy2(BIN / "gitlock", self.home / "bin/gitlock")
-        shutil.copy2(BIN / "factory_snapshot.py", self.home / "bin/factory_snapshot.py")
+        shutil.copy2(Path(os.environ.get("DAILY_TEST_SNAPSHOT") or (BIN / "factory_snapshot.py")), self.home / "bin/factory_snapshot.py")  # DAILY_TEST_SNAPSHOT: a working copy
         self.write("bin/tool.py", "print('tool')\n")
         self.write("bin/rq", "#!/usr/bin/env python3\n")
         (self.home / "bin/rq").chmod(0o755)
@@ -23,6 +23,12 @@ class SnapshotTests(unittest.TestCase):
         self.write("daily/README.md", "# readme\n")
         self.write("daily/RUNBOOK.md", "# runbook\n")
         self.write("daily/DAILY-ADDENDUM-demo.md", "# addendum\n")
+        self.write("daily/MISTAKES.md", "# mistakes: knowledge, versioned\n")
+        self.write("daily/PLAYBOOK.md", "# playbook: knowledge, versioned\n")
+        self.write("daily/WEEKLY.md", "generated, never versioned\n")
+        self.write("daily/ANALYTICS.md", "generated, never versioned\n")
+        self.write("daily/retros/piece.md", "generated, never versioned\n")
+        self.write("daily/vidiq/LATEST.md", "the owner's research, never versioned\n")
         self.write("daily/STATUS.md", "state, never versioned\n")
         self.write("daily/topics.jsonl", "{}\n")
         self.write("daily/runs/r1.txt", "state\n")
@@ -59,7 +65,7 @@ class SnapshotTests(unittest.TestCase):
         p = self.snap("--commit")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(self.tracked(), {"factory/README.md", "factory/bin/tool.py", "factory/bin/rq", "factory/bin/gitlock", "factory/bin/factory_snapshot.py",
-                                          "factory/daily/README.md", "factory/daily/RUNBOOK.md", "factory/daily/DAILY-ADDENDUM-demo.md",
+                                          "factory/daily/README.md", "factory/daily/RUNBOOK.md", "factory/daily/DAILY-ADDENDUM-demo.md", "factory/daily/MISTAKES.md", "factory/daily/PLAYBOOK.md",
                                           "factory/daily/tests/test_a.py", "factory/daily/tests/fixtures/sample.html"})
         self.assertTrue(os.access(self.repo / "factory/bin/rq", os.X_OK))
         body = self.git("log", "-1", "--format=%B")

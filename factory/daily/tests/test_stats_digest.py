@@ -22,6 +22,9 @@ if os.environ.get("FAKE_BUSY_AFTER") is not None and len(open(os.environ["FAKE_L
 if mode == "busy":
     sys.exit("the robot (tick or verifier) is running: try again in a minute")
 files = json.loads(os.environ.get("FAKE_MAP", "{}"))
+titles = json.loads(os.environ.get("FAKE_TITLES", "{}"))  # vid -> the title Studio shows for it
+stale = json.loads(os.environ.get("FAKE_STALE", "{}"))  # vid -> the fixture of ANOTHER piece: the page that was still showing (a single-page app that has not re-rendered)
+seen = open(os.environ["FAKE_LOG"]).read().split() if os.environ.get("FAKE_LOG") else []
 for vid in sys.argv[1:]:
     if mode == "signedout":
         print(json.dumps({"video": vid, "text": None, "error": "NeedsLogin: YouTube is signed out in the automation profile; run `ytauto login`"}))
@@ -29,8 +32,15 @@ for vid in sys.argv[1:]:
         print(json.dumps({"video": vid, "text": "Video analytics | Skip navigation | Something else entirely", "error": None}))
     elif vid in json.loads(os.environ.get("FAKE_ERRORS", "[]")):
         print(json.dumps({"video": vid, "text": None, "error": "TimeoutError: page took too long"}))
+    elif vid in stale and (os.environ.get("FAKE_STALE_ONCE") != "1" or seen.count(vid) <= 1):  # the log already holds this call: count 1 = the first call
+        print(json.dumps({"video": vid, "text": (fx / stale[vid]).read_text().strip(), "error": None}))
     else:
-        print(json.dumps({"video": vid, "text": (fx / files.get(vid, "studio_reach_lowreach.txt")).read_text().strip(), "error": None}))
+        text = (fx / files.get(vid, "studio_reach_lowreach.txt")).read_text().strip()
+        if vid in titles:
+            toks = text.split(" | ")
+            toks[toks.index("Your video") + 1] = titles[vid]
+            text = " | ".join(toks)
+        print(json.dumps({"video": vid, "text": text, "error": None}))
 '''
 
 
@@ -146,6 +156,7 @@ class DigestTests(unittest.TestCase):
         self.job("j-future", "EEEEEEEEEEE", -10, "Scheduled")  # not public at all
         self.job("j-ancient", "FFFFFFFFFFF", 200, "Ancient")  # far too old and never read
         self.job("j-failed", "GGGGGGGGGGG", 30, "Failed upload", status="failed")
+        self.env["FAKE_TITLES"] = json.dumps({"AAAAAAAAAAA": "Gizmo: A Free Tool That Does Things", "CCCCCCCCCCC": "Gizmo: One Thing, Fast"})  # what Studio shows for the Gizmo pair
         self.topics({"op": "seed", "id": "seed:deskdive", "name": "DeskDive", "titles_norm": [norm(T1), norm(T2)]},
                     {"op": "claim", "run": "r1", "name": "Gizmo", "lane": "trend", "format": "race"}, {"op": "format", "run": "r1", "format": "other"},  # the later format op wins
                     {"op": "publish", "run": "r1", "video_url": "https://youtu.be/AAAAAAAAAAA", "short_url": "https://youtube.com/shorts/CCCCCCCCCCC"})
@@ -197,6 +208,57 @@ class DigestTests(unittest.TestCase):
         self.digest()
         self.assertEqual(self.calls(), ["BBBBBBBBBBB"])  # read once: a piece with a good reading is not read again when it is out of the window
 
+    def test_every_video_is_read_in_its_own_call_so_no_page_can_show_the_previous_one(self):
+        self.world()
+        self.digest()
+        lines = self.log.read_text().splitlines()
+        self.assertEqual(sorted(lines), sorted(["AAAAAAAAAAA", "CCCCCCCCCCC", "EUnqUbk78wI", "WF1TVUDHgpE"]))  # four calls, one id each
+
+    def test_a_stale_page_is_not_recorded_as_the_requested_video_and_is_read_once_more(self):
+        self.world()
+        # the Short's page is still the VIDEO's (title of j-dd, a piece we know): stale, rejected, retried once in a fresh call, still stale -> not read
+        r = self.digest("--json", FAKE_STALE=json.dumps({"EUnqUbk78wI": "studio_reach_video.txt"}))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        summary = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual((summary["measured"], summary["failed"]), (3, 1))
+        self.assertEqual(self.calls().count("EUnqUbk78wI"), 2)  # the first call and the retry
+        rec = self.store()["EUnqUbk78wI"]
+        self.assertFalse(rec["ok"])
+        self.assertTrue(rec["error"].startswith("stale page: Studio showed the page of WF1TVUDHgpE"))
+        self.assertIsNone(rec["views"])  # none of the other video's numbers leaked into the Short
+        self.assertTrue(self.store()["WF1TVUDHgpE"]["ok"])
+        md = self.report()
+        row = next(l for l in md.splitlines() if l.startswith("| ") and "| DeskDive Short |" in l)
+        self.assertIn("not read: stale page", row)
+        self.assertNotIn("1.3K", row)  # the video's numbers appear on the video's row only
+        self.assertNotIn("8.9K", row)
+        # a slow render that is fine on the second try ends up correct
+        self.log.unlink()
+        r = self.digest("--json", FAKE_STALE=json.dumps({"EUnqUbk78wI": "studio_reach_video.txt"}), FAKE_STALE_ONCE=1)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.calls().count("EUnqUbk78wI"), 2)
+        rec = self.store()["EUnqUbk78wI"]
+        self.assertEqual((rec["ok"], rec["kind"], rec["views"]), (True, "short", 468))
+
+    def test_a_stored_reading_that_shows_another_pieces_page_is_dropped_and_read_again(self):
+        self.world()
+        self.digest()
+        store = json.loads((self.daily / "analytics.json").read_text())
+        store["pieces"]["EUnqUbk78wI"].update(title="DeskDive: The Free 17 MB AI Agent That Controls Your Desktop", views=1300, impressions=8900, kind="video")  # a reading as the first scheduled run took it
+        (self.daily / "analytics.json").write_text(json.dumps(store))
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("dropped 1 stored reading", json.loads(r.stdout.strip().splitlines()[-1])["note"])
+        rec = self.store()["EUnqUbk78wI"]
+        self.assertEqual((rec["kind"], rec["views"], rec["impressions"]), ("short", 468, None))  # read again, correctly
+
+    def test_a_title_that_matches_no_other_piece_is_an_edited_title_not_a_stale_page(self):
+        self.job("j-e", "WF1TVUDHgpE", 30, "DeskDive: the title as ytauto uploaded it")  # the owner changed it in Studio since: the page shows the fixture's title, which is nobody else's
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = self.store()["WF1TVUDHgpE"]
+        self.assertEqual((rec["ok"], rec["views"], rec.get("title_differs")), (True, 1300, True))
+
     def test_a_dry_run_lists_and_changes_nothing(self):
         self.world()
         r = self.digest("--dry-run")
@@ -247,11 +309,11 @@ class DigestTests(unittest.TestCase):
         vids = [f"V{i:010d}" for i in range(8)]  # 8 due pieces = two calls of at most 6
         for i, v in enumerate(vids):
             self.job(f"j{i}", v, 30 + i, f"Piece {i}: a free tool")
-        r = self.digest("--json", FAKE_BUSY_AFTER=1)
+        r = self.digest("--json", FAKE_BUSY_AFTER=6)  # one video per call: the 7th call finds the robot busy
         self.assertEqual(r.returncode, 3)
         summary = json.loads(r.stdout.strip().splitlines()[-1])
         self.assertEqual((summary["status"], summary["measured"]), ("partial", 6))
-        self.assertEqual(self.log.read_text().splitlines(), [" ".join(vids[:6]), " ".join(vids[6:])])  # newest first, 6 per call; the second call is the one that found the robot busy
+        self.assertEqual(self.log.read_text().splitlines(), vids[:7])  # newest first, one id per call; the last call is the one that found the robot busy
         self.assertEqual(sorted(self.store()), sorted(vids[:6]))  # the six that were read are kept, nothing is recorded for the other two
         self.assertEqual(sum(1 for l in self.report().splitlines() if l.startswith("| ") and "| Piece " in l), 6)  # and the report was written from them
         self.assertIn("6 of 8 read", json.loads((self.daily / "analytics.json").read_text())["last_run"]["note"])

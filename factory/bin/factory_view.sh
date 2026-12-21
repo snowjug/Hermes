@@ -44,6 +44,9 @@ echo
 an="not read yet"
 [ -f "$D/analytics-state.json" ] && an="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state", "?"))' "$D/analytics-state.json" 2>/dev/null | cut -c1-110)"
 echo "ANALYTICS (daily/ANALYTICS.md, read by the topic stage; refreshed daily from 14:30 IST): $an"
+pb="$D/PLAYBOOK.md"; pa="missing"
+[ -f "$pb" ] && pa="$(( ($(date +%s) - $(stat -c %Y "$pb")) / 3600 )) h ago"
+echo "LEARNING LOOP: mistakes: $(python3 "$HOME/hermes-run/bin/mistakes.py" status 2>/dev/null || echo unreadable) | PLAYBOOK.md updated $pa"
 echo
 echo "NEXT SLOTS AND WHO HOLDS THEM"
 python3 "$HOME/hermes-run/bin/next_pair_slots.py" --table 5 2>/dev/null | grep -v "(past)" | cut -c1-120
