@@ -68,6 +68,7 @@ Slots are first-come at upload time, so a breaking pair finished on Monday morni
 - Big-company projects: text-only mention of the company name, never logos or brand visuals; "Not affiliated with <company>"; read and obey any brand or trademark policy of the project (as done for Meshtastic).
 - Never claim the channel tested or ran something it did not; recreated screens are ILLUSTRATION; constructed examples are labelled as such.
 - A trend that cannot be shown faithfully, or whose facts cannot be verified inside the time-box, is SKIPPED, not faked.
+- Radio and spectrum projects (SDR, LTE / 5G / GSM, LoRa, jammers or spoofers: anything that can transmit radio signals; trend_scan marks them `RADIO`; the first case is NoModem, an LTE phone on an ESP32-S3 with 8k stars and 725 points on Hacker News, whose README says connecting transmits on licensed frequencies, test lab only): the piece says plainly that transmitting on licensed spectrum needs authorisation, gives no steps or settings for transmitting, stays with what the README says, and the builder may SKIP the topic if it cannot be framed safely (the full rule is RUNBOOK section 3 step 3a).
 
 ## 8. M5: tests, docs, reporting
 - Run the whole suite before and after (22 supervisor tests + topic + slot tests); every new rule gets a test.

@@ -22,6 +22,8 @@ SCORE 0-100 =  80 * A * (0.25 + 0.75 * R)  +  D  -  P
   P  penalties: no visual in the README -10, README under 400 characters -10, older than 180 days and no HN story -15, attention from stars only (no HN, no trending) -10
 BREAKING flags (consumed by the supervisor's auto-priority; the builder still applies every refusal rule): HN >= 400 points within 72 h, OR >= 5,000 stars within 5 days of
 creation, OR trending daily rank 1-3 with >= 1,500 stars today.
+RADIO flag (shown in TRENDS.md, kept in trends.json, copied into an auto-priority entry): the repo name, description, topics or HN title mention something that can transmit radio signals (LTE / 5G / GSM,
+SDR, LoRa, jammers, ...). It only warns: RUNBOOK section 3 step 3a says how such a project may be covered (authorisation sentence, no steps or settings for transmitting) or that it must be SKIPPED.
 Offline / tests: TREND_OFFLINE_DIR=<dir> reads hn.json, trending_daily.html, trending_weekly.html, search_new.json, search_orgs.json, lobsters.json, repos/<owner>__<repo>.json
 and readmes/<owner>__<repo>.md instead of the network (a missing file behaves like a failed request).
 """
@@ -49,6 +51,10 @@ REFUSE = [
     (r"\b(deepfakes?|face[- ]?swap|voice cloning of real people)\b", "deepfake or impersonation"),
 ]
 VISUAL = re.compile(r"\b(3d|webgl|canvas|visuali[sz]|graphics|render|ui|gui|animation|shader|game|map|chart|plot|design|video|image|diagram)\b", re.I)
+RADIO = re.compile(  # projects that can TRANSMIT radio signals: flagged, never refused (RUNBOOK section 3 step 3a decides how, or whether, the builder may cover them)
+    r"\b(lte|[345]g|gsm|umts|cellular(?! automat)|base ?band|softsim|imsi|sdr|rtl-?sdr|hackrf|bladerf|pluto ?sdr|lora(wan)?|ads-?b|ham radio|amateur radio|software[- ]defined radio|"
+    r"radio (signals?|transmi\w+|frequenc\w+|spectrum|links?|waves?)|rf (signals?|transmi\w+|emissions?)|spectrum analy[sz]er|transmitters?|jamm(er|ers|ing)|gps spoof\w*|"
+    r"spoofing (gps|gnss|cell)|deauth\w*|antennas?|licen[cs]ed (bands?|spectrum|frequenc\w+))\b", re.I)
 CATEGORY_HINTS = [  # first match wins; only a hint for the priority entry: the builder picks the real topic_claim category
     (r"\b(esp32|arduino|raspberry|firmware|embedded|lora|fpga|hardware|robot|drone|iot|microcontroller|sdr|radio|modem|lte)\b", "hardware-maker"),
     (r"\b(compiler|programming language|language|framework|library|sdk|runtime|debugger|editor|build system|proof assistant|verified)\b", "dev-tools"),
@@ -410,9 +416,11 @@ def scan(now=None):
         c["score"], c["why"] = score(c, now)
         c["breaking"] = breaking_reasons(c, now)
         c["category_hint"] = category_hint(c)
+        if RADIO.search(" ".join([name, c.get("desc") or "", " ".join(c.get("topics", [])), c.get("hn_title") or ""])):
+            c["radio"] = True
         good.append(c)
     good.sort(key=lambda c: (bool(c["breaking"]), c["score"]), reverse=True)  # a candidate that meets a breaking threshold always ranks above the rest
-    keep = ("repo", "score", "why", "breaking", "category_hint", "spdx", "stars", "created", "hn_points", "hn_title", "hn_id", "stars_today", "stars_week", "rank_daily", "lang", "desc", "sources", "media", "demo", "homepage")
+    keep = ("repo", "score", "why", "breaking", "radio", "category_hint", "spdx", "stars", "created", "hn_points", "hn_title", "hn_id", "stars_today", "stars_week", "rank_daily", "lang", "desc", "sources", "media", "demo", "homepage")
     top = [{k: c.get(k) for k in keep if c.get(k) not in (None, "", [])} | {"age_days": round(age_days(c.get("created"), now) or 0, 1)} for c in good[:12]]
     for t in top:
         t["score"] = round(t["score"], 1)
@@ -429,6 +437,8 @@ def render_md(res):
               "| # | repo | score | licence | age | stars | HN | why it is hot | flags |", "|--|--|--|--|--|--|--|--|--|"]
     for i, c in enumerate(res.get("candidates", []), 1):
         flags = ("BREAKING: " + "; ".join(c["breaking"])) if c.get("breaking") else ""
+        if c.get("radio"):
+            flags += ("; " if flags else "") + "RADIO: can transmit, RUNBOOK 3a (authorisation sentence, no steps or settings for transmitting, SKIP if not safe)"
         lines.append(f"| {i} | {c['repo']} | {c['score']} | {c.get('spdx', '?')} | {c.get('age_days', '?')} d | {c.get('stars', 0):,} | {c.get('hn_points', '')} | {'; '.join(c.get('why', []))} | {flags} |")
     if not res.get("candidates"):
         lines.append("| - | none | | | | | | | |")

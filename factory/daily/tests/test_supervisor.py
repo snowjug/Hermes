@@ -33,6 +33,7 @@ class SupervisorTests(unittest.TestCase):
         self.env = {**os.environ, "DAILY_HOME": str(self.home), "DAILY_TMUX": f"tmux -L {self.sock}", "DAILY_TMUX_SESSION": self.session,
                     "DAILY_NO_CRON": "1", "DAILY_NO_RQ": "1", "DAILY_NO_TREND": "1", "DAILY_LAUNCH_GRACE_S": "0", "DAILY_DEAD_CONFIRM_S": "0", "DAILY_MIN_MEM_GB": "0", "DAILY_MIN_DISK_GB": "0",
                     "DAILY_DISK_TIER_A_GB": "0", "DAILY_DISK_TIER_B_GB": "0", "DAILY_DISK_TIER_C_GB": "0", "DAILY_RENDER_QUEUE_MIN_DISK_GB": "0",  # the real disk must not decide a test; the pressure tests raise these
+                    "DAILY_NO_ANALYTICS": "1",  # the analytics digest (Studio) is off unless a test turns it on with a fake studio_stats
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -624,6 +625,7 @@ class SupervisorTests(unittest.TestCase):
         self.assertRegex(text, r"## P1 \| CLAIMED r\S+ \| breaker \(alpha/breaker\)")  # appended OPEN, launched by the breaking lane in the same pass
         self.assertIn("auto: true", text)
         self.assertIn("HN 722 points", text)
+        self.assertNotIn("RADIO / SPECTRUM", text)  # an ordinary project carries no radio rule
         (run,) = self.runs()
         self.assertEqual(self.meta(run)["lane"], "breaking")
         again = self.sup(**env)
@@ -648,6 +650,17 @@ class SupervisorTests(unittest.TestCase):
         self.sup(**env)
         self.assertEqual((self.home / "daily/PRIORITY-TOPICS.md").read_text().count("## P"), 1)  # an OPEN entry already waits: nothing is added
         self.assertIn("## P1 | OPEN | Waiting", (self.home / "daily/PRIORITY-TOPICS.md").read_text())
+
+    def test_an_auto_priority_for_a_radio_project_carries_the_radio_rule(self):
+        env = self.trend_env()
+        hn = json.loads((self.home / "world/hn.json").read_text())
+        hn["hits"][0]["title"] = "Alpha Breaker: LTE on a $5 ESP32-S3, no modem chip, no SIM card"  # the breaking top candidate of the offline world now mentions LTE
+        (self.home / "world/hn.json").write_text(json.dumps(hn))
+        self.sup(**env)
+        text = (self.home / "daily/PRIORITY-TOPICS.md").read_text()
+        self.assertRegex(text, r"## P1 \| CLAIMED r\S+ \| breaker \(alpha/breaker\)")  # still launched: the builder decides, the entry carries the rule
+        self.assertIn("RADIO / SPECTRUM project (it can transmit): RUNBOOK section 3 step 3a", text)
+        self.assertIn("SKIP this entry if it cannot be framed safely", text)
 
     def test_a_dead_network_does_not_hurt_the_supervisor(self):
         out = self.sup(DAILY_NO_TREND=0, TREND_OFFLINE_DIR=self.home / "no-world", DAILY_MAX_PARALLEL=0)
@@ -902,6 +915,105 @@ class SupervisorTests(unittest.TestCase):
         self.queue_job("ep-q", "done", 50)  # the queue is empty again: only DAILY_MIN_DISK_GB (0 here) applies
         self.sup(DAILY_MAX_PARALLEL=1, DAILY_RENDER_QUEUE_MIN_DISK_GB=1e9)
         self.assertEqual(len(self.runs()), 1)
+
+    # --- analytics digest: bin/stats_digest.py once a day from 14:30 IST (08:50Z = 14:20 IST, 09:05Z = 14:35 IST), a fake studio_stats stands in for Studio
+    def analytics_env(self, mode="ok", **extra):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import test_stats_digest as D
+        stats = self.home / "fake_stats.py"
+        stats.write_text(D.FAKE)
+        con = sqlite3.connect(self.db)
+        if "video_url" not in [r[1] for r in con.execute("PRAGMA table_info(jobs)")]:
+            con.execute("ALTER TABLE jobs ADD COLUMN video_url TEXT")
+        publish = (datetime.now(timezone.utc) - timedelta(hours=30)).isoformat()  # the digest reads the real clock: 30 h public = due
+        con.execute("INSERT OR REPLACE INTO jobs (id, status, publish_at, video_url, hints_json) VALUES ('j-a', 'done', ?, 'https://youtu.be/WF1TVUDHgpE', '{}')", (publish,))
+        con.commit()
+        con.close()
+        self.digest_log = self.home / "digest-calls.log"
+        return dict(DAILY_NO_ANALYTICS=0, DAILY_MAX_PARALLEL=0, DIGEST_STATS_CMD=f"{sys.executable} {stats}", DIGEST_BUSY_WAIT_S=0, FAKE_FX=D.FX, FAKE_LOG=self.digest_log, FAKE_MODE=mode,
+                    FAKE_MAP=json.dumps({"WF1TVUDHgpE": "studio_reach_video.txt"}), **extra)
+
+    def digest_calls(self):
+        return len(self.digest_log.read_text().splitlines()) if self.digest_log.exists() else 0
+
+    def analytics_state(self):
+        return json.loads((self.home / "daily/analytics-state.json").read_text())
+
+    def test_analytics_waits_for_14_30_ist_runs_once_a_day_and_runs_again_the_next_day(self):
+        env = self.analytics_env()
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T08:50:00+00:00")  # 14:20 IST
+        self.assertEqual(self.digest_calls(), 0)
+        self.assertEqual(self.analytics_state()["state"], "waits for 14:30 IST")
+        self.assertFalse((self.home / "daily/ANALYTICS.md").exists())
+        out = self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:05:00+00:00")  # 14:35 IST
+        self.assertEqual(self.digest_calls(), 1)
+        self.assertIn('"event": "analytics"', out)
+        self.assertIn("DeskDive video", (self.home / "daily/ANALYTICS.md").read_text())
+        st = self.analytics_state()
+        self.assertEqual((st["ok"], st["date"], st["tries"]), (True, "2026-12-21", 1))
+        status = (self.home / "daily/STATUS.md").read_text()
+        self.assertIn("analytics (daily/ANALYTICS.md, read by the topic stage): refreshed Mon 21 Dec 14:35 IST: 1 read, 0 failed", status)
+        self.assertIn("errors this pass: none", status)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:15:00+00:00")  # the same IST day: nothing more
+        self.assertEqual(self.digest_calls(), 1)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T11:00:00+00:00")  # 16:30 IST: long after the retry interval, still done for today
+        self.assertEqual(self.digest_calls(), 1)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-22T09:05:00+00:00")  # the next IST day, 14:35: the supervisor runs the digest again (the piece is still inside the digest's 24-48 h window)
+        self.assertEqual(self.digest_calls(), 2)
+        self.assertEqual(self.analytics_state()["date"], "2026-12-22")
+        self.assertEqual(len(self.pressure_events("analytics")), 2)
+
+    def test_analytics_is_postponed_while_a_run_uploads_and_runs_when_it_is_over(self):
+        env = self.analytics_env()
+        self.sup(DAILY_MAX_PARALLEL=1, DAILY_NO_ANALYTICS=1)
+        (run,) = self.runs()
+        for stage in ("upload", "verify"):
+            self.age_run(run, 1, stage)
+            self.sup(**{**env, "DAILY_MAX_PARALLEL": 1}, DAILY_FAKE_NOW="2026-12-21T09:05:00+00:00")
+            self.assertEqual(self.digest_calls(), 0, stage)
+            self.assertIn(f"postponed: {run} is uploading", self.analytics_state()["state"])
+        self.assertEqual(len(self.pressure_events("analytics_postponed")), 1)  # said once, not every ten minutes
+        self.age_run(run, 1, "metadata")
+        self.sup(**{**env, "DAILY_MAX_PARALLEL": 1}, DAILY_FAKE_NOW="2026-12-21T09:15:00+00:00")
+        self.assertEqual(self.digest_calls(), 1)
+        self.assertTrue(self.analytics_state()["ok"])
+
+    def test_analytics_retries_a_busy_robot_after_20_minutes_and_gives_up_after_the_limit(self):
+        env = self.analytics_env("busy", DAILY_ANALYTICS_MAX_TRIES=2)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:05:00+00:00")
+        self.assertEqual((self.digest_calls(), self.analytics_state()["tries"]), (1, 1))
+        self.assertIn("the robot is busy", self.analytics_state()["state"])
+        self.assertFalse((self.home / "daily/ANALYTICS.md").exists())
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:15:00+00:00")  # 10 minutes later: too early for another try
+        self.assertEqual(self.digest_calls(), 1)
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T09:30:00+00:00")  # 25 minutes later
+        self.assertEqual((self.digest_calls(), self.analytics_state()["tries"]), (2, 2))
+        self.sup(**env, DAILY_FAKE_NOW="2026-12-21T10:00:00+00:00")  # the limit is reached
+        self.assertEqual(self.digest_calls(), 2)
+        self.assertIn("gave up for today after 2 tries", self.analytics_state()["state"])
+        self.sup(**{**env, "FAKE_MODE": "ok"}, DAILY_FAKE_NOW="2026-12-22T09:05:00+00:00")  # tomorrow it tries again, and now the robot is free
+        self.assertTrue(self.analytics_state()["ok"])
+        self.assertTrue((self.home / "daily/ANALYTICS.md").exists())
+
+    def test_analytics_respects_its_switches_and_a_lost_login_but_not_pause(self):
+        env = self.analytics_env()
+        late = dict(DAILY_FAKE_NOW="2026-12-21T09:05:00+00:00")
+        self.sup(**{**env, "DAILY_NO_ANALYTICS": 1}, **late)  # the environment switch (what the test base uses) works like the file
+        self.assertEqual(self.digest_calls(), 0)
+        (self.home / "daily/NO-ANALYTICS").write_text("")
+        self.sup(**env, **late)
+        self.assertEqual(self.digest_calls(), 0)
+        self.assertIn("analytics (daily/ANALYTICS.md, read by the topic stage): switched off", (self.home / "daily/STATUS.md").read_text())
+        self.assertIn("kill switches set: NO-ANALYTICS", (self.home / "daily/STATUS.md").read_text())
+        (self.home / "daily/NO-ANALYTICS").unlink()
+        (self.home / "Hermes/yt-automation/NEEDS_LOGIN").write_text("")
+        self.sup(**env, **late)
+        self.assertEqual(self.digest_calls(), 0)
+        self.assertIn("blocked: NEEDS_LOGIN", self.analytics_state()["state"])
+        (self.home / "Hermes/yt-automation/NEEDS_LOGIN").unlink()
+        (self.home / "daily/PAUSE").write_text("")  # PAUSE only stops new builders; reading numbers is harmless
+        self.sup(**env, **late)
+        self.assertEqual(self.digest_calls(), 1)
 
 
 if __name__ == "__main__":

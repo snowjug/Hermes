@@ -39,7 +39,11 @@ echo
 age="no scan yet"
 [ -f "$D/trends.json" ] && age="scan $(( ($(date +%s) - $(stat -c %Y "$D/trends.json")) / 60 )) min ago, every 3 h"
 echo "HOT NOW: top 3 of daily/TRENDS.md ($age)"
-awk -F'|' '/^\| [0-9]+ \|/ && $2+0 <= 3 { for (i = 3; i <= 10; i++) gsub(/^ +| +$/, "", $i); printf "  #%d %-34s score %-5s HN %-5s stars %-8s %s\n", $2, $3, $4, ($8 == "" ? "-" : $8), $7, ($10 ~ /BREAKING/ ? "BREAKING" : "") }' "$D/TRENDS.md" 2>/dev/null
+awk -F'|' '/^\| [0-9]+ \|/ && $2+0 <= 3 { for (i = 3; i <= 10; i++) gsub(/^ +| +$/, "", $i); printf "  #%d %-34s score %-5s HN %-5s stars %-8s %s%s\n", $2, $3, $4, ($8 == "" ? "-" : $8), $7, ($10 ~ /BREAKING/ ? "BREAKING " : ""), ($10 ~ /RADIO/ ? "RADIO (RUNBOOK 3a)" : "") }' "$D/TRENDS.md" 2>/dev/null
+echo
+an="not read yet"
+[ -f "$D/analytics-state.json" ] && an="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state", "?"))' "$D/analytics-state.json" 2>/dev/null | cut -c1-110)"
+echo "ANALYTICS (daily/ANALYTICS.md, read by the topic stage; refreshed daily from 14:30 IST): $an"
 echo
 echo "NEXT SLOTS AND WHO HOLDS THEM"
 python3 "$HOME/hermes-run/bin/next_pair_slots.py" --table 5 2>/dev/null | grep -v "(past)" | cut -c1-120

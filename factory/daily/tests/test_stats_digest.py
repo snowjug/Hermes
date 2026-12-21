@@ -1,0 +1,265 @@
+"""Tests for bin/stats_digest.py: the parser on three REAL Studio Reach captures (fixtures/studio_reach_*.txt, third-party video titles removed), the 24-48 h window, an end-to-end run
+against a fake studio_stats command in a sandbox DAILY_HOME, and the failure paths (robot busy, signed out, Studio's page changed). Studio itself is never contacted.
+  python3 -m unittest discover -s ~/hermes-run/daily/tests -v"""
+import importlib.util, json, os, subprocess, sys, tempfile, time, unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BIN = HERE.parents[1] / "bin"
+FX = HERE / "fixtures"
+DIGEST = Path(os.environ.get("DAILY_TEST_DIGEST") or (BIN / "stats_digest.py"))  # DAILY_TEST_DIGEST: test a working copy (or a deliberately broken one) instead of the live file
+NOW = datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc)  # Mon 21 Dec 14:30 IST
+
+FAKE = '''
+import json, os, sys
+from pathlib import Path
+fx, mode = Path(os.environ["FAKE_FX"]), os.environ.get("FAKE_MODE", "ok")
+if os.environ.get("FAKE_LOG"):
+    open(os.environ["FAKE_LOG"], "a").write(" ".join(sys.argv[1:]) + "\\n")
+if mode == "busy":
+    sys.exit("the robot (tick or verifier) is running: try again in a minute")
+files = json.loads(os.environ.get("FAKE_MAP", "{}"))
+for vid in sys.argv[1:]:
+    if mode == "signedout":
+        print(json.dumps({"video": vid, "text": None, "error": "NeedsLogin: YouTube is signed out in the automation profile; run `ytauto login`"}))
+    elif mode == "garbage" or vid in json.loads(os.environ.get("FAKE_GARBAGE", "[]")):
+        print(json.dumps({"video": vid, "text": "Video analytics | Skip navigation | Something else entirely", "error": None}))
+    elif vid in json.loads(os.environ.get("FAKE_ERRORS", "[]")):
+        print(json.dumps({"video": vid, "text": None, "error": "TimeoutError: page took too long"}))
+    else:
+        print(json.dumps({"video": vid, "text": (fx / files.get(vid, "studio_reach_lowreach.txt")).read_text().strip(), "error": None}))
+'''
+
+
+def load_digest():
+    spec = importlib.util.spec_from_file_location("stats_digest_under_test", DIGEST)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class ParserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.S = load_digest()
+
+    def read(self, name):
+        return self.S.parse_reach((FX / name).read_text())
+
+    def test_a_video_with_reach_is_read_exactly_as_studio_shows_it(self):
+        p = self.read("studio_reach_video.txt")
+        self.assertEqual((p["ok"], p["kind"], p["duration"]), (True, "video", "1:35"))
+        self.assertEqual((p["impressions"], p["ctr"], p["views"], p["unique_viewers"], p["avd"]), (8900, 4.9, 1300, 248, "0:47"))  # the first card, not the 2.9 % of the funnel below it
+        self.assertEqual(p["title"], "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop")
+        self.assertEqual(p["sources"][0], ["YouTube search", 85.4])
+        self.assertEqual(p["search_share"], 85.4)
+        self.assertEqual(p["search_terms"][0], ["deskdive", 59.9])
+        self.assertEqual(len(p["search_terms"]), 5)  # and the list stops at the next block ("Playlists featuring this video")
+
+    def test_a_short_has_views_and_sources_but_no_impressions(self):
+        p = self.read("studio_reach_short.txt")
+        self.assertEqual((p["ok"], p["kind"], p["impressions"], p["ctr"], p["views"], p["unique_viewers"]), (True, "short", None, None, 468, 109))
+        self.assertEqual(p["sources"][0], ["Shorts feed", 68.0])
+        self.assertEqual(p["search_share"], 18.0)
+
+    def test_little_data_gives_empty_lists_and_not_made_up_numbers(self):
+        p = self.read("studio_reach_lowreach.txt")
+        self.assertEqual((p["impressions"], p["ctr"], p["views"], p["unique_viewers"]), (110, 0.9, 4, 0))
+        self.assertEqual((p["search_share"], p["search_terms"], p["search_total"]), (75.0, [], None))  # "Not enough data" for the search terms
+
+    def test_a_page_that_is_not_the_reach_tab_is_not_ok(self):
+        for text in ("", None, "Video analytics | Skip navigation | Sign in to continue", "Views | not a number | Unique viewers"):
+            p = self.S.parse_reach(text)
+            self.assertFalse(p["ok"], text)
+            self.assertEqual((p["views"], p["impressions"], p["sources"], p["search_terms"]), (None, None, None, None))
+
+    def test_numbers_and_numeric_search_terms(self):
+        S = self.S
+        self.assertEqual([S.num(x) for x in ("8.9K", "1,234", "670", "1.2M", "0")], [8900, 1234, 670, 1_200_000, 0])
+        self.assertEqual([S.num(x) for x in ("1:35", "19 Dec 2026, 20:00", "4.9%", "", None)], [None] * 5)
+        text = ("Your video | T | Views | 10 | How viewers found this video | ‎⁨Views⁩ • ⁨Since published⁩ | YouTube search | 60.0% | Other | 40.0% | YouTube search terms | ‎⁨Views⁩ • ⁨Since published⁩ | "
+                "Total traffic share | 60.0% | 2048 | 30.0% | 3d | 10.0% | Playlists featuring this video | ‎⁨Views⁩ • ⁨Since published⁩ | Not enough data")
+        p = S.parse_reach(text)
+        self.assertEqual(p["search_terms"], [["2048", 30.0], ["3d", 10.0]])  # a search term may be a number
+        self.assertEqual(p["sources"], [["YouTube search", 60.0], ["Other", 40.0]])
+
+
+class DigestTests(unittest.TestCase):
+    def setUp(self):
+        import sqlite3
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        self.yt, self.daily, self.kit = self.home / "Hermes/yt-automation", self.home / "daily", self.home / "Hermes/Motion_as_kit"
+        for d in (self.yt / "work", self.daily / "runs", self.kit / "episodes"):
+            d.mkdir(parents=True)
+        con = sqlite3.connect(self.yt / "state.db")
+        con.execute("CREATE TABLE jobs (id TEXT PRIMARY KEY, source_name TEXT NOT NULL DEFAULT 'final.mp4', video_path TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, publish_at TEXT, "
+                    "hints_json TEXT NOT NULL DEFAULT '{}', approved INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at TEXT, last_error TEXT, video_url TEXT, "
+                    "created_at TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')")
+        self.con = con
+        (self.home / "fake_stats.py").write_text(FAKE)
+        self.log = self.home / "fake.log"
+        self.env = {**os.environ, "DAILY_HOME": str(self.home), "DIGEST_STATS_CMD": f"{sys.executable} {self.home / 'fake_stats.py'}", "DIGEST_BUSY_WAIT_S": "0", "FAKE_FX": str(FX),
+                    "FAKE_LOG": str(self.log), "FAKE_MAP": json.dumps({"WF1TVUDHgpE": "studio_reach_video.txt", "EUnqUbk78wI": "studio_reach_short.txt", "CCCCCCCCCCC": "studio_reach_short.txt"})}
+
+    def tearDown(self):
+        self.con.close()
+        self.tmp.cleanup()
+
+    def job(self, jid, vid, hours_ago, title=None, status="done", short_url=False):
+        at = (NOW - timedelta(hours=hours_ago)).isoformat()
+        url = f"https://{'youtube.com/shorts' if short_url else 'youtu.be'}/{vid}"
+        self.con.execute("INSERT INTO jobs (id, status, publish_at, video_url) VALUES (?,?,?,?)", (jid, status, at, url))
+        self.con.commit()
+        if title:
+            (self.yt / "work" / jid).mkdir(parents=True, exist_ok=True)
+            (self.yt / "work" / jid / "metadata.json").write_text(json.dumps({"title": title}))
+
+    def topics(self, *lines):
+        (self.daily / "topics.jsonl").write_text("".join(json.dumps(l) + "\n" for l in lines))
+
+    def digest(self, *args, **env):
+        r = subprocess.run([sys.executable, str(DIGEST), "--now", NOW.isoformat(), *args], capture_output=True, text=True, env={**self.env, **{k: str(v) for k, v in env.items()}}, timeout=120)
+        return r
+
+    def store(self):
+        return json.loads((self.daily / "analytics.json").read_text())["pieces"]
+
+    def report(self):
+        return (self.daily / "ANALYTICS.md").read_text()
+
+    def calls(self):
+        return self.log.read_text().split() if self.log.exists() else []
+
+    def world(self):
+        """a batch video + its Short (seeded titles), a factory pair of run r1 (trend lane), and pieces that must NOT be read"""
+        T1, T2 = "DeskDive: The Free 17 MB AI Agent That Controls Your Desktop", "DeskDive's Departure Board: Four Steps, One Is Delayed (Free App)"
+        norm = lambda s: "".join(c for c in s.lower() if c.isalnum())
+        self.job("j-dd", "WF1TVUDHgpE", 41, T1)
+        self.job("j-dds", "EUnqUbk78wI", 39, T2, short_url=True)
+        self.job("j-f1", "AAAAAAAAAAA", 30, "Gizmo: A Free Tool That Does Things")
+        self.job("j-f1s", "CCCCCCCCCCC", 28, "Gizmo: One Thing, Fast")
+        self.job("j-fresh", "DDDDDDDDDDD", 5, "Fresh")  # not 24 h public yet
+        self.job("j-future", "EEEEEEEEEEE", -10, "Scheduled")  # not public at all
+        self.job("j-ancient", "FFFFFFFFFFF", 200, "Ancient")  # far too old and never read
+        self.job("j-failed", "GGGGGGGGGGG", 30, "Failed upload", status="failed")
+        self.topics({"op": "seed", "id": "seed:deskdive", "name": "DeskDive", "titles_norm": [norm(T1), norm(T2)]},
+                    {"op": "claim", "run": "r1", "name": "Gizmo", "lane": "trend", "format": "race"}, {"op": "format", "run": "r1", "format": "other"},  # the later format op wins
+                    {"op": "publish", "run": "r1", "video_url": "https://youtu.be/AAAAAAAAAAA", "short_url": "https://youtube.com/shorts/CCCCCCCCCCC"})
+        (self.daily / "runs/r1").mkdir()
+        (self.daily / "runs/r1/STATUS.json").write_text(json.dumps({"stage": "done", "episodes": ["2026-12-20-gizmo", "2026-12-20-gizmo-short"]}))
+        (self.kit / "episodes/2026-12-20-gizmo/publish").mkdir(parents=True)
+        (self.kit / "episodes/2026-12-20-gizmo/publish/format.json").write_text(json.dumps({"format": "transformation"}))  # the piece's own format beats the claim's
+
+    def test_the_pieces_that_are_24_to_48_hours_public_are_read_and_written_up(self):
+        self.world()
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1])["measured"], 4)
+        self.assertEqual(sorted(self.store()), ["AAAAAAAAAAA", "CCCCCCCCCCC", "EUnqUbk78wI", "WF1TVUDHgpE"])
+        self.assertEqual(sorted(self.calls()), sorted(["AAAAAAAAAAA", "CCCCCCCCCCC", "EUnqUbk78wI", "WF1TVUDHgpE"]))  # nothing fresh, scheduled, ancient or failed was asked for
+        md = self.report()
+        row = lambda piece: next(l for l in md.splitlines() if l.startswith("| ") and f"| {piece} |" in l)
+        self.assertIn("| batch | - | 8.9K | 4.9% | 1.3K | 85.4% | deskdive (59.9%) | YouTube search 85.4% |", row("DeskDive video"))
+        self.assertIn("| batch | - | - | - | 468 | 18.0% | deskdive (43.5%) | Shorts feed 68% |", row("DeskDive Short"))
+        self.assertIn("| trend | transformation | 110 | 0.9% | 4 |", row("Gizmo video"))  # lane from the claim, format from the episode's publish/format.json
+        self.assertIn("| trend | other |", row("Gizmo Short"))  # the Short has no format.json: the claim's format
+        for gone in ("Fresh", "Scheduled", "Ancient", "Failed upload"):
+            self.assertNotIn(gone, md)
+        self.assertIn("videos read: 2; median impressions 4.5K", md)  # median of 8.9K and 110
+        self.assertIn("the top YouTube search term is the tool's own name in 1 of 1 videos", md)
+        self.assertIn("Shorts read: 2; median views 468; main source: Shorts feed in 2", md)
+        self.assertIn("lane batch (1)", md)
+        self.assertIn("lane trend (1)", md)
+        self.assertIn("BEFORE you choose a topic", md)
+
+    def test_a_second_run_updates_in_place_and_a_failed_reading_never_replaces_a_good_one(self):
+        self.world()
+        self.digest()
+        first = self.store()["WF1TVUDHgpE"]
+        r = self.digest("--json", FAKE_ERRORS=json.dumps(["WF1TVUDHgpE"]), FAKE_GARBAGE=json.dumps(["AAAAAAAAAAA"]))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        summary = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertEqual((summary["measured"], summary["failed"], summary["pieces"]), (2, 2, 4))  # still one record per video id
+        self.assertEqual(self.store()["WF1TVUDHgpE"], first)  # the error did not touch the good reading
+        self.assertTrue(self.store()["AAAAAAAAAAA"]["ok"])  # nor did the garbage page
+        self.assertEqual(self.report().count("| DeskDive video |"), 1)
+
+    def test_a_piece_without_a_work_copy_or_a_run_is_named_from_studio_and_a_missed_day_is_caught_up(self):
+        self.job("j-old", "BBBBBBBBBBB", 60)  # 60 h: past the 24-48 h window, never read, no metadata.json left
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = self.store()["BBBBBBBBBBB"]
+        self.assertEqual((rec["name"], rec["lane"], rec["age_h"]), ("Liquid Glass UI", "batch", 60.0))  # the name comes from the title Studio showed
+        self.digest()
+        self.assertEqual(self.calls(), ["BBBBBBBBBBB"])  # read once: a piece with a good reading is not read again when it is out of the window
+
+    def test_a_dry_run_lists_and_changes_nothing(self):
+        self.world()
+        r = self.digest("--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("would read WF1TVUDHgpE  DeskDive video  lane batch", r.stdout)
+        self.assertNotIn("Fresh", r.stdout)
+        self.assertFalse((self.daily / "analytics.json").exists() or (self.daily / "ANALYTICS.md").exists())
+        self.assertEqual(self.calls(), [])
+
+    def test_ids_reads_exactly_those_whatever_their_age(self):
+        self.world()
+        self.digest("--ids", "FFFFFFFFFFF")
+        self.assertEqual(self.calls(), ["FFFFFFFFFFF"])
+        self.assertEqual(list(self.store()), ["FFFFFFFFFFF"])
+
+    def test_a_busy_robot_leaves_everything_as_it_was_and_says_so_with_exit_3(self):
+        self.world()
+        self.digest()
+        before = (self.report(), (self.daily / "analytics.json").read_text())
+        r = self.digest("--json", FAKE_MODE="busy")
+        self.assertEqual(r.returncode, 3)
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1])["status"], "busy")
+        self.assertEqual((self.report(), (self.daily / "analytics.json").read_text()), before)
+
+    def test_signed_out_youtube_is_exit_4_and_no_failure_records_are_kept(self):
+        self.world()
+        r = self.digest("--json", FAKE_MODE="signedout")
+        self.assertEqual(r.returncode, 4)
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1])["status"], "needs_login")
+        self.assertEqual(self.store(), {})  # nothing to retry from: the pieces simply stay due
+        self.assertEqual(json.loads((self.daily / "analytics.json").read_text())["last_run"]["status"], "needs_login")
+        ok = self.digest("--json")  # after the owner signed in
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(len(self.store()), 4)
+
+    def test_a_page_that_changed_is_reported_as_not_read_with_exit_2(self):
+        self.world()
+        r = self.digest("--json", FAKE_MODE="garbage")
+        self.assertEqual(r.returncode, 2)
+        recs = self.store()
+        self.assertEqual({v["ok"] for v in recs.values()}, {False})
+        self.assertIn("Skip navigation", recs["WF1TVUDHgpE"]["raw"])  # the raw text is kept to see what changed
+        md = self.report()
+        self.assertIn("not read:", md)
+        self.assertIn("## Not readable yet (4)", md)
+
+    def test_a_timeout_kills_the_whole_process_group_not_only_the_wrapper(self):
+        S = load_digest()
+        pidfile = self.home / "child.pid"
+        t0 = time.time()
+        rc, _out, _err, timed_out = S.run_group(["bash", "-c", f"sleep 300 & echo $! > {pidfile}; wait"], timeout=3)  # generous: the machine can be loaded when this runs
+        self.assertTrue(timed_out)
+        self.assertLess(time.time() - t0, 30)
+        for _ in range(50):
+            if pidfile.exists() and pidfile.read_text().strip():
+                break
+            time.sleep(0.1)
+        pid = int(pidfile.read_text())
+        for _ in range(50):  # the orphaned sleep is reaped by init a moment after the kill
+            if not Path(f"/proc/{pid}").exists() or "Z" in Path(f"/proc/{pid}/stat").read_text().split(") ")[-1][:2]:
+                break
+            time.sleep(0.1)
+        else:
+            self.fail("the child of the wrapper is still running")
+
+
+if __name__ == "__main__":
+    unittest.main()

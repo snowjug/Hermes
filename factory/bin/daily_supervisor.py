@@ -11,11 +11,15 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
   f. launch: taken_pairs_ahead + running < TARGET(6) and running < MAX_PARALLEL(2), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
   g. housekeeping of old episodes and ytauto work copies (disk-pressure tiers: free < 25 GB = A: transcripts of finished runs after 6 h, scratch* of DONE runs, pieces public for 6 h; < 15 GB = B: also pieces
-     that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).   h. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+     that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).
+  h. analytics: once a day from 14:30 IST, when no run is uploading and the robot is signed in, bin/stats_digest.py reads the Studio Reach numbers of the pieces that are 24-48 h public and
+     rewrites daily/ANALYTICS.md (the topic stage reads it); state in daily/analytics-state.json, up to 8 tries a day 20 min apart, kill switch daily/NO-ANALYTICS.
+  i. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
-DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB.
+DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
+DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
 """
 import argparse, fcntl, json, os, re, shlex, shutil, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
@@ -73,6 +77,10 @@ LOW_MEM_IDLE_MIN = float(os.environ.get("DAILY_LOW_MEM_IDLE_MIN", 10))  # ... th
 TREND_EVERY_H = float(os.environ.get("DAILY_TREND_EVERY_H", 3))  # bin/trend_scan.py runs this often (the first time right away)
 TREND_TIMEOUT_S = int(os.environ.get("DAILY_TREND_TIMEOUT_S", 90))
 TREND_MAX_AGE_H = float(os.environ.get("DAILY_TREND_MAX_AGE_H", 6))  # an auto-priority is only derived from a scan at most this old
+ANALYTICS_AT = os.environ.get("DAILY_ANALYTICS_AT", "14:30")  # IST: from this time of day the analytics digest (bin/stats_digest.py) is refreshed once a day
+ANALYTICS_RETRY_MIN = float(os.environ.get("DAILY_ANALYTICS_RETRY_MIN", 20))  # a try that did not finish the job (robot busy, error) is repeated after this many minutes
+ANALYTICS_MAX_TRIES = int(os.environ.get("DAILY_ANALYTICS_MAX_TRIES", 8))  # per day
+ANALYTICS_TIMEOUT_S = int(os.environ.get("DAILY_ANALYTICS_TIMEOUT_S", 480))  # the digest has its own, shorter budget (420 s): this is only the backstop
 UPLOAD_STAGES = {"upload", "verify", "commit", "done"}
 sys.path.insert(0, str(BIN))
 try:
@@ -92,6 +100,12 @@ ERRORS = []
 
 # ---- small helpers ----------------------------------------------------------------------------------------------------------------
 def now_utc() -> datetime:
+    fake = os.environ.get("DAILY_FAKE_NOW")  # tests only: an ISO time that replaces the clock (the cron environment never sets it)
+    if fake:
+        try:
+            return datetime.fromisoformat(fake.replace("Z", "+00:00")).astimezone(UTC)
+        except ValueError:
+            pass
     return datetime.now(UTC)
 
 
@@ -793,11 +807,15 @@ def auto_priority(runs):
         log_event("would_auto_priority", repo=top["repo"], breaking=top.get("breaking"))
         return None
     name = top["repo"].split("/")[-1]
+    notes = [f"why now: {'; '.join(top.get('why') or [])}", f"breaking thresholds met: {'; '.join(top['breaking'])}",
+             f"licence {top.get('spdx')}; score {top.get('score')}; hint: {top.get('desc', '')[:160]}",
+             "deadline: uploaded and verified within 14 h of the launch (hard time-box); the builder re-verifies every fact from primary sources (addendum section 7), applies every refusal rule and may SKIP this entry",
+             "format: the builder may use transformation when the tool allows a FAIR before/after (addendum section 5); otherwise 'why is everyone talking about it'"]
+    if top.get("radio"):
+        notes.append("RADIO / SPECTRUM project (it can transmit): RUNBOOK section 3 step 3a and addendum section 7 apply: say plainly that transmitting on licensed spectrum needs authorisation, "
+                     "give no steps or settings for transmitting, stay with what the README says; SKIP this entry if it cannot be framed safely")
     eid = PRIO.add(name=f"{name} ({top['repo']})", repo=top["repo"], category=top.get("category_hint") or "TBD", fmt="other", source=f"AUTO trend_scan of {d.get('generated_utc')} UTC",
-                   auto=True, notes=[f"why now: {'; '.join(top.get('why') or [])}", f"breaking thresholds met: {'; '.join(top['breaking'])}",
-                                     f"licence {top.get('spdx')}; score {top.get('score')}; hint: {top.get('desc', '')[:160]}",
-                                     "deadline: uploaded and verified within 14 h of the launch (hard time-box); the builder re-verifies every fact from primary sources (addendum section 7), applies every refusal rule and may SKIP this entry",
-                                     "format: the builder may use transformation when the tool allows a FAIR before/after (addendum section 5); otherwise 'why is everyone talking about it'"])
+                   auto=True, notes=notes)
     log_event("auto_priority", entry=eid, repo=top["repo"], breaking=top["breaking"], score=top.get("score"))
     return eid
 
@@ -1157,6 +1175,77 @@ def housekeeping():
     return out
 
 
+# ---- analytics digest (bin/stats_digest.py) ------------------------------------------------------------------------------------------
+@guarded("analytics")
+def analytics_phase(g, runs):
+    """Once a day, from ANALYTICS_AT (14:30 IST) on, run bin/stats_digest.py: it reads the Studio Reach tab of every piece that is 24-48 h public (read-only, with the robot's lock) and rewrites
+    daily/ANALYTICS.md, which the topic stage of the builders reads. Not while a run is uploading or verifying (the browser and the lock are theirs: the run's stage is in UPLOAD_STAGES), not while the
+    YouTube sign-in is gone (NEEDS_LOGIN) and not under STOP. A try that does not finish the job (robot busy, an error) is repeated after ANALYTICS_RETRY_MIN minutes, at most ANALYTICS_MAX_TRIES a
+    day. DAILY_NO_ANALYTICS=1 or the file daily/NO-ANALYTICS switch it off. State (also shown in STATUS.md): daily/analytics-state.json {date (IST), tries, ok, state, last_try, last_ok}."""
+    if os.environ.get("DAILY_NO_ANALYTICS") == "1" or (DAILY / "NO-ANALYTICS").exists():
+        return None
+    now = now_utc()
+    now_ist = now.astimezone(IST)
+    sp = DAILY / "analytics-state.json"
+    st = read_json(sp, {}) or {}
+    if st.get("date") != now_ist.date().isoformat():
+        st = {"date": now_ist.date().isoformat(), "tries": 0, "ok": False, "last_ok": st.get("last_ok")}
+    try:
+        hh, mm = (int(x) for x in ANALYTICS_AT.split(":"))
+    except ValueError:
+        hh, mm = 14, 30
+
+    def save(state):
+        st.update(state=state, checked=iso(now))
+        if not DRY:
+            write_json(sp, st)
+        return st
+
+    if st.get("ok"):
+        return st
+    if now_ist < now_ist.replace(hour=hh, minute=mm, second=0, microsecond=0):
+        return save(f"waits for {ANALYTICS_AT} IST")
+    if g["needs_login"] or g["stop"]:
+        return save("blocked: " + ("NEEDS_LOGIN (the owner signs in to Studio)" if g["needs_login"] else "STOP"))
+    uploading = [r["id"] for r in runs if not (r["done"] or r["failed"]) and str(r["status"].get("stage") or "") in UPLOAD_STAGES]
+    if uploading:
+        state = f"postponed: {', '.join(uploading)} is uploading"
+        if st.get("state") != state:
+            log_event("analytics_postponed", runs=uploading)
+        return save(state)
+    if st["tries"] >= ANALYTICS_MAX_TRIES:
+        return save(f"gave up for today after {st['tries']} tries ({st.get('state')})")
+    last = parse_iso(st.get("last_try"))
+    if last and (now - last) < timedelta(minutes=ANALYTICS_RETRY_MIN):
+        return st  # the message of the last try stays
+    if DRY:
+        log_event("would_analytics", tries=st["tries"])
+        return st
+    st["tries"] += 1
+    st["last_try"] = iso(now)
+    t0 = time.time()
+    rc, out = sh([PY, str(BIN / "stats_digest.py"), "--json"], timeout=ANALYTICS_TIMEOUT_S)
+    res = {}
+    for line in reversed(out.strip().splitlines()):  # the digest's summary is its last JSON line (sh() appends stderr after stdout)
+        if line.startswith("{"):
+            try:
+                res = json.loads(line)
+                break
+            except ValueError:
+                continue
+    if rc == 0 and res.get("status") in ("ok", "nothing_due"):
+        st["ok"], st["last_ok"] = True, iso(now)
+        state = f"refreshed {ist(now)} IST: {res.get('measured', 0)} read, {res.get('failed', 0)} failed, {res.get('pieces', 0)} pieces on file"
+    elif rc == 3:
+        state = f"try {st['tries']}: the robot is busy, again in {ANALYTICS_RETRY_MIN:g} min"
+    elif rc == 4:
+        state = f"try {st['tries']}: YouTube is signed out (the robot's tick raises NEEDS_LOGIN; the owner signs in)"
+    else:
+        state = f"try {st['tries']} failed (rc {rc}): {str(res.get('note') or out.strip()[-160:])[:160]}"
+    log_event("analytics", rc=rc, tries=st["tries"], secs=round(time.time() - t0, 1), **{k: res[k] for k in ("status", "due", "measured", "failed", "pieces", "note") if k in res})
+    return save(state)
+
+
 OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
 OWNER_SKIP = re.compile(r"(none|n/a|nothing|no)\b", re.I)
 
@@ -1295,9 +1384,13 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if q:
         lines.append(f"- quotas: claims by lane in the last 24 h {q.get('claims_by_lane_last_24h')}, last 4 videos by format {q.get('last4_videos_by_format')}; the next builder owes "
                      f"{'a TREND topic' if q.get('need_trend') else 'no trend topic'} and {'a TRANSFORMATION video' if q.get('need_transformation') else 'no transformation video'}")
-    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO") if (DAILY / n).exists()]
+    switches = [n for n in ("PAUSE", "STOP", "NO-BUMP", "NO-TREND-AUTO", "NO-ANALYTICS") if (DAILY / n).exists()]
     if switches:
         lines.append(f"- kill switches set: {', '.join(switches)}")
+    ast = read_json(DAILY / "analytics-state.json", {}) or {}
+    last_ok = parse_iso(ast.get("last_ok"))
+    lines.append(f"- analytics (daily/ANALYTICS.md, read by the topic stage): " + ("switched off" if os.environ.get("DAILY_NO_ANALYTICS") == "1" or (DAILY / "NO-ANALYTICS").exists() else ast.get("state") or "not run yet")
+                 + f"; refreshed daily from {ANALYTICS_AT} IST when no run is uploading; last good refresh {ist(last_ok) + ' IST' if last_ok else 'never'}")
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))
@@ -1385,6 +1478,7 @@ def main():
                 alerts = fresh
                 write_alerts(alerts)
         hk.pop("disk_top", None)  # it is in daily/disk-top.json and ALERT.md; the status line stays short
+    analytics_phase(g, runs)  # after the launch decisions and housekeeping: a slow digest never delays a builder; its state is in daily/analytics-state.json
     todo = owner_todo(runs)
     write_status(g, runs, services, rw, plan, alerts, hk, windows, proc_table(), todo, blocked)
     return 0

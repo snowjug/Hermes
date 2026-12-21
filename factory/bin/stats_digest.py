@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""stats_digest.py [--min-h 24] [--max-h 48] [--late-h 96] [--max-pieces 12] [--ids ID[,ID..]] [--dry-run] [--json] [--now ISO]
+
+The channel's ANALYTICS DIGEST (owner assistant order, Mon 21 Dec 2026 13:30 IST): what the pieces really did in their first 24-48 hours, so that the topic stage of the next
+builder chooses with numbers. Read-only on YouTube: the only thing that touches Studio is bin/studio_stats.py (the robot's signed-in profile, the same lock as the tick and the verifier).
+
+  1. every ytauto job that is `done`, has a video URL and went public --min-h .. --max-h hours ago is a piece to read; so that a skipped day does not lose a piece, an older one up to
+     --late-h hours is read too when it has no reading yet;
+  2. studio_stats.py prints the visible text of each video's Reach tab ("since published"); parse_reach() turns it into impressions, click-through rate, views, unique viewers, the
+     traffic sources (with the YouTube search share) and the YouTube search terms. A Short has no impressions or CTR in Studio: its numbers are views and the sources;
+  3. the readings are merged into daily/analytics.json (one record per video id, kept 30 days; a good reading is never replaced by a failed one) and daily/ANALYTICS.md is rewritten:
+     piece, lane, format, impressions, CTR, views, search share, top search term, main source, plus a few computed lines. A piece is read once, 24-48 h after it went public, so the
+     rows are comparable with each other.
+Lane and format: the claim of the run that made the piece (daily/topics.jsonl) and the episode's publish/format.json; pieces made before the daily factory (the first batch) are lane "batch".
+
+The supervisor calls it once a day at 14:30 IST when no run is uploading (RUNBOOK section 3 tells the topic stage to read ANALYTICS.md). By hand:  python3 ~/hermes-run/bin/stats_digest.py
+Exit: 0 fine (also when nothing was due), 2 every reading failed, 3 the robot was busy (try again later), 4 YouTube is signed out (the owner signs in; nothing was changed).
+--json prints one summary line (the supervisor reads it).  --dry-run lists what would be read and changes nothing.  --ids reads exactly these video ids (any age).
+Environment: DAILY_HOME (default ~/hermes-run); DIGEST_STATS_CMD replaces the studio_stats command (the tests use a fake); DIGEST_BUSY_WAIT_S (default 90): how long to wait for the robot.
+"""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import shlex
+import signal
+import sqlite3
+import statistics
+import subprocess
+import sys
+import time
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
+BIN = Path(__file__).resolve().parent
+DAILY = HOME / "daily"
+KIT = HOME / "Hermes/Motion_as_kit"
+YT = HOME / "Hermes/yt-automation"
+STORE = DAILY / "analytics.json"
+REPORT = DAILY / "ANALYTICS.md"
+IST = ZoneInfo("Asia/Kolkata")
+UTC = timezone.utc
+KEEP_DAYS = 30
+LANES = ("breaking", "trend", "evergreen", "batch")
+
+LESSON = ("**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK "
+          "beats an evergreen one, the title starts with the exact tool name people type into search, and a trend loses value every day it waits. Studio shows no impressions for a Short: "
+          "judge it by its views and by where they came from (Shorts feed or search).")
+
+
+# ---- parsing the Reach tab text -----------------------------------------------------------------------------------------------------
+NUM = re.compile(r"^([0-9][0-9,]*(?:\.[0-9]+)?)\s*([KMB])?$", re.I)
+PCT = re.compile(r"^([0-9]+(?:\.[0-9]+)?)\s*%$")
+DUR = re.compile(r"^\d{1,2}:\d{2}(?::\d{2})?$")
+MULT = {"K": 1e3, "M": 1e6, "B": 1e9}
+
+
+def num(tok):
+    """'8.9K' -> 8900, '1,234' -> 1234, '670' -> 670; anything else None"""
+    m = NUM.match((tok or "").strip())
+    if not m:
+        return None
+    return int(round(float(m.group(1).replace(",", "")) * MULT.get((m.group(2) or "").upper(), 1)))
+
+
+def pct(tok):
+    m = PCT.match((tok or "").strip())
+    return float(m.group(1)) if m else None
+
+
+def pairs_from(toks, k):
+    """(name, percent) pairs that start at toks[k]; stops at the first token that is not followed by a percent (the next block's header). Returns (pairs, next index)"""
+    out = []
+    while k + 1 < len(toks) and pct(toks[k]) is None and pct(toks[k + 1]) is not None:
+        out.append([toks[k], pct(toks[k + 1])])
+        k += 2
+    return out, k
+
+
+def parse_reach(text):
+    """The visible text of a Studio Reach tab (lines joined with ' | ', as bin/studio_stats.py prints it) -> a dict; a field that is not on the page is None.
+    ok = the views were found. kind: 'short' or 'video' as the page names itself ('How viewers found this Short')."""
+    toks = [t.strip() for t in (text or "").split(" | ")]
+    toks = [t for t in toks if t]
+    out = {"ok": False, "kind": None, "title": None, "duration": None, "impressions": None, "ctr": None, "views": None, "unique_viewers": None, "avd": None,
+           "sources": None, "search_share": None, "search_total": None, "search_terms": None}
+    if not toks:
+        return out
+
+    def after(label, conv):  # the first `label` that is followed by a value of the right shape (the first card of the page: "Since published")
+        for i in range(len(toks) - 1):
+            if toks[i] == label:
+                v = conv(toks[i + 1])
+                if v is not None:
+                    return v
+        return None
+
+    if "Your video" in toks:
+        i = toks.index("Your video")
+        out["title"] = toks[i + 1] if i + 1 < len(toks) else None
+        out["duration"] = toks[i - 1] if i >= 1 and DUR.match(toks[i - 1]) else None
+    out["impressions"] = after("Thumbnail impressions", num)
+    out["views"] = after("Views", num)
+    out["ctr"] = after("Thumbnail click-through rate", pct)
+    out["unique_viewers"] = after("Unique viewers", num)
+    out["avd"] = after("Average view duration", lambda t: t if DUR.match(t) else None)
+    for h, t in enumerate(toks):
+        m = re.match(r"^How viewers found this (video|Short|live stream|premiere)", t, re.I)
+        if not m:
+            continue
+        out["kind"] = "short" if m.group(1).lower() == "short" else "video"
+        k = h + 1
+        if k < len(toks) and "•" in toks[k]:  # the subtitle "Views • Since published"
+            k += 1
+        pairs, _ = pairs_from(toks, k)
+        out["sources"] = pairs
+        out["search_share"] = next((p for n, p in pairs if n.lower() == "youtube search"), 0.0 if pairs else None)
+        break
+    if "YouTube search terms" in toks:
+        k = toks.index("YouTube search terms") + 1
+        if k < len(toks) and "•" in toks[k]:
+            k += 1
+        if k + 1 < len(toks) and toks[k].lower().startswith("total traffic share"):
+            out["search_total"] = pct(toks[k + 1])
+            out["search_terms"], _ = pairs_from(toks, k + 2)
+        else:
+            out["search_terms"] = []  # "Not enough data"
+    out["ok"] = out["views"] is not None
+    return out
+
+
+# ---- the pieces ---------------------------------------------------------------------------------------------------------------------
+def video_id(url):
+    m = re.search(r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?v=|embed/))([A-Za-z0-9_-]{11})", url or "")
+    return m.group(1) if m else None
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def read_json(p, default=None):
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write_atomic(path, text):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+def parse_iso(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).astimezone(UTC)
+    except (TypeError, ValueError):
+        return None
+
+
+def load_jobs():
+    """[{job, vid, url, pub (datetime), title}] of the ytauto jobs that are done and have a video url"""
+    db = YT / "state.db"
+    if not db.exists():
+        return []
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)
+    try:
+        rows = con.execute("SELECT id, status, publish_at, video_url FROM jobs").fetchall()
+    finally:
+        con.close()
+    out = []
+    for jid, status, pa, url in rows:
+        vid, pub = video_id(url), parse_iso(pa)
+        if status != "done" or not vid or not pub:
+            continue
+        title = (read_json(YT / "work" / jid / "metadata.json") or {}).get("title", "")
+        out.append({"job": jid, "vid": vid, "url": url, "pub": pub, "title": title})
+    return out
+
+
+def load_context():
+    """lane, format, name of every run that made pieces (daily/topics.jsonl + daily/runs/*), the seeds of the first batch, and the video id -> (run, kind) map"""
+    claims, by_vid, seeds = {}, {}, []
+    try:
+        lines = (DAILY / "topics.jsonl").read_text().splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        op, run = d.get("op"), d.get("run")
+        if op == "claim" and run:
+            claims[run] = {"name": d.get("name"), "lane": d.get("lane"), "format": d.get("format")}
+        elif op == "format" and run in claims:
+            claims[run]["format"] = d.get("format") or claims[run].get("format")
+        elif op == "release" and run:
+            claims.pop(run, None)
+        elif op == "publish" and run:
+            for key, kind in (("video_url", "video"), ("short_url", "short")):
+                v = video_id(d.get(key))
+                if v:
+                    by_vid[v] = (run, kind)
+        elif op == "seed":
+            seeds.append({"name": d.get("name"), "titles": set(d.get("titles_norm") or [])})
+    return {"claims": claims, "by_vid": by_vid, "seeds": seeds}
+
+
+def describe(job, ctx, parsed_kind=None):
+    """name, kind, lane, format, run, episode of a job's piece"""
+    run, kind = ctx["by_vid"].get(job["vid"], (None, None))
+    info = {"run": run, "episode": None, "name": None, "lane": "batch", "format": "-", "kind": parsed_kind or kind}
+    if run:
+        meta = read_json(DAILY / "runs" / run / "meta.json", {}) or {}
+        status = read_json(DAILY / "runs" / run / "STATUS.json", {}) or {}
+        claim = ctx["claims"].get(run, {})
+        info["lane"] = claim.get("lane") or meta.get("lane") or "evergreen"
+        info["format"] = claim.get("format") or "-"
+        info["name"] = claim.get("name") or (status.get("topic") or {}).get("name")
+        want_short = (info["kind"] == "short")
+        for ep in [e for e in (status.get("episodes") or meta.get("episodes") or []) if isinstance(e, str)]:
+            if ep.endswith("-short") == want_short:
+                info["episode"] = ep
+        fmt = (read_json(KIT / "episodes" / info["episode"] / "publish/format.json", {}) or {}).get("format") if info["episode"] else None
+        if fmt:
+            info["format"] = fmt
+    else:
+        t = norm(job.get("title"))
+        for s in ctx["seeds"]:
+            if t and t in s["titles"]:
+                info["name"] = s["name"]
+    info["name"] = info["name"] or ((job.get("title") or "").split(":")[0].strip()[:28] or job["vid"])
+    info["kind"] = info["kind"] or ("short" if "/shorts/" in (job.get("url") or "") else "video")
+    return info
+
+
+def pick_due(jobs, store, now, min_h, max_h, late_h, max_pieces, ids=None):
+    """the jobs to read now, newest first: public min_h..max_h hours ago, plus (a skipped day) older ones up to late_h that have no good reading yet; --ids overrides it"""
+    due = []
+    for j in jobs:
+        age = (now - j["pub"]).total_seconds() / 3600
+        j["age_h"] = round(age, 1)
+        if ids is not None:
+            if j["vid"] in ids:
+                due.append(j)
+            continue
+        good = bool((store["pieces"].get(j["vid"]) or {}).get("ok"))
+        if age >= min_h and (age < max_h or (not good and age < late_h)):
+            due.append(j)
+    due.sort(key=lambda j: j["pub"], reverse=True)
+    return due[:max_pieces]
+
+
+# ---- reading Studio -----------------------------------------------------------------------------------------------------------------
+def stats_command():
+    custom = os.environ.get("DIGEST_STATS_CMD")
+    if custom:
+        return shlex.split(custom)
+    return ["nice", "-n", "10", "xvfb-run", "-a", str(YT / ".venv/bin/python"), str(BIN / "studio_stats.py")]
+
+
+def run_group(cmd, timeout):
+    """run cmd in its own process group; on a timeout kill the whole group (xvfb-run, python, Chrome). -> (rc, stdout, stderr, timed_out)"""
+    p = subprocess.Popen(cmd, cwd=str(YT) if YT.is_dir() else None, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+        return p.returncode, out, err, False
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:  # something left the group and still holds the pipes: do not wait for it
+            out, err = "", ""
+        return 124, out or "", err or "", True
+
+
+def read_studio(ids, budget_s):
+    """-> (status, {id: {"text", "error"}}, note). status: ok | busy (the robot holds the lock) | timeout"""
+    results, pending = {}, list(ids)
+    wait_s = float(os.environ.get("DIGEST_BUSY_WAIT_S", 90))
+    deadline = time.time() + budget_s
+    waited_from = None
+    while pending:
+        chunk = pending[:6]
+        rc, out, err, timed_out = run_group(stats_command() + chunk, timeout=max(30, min(60 + 25 * len(chunk), deadline - time.time())))
+        got = 0
+        for line in out.splitlines():
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(rec, dict) and rec.get("video") in chunk:
+                results[rec["video"]] = rec
+                got += 1
+        if got == 0 and not timed_out and "the robot" in (out + err).lower():  # studio_stats.py: "the robot (tick or verifier) is running: try again in a minute"
+            waited_from = waited_from or time.time()
+            if time.time() - waited_from >= wait_s or time.time() >= deadline:
+                return "busy", results, "the robot holds the lock"
+            time.sleep(min(15, max(1, wait_s / 4)))
+            continue
+        waited_from = None
+        for vid in chunk:
+            results.setdefault(vid, {"video": vid, "text": None, "error": ("timeout" if timed_out else f"no output (rc {rc}) {err.strip()[-160:]}")})
+        pending = pending[len(chunk):]
+        if time.time() >= deadline and pending:
+            for vid in pending:
+                results.setdefault(vid, {"video": vid, "text": None, "error": "out of time"})
+            return "timeout", results, "out of time"
+    return "ok", results, ""
+
+
+# ---- the store and the report -------------------------------------------------------------------------------------------------------
+def make_record(job, rec, ctx, now):
+    parsed = parse_reach(rec.get("text"))
+    title = job.get("title") or parsed["title"] or ""  # the work copy (and its metadata.json) is gone after 7 days: Studio's own title then names the piece
+    d = describe({**job, "title": title}, ctx, parsed["kind"])
+    out = {"video_id": job["vid"], "job": job["job"], "kind": d["kind"], "name": d["name"], "title": parsed["title"] or title, "episode": d["episode"], "run": d["run"],
+           "lane": d["lane"], "format": d["format"], "published_utc": job["pub"].isoformat(timespec="seconds"), "measured_utc": now.isoformat(timespec="seconds"),
+           "age_h": job["age_h"], "ok": parsed["ok"]}
+    for k in ("impressions", "ctr", "views", "unique_viewers", "avd", "duration", "search_share", "search_total", "sources", "search_terms"):
+        out[k] = parsed[k]
+    if not parsed["ok"]:
+        out["error"] = rec.get("error") or "the Reach text had no views (Studio's page changed?)"
+        out["raw"] = (rec.get("text") or "")[:600]
+    return out
+
+
+def fmt_num(n):
+    if n is None:
+        return "-"
+    if n >= 1_000_000:
+        return f"{n / 1e6:.1f}M"
+    if n >= 10_000:
+        return f"{n / 1e3:.0f}K"
+    if n >= 1_000:
+        return f"{n / 1e3:.1f}K"
+    return str(int(n))
+
+
+def fmt_pct(p):
+    return "-" if p is None else f"{p:.1f}%"
+
+
+def med(values):
+    values = [v for v in values if v is not None]
+    return statistics.median(values) if values else None
+
+
+def own_name(rec):
+    """is the top search term the tool's own name (the lesson: people search the name)?"""
+    terms = rec.get("search_terms") or []
+    if not terms:
+        return None
+    t, n = norm(terms[0][0]), norm(rec.get("name"))
+    return bool(t and n and (t in n or n in t))
+
+
+def render_report(store, now):
+    recs = sorted(store["pieces"].values(), key=lambda r: r.get("published_utc") or "", reverse=True)
+    good = [r for r in recs if r.get("ok")]
+    last = store.get("last_run") or {}
+    L = [f"# ANALYTICS: how the channel's pieces did in their first 24-48 hours (read {now.astimezone(IST):%a %d %b %H:%M} IST)", "",
+         "Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, \"since published\", read-only through `bin/studio_stats.py`. Each piece is read once, "
+         "24-48 h after it went public, so the rows are comparable. The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw "
+         "numbers are in `daily/analytics.json`).", "", LESSON, "", "## Readings (newest first)", ""]
+    if not recs:
+        L.append("No piece has been read yet (the first reading is 24 h after a piece goes public).")
+    else:
+        L += ["| published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |", "|--|--|--|--|--|--|--|--|--|--|--|--|"]
+        for r in recs:
+            pub = parse_iso(r.get("published_utc"))
+            when = pub.astimezone(IST).strftime("%a %d %b %H:%M") if pub else "?"
+            piece = f"{r.get('name')} {'Short' if r.get('kind') == 'short' else 'video'}"
+            if not r.get("ok"):
+                L.append(f"| {when} | {piece} | {r.get('lane')} | {r.get('format')} | not read: {str(r.get('error'))[:70]} | | | | | | {r.get('age_h')} h | {str(r.get('title'))[:60]} |")
+                continue
+            terms, src = r.get("search_terms") or [], r.get("sources") or []
+            L.append(f"| {when} | {piece} | {r.get('lane')} | {r.get('format')} | {fmt_num(r.get('impressions'))} | {fmt_pct(r.get('ctr'))} | {fmt_num(r.get('views'))} | "
+                     f"{fmt_pct(r.get('search_share'))} | {f'{terms[0][0]} ({terms[0][1]:g}%)' if terms else '-'} | {f'{src[0][0]} {src[0][1]:g}%' if src else '-'} | {r.get('age_h')} h | "
+                     f"{str(r.get('title'))[:60]} |")
+    vids = [r for r in good if r.get("kind") != "short"]
+    shorts = [r for r in good if r.get("kind") == "short"]
+    L += ["", "## What the numbers say (small samples: read them as hints)", ""]
+    if not good:
+        L.append("- nothing to compare yet.")
+    if vids:
+        L.append(f"- videos read: {len(vids)}; median impressions {fmt_num(med([r.get('impressions') for r in vids]))}, median CTR {fmt_pct(med([r.get('ctr') for r in vids]))}, "
+                 f"median views {fmt_num(med([r.get('views') for r in vids]))}, median search share {fmt_pct(med([r.get('search_share') for r in vids]))}.")
+        for lane in LANES:
+            sel = [r for r in vids if r.get("lane") == lane]
+            if sel:
+                L.append(f"  - lane {lane} ({len(sel)}): median impressions {fmt_num(med([r.get('impressions') for r in sel]))}, CTR {fmt_pct(med([r.get('ctr') for r in sel]))}, "
+                         f"views {fmt_num(med([r.get('views') for r in sel]))}, search share {fmt_pct(med([r.get('search_share') for r in sel]))}")
+        flags = [own_name(r) for r in vids if own_name(r) is not None]
+        if flags:
+            L.append(f"- the top YouTube search term is the tool's own name in {sum(flags)} of {len(flags)} videos that have search terms.")
+        best = max(vids, key=lambda r: r.get("impressions") or 0)
+        L.append(f"- most impressions: {best.get('name')} video, {fmt_num(best.get('impressions'))} (CTR {fmt_pct(best.get('ctr'))}, search share {fmt_pct(best.get('search_share'))}).")
+    if shorts:
+        main = Counter((r.get("sources") or [["?", 0]])[0][0] for r in shorts)
+        L.append(f"- Shorts read: {len(shorts)}; median views {fmt_num(med([r.get('views') for r in shorts]))}; main source: " + ", ".join(f"{n} in {c}" for n, c in main.most_common()) + ".")
+    failed = [r for r in recs if not r.get("ok")]
+    if failed:
+        L += ["", f"## Not readable yet ({len(failed)}): tried again at the next refresh while the piece is under 96 h old"]
+        L += [f"- {r.get('name')} {r.get('kind')}: {str(r.get('error'))[:120]}" for r in failed]
+    L += ["", f"Last run: {last.get('status', '?')}, {last.get('measured', 0)} read, {last.get('failed', 0)} failed" + (f" ({last.get('note')})" if last.get("note") else "") + "."]
+    return "\n".join(L) + "\n"
+
+
+def load_store():
+    d = read_json(STORE, {}) or {}
+    d.setdefault("pieces", {})
+    return d
+
+
+# ---- main ---------------------------------------------------------------------------------------------------------------------------
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="channel analytics digest: ANALYTICS.md from the Studio Reach tab of the pieces that are 24-48 h public")
+    ap.add_argument("--min-h", type=float, default=24)
+    ap.add_argument("--max-h", type=float, default=48)
+    ap.add_argument("--late-h", type=float, default=96)
+    ap.add_argument("--max-pieces", type=int, default=12)
+    ap.add_argument("--ids", help="read exactly these video ids (comma separated), whatever their age")
+    ap.add_argument("--timeout", type=float, default=420, help="budget in seconds for all readings together")
+    ap.add_argument("--now", help="ISO time that replaces the clock (tests, or a look at a past window)")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--json", action="store_true", help="print one summary line")
+    a = ap.parse_args(argv)
+    now = parse_iso(a.now) if a.now else datetime.now(UTC)
+    t0 = time.time()
+    DAILY.mkdir(parents=True, exist_ok=True)
+    lock = open(DAILY / ".analytics.lock", "a+")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return emit(a, {"ok": False, "status": "busy", "note": "another digest is running"}, 3)
+    store = load_store()
+    try:
+        jobs = load_jobs()
+    except sqlite3.Error as exc:
+        return emit(a, {"ok": False, "status": "failed", "note": f"ytauto database: {exc}"}, 2)
+    try:
+        ctx = load_context()
+    except Exception as exc:  # noqa: BLE001 - lane and format are nice to have, the numbers are not
+        ctx = {"claims": {}, "by_vid": {}, "seeds": []}
+        print(f"context unreadable: {exc}", file=sys.stderr)
+    ids = {x.strip() for x in a.ids.split(",") if x.strip()} if a.ids else None
+    due = pick_due(jobs, store, now, a.min_h, a.max_h, a.late_h, a.max_pieces, ids)
+    if a.dry_run:
+        for j in due:
+            d = describe(j, ctx)
+            print(f"would read {j['vid']}  {d['name']} {d['kind']}  lane {d['lane']}  public {j['age_h']} h")
+        return emit(a, {"ok": True, "status": "dry_run", "due": len(due)}, 0)
+    status, measured, failed, note, results = "nothing_due", 0, 0, "", {}
+    if due:
+        status, results, note = read_studio([j["vid"] for j in due], a.timeout)
+        if status == "busy":
+            return emit(a, {"ok": False, "status": "busy", "due": len(due), "note": note}, 3)
+        errors = [r.get("error") or "" for r in results.values() if not r.get("text")]
+        if results and len(errors) == len(results) and all("NeedsLogin" in e for e in errors):
+            store["last_run"] = {"at": now.isoformat(timespec="seconds"), "status": "needs_login", "measured": 0, "failed": len(due), "note": "YouTube is signed out: the owner signs in (ytauto login)"}
+            write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
+            write_atomic(REPORT, render_report(store, now))
+            return emit(a, {"ok": False, "status": "needs_login", "due": len(due), "note": "YouTube is signed out"}, 4)
+        for j in due:
+            rec = make_record(j, results.get(j["vid"], {"error": "not read"}), ctx, now)
+            old = store["pieces"].get(j["vid"])
+            if rec["ok"]:
+                measured += 1
+            else:
+                failed += 1
+                if old and old.get("ok"):  # a good reading is never replaced by a failed one
+                    continue
+            store["pieces"][j["vid"]] = rec
+        status = "ok" if measured or not failed else "failed"
+    cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
+    store["pieces"] = {k: v for k, v in store["pieces"].items() if (v.get("published_utc") or "9") >= cutoff}
+    store["updated"] = now.isoformat(timespec="seconds")
+    store["last_run"] = {"at": now.isoformat(timespec="seconds"), "status": status, "due": len(due), "measured": measured, "failed": failed, "note": note}
+    write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
+    write_atomic(REPORT, render_report(store, now))
+    return emit(a, {"ok": status in ("ok", "nothing_due") or measured > 0, "status": status, "due": len(due), "measured": measured, "failed": failed, "pieces": len(store["pieces"]),
+                    "elapsed_s": round(time.time() - t0, 1), "note": note}, 0 if status in ("ok", "nothing_due") or measured > 0 else 2)
+
+
+def emit(a, summary, code):
+    if a.json:
+        print(json.dumps(summary, ensure_ascii=False))
+    else:
+        print(f"stats_digest: {summary.get('status')}" + "".join(f", {k} {summary[k]}" for k in ("due", "measured", "failed", "pieces") if k in summary) + (f" ({summary['note']})" if summary.get("note") else ""))
+        if code == 0 and summary.get("status") != "dry_run":
+            print(f"ANALYTICS.md: {REPORT}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
