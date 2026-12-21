@@ -10,10 +10,12 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
      breaking lane: 14 h, 20 h in a late stage or with a render queued, +2 h while uploading, hard cap 22 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
   f. launch: taken_pairs_ahead + running < TARGET(6) and running < MAX_PARALLEL(2), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
-  g. housekeeping of old episodes and ytauto work copies.   h. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
+  g. housekeeping of old episodes and ytauto work copies (disk-pressure tiers: free < 25 GB = A: transcripts of finished runs after 6 h, scratch* of DONE runs, pieces public for 6 h; < 15 GB = B: also pieces
+     that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).   h. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
-DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS.
+DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
+DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB.
 """
 import argparse, fcntl, json, os, re, shlex, shutil, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
@@ -30,6 +32,7 @@ KIT = HOME / "Hermes/Motion_as_kit"
 YT = HOME / "Hermes/yt-automation"
 QUEUE_JOBS = HOME / "queue/jobs"
 COPILOT_STATE = Path(os.environ.get("DAILY_COPILOT_STATE") or (Path.home() / ".copilot/session-state"))
+USER_HOME = Path(os.environ.get("DAILY_USER_HOME") or Path.home())  # only the top-10 space measurement of disk-pressure tier C looks around here (tests point it into the sandbox)
 TMP = Path(os.environ.get("DAILY_TMP", "/tmp"))
 SESSION_KEEP_DAYS = float(os.environ.get("DAILY_SESSION_KEEP_DAYS", 2))
 BUILDER_PROMPT = re.compile(rb"You are pair builder (r\d{8}-\d{4}-\d+) for the Tool Man")
@@ -58,6 +61,11 @@ BREAKING_LATE_EXTRA_H = float(os.environ.get("DAILY_BREAKING_LATE_EXTRA_H", 6)) 
 BREAKING_HARD_CAP_H = float(os.environ.get("DAILY_BREAKING_HARD_CAP_H", 22))  # nothing extends a breaking run beyond this many hours from its launch
 BOX_GUARD_H = float(os.environ.get("DAILY_BOX_GUARD_H", 8))  # a normal run with less than this many hours of time-box left and renders in the queue jumps ahead of the breaking lane
 BOX_GUARD_PRIO = int(os.environ.get("DAILY_BOX_GUARD_PRIO", 29))  # rq priority of such a run's jobs (breaking jobs are 30-39, normal ones 40 and up)
+DISK_TIER_A_GB = float(os.environ.get("DAILY_DISK_TIER_A_GB", 25))  # free disk below this: tier A of the disk-pressure cleanup (housekeeping)
+DISK_TIER_B_GB = float(os.environ.get("DAILY_DISK_TIER_B_GB", 15))  # ... tier B (still below this after tier A)
+DISK_TIER_C_GB = float(os.environ.get("DAILY_DISK_TIER_C_GB", 12))  # ... tier C: ALERT.md with the top 10 space users
+PRESSURE_KEEP_H = float(os.environ.get("DAILY_PRESSURE_KEEP_H", 6))  # under pressure: transcripts of finished runs, public pieces and /tmp junk older than this go (normally 2 days / 36 h / 2 days)
+RENDER_QUEUE_MIN_DISK_GB = float(os.environ.get("DAILY_RENDER_QUEUE_MIN_DISK_GB", 12))  # new builders need at least this much free disk while the render queue has work
 BREAKING_MIN_MEM_GB = float(os.environ.get("DAILY_BREAKING_MIN_MEM_GB", 8))
 BREAKING_MAX_ATTEMPTS = int(os.environ.get("DAILY_BREAKING_MAX_ATTEMPTS", 2))  # runs per priority entry; then the entry is SKIPPED
 LOW_MEM_GB = float(os.environ.get("DAILY_LOW_MEM_GB", 5))  # below this the supervisor closes idle helper windows (never the owner's agents)
@@ -288,11 +296,23 @@ def disk_free_gb():
     return shutil.disk_usage(str(HOME)).free / 1e9
 
 
+def render_queue_busy():
+    """is there picture work in the render queue (a queued or running job)?"""
+    if not QUEUE_JOBS.is_dir():
+        return False
+    for p in QUEUE_JOBS.glob("*.json"):
+        j = read_json(p)
+        if j and j.get("status") in ("queued", "running"):
+            return True
+    return False
+
+
 def guards():
-    g = {"mem_gb": round(mem_available_gb(), 1), "disk_gb": round(disk_free_gb(), 1), "load1": round(os.getloadavg()[0], 1),
+    min_disk = max(MIN_DISK_GB, RENDER_QUEUE_MIN_DISK_GB) if render_queue_busy() else MIN_DISK_GB  # renders write several GB: do not start a builder on thin ice
+    g = {"mem_gb": round(mem_available_gb(), 1), "disk_gb": round(disk_free_gb(), 1), "load1": round(os.getloadavg()[0], 1), "min_disk_gb": min_disk,
          "needs_login": (YT / "NEEDS_LOGIN").exists(), "pause": (DAILY / "PAUSE").exists(), "stop": (DAILY / "STOP").exists()}
     g["mem_ok"] = g["mem_gb"] >= MIN_MEM_GB
-    g["disk_ok"] = g["disk_gb"] >= MIN_DISK_GB
+    g["disk_ok"] = g["disk_gb"] >= min_disk
     return g
 
 
@@ -637,7 +657,13 @@ def alerts_state(g, runs):
         alerts.append(f"{len(failed)} builder runs FAILED within 24 h ({', '.join(r['id'] for r in failed)}): no new builders are started. Read each runs/<id>/REASON.txt and LOG.md; "
                       f"the block lifts by itself 24 h after the older failure, or move the FAILED files away.")
     if not g["disk_ok"]:
-        alerts.append(f"disk free {g['disk_gb']} GB < {MIN_DISK_GB:g} GB: no new builders until housekeeping or the owner frees space.")
+        alerts.append(f"disk free {g['disk_gb']} GB < {g['min_disk_gb']:g} GB: no new builders until housekeeping or the owner frees space.")
+    if g["disk_gb"] < DISK_TIER_C_GB:  # tier C of the disk-pressure cleanup: housekeeping measured the top 10 space users (daily/disk-top.json) after tiers A and B had not been enough
+        top = (read_json(DAILY / "disk-top.json", {}) or {}).get("top") or []
+        if top:
+            alerts.append(f"DISK CRITICAL: free space is below {DISK_TIER_C_GB:g} GB although the cleanup tiers A and B ran (supervisor.log, event disk_pressure); new builders start only at "
+                          f"{g['min_disk_gb']:g} GB free. Top 10 space users: " + "; ".join(f"{t['path'].replace(str(USER_HOME), '~', 1)} {human_gb(t['mb'])}" for t in top[:10])
+                          + ". The cleanup never touches finals, source, ~/.cache/huggingface or ~/.npm: free space by hand.")
     return alerts
 
 
@@ -677,7 +703,7 @@ def launch_plan(g, active, alerts, force=0):
     if any("FAILED within 24 h" in a for a in alerts):
         return 0, "2 failed runs in 24 h"
     if not g["disk_ok"]:
-        return 0, f"disk {g['disk_gb']} GB"
+        return 0, f"disk {g['disk_gb']} GB < {g['min_disk_gb']:g} GB"
     rw = runway()
     taken, running = rw["taken_pairs_ahead"], len([r for r in active if run_lane(r) != "breaking"])  # the breaking lane is outside DAILY_MAX_PARALLEL
     n = 0
@@ -813,7 +839,7 @@ def breaking_lane(g, runs):
     if g["mem_gb"] < BREAKING_MIN_MEM_GB:
         return f"MemAvailable {g['mem_gb']} GB < {BREAKING_MIN_MEM_GB:g}"
     if not g["disk_ok"]:
-        return f"disk {g['disk_gb']} GB"
+        return f"disk {g['disk_gb']} GB < {g['min_disk_gb']:g} GB"
     e = open_entries[0]
     existing = {d.name for d in RUNS.iterdir()} if RUNS.exists() else set()
     ist_now = now_utc().astimezone(IST)
@@ -856,14 +882,14 @@ def pid_alive(s):
     return str(s).isdigit() and Path(f"/proc/{s}").exists()
 
 
-def old_builder_sessions(done_at):
-    """Copilot transcripts (<state>/<session-id>/) of pair-builder runs that finished (DONE/FAILED) more than SESSION_KEEP_DAYS ago. A directory qualifies only when its
-    OWN first user message says 'You are pair builder <RUNID> for the Tool Man' for such a run, so the owner's other agents (Tailgate, Beekeeper, this agent) can never match;
-    a session whose process is still alive is skipped. Returns [(dir, bytes)]."""
+def old_builder_sessions(done_at, keep_h=None):
+    """Copilot transcripts (<state>/<session-id>/) of pair-builder runs that finished (DONE/FAILED) more than SESSION_KEEP_DAYS ago (or keep_h hours: the disk-pressure tier A uses
+    PRESSURE_KEEP_H). A directory qualifies only when its OWN first user message says 'You are pair builder <RUNID> for the Tool Man' for such a run, so the owner's other agents
+    (Tailgate, Beekeeper, this agent) can never match; a run that is not finished and a session whose process is still alive are skipped. Returns [(dir, bytes, run id)]."""
     out = []
     if not COPILOT_STATE.is_dir():
         return out
-    limit = time.time() - SESSION_KEEP_DAYS * 86400
+    limit = time.time() - (keep_h * 3600 if keep_h is not None else SESSION_KEEP_DAYS * 86400)
     for d in COPILOT_STATE.iterdir():
         try:
             ev = d / "events.jsonl"
@@ -875,110 +901,260 @@ def old_builder_sessions(done_at):
                 continue
             if any(pid_alive(lock.name.split(".")[1]) for lock in d.glob("inuse.*.lock")):
                 continue
-            out.append((d, dir_size(d)))
+            out.append((d, dir_size(d), m.group(1).decode()))
         except OSError:
             continue
     return out
 
 
+def space_users(paths, budget_s=120):
+    """sizes in bytes of the given paths, measured with du in batches (a path du cannot read is left out). {path: bytes}"""
+    sizes, deadline = {}, time.time() + budget_s
+    paths = [str(p) for p in paths]
+    for i in range(0, len(paths), 80):
+        if time.time() > deadline:
+            break
+        _rc, out = sh(["du", "-sk", *paths[i:i + 80]], timeout=max(10, deadline - time.time()))
+        for line in out.splitlines():
+            m = re.match(r"(\d+)\t(.+)$", line)
+            if m:
+                sizes[m.group(2)] = int(m.group(1)) * 1024
+    return sizes
+
+
+def top_space_users(n=10):
+    """The n biggest space users of this machine as non-overlapping pieces: the immediate children of the directories the factory and its neighbours fill (the Copilot transcripts one by
+    one, the runs, the episodes, the ytauto work copies, the caches, /tmp ...). Only measured, never touched. [(path, bytes)]"""
+    home = USER_HOME
+    expanded = [COPILOT_STATE, RUNS, KIT / "episodes", YT / "work", HOME / "batch", HOME / "logs", DAILY / "cache", home / ".cache", TMP]  # their children are the pieces
+    containers = [home, HOME, HOME / "Hermes", KIT, YT, DAILY, home / ".copilot"]  # their children are pieces too unless they are expanded or contain something expanded
+    nested = {c for c in containers} | set(expanded)
+    pieces = []
+    for base in containers + expanded:
+        try:
+            pieces += [c for c in sorted(base.iterdir()) if base in expanded or c not in nested]
+        except OSError:
+            continue
+    seen = set()
+    pieces = [p for p in pieces if not (str(p) in seen or seen.add(str(p)))]
+    sizes = space_users(pieces)
+    return sorted(((Path(p), b) for p, b in sizes.items()), key=lambda x: -x[1])[:n]
+
+
+def human_gb(mb):
+    return f"{mb / 1000:.1f} GB" if mb >= 100 else f"{mb} MB"
+
+
+def verified_state(hints):
+    """'Scheduled' / 'Public' ...: what the ytauto verification recorded in the job's hints_json"""
+    try:
+        return (json.loads(hints or "{}").get("_verify") or {}).get("state")
+    except (ValueError, AttributeError):
+        return None
+
+
+def idle_for(p: Path, hours: float):
+    """True when neither the item nor (for a directory) anything directly inside it was touched for this many hours"""
+    try:
+        newest = p.lstat().st_mtime
+        if p.is_dir() and not p.is_symlink():
+            for c in p.iterdir():
+                newest = max(newest, c.lstat().st_mtime)
+        return time.time() - newest > hours * 3600
+    except OSError:
+        return False
+
+
+TMP_JUNK = ("st_*", "rehearsal", "pytest-of-*", "node-compile-cache", "pm_*")  # the only /tmp names the disk-pressure tier B may remove (temporary stills, rehearsals, pytest and node caches)
+
+
 @guarded("housekeeping")
 def housekeeping():
+    """Routine cleanup (pieces public for 36 h, ytauto copies, stale logs and caches, transcripts of finished runs after 2 days) plus the DISK-PRESSURE tiers, decided by the free
+    space of the disk: A below DISK_TIER_A_GB (transcripts of finished runs after PRESSURE_KEEP_H hours, scratch* of DONE runs, pieces public for PRESSURE_KEEP_H hours), B when it is
+    still below DISK_TIER_B_GB after A (also the leftovers of pieces that are verified Scheduled but not public yet, /tmp junk, a day-old research cache), C when it is still below
+    DISK_TIER_C_GB after B (the top 10 space users go to disk-top.json and ALERT.md). Never touched: finals (out/final.mp4 and the ytauto copy), source, models, ~/.npm, a live run, and
+    anything outside ~/hermes-run except the Copilot transcripts of FINISHED builder runs and the TMP_JUNK names in /tmp. Every tier is logged as disk_pressure with the MB freed per item."""
     import sqlite3
-    freed, items = 0, []
+    freed, pressure_bytes = 0, 0  # bytes gone (a dry run: that would go); the part of it that the pressure tiers took
+    items, pressure, skipped, tiers, dropped = [], [], [], [], set()  # items: (path, bytes) of the routine log line; pressure: {tier, item, mb, why} of the tiers; skipped: what was left alone and why
     now = now_utc()
+    free_before = disk_free_gb()
+    tier_a = free_before < DISK_TIER_A_GB
+    if tier_a:
+        tiers.append("A")
+    public_h = PRESSURE_KEEP_H if tier_a else 36.0
     db = YT / "state.db"
-    if not db.exists():
-        return {"freed_mb": 0, "items": []}
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)
-    jobs = con.execute("SELECT id, status, publish_at, hints_json FROM jobs").fetchall()
-    con.close()
+    jobs = []
+    if db.exists():
+        try:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)
+            jobs = con.execute("SELECT id, status, publish_at, hints_json FROM jobs").fetchall()
+            con.close()
+        except sqlite3.Error as exc:  # without the jobs nobody can tell which pieces are public or scheduled: those are left alone, everything else is still cleaned
+            skipped.append(f"ytauto state.db unreadable ({exc}): the pieces of the episodes are left alone")
     by_title = {}
     for jid, status, pa, hints in jobs:
         mj = read_json(YT / "work" / jid / "metadata.json") or {}
         if mj.get("title"):
             by_title[mj["title"].strip()] = (jid, status, parse_iso(pa), hints)
+    runs = list_runs()
     active_eps = set()
-    for r in list_runs():
+    for r in runs:
         if not (r["done"] or r["failed"]):
             active_eps.update(run_episodes(r))
-    for ep in sorted((KIT / "episodes").iterdir()) if (KIT / "episodes").exists() else []:
-        if ep.name in active_eps:
-            continue
-        meta = None
+
+    def free_now():  # what is free right now; a dry run assumes that everything it has listed is gone
+        return disk_free_gb() + (freed / 1e9 if DRY else 0)
+
+    def drop(p, tier=None, why="", size=None, quiet=False):
+        """remove a file or directory (a symlink only as a link) unless this is a dry run, and remember it; what counts is what really went (a part that cannot be removed does not).
+        quiet: a tier item that the caller reports itself as part of a group."""
+        nonlocal freed, pressure_bytes
+        if p in dropped:
+            return
+        dropped.add(p)
+        try:
+            if size is None:
+                size = 0 if p.is_symlink() else (dir_size(p) if p.is_dir() else p.lstat().st_size)
+            if not DRY:
+                if p.is_dir() and not p.is_symlink():
+                    shutil.rmtree(p, ignore_errors=True)
+                else:
+                    p.unlink(missing_ok=True)
+                left = (dir_size(p) if p.is_dir() else p.lstat().st_size) if os.path.lexists(p) and not p.is_symlink() else 0
+                if left:
+                    skipped.append(f"{p}: {left // 1000000} MB could not be removed")
+                size = max(size - left, 0)
+        except OSError as exc:
+            skipped.append(f"{p}: {exc}")
+            return
+        freed += size
+        if tier:
+            if not quiet:
+                pressure.append({"tier": tier, "item": str(p), "mb": round(size / 1e6), "why": why})
+            pressure_bytes += size
+        else:
+            items.append((str(p.relative_to(HOME)) if p.is_relative_to(HOME) else str(p), size))
+
+    def leftovers(ep):  # render leftovers: picture_parts, frames and the fallback versions; never out/final.mp4, never source
+        return [ep / "out/picture_parts", ep / "frames"] + sorted((ep / "out").glob("final_v*.mp4")) + sorted((ep / "out").glob("picture_v*.mp4"))
+
+    def piece_job(ep):  # the ytauto job of an episode: (id, status, publish_at, hints) found by the title in its publish metadata
         for name in ("metadata.upload.json", "metadata.json"):
             meta = read_json(ep / "publish" / name)
             if meta:
-                break
-        if not meta:
+                return by_title.get((meta.get("title") or "").strip())
+        return None
+
+    def rendering(name):  # a queued or running render job of the episode: its picture_parts are (about to be) in use
+        j = read_json(QUEUE_JOBS / f"{name}.json")
+        return bool(j and j.get("status") in ("queued", "running"))
+
+    episodes = sorted((KIT / "episodes").iterdir()) if (KIT / "episodes").exists() else []
+    for ep in episodes:
+        if ep.name in active_eps or rendering(ep.name):
             continue
-        job = by_title.get(meta.get("title", "").strip())
-        if not job or job[1] != "done" or not job[2] or now - job[2] < timedelta(hours=36):
+        job = piece_job(ep)
+        if not job or job[1] != "done" or not job[2] or now - job[2] < timedelta(hours=public_h):
             continue
-        targets = [ep / "out/picture_parts", ep / "frames"] + sorted((ep / "out").glob("final_v*.mp4")) + sorted((ep / "out").glob("picture_v*.mp4"))
-        for t in targets:
+        under_pressure = now - job[2] < timedelta(hours=36)  # the routine rule would still keep it
+        for t in leftovers(ep):
             if t.exists():
-                size = dir_size(t) if t.is_dir() else t.stat().st_size
-                items.append((str(t.relative_to(HOME)), size))
-                freed += size
-                if not DRY:
-                    shutil.rmtree(t, ignore_errors=True) if t.is_dir() else t.unlink(missing_ok=True)
+                drop(t, "A" if under_pressure else None, f"piece public for {(now - job[2]).total_seconds() / 3600:.0f} h")
     for jid, status, pa, hints in jobs:  # ytauto work copies: done, verified Public, > 7 days old
         w = YT / "work" / jid
         pa_dt = parse_iso(pa)
-        if status != "done" or not w.exists() or not pa_dt or now - pa_dt < timedelta(days=7):
+        if status != "done" or not w.exists() or not pa_dt or now - pa_dt < timedelta(days=7) or verified_state(hints) != "Public":
             continue
-        try:
-            ver = (json.loads(hints or "{}").get("_verify") or {}).get("state")
-        except ValueError:
-            ver = None
-        if ver != "Public":
-            continue
-        size = dir_size(w)
-        items.append((str(w.relative_to(HOME)), size))
-        freed += size
-        if not DRY:
-            shutil.rmtree(w, ignore_errors=True)
+        drop(w)
     # stale review/log leftovers (all inside ~/hermes-run or /tmp with our prefixes): copilot logs > 14 d, stills_keep > 7 d, st_* temp stills > 2 d, the research cache > 3 d
     stale = [(HOME / "copilot-logs", 14, False), (HOME / "logs/stills_keep", 7, True), (HOME / "daily/cache", 3, False), (HOME / "logs/view", 3, False)]
     for base, days, dirs_only in stale:
         if not base.exists():
             continue
-        for p in base.iterdir():
+        for p in sorted(base.iterdir()):
             try:
                 if p.name.startswith(("_", ".")) or time.time() - p.stat().st_mtime < days * 86400 or (dirs_only and not p.is_dir()):
                     continue
-                size = dir_size(p) if p.is_dir() else p.stat().st_size
-                items.append((str(p.relative_to(HOME)), size))
-                freed += size
-                if not DRY:
-                    shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
             except OSError:
                 continue
-    for p in TMP.glob("st_*"):
+            drop(p)
+    for p in sorted(TMP.glob("st_*")):
         try:
-            if p.is_dir() and time.time() - p.stat().st_mtime > 2 * 86400:
-                size = dir_size(p)
-                items.append((str(p), size))
-                freed += size
-                if not DRY:
-                    shutil.rmtree(p, ignore_errors=True)
+            if p.is_dir() and not p.is_symlink() and time.time() - p.stat().st_mtime > 2 * 86400:
+                drop(p)
         except OSError:
             continue
     done_at = {}
-    for r in list_runs():
+    for r in runs:
         for flag in ("DONE", "FAILED"):
             try:
                 done_at[r["id"]] = (r["dir"] / flag).stat().st_mtime
             except OSError:
                 pass
-    for d, size in old_builder_sessions(done_at):
-        items.append((str(d), size))
-        freed += size
-        if not DRY:
-            shutil.rmtree(d, ignore_errors=True)
+    for d, size, _run_id in old_builder_sessions(done_at):
+        drop(d, size=size)
+    if tier_a:  # TIER A: a finished run's own transcript is not needed after PRESSURE_KEEP_H hours; scratch* of DONE runs (FACTS.md, LOG.md, STATUS.json, reviews/, publish copies stay)
+        for d, size, run_id in old_builder_sessions(done_at, keep_h=PRESSURE_KEEP_H):
+            drop(d, "A", f"Copilot transcript of the finished run {run_id}", size)
+        for r in runs:
+            if r["done"] and not render_active(r):
+                for p in sorted(r["dir"].glob("scratch*")):
+                    drop(p, "A", f"scratch of the DONE run {r['id']}")
+    disk_top = None
+    if tier_a and free_now() < DISK_TIER_B_GB:  # TIER B: the leftovers of pieces that are verified Scheduled (out/final.mp4 and the ytauto copy stay), /tmp junk, the research cache after a day
+        tiers.append("B")
+        for r in runs:
+            if not r["done"]:
+                continue
+            for name in run_episodes(r):
+                ep = KIT / "episodes" / name
+                job = piece_job(ep) if ep.is_dir() and name not in active_eps and not rendering(name) else None
+                if not job or job[1] != "done" or verified_state(job[3]) != "Scheduled":
+                    continue
+                mine, theirs = ep / "out/final.mp4", YT / "work" / job[0] / "final.mp4"
+                if not (mine.is_file() and theirs.is_file() and mine.stat().st_size == theirs.stat().st_size):
+                    skipped.append(f"{name}: left alone, out/final.mp4 and the ytauto copy do not both exist with the same size")
+                    continue
+                for t in leftovers(ep):
+                    if t.exists():
+                        drop(t, "B", f"leftover of {name} ({r['id']}), verified Scheduled; its final.mp4 stays")
+        for pat in TMP_JUNK:
+            for p in sorted(TMP.glob(pat)):
+                if p.is_dir() and not p.is_symlink() and idle_for(p, PRESSURE_KEEP_H):
+                    drop(p, "B", f"{p.name} untouched for {PRESSURE_KEEP_H:g} h")
+        cache, n_before, bytes_before = HOME / "daily/cache", len(dropped), pressure_bytes
+        for p in sorted(cache.iterdir()) if cache.is_dir() else []:
+            try:
+                if not p.name.startswith(("_", ".")) and time.time() - p.stat().st_mtime > 86400:
+                    drop(p, "B", quiet=True)
+            except OSError:
+                continue
+        if len(dropped) > n_before:  # one line for the many small cache files
+            pressure.append({"tier": "B", "item": str(cache), "mb": round((pressure_bytes - bytes_before) / 1e6), "why": f"{len(dropped) - n_before} research cache entries older than 1 day"})
+        if free_now() < DISK_TIER_C_GB:  # TIER C: still not enough -> the owner gets the top 10 space users in ALERT.md
+            tiers.append("C")
+            disk_top = [{"path": str(p), "mb": round(b / 1e6)} for p, b in top_space_users(10)]
+            if not DRY:
+                write_json(DAILY / "disk-top.json", {"ts": iso(now), "free_gb": round(free_now(), 1), "top": disk_top})
+    mode, free_after = "".join(tiers), free_now()
+    prev_mode = (read_json(DAILY / "disk-state.json", {}) or {}).get("tiers", "")
+    if pressure or (mode and mode != prev_mode):  # not every ten minutes while the disk stays low and there is nothing left to take
+        log_event("disk_pressure", tiers=mode, free_gb_before=round(free_before, 1), free_gb_after=round(free_after, 1), freed_mb=round(pressure_bytes / 1e6),
+                  items=pressure[:60], skipped=skipped[:10], **({"top": disk_top} if disk_top else {}))
+    elif prev_mode and not mode:
+        log_event("disk_pressure_over", free_gb=round(free_after, 1))
+    if not DRY and mode != prev_mode:
+        write_json(DAILY / "disk-state.json", {"tiers": mode, "ts": iso(now)})
     if items:
-        log_event("housekeeping", freed_mb=round(freed / 1e6), items=[f"{p} ({s // 1000000} MB)" for p, s in items][:12], count=len(items))
-    return {"freed_mb": round(freed / 1e6), "items": len(items)}
+        log_event("housekeeping", freed_mb=round(sum(s for _p, s in items) / 1e6), items=[f"{p} ({s // 1000000} MB)" for p, s in items][:12], count=len(items))
+    out = {"freed_mb": round(freed / 1e6), "items": len(items) + len(pressure)}
+    if mode:
+        out.update(tiers=mode, free_gb_before=round(free_before, 1), free_gb_after=round(free_after, 1))
+    if disk_top:
+        out["disk_top"] = disk_top
+    return out
 
 
 OWNER_RE = re.compile(r"OWNER ACTION\S*?:\s*(.+)$")
@@ -1132,7 +1308,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if breaking:
         lines.append(f"- breaking lane waiting: {breaking}")
     lines += ["", "## Last events", *[f"- {e}" for e in tail_events(10)], ""]
-    lines += ["## Machine", f"MemAvailable {g['mem_gb']} GB (min {MIN_MEM_GB:g}), disk free {g['disk_gb']} GB (min {MIN_DISK_GB:g}), load {g['load1']}",
+    lines += ["## Machine", f"MemAvailable {g['mem_gb']} GB (min {MIN_MEM_GB:g}), disk free {g['disk_gb']} GB (min {g['min_disk_gb']:g}{' while renders are queued' if g['min_disk_gb'] > MIN_DISK_GB else ''}), load {g['load1']}",
               f"services: {json.dumps(services)}; Tailgate :5173 {'up' if port_up(5173) else 'DOWN'}, :8000 {'up' if port_up(8000) else 'DOWN'}; "
               f"tmux sessions tailgate/beekeeper {'up' if tmux('has-session', '-t', 'tailgate')[0] == 0 else 'n/a'}/{'up' if tmux('has-session', '-t', 'beekeeper')[0] == 0 else 'n/a'}",
               f"housekeeping: {json.dumps(hk)}", "", f"errors this pass: {ERRORS or 'none'}"]
@@ -1201,6 +1377,14 @@ def main():
     hk = {"skipped": True}
     if not a.no_housekeeping:
         hk = housekeeping() or {"error": True}
+        if hk.get("tiers"):  # the disk-pressure cleanup ran: bring the disk alerts and the Machine line up to date with what is free now
+            g["disk_gb"] = round(disk_free_gb(), 1)
+            g["disk_ok"] = g["disk_gb"] >= g["min_disk_gb"]
+            fresh = alerts_state(g, runs)
+            if fresh != alerts:
+                alerts = fresh
+                write_alerts(alerts)
+        hk.pop("disk_top", None)  # it is in daily/disk-top.json and ALERT.md; the status line stays short
     todo = owner_todo(runs)
     write_status(g, runs, services, rw, plan, alerts, hk, windows, proc_table(), todo, blocked)
     return 0

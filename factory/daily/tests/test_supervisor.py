@@ -32,6 +32,8 @@ class SupervisorTests(unittest.TestCase):
         subprocess.run(["tmux", "-L", self.sock, "new-session", "-d", "-s", self.session, "-n", "main"], check=True)
         self.env = {**os.environ, "DAILY_HOME": str(self.home), "DAILY_TMUX": f"tmux -L {self.sock}", "DAILY_TMUX_SESSION": self.session,
                     "DAILY_NO_CRON": "1", "DAILY_NO_RQ": "1", "DAILY_NO_TREND": "1", "DAILY_LAUNCH_GRACE_S": "0", "DAILY_DEAD_CONFIRM_S": "0", "DAILY_MIN_MEM_GB": "0", "DAILY_MIN_DISK_GB": "0",
+                    "DAILY_DISK_TIER_A_GB": "0", "DAILY_DISK_TIER_B_GB": "0", "DAILY_DISK_TIER_C_GB": "0", "DAILY_RENDER_QUEUE_MIN_DISK_GB": "0",  # the real disk must not decide a test; the pressure tests raise these
+                    "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
     def tearDown(self):
@@ -671,6 +673,235 @@ class SupervisorTests(unittest.TestCase):
         self.assertNotIn("factory", self.windows())
         self.sup(DAILY_MAX_PARALLEL=0)
         self.assertIn("factory", self.windows())  # re-created on the next pass
+
+    # --- disk-pressure cleanup: the free-space thresholds are forced from outside (DAILY_DISK_TIER_A_GB=1e9 means "the disk is always below it"); the base env switches the tiers off
+    TIERS_A = dict(DAILY_DISK_TIER_A_GB=1e9)
+    TIERS_AB = dict(DAILY_DISK_TIER_A_GB=1e9, DAILY_DISK_TIER_B_GB=1e9)
+    TIERS_ABC = dict(DAILY_DISK_TIER_A_GB=1e9, DAILY_DISK_TIER_B_GB=1e9, DAILY_DISK_TIER_C_GB=1e9)
+    LEFTOVERS = ("out/picture_parts", "frames", "out/final_v2.mp4", "out/picture_v2.mp4")
+
+    def pressure_world(self):
+        """a sandbox with everything the tiers may or may not take: builder transcripts, runs with scratch, pieces with render leftovers and ytauto jobs, /tmp junk, a research cache
+        and (outside ~/hermes-run) a model cache that nothing may touch. Returns the env that points the supervisor at it."""
+        h, now = self.home, time.time()
+        state, tmp, uhome = h / "state", h / "tmp", h / "uhome"
+        for d in (state, tmp, uhome / ".cache/huggingface/hub", uhome / ".npm/_cacache", uhome / "precious"):
+            d.mkdir(parents=True)
+        con = sqlite3.connect(self.db)
+
+        def age(p, hours):
+            os.utime(p, (now - hours * 3600,) * 2)
+
+        def blob(path, mb):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"x" * int(mb * 1_000_000))
+
+        def run_dir(name, done_h=None, failed_h=None, episodes=()):
+            d = h / "daily/runs" / name
+            d.mkdir()
+            (d / "meta.json").write_text(json.dumps({"runid": name, "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}))
+            (d / "STATUS.json").write_text(json.dumps({"stage": "done" if done_h is not None else "render", "episodes": list(episodes)}))
+            for keep in ("FACTS.md", "LOG.md", "reviews/critic.md", "publish/title.txt"):
+                (d / keep).parent.mkdir(exist_ok=True)
+                (d / keep).write_text("keep")
+            blob(d / "scratch/frames.bin", 3)
+            blob(d / "scratch2/more.bin", 1)
+            for flag, hours in (("DONE", done_h), ("FAILED", failed_h)):
+                if hours is not None:
+                    (d / flag).write_text("x")
+                    age(d / flag, hours)
+
+        def session(name, text, age_h, lock=False):
+            d = state / name
+            d.mkdir()
+            (d / "events.jsonl").write_text(text)
+            blob(d / "big.bin", 3)
+            if lock:
+                (d / f"inuse.{os.getpid()}.lock").write_text("")
+            for p in (d / "events.jsonl", d):
+                age(p, age_h)
+
+        def prompt(run):
+            return '{"type":"user.message","data":{"content":"You are pair builder %s for the Tool Man channel. Read ..."}}\n' % run
+
+        def piece(ep, job, verify, hours_ago, work_copy=True):  # hours_ago > 0: public that long, < 0: scheduled that far ahead
+            e = h / "Hermes/Motion_as_kit/episodes" / ep
+            (e / "publish").mkdir(parents=True)
+            (e / "publish/metadata.json").write_text(json.dumps({"title": f"Title of {ep}"}))
+            for rel in self.LEFTOVERS:
+                blob(e / rel, 1)
+            blob(e / "out/final.mp4", 2)
+            wd = h / "Hermes/yt-automation/work" / job
+            wd.mkdir(parents=True)
+            (wd / "metadata.json").write_text(json.dumps({"title": f"Title of {ep}"}))
+            if work_copy:
+                blob(wd / "final.mp4", 2)
+            at = datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+            con.execute("INSERT INTO jobs (id, status, publish_at, hints_json) VALUES (?,?,?,?)", (job, "done", at.isoformat(), json.dumps({"_verify": {"state": verify}})))
+
+        run_dir("r20261201-0100-1", done_h=10, episodes=["ep-public8"])
+        run_dir("r20261201-0100-2", done_h=10, episodes=["ep-sched", "ep-sched-nocopy"])
+        run_dir("r20261220-0100-4", done_h=3, episodes=["ep-public3"])
+        run_dir("r20261201-0100-5", failed_h=10)
+        run_dir("r20261219-0100-3", episodes=["ep-live"])
+        session("s-done-old", prompt("r20261201-0100-1"), 8)
+        session("s-done-old2", prompt("r20261201-0100-2"), 9)
+        session("s-failed-old", prompt("r20261201-0100-5"), 8)
+        session("s-done-recent", prompt("r20261220-0100-4"), 8)  # its run finished only 3 h ago
+        session("s-recent-activity", prompt("r20261201-0100-1"), 2)
+        session("s-live", prompt("r20261219-0100-3"), 20)
+        session("s-lock", prompt("r20261201-0100-1"), 20, lock=True)  # a process still holds it
+        session("s-producer", '{"type":"user.message","data":{"content":"You are the autonomous producer for the Tool Man (@tooladay) channel on this VM."}}\n', 20)
+        session("s-tailgate", '{"type":"user.message","data":{"content":"You are the Tailgate release agent"}}\n', 20)
+        piece("ep-public8", "j-pub8", "Public", 8)
+        piece("ep-public3", "j-pub3", "Public", 3)
+        piece("ep-sched", "j-sched", "Scheduled", -20)
+        piece("ep-sched-nocopy", "j-nocopy", "Scheduled", -20, work_copy=False)
+        piece("ep-live", "j-live", "Scheduled", -20)  # belongs to a run that is still building
+        piece("ep-orphan", "j-orphan", "Scheduled", -20)  # belongs to no run
+        piece("ep-rerender", "j-rerender", "Public", 8)  # public long enough, but a fix is rendering right now
+        self.queue_job("ep-rerender", "running", 30)
+        con.commit()
+        con.close()
+        for name, hours in (("st_old", 8), ("st_busy", 8), ("rehearsal", 8), ("pytest-of-bob", 8), ("node-compile-cache", 8), ("pm_old", 8), ("unrelated", 8), ("st_new", 1)):
+            blob(tmp / name / "f.bin", 1)
+            age(tmp / name / "f.bin", hours)
+            if name == "st_busy":
+                blob(tmp / name / "live.bin", 1)  # touched just now: somebody works in it
+            age(tmp / name, hours)
+        blob(uhome / "precious/irreplaceable.bin", 1)
+        (tmp / "pm_link").symlink_to(uhome / "precious")
+        os.utime(tmp / "pm_link", (now - 8 * 3600,) * 2, follow_symlinks=False)  # as old as the junk, but a link into somebody's data
+        blob(h / "daily/cache/old/r.json", 1)
+        age(h / "daily/cache/old", 30)
+        blob(h / "daily/cache/fresh/r.json", 1)
+        blob(uhome / ".cache/huggingface/hub/model.bin", 12)
+        blob(uhome / ".npm/_cacache/x", 2)
+        (h / "daily/PAUSE").write_text("")
+        return dict(DAILY_MAX_PARALLEL=0, DAILY_COPILOT_STATE=state, DAILY_TMP=tmp, DAILY_USER_HOME=uhome)
+
+    def assertGone(self, *paths):
+        for p in paths:
+            self.assertFalse(os.path.lexists(p), f"should be gone: {p}")
+
+    def assertKept(self, *paths):
+        for p in paths:
+            self.assertTrue(os.path.lexists(p), f"should still exist: {p}")
+
+    def pressure_events(self, kind="disk_pressure"):
+        p = self.home / "daily/supervisor.log"
+        return [e for e in (json.loads(l) for l in p.read_text().splitlines()) if e.get("event") == kind] if p.exists() else []
+
+    def pressure_paths(self):
+        """(tier A items, tier B items, what must never go) of pressure_world()"""
+        h = self.home
+        S = lambda n: h / "state" / n
+        EP = lambda n, *rel: [h / "Hermes/Motion_as_kit/episodes" / n / r for r in (rel or self.LEFTOVERS)]
+        T = lambda n: h / "tmp" / n
+        R = lambda r, *n: h / "daily/runs" / r / Path(*n)
+        a = [S("s-done-old"), S("s-done-old2"), S("s-failed-old"), R("r20261201-0100-1", "scratch"), R("r20261201-0100-1", "scratch2"), R("r20261201-0100-2", "scratch"),
+             R("r20261220-0100-4", "scratch"), *EP("ep-public8")]
+        b = [*EP("ep-sched"), T("st_old"), T("rehearsal"), T("pytest-of-bob"), T("node-compile-cache"), T("pm_old"), h / "daily/cache/old"]
+        never = [S("s-done-recent"), S("s-recent-activity"), S("s-live"), S("s-lock"), S("s-producer"), S("s-tailgate"),  # too young, alive, or somebody else's agent
+                 R("r20261219-0100-3", "scratch"), R("r20261201-0100-5", "scratch"),  # scratch of a live and of a FAILED run
+                 *EP("ep-public3"), *EP("ep-sched-nocopy"), *EP("ep-live"), *EP("ep-orphan"), *EP("ep-rerender"), T("st_new"), T("st_busy"), T("unrelated"), T("pm_link"), h / "uhome/precious/irreplaceable.bin",
+                 h / "daily/cache/fresh", h / "uhome/.cache/huggingface/hub/model.bin", h / "uhome/.npm/_cacache/x",
+                 *[x for n in ("ep-public8", "ep-public3", "ep-sched", "ep-sched-nocopy", "ep-live", "ep-orphan") for x in EP(n, "out/final.mp4")],  # the finals
+                 *[h / "Hermes/yt-automation/work" / j / "final.mp4" for j in ("j-pub8", "j-sched", "j-live", "j-orphan")],  # the uploaded copies
+                 *[R(r, k) for r in ("r20261201-0100-1", "r20261201-0100-2", "r20261220-0100-4") for k in ("FACTS.md", "LOG.md", "STATUS.json", "reviews/critic.md", "publish/title.txt")]]
+        return a, b, never
+
+    def test_the_pressure_tiers_escalate_and_take_only_what_the_owner_listed(self):
+        env = self.pressure_world()
+        a, b, never = self.pressure_paths()
+        self.sup_hk(**env)  # plenty of disk (thresholds 0): nothing at all is taken although it is all old enough
+        self.assertKept(*a, *b, *never)
+        self.assertEqual(self.pressure_events(), [])
+        self.sup_hk(**env, **self.TIERS_A)  # TIER A
+        self.assertGone(*a)
+        self.assertKept(*b, *never)
+        (ev,) = self.pressure_events()
+        self.assertEqual(ev["tiers"], "A")
+        self.assertEqual({i["tier"] for i in ev["items"]}, {"A"})
+        self.assertEqual(ev["freed_mb"], sum(i["mb"] for i in ev["items"]))
+        by_item = {Path(i["item"]).name: i for i in ev["items"]}
+        self.assertEqual(by_item["s-done-old"]["mb"], 3)  # MB freed per item
+        self.assertIn("r20261201-0100-1", by_item["s-done-old"]["why"])
+        self.assertEqual(by_item["picture_parts"]["mb"], 1)
+        self.assertEqual(by_item["scratch"]["mb"], 3)
+        self.assertIn("free_gb_before", ev)
+        self.assertIn("free_gb_after", ev)
+        self.assertIn('"tiers": "A"', (self.home / "daily/STATUS.md").read_text())
+        self.sup_hk(**env, **self.TIERS_AB)  # TIER B on top
+        self.assertGone(*a, *b)
+        self.assertKept(*never)
+        ev = self.pressure_events()[-1]
+        self.assertEqual((ev["tiers"], {i["tier"] for i in ev["items"]}), ("AB", {"B"}))
+        self.assertTrue(any(i["item"].endswith("daily/cache") and "1 research cache entries" in i["why"] for i in ev["items"]))  # the cache files are one line
+        self.assertTrue(any("ep-sched-nocopy" in s for s in ev["skipped"]))  # no ytauto copy of the upload: left alone, and said so
+        self.sup_hk(**env, **self.TIERS_AB)
+        self.assertEqual(len(self.pressure_events()), 2)  # nothing left to take: no new event every ten minutes
+
+    def test_tier_c_puts_the_top_10_space_users_into_alert_md_and_it_clears_again(self):
+        env = self.pressure_world()
+        a, b, never = self.pressure_paths()
+        self.sup_hk(**env, **self.TIERS_ABC)
+        self.assertGone(*a, *b)
+        self.assertKept(*never)
+        top = json.loads((self.home / "daily/disk-top.json").read_text())["top"]
+        self.assertTrue(0 < len(top) <= 10)
+        self.assertEqual([t["mb"] for t in top], sorted((t["mb"] for t in top), reverse=True))
+        self.assertEqual(top[0]["path"], str(self.home / "uhome/.cache/huggingface"))
+        self.assertGreaterEqual(top[0]["mb"], 12)
+        alert = (self.home / "daily/ALERT.md").read_text()
+        self.assertIn("DISK CRITICAL", alert)
+        self.assertIn("~/.cache/huggingface 12", alert)
+        self.assertNotIn("disk_top", (self.home / "daily/STATUS.md").read_text())  # the status line stays short
+        self.assertIn("C", self.pressure_events()[-1]["tiers"])
+        self.sup_hk(**env)  # the disk is fine again: the alert goes away and the end of the pressure is logged
+        self.assertFalse((self.home / "daily/ALERT.md").exists())
+        self.assertEqual(len(self.pressure_events("disk_pressure_over")), 1)
+
+    def test_a_dry_run_of_the_pressure_tiers_lists_everything_and_removes_nothing(self):
+        env = self.pressure_world()
+        a, b, never = self.pressure_paths()
+        out = self.sup_hk("--dry-run", **env, **self.TIERS_ABC)
+        self.assertKept(*a, *b, *never)
+        (line,) = [l for l in out.splitlines() if l.startswith("[dry-run]") and '"event": "disk_pressure"' in l]
+        ev = json.loads(line[len("[dry-run] "):])
+        listed = {i["item"] for i in ev["items"]}
+        self.assertTrue(all(str(p) in listed for p in a if p.name in ("s-done-old", "scratch", "picture_parts")))
+        self.assertTrue(any(str(p) in listed for p in b if p.name == "st_old"))
+        self.assertFalse((self.home / "daily/disk-top.json").exists())
+        self.assertFalse((self.home / "daily/disk-state.json").exists())
+
+    def pressure_without_job_info(self, ruin):
+        env = self.pressure_world()
+        a, b, never = self.pressure_paths()
+        ruin()
+        self.sup_hk(**env, **self.TIERS_AB)
+        episode_leftovers = [p for p in (*a, *b) if "episodes" in str(p)]
+        self.assertGone(*[p for p in (*a, *b) if p not in episode_leftovers])  # transcripts, scratch, /tmp junk and the cache go anyway
+        self.assertKept(*episode_leftovers, *never)  # but without the jobs nobody can tell which pieces are public or scheduled
+        return self.pressure_events()[-1]
+
+    def test_the_pressure_cleanup_does_not_need_the_ytauto_database(self):
+        self.pressure_without_job_info(self.db.unlink)
+
+    def test_an_unreadable_ytauto_database_only_protects_the_pieces(self):
+        ev = self.pressure_without_job_info(lambda: self.db.write_bytes(b"this is not a sqlite database" * 50))
+        self.assertTrue(any("unreadable" in s for s in ev["skipped"]))
+
+    def test_new_builders_need_12_gb_while_the_render_queue_has_work(self):
+        self.queue_job("ep-q", "queued", 50)
+        self.sup(DAILY_MAX_PARALLEL=1, DAILY_RENDER_QUEUE_MIN_DISK_GB=1e9)  # the queue raises the minimum (here beyond any disk)
+        self.assertEqual(self.runs(), [])
+        self.assertRegex((self.home / "daily/supervisor.log").read_text(), r'"event": "no_launch", "why": "disk [0-9.]+ GB < 1e\+09 GB"')  # says which minimum applies
+        self.assertIn("while renders are queued", (self.home / "daily/STATUS.md").read_text())
+        self.assertIn("no new builders", (self.home / "daily/ALERT.md").read_text())
+        self.queue_job("ep-q", "done", 50)  # the queue is empty again: only DAILY_MIN_DISK_GB (0 here) applies
+        self.sup(DAILY_MAX_PARALLEL=1, DAILY_RENDER_QUEUE_MIN_DISK_GB=1e9)
+        self.assertEqual(len(self.runs()), 1)
 
 
 if __name__ == "__main__":
