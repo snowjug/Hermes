@@ -148,8 +148,8 @@ def check(rs: list[dict] | None = None) -> list[str]:
     for r in rs if rs is not None else rows():
         g = r.get("guard") or ""
         for m in re.finditer(r"(test_[A-Za-z0-9_]+\.py)(?:::([A-Za-z0-9_]+))?", g):
-            f = HOME / "daily" / "tests" / m.group(1)
-            if not f.is_file():
+            f = next((d / m.group(1) for d in (HOME / "daily" / "tests", HOME / "Hermes" / "yt-automation" / "tests") if (d / m.group(1)).is_file()), None)
+            if f is None:
                 problems.append(f"{r['id']}: {m.group(1)} does not exist")
             elif m.group(2) and not re.search(rf"def {re.escape(m.group(2))}\(", f.read_text(encoding="utf-8")):
                 problems.append(f"{r['id']}: {m.group(1)} has no test {m.group(2)}")

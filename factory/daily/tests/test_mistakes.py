@@ -79,15 +79,20 @@ class RegisterTests(unittest.TestCase):
         (self.home / "daily/RUNBOOK.md").write_text("# RUNBOOK\n## 9. Stage mux\n")
         self.add(guard="test_a.py::test_real and bin/tool.py and RUNBOOK section 9")
         self.assertEqual(self.cli("check").returncode, 0)
+        (self.home / "Hermes/yt-automation/tests").mkdir(parents=True)
+        (self.home / "Hermes/yt-automation/tests/test_robot.py").write_text("def test_robot():\n    pass\n")
+        self.add(guard="test_robot.py::test_robot")  # the robot's own tests guard too
+        self.assertEqual(self.cli("check").returncode, 0, self.cli("check").stdout)
         self.add(guard="test_a.py::test_missing")
         self.add(guard="test_nofile.py::test_x")
         self.add(guard="bin/nothing.py")
         self.add(guard="RUNBOOK section 4")
         r = self.cli("check")
         self.assertEqual(r.returncode, 1)
-        for want in ("M2: test_a.py has no test test_missing", "M3: test_nofile.py does not exist", "M4: bin/nothing.py does not exist", "M5: RUNBOOK has no section 4"):
+        for want in ("M3: test_a.py has no test test_missing", "M4: test_nofile.py does not exist", "M5: bin/nothing.py does not exist", "M6: RUNBOOK has no section 4"):
             self.assertIn(want, r.stdout)
         self.assertNotIn("M1:", r.stdout)
+        self.assertNotIn("M2:", r.stdout)
 
     def test_parallel_adds_lose_no_row(self):
         procs = [subprocess.Popen([sys.executable, str(MISTAKES), "add", "--area", f"a{i}", "--what", "w", "--cause", "c", "--fix", "f", "--guard", "RUNBOOK section 1"],
