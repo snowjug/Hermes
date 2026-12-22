@@ -214,6 +214,8 @@
     mock = await (await fetch('/__mock/state')).json();
     if (!mock.config.signed_in) { location.replace('https://accounts.google.com/ServiceLogin?continue=studio'); return; }
     if (location.pathname === '/') history.replaceState(null, '', '/channel/' + mock.config.channel);  // Studio redirects in the page
+    const shown = location.pathname.match(/^\/channel\/([^/]+)/);  // Studio names the page's channel in ytcfg
+    window.ytcfg = { data_: { CHANNEL_ID: shown ? shown[1] : mock.config.identity } };
     const list = location.pathname.match(/\/channel\/[^/]+\/videos\/(short|upload)/);
     const edit = location.pathname.match(/^\/video\/([^/]+)\/edit/);
     if (list) renderList(list[1], 1);

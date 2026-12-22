@@ -125,6 +125,10 @@ caption file, ytauto builds one from the YouTube description:
 Jobs added with `--altered-content` also get Instagram's AI label. A signed-out Instagram pauses Reels only (a
 `NEEDS_IG_LOGIN` file appears), never YouTube uploads.
 
+## Only your channel
+
+One browser profile can hold several channels of one Google account, and the one last picked in YouTube's channel switcher gets the upload. With `uploader.channel_id` (and `channel_handle`, its entry in the switcher) set in `config.yaml`, every upload and every other Studio write first checks the channel: `youtube.com/upload`, where uploads start, must lead to that channel's Studio page. Studio's front page is no answer, it opens the account's primary channel whatever YouTube is switched to. If it leads elsewhere, ytauto picks your channel in `youtube.com/channel_switcher` and looks again, and the Studio page about to be written must name your channel too (`ytcfg.CHANNEL_ID`). If that fails, nothing is written: the job stays `ready` and the tick tries again 10 minutes later without using up an attempt. Anything else that switches channels in this profile must hold `.ytauto.lock` while it does.
+
 ## Verify uploads
 
 A click is not an upload. The first real upload was logged "scheduled" while Studio kept it as a draft, so two checks now stand between the robot and "done":
@@ -193,6 +197,7 @@ Set `YTAUTO_BROWSER_TESTS=1` to also drive the uploader, `ytauto verify` and the
 
 ## Lessons
 
+- **Studio's front page is not the active channel.** After a switch on youtube.com, studio.youtube.com still opened the primary channel while youtube.com/upload led to the switched one; a check against the front page would have passed and uploaded to the wrong channel. Ask the address the upload starts at, and check the Studio page's `ytcfg.CHANNEL_ID` before writing.
 - **A click is not an upload.** The first real upload ended as a draft in Studio although ytauto logged "done, scheduled for 18:55": the robot clicked Schedule, waited 20 seconds for a dialog that never came, swallowed that, and reported success. A step that can fail silently must end by proving its result. ytauto now needs Studio's own confirmation after the final click, keeps screenshots from just after the click and after the wait, and raises `UploadUnconfirmed` otherwise. The root cause of that first miss is still unknown, because no evidence was kept; the screenshots and `final-evidence-*.txt` exist for the next time.
 - **Don't trust a robot's "done"; read the result.** `ytauto verify` looks at Studio's Content list for every uploaded job. That list holds surprises: this channel's Shorts tab has a Draft that shares its title with a Public video. So rows match by exact title, and two rows with one title are reported, never guessed between.
 - **A failure after the final click must not be retried.** The video may already exist, so an unconfirmed job turns `failed` and waits for `ytauto verify` instead of going back to `ready` with a backoff, which would upload it twice. The same goes for a click that raises: it may have gone through.

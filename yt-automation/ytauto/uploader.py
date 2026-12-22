@@ -64,6 +64,8 @@ SEL = {
     "edit_draft": [".edit-draft-button", "ytcp-button.edit-draft-button"],
     "next_page": ["ytcp-table-footer #navigate-after", 'ytcp-table-footer [aria-label="Navigate to the next page"]'],
     "list_empty": re.compile(r"No (content|videos|shorts|results)", re.I),
+    # One entry of YouTube's channel switcher (name, @handle, subscribers).
+    "switcher_item": "ytd-account-item-renderer",
 }
 
 LIMIT_PATTERNS = re.compile(r"daily upload limit|upload limit reached|limit reached", re.I)
@@ -78,6 +80,12 @@ STILL_CHECKING = re.compile(r"still checking your content", re.I)
 CHECKS_BUSY = re.compile(r"uploading|processing|checking|\d+\s*%|queued|waiting|starting|preparing", re.I)
 
 STUDIO_ORIGIN = "https://studio.youtube.com"
+UPLOAD_URL = "https://www.youtube.com/upload"  # leads to the Studio page of the ACTIVE channel (see _active_channel)
+CHANNEL_TIMEOUT_S = 30
+SWITCHER_URL = "https://www.youtube.com/channel_switcher"
+SWITCH_TIMEOUT_MS = 30_000
+SWITCH_PAUSE_MS = 3000  # after picking a channel, before looking where the browser went
+PAGE_CHANNEL_JS = "() => (window.ytcfg && window.ytcfg.data_ && window.ytcfg.data_.CHANNEL_ID) || null"
 CONTENT_TABS = ("short", "upload")  # Studio's names for the Shorts and Videos tabs of the Content list
 LIST_PAUSE_MS = 1500  # let Studio start rendering the Content list before looking at it
 LIST_STEADY_S = 1.5  # the list counts as loaded once its row count has stopped changing this long
@@ -98,6 +106,11 @@ class NeedsLogin(RuntimeError):
 
 class UploadError(RuntimeError):
     pass
+
+
+class WrongChannel(RuntimeError):
+    """The browser is not on our channel (or which one it is on cannot be told) and could not be switched back.
+    Nothing was written; try again later."""
 
 
 class UploadUnconfirmed(UploadError):
@@ -378,7 +391,7 @@ def _step(page, shots: Path, name: str) -> Iterator[None]:
     log.info("studio step: %s", name)
     try:
         yield
-    except (NeedsLogin, UploadUnconfirmed):
+    except (NeedsLogin, UploadUnconfirmed, WrongChannel):
         raise
     except Exception as exc:
         _shot(page, shots, f"failed-{name}")
@@ -410,11 +423,13 @@ def set_visibility(url: str, visibility: str, *, cfg: dict, profile_dir: Path, t
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         try:
             with _step(page, shots_dir, "open-edit"):
+                ensure_channel(page, cfg)
                 page.goto(edit_url, wait_until="domcontentloaded")
                 _check_signed_in(page)
                 _first(page, SEL["title"], step_ms)
                 page.wait_for_timeout(2000)
                 _dismiss_interstitials(page)
+                check_page_channel(page, cfg)
 
             with _step(page, shots_dir, "choose-visibility"):
                 page.locator("ytcp-video-metadata-visibility").first.click()
@@ -457,11 +472,13 @@ def set_thumbnail(url: str, image: Path, *, cfg: dict, profile_dir: Path, tz: Zo
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         try:
             with _step(page, shots_dir, "open-edit"):
+                ensure_channel(page, cfg)
                 page.goto(edit_url, wait_until="domcontentloaded")
                 _check_signed_in(page)
                 _first(page, SEL["title"], step_ms)
                 page.wait_for_timeout(2000)
                 _dismiss_interstitials(page)
+                check_page_channel(page, cfg)
             with _step(page, shots_dir, "thumbnail"):
                 _set_thumbnail(page, image, step_ms)
             with _step(page, shots_dir, "save-edit"):
@@ -494,11 +511,13 @@ def set_details(url: str, title: str, description: str, *, cfg: dict, profile_di
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         try:
             with _step(page, shots_dir, "open-edit"):
+                ensure_channel(page, cfg)
                 page.goto(edit_url, wait_until="domcontentloaded")
                 _check_signed_in(page)
                 title_box = _first(page, SEL["title"], step_ms)
                 page.wait_for_timeout(2000)
                 _dismiss_interstitials(page)
+                check_page_channel(page, cfg)
             with _step(page, shots_dir, "edit-text"):
                 _set_text(page, title_box, title, multiline=False)
                 _set_text(page, _first(page, SEL["description"], step_ms), description, multiline=True)
@@ -562,6 +581,103 @@ def studio_channel_id(page, timeout_s: float = 30) -> str:
         if time.monotonic() >= deadline:
             raise UploadError(f"could not find the channel id in Studio (stuck on {page.url})")
         page.wait_for_timeout(1000)
+
+
+# ---- which channel the browser is on ---------------------------------------------------------
+# The profile may hold more than one channel of the same Google account, and another user of the profile (which switches
+# it to its own channel while it holds the robot's lock) can leave it on the wrong one. Every upload and every other
+# Studio write therefore starts with ensure_channel(): nothing is written unless youtube.com/upload leads to OUR channel.
+
+
+def ensure_channel(page, cfg: dict) -> str | None:
+    """Make sure the active channel is cfg["channel_id"] before anything is written, switching back through YouTube's
+    channel switcher (to the @handle cfg["channel_handle"]) when it is not. Raises WrongChannel, having written
+    nothing, when that fails, and NeedsLogin when signed out. Returns the channel id, or None when no channel_id is
+    configured (the guard is off)."""
+    want = str(cfg.get("channel_id") or "").strip()
+    if not want:
+        return None
+    got = _active_channel(page)
+    if got == want:
+        return got
+    log.warning("the browser is on channel %s, not %s: switching back", got, want)
+    why = ""
+    try:
+        _switch_channel(page, str(cfg.get("channel_handle") or ""))
+    except NeedsLogin:
+        raise
+    except Exception as exc:  # noqa: BLE001 - whatever went wrong, the channel is read again below
+        why = f" (switching failed: {(str(exc).splitlines() or [''])[0][:200]})"
+    got = _active_channel(page)
+    if got != want:
+        raise WrongChannel(f"the browser is on channel {got}, not {want}, and could not be switched back{why}; "
+                           "nothing was written; try again in a minute")
+    log.info("switched back to channel %s", got)
+    return got
+
+
+def _active_channel(page) -> str:
+    """The channel uploads go to: the one youtube.com/upload (where every upload starts) leads to, which follows the
+    choice made in YouTube's channel switcher. Studio's own front page is no answer: it shows the account's primary
+    channel whatever YouTube is switched to (seen 22 Dec 2026). (A comment is made with youtube.com's own identity,
+    which the comment tool checks on the watch page.)"""
+    try:
+        # the server answers youtube.com/upload with the channel's Studio address at once, long before the page has loaded
+        page.goto(UPLOAD_URL, wait_until="commit")
+        deadline = time.monotonic() + CHANNEL_TIMEOUT_S
+        while True:
+            match = re.search(r"studio\.youtube\.com/channel/([\w-]+)", page.url)
+            if match:
+                try:
+                    page.goto("about:blank")  # the Studio page's own redirects must not interrupt the caller's next navigation
+                except Exception:  # noqa: BLE001 - the answer is known either way
+                    pass
+                return match.group(1)
+            if time.monotonic() >= deadline:
+                _check_signed_in(page)
+                raise UploadError(f"youtube.com/upload did not lead to a channel (stuck on {page.url})")
+            page.wait_for_timeout(500)
+    except NeedsLogin:
+        raise
+    except Exception as exc:  # noqa: BLE001 - not knowing the channel is not the same as being on it
+        raise WrongChannel(f"could not tell which channel the browser is on ({(str(exc).splitlines() or [''])[0][:200]}); "
+                           "nothing was written; try again in a minute") from exc
+
+
+def _switch_channel(page, handle: str) -> None:
+    """Pick the channel with this @handle in YouTube's channel switcher."""
+    handle = handle.strip().lstrip("@")
+    if not handle:
+        raise UploadError("uploader.channel_handle is not set")
+    page.goto(SWITCHER_URL, wait_until="domcontentloaded")
+    _check_signed_in(page)
+    items = page.locator(SEL["switcher_item"])
+    items.first.wait_for(state="visible", timeout=SWITCH_TIMEOUT_MS)
+    exact = re.compile(rf"(?<![\w.@-])@{re.escape(handle)}(?![\w.-])", re.I)
+    hits = [i for i in range(items.count()) if exact.search(items.nth(i).inner_text())]
+    if len(hits) != 1:
+        raise UploadError(f"the channel switcher shows {len(hits)} entries for @{handle}")
+    items.nth(hits[0]).click()
+    # YouTube switches by passing through a /signin address: let that finish before anything else is opened
+    page.wait_for_timeout(SWITCH_PAUSE_MS)
+    deadline = time.monotonic() + SWITCH_TIMEOUT_MS / 1000
+    while "/signin" in page.url and time.monotonic() < deadline:
+        page.wait_for_timeout(500)
+    page.wait_for_load_state("load")
+
+
+def check_page_channel(page, cfg: dict) -> None:
+    """The Studio page that is about to be written belongs to our channel (Studio names it in ytcfg): a second lock on
+    the door ensure_channel keeps. A page that does not say is left to ensure_channel's answer."""
+    want = str(cfg.get("channel_id") or "").strip()
+    if not want:
+        return
+    try:
+        got = page.evaluate(PAGE_CHANNEL_JS)
+    except Exception:  # noqa: BLE001 - a page that cannot be asked
+        return
+    if got and got != want:
+        raise WrongChannel(f"this Studio page belongs to channel {got}, not {want}; nothing was written; try again in a minute")
 
 
 def _list_signature(page) -> tuple:
@@ -714,9 +830,9 @@ def _enter_wizard(page, timeout_ms: int) -> None:
     raise UploadError("Studio showed neither the upload wizard nor a 'Review and publish' button for the draft")
 
 
-def _open_draft(page, title: str, tz: ZoneInfo, timeout_ms: int = 40_000):
+def _open_draft(page, title: str, tz: ZoneInfo, timeout_ms: int = 40_000, channel: str | None = None):
     """Open the one Studio draft titled exactly `title` in the upload wizard. Returns (wizard scope, video id)."""
-    channel = studio_channel_id(page)
+    channel = channel or studio_channel_id(page)  # our channel's list; Studio's front page is only its primary channel
     today = datetime.now(tz).date()
     found: list[studio.Row] = []
     gaps: list[str] = []
@@ -973,6 +1089,7 @@ def finish_draft(page, row_locator, *, shots: Path, cfg: dict, tz: ZoneInfo, vis
     with _step(page, shots, "open-draft"):
         _click_edit_draft(row_locator)
         _enter_wizard(page, step_ms)
+        check_page_channel(page, cfg)
     scope = _wizard(page)
     with _step(page, shots, "to-visibility"):
         _to_visibility(page, scope, step_ms)
@@ -1019,10 +1136,13 @@ def upload(
         scope = page  # where the wizard's controls are; a draft's full page keeps its own fields behind the dialog
         draft_id = None
         try:
+            with _step(page, shots_dir, "channel"):
+                ensure_channel(page, cfg)  # nothing is uploaded, filled in or published unless the browser is on our channel
             if draft_title:
                 with _step(page, shots_dir, "open-draft"):
-                    scope, draft_id = _open_draft(page, draft_title, tz)
+                    scope, draft_id = _open_draft(page, draft_title, tz, channel=str(cfg.get("channel_id") or "") or None)
                     title_box = _first(scope, SEL["title"], step_ms)
+                    check_page_channel(page, cfg)
             else:
                 with _step(page, shots_dir, "open-studio"):
                     page.goto(cfg["studio_url"], wait_until="domcontentloaded")
@@ -1031,6 +1151,7 @@ def upload(
                     file_input = _first(page, SEL["file_input"], step_ms, state="attached")
                     page.wait_for_timeout(1500)
                     _dismiss_interstitials(page)
+                    check_page_channel(page, cfg)
 
                 with _step(page, shots_dir, "select-file"):
                     file_input.set_input_files(str(video))

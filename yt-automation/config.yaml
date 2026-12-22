@@ -51,6 +51,10 @@ uploader:
   upload_timeout_minutes: 90
   confirm_timeout_seconds: 120     # how long Studio gets to confirm the final Publish/Schedule/Save click (it saves slowly while a video is still processing)
   checks_timeout_seconds: 600      # how long to wait for Studio's content checks to finish before the final click
+  # The browser profile holds more than one channel: every upload and other Studio write first checks that the active
+  # channel is this one, switches back to it when it is not, and otherwise writes nothing and tries again later.
+  channel_id: UCh_KvZVzNiyRjwrlBFp-PEA
+  channel_handle: "@tooladay"      # the entry picked in YouTube's channel switcher to switch back
 
 retry:
   max_attempts: 3

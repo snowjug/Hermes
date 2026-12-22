@@ -302,6 +302,8 @@ class Pipeline:
         except uploader_mod.NeedsLogin as exc:
             self.set_needs_login(str(exc))
             return self.store.update(job.id, status="ready", log=f"upload paused: {exc}")
+        except uploader_mod.WrongChannel as exc:
+            return self._await_channel(job, exc)
         except uploader_mod.UploadUnconfirmed as exc:
             return self._unconfirmed(job, exc)
         except Exception as exc:  # noqa: BLE001
@@ -316,6 +318,18 @@ class Pipeline:
             self.store.log(job.id, "done", f"warning: {warning}")
         notify(self.cfg.notify, "YouTube upload done", "\n".join(
             [meta["title"], when, url] + [f"Check in Studio: {w}" for w in warnings]))
+        return job
+
+    def _await_channel(self, job: Job, exc: Exception) -> Job:
+        """The browser was on another channel and could not be switched back, so nothing was written: try again shortly.
+        No attempt is used up, the job is not at fault."""
+        wait = timedelta(minutes=float(self.cfg.retry.get("wrong_channel_minutes", 10)))
+        msg = f"upload postponed: {exc}"
+        log.warning("job %s: %s", job.id, msg)
+        first = not str(job.last_error or "").startswith("upload postponed")
+        job = self.store.update(job.id, status="ready", next_attempt_at=self.now() + wait, last_error=msg, log=msg)
+        if first:  # once per episode, not every ten minutes
+            notify(self.cfg.notify, "YouTube channel guard", f"{job.source_name}\n{msg}")
         return job
 
     def _unconfirmed(self, job: Job, exc: Exception) -> Job:

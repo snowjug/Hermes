@@ -57,6 +57,9 @@ DEFAULTS: dict[str, Any] = {
         "upload_timeout_minutes": 90,
         "confirm_timeout_seconds": 120,
         "checks_timeout_seconds": 600,
+        # The channel every write must go to (empty = no check). See uploader.ensure_channel.
+        "channel_id": "",
+        "channel_handle": "",
     },
     "verify": {
         "list_timeout_seconds": 40,  # how long Studio's Content list may take to show its rows
@@ -67,7 +70,7 @@ DEFAULTS: dict[str, Any] = {
         "recheck_after_slot_minutes": 10,  # a right Scheduled row is looked at again this long after its slot
         "max_minutes": 20,  # time budget of one run (it holds the tick's lock meanwhile)
     },
-    "retry": {"max_attempts": 3, "backoff_minutes": [10, 60, 240]},
+    "retry": {"max_attempts": 3, "backoff_minutes": [10, 60, 240], "wrong_channel_minutes": 10},
     "notify": {"hermes_target": None},
     "instagram": {
         "username": None,

@@ -12,7 +12,7 @@ from __future__ import annotations
 import itertools
 import json
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 PAGE = (Path(__file__).parent / "fixtures" / "mock_studio_content.html").read_text(encoding="utf-8")
 _ids = itertools.count(1)
@@ -33,7 +33,8 @@ class MockStudio:
 
     def __init__(self, videos=(), *, page_size: int = 30, confirm: str = "share", apply_finish: bool = True,
                  signed_in: bool = True, scheduled_style: str = "date_time", legacy_wizard: bool = False,
-                 force_label: str | None = None, today_text: str = "Dec 18, 2026"):
+                 force_label: str | None = None, today_text: str = "Dec 18, 2026", other_channels: tuple = (),
+                 active: str | None = None, switcher: str = "ok"):
         """confirm: share (a 'Video published' dialog) | closes (the wizard just closes) | none (nothing happens).
         apply_finish: False = the final click changes nothing in Studio.
         scheduled_style: date_time ('Dec 19, 2026, 6:55 PM') | date_only ('Dec 19, 2026') for a row scheduled here."""
@@ -47,6 +48,19 @@ class MockStudio:
         self.finished: list[dict] = []  # every final click the wizard reported
         self.x_clicks = 0  # clicks on the wizard's own X (a robot must never make one)
         self.visited: list[str] = []  # paths of the pages that were loaded
+        # The account's channels: ours (CHANNEL, @mockchannel, the primary one) and others. Two selections, as seen on the
+        # real site: `identity` (what youtube.com is switched to: uploads go there) and Studio's front page, which shows
+        # the primary channel whatever the identity is. switcher: ok | stuck (picking an entry changes nothing) | absent
+        # (ours is not listed) | empty (no entries)
+        self.channels = [{"id": self.CHANNEL, "name": "Mock Channel", "handle": "@mockchannel"}, *other_channels]
+        self.switcher = switcher
+        self.switches: list[str] = []  # ids picked in the channel switcher
+        self.youtube_visits: list[str] = []  # youtube.com paths that were loaded
+        self.config["identity"] = active or self.CHANNEL
+
+    @property
+    def active(self) -> str:
+        return self.config["identity"]
 
     # ---- test helpers ----------------------------------------------------------------------
 
@@ -71,6 +85,10 @@ class MockStudio:
         url = urlparse(request.url)
         if url.netloc == "accounts.google.com":
             return route.fulfill(status=200, content_type="text/html", body="<title>Sign in</title>Sign in")
+        if url.scheme == "file":
+            return route.continue_()  # the upload mock is a local file
+        if url.netloc == "www.youtube.com":
+            return self._youtube(route, url)
         if url.netloc != "studio.youtube.com":
             return route.abort()
         path = url.path
@@ -81,6 +99,32 @@ class MockStudio:
         if self.signed_in:
             self.visited.append(path)  # the page itself sends a signed-out browser on to the sign-in page
         route.fulfill(status=200, content_type="text/html", body=PAGE)
+
+    def _youtube(self, route, url) -> None:
+        """youtube.com/upload lands on the Studio page of the identity; the channel switcher has one entry per channel, and
+        picking one passes through /signin, as YouTube does."""
+        self.youtube_visits.append(url.path)
+        html = "<title>YouTube</title>home"
+        if url.path == "/upload":
+            html = (f"<title>Upload</title><script>location.replace("
+                    f"'{self.ORIGIN}/channel/{self.config['identity']}/videos/upload?d=ud')</script>")
+        elif url.path == "/channel_switcher":
+            entries = [] if self.switcher == "empty" else [c for c in self.channels
+                                                           if not (self.switcher == "absent" and c["id"] == self.CHANNEL)]
+            html = "<title>Channel switcher</title><h1>All channels</h1>" + "".join(
+                f'<ytd-account-item-renderer style="display:block;cursor:pointer" '
+                f'onclick="location.href=\'/signin?pageid={c["id"]}\'"><div>{c["name"]}</div><div>{c["handle"]}</div>'
+                f"<div>12 subscribers</div></ytd-account-item-renderer>" for c in entries)
+        elif url.path == "/signin":
+            picked = parse_qs(url.query).get("pageid", [""])[0]
+            # the switch takes effect only when this page's own redirect is allowed to finish (leaving early aborts it)
+            html = f"<title>Switching</title><script>setTimeout(() => location.replace('/?switched={picked}'), 1500)</script>"
+        elif parse_qs(url.query).get("switched"):
+            picked = parse_qs(url.query)["switched"][0]
+            self.switches.append(picked)
+            if self.switcher != "stuck":
+                self.config["identity"] = picked
+        route.fulfill(status=200, content_type="text/html", body=html)
 
     def _api(self, route, request, path: str) -> None:
         body = json.loads(request.post_data or "{}") if request.method == "POST" else {}

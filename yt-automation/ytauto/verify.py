@@ -210,7 +210,9 @@ class BrowserSession:
 
     def scan(self) -> Scan:
         try:
-            self.channel = self.channel or uploader_mod.studio_channel_id(self.page)
+            # the channel first: on the wrong one, the list is another channel's and nothing in it is ours to judge
+            self.channel = (self.channel or uploader_mod.ensure_channel(self.page, self.cfg.uploader)
+                            or uploader_mod.studio_channel_id(self.page))
             rows: list[studio.Row] = []
             gaps: list[str] = []
             for tab in uploader_mod.CONTENT_TABS:

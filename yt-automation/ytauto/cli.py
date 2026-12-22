@@ -242,6 +242,9 @@ def cmd_publish(cfg: Config, args) -> int:
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
+    except uploader.WrongChannel as exc:
+        print(exc)
+        return 1
     except uploader.NeedsLogin as exc:
         p.set_needs_login(str(exc))
         print(exc)
@@ -267,6 +270,9 @@ def cmd_update_details(cfg: Config, args) -> int:
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
+    except uploader.WrongChannel as exc:
+        print(exc)
+        return 1
     p.store.update(job.id, log="title and description updated in Studio")
     print(f"{job.id}: details updated {job.video_url}")
     return 0
@@ -289,6 +295,9 @@ def cmd_set_thumbnail(cfg: Config, args) -> int:
                                    tz=cfg.tz, shots_dir=job.work_dir)
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
+        return 1
+    except uploader.WrongChannel as exc:
+        print(exc)
         return 1
     p.store.update(job.id, log=f"custom thumbnail set from {image.name}")
     print(f"{job.id}: thumbnail set {job.video_url}")
