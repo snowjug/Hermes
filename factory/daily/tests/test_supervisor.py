@@ -757,6 +757,31 @@ class SupervisorTests(unittest.TestCase):
             for pid in pgrep(r"^bash /fake/replace_pairs\.sh cloudlab 900$"):
                 os.kill(pid, signal.SIGKILL)
 
+    def test_an_upload_the_channel_guard_postponed_is_shown_and_alerted_after_an_hour(self):
+        con = sqlite3.connect(self.db)
+        con.execute("ALTER TABLE jobs ADD COLUMN last_error TEXT")
+        con.execute("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, ts TEXT, status TEXT, message TEXT)")
+        con.execute("INSERT INTO jobs (id, status, last_error) VALUES ('20261222-aaaaaa', 'ready', 'upload postponed: the browser is on channel UCx')")
+        ago = lambda minutes: (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat()
+        for minutes, message in ((200, "queued"), (80, "uploading, scheduled for X"), (80, "upload postponed: first"),
+                                 (10, "uploading, scheduled for X"), (10, "upload postponed: again")):
+            con.execute("INSERT INTO events (job_id, ts, status, message) VALUES ('20261222-aaaaaa', ?, 'ready', ?)", (ago(minutes), message))
+        con.commit()
+        self.sup(DAILY_MAX_PARALLEL=0)
+        status, alert = self.home / "daily/STATUS.md", self.home / "daily/ALERT.md"
+        self.assertIn("channel guard: 1 upload(s) waiting since", status.read_text())
+        self.assertIn("CHANNEL GUARD: 1 upload(s) (20261222-aaaaaa)", alert.read_text())  # waiting since the first postponement, 80 min ago
+        con.execute("DELETE FROM events WHERE id <= 3")  # only the episode that started 10 minutes ago is left
+        con.commit()
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("channel guard: 1 upload(s) waiting since", status.read_text())
+        self.assertFalse(alert.exists(), alert.exists() and alert.read_text())  # a short wait is reported, not alerted
+        con.execute("UPDATE jobs SET status = 'done', last_error = NULL")
+        con.commit()
+        con.close()
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("channel guard (every write goes to Tool Man): no upload is waiting", status.read_text())
+
     # --- disk-pressure cleanup: the free-space thresholds are forced from outside (DAILY_DISK_TIER_A_GB=1e9 means "the disk is always below it"); the base env switches the tiers off
     TIERS_A = dict(DAILY_DISK_TIER_A_GB=1e9)
     TIERS_AB = dict(DAILY_DISK_TIER_A_GB=1e9, DAILY_DISK_TIER_B_GB=1e9)

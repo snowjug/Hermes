@@ -12,7 +12,7 @@ For a PUBLIC piece of a DONE run of the factory, whose ytauto job is `done`:
 Rules (each one is a test): idempotent, because the comments are read first: a comment of the channel that starts with the same 60 characters is only pinned, never posted again; at most ONE comment
 per video, ever (a comment that was posted but cannot be seen is never posted a second time: the owner looks); every change is read back (the comment is there, it is pinned, the related video is
 set) and a screenshot goes to yt-automation/logs/chores-<video>-<step>.png; a comment of somebody else is never replied to, liked, deleted or replaced: if another comment is already pinned, or
-another related video is already set, it stays and the chore says so; text with an @ is refused (YouTube turns it into a mention); the browser must be signed in as @tooladay, else nothing is posted.
+another related video is already set, it stays and the chore says so; text with an @ is refused (YouTube turns it into a mention); the browser must be signed in as @tooladay (it switches back first; if it cannot, the run is retried later and nothing is posted).
 --dry-run does everything up to the last click: it types the comment into the box and reads it back, opens the pin menu of an existing comment, and selects the related video in the dialog, then
 cancels; nothing is submitted. The FIRST real chore of each kind (video, short) needs a successful dry-run of that kind with the same DRIVER_VERSION (--due says "dry-run" until then).
 After 3 failed attempts a piece is given up (a row goes into MISTAKES.md, the chore stays on OWNER-TODO.md); 3 failures in a row for one kind stop that kind (the driver needs a fix: bump
@@ -494,8 +494,8 @@ class FakeDriver:
         if self.s.get("signed_out"):
             raise SignedOut("YouTube is signed out in the automation profile")
         who = self.s.get("identity", HANDLE)
-        if check and who.lower() != HANDLE.lower():
-            raise ChoreError(f"the browser is signed in as {who}, not {HANDLE}: nothing was posted")
+        if check and who.lower() != HANDLE.lower():  # like the real driver: after a switch that does not help, it is retried later and no attempt is counted
+            raise Busy(f"the browser is signed in as {who}, not {HANDLE}, and could not be switched back: nothing was posted; try again in a minute")
         if self.video(vid).get("comments_off"):
             raise ChoreError("no comment box on the watch page (comments are off, or the video is not public)")
 
@@ -573,6 +573,13 @@ class StudioDriver:
             self.ctx = uploader._launch(self.pw, cfg.uploader, cfg.path("browser_profile"), cfg.tz)
             self.ctx.set_default_timeout(45_000)
             self.page = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
+            uploader.ensure_channel(self.page, cfg.uploader)  # the comment is posted by, and the related video set on, our channel only
+        except uploader.WrongChannel as exc:
+            self.__exit__(None, None, None)
+            raise Busy(str(exc)) from None  # exit 75, retryable: nothing was written, no attempt is counted
+        except uploader.NeedsLogin as exc:
+            self.__exit__(None, None, None)
+            raise SignedOut(str(exc)) from None
         except BaseException:
             self.lock.__exit__(None, None, None)
             raise
@@ -618,13 +625,24 @@ class StudioDriver:
     def open_watch(self, vid, check=True):
         page = self.page
         self.cur = vid
-        page.goto(f"https://www.youtube.com/watch?v={vid}", wait_until="domcontentloaded")
+        url = f"https://www.youtube.com/watch?v={vid}"
+        page.goto(url, wait_until="domcontentloaded")
         self.check_signed_in()
         self.wait_for_avatar()
         if check:
             who = self.identity()
-            if not who or who.lower() != HANDLE.lower():
-                raise ChoreError(f"the browser is signed in as {who or 'an unknown channel'}, not {HANDLE}: nothing was posted")
+            if (who or "").lower() != HANDLE.lower():
+                # youtube.com has its own channel selection (the profile may hold other channels): switch back and look again, never post as another one
+                try:
+                    self.uploader._switch_channel(page, HANDLE)
+                except Exception as exc:  # noqa: BLE001 - whatever went wrong, the identity is read again below
+                    print(f"could not switch the channel: {(str(exc).splitlines() or [type(exc).__name__])[0][:150]}", file=sys.stderr)
+                page.goto(url, wait_until="domcontentloaded")
+                self.check_signed_in()
+                self.wait_for_avatar()
+                who = self.identity()
+                if (who or "").lower() != HANDLE.lower():  # retryable (exit 75), not a failed attempt of this piece
+                    raise Busy(f"the browser is signed in as {who or 'an unknown channel'}, not {HANDLE}, and could not be switched back: nothing was posted; try again in a minute")
         page.mouse.wheel(0, 700)
         page.wait_for_timeout(2500)
         self.wait_for_comment_box()

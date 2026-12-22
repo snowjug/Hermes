@@ -337,6 +337,13 @@ class ReplaceTests(unittest.TestCase):
         self.assertGreaterEqual(len([c for c in self.calls() if c["tool"] == "schedule"]), 7)
         self.assertGreaterEqual(len([c for c in self.calls() if c["tool"] == "retire"]), 4)
 
+    def test_a_read_back_refused_by_the_channel_guard_is_retried(self):
+        self.init()
+        self.config(wrong_channel=3)
+        r = self.tool("run", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual({p["state"] for p in self.journal()["pieces"].values() if p["pair"] == "alpha"}, {"done"})
+
     def test_the_readme_row_must_be_exactly_one(self):
         self.init()
         readme = self.home / "Hermes/README.md"

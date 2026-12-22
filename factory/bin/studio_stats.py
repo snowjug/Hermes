@@ -35,6 +35,10 @@ with sync_playwright() as pw:
     ctx.set_default_timeout(60_000)
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     try:
+        try:
+            uploader.ensure_channel(page, cfg.uploader)  # read OUR videos' numbers, not another channel's errors
+        except uploader.WrongChannel as exc:
+            sys.exit(str(exc))
         for vid in ids:
             rec = {"video": vid, "text": None, "error": None}
             try:

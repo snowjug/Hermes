@@ -183,12 +183,27 @@ class RealDriverWaitingTests(unittest.TestCase):
 
     def test_the_browser_must_be_signed_in_as_the_channel_before_anything_is_looked_at(self):
         page = FakePage(who="Somebody Else\n@someoneelse\nView your channel")
-        with self.assertRaises(self.M.ChoreError) as cm:
-            self.driver(page).open_watch("X")
-        self.assertIn("is signed in as @someoneelse, not @tooladay: nothing was posted", str(cm.exception))
-        self.assertEqual(page.wheels, 0)  # it never got as far as the comments
+        d = self.driver(page)
+        asked = []
+        d.uploader._switch_channel = lambda p, handle: asked.append(handle)  # a switch that does not help
+        with self.assertRaises(self.M.Busy) as cm:
+            d.open_watch("X")
+        self.assertIn("is signed in as @someoneelse, not @tooladay, and could not be switched back: nothing was posted", str(cm.exception))
+        self.assertEqual((asked, page.wheels), (["@tooladay"], 0))  # it tried to switch, and never got as far as the comments
         page = FakePage(who="Somebody Else\n@someoneelse")
         self.driver(page).open_watch("X", check=False)  # a reload after posting does not ask again
+        self.assertGreaterEqual(page.wheels, 1)
+
+    def test_a_watch_page_on_another_channel_is_switched_back_and_reloaded_before_it_is_used(self):
+        page = FakePage(who="Legacy Storia\n@legacystoria\nView your channel")
+        d = self.driver(page)
+
+        def switch(p, handle):
+            page.who = "Tool Man\n" + handle
+
+        d.uploader._switch_channel = switch
+        d.open_watch("X")
+        self.assertEqual(page.gotos, ["https://www.youtube.com/watch?v=X"] * 2)  # the watch page is loaded again as the channel
         self.assertGreaterEqual(page.wheels, 1)
 
     # ---- the Related video dialog and the pin read-back: the same lesson (fixed pauses are too short on a busy machine) -------------------------------------------------------------------
@@ -547,9 +562,12 @@ class ChoresTests(unittest.TestCase):
     def test_a_browser_signed_in_as_somebody_else_posts_nothing(self):
         self.set_channel(identity="@someoneelse")
         rc, lines, r = self.chores("--dry-run", VIDEO)
-        self.assertEqual(rc, 1)
-        self.assertIn("is signed in as @someoneelse, not @tooladay: nothing was posted", lines[0]["error"])
+        self.assertEqual(rc, 75)  # retried later: a wrong channel is not the piece's fault
+        self.assertTrue(lines[0]["busy"])
+        self.assertIn("is signed in as @someoneelse, not @tooladay, and could not be switched back: nothing was posted", lines[0]["why"])
         self.assertEqual(self.actions("post") + self.actions("dry_fill"), [])
+        state = self.state() if (self.daily / "chores.json").exists() else {"videos": {}}
+        self.assertFalse(state["videos"].get(VIDEO, {}).get("attempts"))  # no attempt counted, no give-up
 
     def test_comments_that_are_off_are_a_failure_not_a_post(self):
         self.set_channel(videos={VIDEO: {"comments": [], "related": None, "comments_off": True}})

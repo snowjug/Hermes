@@ -765,6 +765,11 @@ def alerts_state(g, runs):
             alerts.append(f"DISK CRITICAL: free space is below {DISK_TIER_C_GB:g} GB although the cleanup tiers A and B ran (supervisor.log, event disk_pressure); new builders start only at "
                           f"{g['min_disk_gb']:g} GB free. Top 10 space users: " + "; ".join(f"{t['path'].replace(str(USER_HOME), '~', 1)} {human_gb(t['mb'])}" for t in top[:10])
                           + ". The cleanup never touches finals, source, ~/.cache/huggingface or ~/.npm: free space by hand.")
+    stuck = [(j, s) for j, s, _m in channel_waits() if s and now_utc() - s > timedelta(hours=CHANNEL_WAIT_ALERT_H)]
+    if stuck:
+        alerts.append(f"CHANNEL GUARD: {len(stuck)} upload(s) ({', '.join(j for j, _s in stuck)}) have been waiting since {ist(min(s for _j, s in stuck))} IST: the shared browser "
+                      "was on another channel and could not be switched back to Tool Man (@tooladay). Nothing was written; the tick retries every 10 minutes. See yt-automation/logs/ytauto.log "
+                      "('switching back' / 'upload postponed') and the Studio account menu of the robot's browser.")
     return alerts
 
 
@@ -1606,6 +1611,45 @@ def chores_phase(g, runs):
     return res
 
 
+CHANNEL_WAIT_ALERT_H = float(os.environ.get("DAILY_CHANNEL_WAIT_ALERT_H", 1.0))
+
+
+def channel_waits() -> list:
+    """Uploads the channel guard postponed (yt-automation uploader.ensure_channel: the shared browser was on another channel and could not be switched back to
+    Tool Man; nothing was written, the tick retries every 10 minutes): [(job id, first postponed at, last message)]"""
+    import sqlite3
+
+    db = YT / "state.db"
+    if not db.exists():
+        return []
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10)
+        try:
+            out = []
+            for jid, err in con.execute("SELECT id, last_error FROM jobs WHERE status = 'ready' AND last_error LIKE 'upload postponed%' ORDER BY id").fetchall():
+                since = None
+                for ts, msg in con.execute("SELECT ts, message FROM events WHERE job_id = ? ORDER BY id DESC", (jid,)):
+                    if msg.startswith("upload postponed"):
+                        since = parse_iso(ts)
+                    elif not msg.startswith("uploading"):  # every attempt logs 'uploading...' first; anything else ends the episode
+                        break
+                out.append((jid, since, err))
+            return out
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+
+
+def channel_status_line() -> str:
+    waits = channel_waits()
+    if not waits:
+        return "- channel guard (every write goes to Tool Man): no upload is waiting"
+    since = min((s for _j, s, _m in waits if s), default=None)
+    return (f"- channel guard: {len(waits)} upload(s) waiting since {ist(since) + ' IST' if since else '?'} because the browser was on another channel "
+            f"and could not be switched back ({', '.join(j for j, _s, _m in waits)}); retried every 10 minutes")
+
+
 def chores_status_line() -> str:
     """STATUS.md: the tool's own one-line status (pieces done, given up, which dry-runs passed, stopped kinds)"""
     if chores_switched_off():
@@ -1859,6 +1903,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     lines.append(vidiq_status_line())
     lines.append(chores_status_line())
     lines.append(sound_status_line())
+    lines.append(channel_status_line())
     live_b = [r for r in runs if run_lane(r) == "breaking" and not (r["done"] or r["failed"])]
     for r in live_b:
         first = parse_iso(r["meta"].get("first_launch_utc"))

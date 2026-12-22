@@ -349,7 +349,7 @@ def studio_state(vid, slot, want="scheduled"):
         j = last_json(out)
         if rc == 0 and j:
             break
-        if "the robot" in out.lower() and "running" in out.lower():
+        if ("the robot" in out.lower() and "running" in out.lower()) or "try again in a minute" in out.lower():  # busy, or the channel guard
             time.sleep(RETRY_SLEEP_S)
             continue
         if rc == 4 or re.search(r"captcha|verify it'?s you|sign.?in", out, re.I):

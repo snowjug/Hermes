@@ -90,6 +90,9 @@ def schedule(argv):
     if count("busy_schedule") < CFG.get("busy_schedule", 0):
         print("the robot (tick or verifier) is running: try again in a minute")
         return 1
+    if count("wrong_channel") < CFG.get("wrong_channel", 0):
+        print("the browser is on channel UCother, not UCours, and could not be switched back; nothing was written; try again in a minute")
+        return 1
     vid, slot = argv[-1], opt(argv, "--expect")
     s = studio().get(vid)
     if not s:

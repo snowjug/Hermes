@@ -45,6 +45,10 @@ with sync_playwright() as pw:
     ctx.set_default_timeout(60_000)
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     try:
+        try:
+            uploader.ensure_channel(page, cfg.uploader)  # read OUR video, not "not found" on another channel
+        except uploader.WrongChannel as exc:
+            sys.exit(str(exc))
         page.goto(f"https://studio.youtube.com/video/{vid}/edit", wait_until="domcontentloaded")
         uploader._check_signed_in(page)
         uploader._first(page, uploader.SEL["title"], 60_000)

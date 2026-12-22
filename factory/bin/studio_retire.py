@@ -451,6 +451,13 @@ class StudioDriver:
             self.ctx.set_default_timeout(60_000)
             self.page = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
             self.page.on("dialog", self.on_native_dialog)
+            uploader.ensure_channel(self.page, cfg.uploader)  # a write goes to our channel only
+        except uploader.WrongChannel as exc:
+            self.release()
+            raise Busy(str(exc)) from None  # exit 75, retryable: nothing was written
+        except uploader.NeedsLogin as exc:
+            self.release()
+            raise SignedOut(str(exc)) from None
         except BaseException:
             self.release()
             raise
@@ -946,6 +953,9 @@ def cmd_run(args):
     except Busy as exc:
         out["note"] = f"the robot is busy ({exc}): try again in a minute"
         return emit(out, 75)
+    except SignedOut as exc:  # the channel check of the driver found no session
+        out["note"] = f"STOP: signed out, or a captcha / verification prompt ({exc}). Nothing was changed by this tool; the owner runs `ytauto login`"
+        return emit(out, 4)
     except Exception as exc:  # noqa: BLE001 - no browser session could be started (wrong python, a missing module, a browser that will not start)
         out["note"] = f"could not run: {type(exc).__name__}: {(str(exc).splitlines() or [''])[0][:300]}"
         return emit(out, 1)

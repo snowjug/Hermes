@@ -98,6 +98,10 @@ with sync_playwright() as pw:
     ctx.set_default_timeout(step_ms)
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     try:
+        try:
+            uploader.ensure_channel(page, cfg.uploader)  # a write goes to our channel only
+        except uploader.WrongChannel as exc:
+            die(str(exc))
         with uploader._step(page, shots, "open-edit"):
             page.goto(f"https://studio.youtube.com/video/{vid}/edit", wait_until="domcontentloaded")
             uploader._check_signed_in(page)

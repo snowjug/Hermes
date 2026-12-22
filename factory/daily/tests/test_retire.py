@@ -1356,6 +1356,8 @@ class RealDriverLifecycleTests(unittest.TestCase):
 
         uploader = types.ModuleType("ytauto.uploader")
         uploader._launch = launch
+        uploader.ensure_channel = lambda page, cfg: events.append("channel checked")  # the channel guard (test_channel_tools.py tests what it decides)
+        uploader.WrongChannel, uploader.NeedsLogin = type("WrongChannel", (RuntimeError,), {}), type("NeedsLogin", (RuntimeError,), {})
         config = types.ModuleType("ytauto.config")
         config.load_config = lambda path: types.SimpleNamespace(uploader={}, path=lambda name: Path(self.tmp.name) / name, tz=None)
         pipeline = types.ModuleType("ytauto.pipeline")
@@ -1385,7 +1387,7 @@ class RealDriverLifecycleTests(unittest.TestCase):
                             raise ValueError("boom")
                 except ValueError:
                     pass
-            self.assertEqual(events, ["lock", "browser launched", "work", "browser closed", "playwright stopped", "unlock"], fail)
+            self.assertEqual(events, ["lock", "browser launched", "channel checked", "work", "browser closed", "playwright stopped", "unlock"], fail)
 
     def test_a_browser_that_will_not_start_does_not_keep_the_lock(self):
         events, patch = self.world(launch_fails=True)
