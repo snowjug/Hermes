@@ -43,7 +43,7 @@ YT = HOME / "Hermes/yt-automation"
 STATE = DAILY / "chores.json"
 UTC = timezone.utc
 
-DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "4"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (2: the pinned badge is a ytw- element; 3: the comment box and the avatar are polled for, not looked at once; 4: the pin badge and the Related video cards are polled for too)
+DRIVER_VERSION = os.environ.get("CHORES_DRIVER_VERSION") or "5"  # bump when StudioDriver changes: a new successful --dry-run per kind is needed before real chores (5: comment text is read with the alt text of the images YouTube puts in for ® or emoji; 2: the pinned badge is a ytw- element; 3: the comment box and the avatar are polled for, not looked at once; 4: the pin badge and the Related video cards are polled for too)
 HANDLE = "@tooladay"  # the channel that posts; the avatar menu of the watch page is checked against it
 KEY_LEN = 60  # a comment of the channel with the same first 60 characters is "the same comment"
 MAX_COMMENT = 9500  # YouTube allows 10,000 characters
@@ -107,7 +107,16 @@ def write_json(path, data):
 
 
 def norm_ws(s):
-    return re.sub(r"\s+", " ", (s or "")).strip()
+    return re.sub(r"\s+", " ", re.sub("[\u200b-\u200d\u2060\ufeff\ufe0f]", "", s or "")).strip()  # an editor may add invisible characters
+
+
+# The text of an element as a reader sees it: YouTube renders some characters (®, ©, emoji) as <img alt="®">, which inner_text leaves out.
+PLAIN_TEXT_JS = """el => { let out = ''; const walk = n => { if (n.nodeType === 3) out += n.nodeValue; else if (n.nodeName === 'IMG') out += n.getAttribute('alt') || '';
+  else if (n.nodeName === 'BR') out += '\\n'; else { n.childNodes.forEach(walk); if (/^(DIV|P)$/.test(n.nodeName)) out += '\\n'; } }; walk(el); return out; }"""
+
+
+def seen_text(loc, timeout=5000):
+    return loc.evaluate(PLAIN_TEXT_JS, timeout=timeout)
 
 
 def norm_key(s):
@@ -683,7 +692,7 @@ class StudioDriver:
             t = threads.nth(i)
             try:
                 author = t.locator("#author-text").first.inner_text(timeout=3000).strip()
-                text = t.locator("#content-text").first.inner_text(timeout=3000)
+                text = seen_text(t.locator("#content-text").first, 3000)
                 badge = t.locator("#pinned-comment-badge")  # empty on a normal comment; "Pinned by @handle" inside a ytw-pinned-comment-badge-renderer on a pinned one
                 pinned = badge.count() > 0 and "pinned" in badge.first.inner_text(timeout=2000).lower()
             except Exception:  # noqa: BLE001 - a thread that is still loading
@@ -703,7 +712,7 @@ class StudioDriver:
             if line:
                 page.keyboard.insert_text(line)
         page.wait_for_timeout(800)
-        typed = norm_ws(box.inner_text(timeout=5000)) == norm_ws(text)
+        typed = norm_ws(seen_text(box)) == norm_ws(text)
         submit = page.locator("ytd-commentbox #submit-button button").first
         try:
             enabled = submit.is_enabled(timeout=3000) and submit.get_attribute("aria-disabled") != "true"
@@ -740,7 +749,7 @@ class StudioDriver:
             t = threads.nth(i)
             try:
                 author = t.locator("#author-text").first.inner_text(timeout=3000).strip()
-                text = t.locator("#content-text").first.inner_text(timeout=3000)
+                text = seen_text(t.locator("#content-text").first, 3000)
             except Exception:  # noqa: BLE001
                 continue
             if author.lower() == HANDLE.lower() and norm_key(text) == key:

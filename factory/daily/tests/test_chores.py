@@ -258,6 +258,49 @@ class RealDriverWaitingTests(unittest.TestCase):
         self.assertLess(page.t, 30)
 
 
+VENV_PY = BIN.parent / "Hermes/yt-automation/.venv/bin/python"  # Playwright and Chrome, as the driver uses them
+# YouTube's comment box and one posted comment in miniature: ® typed into the box becomes an <img alt="®"> (seen 22 Dec 2026), which inner_text leaves out
+COMMENT_PAGE = """<ytd-comment-simplebox-renderer><div id="placeholder-area" onclick="document.querySelector('ytd-commentbox').style.display = 'block'">Add a comment</div></ytd-comment-simplebox-renderer>
+<ytd-commentbox style="display:none"><div id="contenteditable-root" contenteditable="true"></div><div id="submit-button"><button>Comment</button></div></ytd-commentbox>
+<ytd-comment-thread-renderer><span id="author-text">@tooladay</span><div id="content-text">Gizmo<img alt="®"> is free.<br>Line two</div></ytd-comment-thread-renderer>
+<script>
+document.querySelector('#contenteditable-root').addEventListener('input', (e) => {
+  const walker = document.createTreeWalker(e.target, NodeFilter.SHOW_TEXT), hits = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.nodeValue.includes('®')) hits.push(n);
+  for (const t of hits) { const rest = t.splitText(t.nodeValue.indexOf('®')); rest.nodeValue = rest.nodeValue.slice(1); const img = document.createElement('img'); img.alt = '®'; t.parentNode.insertBefore(img, rest); }
+  const end = document.createRange(); end.selectNodeContents(e.target); end.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(end);
+});
+</script>"""
+
+
+@unittest.skipUnless(VENV_PY.exists(), "needs the yt-automation venv (Playwright)")
+class RealDriverTypingTests(unittest.TestCase):
+    """StudioDriver's reading of comment text in a real Chrome: the first Meshtastic comment (® in it) was refused because the box's ® is an image"""
+
+    def test_a_character_youtube_shows_as_a_picture_still_reads_back(self):
+        script = f"""
+import importlib.util, sys
+sys.path.insert(0, {str(BIN)!r})
+spec = importlib.util.spec_from_file_location("chores_under_test", {str(TOOL)!r})
+M = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(M)
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="chrome")
+    page = browser.new_page()
+    page.set_content({COMMENT_PAGE!r})
+    d = M.StudioDriver()
+    d.page = page
+    print("typed", d.type_comment("Tell me below.\\n\\nMeshtastic® is a registered trademark."))
+    print("read", [c["text"].split()[0] for c in d.read_comments()])
+    d.thread_of(M.norm_key("Gizmo® is free. Line two"))
+    print("found")
+    browser.close()
+"""
+        r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=180)
+        self.assertEqual(r.stdout.splitlines(), ["typed (True, True)", "read ['Gizmo®']", "found"], r.stderr[-1500:])
+
+
 class ChoresTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
