@@ -14,7 +14,7 @@ baseline only looks backwards, a retro does not change when later pieces arrive.
 
 Each retro lists the piece's FEATURES (lane, format, category, trend score and Hacker News points at claim time, title and whether it starts with the tool's name, title length, thumbnail text,
 look, voice, music, duration, hook, slot and weekday), its metrics (impressions, CTR, views, search share, top search term, average view duration, engaged views) and 2-3 labelled
-HYPOTHESES with what would confirm each. A feature that nobody recorded says "not recorded" (never a guess): builders write publish/thumb_text.txt and publish/hook.txt (RUNBOOK section 5).
+HYPOTHESES with what would confirm each. A feature that nobody recorded says "not recorded" (never a guess): builders write publish/thumb_text.txt, publish/hook.txt and publish/date_hook.txt (RUNBOOK section 5).
 
 Environment: DAILY_HOME (default ~/hermes-run). The supervisor imports this module (daily review trigger, Monday report, STATUS line)."""
 from __future__ import annotations
@@ -384,6 +384,7 @@ def gather(rec, claims):
         ("duration", duration),
         ("hook", hook),
         ("slot and weekday", f"{slot_dt:%a %d %b %H:%M} IST ({slot_dt:%A})" if slot_dt else NOT_RECORDED),
+        ("news or date hook", (one_line(read_text(epd / "publish/date_hook.txt").strip(), 160) if epd else "") or f"{NOT_RECORDED} (publish/date_hook.txt)"),
     ]
     facts = {"kind": kind, "lane": rec.get("lane"), "name_first": name_first, "trend": trend, "vidiq": vidiq, "thumb": thumb, "hook_kind": hook_kind, "hook": hook, "slot": slot_dt, "names": names,
              "run": run, "episode": ep, "claim": claim}

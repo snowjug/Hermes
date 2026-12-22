@@ -7,7 +7,7 @@
   studio_chores.py --reset VIDEO_ID                                forget the failed attempts and the give-up of a piece (after the cause is fixed)
 
 For a PUBLIC piece of a DONE run of the factory, whose ytauto job is `done`:
-  1. post the prepared publish/pinned_comment.txt as the channel (@tooladay) on the piece's watch page and PIN it (videos and Shorts);
+  1. post the prepared publish/pinned_comment.txt as the channel (@tooladay) on the piece's watch page and PIN it (videos and Shorts; a Short without one only gets step 2);
   2. for a Short: set Studio's "Related video" (Details) to the video of the same run.
 Rules (each one is a test): idempotent, because the comments are read first: a comment of the channel that starts with the same 60 characters is only pinned, never posted again; at most ONE comment
 per video, ever (a comment that was posted but cannot be seen is never posted a second time: the owner looks); every change is read back (the comment is there, it is pinned, the related video is
@@ -188,7 +188,7 @@ def spec_for(vid, jobs, ctx, SD, now):
         text = (KIT / "episodes" / ep / "publish/pinned_comment.txt").read_text().strip()
     except OSError:
         text = ""
-    if not text:
+    if not text and kind != "short":  # a Short needs none: its chore is then only the Related video
         return None, f"no publish/pinned_comment.txt in {ep}"
     if re.search(r"@\w", text):
         return None, "the prepared comment contains an @mention: YouTube may turn it into one, so it is posted by hand"
@@ -197,7 +197,8 @@ def spec_for(vid, jobs, ctx, SD, now):
     spec = {"video": vid, "kind": kind, "run": run, "episode": ep, "job": job["job"], "pub": job["pub"], "title": job["title"], "comment": text, "verified": job["verified"],
             "related_vid": None, "related_title": None}
     if kind == "short":
-        partner = next((v for v, (r, k) in ctx["by_vid"].items() if r == run and k == "video"), None)
+        videos = [v for v, (r, k) in ctx["by_vid"].items() if r == run and k == "video"]  # two after a replaced upload, the old one's job cancelled
+        partner = next((v for v in reversed(videos) if (jobs.get(v) or {}).get("status") == "done"), videos[-1] if videos else None)
         pj = jobs.get(partner) if partner else None
         if not pj or pj["status"] != "done" or not pj["pub"] or now < pj["pub"] + timedelta(minutes=MIN_PUBLIC_MIN):
             return None, "the video of this pair is not public yet (the Short's Related video needs it)"
@@ -319,6 +320,9 @@ def cmd_reset(args, now):
 # ---- the chores ----------------------------------------------------------------------------------------------------------------------
 def comment_chore(drv, spec, st, rec, res, dry, now):
     vid, text = spec["video"], spec["comment"]
+    if not text:
+        res["steps"].append("comment: none prepared for this Short")
+        return
     key = norm_key(text)
     c = rec.setdefault("comment", {})
     drv.open_watch(vid)

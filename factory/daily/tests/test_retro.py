@@ -151,7 +151,7 @@ class RetroFileTests(Base):
                                                              "format": "transformation", "trend": {"score": 42.5, "hn_points": 805, "stars": 23459, "age_days": 2.9, "breaking": True, "scan_utc": "2026-12-15T08:00:00+00:00"}}) + "\n")
         self.episode("2026-12-15-rattle", episode={"theme": "slate", "voice": {"engine": "kokoro", "voice": "am_puck", "speed": 1.06}, "music": {"mood": "documentary-lite", "bpm": 88, "key": "A major"}},
                      script={"lines": [{"text": "Ask a program for item seven in a list of three. It crashes."}]}, gates={"duration_v": 94.633},
-                     publish={"thumb_text.txt": "NO BOUNDS CHECK\n", "format.json": {"format": "transformation"}})
+                     publish={"thumb_text.txt": "NO BOUNDS CHECK\n", "format.json": {"format": "transformation"}, "date_hook.txt": "news: the repo went viral on 12 Dec\n"})
 
     def retro_text(self, vid="RAT"):
         pieces = self.R.load_pieces()
@@ -168,6 +168,7 @@ class RetroFileTests(Base):
                      "| trend at claim time | score 42.5, HN 805 points, 23,459 stars, 2.9 days old (trend scan of Tue 15 Dec 13:30 IST; breaking) |",
                      "| title starts with the tool's name | yes |", "| title length | 50 characters |", "| thumbnail text | NO BOUNDS CHECK |", "| look / theme | slate |", "| voice | kokoro am_puck, speed 1.06 |",
                      "| music | documentary-lite, 88 bpm, A major |", "| duration | 94.6 s (1:34) |", "a statement (a cold open)", "| slot and weekday | Tue 15 Dec 19:30 IST (Tuesday) |",
+                     "| news or date hook | news: the repo went viral on 12 Dec |",
                      "| impressions | 9.0K | - |", "| click-through rate | 4.0% | - |", "| views | 400 | - |", "| search share | 72.0% | - |", "| top search term | rattle (40%) | - |",
                      "| main source | YouTube search 72% | - |", "| average view duration | 0:47 | - |", "| engaged views (from impressions) | 170 | - |", "| watch hours (from impressions) | 2.2 | - |"):
             self.assertIn(want, text)
@@ -181,6 +182,7 @@ class RetroFileTests(Base):
         self.store(*self.videos([100, 120, 140], [2.0, 2.5, 3.0]), rec("BARE", "video", 5, 400, ctr=4.0, impressions=9000, name="Bare", title="Bare: something without any claim or episode folder"))
         text = self.retro_text("BARE")
         self.assertIn("| thumbnail text | not recorded (publish/thumb_text.txt) |", text)
+        self.assertIn("| news or date hook | not recorded (publish/date_hook.txt) |", text)
         self.assertIn("| trend at claim time | not recorded (the topic was not in the trend scan when it was claimed) |", text)
         self.assertIn("| category | not recorded |", text)
         self.assertIn("| title starts with the tool's name | yes |", text)  # the record's own name is the fallback

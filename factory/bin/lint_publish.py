@@ -448,6 +448,10 @@ def check_learning_record(r: Report, ep: Path, kind: str) -> None:
         r.ok("hook record", "publish/hook.txt" if text("hook.txt") else "short_craft hook in publish/format.json")
     else:
         r.warn("hook record", "publish/hook.txt is missing or empty: write one line '<typed_headline|moving_number|question|cold_open>: <the words or the picture>' (RUNBOOK section 5)")
+    if text("date_hook.txt"):
+        r.ok("date hook", "publish/date_hook.txt")
+    else:
+        r.warn("date hook", "publish/date_hook.txt is missing or empty: one line 'news: <what happened, date>', 'anniversary: <what, date>' or 'none' (RUNBOOK section 5)")
 
 
 def check_pinned_comment(r: Report, ep: Path) -> None:

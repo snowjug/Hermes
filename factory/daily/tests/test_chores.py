@@ -410,7 +410,7 @@ class ChoresTests(unittest.TestCase):
         self.job("j-batch", "NNNNNNNNNNN", 30, "A first batch video")  # no run of the factory: done by hand
         self.job("j-failed", "OOOOOOOOOOO", 30, "Failed upload", status="failed")
         d = self.due()
-        self.assertEqual({x["video"] for x in d["due"]}, {VIDEO, SHORT, "LLLLLLLLLLL"})  # the Short of r6 does not need its video's comment
+        self.assertEqual({x["video"] for x in d["due"]}, {VIDEO, SHORT, "JJJJJJJJJJJ", "LLLLLLLLLLL"})  # the Shorts of r5 and r6 do not need their videos' comments
         why = self.why(d)
         self.assertIn("the verifier has not confirmed it Public yet (it saw Scheduled)", why[V2])
         self.assertIn("not public yet", why[S2])  # published 0 minutes ago: inside the 5-minute grace
@@ -640,6 +640,26 @@ class ChoresTests(unittest.TestCase):
         self.assertIn("related: another video is set ('Something else'): left alone", res["steps"])
         self.assertEqual(self.actions("set_related"), [])
         self.assertTrue(self.state()["videos"][SHORT]["done_utc"])
+
+    def test_a_short_without_a_comment_file_still_gets_its_related_video(self):
+        (self.kit / "episodes/2026-12-20-gizmo-short/publish/pinned_comment.txt").unlink()
+        self.ready()
+        rc, res = self.real(SHORT)
+        self.assertEqual((rc, res["error"]), (0, None), res)
+        self.assertEqual(res["steps"], ["comment: none prepared for this Short", "related: set to the video of the pair and read back"])
+        self.assertEqual(self.channel()["videos"][SHORT]["related"], T_VIDEO)
+        self.assertEqual(self.actions("post"), [])
+        self.assertTrue(self.state()["videos"][SHORT]["done_utc"])
+
+    def test_after_a_replaced_upload_the_short_links_the_live_video_not_the_first_one(self):
+        # the sound re-mix publishes a run a second time: the first video's job is cancelled, its upload set to Private
+        self.job("j-old", "OLDOLDOLD01", 3, T_VIDEO, verified=None, status="cancelled")
+        topics = self.daily / "topics.jsonl"
+        topics.write_text(json.dumps({"op": "publish", "run": "r1", "video_url": "https://youtu.be/OLDOLDOLD01", "short_url": "https://youtube.com/shorts/OLDOLDOLD02"}) + "\n" + topics.read_text())
+        self.ready()
+        rc, res = self.real(SHORT)
+        self.assertEqual((rc, res["error"]), (0, None), res)
+        self.assertEqual(res["steps"][-1], "related: set to the video of the pair and read back")
 
     def test_the_related_dialog_must_show_exactly_one_card_with_the_title(self):
         self.set_channel(channel_titles=[T_SHORT, "Something else"])  # the video of the pair is not in the list
