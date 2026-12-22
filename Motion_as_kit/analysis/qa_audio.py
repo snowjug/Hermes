@@ -15,6 +15,8 @@ Checks (limits are options):
   sfx_density  RUNBOOK section 18, S1-S3, measured on out/sfx_cues.json (the cues of the mix) with analysis/sfx_sparse.py: hits per minute (video <= 30, <= 45 in any 90 s;
                Short <= 40, <= 20 in any 30 s), sustained textures <= 6 a minute, micro sounds <= 25 % and never 3 within 1.5 s, bursts, one sound at most 6 a minute except the
                signature in out/sound_report.json; needs the episode (the path in episodes/<id>/out/ or --episode), a missing out/sfx_cues.json is a FAIL there
+  sfx_audible  RUNBOOK section 18, S8: every hit is heard: sfx_mix.py measured the peak of each hit as it is rendered (out/sound_report.json, `audibility`); a hit below -55 dBFS is silent
+               (a length= cut before the energy of a riser, a sound far too low) and FAILS; hits below -45 dBFS are only listed. SKIP for a mix without the measurement
   duration     the audio is as long as the video (within 0.1 s) when the file has a video stream or --video is given, else SKIP
   whisper      faster-whisper base.en on the FINAL mix, compared with the script's spoken text: letters-only similarity >= 0.95 after
                tts_kokoro.py's fix-ups (misheard names, digits spelled out; script.json "spoken" and "fix" are honoured); the mismatches are printed
@@ -315,6 +317,22 @@ def main() -> int:
               f"{density['hits']} hits = {density['hits_per_min']:g} a minute (limit {lim['per_min']:g}), at most {density['max_in_window']} in {lim['window_s']:g} s (limit {lim['window_hits']}), "
               f"{density['textures']} textures, micro sounds {100 * density['micro_share']:.0f} %" + ("" if density["ok"] else "; " + "; ".join(density["violations"])))
 
+    # S8 (RUNBOOK section 18, MISTAKES M30): every hit is heard. sfx_mix.py measured the peak of each hit as rendered and put the result into out/sound_report.json (`audibility`)
+    audible = None
+    if ep_dir is not None and (ep_dir / "out" / "sound_report.json").exists():
+        try:
+            audible = json.loads((ep_dir / "out" / "sound_report.json").read_text(encoding="utf-8")).get("audibility")
+        except ValueError:
+            audible = None
+    if not audible or "error" in audible:
+        check("sfx_audible", "SKIP", "no audibility measured in out/sound_report.json" + (f" ({audible['error']})" if audible else " (a mix from before 22 Dec, or SFX_PROFILE=dense)"))
+    else:
+        dead = audible.get("dead") or []
+        check("sfx_audible", "FAIL" if dead else "PASS",
+              f"{audible['checked']} hits checked, " + (f"{len(dead)} SILENT (peak below {audible['dead_below_db']:g} dBFS): " + ", ".join(f"{d['name']}@{d['t']:.2f}s {d['peak_db']:.0f} dBFS" for d in dead[:6])
+                                                       + ": a length= cut before its energy? fix or delete it" if dead else "none silent")
+              + f"; {len(audible.get('quiet') or [])} quieter than {audible['quiet_below_db']:g} dBFS (listed in sound_report.json)")
+
     if vdur is None:
         check("duration", "SKIP", "no video to compare with (pass --video)")
     else:
@@ -341,7 +359,8 @@ def main() -> int:
                     "voice_over_music_db": r(margin[0], 1) if margin else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1),
                     "sound": {"voice_over_sfx": (None if level is None else {k: (r(v, 1) if isinstance(v, float) else v) for k, v in level.items()}),
                               "stem": sfx_stem.name if sfx_stem is not None else None,
-                              "sfx_density": (None if density is None else {k: density[k] for k in ("kind", "hits", "hits_per_min", "max_in_window", "window_s", "textures", "micro_share", "violations")})}})
+                              "sfx_density": (None if density is None else {k: density[k] for k in ("kind", "hits", "hits_per_min", "max_in_window", "window_s", "textures", "micro_share", "violations")}),
+                              "sfx_audible": (None if not audible or "error" in audible else {k: audible[k] for k in ("checked", "dead", "quiet", "dead_below_db", "quiet_below_db")})}})
     print(json.dumps(summary, separators=(",", ":")))
     return 1 if failed else 0
 

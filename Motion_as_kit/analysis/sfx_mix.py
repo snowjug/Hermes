@@ -18,6 +18,8 @@ transitions > impacts > risers > hook > end card), makes the micro sounds quiete
 margin and the trim that was needed). The effects stay at least 12 dB under the voice (median) and 6 dB at the 10th percentile: if a mix is louder than that the whole effect stem is trimmed (never raised).
 SFX_PROFILE=dense in the environment switches all of that off (and brings the old one-cue-per-word helpers back): for diffs and tests, never for an upload. The sheet may declare
 SIGNATURE = "<sound name>" (the one sound allowed more than 6 times a minute).
+S8 (RUNBOOK section 18): audit_cues() measures the peak of every hit exactly as it is rendered; out/sound_report.json carries the result as `audibility` (a hit below -55 dBFS is SILENT and fails the
+`sfx_audible` gate of qa_audio.py, --dry prints it; hits below -45 dBFS are listed as quiet). The usual cause of a silent hit is a length= cut before the energy of a riser or a reverse whoosh.
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
@@ -119,6 +121,60 @@ def resample(x, rate):
     return np.interp(np.arange(n) * rate, np.arange(len(x)), x).astype(np.float32)
 
 
+# ------------------------------------------------------------------ is every hit heard? (RUNBOOK section 18, S8; MISTAKES M30)
+DEAD_DB = -55.0   # a hit whose own peak is lower than this cannot be heard at any level a -14 LUFS mix is made for (a length= cut before the energy of a riser or a reverse whoosh)
+QUIET_DB = -45.0  # informational: a hit this quiet is only heard in a silent stretch
+
+
+def cue_peak_db(c):
+    """The peak (dBFS) of one cue exactly as main() renders it: take, rate, placement, length cut, the part before 0 s or after the end of the piece dropped, fade and the cue's gain; before the
+    voice ducking and the S5 trim. -120 when nothing of the cue lands inside the piece. Works on copies: the take cache (which main() fades in place) is never touched."""
+    tk = takes(c["name"])
+    x = resample(tk[(c["take"] - 1) % len(tk)] if c["take"] else tk[c["k"] % len(tk)], c["rate"]).copy()
+    mode = c["mode"]
+    if mode == "onset":
+        x = x[onset(x):]
+        start = c["t"]
+    elif mode == "peak":
+        start = c["t"] - peak_at(x) / SR
+    elif mode == "end":
+        start = c["t"] - len(x) / SR
+    else:
+        start = c["t"]
+    if c.get("length") and mode != "bed":
+        x = x[: int(c["length"] * SR)].copy()
+    fo = min(len(x), int(c["fade"] * SR))
+    if fo > 1:
+        x[-fo:] *= np.linspace(1, 0, fo)
+    i0 = int(round(start * SR))
+    seg = x[max(0, -i0):]
+    m = min(len(seg), int(DUR * SR) - max(0, i0))
+    if m <= 0:
+        return -120.0
+    return float(20 * np.log10(max(float(np.abs(seg[:m]).max()), 1e-9)) + c["db"])
+
+
+def audit_cues(cues):
+    """S8: every hit (not a bed, not a texture) is heard. {"checked", "dead": hits below DEAD_DB, "quiet": hits below QUIET_DB (informational), the two floors}; each entry {t, name, peak_db}.
+    Cues that cannot be rendered (a sound the library lacks) are left to main() and --dry, which say so."""
+    cat = sfx_sparse.load_catalog()
+    out = {"checked": 0, "dead_below_db": DEAD_DB, "quiet_below_db": QUIET_DB, "dead": [], "quiet": []}
+    for c in cues:
+        if c.get("mode") == "bed" or sfx_sparse.role_of(c["name"], cat) == "texture":
+            continue
+        try:
+            pk = cue_peak_db(c)
+        except (FileNotFoundError, ValueError, IndexError):
+            continue
+        out["checked"] += 1
+        item = {"t": round(float(c["t"]), 3), "name": c["name"], "peak_db": round(pk, 1)}
+        if pk < DEAD_DB:
+            out["dead"].append(item)
+        elif pk < QUIET_DB:
+            out["quiet"].append(item)
+    return out
+
+
 # ------------------------------------------------------------------ cues
 CUES = []
 _n = {}
@@ -187,6 +243,10 @@ if not DENSE:
     for _c in CUES:  # the take alternation counts the cues that are left, so a sound's takes still alternate
         _c["k"] = _kk.get(_c["name"], 0)
         _kk[_c["name"]] = _c["k"] + 1
+    try:  # S8: is every hit that is left heard? (listed in out/sound_report.json, the `sfx_audible` gate of qa_audio.py fails a silent one)
+        SPARSE_REPORT["audibility"] = audit_cues(CUES)
+    except Exception as _exc:  # noqa: BLE001 - an audit that cannot run must never stop a mix: the gate then says SKIP
+        SPARSE_REPORT["audibility"] = {"error": f"{type(_exc).__name__}: {_exc}"}
 
 
 # ------------------------------------------------------------------ render the mix
@@ -209,6 +269,15 @@ def dry_run():
               f"{len(SPARSE_REPORT['level_changes'])} made quieter; signature {SPARSE_REPORT['signature']['name']}" + ("" if a["ok"] else "; STILL FAILS: " + "; ".join(a["violations"])))
     else:
         print("  SFX_PROFILE=dense: no sparse profile (never for an upload)")
+    aud = (SPARSE_REPORT or {}).get("audibility")
+    dead = []
+    if aud and "error" not in aud:
+        dead = aud["dead"]
+        print(f"  audibility (S8): {aud['checked']} hits checked, {len(dead)} silent (peak below {aud['dead_below_db']:g} dBFS), {len(aud['quiet'])} quieter than {aud['quiet_below_db']:g} dBFS")
+        for d in dead[:8]:
+            print(f"    SILENT {d['name']} at {d['t']:.2f}s: peak {d['peak_db']:.0f} dBFS (a length= cut before its energy? db far too low? outside the piece?): fix or delete it")
+    elif aud:
+        print(f"  audibility (S8): not measured ({aud['error']})")
     if secs:
         busy = max(secs, key=secs.get)
         print(f"  busiest second: {busy}s with {secs[busy]} cues")
@@ -216,7 +285,7 @@ def dry_run():
         print(f"  {len(outside)} cues outside 0..{DUR:.2f}s: " + ", ".join(f"{c['name']}@{c['t']:.2f}" for c in outside[:8]))
     if missing:
         print("  NOT IN THE LIBRARY (audio/sfx/<name>_N.mp3): " + ", ".join(missing))
-    return 1 if missing else 0
+    return 1 if (missing or dead) else 0
 
 
 def wav16(path, x):
