@@ -69,6 +69,8 @@ def sound_gate_problem():
     if not s:
         return "out/gates.json has no `sound` block (sfx_density, voice>sfx): re-run bin/final_gate.sh, its qa_audio.py now measures the sound (RUNBOOK section 18)"
     bad = [f"{k}={s.get(k)}" for k in ("sfx_density", "voice>sfx") if s.get(k) != "PASS"]
+    if s.get("sfx_audible") == "FAIL":  # S8 (MISTAKES M30): a silent cue; a gates.json from before the check has no such key
+        bad.append("sfx_audible=FAIL (a hit nobody can hear: see out/sound_report.json `audibility`)")
     if bad:
         return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
     if not rep.exists():

@@ -10,9 +10,10 @@
 #
 # What runs (one after another, `nice -n 10 taskset -c 4-6`, and only ONE gate run at a time machine-wide: it waits for `flock ~/hermes-run/.gate.lock`):
 #   1 bin/lint_publish.py          file + metadata + thumbnail + captions gates (see its header: ffprobe, title, chapters, hashtags, tags, disclosure, ...)
-#   2 analysis/qa_audio.py         -14 LUFS +/- 0.7, true peak <= -1.0 dBTP, no clipping, no silence > 1.5 s, Whisper >= 0.95 against script.json (with its spoken/fix maps), and the two SOUND gates of
+#   2 analysis/qa_audio.py         -14 LUFS +/- 0.7, true peak <= -1.0 dBTP, no clipping, no silence > 1.5 s, Whisper >= 0.95 against script.json (with its spoken/fix maps), and the SOUND gates of
 #                                  RUNBOOK section 18: `sfx_density` (S1-S3: hits per minute, micro sounds, bursts, one sound at most 6 a minute, on out/sfx_cues.json) and `voice>sfx` (S5: the effects
-#                                  stay under the voice, on out/stems); both are rows of the summary below and the `sound` block of out/gates.json, and a FAIL blocks the upload like any other gate
+#                                  stay under the voice, on out/stems) and `sfx_audible` (S8: every hit is heard; the peak of each hit as rendered is in out/sound_report.json, a silent hit FAILS);
+#                                  all are rows of the summary below and the `sound` block of out/gates.json, and a FAIL blocks the upload like any other gate
 #   3 analysis/check_video.py      black frames, the engine's error fill, stream lengths
 #   4 bin/gate_report.py freeze    ffmpeg freezedetect n=-60dB d=1.0: every frozen stretch >= 1.0 s is a FAIL; mpdecimate motion stats and near-static stretches (>= 1.5 s: a warning)
 #   4b bin/lint_format.py --craft-only   SHORTS only (id ends in -short): the SHORT CRAFT check (RUNBOOK section 17): the picture moves in the first 2 s, a new visual at least every 3.5 s,

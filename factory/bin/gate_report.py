@@ -168,9 +168,9 @@ def cmd_assemble(a) -> int:
     }
     if craft_ran:
         doc["short_craft"] = {"pass": craft_pass, "fails": craft.get("fails", []), "warns": craft.get("warns", []), "measured": craft.get("measured")}
-    snd_checks = aj.get("checks", {})  # RUNBOOK section 18: the two sound gates of qa_audio.py, named on their own in gates.json
+    snd_checks = aj.get("checks", {})  # RUNBOOK section 18: the sound gates of qa_audio.py, named on their own in gates.json
     if audio_ran and ("sfx_density" in snd_checks or "voice>sfx" in snd_checks):
-        doc["sound"] = {"sfx_density": snd_checks.get("sfx_density"), "voice>sfx": snd_checks.get("voice>sfx"), "measured": aj.get("sound")}
+        doc["sound"] = {"sfx_density": snd_checks.get("sfx_density"), "voice>sfx": snd_checks.get("voice>sfx"), "sfx_audible": snd_checks.get("sfx_audible"), "measured": aj.get("sound")}
     (ep / "out" / "gates.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
 
     def row(name, passed, ran, text):
@@ -196,13 +196,15 @@ def cmd_assemble(a) -> int:
     for gate, text in (("sfx_density", lambda d: (f"{d['hits']} hits = {d['hits_per_min']:g} a minute ({d['kind']}), at most {d['max_in_window']} in {d['window_s']:g} s, {d['textures']} textures, "
                                                   f"micro sounds {100 * d['micro_share']:.0f} %") if d else "no cue list measured"),
                        ("voice>sfx", lambda d: (f"effects {d['median']:.1f} dB under the voice (median), {d['p10']:.1f} dB (10th percentile)" if d and d.get("median") is not None
-                                               else "no effect audible under the voice" if d else "not measured"))):
+                                               else "no effect audible under the voice" if d else "not measured")),
+                       ("sfx_audible", lambda d: (f"{d['checked']} hits checked, {len(d['dead'])} silent, {len(d['quiet'])} quieter than {d['quiet_below_db']:g} dBFS"
+                                                  + ("" if not d["dead"] else ": " + ", ".join(f"{x['name']}@{x['t']:.2f}s {x['peak_db']:.0f} dBFS" for x in d["dead"][:6])) if d else "not measured"))):
         st = aj.get("checks", {}).get(gate) if audio_ran else None
-        if st is None and audio_ran:
+        if st is None and audio_ran and gate != "sfx_audible":
             print(f"  {gate:<14}NOT RUN  qa_audio.py of this kit version has no such check (RUNBOOK section 18)")
         elif st is not None:
-            d = sd.get("sfx_density") if gate == "sfx_density" else sd.get("voice_over_sfx")
-            row(gate, st == "PASS", st in ("PASS", "FAIL"), text(d) + ("" if st != "SKIP" else " (skipped: no episode folder / stems)"))
+            d = sd.get("sfx_density") if gate == "sfx_density" else sd.get("sfx_audible") if gate == "sfx_audible" else sd.get("voice_over_sfx")
+            row(gate, st == "PASS", st in ("PASS", "FAIL"), text(d) + ("" if st != "SKIP" else " (skipped: no episode folder / stems / measurement)"))
     row("check_video", video_pass, video_ran, ("no black or error frames, streams as long as each other" if video_pass else f"{len(problems)} problem(s)") if video_ran else "did not run (no final.mp4)")
     for x in problems:
         print(f"      {x}")

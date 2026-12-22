@@ -463,10 +463,12 @@ class MixEndToEndTests(unittest.TestCase):
         self.mix(ep)
         rc, rows, out = self.qa(ep)
         self.assertEqual((rows["sfx_density"], rows["voice>sfx"]), ("PASS", "PASS"), out)
+        self.assertEqual(rows["sfx_audible"], "PASS", out)  # every hit of the sparse mix was measured and is heard
         (ep / "sfx_cues.py").write_text(SHEET % {"extra": "for i in range(60):\n    cue(1.0 + 0.18 * i, 'ui_tick', -26)"}, encoding="utf-8")  # a really dense sheet, mixed the old way
         self.mix(ep, "dense")
         rc, rows, out = self.qa(ep)
         self.assertEqual(rows["sfx_density"], "FAIL", out)
+        self.assertEqual(rows["sfx_audible"], "SKIP", out)  # the dense profile writes no audibility: nothing to judge, and never a pass by accident
         self.assertEqual(rc, 1)
         self.assertIn("S1", out)
 
@@ -489,23 +491,57 @@ class MixEndToEndTests(unittest.TestCase):
         rc, rows, out = self.qa(ep)
         self.assertEqual(rows["sfx_density"], "FAIL", out)
 
+    # a riser cut to its first 0.3 s plays only its quiet start (about 40 dB under its peak): the SolidCraft 'length=0.3' mistake, MISTAKES M30
+    SILENT = 'cue(5.0, "rise_long", -18, length=0.3)'
+
+    def test_a_silent_hit_is_found_by_the_dry_run_and_written_to_the_report(self):
+        ep = self.make_episode("2026-12-22-silent-test-short", extra=self.SILENT)
+        self.assertIn("SILENT rise_long at 5.00s", self.mix_dry(ep))
+        self.mix(ep)
+        aud = json.loads((ep / "out/sound_report.json").read_text())["audibility"]
+        self.assertEqual([(d["name"], d["t"]) for d in aud["dead"]], [("rise_long", 5.0)])
+        self.assertLess(aud["dead"][0]["peak_db"], aud["dead_below_db"])
+        self.assertGreater(aud["checked"], 3)  # the other hits of the sheet were measured and are heard
+        ok = self.make_episode("2026-12-22-audible-test-short", extra='cue(5.0, "rise_long", -18)')
+        self.assertNotIn("SILENT", self.mix_dry(ok))
+        self.mix(ok)
+        self.assertEqual(json.loads((ok / "out/sound_report.json").read_text())["audibility"]["dead"], [])
+
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_qa_audio_fails_a_silent_hit_and_passes_once_the_cut_is_gone(self):
+        ep = self.make_episode("2026-12-22-silentgate-test-short", extra=self.SILENT)
+        self.mix(ep)
+        rc, rows, out = self.qa(ep)
+        self.assertEqual((rc, rows["sfx_audible"], rows["sfx_density"]), (1, "FAIL", "PASS"), out)  # only the audibility fails
+        self.assertIn("SILENT", out)
+        (ep / "sfx_cues.py").write_text(SHEET % {"extra": 'cue(5.0, "rise_long", -18)'}, encoding="utf-8")
+        self.mix(ep)
+        rc, rows, out = self.qa(ep)
+        self.assertEqual(rows["sfx_audible"], "PASS", out)
+        self.assertEqual(rc, 0, out)
+
     @unittest.skipUnless(VENV_PY.exists(), "gate_report.py needs the venv-media packages")
     def test_gate_report_shows_both_gates_and_a_failed_one_fails_the_piece(self):
         ep = self.root / "episodes/2026-12-22-report-test-short"
         (ep / "out/gate_logs").mkdir(parents=True)
         (ep / "out/final.mp4").write_bytes(b"x")
         summary = {"pass": False, "lufs": -14.0, "true_peak_db": -1.5, "lra": 2.0, "silence_max_s": 0.1, "similarity": 0.99, "voice_over_music_db": 15.0,
-                   "checks": {"loudness": "PASS", "sfx_density": "FAIL", "voice>sfx": "PASS"},
+                   "checks": {"loudness": "PASS", "sfx_density": "FAIL", "voice>sfx": "PASS", "sfx_audible": "FAIL"},
                    "sound": {"stem": "sfx_hits.wav", "voice_over_sfx": {"median": 21.5, "p10": 9.1, "windows": 300, "active": 120},
-                             "sfx_density": {"kind": "short", "hits": 372, "hits_per_min": 733.8, "max_in_window": 368, "window_s": 30.0, "textures": 8, "micro_share": 0.81, "violations": ["S1 372 hits"]}}}
+                             "sfx_density": {"kind": "short", "hits": 372, "hits_per_min": 733.8, "max_in_window": 368, "window_s": 30.0, "textures": 8, "micro_share": 0.81, "violations": ["S1 372 hits"]},
+                             "sfx_audible": {"checked": 40, "dead": [{"t": 5.0, "name": "rise_long", "peak_db": -60.1}], "quiet": [], "dead_below_db": -55.0, "quiet_below_db": -45.0}}}
         (ep / "out/gate_logs/qa_audio.txt").write_text("FAIL  sfx_density  S1 372 hits\n" + json.dumps(summary) + "\n", encoding="utf-8")
         r = subprocess.run([self.py, str(GATE_REPORT), "assemble", str(ep), "--logs", str(ep / "out/gate_logs"), "--rc-lint", "0", "--rc-audio", "1", "--rc-video", "0"],
                            capture_output=True, text=True, timeout=120)
         self.assertIn("sfx_density   FAIL", r.stdout)
         self.assertIn("voice>sfx     PASS", r.stdout)
+        self.assertIn("sfx_audible   FAIL", r.stdout)
+        self.assertIn("1 silent", r.stdout)
+        self.assertIn("rise_long@5.00s -60 dBFS", r.stdout)
         self.assertIn("372 hits = 733.8 a minute", r.stdout)
         doc = json.loads((ep / "out/gates.json").read_text())
         self.assertEqual((doc["sound"]["sfx_density"], doc["sound"]["voice>sfx"], doc["sound"]["measured"]["stem"], doc["sound"]["measured"]["sfx_density"]["hits"]), ("FAIL", "PASS", "sfx_hits.wav", 372))
+        self.assertEqual(doc["sound"]["sfx_audible"], "FAIL")
         self.assertFalse(doc["pass"])
         self.assertEqual(r.returncode, 1)
 
@@ -573,10 +609,12 @@ class UploadSoundGateTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False):
+    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False, audible=None):
         g = {"pass": True}
         if sound:
             g["sound"] = {"sfx_density": sfx, "voice>sfx": level}
+            if audible is not None:
+                g["sound"]["sfx_audible"] = audible
         (self.ep / "out/gates.json").write_text(json.dumps(g), encoding="utf-8")
         (self.ep / "out/sound_report.json").write_text(json.dumps({"profile": report}), encoding="utf-8")
         if older:
@@ -608,6 +646,17 @@ class UploadSoundGateTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("SOUND GATE", r.stdout + r.stderr)
         self.assertIn("ADD:", r.stdout)
+
+    def test_a_silent_hit_is_refused_but_a_gates_json_from_before_the_check_or_a_skip_is_not(self):
+        self.gates(audible="FAIL")
+        r = self.upload()
+        self.assertEqual(r.returncode, 8, r.stdout + r.stderr)
+        self.assertIn("sfx_audible=FAIL", r.stderr)
+        for audible in (None, "PASS", "SKIP"):  # None: gates.json of a piece gated before 22 Dec (the 10 re-sounded ones have no such key)
+            self.gates(audible=audible)
+            r = self.upload("--dry-run")
+            self.assertEqual(r.returncode, 0, (audible, r.stdout + r.stderr))
+            self.assertIn("ADD:", r.stdout)
 
     def test_a_dry_run_says_what_a_real_upload_would_refuse(self):
         r = self.upload("--dry-run")
