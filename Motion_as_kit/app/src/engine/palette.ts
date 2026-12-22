@@ -252,6 +252,16 @@ const THEMES = {
     ink: '#17121C', ink2: '#241C2C', graphite: '#4A3F57', ash: '#9F93AD', bone: '#F2ECDF',
     signal: '#FF5A47', ember: '#FFB38A', blood: '#8E1B2C', acid: '#E8C15A', halation: [1.0, 0.6, 0.35],
   },
+  // hearth: a walnut shelf in a living room at night: warm paper type on dark wood, amber hearth light for the free screen, a cold cloud blue for the ad screen
+  hearth: {
+    ink: '#0E0B09', ink2: '#1B1511', graphite: '#5C4A3C', ash: '#A99787', bone: '#F4EBDD',
+    signal: '#FF9A3C', ember: '#FFCF8F', blood: '#B9481F', acid: '#63B8FF', halation: [1.0, 0.55, 0.22],
+  },
+  // wheatpaste: a street wall of pasted ad posters torn away strip by strip: black paste, paper white, poster orange-red and caution yellow
+  wheatpaste: {
+    ink: '#121110', ink2: '#1F1C19', graphite: '#57514A', ash: '#A09A90', bone: '#F3EEE2',
+    signal: '#FF4B1F', ember: '#FFB28C', blood: '#B12A0C', acid: '#FFD21A', halation: [1.0, 0.45, 0.16],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
