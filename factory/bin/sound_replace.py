@@ -801,14 +801,20 @@ def write_remix(J):
             "the music of a pair again; its earlier row is in daily/replace.json \"archive\". Public pieces were NOT touched (YouTube cannot swap the audio of a published video; "
             "a re-upload would lose its views and its URL). The old uploads are Private, never deleted: delete them in Studio when you like (SOUND-OWNER-TODO.md).", "",
             "| pair | piece | hits/min before -> after | effects under the voice (median / p10) before -> after | old id -> new id | slot (IST) | state |", "|---|---|---|---|---|---|---|"]
+    f = lambda x: "-" if x is None else (f"{x:.1f}" if isinstance(x, (int, float)) else str(x))
+    music = []  # the pieces whose music was re-mixed: how far it now sits under the voice
     for ep, p in J.data["pieces"].items():
         rep = read_json(KIT / "episodes" / ep / "out" / "resound" / "report.json") or {}
         o, n = rep.get("old") or {}, rep.get("new") or {}
         vo, vn = o.get("voice_over_sfx") or {}, n.get("voice_over_sfx") or {}
-        f = lambda x: "-" if x is None else (f"{x:.1f}" if isinstance(x, (int, float)) else str(x))
         kind = p["kind"] + (f" (round {p['round']}: quieter music)" if p.get("round", 1) > 1 else "")
         rows.append(f"| {p['pair']} | {kind} | {f(o.get('hits_per_min'))} -> {f(n.get('hits_per_min'))} | {f(vo.get('median'))} / {f(vo.get('p10'))} -> {f(vn.get('median'))} / {f(vn.get('p10'))} | "
                     f"{p['old']['video_id']} -> {p['new'].get('video_id') or '-'} | {p['old']['slot_ist']} | {p['state']} |")
+        if o.get("voice_over_music") and n.get("voice_over_music"):
+            m = lambda d: f"{f(d.get('median'))} / {f(d.get('p10'))} / {f(d.get('pause'))}"
+            music.append(f"| {p['pair']} | {p['kind']} | {m(o['voice_over_music'])} -> {m(n['voice_over_music'])} |")
+    if music:
+        rows += ["", "Music under the voice in dB (median / 10th percentile / in pauses; more is quieter), re-mixed pieces:", "", "| pair | piece | before -> after |", "|---|---|---|", *music]
     REMIX.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 

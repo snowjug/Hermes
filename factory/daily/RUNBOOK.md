@@ -276,3 +276,5 @@ REPLACING A SCHEDULED UPLOAD (main agent only, `bin/sound_replace.py`, journal d
 - P11: a full-frame red needs G of R/2.6 or more (e.g. #FF5E1F), or check_video reads it as the error fill.
 - P12: the music bed is audible on a phone speaker in the pauses and on the end card (energy above 250 Hz, no dead air, no dying ending); a post-process of the bed runs make_music itself first.
 - P13: never run a check in the same tool block as the edit it checks; only the create and edit tools write files, scratch files too (no `sed -i`, `tee` or scripts).
+- P14: render review stills to NEW file names every time (the image viewer can show a cached picture for a reused path); settle a doubtful pixel numerically.
+- P15: every video keeps BOTH subscribe cards (`@kit/_subscribe`: the small one mid-way and the end card); answer a critic about the mid-way card by resizing or moving it, never by removing it.

@@ -393,7 +393,8 @@ class ReplaceTests(unittest.TestCase):
             out = self.kit / "episodes" / ep / "out"
             shutil.copy(out / "final.mp4", out / "final.sparse.mp4")
             shutil.copy(Path(self.media.name) / "dense.mp4", out / "final.mp4")
-            (out / "resound/report.json").write_text(json.dumps({"ok": True, "music": True, "old_file": "final.sparse.mp4", "old": {"final_sha256": sha(out / "final.sparse.mp4")}, "new": {"final_sha256": sha(out / "final.mp4")}}))
+            (out / "resound/report.json").write_text(json.dumps({"ok": True, "music": True, "old_file": "final.sparse.mp4", "old": {"final_sha256": sha(out / "final.sparse.mp4"), "voice_over_music": {"median": 13.9, "p10": 7.7, "pause": 7.4}},
+                                                                "new": {"final_sha256": sha(out / "final.mp4"), "voice_over_music": {"median": 21.0, "p10": 14.7, "pause": 17.6}}}))
             (out / "gates.json").write_text(json.dumps({"pass": True, "sound": {"sfx_density": "PASS", "voice>sfx": "PASS", "voice>music": "FAIL"}}))
         refused = self.tool("run", "alpha")
         self.assertIn("voice>music PASS", refused.stdout)
@@ -410,6 +411,8 @@ class ReplaceTests(unittest.TestCase):
         for ep in first:
             self.assertIn(j["pieces"][ep]["new"]["video_id"], readme)
             self.assertNotIn(first[ep], readme)
+        self.assertEqual(self.tool("report").returncode, 0)
+        self.assertIn("13.9 / 7.7 / 7.4 -> 21.0 / 14.7 / 17.6", (self.home / "daily/SOUND-REMIX.md").read_text())  # the music of the second round is reported
 
     def test_the_readme_row_must_be_exactly_one(self):
         self.init()
