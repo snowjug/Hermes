@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import shutil
+import signal
 import sys
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -62,8 +65,33 @@ class AlreadyRunning(RuntimeError):
     pass
 
 
+def _flock(fh, wait_s: float) -> None:
+    """Exclusive flock. With wait_s > 0, queue like any other blocked caller and give up after wait_s (main thread only):
+    a try-and-skip is starved for hours while another job's callers are blocked waiting for the same lock."""
+    import fcntl
+
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    except BlockingIOError:
+        if wait_s <= 0 or threading.current_thread() is not threading.main_thread():
+            raise
+
+    def give_up(signum, frame):
+        raise BlockingIOError("the lock stayed busy")
+
+    old = signal.signal(signal.SIGALRM, give_up)
+    signal.setitimer(signal.ITIMER_REAL, wait_s)
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
 @contextmanager
-def single_instance(lock_path: Path) -> Iterator[None]:
+def single_instance(lock_path: Path, wait_s: float | None = None) -> Iterator[None]:
+    """The robot's lock. Busy raises AlreadyRunning, at once or after waiting wait_s (default: $YTAUTO_LOCK_WAIT_S, else 0)."""
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     fh = open(lock_path, "a+")
     try:
@@ -76,10 +104,8 @@ def single_instance(lock_path: Path) -> Iterator[None]:
             except OSError as exc:
                 raise AlreadyRunning("another ytauto tick is running") from exc
         else:
-            import fcntl
-
             try:
-                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _flock(fh, float(os.environ.get("YTAUTO_LOCK_WAIT_S") or 0) if wait_s is None else wait_s)
             except OSError as exc:
                 raise AlreadyRunning("another ytauto tick is running") from exc
         yield

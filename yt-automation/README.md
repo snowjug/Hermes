@@ -159,8 +159,10 @@ Exit code: 0 when every row is as intended (or there is nothing to check, or a t
 Cron entry (every 25 minutes, offset from the tick's `*/10`; `~/hermes-run/bin/verify_uploads.sh` runs the same command by hand):
 
 ```cron
-7,32 * * * * cd $HOME/hermes-run/Hermes/yt-automation && PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto verify >> logs/cron.log 2>&1
+7,32 * * * * cd $HOME/hermes-run/Hermes/yt-automation && YTAUTO_LOCK_WAIT_S=900 PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/xvfb-run -a .venv/bin/ytauto verify >> logs/cron.log 2>&1
 ```
+
+A run that finds `.ytauto.lock` taken skips at once, unless `YTAUTO_LOCK_WAIT_S` says how many seconds to queue for it (Linux). Use it when something else holds the lock for long stretches, or try-and-skip runs can be starved for hours. The tick's cron line uses `YTAUTO_LOCK_WAIT_S=480`.
 
 The Content list selectors (`SEL` and `ROW_JS` in `ytauto/uploader.py`):
 
