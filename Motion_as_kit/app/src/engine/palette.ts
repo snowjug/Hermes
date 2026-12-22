@@ -242,6 +242,16 @@ const THEMES = {
     ink: '#0E0E0C', ink2: '#1A1A17', graphite: '#44443F', ash: '#9B9A92', bone: '#F4F1E6',
     signal: '#FFD21F', ember: '#FFE98A', blood: '#E5322D', acid: '#19B3B8', halation: [1.0, 0.8, 0.25],
   },
+  // inkwell: inkwell: cream print stock, ink black, the three demo inks cobalt / coral / lagoon with tangerine drops (Cinetic video; plates set paper)
+  inkwell: {
+    ink: '#141219', ink2: '#23202B', graphite: '#4D475A', ash: '#8D879A', bone: '#F5F0E4',
+    signal: '#1C4FD9', ember: '#FF6B1F', blood: '#D93A2B', acid: '#0F9D86', halation: [1.0, 0.45, 0.2],
+  },
+  // museum: museum: a gallery wall at night, plum black, warm spot, brass labels, a cream ink print in a lit frame (Cinetic Short)
+  museum: {
+    ink: '#17121C', ink2: '#241C2C', graphite: '#4A3F57', ash: '#9F93AD', bone: '#F2ECDF',
+    signal: '#FF5A47', ember: '#FFB38A', blood: '#8E1B2C', acid: '#E8C15A', halation: [1.0, 0.6, 0.35],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
