@@ -1,0 +1,16 @@
+{
+ "title": "Cinetic: This Painting Is Code (Free Claude Code Skill)",
+ "notes": "v1 (Tue 22 Dec 2026). Facts: batch/cinetic/FACTS.md rows B1, B3, C1-C2, A2, A4, D1; sources https://github.com/Leonxlnx/cinetic (README, examples/jump, LICENSE). The painting is our recreated ILLUSTRATION of the project's Jump example (ink = \"Cobalt\" / \"Coral\" / \"Lagoon\"); the channel did not run Cinetic. Loop: the last question flows back into the first line while the label returns to Cobalt.",
+ "lines": [
+  {"text": "This painting is code.", "say": ["This painting is code."], "plan": [2, 2]},
+  {"text": "Change one word, and the blue turns red.", "say": ["Change one word, and the blue turns red."], "plan": [3, 3, 2]},
+  {"text": "Change it again, and it's turquoise with pink drops.", "say": ["Change it again,", "and it's turquoise, with pink drops."], "plan": [3, 2, 1, 3]},
+  {"text": "It's from Cinetic, a free motion design skill for your coding agent.", "say": ["It's from Cinetic,", "a free motion design skill for your coding agent."], "plan": [3, 3, 3, 3]},
+  {"text": "Give it a brief, and the project says it helps with the script, the animation, the music and the export check.", "say": ["Give it a brief,", "and the project says it helps with the script, the animation, the music, and the export check."], "plan": [4, 4, 3, 2, 2, 3, 3]},
+  {"text": "MIT licensed, over 9,000 stars on GitHub.", "say": ["M I T licensed,", "over nine thousand stars on GitHub."], "plan": [2, 3, 2]},
+  {"text": "The catch: you bring the agent, and the tools need Python and FFmpeg.", "say": ["The catch:", "you bring the agent,", "and the tools need Python and F F mpeg."], "plan": [2, 4, 4, 3]},
+  {"text": "What would you make first?", "say": ["What would you make first?"], "plan": [2, 3]}
+ ],
+ "spoken": {"MIT": ["EM", "EYE", "TEE"], "9,000": ["NINE", "THOUSAND"], "FFmpeg.": ["EFF", "EFF", "EM", "PEG"], "GitHub.": ["GIT", "HUB"]},
+ "fix": {"kinetic": "cinetic", "synetic": "cinetic", "sinetic": "cinetic", "sinettic": "cinetic", "cynetic": "cinetic", "synetik": "cinetic", "seneptic": "cinetic", "sineadic": "cinetic", "sinetik": "cinetic", "f f m peg": "ffmpeg", "ff mpeg": "ffmpeg", "ff m peg": "ffmpeg", "m i t": "mit", "git hub": "github"}
+}

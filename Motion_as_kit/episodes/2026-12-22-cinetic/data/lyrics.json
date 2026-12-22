@@ -1,0 +1,1357 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Change one word, and this blue ink turns red.",
+   "start": 0.3,
+   "end": 2.6,
+   "words": [
+    {
+     "w": "Change",
+     "start": 0.3,
+     "end": 0.68
+    },
+    {
+     "w": "one",
+     "start": 0.68,
+     "end": 0.84
+    },
+    {
+     "w": "word,",
+     "start": 0.84,
+     "end": 1.15
+    },
+    {
+     "w": "and",
+     "start": 1.15,
+     "end": 1.28
+    },
+    {
+     "w": "this",
+     "start": 1.28,
+     "end": 1.5
+    },
+    {
+     "w": "blue",
+     "start": 1.5,
+     "end": 1.78
+    },
+    {
+     "w": "ink",
+     "start": 1.78,
+     "end": 1.99
+    },
+    {
+     "w": "turns",
+     "start": 1.99,
+     "end": 2.38
+    },
+    {
+     "w": "red.",
+     "start": 2.38,
+     "end": 2.6
+    }
+   ]
+  },
+  {
+   "text": "It's a demo from Cinetic, a free motion design skill for coding agents.",
+   "start": 2.98,
+   "end": 7.09,
+   "words": [
+    {
+     "w": "It's",
+     "start": 2.98,
+     "end": 3.16
+    },
+    {
+     "w": "a",
+     "start": 3.16,
+     "end": 3.22
+    },
+    {
+     "w": "demo",
+     "start": 3.22,
+     "end": 3.56
+    },
+    {
+     "w": "from",
+     "start": 3.56,
+     "end": 3.72
+    },
+    {
+     "w": "Cinetic,",
+     "start": 3.72,
+     "end": 4.11
+    },
+    {
+     "w": "a",
+     "start": 4.56,
+     "end": 4.67
+    },
+    {
+     "w": "free",
+     "start": 4.67,
+     "end": 4.92
+    },
+    {
+     "w": "motion",
+     "start": 4.92,
+     "end": 5.32
+    },
+    {
+     "w": "design",
+     "start": 5.32,
+     "end": 5.76
+    },
+    {
+     "w": "skill",
+     "start": 5.76,
+     "end": 6.08
+    },
+    {
+     "w": "for",
+     "start": 6.08,
+     "end": 6.25
+    },
+    {
+     "w": "coding",
+     "start": 6.25,
+     "end": 6.66
+    },
+    {
+     "w": "agents.",
+     "start": 6.66,
+     "end": 7.09
+    }
+   ]
+  },
+  {
+   "text": "MIT licensed, over 9,000 stars, and number 2 on GitHub Trending on December 22.",
+   "start": 7.8,
+   "end": 13.76,
+   "words": [
+    {
+     "w": "MIT",
+     "start": 7.8,
+     "end": 8.36,
+     "syl": [
+      [
+       7.8,
+       8.0
+      ],
+      [
+       8.0,
+       8.15
+      ],
+      [
+       8.15,
+       8.36
+      ]
+     ]
+    },
+    {
+     "w": "licensed,",
+     "start": 8.36,
+     "end": 8.81
+    },
+    {
+     "w": "over",
+     "start": 8.97,
+     "end": 9.24
+    },
+    {
+     "w": "9,000",
+     "start": 9.24,
+     "end": 9.92,
+     "syl": [
+      [
+       9.24,
+       9.5
+      ],
+      [
+       9.5,
+       9.92
+      ]
+     ]
+    },
+    {
+     "w": "stars,",
+     "start": 9.92,
+     "end": 10.39
+    },
+    {
+     "w": "and",
+     "start": 10.71,
+     "end": 10.8
+    },
+    {
+     "w": "number",
+     "start": 10.8,
+     "end": 11.06
+    },
+    {
+     "w": "2",
+     "start": 11.06,
+     "end": 11.41
+    },
+    {
+     "w": "on",
+     "start": 11.41,
+     "end": 11.6
+    },
+    {
+     "w": "GitHub",
+     "start": 11.6,
+     "end": 12.05,
+     "syl": [
+      [
+       11.6,
+       11.82
+      ],
+      [
+       11.82,
+       12.05
+      ]
+     ]
+    },
+    {
+     "w": "Trending",
+     "start": 12.05,
+     "end": 12.6
+    },
+    {
+     "w": "on",
+     "start": 12.6,
+     "end": 12.7
+    },
+    {
+     "w": "December",
+     "start": 12.7,
+     "end": 13.13
+    },
+    {
+     "w": "22.",
+     "start": 13.13,
+     "end": 13.76,
+     "syl": [
+      [
+       13.13,
+       13.42
+      ],
+      [
+       13.42,
+       13.76
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Add it with one command, then give your agent a brief: a launch film, a feature demo, an explainer.",
+   "start": 14.23,
+   "end": 19.52,
+   "words": [
+    {
+     "w": "Add",
+     "start": 14.23,
+     "end": 14.38
+    },
+    {
+     "w": "it",
+     "start": 14.38,
+     "end": 14.44
+    },
+    {
+     "w": "with",
+     "start": 14.44,
+     "end": 14.7
+    },
+    {
+     "w": "one",
+     "start": 14.7,
+     "end": 14.85
+    },
+    {
+     "w": "command,",
+     "start": 14.85,
+     "end": 15.23
+    },
+    {
+     "w": "then",
+     "start": 15.62,
+     "end": 15.82
+    },
+    {
+     "w": "give",
+     "start": 15.82,
+     "end": 15.98
+    },
+    {
+     "w": "your",
+     "start": 15.98,
+     "end": 16.18
+    },
+    {
+     "w": "agent",
+     "start": 16.18,
+     "end": 16.52
+    },
+    {
+     "w": "a",
+     "start": 16.52,
+     "end": 16.6
+    },
+    {
+     "w": "brief:",
+     "start": 16.6,
+     "end": 16.95
+    },
+    {
+     "w": "a",
+     "start": 17.3,
+     "end": 17.4
+    },
+    {
+     "w": "launch",
+     "start": 17.4,
+     "end": 17.7
+    },
+    {
+     "w": "film,",
+     "start": 17.7,
+     "end": 18.06
+    },
+    {
+     "w": "a",
+     "start": 18.06,
+     "end": 18.2
+    },
+    {
+     "w": "feature",
+     "start": 18.2,
+     "end": 18.5
+    },
+    {
+     "w": "demo,",
+     "start": 18.5,
+     "end": 18.84
+    },
+    {
+     "w": "an",
+     "start": 18.84,
+     "end": 18.94
+    },
+    {
+     "w": "explainer.",
+     "start": 18.94,
+     "end": 19.52
+    }
+   ]
+  },
+  {
+   "text": "The project says Studio helps it write the script, animate the art, cut to music and check the export.",
+   "start": 20.1,
+   "end": 25.71,
+   "words": [
+    {
+     "w": "The",
+     "start": 20.1,
+     "end": 20.22
+    },
+    {
+     "w": "project",
+     "start": 20.22,
+     "end": 20.7
+    },
+    {
+     "w": "says",
+     "start": 20.7,
+     "end": 20.94
+    },
+    {
+     "w": "Studio",
+     "start": 20.94,
+     "end": 21.44
+    },
+    {
+     "w": "helps",
+     "start": 21.44,
+     "end": 21.74
+    },
+    {
+     "w": "it",
+     "start": 21.74,
+     "end": 21.84
+    },
+    {
+     "w": "write",
+     "start": 21.84,
+     "end": 22.08
+    },
+    {
+     "w": "the",
+     "start": 22.08,
+     "end": 22.22
+    },
+    {
+     "w": "script,",
+     "start": 22.22,
+     "end": 22.48
+    },
+    {
+     "w": "animate",
+     "start": 22.97,
+     "end": 23.36
+    },
+    {
+     "w": "the",
+     "start": 23.36,
+     "end": 23.6
+    },
+    {
+     "w": "art,",
+     "start": 23.6,
+     "end": 23.77
+    },
+    {
+     "w": "cut",
+     "start": 23.91,
+     "end": 24.13
+    },
+    {
+     "w": "to",
+     "start": 24.13,
+     "end": 24.26
+    },
+    {
+     "w": "music",
+     "start": 24.26,
+     "end": 24.59
+    },
+    {
+     "w": "and",
+     "start": 24.59,
+     "end": 24.84
+    },
+    {
+     "w": "check",
+     "start": 24.84,
+     "end": 25.02
+    },
+    {
+     "w": "the",
+     "start": 25.12,
+     "end": 25.28
+    },
+    {
+     "w": "export.",
+     "start": 25.28,
+     "end": 25.71
+    }
+   ]
+  },
+  {
+   "text": "You get the film and the code to change it. Here, a new ink is one word away: Cobalt, Coral, Lagoon.",
+   "start": 26.54,
+   "end": 32.15,
+   "words": [
+    {
+     "w": "You",
+     "start": 26.54,
+     "end": 26.66
+    },
+    {
+     "w": "get",
+     "start": 26.66,
+     "end": 26.82
+    },
+    {
+     "w": "the",
+     "start": 26.82,
+     "end": 26.96
+    },
+    {
+     "w": "film",
+     "start": 26.96,
+     "end": 27.35
+    },
+    {
+     "w": "and",
+     "start": 27.35,
+     "end": 27.48
+    },
+    {
+     "w": "the",
+     "start": 27.48,
+     "end": 27.58
+    },
+    {
+     "w": "code",
+     "start": 27.58,
+     "end": 27.89
+    },
+    {
+     "w": "to",
+     "start": 27.89,
+     "end": 28.01
+    },
+    {
+     "w": "change",
+     "start": 28.01,
+     "end": 28.42
+    },
+    {
+     "w": "it.",
+     "start": 28.42,
+     "end": 28.5
+    },
+    {
+     "w": "Here,",
+     "start": 28.84,
+     "end": 29.11
+    },
+    {
+     "w": "a",
+     "start": 29.11,
+     "end": 29.24
+    },
+    {
+     "w": "new",
+     "start": 29.24,
+     "end": 29.42
+    },
+    {
+     "w": "ink",
+     "start": 29.42,
+     "end": 29.52
+    },
+    {
+     "w": "is",
+     "start": 29.52,
+     "end": 29.8
+    },
+    {
+     "w": "one",
+     "start": 29.8,
+     "end": 29.96
+    },
+    {
+     "w": "word",
+     "start": 29.96,
+     "end": 30.2
+    },
+    {
+     "w": "away:",
+     "start": 30.2,
+     "end": 30.47
+    },
+    {
+     "w": "Cobalt,",
+     "start": 30.88,
+     "end": 31.3
+    },
+    {
+     "w": "Coral,",
+     "start": 31.3,
+     "end": 31.66
+    },
+    {
+     "w": "Lagoon.",
+     "start": 31.66,
+     "end": 32.15
+    }
+   ]
+  },
+  {
+   "text": "The README frames it as creative decisions. What should move first? How can one shot become another? Where does the edit slow down?",
+   "start": 32.42,
+   "end": 39.63,
+   "words": [
+    {
+     "w": "The",
+     "start": 32.42,
+     "end": 32.56
+    },
+    {
+     "w": "README",
+     "start": 32.56,
+     "end": 33.0,
+     "syl": [
+      [
+       32.56,
+       32.8
+      ],
+      [
+       32.8,
+       33.0
+      ]
+     ]
+    },
+    {
+     "w": "frames",
+     "start": 33.0,
+     "end": 33.44
+    },
+    {
+     "w": "it",
+     "start": 33.44,
+     "end": 33.48
+    },
+    {
+     "w": "as",
+     "start": 33.59,
+     "end": 33.8
+    },
+    {
+     "w": "creative",
+     "start": 33.8,
+     "end": 34.26
+    },
+    {
+     "w": "decisions.",
+     "start": 34.26,
+     "end": 34.75
+    },
+    {
+     "w": "What",
+     "start": 35.18,
+     "end": 35.32
+    },
+    {
+     "w": "should",
+     "start": 35.32,
+     "end": 35.48
+    },
+    {
+     "w": "move",
+     "start": 35.48,
+     "end": 35.7
+    },
+    {
+     "w": "first?",
+     "start": 35.7,
+     "end": 36.03
+    },
+    {
+     "w": "How",
+     "start": 36.46,
+     "end": 36.61
+    },
+    {
+     "w": "can",
+     "start": 36.61,
+     "end": 36.86
+    },
+    {
+     "w": "one",
+     "start": 36.86,
+     "end": 37.04
+    },
+    {
+     "w": "shot",
+     "start": 37.04,
+     "end": 37.32
+    },
+    {
+     "w": "become",
+     "start": 37.32,
+     "end": 37.62
+    },
+    {
+     "w": "another?",
+     "start": 37.62,
+     "end": 37.96
+    },
+    {
+     "w": "Where",
+     "start": 38.3,
+     "end": 38.44
+    },
+    {
+     "w": "does",
+     "start": 38.44,
+     "end": 38.56
+    },
+    {
+     "w": "the",
+     "start": 38.56,
+     "end": 38.72
+    },
+    {
+     "w": "edit",
+     "start": 38.72,
+     "end": 38.96
+    },
+    {
+     "w": "slow",
+     "start": 38.96,
+     "end": 39.26
+    },
+    {
+     "w": "down?",
+     "start": 39.26,
+     "end": 39.63
+    }
+   ]
+  },
+  {
+   "text": "For that one, a script flags the stretches of a rough cut where little changes. The call stays with you.",
+   "start": 39.92,
+   "end": 45.54,
+   "words": [
+    {
+     "w": "For",
+     "start": 39.92,
+     "end": 40.08
+    },
+    {
+     "w": "that",
+     "start": 40.08,
+     "end": 40.42
+    },
+    {
+     "w": "one,",
+     "start": 40.42,
+     "end": 40.66
+    },
+    {
+     "w": "a",
+     "start": 40.66,
+     "end": 40.8
+    },
+    {
+     "w": "script",
+     "start": 40.8,
+     "end": 41.12
+    },
+    {
+     "w": "flags",
+     "start": 41.24,
+     "end": 41.65
+    },
+    {
+     "w": "the",
+     "start": 41.65,
+     "end": 41.78
+    },
+    {
+     "w": "stretches",
+     "start": 41.78,
+     "end": 42.22
+    },
+    {
+     "w": "of",
+     "start": 42.22,
+     "end": 42.34
+    },
+    {
+     "w": "a",
+     "start": 42.34,
+     "end": 42.46
+    },
+    {
+     "w": "rough",
+     "start": 42.46,
+     "end": 42.77
+    },
+    {
+     "w": "cut",
+     "start": 42.77,
+     "end": 43.04
+    },
+    {
+     "w": "where",
+     "start": 43.04,
+     "end": 43.22
+    },
+    {
+     "w": "little",
+     "start": 43.22,
+     "end": 43.44
+    },
+    {
+     "w": "changes.",
+     "start": 43.44,
+     "end": 44.12
+    },
+    {
+     "w": "The",
+     "start": 44.42,
+     "end": 44.52
+    },
+    {
+     "w": "call",
+     "start": 44.52,
+     "end": 44.8
+    },
+    {
+     "w": "stays",
+     "start": 44.8,
+     "end": 45.12
+    },
+    {
+     "w": "with",
+     "start": 45.12,
+     "end": 45.28
+    },
+    {
+     "w": "you.",
+     "start": 45.28,
+     "end": 45.54
+    }
+   ]
+  },
+  {
+   "text": "There are also eight compositing effects, a timed script rehearsal and a listening room for the music.",
+   "start": 45.8,
+   "end": 51.18,
+   "words": [
+    {
+     "w": "There",
+     "start": 45.8,
+     "end": 45.98
+    },
+    {
+     "w": "are",
+     "start": 45.98,
+     "end": 46.14
+    },
+    {
+     "w": "also",
+     "start": 46.14,
+     "end": 46.5
+    },
+    {
+     "w": "eight",
+     "start": 46.5,
+     "end": 46.75
+    },
+    {
+     "w": "compositing",
+     "start": 46.75,
+     "end": 47.36
+    },
+    {
+     "w": "effects,",
+     "start": 47.36,
+     "end": 47.79
+    },
+    {
+     "w": "a",
+     "start": 48.11,
+     "end": 48.18
+    },
+    {
+     "w": "timed",
+     "start": 48.18,
+     "end": 48.5
+    },
+    {
+     "w": "script",
+     "start": 48.5,
+     "end": 48.82
+    },
+    {
+     "w": "rehearsal",
+     "start": 48.82,
+     "end": 49.39
+    },
+    {
+     "w": "and",
+     "start": 49.72,
+     "end": 49.82
+    },
+    {
+     "w": "a",
+     "start": 49.82,
+     "end": 49.9
+    },
+    {
+     "w": "listening",
+     "start": 49.9,
+     "end": 50.3
+    },
+    {
+     "w": "room",
+     "start": 50.3,
+     "end": 50.62
+    },
+    {
+     "w": "for",
+     "start": 50.62,
+     "end": 50.78
+    },
+    {
+     "w": "the",
+     "start": 50.78,
+     "end": 50.88
+    },
+    {
+     "w": "music.",
+     "start": 50.88,
+     "end": 51.18
+    }
+   ]
+  },
+  {
+   "text": "The catch: it's a skill, not an app. Your agent does the work, and the tools need Python and FFmpeg.",
+   "start": 51.72,
+   "end": 57.75,
+   "words": [
+    {
+     "w": "The",
+     "start": 51.72,
+     "end": 51.83
+    },
+    {
+     "w": "catch:",
+     "start": 51.83,
+     "end": 52.26
+    },
+    {
+     "w": "it's",
+     "start": 52.59,
+     "end": 52.76
+    },
+    {
+     "w": "a",
+     "start": 52.76,
+     "end": 52.82
+    },
+    {
+     "w": "skill,",
+     "start": 52.82,
+     "end": 53.14
+    },
+    {
+     "w": "not",
+     "start": 53.14,
+     "end": 53.32
+    },
+    {
+     "w": "an",
+     "start": 53.32,
+     "end": 53.46
+    },
+    {
+     "w": "app.",
+     "start": 53.46,
+     "end": 53.55
+    },
+    {
+     "w": "Your",
+     "start": 53.99,
+     "end": 54.22
+    },
+    {
+     "w": "agent",
+     "start": 54.22,
+     "end": 54.51
+    },
+    {
+     "w": "does",
+     "start": 54.51,
+     "end": 54.7
+    },
+    {
+     "w": "the",
+     "start": 54.7,
+     "end": 54.82
+    },
+    {
+     "w": "work,",
+     "start": 54.82,
+     "end": 55.04
+    },
+    {
+     "w": "and",
+     "start": 55.48,
+     "end": 55.58
+    },
+    {
+     "w": "the",
+     "start": 55.58,
+     "end": 55.67
+    },
+    {
+     "w": "tools",
+     "start": 55.67,
+     "end": 56.02
+    },
+    {
+     "w": "need",
+     "start": 56.02,
+     "end": 56.22
+    },
+    {
+     "w": "Python",
+     "start": 56.22,
+     "end": 56.68
+    },
+    {
+     "w": "and",
+     "start": 56.68,
+     "end": 56.8
+    },
+    {
+     "w": "FFmpeg.",
+     "start": 56.8,
+     "end": 57.75,
+     "syl": [
+      [
+       56.8,
+       57.09
+      ],
+      [
+       57.09,
+       57.36
+      ],
+      [
+       57.36,
+       57.48
+      ],
+      [
+       57.48,
+       57.75
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Its own tests of earlier versions were mixed: a neutral blind AI judge chose it over the baseline only 7 times in 23, at about triple the time and tokens.",
+   "start": 58.16,
+   "end": 68.25,
+   "words": [
+    {
+     "w": "Its",
+     "start": 58.16,
+     "end": 58.36
+    },
+    {
+     "w": "own",
+     "start": 58.36,
+     "end": 58.55
+    },
+    {
+     "w": "tests",
+     "start": 58.55,
+     "end": 58.9
+    },
+    {
+     "w": "of",
+     "start": 58.9,
+     "end": 59.04
+    },
+    {
+     "w": "earlier",
+     "start": 59.04,
+     "end": 59.38
+    },
+    {
+     "w": "versions",
+     "start": 59.38,
+     "end": 59.8
+    },
+    {
+     "w": "were",
+     "start": 59.8,
+     "end": 59.98
+    },
+    {
+     "w": "mixed:",
+     "start": 59.98,
+     "end": 60.31
+    },
+    {
+     "w": "a",
+     "start": 60.68,
+     "end": 60.82
+    },
+    {
+     "w": "neutral",
+     "start": 60.82,
+     "end": 61.24
+    },
+    {
+     "w": "blind",
+     "start": 61.24,
+     "end": 61.76
+    },
+    {
+     "w": "AI",
+     "start": 61.76,
+     "end": 62.3,
+     "syl": [
+      [
+       61.76,
+       62.1
+      ],
+      [
+       62.1,
+       62.3
+      ]
+     ]
+    },
+    {
+     "w": "judge",
+     "start": 62.3,
+     "end": 62.74
+    },
+    {
+     "w": "chose",
+     "start": 62.74,
+     "end": 63.14
+    },
+    {
+     "w": "it",
+     "start": 63.14,
+     "end": 63.26
+    },
+    {
+     "w": "over",
+     "start": 63.26,
+     "end": 63.42
+    },
+    {
+     "w": "the",
+     "start": 63.42,
+     "end": 63.53
+    },
+    {
+     "w": "baseline",
+     "start": 63.53,
+     "end": 64.08
+    },
+    {
+     "w": "only",
+     "start": 64.17,
+     "end": 64.56
+    },
+    {
+     "w": "7",
+     "start": 64.56,
+     "end": 64.91
+    },
+    {
+     "w": "times",
+     "start": 64.91,
+     "end": 65.46
+    },
+    {
+     "w": "in",
+     "start": 65.46,
+     "end": 65.58
+    },
+    {
+     "w": "23,",
+     "start": 65.58,
+     "end": 66.14,
+     "syl": [
+      [
+       65.58,
+       65.9
+      ],
+      [
+       65.9,
+       66.14
+      ]
+     ]
+    },
+    {
+     "w": "at",
+     "start": 66.53,
+     "end": 66.64
+    },
+    {
+     "w": "about",
+     "start": 66.64,
+     "end": 66.82
+    },
+    {
+     "w": "triple",
+     "start": 66.82,
+     "end": 67.16
+    },
+    {
+     "w": "the",
+     "start": 67.16,
+     "end": 67.23
+    },
+    {
+     "w": "time",
+     "start": 67.23,
+     "end": 67.56
+    },
+    {
+     "w": "and",
+     "start": 67.56,
+     "end": 67.66
+    },
+    {
+     "w": "tokens.",
+     "start": 67.66,
+     "end": 68.25
+    }
+   ]
+  },
+  {
+   "text": "And the sound list gives sources, not recordings, so check every licence.",
+   "start": 68.86,
+   "end": 72.81,
+   "words": [
+    {
+     "w": "And",
+     "start": 68.86,
+     "end": 68.96
+    },
+    {
+     "w": "the",
+     "start": 68.96,
+     "end": 69.08
+    },
+    {
+     "w": "sound",
+     "start": 69.08,
+     "end": 69.36
+    },
+    {
+     "w": "list",
+     "start": 69.36,
+     "end": 69.56
+    },
+    {
+     "w": "gives",
+     "start": 69.56,
+     "end": 69.86
+    },
+    {
+     "w": "sources,",
+     "start": 69.86,
+     "end": 70.4
+    },
+    {
+     "w": "not",
+     "start": 70.4,
+     "end": 70.66
+    },
+    {
+     "w": "recordings,",
+     "start": 70.66,
+     "end": 71.3
+    },
+    {
+     "w": "so",
+     "start": 71.6,
+     "end": 71.76
+    },
+    {
+     "w": "check",
+     "start": 71.76,
+     "end": 71.96
+    },
+    {
+     "w": "every",
+     "start": 71.96,
+     "end": 72.28
+    },
+    {
+     "w": "licence.",
+     "start": 72.28,
+     "end": 72.81
+    }
+   ]
+  },
+  {
+   "text": "Free, MIT, and you keep the code. Subscribe for a new tool every day.",
+   "start": 73.14,
+   "end": 77.02,
+   "words": [
+    {
+     "w": "Free,",
+     "start": 73.14,
+     "end": 73.44
+    },
+    {
+     "w": "MIT,",
+     "start": 73.44,
+     "end": 74.02,
+     "syl": [
+      [
+       73.44,
+       73.58
+      ],
+      [
+       73.58,
+       73.72
+      ],
+      [
+       73.72,
+       74.02
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 74.02,
+     "end": 74.12
+    },
+    {
+     "w": "you",
+     "start": 74.12,
+     "end": 74.24
+    },
+    {
+     "w": "keep",
+     "start": 74.24,
+     "end": 74.42
+    },
+    {
+     "w": "the",
+     "start": 74.42,
+     "end": 74.52
+    },
+    {
+     "w": "code.",
+     "start": 74.52,
+     "end": 74.84
+    },
+    {
+     "w": "Subscribe",
+     "start": 75.25,
+     "end": 75.76
+    },
+    {
+     "w": "for",
+     "start": 75.76,
+     "end": 75.9
+    },
+    {
+     "w": "a",
+     "start": 75.9,
+     "end": 75.96
+    },
+    {
+     "w": "new",
+     "start": 75.96,
+     "end": 76.11
+    },
+    {
+     "w": "tool",
+     "start": 76.11,
+     "end": 76.42
+    },
+    {
+     "w": "every",
+     "start": 76.42,
+     "end": 76.72
+    },
+    {
+     "w": "day.",
+     "start": 76.72,
+     "end": 77.02
+    }
+   ]
+  }
+ ]
+}

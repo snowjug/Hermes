@@ -1,0 +1,3 @@
+What would you ask your agent to film first?
+
+Numbers as of 22 Dec 2026: over 9,000 GitHub stars, MIT licence; it reached number 2 on GitHub Trending that day. The skill is free; your coding agent's usage is not part of it, and the local tools need Python 3.10+ and FFmpeg. Its own evaluation covers versions 0.1 to 1.0: https://github.com/Leonxlnx/cinetic/blob/main/docs/evaluation.md

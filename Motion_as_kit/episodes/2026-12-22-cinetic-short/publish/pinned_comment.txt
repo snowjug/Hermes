@@ -1,0 +1,3 @@
+What would you make first: a launch film, a feature demo or an explainer?
+
+Cinetic is MIT-licensed and free; your coding agent's own usage is not included, and the local tools need Python 3.10+ and FFmpeg. Source: https://github.com/Leonxlnx/cinetic

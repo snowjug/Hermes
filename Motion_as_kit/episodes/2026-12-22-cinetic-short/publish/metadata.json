@@ -1,0 +1,5 @@
+{
+ "title": "Cinetic: This Painting Is Code (Free Claude Code Skill)",
+ "description": "Cinetic is a free, open-source motion design skill for Claude Code and Codex. Change one word of code, run it again, and the ink changes colour.\n\nFull breakdown: {{VIDEO_URL}}\n\nThe painting is our redrawn version of its Jump example. The catch: you bring the coding agent (its usage costs are separate), and the local tools need Python 3.10+ and FFmpeg.\n\nSource: https://github.com/Leonxlnx/cinetic (MIT, over 9,000 stars as of 22 Dec 2026)\nAI voice (Kokoro), AI music. Animated in code; the painting and screens are recreated illustrations, not the project's footage. We have not installed or run Cinetic. Not affiliated with Cinetic or its author.\n\n#ClaudeCode #MotionDesign #OpenSource #Shorts",
+ "tags": ["cinetic", "cinetic claude code", "claude code skill", "claude code motion design", "motion design ai", "launch video", "codex plugin"]
+}

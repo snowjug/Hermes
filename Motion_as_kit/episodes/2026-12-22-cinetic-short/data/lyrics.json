@@ -1,0 +1,508 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "This painting is code.",
+   "start": 0.18,
+   "end": 1.19,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.18,
+     "end": 0.38
+    },
+    {
+     "w": "painting",
+     "start": 0.38,
+     "end": 0.78
+    },
+    {
+     "w": "is",
+     "start": 0.78,
+     "end": 0.88
+    },
+    {
+     "w": "code.",
+     "start": 0.88,
+     "end": 1.19
+    }
+   ]
+  },
+  {
+   "text": "Change one word, and the blue turns red.",
+   "start": 1.61,
+   "end": 3.5,
+   "words": [
+    {
+     "w": "Change",
+     "start": 1.61,
+     "end": 2.0
+    },
+    {
+     "w": "one",
+     "start": 2.0,
+     "end": 2.16
+    },
+    {
+     "w": "word,",
+     "start": 2.16,
+     "end": 2.48
+    },
+    {
+     "w": "and",
+     "start": 2.48,
+     "end": 2.6
+    },
+    {
+     "w": "the",
+     "start": 2.6,
+     "end": 2.7
+    },
+    {
+     "w": "blue",
+     "start": 2.7,
+     "end": 2.9
+    },
+    {
+     "w": "turns",
+     "start": 2.9,
+     "end": 3.3
+    },
+    {
+     "w": "red.",
+     "start": 3.3,
+     "end": 3.5
+    }
+   ]
+  },
+  {
+   "text": "Change it again, and it's turquoise with pink drops.",
+   "start": 3.95,
+   "end": 6.62,
+   "words": [
+    {
+     "w": "Change",
+     "start": 3.95,
+     "end": 4.26
+    },
+    {
+     "w": "it",
+     "start": 4.26,
+     "end": 4.36
+    },
+    {
+     "w": "again,",
+     "start": 4.36,
+     "end": 4.69
+    },
+    {
+     "w": "and",
+     "start": 5.02,
+     "end": 5.1
+    },
+    {
+     "w": "it's",
+     "start": 5.1,
+     "end": 5.24
+    },
+    {
+     "w": "turquoise",
+     "start": 5.24,
+     "end": 5.76
+    },
+    {
+     "w": "with",
+     "start": 5.76,
+     "end": 5.94
+    },
+    {
+     "w": "pink",
+     "start": 5.94,
+     "end": 6.18
+    },
+    {
+     "w": "drops.",
+     "start": 6.18,
+     "end": 6.62
+    }
+   ]
+  },
+  {
+   "text": "It's from Cinetic, a free motion design skill for your coding agent.",
+   "start": 7.23,
+   "end": 10.96,
+   "words": [
+    {
+     "w": "It's",
+     "start": 7.23,
+     "end": 7.38
+    },
+    {
+     "w": "from",
+     "start": 7.38,
+     "end": 7.58
+    },
+    {
+     "w": "Cinetic,",
+     "start": 7.58,
+     "end": 7.98
+    },
+    {
+     "w": "a",
+     "start": 7.98,
+     "end": 8.0
+    },
+    {
+     "w": "free",
+     "start": 8.5,
+     "end": 8.76
+    },
+    {
+     "w": "motion",
+     "start": 8.76,
+     "end": 9.16
+    },
+    {
+     "w": "design",
+     "start": 9.16,
+     "end": 9.58
+    },
+    {
+     "w": "skill",
+     "start": 9.58,
+     "end": 9.94
+    },
+    {
+     "w": "for",
+     "start": 9.94,
+     "end": 10.08
+    },
+    {
+     "w": "your",
+     "start": 10.08,
+     "end": 10.23
+    },
+    {
+     "w": "coding",
+     "start": 10.23,
+     "end": 10.66
+    },
+    {
+     "w": "agent.",
+     "start": 10.66,
+     "end": 10.96
+    }
+   ]
+  },
+  {
+   "text": "Give it a brief, and the project says it helps with the script, the animation, the music and the export check.",
+   "start": 11.42,
+   "end": 17.2,
+   "words": [
+    {
+     "w": "Give",
+     "start": 11.42,
+     "end": 11.58
+    },
+    {
+     "w": "it",
+     "start": 11.58,
+     "end": 11.68
+    },
+    {
+     "w": "a",
+     "start": 11.68,
+     "end": 11.74
+    },
+    {
+     "w": "brief,",
+     "start": 11.74,
+     "end": 12.16
+    },
+    {
+     "w": "and",
+     "start": 12.49,
+     "end": 12.58
+    },
+    {
+     "w": "the",
+     "start": 12.58,
+     "end": 12.68
+    },
+    {
+     "w": "project",
+     "start": 12.68,
+     "end": 13.24
+    },
+    {
+     "w": "says",
+     "start": 13.24,
+     "end": 13.52
+    },
+    {
+     "w": "it",
+     "start": 13.52,
+     "end": 13.64
+    },
+    {
+     "w": "helps",
+     "start": 13.64,
+     "end": 13.94
+    },
+    {
+     "w": "with",
+     "start": 13.94,
+     "end": 14.1
+    },
+    {
+     "w": "the",
+     "start": 14.1,
+     "end": 14.26
+    },
+    {
+     "w": "script,",
+     "start": 14.26,
+     "end": 14.6
+    },
+    {
+     "w": "the",
+     "start": 14.78,
+     "end": 15.02
+    },
+    {
+     "w": "animation,",
+     "start": 15.02,
+     "end": 15.66
+    },
+    {
+     "w": "the",
+     "start": 15.66,
+     "end": 15.8
+    },
+    {
+     "w": "music",
+     "start": 15.8,
+     "end": 16.14
+    },
+    {
+     "w": "and",
+     "start": 16.27,
+     "end": 16.42
+    },
+    {
+     "w": "the",
+     "start": 16.42,
+     "end": 16.6
+    },
+    {
+     "w": "export",
+     "start": 16.6,
+     "end": 16.96
+    },
+    {
+     "w": "check.",
+     "start": 16.96,
+     "end": 17.2
+    }
+   ]
+  },
+  {
+   "text": "MIT licensed, over 9,000 stars on GitHub.",
+   "start": 17.54,
+   "end": 20.79,
+   "words": [
+    {
+     "w": "MIT",
+     "start": 17.54,
+     "end": 18.08,
+     "syl": [
+      [
+       17.54,
+       17.7
+      ],
+      [
+       17.7,
+       17.86
+      ],
+      [
+       17.86,
+       18.08
+      ]
+     ]
+    },
+    {
+     "w": "licensed,",
+     "start": 18.08,
+     "end": 18.57
+    },
+    {
+     "w": "over",
+     "start": 18.95,
+     "end": 19.18
+    },
+    {
+     "w": "9,000",
+     "start": 19.18,
+     "end": 19.84,
+     "syl": [
+      [
+       19.18,
+       19.46
+      ],
+      [
+       19.46,
+       19.84
+      ]
+     ]
+    },
+    {
+     "w": "stars",
+     "start": 19.84,
+     "end": 20.32
+    },
+    {
+     "w": "on",
+     "start": 20.32,
+     "end": 20.44
+    },
+    {
+     "w": "GitHub.",
+     "start": 20.44,
+     "end": 20.79,
+     "syl": [
+      [
+       20.44,
+       20.62
+      ],
+      [
+       20.62,
+       20.79
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "The catch: you bring the agent, and the tools need Python and FFmpeg.",
+   "start": 21.28,
+   "end": 25.62,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.28,
+     "end": 21.39
+    },
+    {
+     "w": "catch:",
+     "start": 21.39,
+     "end": 21.8
+    },
+    {
+     "w": "you",
+     "start": 22.12,
+     "end": 22.28
+    },
+    {
+     "w": "bring",
+     "start": 22.28,
+     "end": 22.48
+    },
+    {
+     "w": "the",
+     "start": 22.48,
+     "end": 22.66
+    },
+    {
+     "w": "agent,",
+     "start": 22.66,
+     "end": 22.98
+    },
+    {
+     "w": "and",
+     "start": 23.38,
+     "end": 23.48
+    },
+    {
+     "w": "the",
+     "start": 23.48,
+     "end": 23.56
+    },
+    {
+     "w": "tools",
+     "start": 23.56,
+     "end": 23.94
+    },
+    {
+     "w": "need",
+     "start": 23.94,
+     "end": 24.15
+    },
+    {
+     "w": "Python",
+     "start": 24.15,
+     "end": 24.6
+    },
+    {
+     "w": "and",
+     "start": 24.6,
+     "end": 24.73
+    },
+    {
+     "w": "FFmpeg.",
+     "start": 24.73,
+     "end": 25.62,
+     "syl": [
+      [
+       24.73,
+       24.99
+      ],
+      [
+       24.99,
+       25.24
+      ],
+      [
+       25.24,
+       25.38
+      ],
+      [
+       25.38,
+       25.62
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "What would you make first?",
+   "start": 25.975,
+   "end": 27.1,
+   "words": [
+    {
+     "w": "What",
+     "start": 25.975,
+     "end": 26.125
+    },
+    {
+     "w": "would",
+     "start": 26.125,
+     "end": 26.275
+    },
+    {
+     "w": "you",
+     "start": 26.275,
+     "end": 26.425
+    },
+    {
+     "w": "make",
+     "start": 26.425,
+     "end": 26.675
+    },
+    {
+     "w": "first?",
+     "start": 26.675,
+     "end": 27.1
+    }
+   ]
+  }
+ ]
+}

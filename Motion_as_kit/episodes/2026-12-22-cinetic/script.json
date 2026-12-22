@@ -1,0 +1,24 @@
+{
+ "title": "Cinetic: Free Claude Code Skill to Make Launch Videos",
+ "notes": "v1 (Tue 22 Dec 2026). Facts: batch/cinetic/FACTS.md rows B1-B12, C1-C5, D1-D7; sources https://github.com/Leonxlnx/cinetic (README, LICENSE, docs/studio.md, docs/evaluation.md, examples/jump), releases v3.0.0 (16 Dec), trending page 22 Dec. Attribution: 'the project says' for capability claims; the channel did not install or run Cinetic; every picture is a recreated ILLUSTRATION. Hook options: H1 'Change one word, and this blue ink turns red.' (picked: concrete image + open loop + a change in the first 2 s) / H2 'This ink splash is code. One word changes its colour.' / H3 'Your coding agent can now direct a launch film.'",
+ "lines": [
+  {"text": "Change one word, and this blue ink turns red.", "say": ["Change one word, and this blue ink turns red."], "plan": [4, 3, 2]},
+  {"text": "It's a demo from Cinetic, a free motion design skill for coding agents.", "say": ["It's a demo from Cinetic,", "a free motion design skill for coding agents."], "plan": [3, 2, 3, 2, 3]},
+  {"text": "MIT licensed, over 9,000 stars, and number 2 on GitHub Trending on December 22.", "say": ["M I T licensed, over nine thousand stars,", "and number two on GitHub Trending on December twenty-second."], "plan": [2, 3, 3, 3, 3], "speed": 1.04},
+  {"text": "Add it with one command, then give your agent a brief: a launch film, a feature demo, an explainer.", "say": ["Add it with one command,", "then give your agent, a brief:", "a launch film, a feature demo, an explainer."], "plan": [5, 6, 3, 3, 2]},
+  {"text": "The project says Studio helps it write the script, animate the art, cut to music and check the export.", "say": ["The project says Studio helps it write the script,", "animate the art, cut to music, and check the export."], "plan": [3, 3, 3, 3, 3, 4]},
+  {"text": "You get the film and the code to change it. Here, a new ink is one word away: Cobalt, Coral, Lagoon.", "say": ["You get the film, and the code to change it.", "Here, a new ink is one word away:", "Cobalt! Coral! Lagoon!"], "plan": [4, 3, 3, 4, 4, 1, 1, 1]},
+  {"text": "The README frames it as creative decisions. What should move first? How can one shot become another? Where does the edit slow down?", "say": ["The read me frames it as creative decisions.", "What should move first?", "How can one shot become another?", "Where does the edit slow down?"], "plan": [3, 2, 2, 4, 3, 3, 3, 3]},
+  {"text": "For that one, a script flags the stretches of a rough cut where little changes. The call stays with you.", "say": ["For that one, a script flags the stretches of a rough cut where little changes.", "The call stays with you."], "plan": [3, 4, 4, 3, 2, 4]},
+  {"text": "There are also eight compositing effects, a timed script rehearsal and a listening room for the music.", "say": ["There are also eight compositing effects,", "a timed script rehearsal,", "and a listening room for the music."], "plan": [3, 3, 4, 4, 3]},
+  {"text": "The catch: it's a skill, not an app. Your agent does the work, and the tools need Python and FFmpeg.", "say": ["The catch:", "it's a skill, not an app.", "Your agent does the work,", "and the tools need Python and F F mpeg."], "plan": [2, 3, 3, 5, 3, 2, 2]},
+  {"text": "Its own tests of earlier versions were mixed: a neutral blind AI judge chose it over the baseline only 7 times in 23, at about triple the time and tokens.", "say": ["Its own tests of earlier versions were mixed:", "a neutral blind AI judge chose it over the baseline only seven times in twenty-three,", "at about triple the time and tokens."], "plan": [3, 3, 2, 5, 2, 3, 3, 2, 3, 4], "speed": 1.04},
+  {"text": "And the sound list gives sources, not recordings, so check every licence.", "say": ["And the sound list gives sources, not recordings,", "so check every licence."], "plan": [4, 2, 2, 4]},
+  {"text": "Free, MIT, and you keep the code. Subscribe for a new tool every day.", "say": ["Free, M I T, and you keep the code.", "Subscribe for a new tool every day."], "plan": [2, 3, 2, 2, 3, 2]}
+ ],
+ "spoken": {
+  "MIT": ["EM", "EYE", "TEE"], "MIT,": ["EM", "EYE", "TEE"], "9,000": ["NINE", "THOUSAND"], "2": ["TWO"], "22.": ["TWENTY", "SECOND"], "7": ["SEVEN"], "23,": ["TWENTY", "THREE"], "AI": ["AY", "EYE"],
+  "FFmpeg.": ["EFF", "EFF", "EM", "PEG"], "README": ["READ", "ME"], "GitHub": ["GIT", "HUB"]
+ },
+ "fix": {"kinetic": "cinetic", "synetic": "cinetic", "sinetic": "cinetic", "sinettic": "cinetic", "cynetic": "cinetic", "synetik": "cinetic", "seneptic": "cinetic", "sineadic": "cinetic", "sinetik": "cinetic", "cobot": "cobalt", "cora lagoon": "coral lagoon", "corus": "coral", "age in a brief": "agent a brief", "read me": "readme", "f f m peg": "ffmpeg", "ff mpeg": "ffmpeg", "ff m peg": "ffmpeg", "m i t": "mit", "a i": "ai"}
+}

@@ -1,0 +1,43 @@
+{
+ "fmt": "short",
+ "theme": "museum",
+ "title": "Cinetic Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_kore",
+  "speed": 1.08,
+  "lead": 0.2,
+  "line_gap": 0.3,
+  "sentence_gap": 0.2,
+  "tail": 2.3,
+  "master": true,
+  "snap": {"mode": "beat", "min_gap": 0.2, "max_gap": 0.8, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "documentary-lite",
+  "bpm": 104,
+  "key": "D major",
+  "seed": 2261,
+  "downbeat_offset": 0.63,
+  "tail": 1.0,
+  "voice_dip": false,
+  "form": [
+   {"name": "build", "bars": 1, "intensity": [0.55, 0.85]},
+   {"name": "drop", "bars": 1, "intensity": 0.95},
+   {"name": "drop", "bars": 1, "intensity": 1.0},
+   {"name": "drop2", "bars": 2, "intensity": 0.9},
+   {"name": "break", "bars": 1, "intensity": 0.45},
+   {"name": "build", "bars": 2, "intensity": [0.5, 0.95]},
+   {"name": "drop", "bars": 1, "intensity": 0.75},
+   {"name": "break", "bars": 1, "intensity": 0.35, "stop": true},
+   {"name": "drop", "bars": 1, "intensity": 0.75},
+   {"name": "drop", "bars": "rest", "intensity": 0.95}
+  ],
+  "file": "music_raw.wav",
+  "db": -12,
+  "duck": 8,
+  "fade_in": 0.05,
+  "fade_out": 0.6,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

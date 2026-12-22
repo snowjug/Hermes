@@ -1,0 +1,45 @@
+{
+ "fmt": "main",
+ "theme": "inkwell",
+ "title": "Cinetic",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_fenrir",
+  "speed": 1.0,
+  "lead": 0.3,
+  "line_gap": 0.4,
+  "sentence_gap": 0.22,
+  "tail": 3.4,
+  "master": true,
+  "snap": {"mode": "beat", "min_gap": 0.28, "max_gap": 1.0, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "mission-control",
+  "bpm": 112,
+  "key": "E dorian",
+  "seed": 4120,
+  "downbeat_offset": 0.3,
+  "tail": 2.0,
+  "form": [
+   {"name": "intro", "bars": 1, "intensity": [0.55, 0.85]},
+   {"name": "drop", "bars": 4, "intensity": 0.95},
+   {"name": "drop2", "bars": 3, "intensity": 0.8},
+   {"name": "drop", "bars": 5, "intensity": 0.85},
+   {"name": "build", "bars": 1, "intensity": [0.5, 1.0]},
+   {"name": "drop2", "bars": 3, "intensity": 1.0},
+   {"name": "drop", "bars": 5, "intensity": 0.8},
+   {"name": "drop2", "bars": 2, "intensity": 0.9},
+   {"name": "break", "bars": 3, "intensity": 0.35, "stop": true},
+   {"name": "break", "bars": 3, "intensity": 0.45},
+   {"name": "drop", "bars": 2, "intensity": 0.75},
+   {"name": "break", "bars": 2, "intensity": 0.4},
+   {"name": "outro", "bars": "rest", "intensity": [0.9, 0.3]}
+  ],
+  "file": "music_post.wav",
+  "db": -14,
+  "duck": 7,
+  "fade_in": 0.05,
+  "fade_out": 1.2,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

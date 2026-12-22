@@ -1,0 +1,357 @@
+{
+ "schema": 3,
+ "bpm": 104.0,
+ "key": "D major",
+ "mood": "documentary-lite",
+ "time_signature": 4,
+ "downbeat_offset": 0.63,
+ "beats": [
+  0.053077,
+  0.63,
+  1.206923,
+  1.783846,
+  2.360769,
+  2.937692,
+  3.514615,
+  4.091538,
+  4.668462,
+  5.245385,
+  5.822308,
+  6.399231,
+  6.976154,
+  7.553077,
+  8.13,
+  8.706923,
+  9.283846,
+  9.860769,
+  10.437692,
+  11.014615,
+  11.591538,
+  12.168462,
+  12.745385,
+  13.322308,
+  13.899231,
+  14.476154,
+  15.053077,
+  15.63,
+  16.206923,
+  16.783846,
+  17.360769,
+  17.937692,
+  18.514615,
+  19.091538,
+  19.668462,
+  20.245385,
+  20.822308,
+  21.399231,
+  21.976154,
+  22.553077,
+  23.13,
+  23.706923,
+  24.283846,
+  24.860769,
+  25.437692,
+  26.014615,
+  26.591538,
+  27.168462,
+  27.745385,
+  28.322308,
+  28.899231
+ ],
+ "downbeats": [
+  0.63,
+  2.937692,
+  5.245385,
+  7.553077,
+  9.860769,
+  12.168462,
+  14.476154,
+  16.783846,
+  19.091538,
+  21.399231,
+  23.706923,
+  26.014615,
+  28.322308
+ ],
+ "sections": [
+  {
+   "name": "build",
+   "start": 0.0,
+   "end": 2.937692,
+   "kind": "build",
+   "bars": 1,
+   "bar0": 0,
+   "bar_start": 0.63,
+   "intensity": [
+    0.55,
+    0.85
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 2.937692,
+   "end": 5.245385,
+   "kind": "drop",
+   "bars": 1,
+   "bar0": 1,
+   "bar_start": 2.937692,
+   "intensity": [
+    0.95,
+    0.95
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 5.245385,
+   "end": 7.553077,
+   "kind": "drop",
+   "bars": 1,
+   "bar0": 2,
+   "bar_start": 5.245385,
+   "intensity": [
+    1.0,
+    1.0
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop2",
+   "start": 7.553077,
+   "end": 12.168462,
+   "kind": "drop2",
+   "bars": 2,
+   "bar0": 3,
+   "bar_start": 7.553077,
+   "intensity": [
+    0.9,
+    0.9
+   ],
+   "elements": {}
+  },
+  {
+   "name": "break",
+   "start": 12.168462,
+   "end": 14.476154,
+   "kind": "breakdown",
+   "bars": 1,
+   "bar0": 5,
+   "bar_start": 12.168462,
+   "intensity": [
+    0.45,
+    0.45
+   ],
+   "elements": {}
+  },
+  {
+   "name": "build",
+   "start": 14.476154,
+   "end": 19.091538,
+   "kind": "build",
+   "bars": 2,
+   "bar0": 6,
+   "bar_start": 14.476154,
+   "intensity": [
+    0.5,
+    0.95
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 19.091538,
+   "end": 21.399231,
+   "kind": "drop",
+   "bars": 1,
+   "bar0": 8,
+   "bar_start": 19.091538,
+   "intensity": [
+    0.75,
+    0.75
+   ],
+   "elements": {}
+  },
+  {
+   "name": "break",
+   "start": 21.399231,
+   "end": 23.706923,
+   "kind": "breakdown",
+   "bars": 1,
+   "bar0": 9,
+   "bar_start": 21.399231,
+   "intensity": [
+    0.35,
+    0.35
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 23.706923,
+   "end": 26.014615,
+   "kind": "drop",
+   "bars": 1,
+   "bar0": 10,
+   "bar_start": 23.706923,
+   "intensity": [
+    0.75,
+    0.75
+   ],
+   "elements": {}
+  },
+  {
+   "name": "drop",
+   "start": 26.014615,
+   "end": 29.4,
+   "kind": "drop",
+   "bars": 1,
+   "bar0": 11,
+   "bar_start": 26.014615,
+   "intensity": [
+    0.95,
+    0.95
+   ],
+   "elements": {}
+  }
+ ],
+ "drop_at": 2.937692,
+ "seed": 2261,
+ "bars": 12,
+ "bar_len": 2.307692,
+ "beat_len": 0.576923,
+ "swing": 0.0,
+ "swing_level": "16",
+ "duration": 29.4,
+ "last_bar_line": 28.322308,
+ "tail": 1.0,
+ "events": [
+  {
+   "type": "riser",
+   "t": 0.63,
+   "bar": 1,
+   "bars": 1,
+   "ends": 2.937692
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 1.137692,
+   "bar": 1,
+   "ends": 2.937692
+  },
+  {
+   "type": "impact",
+   "t": 2.937692,
+   "bar": 1
+  },
+  {
+   "type": "riser",
+   "t": 2.937692,
+   "bar": 2,
+   "bars": 1,
+   "ends": 5.245385
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 3.445385,
+   "bar": 2,
+   "ends": 5.245385
+  },
+  {
+   "type": "impact",
+   "t": 5.245385,
+   "bar": 2
+  },
+  {
+   "type": "riser",
+   "t": 5.245385,
+   "bar": 3,
+   "bars": 1,
+   "ends": 7.553077
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 5.753077,
+   "bar": 3,
+   "ends": 7.553077
+  },
+  {
+   "type": "impact",
+   "t": 7.553077,
+   "bar": 3
+  },
+  {
+   "type": "downlifter",
+   "t": 12.168462,
+   "bar": 5
+  },
+  {
+   "type": "riser",
+   "t": 14.476154,
+   "bar": 8,
+   "bars": 2,
+   "ends": 19.091538
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 17.291538,
+   "bar": 8,
+   "ends": 19.091538
+  },
+  {
+   "type": "impact",
+   "t": 19.091538,
+   "bar": 8
+  },
+  {
+   "type": "downlifter",
+   "t": 21.399231,
+   "bar": 9
+  },
+  {
+   "type": "riser",
+   "t": 21.399231,
+   "bar": 10,
+   "bars": 1,
+   "ends": 23.706923
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 21.906923,
+   "bar": 10,
+   "ends": 23.706923
+  },
+  {
+   "type": "impact",
+   "t": 23.706923,
+   "bar": 10
+  },
+  {
+   "type": "riser",
+   "t": 23.706923,
+   "bar": 11,
+   "bars": 1,
+   "ends": 26.014615
+  },
+  {
+   "type": "reverse_cymbal",
+   "t": 24.214615,
+   "bar": 11,
+   "ends": 26.014615
+  },
+  {
+   "type": "impact",
+   "t": 26.014615,
+   "bar": 11
+  },
+  {
+   "type": "button",
+   "t": 28.322308,
+   "bar": 12
+  }
+ ],
+ "lufs": -13.99,
+ "true_peak_db": -3.88,
+ "engine": 3,
+ "voice_dip_db": 0
+}

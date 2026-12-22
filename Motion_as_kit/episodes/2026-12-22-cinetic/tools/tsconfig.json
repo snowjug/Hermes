@@ -1,0 +1,15 @@
+{
+  "extends": "../../../app/tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "typeRoots": ["../../../app/node_modules/@types", "../../../app/node_modules"],
+    "paths": {
+      "@engine/*": ["../../../app/src/engine/*"],
+      "@kit/*": ["../../../app/src/scenes/*"],
+      "@ep/*": ["../*"],
+      "three": ["../../../app/node_modules/@types/three"],
+      "opentype.js": ["../../../app/node_modules/@types/opentype.js"]
+    }
+  },
+  "include": ["../ink.ts", "../draw.ts", "../scenes/*.ts", "../timeline.ts"]
+}

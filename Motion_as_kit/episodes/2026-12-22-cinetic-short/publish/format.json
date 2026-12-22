@@ -1,0 +1,77 @@
+{
+ "format": "other",
+ "kind": "why is everyone talking about it (one demo: one word changes the ink)",
+ "numbers_source": "the project's README, examples/jump and GitHub (22 Dec 2026)",
+ "note": "the painting and screens are recreated ILLUSTRATIONs; the channel did not install or run Cinetic",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.3,
+   "text": "THIS PAINTING IS CODE."
+  },
+  "proof": {
+   "at": 17.6,
+   "licence": "MIT",
+   "stars": "9.1K (22 Dec 2026)"
+  },
+  "intuition": {
+   "at": 1.55,
+   "what": "one word of code on the museum placard (ink = Cobalt, then Coral, then Lagoon) repaints the whole print with a wave"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What would you make first?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-22T09:36:34Z",
+   "file": "out/final.mp4",
+   "size_bytes": 22487593,
+   "duration_s": 29.4,
+   "cuts": 23,
+   "cut_times": [
+    0.25,
+    0.95,
+    1.7,
+    2.85,
+    4.05,
+    5.2,
+    7.15,
+    10.1,
+    11.15,
+    12.4,
+    14.1,
+    14.8,
+    15.1,
+    15.7,
+    15.95,
+    16.55,
+    17.35,
+    19.8,
+    21.35,
+    23.3,
+    25.75,
+    28.2,
+    28.65
+   ],
+   "max_gap_s": 2.5,
+   "longest_gap": [
+    7.35,
+    9.85
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}
