@@ -377,6 +377,40 @@ class ReplaceTests(unittest.TestCase):
         self.assertEqual(self.jobs()[JOBS["ep-alpha"]][0], "done")  # the original is untouched
         self.assertFalse([c for c in self.calls() if c["tool"] == "retire"])  # nothing in Studio to retire
 
+    def test_a_finished_pair_can_be_replaced_a_second_time_for_the_music(self):
+        self.init()
+        self.assertEqual(self.tool("run", "alpha").returncode, 0)
+        first = {ep: self.journal()["pieces"][ep]["new"]["video_id"] for ep in ("ep-alpha", "ep-alpha-short")}
+        self.assertEqual(self.tool("again", "beta").returncode, 2)  # not done: nothing to replace a second time
+        r = self.tool("again", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        j = self.journal()
+        self.assertEqual({ep: (j["pieces"][ep]["old"]["video_id"], j["pieces"][ep]["state"], j["pieces"][ep]["round"]) for ep in first}, {ep: (v, "pending", 2) for ep, v in first.items()})
+        self.assertEqual(len(j["archive"]), 2)
+        import hashlib
+        sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        for ep in first:  # the re-mix: the uploaded sparse file is kept, the new final has other audio and the same picture
+            out = self.kit / "episodes" / ep / "out"
+            shutil.copy(out / "final.mp4", out / "final.sparse.mp4")
+            shutil.copy(Path(self.media.name) / "dense.mp4", out / "final.mp4")
+            (out / "resound/report.json").write_text(json.dumps({"ok": True, "music": True, "old_file": "final.sparse.mp4", "old": {"final_sha256": sha(out / "final.sparse.mp4")}, "new": {"final_sha256": sha(out / "final.mp4")}}))
+            (out / "gates.json").write_text(json.dumps({"pass": True, "sound": {"sfx_density": "PASS", "voice>sfx": "PASS", "voice>music": "FAIL"}}))
+        refused = self.tool("run", "alpha")
+        self.assertIn("voice>music PASS", refused.stdout)
+        for ep in first:
+            (self.kit / "episodes" / ep / "out/gates.json").write_text(json.dumps({"pass": True, "sound": {"sfx_density": "PASS", "voice>sfx": "PASS", "voice>music": "PASS"}}))
+        r = self.tool("run", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        j = self.journal()
+        for ep, v1 in first.items():
+            self.assertEqual(j["pieces"][ep]["state"], "done")
+            self.assertEqual(self.studio()[v1]["state"], "Private")  # the first re-mix is retired too
+            self.assertNotEqual(j["pieces"][ep]["new"]["video_id"], v1)
+        readme = (self.home / "Hermes/README.md").read_text()
+        for ep in first:
+            self.assertIn(j["pieces"][ep]["new"]["video_id"], readme)
+            self.assertNotIn(first[ep], readme)
+
     def test_the_readme_row_must_be_exactly_one(self):
         self.init()
         readme = self.home / "Hermes/README.md"

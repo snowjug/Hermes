@@ -23,6 +23,8 @@ GATE_REPORT = Path(os.environ.get("DAILY_TEST_GATE_REPORT") or BIN / "gate_repor
 UPLOAD = Path(os.environ.get("DAILY_TEST_UPLOAD") or BIN / "upload_piece.py")
 
 SFX_SPARSE = Path(os.environ.get("DAILY_TEST_SFX_SPARSE") or ANALYSIS / "sfx_sparse.py")
+MUSIC_POLICY = Path(os.environ.get("DAILY_TEST_MUSIC_POLICY") or ANALYSIS / "music_policy.py")
+MAKE_MUSIC = Path(os.environ.get("DAILY_TEST_MAKE_MUSIC") or ANALYSIS / "make_music.py")
 
 sys.path.insert(0, str(ANALYSIS))
 _spec = importlib.util.spec_from_file_location("sfx_sparse", SFX_SPARSE)
@@ -34,6 +36,13 @@ try:
     import numpy as np
 except ImportError:  # the level tests need numpy; the venv-media one always has it
     np = None
+
+
+def load_music_policy():
+    spec = importlib.util.spec_from_file_location("music_policy_under_test", MUSIC_POLICY)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 CAT = S.load_catalog()
 
@@ -312,6 +321,73 @@ class VoiceOverEffectsTests(unittest.TestCase):
         self.assertIsNone(S.voice_over_sfx(np.zeros(self.SR * 3), np.zeros(self.SR * 3), self.SR))
 
 
+@unittest.skipUnless(np is not None, "needs numpy")
+class MusicPolicyTests(unittest.TestCase):
+    """analysis/music_policy.py (RUNBOOK section 18, S9-S11, owner 22 Dec): the music never distracts."""
+
+    SR = 48000
+
+    def signals(self, bed_level):
+        """8 s: speech 1-3.0 s and 3.3-5.0 s (a 0.3 s gap between two sentences), a pause to 8 s; a steady bed"""
+        rng = np.random.default_rng(1)
+        t = np.arange(8 * self.SR) / self.SR
+        speech = ((t >= 1) & (t < 3.0)) | ((t >= 3.3) & (t < 5.0))
+        voice = (rng.normal(0, 0.1, len(t)) * speech).astype(np.float32)
+        bed = rng.normal(0, bed_level, (2, len(t))).astype(np.float32)
+        return voice[None, :], bed, t
+
+    def db(self, x, t, a, b):
+        return float(10 * np.log10((x[:, (t >= a) & (t < b)].astype(np.float64) ** 2).mean()))
+
+    def test_a_loud_bed_is_made_quiet_enough_and_never_louder(self):
+        M = load_music_policy()
+        voice, bed, t = self.signals(0.1)
+        out, info = M.apply(voice, bed, self.SR)
+        m = M.measure(voice, out, self.SR)
+        self.assertTrue(M.ok(m), m)
+        self.assertGreaterEqual(m["median"], 20)
+        self.assertGreaterEqual(m["p10"], 10)
+        self.assertGreaterEqual(m["pause"], 10)
+        self.assertTrue(np.all(np.abs(out) <= np.abs(bed) + 1e-9))
+        self.assertGreater(info["duck_db"], 6)
+
+    def test_the_duck_holds_through_the_gap_between_two_sentences_and_opens_in_the_pause(self):
+        M = load_music_policy()
+        voice, bed, t = self.signals(0.02)
+        out, _ = M.apply(voice, bed, self.SR)
+        speaking, gap, pause = self.db(out, t, 1.5, 2.5), self.db(out, t, 3.05, 3.25), self.db(out, t, 6.5, 7.5)
+        self.assertAlmostEqual(gap, speaking, delta=1.0)  # no swell between words: no pumping
+        self.assertGreater(pause, speaking + 5)
+
+    def test_a_bed_that_is_already_quiet_enough_only_gets_the_minimum_duck(self):
+        M = load_music_policy()
+        voice, bed, _ = self.signals(0.001)  # 40 dB under the voice
+        _, info = M.apply(voice, bed, self.SR)
+        self.assertEqual((info["pause_gain_db"], info["duck_db"]), (0.0, M.MIN_DUCK_DB))
+
+
+@unittest.skipUnless(VENV_PY.exists(), "the synth needs scipy (venv-media)")
+class MusicLeadTests(unittest.TestCase):
+    def test_the_lead_is_silent_under_the_voice(self):
+        script = f"""
+import importlib.util, sys
+import numpy as np
+sys.path.insert(0, {str(ANALYSIS)!r})
+spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+res = M.render("chiptune-arcade", 12.0, voice_windows=[(4.0, 8.0)], voice_dip_db=0, seed=5)
+lead = res["stems"]["lead"]
+sr = 48000
+rms = lambda a, b: float(np.sqrt((lead[:, int(a * sr):int(b * sr)] ** 2).mean()))
+print(rms(4.0, 8.0), max(rms(0.0, 3.5), rms(9.0, 12.0)))
+"""
+        r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        under, outside = map(float, r.stdout.split()[-2:])
+        self.assertLess(under, 1e-6)
+        self.assertGreater(outside, 1e-3)
+
+
 class CueHelperTests(unittest.TestCase):
     def sheet(self):
         words = lambda t0: [{"w": w, "start": t0 + 0.3 * i, "end": t0 + 0.3 * i + 0.25} for i, w in enumerate(["one", "two", "three", "four"])]
@@ -377,7 +453,7 @@ class MixEndToEndTests(unittest.TestCase):
         (cls.root / "audio").mkdir()
         os.symlink(KIT / "audio/sfx", cls.root / "audio/sfx")
         for src, dst in ((ANALYSIS / "ep.py", "ep.py"), (CUES_LIB, "cues_lib.py"), (SFX_SPARSE, "sfx_sparse.py"), (SFX_MIX, "sfx_mix.py"),
-                         (ANALYSIS / "sfx_catalog.json", "sfx_catalog.json"), (QA_AUDIO, "qa_audio.py")):
+                         (ANALYSIS / "sfx_catalog.json", "sfx_catalog.json"), (QA_AUDIO, "qa_audio.py"), (MUSIC_POLICY, "music_policy.py")):
             shutil.copy(src, cls.root / "analysis" / dst)
         cls.py = str(VENV_PY if VENV_PY.exists() else sys.executable)
 
@@ -456,6 +532,28 @@ class MixEndToEndTests(unittest.TestCase):
         r = subprocess.run([self.py, str(self.root / "analysis/qa_audio.py"), str(ep / "out/mix.wav"), "--episode", ep.name, "--no-whisper"], cwd=self.root, capture_output=True, text=True, timeout=300)
         rows = {ln[6:18].strip(): ln[:5].strip() for ln in r.stdout.splitlines() if ln[:5].strip() in ("PASS", "FAIL", "SKIP")}
         return r.returncode, rows, r.stdout
+
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_a_loud_music_bed_is_levelled_and_ducked_and_the_music_gate_checks_it(self):
+        ep = self.make_episode("2026-12-22-music-test-short")
+        rng = np.random.default_rng(9)
+        bed = rng.normal(0, 0.2, 12 * self.SR)  # a bed as loud as the voice, in the pauses too
+        with wave.open(str(ep / "audio/bed.wav"), "wb") as f:
+            f.setnchannels(1); f.setsampwidth(2); f.setframerate(self.SR)
+            f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
+        (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav", "db": -6, "duck": 6}}), encoding="utf-8")
+        self.mix(ep)
+        info = json.loads((ep / "out/sound_report.json").read_text())["music"]
+        self.assertTrue(info["median"] >= 20 and info["p10"] >= 10 and info["pause"] >= 10, info)
+        rc, rows, out = self.qa(ep)
+        self.assertEqual(rows.get("voice>music"), "PASS", out)
+        with wave.open(str(ep / "out/stems/music.wav"), "rb") as f:
+            params, frames = f.getparams(), np.frombuffer(f.readframes(f.getnframes()), "<i2")
+        with wave.open(str(ep / "out/stems/music.wav"), "wb") as f:  # the same bed 8 dB louder: under the voice by less than 20 dB
+            f.setparams(params)
+            f.writeframes(np.clip(frames * 10 ** (8 / 20), -32767, 32767).astype("<i2").tobytes())
+        rc, rows, out = self.qa(ep)
+        self.assertEqual((rc, rows.get("voice>music")), (1, "FAIL"), out)
 
     @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
     def test_qa_audio_turns_the_profile_into_two_gates(self):
@@ -609,12 +707,14 @@ class UploadSoundGateTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False, audible=None):
+    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False, audible=None, music="PASS"):
         g = {"pass": True}
         if sound:
             g["sound"] = {"sfx_density": sfx, "voice>sfx": level}
             if audible is not None:
                 g["sound"]["sfx_audible"] = audible
+            if music is not None:
+                g["sound"]["voice>music"] = music
         (self.ep / "out/gates.json").write_text(json.dumps(g), encoding="utf-8")
         (self.ep / "out/sound_report.json").write_text(json.dumps({"profile": report}), encoding="utf-8")
         if older:
@@ -663,6 +763,16 @@ class UploadSoundGateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 8)
         self.assertIn("NOTE: out/gates.json is missing", r.stdout)
 
+    def test_a_new_upload_needs_the_music_gate_and_a_replacement_only_must_not_fail_it(self):
+        self.status.write_text(f"20261220-e4879a  done   Tue 22 Dec 2026 14:00 IST    {self.TITLE}\n", encoding="utf-8")
+        for music, args, rc in ((None, (), 8), ("FAIL", (), 8), ("PASS", (), 1), ("SKIP", (), 1),  # 1: past the sound gates, then the duplicate title
+                                (None, ("--replace-of", "20261220-e4879a"), 0), ("FAIL", ("--replace-of", "20261220-e4879a"), 8)):
+            self.gates(music=music)
+            r = self.upload(*args, *(("--dry-run",) if rc != 8 else ()))
+            self.assertEqual(r.returncode, rc, (music, args, r.stdout + r.stderr))
+            if rc == 8:
+                self.assertIn(f"voice>music={music}", r.stderr)
+
     def test_the_replaced_job_alone_may_share_the_title(self):
         self.gates()
         self.status.write_text(f"20261220-e4879a  done   Tue 22 Dec 2026 14:00 IST    {self.TITLE}\n                 https://youtu.be/J0vttallpG8\n", encoding="utf-8")
@@ -677,6 +787,10 @@ class UploadSoundGateTests(unittest.TestCase):
         self.status.write_text(self.status.read_text() + f"20261221-123456  done   Wed 23 Dec 2026 14:00 IST    {self.TITLE}\n", encoding="utf-8")
         two = self.upload("--dry-run", "--replace-of", "20261220-e4879a")
         self.assertEqual(two.returncode, 1)  # a third job with the same title is still a duplicate
+        self.status.write_text(f"20261219-000001  cancelled Mon 21 Dec 2026 14:00 IST    {self.TITLE}\n20261220-e4879a  done   Tue 22 Dec 2026 14:00 IST    {self.TITLE}\n", encoding="utf-8")
+        again = self.upload("--dry-run", "--replace-of", "20261220-e4879a")  # a second replacement: the cancelled first job does not count
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(self.upload("--dry-run").returncode, 1)  # without --replace-of even a cancelled job's title is taken
 
     def test_a_dry_run_leaves_the_pieces_upload_metadata_alone(self):
         self.gates()

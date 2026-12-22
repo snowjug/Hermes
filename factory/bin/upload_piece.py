@@ -71,6 +71,9 @@ def sound_gate_problem():
     bad = [f"{k}={s.get(k)}" for k in ("sfx_density", "voice>sfx") if s.get(k) != "PASS"]
     if s.get("sfx_audible") == "FAIL":  # S8 (MISTAKES M30): a silent cue; a gates.json from before the check has no such key
         bad.append("sfx_audible=FAIL (a hit nobody can hear: see out/sound_report.json `audibility`)")
+    music = s.get("voice>music")  # S9-S10 (owner, 22 Dec): every new upload needs it; a replacement of an upload gated before the check is only refused when it says FAIL
+    if music == "FAIL" or (not a.replace_of and music not in ("PASS", "SKIP")):
+        bad.append(f"voice>music={music} (the music gate of 22 Dec: re-run bin/final_gate.sh; on a FAIL re-mix with analysis/sfx_mix.py, which levels and ducks the bed)")
     if bad:
         return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
     if not rep.exists():
@@ -128,7 +131,8 @@ if "{{" in json.dumps(md): sys.exit("unfilled {{placeholder}} left in metadata")
 title = md["title"]
 
 rc, out = run([CLI, "status", "--all"])
-same_title = [ln.split()[0] for ln in out.splitlines() if title in ln and re.match(r"^\d{8}-[0-9a-f]{6}\s", ln.strip())]
+rows = [ln.split() for ln in out.splitlines() if title in ln and re.match(r"^\d{8}-[0-9a-f]{6}\s", ln.strip())]
+same_title = [r[0] for r in rows if not (len(r) > 1 and r[1] == "cancelled")]  # a replaced upload's earlier, cancelled job does not count for --replace-of
 if title in out and not (a.replace_of and same_title and set(same_title) == {a.replace_of}):
     sys.exit(f"a ytauto job with this title already exists (never upload twice):\n{out[-800:]}")
 

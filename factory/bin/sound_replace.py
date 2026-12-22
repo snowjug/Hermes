@@ -4,6 +4,7 @@ uploads are retired (Visibility PRIVATE, never deleted) and every stored id is m
 
   sound_replace.py init [--force]               build daily/replace.json: the 5 pairs, each piece matched to its ytauto job by the title of its own publish/metadata.json
   sound_replace.py status                       one line per piece
+  sound_replace.py again PAIR                   a second replacement of a finished pair (the music re-mix of 22 Dec): the current uploads become the ones to replace, then `run PAIR`
   sound_replace.py check PAIR                   no Studio: the artifacts and the preconditions of a pair (what `run` would need)
   sound_replace.py run PAIR [--dry-run]         do every step that is left for the pair, verified one by one; resumable (the journal says where it stopped)
   sound_replace.py rollback PAIR                the NEW uploads of a pair that cannot be completed go Private again (the old ones stay as they are)
@@ -12,7 +13,7 @@ uploads are retired (Visibility PRIVATE, never deleted) and every stored id is m
 
 Steps of a pair, in this order (the journal state of each piece: pending -> scheduled_new -> retired_old -> done):
   1 artifacts   out/resound/report.json ok, out/final.mp4 is the sparse file the report names, out/gates.json PASS with the `sound` gates, sparse sound_report.json, the video stream bit-identical
-                to out/final.dense.mp4 (md5), the duration within 0.1 s
+                to out/final.dense.mp4 (md5), the duration within 0.1 s (a second round names the file it replaces in the report as "old_file" and, with "music": true, also needs voice>music PASS)
   2 upload new  bin/upload_piece.py <episode> --at <the same slot> --replace-of <old job> [--video-url <the NEW video's URL> for the Short]; the video first, then the Short; each one read back in Studio
                 (Scheduled at the exact slot). A job with the title that is not the old one is adopted instead of added a second time.
   3 retire old  only when BOTH new ones are Scheduled: `ytauto cancel` the two old jobs (the verifier must not "repair" a Private video), then bin/studio_retire.py for the old video and the old Short
@@ -280,6 +281,32 @@ def cmd_init(a):
     return cmd_status(a)
 
 
+def cmd_again(a):
+    """a second replacement of a finished pair (the music re-mix of 22 Dec): its pieces go back to pending, the upload they have now is the one to replace; the history goes to "archive" """
+    with Journal() as J:
+        pr = J.data["pairs"].get(a.pair)
+        if not pr:
+            print("unknown pair")
+            return 3
+        jobs = {j["id"]: j for j in db_jobs()}
+        fresh = {}
+        for kind, ep in (("video", pr["video"]), ("short", pr["short"])):
+            p = J.data["pieces"][ep]
+            if p["state"] != "done":
+                raise Stop(f"{ep}: not done yet ({p['state']}): nothing to replace a second time", 2)
+            job = jobs.get(p["new"].get("job"))
+            if not job or job["status"] != "done" or job["verify"] != "Scheduled" or not job["url"]:
+                raise Stop(f"{ep}: job {p['new'].get('job')} is not a scheduled upload ({job and job['status']}, {job and job['verify']})", 2)
+            old = {"job": job["id"], "video_id": video_id(job["url"]), "url": job["url"], "slot_ist": slot_ist(job["publish_at"]), "title": job["title"]}
+            fresh[ep] = {"pair": a.pair, "kind": kind, "state": "pending", "round": p.get("round", 1) + 1, "old": old, "new": {"job": None, "video_id": None, "url": None}, "history": []}
+        for ep, piece in fresh.items():
+            J.data.setdefault("archive", []).append({"episode": ep, **J.data["pieces"][ep]})
+            J.data["pieces"][ep] = piece
+        J.save()
+    log(f"again: {a.pair} is pending a second time (round {max(p['round'] for p in fresh.values())})")
+    return 0
+
+
 def cmd_status(a):
     j = read_json(JOURNAL)
     if not j:
@@ -318,24 +345,26 @@ def check_artifacts(ep):
     rep = read_json(out / "resound" / "report.json")
     if not rep or rep.get("ok") is not True:
         raise Stop(f"{ep}: out/resound/report.json is missing or not ok ({(rep or {}).get('why_not')})")
-    final, dense = out / "final.mp4", out / "final.dense.mp4"
+    final, dense = out / "final.mp4", out / str(rep.get("old_file") or "final.dense.mp4")  # the file it replaces
     for f in (final, dense):
         if not f.exists():
             raise Stop(f"{ep}: {f.name} is missing")
     if sha256(final) != (rep.get("new") or {}).get("final_sha256"):
         raise Stop(f"{ep}: out/final.mp4 is not the file the report describes (sha256)")
     if sha256(dense) != (rep.get("old") or {}).get("final_sha256"):
-        raise Stop(f"{ep}: out/final.dense.mp4 is not the shipped file the report describes (sha256)")
+        raise Stop(f"{ep}: out/{dense.name} is not the shipped file the report describes (sha256)")
     gates = read_json(out / "gates.json") or {}
     snd = gates.get("sound") or {}
     if not gates.get("pass") or snd.get("sfx_density") != "PASS" or snd.get("voice>sfx") != "PASS":
         raise Stop(f"{ep}: out/gates.json does not say PASS with the sound gates ({gates.get('pass')}, {snd.get('sfx_density')}, {snd.get('voice>sfx')})")
+    if rep.get("music") and snd.get("voice>music") != "PASS":
+        raise Stop(f"{ep}: out/gates.json does not say voice>music PASS for a music re-mix ({snd.get('voice>music')})")
     if (out / "gates.json").stat().st_mtime + 1 < final.stat().st_mtime:
         raise Stop(f"{ep}: out/gates.json is older than out/final.mp4")
     if (read_json(out / "sound_report.json") or {}).get("profile") != "sparse":
         raise Stop(f"{ep}: out/sound_report.json is not the sparse profile's")
     if ffmpeg_video_md5(str(final)) != ffmpeg_video_md5(str(dense)):
-        raise Stop(f"{ep}: the video stream of the sparse file differs from the shipped one (only the effects may change)")
+        raise Stop(f"{ep}: the video stream of the new file differs from the one it replaces (only the sound may change)")
     dd = abs(duration_of(str(final)) - duration_of(str(dense)))
     if dd > DURATION_TOL_S:
         raise Stop(f"{ep}: the duration differs by {dd:.3f} s (limit {DURATION_TOL_S} s)")
@@ -766,7 +795,8 @@ def cmd_report(a):
 def write_remix(J):
     """daily/SOUND-REMIX.md: one row per piece, rewritten from the journal and the reports"""
     rows = ["# SOUND-REMIX: the 10 scheduled pieces re-sounded (owner order Mon 21 Dec 22:23 IST: too many effects)", "",
-            "Only the effects changed (voice, music, picture, timing, title, description, thumbnail, captions and the slot are the same). Public pieces were NOT touched (YouTube cannot swap the audio of a published video; "
+            "Only the effects changed (voice, music, picture, timing, title, description, thumbnail, captions and the slot are the same). A second round (owner, Tue 22 Dec 22:10: the music must never distract) re-mixes "
+            "the music of a pair again; its earlier row is in daily/replace.json \"archive\". Public pieces were NOT touched (YouTube cannot swap the audio of a published video; "
             "a re-upload would lose its views and its URL). The old uploads are Private, never deleted: delete them in Studio when you like (SOUND-OWNER-TODO.md).", "",
             "| pair | piece | hits/min before -> after | effects under the voice (median / p10) before -> after | old id -> new id | slot (IST) | state |", "|---|---|---|---|---|---|---|"]
     for ep, p in J.data["pieces"].items():
@@ -774,7 +804,8 @@ def write_remix(J):
         o, n = rep.get("old") or {}, rep.get("new") or {}
         vo, vn = o.get("voice_over_sfx") or {}, n.get("voice_over_sfx") or {}
         f = lambda x: "-" if x is None else (f"{x:.1f}" if isinstance(x, (int, float)) else str(x))
-        rows.append(f"| {p['pair']} | {p['kind']} | {f(o.get('hits_per_min'))} -> {f(n.get('hits_per_min'))} | {f(vo.get('median'))} / {f(vo.get('p10'))} -> {f(vn.get('median'))} / {f(vn.get('p10'))} | "
+        kind = p["kind"] + (f" (round {p['round']}: quieter music)" if p.get("round", 1) > 1 else "")
+        rows.append(f"| {p['pair']} | {kind} | {f(o.get('hits_per_min'))} -> {f(n.get('hits_per_min'))} | {f(vo.get('median'))} / {f(vo.get('p10'))} -> {f(vn.get('median'))} / {f(vn.get('p10'))} | "
                     f"{p['old']['video_id']} -> {p['new'].get('video_id') or '-'} | {p['old']['slot_ist']} | {p['state']} |")
     REMIX.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
@@ -784,6 +815,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init"); p.add_argument("--force", action="store_true")
     sub.add_parser("status")
+    p = sub.add_parser("again"); p.add_argument("pair")
     for name in ("check", "run", "rollback"):
         p = sub.add_parser(name); p.add_argument("pair")
         if name == "run":
@@ -794,7 +826,7 @@ def main(argv=None):
     try:
         if a.cmd == "run":
             return run_pair(a.pair, a.dry_run)
-        return {"init": cmd_init, "status": cmd_status, "check": cmd_check, "rollback": cmd_rollback, "reset": cmd_reset, "report": cmd_report}[a.cmd](a)
+        return {"init": cmd_init, "status": cmd_status, "again": cmd_again, "check": cmd_check, "rollback": cmd_rollback, "reset": cmd_reset, "report": cmd_report}[a.cmd](a)
     except Stop as e:
         log(f"STOP: {e}")
         return e.code

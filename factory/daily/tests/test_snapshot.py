@@ -35,6 +35,8 @@ class SnapshotTests(unittest.TestCase):
         self.write("daily/tests/test_a.py", "import unittest\n")
         self.write("daily/tests/fixtures/sample.html", "<html></html>\n")
         self.write("daily/tests/__pycache__/test_a.pyc", "x")
+        self.write("batch/critics/sound_engineer.md", "# rubric\n")
+        self.write("batch/notes.md", "not a rubric\n")
         self.repo = self.home / "Hermes"
         self.git("init", "-q", "-b", "daily")
         self.git("config", "user.email", "t@example.com")
@@ -66,7 +68,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(self.tracked(), {"factory/README.md", "factory/bin/tool.py", "factory/bin/rq", "factory/bin/gitlock", "factory/bin/factory_snapshot.py",
                                           "factory/daily/README.md", "factory/daily/RUNBOOK.md", "factory/daily/DAILY-ADDENDUM-demo.md", "factory/daily/MISTAKES.md", "factory/daily/PLAYBOOK.md",
-                                          "factory/daily/tests/test_a.py", "factory/daily/tests/fixtures/sample.html"})
+                                          "factory/daily/tests/test_a.py", "factory/daily/tests/fixtures/sample.html", "factory/critics/sound_engineer.md"})
         self.assertTrue(os.access(self.repo / "factory/bin/rq", os.X_OK))
         body = self.git("log", "-1", "--format=%B")
         trailers = [l for l in body.splitlines() if l.startswith(("Copilot-Session:", "Co-authored-by:"))]

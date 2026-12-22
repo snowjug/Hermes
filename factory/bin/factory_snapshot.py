@@ -35,6 +35,7 @@ It lives there, not here, because cron, the builders' deny rules and every path 
 
 - `bin/`    the supervisor (`daily_supervisor.py`, run by cron every 10 minutes), the topic / priority / trend / slot / bump tools, the render queue `rq`, the gates (`final_gate.sh`, `gate_report.py`, `lint_publish.py`, `lint_format.py`, `short_craft.py`), the uploader, `gitlock`, `start-pair.sh` ...
 - `daily/`  the owner's documents (README, DAILY-SPEC, the addenda), the builders' RUNBOOK and the test suite (`daily/tests`, run with `python3 -m unittest discover -s ~/hermes-run/daily/tests`).
+- `critics/` the rubrics of the independent critics (`~/hermes-run/batch/critics/*.md`).
 
 Not here: state (topic registry, runs, status pages, caches, logs). To refresh this copy after changing the live files: `python3 ~/hermes-run/bin/factory_snapshot.py --commit`.
 """
@@ -51,6 +52,8 @@ def collect() -> dict[str, Path]:
         if f.is_file() and not skipped(f.name):
             files[f"bin/{f.name}"] = f
     daily = HOME / "daily"
+    for f in sorted((HOME / "batch" / "critics").glob("*.md")):  # the independent critics' rubrics: the builders' quality bar
+        files[f"critics/{f.name}"] = f
     for pat in DOCS:
         for f in sorted(daily.glob(pat)):
             if f.is_file():
