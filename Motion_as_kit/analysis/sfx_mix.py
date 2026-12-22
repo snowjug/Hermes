@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ep import EP, CONFIG  # noqa: E402
 import sfx_sparse  # noqa: E402
+import music_policy  # noqa: E402
 SFX = ROOT / "audio" / "sfx"
 SR = 48000
 DENSE = os.environ.get("SFX_PROFILE", "sparse").strip().lower() == "dense"  # the old behaviour: every helper cue kept, no profile
@@ -380,7 +381,7 @@ def main():
     mix = bus * duck[None, :] + vo[None, :]
     # an optional music bed (episode.json "music": {"file", "db" below the voice's RMS, "duck" dB under speech})
     mus = CONFIG.get("music")
-    music_stem = None
+    music_stem, music_info = None, None
     if mus and mus.get("file"):  # (a "music" block with only bpm / downbeat_offset just declares the grid for tts_kokoro.py's voice.snap)
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(EP / "audio" / mus["file"]), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
         m = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).T.copy()[:, :n]
@@ -390,10 +391,10 @@ def main():
         g = 10 ** ((vo_db + mus.get("db", -17) - m_db) / 20)
         fi, fo = int(mus.get("fade_in", 0.6) * SR), int(mus.get("fade_out", 1.8) * SR)
         ramp = np.ones(n, np.float32); ramp[:fi] = np.linspace(0, 1, fi); ramp[n - fo:] = np.linspace(1, 0, fo)
-        mduck = 10 ** (-mus.get("duck", 8) * np.clip(sm, 0, 1) / 20)
-        music_stem = m * (g * ramp * mduck)[None, :]
+        # RUNBOOK section 18 (S9-S12): music >= 20 dB under the voice while it speaks, >= 10 dB in pauses, one smooth duck per stretch of speech (analysis/music_policy.py; it replaces episode.json's "duck")
+        music_stem, music_info = music_policy.apply(vo, m * (g * ramp)[None, :], SR)
         mix = mix + music_stem
-        print(f"music {mus['file']}: {m_db:.1f} dB RMS, gain {20*np.log10(g):.1f} dB, ducked {mus.get('duck', 8)} dB under the voice")
+        print(f"music {mus['file']}: {m_db:.1f} dB RMS, gain {20*np.log10(g):.1f} dB; policy: {music_info}")
     peak = np.abs(mix).max()
     if peak > 0.99:
         mix *= 0.99 / peak
@@ -415,7 +416,7 @@ def main():
     with wave.open(str(out), "wb") as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(pcm.tobytes())
     (EP / "out" / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
-    sound_report = {**(SPARSE_REPORT or {"profile": "dense"}), "episode": EP.name, "level": level}
+    sound_report = {**(SPARSE_REPORT or {"profile": "dense"}), "episode": EP.name, "level": level, **({"music": music_info} if music_info else {})}
     (EP / "out" / "sound_report.json").write_text(json.dumps(sound_report, indent=1), encoding="utf-8")
     sfx_rms = float(np.sqrt((bus ** 2).mean())); vo_rms = float(np.sqrt((vo ** 2).mean()))
     print(f"{len(report)} cues; SFX bus {20*np.log10(sfx_rms+1e-9):.1f} dB RMS vs voice {20*np.log10(vo_rms+1e-9):.1f} dB RMS; mix peak {20*np.log10(peak+1e-9):.1f} dBFS")

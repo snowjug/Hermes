@@ -28,6 +28,7 @@ os.environ.setdefault("EPISODE", "2026-12-19-stellarium-short")
 sys.path.insert(0, str(KIT / "analysis"))
 from ep import EP, CONFIG  # noqa: E402
 import sfx_sparse  # noqa: E402
+import music_policy  # noqa: E402
 ROOT = KIT
 SFX = ROOT / "audio" / "sfx"
 SR = 48000
@@ -37,7 +38,7 @@ OUT = EP / "out"
 OUT.mkdir(exist_ok=True)
 
 # ------------------------------------------------------------------ the knobs (the review's numbers; tune with measure.py)
-MUSIC = dict(file="music_eq.wav", db=-6.5, duck=8.0, fade_in=0.02, fade_out=0.03,   # music_eq.wav = music_raw.wav through the phone EQ (see the v3 block at the end of sfx_cues.py)
+MUSIC = dict(file="music_eq_v3.wav", db=-6.5, duck=8.0, fade_in=0.02, fade_out=0.03,   # music_eq_v3 = the bed with the lead muted under the voice (RUNBOOK section 18, S11), same phone EQ; duck and curve are not used any more
              # (t, dB) breakpoints, linear in dB: the bed is lifted in the pad bar of the hook (0-2.4 s) and in the breakdown bars of the catch (20.2-24.6 s), where its intensity is 0.3 and it sits 23 dB under the voice
              curve=[(0, 4), (0.7, 4), (0.85, 2), (1.3, 2), (1.45, 4), (2.30, 4), (2.55, 2), (4.50, 2), (4.74, 0), (8.6, 0), (8.7, -2), (9.1, -2), (9.2, 0), (10.8, 0), (10.9, -2), (11.3, -2), (11.4, 0), (20.2, 0), (20.55, 2.5), (23.9, 2.5), (24.0, 0.5), (29.95, 0.5)])   # dips under 'won't', 'years.', 'pole', 'wobble.' (round-2 SS7)
 SFX_DUCK = 2.5           # dB the effects dip under speech (v1: up to 7 with a syllable follower)
@@ -523,7 +524,8 @@ def main():
     ramp[:fi] = np.linspace(0, 1, fi)
     t_ = np.linspace(0, 1, fo)
     ramp[n - fo:] = np.cos(t_ * np.pi / 2) ** 2
-    music = mraw * (gm * ramp * curve_gain(n, MUSIC["curve"]) * vacuum_gain(n) * 10 ** (-mus_duck_db / 20))[None, :]
+    # no volume curve and no word-keyed duck any more (RUNBOOK section 18, S9-S12, owner 22 Dec): music_policy levels and ducks the bed under the voice
+    music, music_info = music_policy.apply(vo, mraw * (gm * ramp * vacuum_gain(n))[None, :], SR)
 
     mix = np.stack([vo, vo]) + sfx_mix + music
     mix, gr = limit(mix, MASTER_CEIL_DB, 0.012)       # catches the few coherent voice+hit peaks so the final loudnorm pass stays linear
@@ -542,7 +544,7 @@ def main():
     mr = out_dir / "mix_raw.wav"
     wav16(mr, mix)
     (out_dir / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
-    (out_dir / "sound_report.json").write_text(json.dumps({**(sparse_report or {"profile": "dense"}), "episode": EP.name, "level": level,
+    (out_dir / "sound_report.json").write_text(json.dumps({**(sparse_report or {"profile": "dense"}), "episode": EP.name, "level": level, "music": music_info,
                                                            **({"resound_cut": RESOUND_STATS} if "RESOUND_STATS" in globals() else {})}, indent=1), encoding="utf-8")   # resound_cut: what the sheet's RESOUND_KEEP block cut before the profile ran
     print(f"{len(report)} cues; music gain {20*np.log10(gm):.1f} dB vs voice RMS {vo_db:.1f} dBFS; mix peak {20*np.log10(peak+1e-9):.1f} dBFS (scaled by {20*np.log10(k):.1f} dB)")
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mr), "-af", f"loudnorm=I={LUFS}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr

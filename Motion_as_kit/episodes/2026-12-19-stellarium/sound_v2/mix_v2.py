@@ -26,6 +26,7 @@ os.environ.setdefault("EPISODE", "2026-12-19-stellarium")
 sys.path.insert(0, str(KIT / "analysis"))
 from ep import EP, CONFIG  # noqa: E402
 import sfx_sparse  # noqa: E402
+import music_policy  # noqa: E402
 ROOT = KIT
 SFX = ROOT / "audio" / "sfx"
 SR = 48000
@@ -35,7 +36,7 @@ OUT = HERE / "out"
 OUT.mkdir(exist_ok=True)
 
 # ------------------------------------------------------------------ the knobs (the review's numbers; tune with measure.py)
-MUSIC = dict(file="music_raw.wav", db=-8.3, duck=8.0, fade_in=0.1, fade_out=2.4,   # music_lead/: the same bed re-rendered WITH a topline (lead_music.py)
+MUSIC = dict(file="music_v3.wav", db=-8.3, duck=8.0, fade_in=0.1, fade_out=2.4,   # music_v3 = the lead_music bed with the lead muted under the voice (RUNBOOK section 18, S11); duck and curve are not used any more
              # (t, dB) breakpoints, linear in dB: the bed is lifted where the voice carries the picture alone (hook, breaks, the catch) and relaxed in the drops
              curve=[(0, 7), (7.5, 7), (7.7, 1), (17.0, 1), (17.1, 0), (36.2, 0), (36.3, 0), (43.5, 0), (43.7, 5), (55.4, 5), (55.5, 3), (57.8, 3), (57.9, 0.5), (65.1, 0.5), (65.3, 5), (82.2, 5), (82.4, 3), (84.0, 3), (84.3, -2.5), (86.4, -2.5), (86.8, -0.5), (90.6, -0.5), (91.6, 0.5), (93.04, 0.5)])
 SFX_DUCK = 3.0           # dB the effects dip under speech (v1: up to 7 with a syllable follower)
@@ -507,7 +508,8 @@ def main():
     ramp[:fi] = np.linspace(0, 1, fi)
     t_ = np.linspace(0, 1, fo)
     ramp[n - fo:] = np.cos(t_ * np.pi / 2) ** 2
-    music = mraw * (gm * ramp * curve_gain(n, MUSIC["curve"]) * 10 ** (-mus_duck_db / 20))[None, :]
+    # no volume curve and no word-keyed duck any more (RUNBOOK section 18, S9-S12, owner 22 Dec): music_policy levels and ducks the bed under the voice
+    music, music_info = music_policy.apply(vo, mraw * (gm * ramp)[None, :], SR)
 
     mix = np.stack([vo, vo]) + sfx_mix + music
     mix, gr = limit(mix, MASTER_CEIL_DB, 0.012)       # catches the few coherent voice+hit peaks so the final loudnorm pass stays linear
@@ -526,7 +528,7 @@ def main():
     mr = out_dir / "mix_raw.wav"
     wav16(mr, mix)
     (out_dir / "sfx_cues.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
-    (out_dir / "sound_report.json").write_text(json.dumps({**(sparse_report or {"profile": "dense"}), "episode": EP.name, "level": level,
+    (out_dir / "sound_report.json").write_text(json.dumps({**(sparse_report or {"profile": "dense"}), "episode": EP.name, "level": level, "music": music_info,
                                                            **({"resound_cut": RESOUND_STATS} if "RESOUND_STATS" in globals() else {})}, indent=1), encoding="utf-8")   # resound_cut: what the sheet's RESOUND_KEEP block cut before the profile ran
     print(f"{len(report)} cues; music gain {20*np.log10(gm):.1f} dB vs voice RMS {vo_db:.1f} dBFS; mix peak {20*np.log10(peak+1e-9):.1f} dBFS (scaled by {20*np.log10(k):.1f} dB)")
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mr), "-af", f"loudnorm=I={LUFS}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr

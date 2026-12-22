@@ -30,6 +30,7 @@ import synth_moods  # noqa: E402
 import synth_moods2  # noqa: E402,F401  (registers the remaining moods)
 import synth_form as F  # noqa: E402
 import synth_space as SP  # noqa: E402
+import music_policy  # noqa: E402
 
 MOODS_V1 = dict(synth_moods.MOODS)  # the first generation of each mood (episode.json "engine": 1 renders with these)
 import synth_styles  # noqa: E402,F401  (the composed versions of eight moods replace their entries in synth_moods.MOODS)
@@ -158,6 +159,8 @@ def mixdown(P: Piece, fx: dict, target: float = -14.0, carve=None, windows=None,
     arc = arc_curve(P, **fx["arc"]) * breath_curve(P, *fx["breath"])  # the shape of the piece: quiet intro, rising build, breath, full drop, dip in the break, easing outro
     for k in ("drums", "bass", "harmony", "lead"):
         st[k] *= arc
+    if windows:  # RUNBOOK section 18, S11 (owner, 22 Dec): no lead under the voice; it plays in the intro, the pauses and the outro only
+        st["lead"] *= 1 - music_policy.duck_curve(n, SR, music_policy.merge(windows))
     mix = sum(st.values())
     mix *= 0.7 / (np.abs(mix).max() + 1e-9)
     mix = L.hp(mix, fx["hp"], 2)
@@ -327,7 +330,7 @@ def main() -> int:
     vd = mus.get("voice_dip", True)
     dip_db = float(vd.get("db", 3.0) if isinstance(vd, dict) else (3.0 if vd is True else (vd or 0)))
     windows = None
-    if dip_db and EP is not None:
+    if EP is not None:  # the voice: the mid-range dip (if on) and no lead under it
         lyr, vf = EP / "data" / "lyrics.json", EP / "audio" / "voiceover.mp3"
         if lyr.exists():
             windows = SP.speech_windows_from_lyrics(json.loads(lyr.read_text(encoding="utf-8")).get("lines", []))

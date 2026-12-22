@@ -8,8 +8,9 @@ Checks (limits are options):
   true peak    <= -1.0 dBTP (4x oversampled)
   clipping     no run longer than 3 samples at >= 0.999 of full scale
   silence      no stretch below -50 dBFS longer than 1.5 s inside the programme (the first 0.3 s and the last 1.0 s are left out)
-  voice>music  in the stretches where the voice speaks, the voice stem is at least 10 dB (median) and 6 dB (10th percentile) above the music
-               stem; needs the stems sfx_mix.py writes to out/stems for a mix with a music bed (or --stems DIR), else SKIP
+  voice>music  RUNBOOK section 18, S9-S10: while the voice speaks the music stem is at least 20 dB (median) and 10 dB (10th percentile) under the voice stem, in pauses
+               at least 10 dB under the voice's typical level (analysis/music_policy.py); needs the stems sfx_mix.py writes to out/stems for a mix with a music bed
+               (or --stems DIR), else SKIP
   voice>sfx    RUNBOOK section 18, S5: in the stretches where the voice speaks AND an effect is audible, the effect stem (out/stems/sfx_hits.wav, else the older
                sfx.wav with its beds) is at least 12 dB (median) and 6 dB (10th percentile) under the voice; needs the stems, else SKIP
   sfx_density  RUNBOOK section 18, S1-S3, measured on out/sfx_cues.json (the cues of the mix) with analysis/sfx_sparse.py: hits per minute (video <= 30, <= 45 in any 90 s;
@@ -31,6 +32,7 @@ from scipy.signal import lfilter, resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sfx_sparse  # noqa: E402  (RUNBOOK section 18: the sfx_density and voice>sfx checks)
+import music_policy  # noqa: E402  (RUNBOOK section 18: the voice>music check)
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
 # BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
@@ -206,7 +208,6 @@ def main() -> int:
     ap.add_argument("--tp", type=float, default=-1.0, help="true-peak ceiling in dBTP")
     ap.add_argument("--silence-db", type=float, default=-50.0)
     ap.add_argument("--max-silence", type=float, default=1.5)
-    ap.add_argument("--min-margin", type=float, default=10.0, help="median dB the voice must sit above the music")
     ap.add_argument("--min-similarity", type=float, default=0.95)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--whisper-model", default="base.en")
@@ -265,15 +266,17 @@ def main() -> int:
     sil, sil_at = longest_silence(x, args.silence_db)
     check("silence", "PASS" if sil <= args.max_silence else "FAIL", f"longest {sil:.2f}s" + (f" at {sil_at:.2f}s" if sil > 0 else "") + f" below {args.silence_db:g} dBFS (limit {args.max_silence:g}s; first 0.3s and last 1.0s left out)")
 
-    margin = None
+    music = None
     if stems and (stems / "voice.wav").exists() and (stems / "music.wav").exists():
         sv, sm = decode(stems / "voice.wav", 1), decode(stems / "music.wav", 2)
-        margin = voice_margin(sv, sm)
-        if margin is None:
+        music = music_policy.measure(sv, sm, SR)
+        if music is None:
             check("voice>music", "SKIP", "the voice stem has no speech")
         else:
-            ok = margin[0] >= args.min_margin and margin[1] >= args.min_margin - 4
-            check("voice>music", "PASS" if ok else "FAIL", f"voice is {margin[0]:.1f} dB above the music (median), {margin[1]:.1f} dB (10th percentile) over {margin[2]} windows (need {args.min_margin:g} / {args.min_margin - 4:g})")
+            pause = "no pauses" if music["pause"] is None else f"{music['pause']:.1f} dB under it in the pauses"
+            check("voice>music", "PASS" if music_policy.ok(music) else "FAIL",
+                  f"music is {music['median']:.1f} dB under the voice (median), {music['p10']:.1f} dB (10th percentile) over {music['windows']} speaking windows, {pause} "
+                  f"(need {music_policy.SPEECH_MEDIAN_DB:g} / {music_policy.SPEECH_P10_DB:g} / {music_policy.PAUSE_UNDER_DB:g}; analysis/sfx_mix.py levels and ducks it)")
     elif stems and (stems / "voice.wav").exists():
         check("voice>music", "SKIP", "no music stem: a voice-only mix")
     else:
@@ -356,8 +359,9 @@ def main() -> int:
     print(("RESULT FAIL: " + ", ".join(failed)) if failed else "RESULT PASS", f"({time.time() - t_start:.0f}s)")
     r = lambda v, n=2: None if v is None else round(float(v), n)
     summary.update({"pass": not failed, "lufs": r(ld["lufs"]), "true_peak_db": r(tp), "lra": r(ld["lra"], 1), "silence_max_s": r(sil), "similarity": r(sim, 3),
-                    "voice_over_music_db": r(margin[0], 1) if margin else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1),
-                    "sound": {"voice_over_sfx": (None if level is None else {k: (r(v, 1) if isinstance(v, float) else v) for k, v in level.items()}),
+                    "voice_over_music_db": r(music["median"], 1) if music else None, "checks": {n: s for n, s in results}, "elapsed_s": round(time.time() - t_start, 1),
+                    "sound": {"voice_over_music": (None if not music else {k: (r(v, 1) if isinstance(v, float) else v) for k, v in music.items()}),
+                              "voice_over_sfx": (None if level is None else {k: (r(v, 1) if isinstance(v, float) else v) for k, v in level.items()}),
                               "stem": sfx_stem.name if sfx_stem is not None else None,
                               "sfx_density": (None if density is None else {k: density[k] for k in ("kind", "hits", "hits_per_min", "max_in_window", "window_s", "textures", "micro_share", "violations")}),
                               "sfx_audible": (None if not audible or "error" in audible else {k: audible[k] for k in ("checked", "dead", "quiet", "dead_below_db", "quiet_below_db")})}})

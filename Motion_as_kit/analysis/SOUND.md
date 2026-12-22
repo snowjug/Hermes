@@ -11,9 +11,11 @@ QUICK START (music)
   A 100 s piece takes 10-20 s. Writes audio/music_raw.wav (48 kHz stereo 24-bit, exactly `duration` long), audio/music_meta.json, audio/music_events.json
   and with --stems audio/stems/{drums,bass,harmony,lead,fx}.wav (float, big: keep audio/stems/ out of git).
   music_raw.wav: -14 LUFS integrated, true peak <= -2 dBTP (soft clip + glue compressor + look-ahead limiter), 8 ms fade-in, no DC, no clipping, ends on a
-  button chord on the last bar line that rings out into the tail (only the last 0.25-0.8 s is faded). sfx_mix.py sets its level against the voice (music.db)
-  and ducks it (music.duck dB). Voice pocket: while the voice speaks, a dynamic EQ dips the music ~3 dB around 3 kHz (a little at 1.4 and 6.5 kHz), baked into
-  the file; sfx_mix's own ducking still applies on top. "voice_dip": false switches it off, a number sets the dB. Stereo width folds to mono (worst octave -2.6 dB).
+  button chord on the last bar line that rings out into the tail (only the last 0.25-0.8 s is faded). sfx_mix.py sets its level against the voice (music.db),
+  then levels and ducks it under the voice with analysis/music_policy.py (RUNBOOK section 18, S9-S12: >= 20 dB under the voice while it speaks, >= 10 dB in the
+  pauses, one smooth duck per stretch of speech; music.duck is no longer used). While the voice speaks the lead stem is muted (no lead under the voice) and a
+  dynamic EQ dips the music ~3 dB around 3 kHz (a little at 1.4 and 6.5 kHz), both baked into the file. "voice_dip": false switches the dip off, a number sets
+  the dB (the lead stays muted). Stereo width folds to mono (worst octave -2.6 dB).
 
 EPISODE.JSON "music" (all optional; the keys of versions 1 and 2 still work)
   "mood" (below)  "bpm"  "key" ("F# minor")  "seed"  "downbeat_offset" (seconds: bar 1 beat 1 in the FINAL timeline; default voice.lead, else 0.2)
