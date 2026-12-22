@@ -549,7 +549,10 @@ def main() -> int:
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-af", f"rubberband=tempo={tempo}:pitchq=quality", str(src)], check=True)
         a, sr = sf.read(str(src), dtype="float32")
         try:
-            match = json.loads(f.with_suffix(".json").read_text(encoding="utf-8")).get("match")
+            info = json.loads(f.with_suffix(".json").read_text(encoding="utf-8"))
+            match = info.get("match")
+            if info.get("heard") is not None:  # scored against today's "fix" list, not the one of the day the take was made
+                match = round(similarity(text, info["heard"], extra), 4)
         except (OSError, ValueError):
             match = None
         after = spec["lines"][jobs[idx - 1][0]].get("pause_after") if idx and jobs[idx - 1][0] != li else None  # the pause the line before asks for
