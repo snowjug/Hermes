@@ -69,6 +69,8 @@ if os.environ.get("REPLACE_PAIRS"):  # tests
     PAIRS = {k: tuple(v) for k, v in json.loads(os.environ["REPLACE_PAIRS"]).items()}
 RETRY_SLEEP_S = float(os.environ.get("REPLACE_RETRY_SLEEP_S") or 60)  # while the robot is busy (tests: 0)
 BUSY_TRIES = int(os.environ.get("REPLACE_BUSY_TRIES") or 120)  # times RETRY_SLEEP_S, about 2 h: outlasts another user of the robot's lock
+# every tool it runs queues for the robot's lock for up to 10 min (inside the subprocess timeouts below) instead of skipping
+os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "600")
 
 
 class Stop(Exception):

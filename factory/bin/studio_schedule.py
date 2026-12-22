@@ -8,12 +8,13 @@ the time and the time-zone label, saves a screenshot, and closes WITHOUT saving 
 Run it as:  xvfb-run -a python3 ~/hermes-run/bin/studio_schedule.py WF1TVUDHgpE --expect "2026-12-19 20:00"
 Prints one JSON line. Exit 0 when the state is Scheduled/Public and (with --expect) the date and time match.
 """
-import argparse, json, re, sys, time
+import argparse, json, os, re, sys, time
 from datetime import datetime
 from pathlib import Path
 
 YT = Path.home() / "hermes-run/Hermes/yt-automation"
 sys.path.insert(0, str(YT))
+os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "600")  # queue for the robot's lock instead of giving up
 
 from ytauto import uploader  # noqa: E402
 from ytauto.config import load_config  # noqa: E402

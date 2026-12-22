@@ -20,6 +20,7 @@ KIT = Path(os.environ.get("UPLOAD_KIT") or (Path.home() / "hermes-run/Hermes/Mot
 CLI = os.environ.get("UPLOAD_CLI") or str(YT / ".venv/bin/ytauto")  # UPLOAD_CLI: tests
 HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
 SOUND_READY = HOME / "daily/SOUND-READY"  # RUNBOOK section 18: no upload until the sparse sound profile and its gates exist
+os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "1800")  # ytauto upload queues for the robot's lock instead of giving up (other jobs hold it for long stretches)
 
 def run(cmd, timeout=1800, check=False):
     p = subprocess.run(cmd, cwd=YT, capture_output=True, text=True, timeout=timeout)

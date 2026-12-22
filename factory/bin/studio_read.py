@@ -8,12 +8,13 @@ With --episode it compares both against the episode's publish/metadata.json (or 
 Run it as:  cd ~/hermes-run/Hermes/yt-automation && xvfb-run -a .venv/bin/python ~/hermes-run/bin/studio_read.py WF1TVUDHgpE --episode 2026-12-19-deskdive
 Prints one JSON line. Exit 0 when title and description match the local metadata (whitespace-normalised).
 """
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 from pathlib import Path
 
 YT = Path.home() / "hermes-run/Hermes/yt-automation"
 KIT = Path.home() / "hermes-run/Hermes/Motion_as_kit"
 sys.path.insert(0, str(YT))
+os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "600")  # queue for the robot's lock instead of giving up
 
 from ytauto import uploader  # noqa: E402
 from ytauto.config import load_config  # noqa: E402

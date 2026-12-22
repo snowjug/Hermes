@@ -918,6 +918,7 @@ def main():
     sys.path.insert(0, str(BIN))
     from ytid import dash_ids  # a video id may start with '-': MISTAKES M22
     args = ap.parse_args(dash_ids(sys.argv[1:], ap))
+    os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "240")  # queue for the robot's lock (the supervisor's backstop is 900 s)
     now = parse_iso(args.now) if args.now else now_utc()
     if args.due:
         return cmd_due(args, now)
