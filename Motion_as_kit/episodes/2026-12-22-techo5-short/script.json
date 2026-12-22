@@ -1,0 +1,21 @@
+{
+ "title": "TECHO5: Kill the Echo Show Ads You Can't Turn Off",
+ "notes": "FORMAT T (transformation), Short, loops. Facts checked Tue 22 Dec 2026: daily/runs/r20261222-1400-1/FACTS.md. F18 (Amazon help page: 'You can't turn off these ads'), F2/F3 (README: replaces Fire OS and Alexa with Alpine Linux; voice goes to your own Home Assistant), F6/F5 (photos, clock, dashboards), F8 (wake word 'Alexa' runs on the device), F1 (MIT), F20 (1,853 stars), F14 (unlock can brick, voids warranty; shown on screen: an update can block it), F9/F7/F5 (sunrise alarm, AirPlay 2, cameras). Licence and stars are shown, not spoken (proof beat). Recreated screens are ILLUSTRATIONs.",
+ "lines": [
+  {"text": "Amazon says you can't turn off Echo Show ads.", "say": ["Amazon says you can't turn off Echo Show ads."], "plan": [2, 3, 3, 1]},
+  {"text": "One free project replaces Amazon's whole system.", "say": ["One free project replaces Amazon's whole system."], "plan": [3, 2, 2]},
+  {"text": "Same Echo Show 5, now running Linux.", "say": ["Same Echo Show five, now running Linux."], "plan": [2, 2, 3]},
+  {"text": "Your clock. Your photos. Your weather. Your smart home.", "say": ["Your clock.", "Your photos.", "Your weather.", "Your smart home."], "plan": [2, 2, 2, 3]},
+  {"text": "Say Alexa, and your own Home Assistant answers.", "say": ["Say Alexa, and your own Home Assistant answers."], "plan": [2, 3, 3]},
+  {"text": "It plays AirPlay, shows your cameras, and wakes you with a sunrise.", "say": ["It plays AirPlay, shows your cameras, and wakes you with a sunrise."], "plan": [3, 3, 3, 3]},
+  {"text": "The catch: you unlock it first, which voids the warranty and can brick it.", "say": ["The catch: you unlock it first, which voids the warranty and can brick it."], "plan": [2, 3, 2, 3, 2, 2]},
+  {"text": "So would you risk yours, or keep the ads?", "say": ["So would you risk yours, or keep the ads?"], "plan": [3, 2, 2, 2]}
+ ],
+ "spoken": {
+  "AirPlay,": ["AIR", "PLAY"],
+  "5,": ["FIVE"]
+ },
+ "fix": {
+  "air play": "airplay"
+ }
+}

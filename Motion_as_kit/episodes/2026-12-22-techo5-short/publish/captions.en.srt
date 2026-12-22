@@ -1,0 +1,63 @@
+1
+00:00:00,120 --> 00:00:02,440
+Amazon says you can't turn off Echo Show
+
+2
+00:00:02,460 --> 00:00:02,910
+ads.
+
+3
+00:00:03,330 --> 00:00:05,960
+One free project replaces Amazon's whole
+
+4
+00:00:05,980 --> 00:00:06,620
+system.
+
+5
+00:00:07,090 --> 00:00:08,490
+Same Echo Show 5,
+
+6
+00:00:08,510 --> 00:00:09,630
+now running Linux.
+
+7
+00:00:09,760 --> 00:00:12,040
+Your clock. Your photos.
+
+8
+00:00:12,120 --> 00:00:14,430
+Your weather. Your smart home.
+
+9
+00:00:14,590 --> 00:00:16,660
+Say Alexa, and your own Home Assistant
+
+10
+00:00:16,680 --> 00:00:17,480
+answers.
+
+11
+00:00:17,800 --> 00:00:19,640
+It plays AirPlay, shows your cameras,
+
+12
+00:00:19,660 --> 00:00:21,160
+and wakes you with a sunrise.
+
+13
+00:00:21,540 --> 00:00:23,180
+The catch: you unlock it first,
+
+14
+00:00:23,200 --> 00:00:25,080
+which voids the warranty and can brick it.
+
+15
+00:00:25,300 --> 00:00:26,520
+So would you risk yours,
+
+16
+00:00:26,540 --> 00:00:27,550
+or keep the ads?

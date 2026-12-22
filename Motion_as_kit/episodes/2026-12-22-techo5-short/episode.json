@@ -1,0 +1,44 @@
+{
+ "fmt": "short",
+ "theme": "wheatpaste",
+ "title": "TECHO5 Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_nova",
+  "speed": 1.08,
+  "lead": 0.12,
+  "line_gap": 0.24,
+  "sentence_gap": 0.16,
+  "tail": 0.5,
+  "master": {
+   "presence_db": 4.5
+  },
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.18,
+   "max_gap": 0.6,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "synthwave",
+  "bpm": 111.389,
+  "key": "F minor",
+  "seed": 1222,
+  "downbeat_offset": 0.0,
+  "file": "music_raw.wav",
+  "db": -13,
+  "duck": 10,
+  "fade_in": 0.005,
+  "fade_out": 0.005,
+  "voice_dip": 4.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {"name": "intro", "bars": 3, "intensity": [0.45, 0.7], "elements": {"lead": false}},
+   {"name": "drop", "bars": 4, "intensity": 0.95},
+   {"name": "drop2", "bars": 3, "intensity": 0.85},
+   {"name": "break", "bars": 2, "intensity": 0.35, "elements": {"kick": false}},
+   {"name": "drop", "bars": "rest", "intensity": [0.6, 0.6]}
+  ]
+ }
+}

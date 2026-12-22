@@ -1,0 +1,5 @@
+Would you flash an Echo Show to get rid of the ads, or is the risk not worth it?
+
+TECHO5 as of 22 Dec 2026: MIT licence, 1,853 GitHub stars. Echo Show 5 and 8, 1st and 2nd gen only (plus some other devices), and you need your own Home Assistant. The unlock is a bootloader exploit that wipes the device, can brick it and voids the warranty, and a firmware update can block the unlock. In the author's words, it won't match Alexa at its best.
+
+Repo: https://github.com/HuskerMinion/techo5

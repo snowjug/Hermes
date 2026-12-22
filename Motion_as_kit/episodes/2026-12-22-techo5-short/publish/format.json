@@ -1,0 +1,73 @@
+{
+ "format": "transformation",
+ "input": "the same Echo Show 5, and the same wake word, Alexa",
+ "before": "recreated",
+ "before_source": "Amazon's own help page: the Echo Show shows sponsored cards that can't be turned off (nodeId TqC5ruU7Qjys2SnYt8). Drawn as an illustration with invented ad cards.",
+ "after_source": "TECHO5's own README, docs and screenshots (github.com/HuskerMinion/techo5)",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.1,
+   "text": "YOU CAN'T TURN OFF THESE ADS"
+  },
+  "proof": {
+   "at": 4.2,
+   "licence": "MIT",
+   "stars": "1.8k"
+  },
+  "intuition": {
+   "at": 15.6,
+   "what": "say Alexa: the request goes down to your own Home Assistant inside your house, and the lights come on"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "So would you risk yours, or keep the ads?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-22T17:19:20Z",
+   "file": "out/final.mp4",
+   "size_bytes": 18796478,
+   "duration_s": 28.01,
+   "cuts": 18,
+   "cut_times": [
+    2.65,
+    3.3,
+    4.4,
+    4.65,
+    6.15,
+    7.25,
+    9.9,
+    11.05,
+    12.25,
+    13.25,
+    14.55,
+    17.75,
+    18.95,
+    19.85,
+    21.5,
+    23.7,
+    25.55,
+    27.55
+   ],
+   "max_gap_s": 2.8,
+   "longest_gap": [
+    14.75,
+    17.55
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

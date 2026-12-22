@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:02,100
+Your Echo Show has ads.
+
+2
+00:00:02,520 --> 00:00:04,980
+Movies, shows, products, each one marked
+
+3
+00:00:05,000 --> 00:00:05,810
+Sponsored.
+
+4
+00:00:05,850 --> 00:00:07,900
+Amazon says you can't turn them off.
+
+5
+00:00:07,960 --> 00:00:10,280
+But you can remove Amazon's system.
+
+6
+00:00:10,300 --> 00:00:12,320
+Right now, a recording of what you ask
+
+7
+00:00:12,340 --> 00:00:14,690
+Alexa goes to Amazon's cloud.
+
+8
+00:00:14,740 --> 00:00:16,800
+Now watch the exact same screen,
+
+9
+00:00:16,820 --> 00:00:17,850
+without Amazon.
+
+10
+00:00:18,080 --> 00:00:19,720
+Your photos behind the clock,
+
+11
+00:00:19,820 --> 00:00:22,070
+the weather, and your smart home a swipe
+
+12
+00:00:22,090 --> 00:00:22,760
+away.
+
+13
+00:00:23,080 --> 00:00:25,810
+Say Alexa, and your own server answers.
+
+14
+00:00:25,850 --> 00:00:27,670
+This is TECHO5:
+
+15
+00:00:27,760 --> 00:00:30,120
+free, open-source software that swaps
+
+16
+00:00:30,140 --> 00:00:32,920
+Alexa and Fire OS for a small Linux,
+
+17
+00:00:33,140 --> 00:00:35,800
+with over 1,800 GitHub stars.
+
+18
+00:00:35,860 --> 00:00:37,580
+Four steps: unlock it,
+
+19
+00:00:37,600 --> 00:00:40,180
+download one file, run the installer,
+
+20
+00:00:40,250 --> 00:00:42,060
+and add it to Home Assistant.
+
+21
+00:00:42,520 --> 00:00:44,600
+The trick: it doesn't block the ads.
+
+22
+00:00:44,660 --> 00:00:46,980
+It replaces the whole system that shows
+
+23
+00:00:47,000 --> 00:00:47,480
+them.
+
+24
+00:00:47,520 --> 00:00:49,200
+Your voice goes to your own Home
+
+25
+00:00:49,220 --> 00:00:51,100
+Assistant, not to Amazon.
+
+26
+00:00:51,410 --> 00:00:54,160
+Alarms ring even if your server is down.
+
+27
+00:00:54,230 --> 00:00:56,190
+A bad update rolls itself back.
+
+28
+00:00:56,410 --> 00:00:58,680
+It plays AirPlay and Music Assistant,
+
+29
+00:00:58,710 --> 00:01:00,980
+shows your cameras, and wakes you with a
+
+30
+00:01:01,000 --> 00:01:01,890
+sunrise.
+
+31
+00:01:01,960 --> 00:01:04,260
+The catch: that unlock is a bootloader
+
+32
+00:01:04,280 --> 00:01:06,420
+exploit. It wipes the device,
+
+33
+00:01:06,440 --> 00:01:07,770
+can turn it into a brick,
+
+34
+00:01:07,980 --> 00:01:09,650
+and voids your warranty.
+
+35
+00:01:09,740 --> 00:01:11,250
+It only fits some models,
+
+36
+00:01:11,300 --> 00:01:13,490
+like older Echo Show 5 and 8.
+
+37
+00:01:13,660 --> 00:01:15,780
+No Alexa skills or shopping,
+
+38
+00:01:15,820 --> 00:01:18,050
+and it won't hear you quite like Alexa.
+
+39
+00:01:18,080 --> 00:01:19,890
+Rather not flash anything?
+
+40
+00:01:19,940 --> 00:01:22,240
+The project also has a separate app for
+
+41
+00:01:22,260 --> 00:01:23,520
+Android tablets.
+
+42
+00:01:23,630 --> 00:01:26,170
+Same screen. Same wake word.
+
+43
+00:01:26,240 --> 00:01:27,210
+Your house.
+
+44
+00:01:27,520 --> 00:01:29,970
+Subscribe for a new tool every day.

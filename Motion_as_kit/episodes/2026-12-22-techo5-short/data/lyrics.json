@@ -1,0 +1,446 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Amazon says you can't turn off Echo Show ads.",
+   "start": 0.12,
+   "end": 2.66,
+   "words": [
+    {
+     "w": "Amazon",
+     "start": 0.12,
+     "end": 0.72
+    },
+    {
+     "w": "says",
+     "start": 0.72,
+     "end": 0.9
+    },
+    {
+     "w": "you",
+     "start": 0.9,
+     "end": 1.02
+    },
+    {
+     "w": "can't",
+     "start": 1.02,
+     "end": 1.29
+    },
+    {
+     "w": "turn",
+     "start": 1.29,
+     "end": 1.5
+    },
+    {
+     "w": "off",
+     "start": 1.5,
+     "end": 1.67
+    },
+    {
+     "w": "Echo",
+     "start": 1.67,
+     "end": 2.06
+    },
+    {
+     "w": "Show",
+     "start": 2.06,
+     "end": 2.28
+    },
+    {
+     "w": "ads.",
+     "start": 2.46,
+     "end": 2.66
+    }
+   ]
+  },
+  {
+   "text": "One free project replaces Amazon's whole system.",
+   "start": 3.33,
+   "end": 6.37,
+   "words": [
+    {
+     "w": "One",
+     "start": 3.33,
+     "end": 3.6
+    },
+    {
+     "w": "free",
+     "start": 3.6,
+     "end": 3.85
+    },
+    {
+     "w": "project",
+     "start": 3.85,
+     "end": 4.34
+    },
+    {
+     "w": "replaces",
+     "start": 4.44,
+     "end": 5.03
+    },
+    {
+     "w": "Amazon's",
+     "start": 5.03,
+     "end": 5.7
+    },
+    {
+     "w": "whole",
+     "start": 5.7,
+     "end": 5.98
+    },
+    {
+     "w": "system.",
+     "start": 5.98,
+     "end": 6.37
+    }
+   ]
+  },
+  {
+   "text": "Same Echo Show 5, now running Linux.",
+   "start": 7.09,
+   "end": 9.38,
+   "words": [
+    {
+     "w": "Same",
+     "start": 7.09,
+     "end": 7.4
+    },
+    {
+     "w": "Echo",
+     "start": 7.4,
+     "end": 7.8
+    },
+    {
+     "w": "Show",
+     "start": 7.8,
+     "end": 8.08
+    },
+    {
+     "w": "5,",
+     "start": 8.08,
+     "end": 8.51
+    },
+    {
+     "w": "now",
+     "start": 8.51,
+     "end": 8.84
+    },
+    {
+     "w": "running",
+     "start": 8.84,
+     "end": 9.14
+    },
+    {
+     "w": "Linux.",
+     "start": 9.14,
+     "end": 9.38
+    }
+   ]
+  },
+  {
+   "text": "Your clock. Your photos. Your weather. Your smart home.",
+   "start": 9.76,
+   "end": 14.18,
+   "words": [
+    {
+     "w": "Your",
+     "start": 9.76,
+     "end": 10.02
+    },
+    {
+     "w": "clock.",
+     "start": 10.02,
+     "end": 10.39
+    },
+    {
+     "w": "Your",
+     "start": 10.87,
+     "end": 11.14
+    },
+    {
+     "w": "photos.",
+     "start": 11.14,
+     "end": 11.79
+    },
+    {
+     "w": "Your",
+     "start": 12.12,
+     "end": 12.4
+    },
+    {
+     "w": "weather.",
+     "start": 12.4,
+     "end": 12.79
+    },
+    {
+     "w": "Your",
+     "start": 13.08,
+     "end": 13.32
+    },
+    {
+     "w": "smart",
+     "start": 13.32,
+     "end": 13.66
+    },
+    {
+     "w": "home.",
+     "start": 13.66,
+     "end": 14.18
+    }
+   ]
+  },
+  {
+   "text": "Say Alexa, and your own Home Assistant answers.",
+   "start": 14.59,
+   "end": 17.23,
+   "words": [
+    {
+     "w": "Say",
+     "start": 14.59,
+     "end": 14.84
+    },
+    {
+     "w": "Alexa,",
+     "start": 14.84,
+     "end": 15.41
+    },
+    {
+     "w": "and",
+     "start": 15.41,
+     "end": 15.52
+    },
+    {
+     "w": "your",
+     "start": 15.52,
+     "end": 15.67
+    },
+    {
+     "w": "own",
+     "start": 15.67,
+     "end": 15.96
+    },
+    {
+     "w": "Home",
+     "start": 15.96,
+     "end": 16.26
+    },
+    {
+     "w": "Assistant",
+     "start": 16.26,
+     "end": 16.68
+    },
+    {
+     "w": "answers.",
+     "start": 16.68,
+     "end": 17.23
+    }
+   ]
+  },
+  {
+   "text": "It plays AirPlay, shows your cameras, and wakes you with a sunrise.",
+   "start": 17.8,
+   "end": 20.91,
+   "words": [
+    {
+     "w": "It",
+     "start": 17.8,
+     "end": 17.92
+    },
+    {
+     "w": "plays",
+     "start": 17.92,
+     "end": 18.24
+    },
+    {
+     "w": "AirPlay,",
+     "start": 18.24,
+     "end": 18.78,
+     "syl": [
+      [
+       18.24,
+       18.44
+      ],
+      [
+       18.44,
+       18.78
+      ]
+     ]
+    },
+    {
+     "w": "shows",
+     "start": 18.78,
+     "end": 19.02
+    },
+    {
+     "w": "your",
+     "start": 19.02,
+     "end": 19.14
+    },
+    {
+     "w": "cameras,",
+     "start": 19.14,
+     "end": 19.66
+    },
+    {
+     "w": "and",
+     "start": 19.66,
+     "end": 19.78
+    },
+    {
+     "w": "wakes",
+     "start": 19.78,
+     "end": 20.02
+    },
+    {
+     "w": "you",
+     "start": 20.02,
+     "end": 20.14
+    },
+    {
+     "w": "with",
+     "start": 20.14,
+     "end": 20.3
+    },
+    {
+     "w": "a",
+     "start": 20.3,
+     "end": 20.4
+    },
+    {
+     "w": "sunrise.",
+     "start": 20.4,
+     "end": 20.91
+    }
+   ]
+  },
+  {
+   "text": "The catch: you unlock it first, which voids the warranty and can brick it.",
+   "start": 21.54,
+   "end": 24.83,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.54,
+     "end": 21.65
+    },
+    {
+     "w": "catch:",
+     "start": 21.65,
+     "end": 22.13
+    },
+    {
+     "w": "you",
+     "start": 22.13,
+     "end": 22.3
+    },
+    {
+     "w": "unlock",
+     "start": 22.3,
+     "end": 22.6
+    },
+    {
+     "w": "it",
+     "start": 22.6,
+     "end": 22.78
+    },
+    {
+     "w": "first,",
+     "start": 22.78,
+     "end": 23.2
+    },
+    {
+     "w": "which",
+     "start": 23.2,
+     "end": 23.4
+    },
+    {
+     "w": "voids",
+     "start": 23.4,
+     "end": 23.68
+    },
+    {
+     "w": "the",
+     "start": 23.68,
+     "end": 23.78
+    },
+    {
+     "w": "warranty",
+     "start": 23.78,
+     "end": 24.26
+    },
+    {
+     "w": "and",
+     "start": 24.26,
+     "end": 24.38
+    },
+    {
+     "w": "can",
+     "start": 24.38,
+     "end": 24.54
+    },
+    {
+     "w": "brick",
+     "start": 24.54,
+     "end": 24.71
+    },
+    {
+     "w": "it.",
+     "start": 24.71,
+     "end": 24.83
+    }
+   ]
+  },
+  {
+   "text": "So would you risk yours, or keep the ads?",
+   "start": 25.3,
+   "end": 27.3,
+   "words": [
+    {
+     "w": "So",
+     "start": 25.3,
+     "end": 25.48
+    },
+    {
+     "w": "would",
+     "start": 25.48,
+     "end": 25.64
+    },
+    {
+     "w": "you",
+     "start": 25.64,
+     "end": 25.76
+    },
+    {
+     "w": "risk",
+     "start": 25.76,
+     "end": 25.99
+    },
+    {
+     "w": "yours,",
+     "start": 25.99,
+     "end": 26.54
+    },
+    {
+     "w": "or",
+     "start": 26.54,
+     "end": 26.66
+    },
+    {
+     "w": "keep",
+     "start": 26.66,
+     "end": 26.86
+    },
+    {
+     "w": "the",
+     "start": 26.86,
+     "end": 27.1
+    },
+    {
+     "w": "ads?",
+     "start": 27.1,
+     "end": 27.3
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "format": "transformation",
+ "input": "the same Echo Show 5, and the same wake word, Alexa",
+ "before": "recreated",
+ "before_source": "Amazon's own help pages: the Echo Show shows sponsored cards that can't be turned off (nodeId TqC5ruU7Qjys2SnYt8); a recording of each Alexa request goes to Amazon's cloud (nodeId 201602230). Drawn as an illustration with invented ad cards.",
+ "after_source": "TECHO5's own README, docs and screenshots (github.com/HuskerMinion/techo5)"
+}

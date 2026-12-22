@@ -1,0 +1,53 @@
+{
+ "fmt": "main",
+ "theme": "hearth",
+ "title": "TECHO5",
+ "voice": {
+  "engine": "kokoro",
+  "blend": {
+   "bm_george": 0.6,
+   "af_heart": 0.4
+  },
+  "speed": 1.06,
+  "lead": 0.3,
+  "line_gap": 0.34,
+  "sentence_gap": 0.2,
+  "tail": 2.8,
+  "snap": {
+   "mode": "beat",
+   "min_gap": 0.24,
+   "max_gap": 0.8,
+   "fallback": "finer"
+  }
+ },
+ "music": {
+  "mood": "corporate-tech",
+  "bpm": 108,
+  "key": "Eb major",
+  "seed": 2212,
+  "downbeat_offset": 0.3,
+  "file": "music_raw.wav",
+  "db": -11,
+  "duck": 10,
+  "fade_in": 0.05,
+  "fade_out": 1.2,
+  "voice_dip": 4.0,
+  "drop_at": 16.82,
+  "lock_drop": true,
+  "tail": 1.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)",
+  "form": [
+   {"name": "intro", "bars": 5, "intensity": [0.36, 0.55], "elements": {"kick": false, "snare": false, "lead": false}},
+   {"name": "build", "bars": 2, "intensity": [0.45, 0.75]},
+   {"name": "drop", "bars": 4, "intensity": 1.0},
+   {"name": "drop2", "bars": 4, "intensity": 0.85},
+   {"name": "break", "bars": 5, "intensity": 0.6, "elements": {"lead": false}},
+   {"name": "drop", "bars": 6, "intensity": 0.75},
+   {"name": "break", "bars": 4, "intensity": 0.3, "stop": true, "elements": {"kick": false, "snare": false}},
+   {"name": "build", "bars": 3, "intensity": [0.45, 0.6]},
+   {"name": "build", "bars": 2, "intensity": [0.55, 0.8]},
+   {"name": "drop2", "bars": 2, "intensity": 0.95},
+   {"name": "outro", "bars": "rest", "intensity": [0.75, 0.65]}
+  ]
+ }
+}

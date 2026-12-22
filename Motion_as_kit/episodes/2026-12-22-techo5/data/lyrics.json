@@ -1,0 +1,1365 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Your Echo Show has ads.",
+   "start": 0.3,
+   "end": 1.85,
+   "words": [
+    {
+     "w": "Your",
+     "start": 0.3,
+     "end": 0.47
+    },
+    {
+     "w": "Echo",
+     "start": 0.47,
+     "end": 0.84
+    },
+    {
+     "w": "Show",
+     "start": 0.84,
+     "end": 1.22
+    },
+    {
+     "w": "has",
+     "start": 1.22,
+     "end": 1.54
+    },
+    {
+     "w": "ads.",
+     "start": 1.54,
+     "end": 1.85
+    }
+   ]
+  },
+  {
+   "text": "Movies, shows, products, each one marked Sponsored.",
+   "start": 2.52,
+   "end": 5.56,
+   "words": [
+    {
+     "w": "Movies,",
+     "start": 2.52,
+     "end": 3.06
+    },
+    {
+     "w": "shows,",
+     "start": 3.06,
+     "end": 3.48
+    },
+    {
+     "w": "products,",
+     "start": 3.48,
+     "end": 3.99
+    },
+    {
+     "w": "each",
+     "start": 4.26,
+     "end": 4.52
+    },
+    {
+     "w": "one",
+     "start": 4.52,
+     "end": 4.68
+    },
+    {
+     "w": "marked",
+     "start": 4.68,
+     "end": 5.0
+    },
+    {
+     "w": "Sponsored.",
+     "start": 5.0,
+     "end": 5.56
+    }
+   ]
+  },
+  {
+   "text": "Amazon says you can't turn them off. But you can remove Amazon's system.",
+   "start": 5.85,
+   "end": 10.05,
+   "words": [
+    {
+     "w": "Amazon",
+     "start": 5.85,
+     "end": 6.42
+    },
+    {
+     "w": "says",
+     "start": 6.42,
+     "end": 6.64
+    },
+    {
+     "w": "you",
+     "start": 6.64,
+     "end": 6.79
+    },
+    {
+     "w": "can't",
+     "start": 6.79,
+     "end": 7.04
+    },
+    {
+     "w": "turn",
+     "start": 7.04,
+     "end": 7.26
+    },
+    {
+     "w": "them",
+     "start": 7.26,
+     "end": 7.42
+    },
+    {
+     "w": "off.",
+     "start": 7.42,
+     "end": 7.65
+    },
+    {
+     "w": "But",
+     "start": 7.96,
+     "end": 8.1
+    },
+    {
+     "w": "you",
+     "start": 8.1,
+     "end": 8.29
+    },
+    {
+     "w": "can",
+     "start": 8.29,
+     "end": 8.52
+    },
+    {
+     "w": "remove",
+     "start": 8.52,
+     "end": 8.96
+    },
+    {
+     "w": "Amazon's",
+     "start": 9.07,
+     "end": 9.62
+    },
+    {
+     "w": "system.",
+     "start": 9.62,
+     "end": 10.05
+    }
+   ]
+  },
+  {
+   "text": "Right now, a recording of what you ask Alexa goes to Amazon's cloud.",
+   "start": 10.3,
+   "end": 14.44,
+   "words": [
+    {
+     "w": "Right",
+     "start": 10.3,
+     "end": 10.5
+    },
+    {
+     "w": "now,",
+     "start": 10.5,
+     "end": 10.87
+    },
+    {
+     "w": "a",
+     "start": 11.07,
+     "end": 11.16
+    },
+    {
+     "w": "recording",
+     "start": 11.16,
+     "end": 11.66
+    },
+    {
+     "w": "of",
+     "start": 11.66,
+     "end": 11.78
+    },
+    {
+     "w": "what",
+     "start": 11.78,
+     "end": 11.92
+    },
+    {
+     "w": "you",
+     "start": 11.92,
+     "end": 12.18
+    },
+    {
+     "w": "ask",
+     "start": 12.18,
+     "end": 12.34
+    },
+    {
+     "w": "Alexa",
+     "start": 12.34,
+     "end": 12.88
+    },
+    {
+     "w": "goes",
+     "start": 13.1,
+     "end": 13.36
+    },
+    {
+     "w": "to",
+     "start": 13.36,
+     "end": 13.51
+    },
+    {
+     "w": "Amazon's",
+     "start": 13.51,
+     "end": 14.02
+    },
+    {
+     "w": "cloud.",
+     "start": 14.02,
+     "end": 14.44
+    }
+   ]
+  },
+  {
+   "text": "Now watch the exact same screen, without Amazon.",
+   "start": 14.74,
+   "end": 17.6,
+   "words": [
+    {
+     "w": "Now",
+     "start": 14.74,
+     "end": 15.02
+    },
+    {
+     "w": "watch",
+     "start": 15.02,
+     "end": 15.3
+    },
+    {
+     "w": "the",
+     "start": 15.3,
+     "end": 15.48
+    },
+    {
+     "w": "exact",
+     "start": 15.48,
+     "end": 15.88
+    },
+    {
+     "w": "same",
+     "start": 15.88,
+     "end": 16.16
+    },
+    {
+     "w": "screen,",
+     "start": 16.16,
+     "end": 16.57
+    },
+    {
+     "w": "without",
+     "start": 16.82,
+     "end": 17.18
+    },
+    {
+     "w": "Amazon.",
+     "start": 17.18,
+     "end": 17.6
+    }
+   ]
+  },
+  {
+   "text": "Your photos behind the clock, the weather, and your smart home a swipe away.",
+   "start": 18.08,
+   "end": 22.51,
+   "words": [
+    {
+     "w": "Your",
+     "start": 18.08,
+     "end": 18.28
+    },
+    {
+     "w": "photos",
+     "start": 18.28,
+     "end": 18.78
+    },
+    {
+     "w": "behind",
+     "start": 18.78,
+     "end": 19.12
+    },
+    {
+     "w": "the",
+     "start": 19.12,
+     "end": 19.21
+    },
+    {
+     "w": "clock,",
+     "start": 19.21,
+     "end": 19.47
+    },
+    {
+     "w": "the",
+     "start": 19.82,
+     "end": 19.94
+    },
+    {
+     "w": "weather,",
+     "start": 19.94,
+     "end": 20.31
+    },
+    {
+     "w": "and",
+     "start": 20.62,
+     "end": 20.72
+    },
+    {
+     "w": "your",
+     "start": 20.72,
+     "end": 20.94
+    },
+    {
+     "w": "smart",
+     "start": 20.94,
+     "end": 21.32
+    },
+    {
+     "w": "home",
+     "start": 21.32,
+     "end": 21.62
+    },
+    {
+     "w": "a",
+     "start": 21.62,
+     "end": 21.76
+    },
+    {
+     "w": "swipe",
+     "start": 21.76,
+     "end": 22.09
+    },
+    {
+     "w": "away.",
+     "start": 22.09,
+     "end": 22.51
+    }
+   ]
+  },
+  {
+   "text": "Say Alexa, and your own server answers.",
+   "start": 23.08,
+   "end": 25.56,
+   "words": [
+    {
+     "w": "Say",
+     "start": 23.08,
+     "end": 23.36
+    },
+    {
+     "w": "Alexa,",
+     "start": 23.36,
+     "end": 23.88
+    },
+    {
+     "w": "and",
+     "start": 24.12,
+     "end": 24.24
+    },
+    {
+     "w": "your",
+     "start": 24.24,
+     "end": 24.39
+    },
+    {
+     "w": "own",
+     "start": 24.39,
+     "end": 24.7
+    },
+    {
+     "w": "server",
+     "start": 24.7,
+     "end": 25.12
+    },
+    {
+     "w": "answers.",
+     "start": 25.12,
+     "end": 25.56
+    }
+   ]
+  },
+  {
+   "text": "This is TECHO5: free, open-source software that swaps Alexa and Fire OS for a small Linux, with over 1,800 GitHub stars.",
+   "start": 25.85,
+   "end": 35.55,
+   "words": [
+    {
+     "w": "This",
+     "start": 25.85,
+     "end": 26.08
+    },
+    {
+     "w": "is",
+     "start": 26.08,
+     "end": 26.23
+    },
+    {
+     "w": "TECHO5:",
+     "start": 26.23,
+     "end": 27.42,
+     "syl": [
+      [
+       26.23,
+       26.46
+      ],
+      [
+       26.64,
+       27.0
+      ],
+      [
+       27.0,
+       27.42
+      ]
+     ]
+    },
+    {
+     "w": "free,",
+     "start": 27.76,
+     "end": 28.18
+    },
+    {
+     "w": "open-source",
+     "start": 28.18,
+     "end": 28.84,
+     "syl": [
+      [
+       28.18,
+       28.56
+      ],
+      [
+       28.56,
+       28.84
+      ]
+     ]
+    },
+    {
+     "w": "software",
+     "start": 28.84,
+     "end": 29.36
+    },
+    {
+     "w": "that",
+     "start": 29.66,
+     "end": 29.8
+    },
+    {
+     "w": "swaps",
+     "start": 29.8,
+     "end": 30.14
+    },
+    {
+     "w": "Alexa",
+     "start": 30.14,
+     "end": 30.64
+    },
+    {
+     "w": "and",
+     "start": 30.64,
+     "end": 30.78
+    },
+    {
+     "w": "Fire",
+     "start": 30.78,
+     "end": 31.13
+    },
+    {
+     "w": "OS",
+     "start": 31.13,
+     "end": 31.64,
+     "syl": [
+      [
+       31.13,
+       31.5
+      ],
+      [
+       31.5,
+       31.64
+      ]
+     ]
+    },
+    {
+     "w": "for",
+     "start": 31.82,
+     "end": 31.98
+    },
+    {
+     "w": "a",
+     "start": 31.98,
+     "end": 32.08
+    },
+    {
+     "w": "small",
+     "start": 32.08,
+     "end": 32.44
+    },
+    {
+     "w": "Linux,",
+     "start": 32.44,
+     "end": 32.67
+    },
+    {
+     "w": "with",
+     "start": 33.14,
+     "end": 33.32
+    },
+    {
+     "w": "over",
+     "start": 33.32,
+     "end": 33.52
+    },
+    {
+     "w": "1,800",
+     "start": 33.52,
+     "end": 34.39,
+     "syl": [
+      [
+       33.52,
+       33.98
+      ],
+      [
+       33.98,
+       34.39
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 34.6,
+     "end": 35.02,
+     "syl": [
+      [
+       34.6,
+       34.8
+      ],
+      [
+       34.8,
+       35.02
+      ]
+     ]
+    },
+    {
+     "w": "stars.",
+     "start": 35.02,
+     "end": 35.55
+    }
+   ]
+  },
+  {
+   "text": "Four steps: unlock it, download one file, run the installer, and add it to Home Assistant.",
+   "start": 35.86,
+   "end": 41.81,
+   "words": [
+    {
+     "w": "Four",
+     "start": 35.86,
+     "end": 36.14
+    },
+    {
+     "w": "steps:",
+     "start": 36.14,
+     "end": 36.66
+    },
+    {
+     "w": "unlock",
+     "start": 36.97,
+     "end": 37.38
+    },
+    {
+     "w": "it,",
+     "start": 37.38,
+     "end": 37.45
+    },
+    {
+     "w": "download",
+     "start": 37.6,
+     "end": 38.16
+    },
+    {
+     "w": "one",
+     "start": 38.16,
+     "end": 38.34
+    },
+    {
+     "w": "file,",
+     "start": 38.34,
+     "end": 38.69
+    },
+    {
+     "w": "run",
+     "start": 38.94,
+     "end": 39.18
+    },
+    {
+     "w": "the",
+     "start": 39.18,
+     "end": 39.34
+    },
+    {
+     "w": "installer,",
+     "start": 39.34,
+     "end": 39.93
+    },
+    {
+     "w": "and",
+     "start": 40.25,
+     "end": 40.48
+    },
+    {
+     "w": "add",
+     "start": 40.48,
+     "end": 40.66
+    },
+    {
+     "w": "it",
+     "start": 40.66,
+     "end": 40.78
+    },
+    {
+     "w": "to",
+     "start": 40.78,
+     "end": 40.96
+    },
+    {
+     "w": "Home",
+     "start": 40.96,
+     "end": 41.24
+    },
+    {
+     "w": "Assistant.",
+     "start": 41.24,
+     "end": 41.81
+    }
+   ]
+  },
+  {
+   "text": "The trick: it doesn't block the ads. It replaces the whole system that shows them.",
+   "start": 42.52,
+   "end": 47.23,
+   "words": [
+    {
+     "w": "The",
+     "start": 42.52,
+     "end": 42.68
+    },
+    {
+     "w": "trick:",
+     "start": 42.68,
+     "end": 42.94
+    },
+    {
+     "w": "it",
+     "start": 43.15,
+     "end": 43.24
+    },
+    {
+     "w": "doesn't",
+     "start": 43.24,
+     "end": 43.5
+    },
+    {
+     "w": "block",
+     "start": 43.5,
+     "end": 43.77
+    },
+    {
+     "w": "the",
+     "start": 43.77,
+     "end": 44.02
+    },
+    {
+     "w": "ads.",
+     "start": 44.02,
+     "end": 44.35
+    },
+    {
+     "w": "It",
+     "start": 44.66,
+     "end": 44.78
+    },
+    {
+     "w": "replaces",
+     "start": 44.78,
+     "end": 45.42
+    },
+    {
+     "w": "the",
+     "start": 45.42,
+     "end": 45.56
+    },
+    {
+     "w": "whole",
+     "start": 45.56,
+     "end": 45.86
+    },
+    {
+     "w": "system",
+     "start": 45.86,
+     "end": 46.33
+    },
+    {
+     "w": "that",
+     "start": 46.48,
+     "end": 46.66
+    },
+    {
+     "w": "shows",
+     "start": 46.66,
+     "end": 47.0
+    },
+    {
+     "w": "them.",
+     "start": 47.0,
+     "end": 47.23
+    }
+   ]
+  },
+  {
+   "text": "Your voice goes to your own Home Assistant, not to Amazon.",
+   "start": 47.52,
+   "end": 50.85,
+   "words": [
+    {
+     "w": "Your",
+     "start": 47.52,
+     "end": 47.7
+    },
+    {
+     "w": "voice",
+     "start": 47.7,
+     "end": 48.08
+    },
+    {
+     "w": "goes",
+     "start": 48.08,
+     "end": 48.36
+    },
+    {
+     "w": "to",
+     "start": 48.36,
+     "end": 48.46
+    },
+    {
+     "w": "your",
+     "start": 48.46,
+     "end": 48.63
+    },
+    {
+     "w": "own",
+     "start": 48.63,
+     "end": 48.92
+    },
+    {
+     "w": "Home",
+     "start": 48.92,
+     "end": 49.22
+    },
+    {
+     "w": "Assistant,",
+     "start": 49.22,
+     "end": 49.75
+    },
+    {
+     "w": "not",
+     "start": 50.04,
+     "end": 50.24
+    },
+    {
+     "w": "to",
+     "start": 50.24,
+     "end": 50.4
+    },
+    {
+     "w": "Amazon.",
+     "start": 50.4,
+     "end": 50.85
+    }
+   ]
+  },
+  {
+   "text": "Alarms ring even if your server is down. A bad update rolls itself back.",
+   "start": 51.41,
+   "end": 55.94,
+   "words": [
+    {
+     "w": "Alarms",
+     "start": 51.41,
+     "end": 51.92
+    },
+    {
+     "w": "ring",
+     "start": 51.92,
+     "end": 52.13
+    },
+    {
+     "w": "even",
+     "start": 52.29,
+     "end": 52.66
+    },
+    {
+     "w": "if",
+     "start": 52.66,
+     "end": 52.78
+    },
+    {
+     "w": "your",
+     "start": 52.78,
+     "end": 53.0
+    },
+    {
+     "w": "server",
+     "start": 53.0,
+     "end": 53.42
+    },
+    {
+     "w": "is",
+     "start": 53.42,
+     "end": 53.54
+    },
+    {
+     "w": "down.",
+     "start": 53.54,
+     "end": 53.91
+    },
+    {
+     "w": "A",
+     "start": 54.23,
+     "end": 54.34
+    },
+    {
+     "w": "bad",
+     "start": 54.34,
+     "end": 54.68
+    },
+    {
+     "w": "update",
+     "start": 54.68,
+     "end": 55.1
+    },
+    {
+     "w": "rolls",
+     "start": 55.1,
+     "end": 55.38
+    },
+    {
+     "w": "itself",
+     "start": 55.38,
+     "end": 55.72
+    },
+    {
+     "w": "back.",
+     "start": 55.72,
+     "end": 55.94
+    }
+   ]
+  },
+  {
+   "text": "It plays AirPlay and Music Assistant, shows your cameras, and wakes you with a sunrise.",
+   "start": 56.41,
+   "end": 61.64,
+   "words": [
+    {
+     "w": "It",
+     "start": 56.41,
+     "end": 56.53
+    },
+    {
+     "w": "plays",
+     "start": 56.53,
+     "end": 56.88
+    },
+    {
+     "w": "AirPlay",
+     "start": 56.88,
+     "end": 57.44,
+     "syl": [
+      [
+       56.88,
+       57.14
+      ],
+      [
+       57.14,
+       57.44
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 57.44,
+     "end": 57.6
+    },
+    {
+     "w": "Music",
+     "start": 57.6,
+     "end": 57.92
+    },
+    {
+     "w": "Assistant,",
+     "start": 57.92,
+     "end": 58.43
+    },
+    {
+     "w": "shows",
+     "start": 58.71,
+     "end": 59.0
+    },
+    {
+     "w": "your",
+     "start": 59.0,
+     "end": 59.17
+    },
+    {
+     "w": "cameras,",
+     "start": 59.17,
+     "end": 59.71
+    },
+    {
+     "w": "and",
+     "start": 60.02,
+     "end": 60.16
+    },
+    {
+     "w": "wakes",
+     "start": 60.16,
+     "end": 60.46
+    },
+    {
+     "w": "you",
+     "start": 60.46,
+     "end": 60.74
+    },
+    {
+     "w": "with",
+     "start": 60.74,
+     "end": 60.92
+    },
+    {
+     "w": "a",
+     "start": 60.92,
+     "end": 61.0
+    },
+    {
+     "w": "sunrise.",
+     "start": 61.0,
+     "end": 61.64
+    }
+   ]
+  },
+  {
+   "text": "The catch: that unlock is a bootloader exploit. It wipes the device, can turn it into a brick, and voids your warranty.",
+   "start": 61.96,
+   "end": 69.4,
+   "words": [
+    {
+     "w": "The",
+     "start": 61.96,
+     "end": 62.1
+    },
+    {
+     "w": "catch:",
+     "start": 62.1,
+     "end": 62.5
+    },
+    {
+     "w": "that",
+     "start": 62.68,
+     "end": 62.92
+    },
+    {
+     "w": "unlock",
+     "start": 62.92,
+     "end": 63.26
+    },
+    {
+     "w": "is",
+     "start": 63.41,
+     "end": 63.56
+    },
+    {
+     "w": "a",
+     "start": 63.56,
+     "end": 63.66
+    },
+    {
+     "w": "bootloader",
+     "start": 63.66,
+     "end": 64.28
+    },
+    {
+     "w": "exploit.",
+     "start": 64.28,
+     "end": 64.73
+    },
+    {
+     "w": "It",
+     "start": 65.1,
+     "end": 65.24
+    },
+    {
+     "w": "wipes",
+     "start": 65.24,
+     "end": 65.56
+    },
+    {
+     "w": "the",
+     "start": 65.56,
+     "end": 65.7
+    },
+    {
+     "w": "device,",
+     "start": 65.7,
+     "end": 66.23
+    },
+    {
+     "w": "can",
+     "start": 66.44,
+     "end": 66.64
+    },
+    {
+     "w": "turn",
+     "start": 66.64,
+     "end": 66.86
+    },
+    {
+     "w": "it",
+     "start": 66.86,
+     "end": 66.96
+    },
+    {
+     "w": "into",
+     "start": 66.96,
+     "end": 67.2
+    },
+    {
+     "w": "a",
+     "start": 67.2,
+     "end": 67.3
+    },
+    {
+     "w": "brick,",
+     "start": 67.3,
+     "end": 67.52
+    },
+    {
+     "w": "and",
+     "start": 67.98,
+     "end": 68.14
+    },
+    {
+     "w": "voids",
+     "start": 68.14,
+     "end": 68.58
+    },
+    {
+     "w": "your",
+     "start": 68.58,
+     "end": 68.82
+    },
+    {
+     "w": "warranty.",
+     "start": 68.82,
+     "end": 69.4
+    }
+   ]
+  },
+  {
+   "text": "It only fits some models, like older Echo Show 5 and 8. No Alexa skills or shopping, and it won't hear you quite like Alexa.",
+   "start": 69.74,
+   "end": 77.8,
+   "words": [
+    {
+     "w": "It",
+     "start": 69.74,
+     "end": 69.88
+    },
+    {
+     "w": "only",
+     "start": 69.88,
+     "end": 70.14
+    },
+    {
+     "w": "fits",
+     "start": 70.14,
+     "end": 70.4
+    },
+    {
+     "w": "some",
+     "start": 70.4,
+     "end": 70.58
+    },
+    {
+     "w": "models,",
+     "start": 70.58,
+     "end": 71.0
+    },
+    {
+     "w": "like",
+     "start": 71.3,
+     "end": 71.53
+    },
+    {
+     "w": "older",
+     "start": 71.53,
+     "end": 71.92
+    },
+    {
+     "w": "Echo",
+     "start": 71.92,
+     "end": 72.22
+    },
+    {
+     "w": "Show",
+     "start": 72.22,
+     "end": 72.54
+    },
+    {
+     "w": "5",
+     "start": 72.54,
+     "end": 72.94
+    },
+    {
+     "w": "and",
+     "start": 72.94,
+     "end": 73.1
+    },
+    {
+     "w": "8.",
+     "start": 73.1,
+     "end": 73.24
+    },
+    {
+     "w": "No",
+     "start": 73.66,
+     "end": 73.92
+    },
+    {
+     "w": "Alexa",
+     "start": 73.92,
+     "end": 74.36
+    },
+    {
+     "w": "skills",
+     "start": 74.36,
+     "end": 74.81
+    },
+    {
+     "w": "or",
+     "start": 74.91,
+     "end": 75.08
+    },
+    {
+     "w": "shopping,",
+     "start": 75.08,
+     "end": 75.53
+    },
+    {
+     "w": "and",
+     "start": 75.82,
+     "end": 75.94
+    },
+    {
+     "w": "it",
+     "start": 75.94,
+     "end": 76.02
+    },
+    {
+     "w": "won't",
+     "start": 76.02,
+     "end": 76.28
+    },
+    {
+     "w": "hear",
+     "start": 76.28,
+     "end": 76.58
+    },
+    {
+     "w": "you",
+     "start": 76.58,
+     "end": 76.83
+    },
+    {
+     "w": "quite",
+     "start": 76.83,
+     "end": 77.07
+    },
+    {
+     "w": "like",
+     "start": 77.07,
+     "end": 77.32
+    },
+    {
+     "w": "Alexa.",
+     "start": 77.32,
+     "end": 77.8
+    }
+   ]
+  },
+  {
+   "text": "Rather not flash anything? The project also has a separate app for Android tablets.",
+   "start": 78.08,
+   "end": 83.27,
+   "words": [
+    {
+     "w": "Rather",
+     "start": 78.08,
+     "end": 78.44
+    },
+    {
+     "w": "not",
+     "start": 78.44,
+     "end": 78.7
+    },
+    {
+     "w": "flash",
+     "start": 78.7,
+     "end": 79.13
+    },
+    {
+     "w": "anything?",
+     "start": 79.13,
+     "end": 79.64
+    },
+    {
+     "w": "The",
+     "start": 79.94,
+     "end": 80.05
+    },
+    {
+     "w": "project",
+     "start": 80.05,
+     "end": 80.46
+    },
+    {
+     "w": "also",
+     "start": 80.64,
+     "end": 81.1
+    },
+    {
+     "w": "has",
+     "start": 81.1,
+     "end": 81.3
+    },
+    {
+     "w": "a",
+     "start": 81.3,
+     "end": 81.38
+    },
+    {
+     "w": "separate",
+     "start": 81.38,
+     "end": 81.8
+    },
+    {
+     "w": "app",
+     "start": 81.8,
+     "end": 81.9
+    },
+    {
+     "w": "for",
+     "start": 82.1,
+     "end": 82.26
+    },
+    {
+     "w": "Android",
+     "start": 82.26,
+     "end": 82.74
+    },
+    {
+     "w": "tablets.",
+     "start": 82.74,
+     "end": 83.27
+    }
+   ]
+  },
+  {
+   "text": "Same screen. Same wake word. Your house.",
+   "start": 83.63,
+   "end": 86.96,
+   "words": [
+    {
+     "w": "Same",
+     "start": 83.63,
+     "end": 83.98
+    },
+    {
+     "w": "screen.",
+     "start": 83.98,
+     "end": 84.54
+    },
+    {
+     "w": "Same",
+     "start": 84.87,
+     "end": 85.24
+    },
+    {
+     "w": "wake",
+     "start": 85.24,
+     "end": 85.48
+    },
+    {
+     "w": "word.",
+     "start": 85.48,
+     "end": 85.92
+    },
+    {
+     "w": "Your",
+     "start": 86.24,
+     "end": 86.48
+    },
+    {
+     "w": "house.",
+     "start": 86.48,
+     "end": 86.96
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 87.52,
+   "end": 89.72,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 87.52,
+     "end": 88.22
+    },
+    {
+     "w": "for",
+     "start": 88.22,
+     "end": 88.38
+    },
+    {
+     "w": "a",
+     "start": 88.38,
+     "end": 88.46
+    },
+    {
+     "w": "new",
+     "start": 88.46,
+     "end": 88.66
+    },
+    {
+     "w": "tool",
+     "start": 88.66,
+     "end": 89.0
+    },
+    {
+     "w": "every",
+     "start": 89.11,
+     "end": 89.42
+    },
+    {
+     "w": "day.",
+     "start": 89.42,
+     "end": 89.72
+    }
+   ]
+  }
+ ]
+}

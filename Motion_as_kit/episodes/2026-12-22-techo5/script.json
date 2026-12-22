@@ -1,0 +1,40 @@
+{
+ "title": "Echo Show Ads? TECHO5 Rips Out Amazon's Whole System",
+ "notes": "FORMAT T (transformation), video. Facts checked Tue 22 Dec 2026 (~08:35 UTC): daily/runs/r20261222-1400-1/FACTS.md F1-F22. BEFORE = Amazon's own help pages: Echo Show 'displays recommendations for new movies, shows, products, and more ... marked with Sponsored ... You can't turn off these ads, but you can skip an ad by swiping' (nodeId TqC5ruU7Qjys2SnYt8); 'When you speak to Alexa, a recording of what you ask Alexa is sent to Amazon's cloud' (nodeId 201602230). AFTER = github.com/HuskerMinion/techo5 README (MIT; replaces Fire OS and Alexa with Alpine Linux and one program; voice goes to your own Home Assistant; photos, weather, cameras; wake word 'Alexa' on the device; AirPlay 2, Music Assistant (Spotify Connect only for some Premium accounts, so not claimed); sunrise alarm; alarms ring with HA down; updates roll back) and docs/show-quick-start.md (four steps: unlock with a bootloader exploit (wipes, can brick, voids warranty; an update can block it), download one LineageOS build, run one installer, add in Home Assistant). 1,853 stars on 22 Dec. Recreated screens are ILLUSTRATIONs. Hook options: (1, picked) 'Your Echo Show has ads.' = the pain in five plain words with the ad on screen at frame 0; (2) 'You bought a screen for the clock. It sells you things.'; (3) 'Amazon says you can't turn these ads off.'",
+ "lines": [
+  {"text": "Your Echo Show has ads.", "say": ["Your Echo Show has ads."], "plan": [3, 2]},
+  {"text": "Movies, shows, products, each one marked Sponsored.", "say": ["Movies, shows, products, each one marked Sponsored."], "plan": [3, 2, 2]},
+  {"text": "Amazon says you can't turn them off. But you can remove Amazon's system.", "say": ["Amazon says you can't turn them off.", "But you can remove Amazon's system."], "plan": [2, 2, 3, 2, 2, 2]},
+  {"text": "Right now, a recording of what you ask Alexa goes to Amazon's cloud.", "say": ["Right now, a recording of what you ask Alexa goes to Amazon's cloud."], "plan": [2, 2, 3, 3, 3]},
+  {"text": "Now watch the exact same screen, without Amazon.", "say": ["Now watch the exact same screen, without Amazon."], "plan": [2, 4, 2]},
+  {"text": "Your photos behind the clock, the weather, and your smart home a swipe away.", "say": ["Your photos behind the clock, the weather,", "and your smart home a swipe away."], "plan": [3, 2, 2, 2, 2, 3]},
+  {"text": "Say Alexa, and your own server answers.", "say": ["Say Alexa, and your own server answers."], "plan": [2, 3, 2]},
+  {"text": "This is TECHO5: free, open-source software that swaps Alexa and Fire OS for a small Linux, with over 1,800 GitHub stars.", "say": ["This is Tech Echo five:", "free, open-source software that swaps Alexa and Fire OS for a small Linux,", "with over eighteen hundred GitHub stars."], "plan": [3, 2, 2, 3, 2, 3, 3, 3]},
+  {"text": "Four steps: unlock it, download one file, run the installer, and add it to Home Assistant.", "say": ["Four steps:", "unlock it, download one file, run the installer,", "and add it to Home Assistant."], "plan": [2, 2, 3, 3, 3, 3]},
+  {"text": "The trick: it doesn't block the ads. It replaces the whole system that shows them.", "say": ["The trick: it doesn't block the ads.", "It replaces the whole system that shows them."], "plan": [2, 3, 2, 3, 3, 2]},
+  {"text": "Your voice goes to your own Home Assistant, not to Amazon.", "say": ["Your voice goes to your own Home Assistant, not to Amazon."], "plan": [3, 3, 2, 3]},
+  {"text": "Alarms ring even if your server is down. A bad update rolls itself back.", "say": ["Alarms ring even if your server is down.", "A bad update rolls itself back."], "plan": [2, 2, 2, 2, 3, 3]},
+  {"text": "It plays AirPlay and Music Assistant, shows your cameras, and wakes you with a sunrise.", "say": ["It plays AirPlay and Music Assistant, shows your cameras,", "and wakes you with a sunrise."], "plan": [3, 3, 3, 3, 3]},
+  {"text": "The catch: that unlock is a bootloader exploit. It wipes the device, can turn it into a brick, and voids your warranty.", "say": ["The catch: that unlock is a bootloader exploit.", "It wipes the device, can turn it into a brick,", "and voids your warranty."], "plan": [2, 3, 3, 3, 3, 3, 2, 2]},
+  {"text": "It only fits some models, like older Echo Show 5 and 8. No Alexa skills or shopping, and it won't hear you quite like Alexa.", "say": ["It only fits some models, like older Echo Show five and eight.", "No Alexa skills or shopping,", "and it won't hear you quite like Alexa."], "plan": [3, 2, 2, 3, 2, 3, 2, 3, 3, 2]},
+  {"text": "Rather not flash anything? The project also has a separate app for Android tablets.", "say": ["Rather not flash anything?", "The project also has a separate app for Android tablets."], "plan": [2, 2, 3, 3, 2, 2]},
+  {"text": "Same screen. Same wake word. Your house.", "say": ["Same screen.", "Same wake word.", "Your house."], "plan": [2, 3, 2]},
+  {"text": "Subscribe for a new tool every day.", "say": ["Subscribe for a new tool every day."], "plan": [3, 2, 2]}
+ ],
+ "spoken": {
+  "TECHO5:": ["TECH", "ECHO", "FIVE"],
+  "1,800": ["EIGHTEEN", "HUNDRED"],
+  "open-source": ["OPEN", "SOURCE"],
+  "5": ["FIVE"],
+  "8.": ["EIGHT"],
+  "OS": ["O", "S"],
+  "AirPlay": ["AIR", "PLAY"],
+  "GitHub": ["GIT", "HUB"]
+ },
+ "fix": {
+  "git hub": "github",
+  "1800": "eighteen hundred",
+  "air play": "airplay",
+  "tech echo 5": "tech echo five"
+ }
+}

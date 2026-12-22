@@ -1,0 +1,13 @@
+{
+  "title": "TECHO5: Kill the Echo Show Ads You Can't Turn Off",
+  "description": "Echo Show ads you can't turn off? TECHO5 replaces the whole system with free, open-source Linux.\n\nFull breakdown: https://youtu.be/fHXRS3kr5lM\n\nYour clock, photos, weather, smart home, AirPlay, cameras and a sunrise alarm on the same screen. Say Alexa and your own Home Assistant answers (you need your own Home Assistant). MIT licence, 1,853 GitHub stars as of 22 Dec 2026.\n\nThe catch: unlocking uses a bootloader exploit that wipes the device, can brick it and voids the warranty, and an update can block the unlock. Older models only: Echo Show 5 and 8, 1st and 2nd gen, not 3rd gen or newer (plus some other devices). No Alexa skills or shopping. In the author's words, \"It won't match Alexa at its best, since it doesn't use Amazon's voice processing.\"\n\nBefore/after: same input on both sides, one Echo Show with the same wake word. BEFORE is a recreated illustration of the stock screen as Amazon's help page describes it; AFTER is redrawn from the project's README and screenshots.\n\nSource: https://github.com/HuskerMinion/techo5\nWebsite: https://huskerminion.github.io/techo5/comparison/\nAmazon on Echo Show ads: https://www.amazon.com/gp/help/customer/display.html?nodeId=TqC5ruU7Qjys2SnYt8\n\nAI voice (Kokoro), AI music. Animated in code; screens and ads are illustrations. Not affiliated with Amazon or TECHO5.\n\n#EchoShow #HomeAssistant #OpenSource #Shorts",
+  "tags": [
+    "TECHO5",
+    "Echo Show ads",
+    "Echo Show Home Assistant",
+    "Echo Show 5",
+    "Alexa alternative",
+    "smart display",
+    "open source"
+  ]
+}
