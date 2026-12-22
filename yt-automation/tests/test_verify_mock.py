@@ -76,6 +76,31 @@ def opened_a_video_page(mock: MockStudio) -> bool:
     return any(path.startswith("/video/") for path in mock.visited)
 
 
+# ---- Studio jumping back to the last-used tab ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("switch_ms", [0, 900], ids=["new-rows-at-once", "old-rows-first"])
+def test_a_videos_tab_that_jumps_back_to_shorts_is_opened_by_its_tab(tmp_path, mock_studio, switch_ms):
+    p = pipeline(tmp_path)
+    job_in(p)
+    mock = mock_studio(video(TITLE, state="Scheduled", date="Dec 19, 2026"), video("A long video", tab="upload"),
+                       tab_jumps=-1, tab_switch_ms=switch_ms)
+    session_rows = []
+    with verify.BrowserSession(p) as session:
+        session_rows = session.scan().rows
+    assert sorted((r.title, r.tab) for r in session_rows) == [("A long video", "upload"), (TITLE, "short")]
+    assert verify.run(p).exit_code == 0  # the Short is not ambiguous: listed once
+
+
+def test_a_tab_that_cannot_be_opened_is_reported_as_a_gap_not_judged_from_the_wrong_list(tmp_path, mock_studio):
+    p = pipeline(tmp_path)
+    mock_studio(video("A Short"), video("A long video", tab="upload"), tab_jumps=-1, dead_tabs=True)
+    with verify.BrowserSession(p) as session:
+        scan = session.scan()
+    assert [(r.title, r.tab) for r in scan.rows] == [("A Short", "short")]  # not the Shorts list a second time
+    assert scan.gaps and "upload tab" in scan.gaps[0]
+
+
 # ---- finishing a draft through Review and publish ------------------------------------------------------------
 
 

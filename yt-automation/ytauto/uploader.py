@@ -66,6 +66,8 @@ SEL = {
     "list_empty": re.compile(r"No (content|videos|shorts|results)", re.I),
     # One entry of YouTube's channel switcher (name, @handle, subscribers).
     "switcher_item": "ytd-account-item-renderer",
+    # The headers of the Content list's tabs, by CONTENT_TABS name.
+    "content_tab": {"upload": "#video-list-uploads-tab", "short": "#video-list-shorts-tab"},
 }
 
 LIMIT_PATTERNS = re.compile(r"daily upload limit|upload limit reached|limit reached", re.I)
@@ -707,13 +709,32 @@ def _wait_rows(page, timeout_ms: int) -> bool:
         page.wait_for_timeout(500)
 
 
+def _on_tab(page, tab: str) -> bool:
+    return re.search(rf"/videos/{tab}(?![\w-])", page.url) is not None
+
+
 def open_content_tab(page, channel: str, tab: str, timeout_ms: int) -> bool:
-    """Open one tab of Studio's Content list. True once its rows (or its empty-list message) show."""
+    """Open one tab of Studio's Content list. True once it shows that tab's rows (or its empty-list message).
+
+    Studio sometimes jumps back to the tab used last after loading another one (seen 22 Dec 2026: the Videos
+    address showing the Shorts list, so every Short was listed twice). The wanted tab is then clicked by hand."""
     page.goto(f"{STUDIO_ORIGIN}/channel/{channel}/videos/{tab}", wait_until="domcontentloaded")
     page.wait_for_timeout(LIST_PAUSE_MS)
     _check_signed_in(page)
     _dismiss_interstitials(page)
-    return _wait_rows(page, timeout_ms)
+    loaded = _wait_rows(page, timeout_ms)
+    if _on_tab(page, tab):
+        return loaded
+    log.info("Studio left the %s tab: clicking it", tab)
+    try:
+        before = _list_signature(page)
+        page.locator(SEL["content_tab"][tab]).first.click()
+        deadline = time.monotonic() + timeout_ms / 1000
+        while before and _list_signature(page) == before and time.monotonic() < deadline:
+            page.wait_for_timeout(300)  # the other tab's rows stay until the new ones arrive
+    except Exception as exc:  # noqa: BLE001 - the check below reports it
+        log.warning("could not click the %s tab: %s", tab, (str(exc).splitlines() or [""])[0][:200])
+    return _wait_rows(page, timeout_ms) and _on_tab(page, tab)
 
 
 def _next_page(page):
@@ -757,16 +778,21 @@ def scan_content_tab(page, channel: str, tab: str, *, today: date, timeout_ms: i
     if shots is not None:
         _shot(page, shots, f"verify-{tab}")
     rows: list[studio.Row] = []
+    why: str | None = f"stopped after {max_pages} pages"
     for page_no in range(1, max_pages + 1):
         if deadline is not None and time.monotonic() > deadline:
             raise UploadError("the scan ran out of its time budget")
         rows += read_rows(page, tab, page_no, today)
         button = _next_page(page)
         if button is None:
-            return rows, None
+            why = None
+            break
         if not _turn_page(page, button, timeout_ms):
-            return rows, f"the pager did not move on after page {page_no}"
-    return rows, f"stopped after {max_pages} pages"
+            why = f"the pager did not move on after page {page_no}"
+            break
+    if not _on_tab(page, tab):  # the rows may be another tab's: better none than wrong ones
+        return [], f"Studio left the {tab} tab while it was being read"
+    return rows, why
 
 
 def locate_row(page, channel: str, row: studio.Row, *, today: date, timeout_ms: int):

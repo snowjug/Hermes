@@ -21,7 +21,8 @@
   .tablecell-video { flex: 1; }
   .cell-description { color: #666; font-size: 12px; }
   tp-yt-paper-radio-button, #toggle-button, #next-button, #done-button, #close-button, #save, #review-and-publish,
-  #second-container-expand-button, #datepicker-trigger, #navigate-before, #navigate-after, .edit-draft-button button {
+  #second-container-expand-button, #datepicker-trigger, #navigate-before, #navigate-after, .edit-draft-button button,
+  tp-yt-paper-tab {
     display: inline-block; border: 1px solid #555; padding: 4px 8px; margin: 4px; cursor: pointer; }
   tp-yt-paper-radio-button[aria-checked="true"] { background: #cde; }
   ytcp-uploads-dialog, ytcp-video-share-dialog { display: block; position: fixed; inset: 60px; background: #fff;
@@ -121,6 +122,10 @@
     const less = pageNo > 1;
     $('#view').innerHTML = `
       <h1>Channel content</h1>
+      <div id="tabsContent">
+        <tp-yt-paper-tab role="tab" id="video-list-uploads-tab" aria-selected="${tab === 'upload'}">Videos</tp-yt-paper-tab>
+        <tp-yt-paper-tab role="tab" id="video-list-shorts-tab" aria-selected="${tab === 'short'}">Shorts</tp-yt-paper-tab>
+      </div>
       <ytcp-video-section-content>
         ${all.length ? rows : '<div id="empty">No content available</div>'}
         <ytcp-table-footer id="footer">
@@ -134,6 +139,12 @@
     $('#navigate-before').addEventListener('click', () => { if (less) renderList(tab, pageNo - 1); });
     document.querySelectorAll('.edit-draft-button').forEach((b) => b.addEventListener('click', () => {
       location.href = '/video/' + b.closest('ytcp-video-row').dataset.id + '/edit';
+    }));
+    document.querySelectorAll('tp-yt-paper-tab').forEach((t) => t.addEventListener('click', () => {
+      if (mock.config.dead_tabs) return;
+      const next = t.id === 'video-list-uploads-tab' ? 'upload' : 'short';
+      history.pushState(null, '', location.pathname.replace(/\/videos\/(short|upload)/, '/videos/' + next));
+      setTimeout(() => renderList(next, 1), mock.config.tab_switch_ms);  // the old rows stay until the new ones arrive
     }));
   }
 
@@ -221,6 +232,10 @@
     if (list) renderList(list[1], 1);
     else if (edit) renderEditor(edit[1]);
     else $('#view').textContent = 'Channel dashboard';
+    if (list && mock.config.jump_path === location.pathname) setTimeout(() => {  // Studio jumping back to the last-used tab
+      history.replaceState(null, '', location.pathname.replace('/videos/upload', '/videos/short') + '?filter=%5B%5D');
+      renderList('short', 1);
+    }, 50);
   })();
 </script>
 </body>

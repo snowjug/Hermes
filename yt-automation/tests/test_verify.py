@@ -255,6 +255,14 @@ def test_a_same_titled_draft_is_not_touched_when_the_job_has_its_own_row(tmp_pat
     assert session.finished == []  # the stray draft is nobody's business
 
 
+def test_a_video_listed_by_both_tabs_is_one_row(tmp_path):
+    p = new(tmp_path)
+    job = job_in(p)
+    p.store.update(job.id, video_url="https://youtube.com/shorts/vid00000001")
+    report = run(p, FakeSession([scheduled(vid="vid00000001"), scheduled(vid="vid00000001", tab="upload")]))
+    assert report.exit_code == 0 and report.checks[0].verdict.state == "Scheduled"
+
+
 @pytest.mark.parametrize("url", ["https://youtu.be/vid00000009", "not a url", ""])
 def test_a_job_whose_video_id_is_in_none_of_the_same_titled_rows_stays_ambiguous(tmp_path, url):
     p = new(tmp_path)

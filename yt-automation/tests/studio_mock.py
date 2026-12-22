@@ -34,13 +34,18 @@ class MockStudio:
     def __init__(self, videos=(), *, page_size: int = 30, confirm: str = "share", apply_finish: bool = True,
                  signed_in: bool = True, scheduled_style: str = "date_time", legacy_wizard: bool = False,
                  force_label: str | None = None, today_text: str = "Dec 18, 2026", other_channels: tuple = (),
-                 active: str | None = None, switcher: str = "ok"):
+                 active: str | None = None, switcher: str = "ok", tab_jumps: int = 0, tab_switch_ms: int = 0,
+                 dead_tabs: bool = False):
         """confirm: share (a 'Video published' dialog) | closes (the wizard just closes) | none (nothing happens).
         apply_finish: False = the final click changes nothing in Studio.
-        scheduled_style: date_time ('Dec 19, 2026, 6:55 PM') | date_only ('Dec 19, 2026') for a row scheduled here."""
+        scheduled_style: date_time ('Dec 19, 2026, 6:55 PM') | date_only ('Dec 19, 2026') for a row scheduled here.
+        tab_jumps: how often the Videos list jumps back to the Shorts tab after loading (-1 always), as Studio does;
+        dead_tabs: clicking a tab does nothing; tab_switch_ms: how long the old rows stay after a tab click."""
         self.videos = [dict(v) for v in videos]
         self.config = {"page_size": page_size, "confirm": confirm, "legacy_wizard": legacy_wizard,
-                       "force_label": force_label, "channel": self.CHANNEL, "signed_in": signed_in}
+                       "force_label": force_label, "channel": self.CHANNEL, "signed_in": signed_in,
+                       "tab_switch_ms": tab_switch_ms, "dead_tabs": dead_tabs, "jump_path": None}
+        self.tab_jumps = tab_jumps
         self.apply_finish = apply_finish
         self.signed_in = signed_in
         self.scheduled_style = scheduled_style
@@ -98,6 +103,10 @@ class MockStudio:
             return route.fulfill(status=204, body="")
         if self.signed_in:
             self.visited.append(path)  # the page itself sends a signed-out browser on to the sign-in page
+        jump = self.tab_jumps != 0 and path.endswith("/videos/upload")
+        if jump and self.tab_jumps > 0:
+            self.tab_jumps -= 1
+        self.config["jump_path"] = path if jump else None
         route.fulfill(status=200, content_type="text/html", body=PAGE)
 
     def _youtube(self, route, url) -> None:

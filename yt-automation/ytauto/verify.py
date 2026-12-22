@@ -327,7 +327,15 @@ def _select(pipeline: Pipeline, job_id: str | None, check_all: bool, now: dateti
 def own_rows(matches: list[studio.Row], job: Job) -> list[studio.Row]:
     """Rows that carry the job's exact title: when several do (a same-titled sibling, e.g. the Private original of a
     replaced upload) and the job already knows its own video id, its row is the one with that id; the others are
-    not its business. Without an id (or when the id is in none of the rows) every row stays a match."""
+    not its business. Without an id (or when the id is in none of the rows) every row stays a match. A video listed
+    twice (both tabs) is one row."""
+    listed: set[str] = set()
+    unique: list[studio.Row] = []
+    for m in matches:
+        if not (m.video_id and m.video_id in listed):
+            unique.append(m)
+            listed.add(m.video_id)
+    matches = unique
     if len(matches) < 2 or not job.video_url:
         return matches
     try:
