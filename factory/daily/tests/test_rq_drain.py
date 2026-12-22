@@ -17,7 +17,9 @@ const out = path.join(kit, 'episodes', ep, 'out'), dir = path.join(out, 'picture
 mkdirSync(dir, { recursive: true });
 const have = () => readdirSync(dir).filter((n) => /^part_\d+\.mp4$/.test(n)).length;
 const before = have();
-console.log(`episode ${ep}: ${cfg.parts} parts (${before} done already)`);
+writeFileSync(path.join(out, 'argv.log'), process.argv.slice(2).join(' ') + '\n', { flag: 'a' });
+if (cfg.crash_early) process.exit(1);  // dies before the real render-node would delete the --redo parts
+console.log(`episode ${ep}: ${cfg.parts} parts (${before} done already), source hash 0123`);
 while (have() < cfg.parts) {
   if (!cfg.ignore_drain && existsSync(path.join(dir, '.drain'))) {
     console.log(`drain: stopped with ${cfg.parts - have()} of ${cfg.parts} parts still to render`);
@@ -55,11 +57,14 @@ class DrainTests(unittest.TestCase):
         time.sleep(0.3)
         self.tmp.cleanup()
 
-    def episode(self, ep, parts=3, ms=2000, ignore_drain=False):
+    def episode(self, ep, parts=3, ms=2000, ignore_drain=False, crash_early=False):
         d = self.kit / "episodes" / ep
         d.mkdir(parents=True)
         (d / "episode.json").write_text("{}")
-        (d / "fake.json").write_text(json.dumps({"parts": parts, "ms": ms, "ignore_drain": ignore_drain}))
+        (d / "fake.json").write_text(json.dumps({"parts": parts, "ms": ms, "ignore_drain": ignore_drain, "crash_early": crash_early}))
+
+    def starts(self, ep):
+        return (self.kit / "episodes" / ep / "out/argv.log").read_text().splitlines()
 
     def rq(self, *args):
         p = subprocess.run([sys.executable, str(RQ), *args], capture_output=True, text=True, env=self.env)
@@ -89,6 +94,27 @@ class DrainTests(unittest.TestCase):
                 pass
             time.sleep(0.1)
         self.fail(f"timed out waiting for {what}\n--- daemon log\n{self.log()[-1500:]}")
+
+    def test_a_drained_redo_job_resumes_without_deleting_its_new_parts(self):
+        self.episode("ep-low", parts=3, ms=1500)
+        self.episode("ep-high", parts=1, ms=200)
+        self.start_daemon()
+        self.rq("add", "ep-low", "--prio", "50", "--adopt", "--redo", "0-1")
+        self.wait("the first part of ep-low", lambda: self.parts("ep-low") >= 1)
+        self.rq("add", "ep-high", "--prio", "29")
+        self.wait("both jobs done", lambda: self.job("ep-low")["status"] == "done" and self.job("ep-high")["status"] == "done", 60)
+        first, second = self.starts("ep-low")
+        self.assertIn("--redo 0-1", first)
+        self.assertNotIn("--redo", second)  # MISTAKES M58
+        self.assertNotIn("redo", self.job("ep-low")["args"])
+
+    def test_a_render_that_dies_before_it_deleted_anything_keeps_its_redo(self):
+        self.episode("ep-low", crash_early=True)
+        self.start_daemon()
+        self.rq("add", "ep-low", "--redo", "0-1")
+        self.wait("three failed attempts", lambda: self.job("ep-low")["status"] == "failed", 30)
+        self.assertEqual(len(self.starts("ep-low")), 3)
+        self.assertTrue(all("--redo 0-1" in s for s in self.starts("ep-low")))
 
     def test_a_more_urgent_job_waits_for_the_running_part_and_nothing_in_flight_is_lost(self):
         self.episode("ep-low")

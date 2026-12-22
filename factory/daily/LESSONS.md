@@ -96,3 +96,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - 2026-12-22 rq samples apply to whole 1 s parts: keep flood windows inside one part and lower calm stretches to 2 sub-samples when a re-render is time-critical.
 - 2026-12-22 A Short bed must be audible above 250 Hz on a phone and hold to the last frame: one duck only, and check short-term loudness at the end yourself (the silence gate skips the last 1.0 s).
 - 2026-12-22 Run the art and click critics on a Short's stills before its first render: their fixes then cost no re-render.
+- Audio: run qa_audio.py on every out/mix.wav right after sfx_mix, before any critic hears it; a mix that sounds fine in the pipeline can still fail voice over music.
+- Plates: script.json caption plans are ignored unless the plate passes them in (data/lyrics.json has no plan); check captions on stills at every line.
+- Motion: before the first full render, give each payoff label words/3.3 + 0.4 s on screen and check the frame between two modes; round-2 motion P2s cost two partial re-renders.
+- Render queue: a preempted job re-runs its --redo list and deletes what it just rendered; after a drain re-add with --adopt and no --redo.
+- Sound: a riser, impact and signature chime within 0.35 s lose all but one in the sparse profile; stagger them and read sound_report.json dropped.

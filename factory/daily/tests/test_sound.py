@@ -375,17 +375,19 @@ import numpy as np
 sys.path.insert(0, {str(ANALYSIS)!r})
 spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
 M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
-res = M.render("chiptune-arcade", 12.0, voice_windows=[(4.0, 8.0)], voice_dip_db=0, seed=5)
-lead = res["stems"]["lead"]
+plain = M.render("chiptune-arcade", 12.0, seed=5)["stems"]["lead"]  # this lead plays from 5.0 s to 9.6 s
+muted = M.render("chiptune-arcade", 12.0, voice_windows=[(6.0, 7.5)], voice_dip_db=0, seed=5)["stems"]["lead"]
 sr = 48000
-rms = lambda a, b: float(np.sqrt((lead[:, int(a * sr):int(b * sr)] ** 2).mean()))
-print(rms(4.0, 8.0), max(rms(0.0, 3.5), rms(9.0, 12.0)))
+rms = lambda x, a, b: float(np.sqrt((x[:, int(a * sr):int(b * sr)] ** 2).mean()))
+print(rms(plain, 6.0, 7.6), rms(muted, 6.0, 7.6), rms(muted, 5.0, 5.7) / rms(plain, 5.0, 5.7), rms(muted, 8.4, 9.6) / rms(plain, 8.4, 9.6))
 """
         r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
-        under, outside = map(float, r.stdout.split()[-2:])
+        was, under, before, after = map(float, r.stdout.split()[-4:])
+        self.assertGreater(was, 1e-2)
         self.assertLess(under, 1e-6)
-        self.assertGreater(outside, 1e-3)
+        for ratio in (before, after):  # before and after the voice the lead plays as it did (only the master gain differs)
+            self.assertTrue(0.7 < ratio < 1.5, ratio)
 
 
 class CueHelperTests(unittest.TestCase):

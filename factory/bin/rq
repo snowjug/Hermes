@@ -42,7 +42,11 @@ PRIO = {"deskdive": 10, "argus": 20, "liquidglass": 30, "cloudlab": 40}
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%S%z")
 def jf(ep): return JOBS / f"{ep}.json"
 def load(ep): return json.loads(jf(ep).read_text()) if jf(ep).exists() else None
-def save(j): jf(j["episode"]).write_text(json.dumps(j, indent=1))
+def save(j):
+    """atomic: a reader (rq list, the supervisor, a test) never sees a half-written job file"""
+    tmp = jf(j["episode"]).with_name(f"{j['episode']}.json.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(j, indent=1))
+    os.replace(tmp, jf(j["episode"]))
 def cfg():
     c = dict(DEFAULT_CFG)
     if CFG.exists(): c.update(json.loads(CFG.read_text()))
@@ -202,6 +206,15 @@ def drain_clear(ep):
     try: drain_file(ep).unlink()
     except FileNotFoundError: pass
 
+def requeue(j):
+    """back into the queue; once this start has deleted the --redo parts, a resume must not delete the re-rendered ones again (MISTAKES M58)"""
+    if j["args"].get("redo"):
+        try: text = (LOGS / f"{j['episode']}.log").read_text(errors="replace")
+        except OSError: text = ""
+        if " source hash " in text[max(text.rfind("\n=== "), 0):]:  # render-node prints it after the deletion
+            j["args"].pop("redo"); j["note"] = f"{j.get('note', '')} (--redo applied, the resume keeps the re-rendered parts)".strip()
+    j["status"] = "queued"
+
 def cmd_daemon(_):
     JOBS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True)
     cur = None; proc = None; logf = None; last_health = 0; logpos = 0; drain_since = None
@@ -220,7 +233,7 @@ def cmd_daemon(_):
                 lgp = LOGS / f"{cur}.log"; logpos = lgp.stat().st_size if lgp.exists() else 0
                 print(f"[{now()}] ADOPTED running render {cur} pid {pid}", flush=True)
             else:
-                j["status"] = "queued"; j["note"] = "requeued at daemon start " + now(); save(j)
+                j["note"] = "requeued at daemon start " + now(); requeue(j); save(j)
     while True:
       try:
         c = cfg()
@@ -262,7 +275,7 @@ def cmd_daemon(_):
                     elif time.time() - drain_since > limit_s:  # the render does not stop (an old render-node, a hung part): the parts in flight are lost
                         kill_group(proc, f"drain of {cur} took over {limit_s / 60:g} min, preempted by {by}")
                         drain_clear(cur); drain_since = None
-                        j = load(cur); j["status"] = "queued"; j["note"] = "preempted " + now(); save(j)
+                        j = load(cur); j["note"] = "preempted " + now(); requeue(j); save(j)
                         proc = None; cur = None
                         continue
                 elif drain_since is not None:  # the urgent job is gone (cancelled, held, re-prioritised): carry on
@@ -277,15 +290,16 @@ def cmd_daemon(_):
                         rc = 0 if "joined" in tail else (75 if "drain: stopped" in tail else 1)
                     except Exception: rc = 1
                 if rc == 75 and j["status"] != "cancelled":  # the render stopped itself after the drain request: its finished parts are kept, it resumes from them
-                    j["status"] = "queued"; j["note"] = "preempted: the parts that were rendering finished first " + now()
+                    j["note"] = "preempted: the parts that were rendering finished first " + now(); requeue(j)
                     print(f"[{now()}] DRAINED {cur}: back in the queue with its finished parts", flush=True)
                 elif rc == 0 and (KIT / "episodes" / cur / "out/picture.mp4").exists():
                     j["status"] = "done"; j["finished"] = now(); j["picture"] = str(KIT / "episodes" / cur / "out/picture.mp4"); j["note"] = ""
                     print(f"[{now()}] DONE {cur}", flush=True)
                 elif j["status"] != "cancelled":
                     j["attempts"] = j.get("attempts", 0) + 1
-                    j["status"] = "queued" if j["attempts"] < 3 else "failed"
                     j["note"] = f"exit {rc} at {now()} (attempt {j['attempts']})"
+                    if j["attempts"] < 3: requeue(j)
+                    else: j["status"] = "failed"
                     print(f"[{now()}] {cur} exited {rc}: {j['status']}", flush=True)
                 drain_clear(cur); drain_since = None
                 save(j); proc = None; cur = None
