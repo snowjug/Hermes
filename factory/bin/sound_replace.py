@@ -67,6 +67,7 @@ PAIRS = {
 if os.environ.get("REPLACE_PAIRS"):  # tests
     PAIRS = {k: tuple(v) for k, v in json.loads(os.environ["REPLACE_PAIRS"]).items()}
 RETRY_SLEEP_S = float(os.environ.get("REPLACE_RETRY_SLEEP_S") or 60)  # while the robot is busy (tests: 0)
+BUSY_TRIES = int(os.environ.get("REPLACE_BUSY_TRIES") or 120)  # times RETRY_SLEEP_S, about 2 h: outlasts another user of the robot's lock
 
 
 class Stop(Exception):
@@ -344,7 +345,7 @@ def check_artifacts(ep):
 # ------------------------------------------------------------------ Studio reads
 def studio_state(vid, slot, want="scheduled"):
     """read the Visibility card of a video (read-only, the robot's lock; retries while the robot is busy): returns the tool's JSON; ok only when the state names `want` and the slot matches"""
-    for attempt in range(15):
+    for attempt in range(BUSY_TRIES):
         rc, out = run(schedule_cmd() + ["--expect", slot, "--", vid], timeout=900)
         j = last_json(out)
         if rc == 0 and j:
@@ -377,7 +378,7 @@ def finish_new_job(J, ep):
     p = J.data["pieces"][ep]
     job = p["new"]["job"]
     log(f"{ep}: the new job {job} has no video yet: uploading it")
-    for attempt in range(15):
+    for attempt in range(BUSY_TRIES):
         rc, out = run(xvfb() + ytauto_cmd() + ["upload", job], timeout=3600)
         if rc != 0 and ("tick is running" in out or "try again in a minute" in out):
             time.sleep(RETRY_SLEEP_S)
@@ -496,7 +497,7 @@ def retire(J, pair, dry):
         if rc:
             raise Stop(f"{ep}: ytauto cancel {old['job']} failed: {out[-200:]}")
         J.note(ep, **{"old.cancelled_utc": iso(now()), "note": "old job cancelled in the DB"})
-        for attempt in range(15):
+        for attempt in range(BUSY_TRIES):
             rc, out = run(retire_cmd() + ["--journal", str(JOURNAL), "--", old["video_id"]], timeout=1500)
             if rc == 75:
                 time.sleep(RETRY_SLEEP_S)
@@ -523,21 +524,45 @@ def rollback(J, pair, dry):
             raise Stop(f"{ep}: the old upload is already retired: a rollback would leave nothing scheduled; finish the pair instead")
     for ep in (pr["short"], pr["video"]):
         p = J.data["pieces"][ep]
-        if not p["new"].get("video_id") or p["state"] in ("pending", "rolled_back"):
+        if not p["new"].get("job") or p["state"] in ("pending", "rolled_back"):
             continue
         J.note(ep, "rollback", note="rolling the new upload back")
-        log(f"{ep}: rollback: new upload {p['new']['video_id']} goes Private")
+        if not p["new"].get("video_id"):
+            job = next((j for j in db_jobs() if j["id"] == p["new"]["job"]), {})
+            if job.get("url"):  # the tick uploaded it since
+                J.note(ep, **{"new.url": job["url"], "new.video_id": video_id(job["url"]), "note": "the job has a video now"})
+            elif job.get("status") == "uploading":
+                raise Stop(f"{ep}: job {p['new']['job']} is being uploaded right now: run the rollback again in a few minutes")
+        new_id = p["new"].get("video_id")
+        log(f"{ep}: rollback: new upload {new_id} goes Private" if new_id else f"{ep}: rollback: job {p['new']['job']} has no video: cancelled so that the tick does not upload it")
         if dry:
             continue
-        rc, out = run(retire_cmd() + ["--journal", str(JOURNAL), "--", p["new"]["video_id"]], timeout=1500)
-        r = last_json(out)
-        if rc != 0 or not r.get("ok"):
-            raise Stop(f"{ep}: the rollback of {p['new']['video_id']} failed (exit {rc}): {out[-300:]}")
-        run(ytauto_cmd() + ["cancel", p["new"]["job"]], timeout=300)
-        J.note(ep, "rolled_back", note="new upload is Private, its job is cancelled; the original stays scheduled")
+        if new_id:
+            rc, out = run(retire_cmd() + ["--journal", str(JOURNAL), "--", new_id], timeout=1500)
+            r = last_json(out)
+            if rc != 0 or not r.get("ok"):
+                raise Stop(f"{ep}: the rollback of {new_id} failed (exit {rc}): {out[-300:]}")
+        rc, out = run(ytauto_cmd() + ["cancel", p["new"]["job"]], timeout=300)
+        if rc and not new_id:
+            raise Stop(f"{ep}: ytauto cancel {p['new']['job']} failed: {out[-200:]}")
+        J.note(ep, "rolled_back", note="new upload is Private, its job is cancelled; the original stays scheduled" if new_id else "new job cancelled before any upload; the original stays scheduled")
         if p["kind"] == "short":
             restore_upload_meta(J, ep)
-        owner_line(f"{pair}: the sound re-mix of {ep} was rolled back; the new upload {p['new']['video_id']} is Private (delete it in Studio when you like); the ORIGINAL stays scheduled at {p['old']['slot_ist']} IST.")
+        owner_line(f"{pair}: the sound re-mix of {ep} was rolled back; " + (f"the new upload {new_id} is Private (delete it in Studio when you like)" if new_id else "its new job was cancelled before any upload")
+                   + f"; the ORIGINAL stays scheduled at {p['old']['slot_ist']} IST.")
+
+
+def half_done_line(J, pair):
+    """after a stop: a new upload beside an original that is still scheduled would publish twice; say how to finish or undo it before the slot"""
+    pr = J.data["pairs"][pair]
+    ps = [J.data["pieces"][ep] for ep in (pr["video"], pr["short"])]
+    gone = ("retired_old", "registries_updated", "done")  # the original is Private: no duplicate
+    live = [p for p in ps if p["new"].get("job") and p["state"] not in gone + ("rolled_back",)]
+    if not live:
+        return
+    undo = "" if any(p["state"] in gone for p in ps) else f", or drop the new uploads with `python3 ~/hermes-run/bin/sound_replace.py rollback {pair}`"
+    owner_line(f"{pair}: DUPLICATE RISK: the sound re-mix stopped half-way: a new upload exists beside the original scheduled for {' and '.join(p['old']['slot_ist'] for p in live)} IST. "
+               f"Before then, finish it with `python3 ~/hermes-run/bin/sound_replace.py run {pair}`{undo}.")
 
 
 # ------------------------------------------------------------------ step 4: the registries
@@ -683,6 +708,8 @@ def run_pair(pair, dry):
             if e.code == 4 and not dry:
                 (DAILY / "NO-REPLACE").write_text(f"{iso(now())} {e}\n", encoding="utf-8")
                 owner_line(f"Studio asked for a sign-in or verification while re-sounding {pair}: only you can do that. The originals stay scheduled. Remove ~/hermes-run/daily/NO-REPLACE afterwards to let the re-mix go on.")
+            if e.code != 2 and not dry:
+                half_done_line(J, pair)
             return e.code
 
 

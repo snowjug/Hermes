@@ -344,6 +344,39 @@ class ReplaceTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual({p["state"] for p in self.journal()["pieces"].values() if p["pair"] == "alpha"}, {"done"})
 
+    def test_a_robot_that_stays_busy_for_many_tries_is_waited_for(self):
+        self.init()
+        self.config(no_url=["ep-alpha"], busy_upload=40)
+        r = self.tool("run", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_stop_half_way_says_how_to_finish_or_undo_before_the_slot(self):
+        self.init()
+        todo = self.home / "daily/SOUND-OWNER-TODO.md"
+        self.config(fail_upload=["ep-alpha"])  # nothing new exists: nothing to warn about
+        self.assertEqual(self.tool("run", "alpha").returncode, 1)
+        self.assertNotIn("DUPLICATE RISK", todo.read_text() if todo.exists() else "")
+        self.config(fail_upload=["ep-alpha-short"])  # the new video is scheduled, the Short fails
+        self.assertEqual(self.tool("run", "alpha").returncode, 1)
+        text = todo.read_text()
+        self.assertIn("DUPLICATE RISK", text)
+        self.assertIn("sound_replace.py run alpha", text)
+        self.assertIn("sound_replace.py rollback alpha", text)
+
+    def test_a_rollback_cancels_a_new_job_that_has_no_video_yet(self):
+        self.init()
+        self.env["REPLACE_BUSY_TRIES"] = "2"
+        self.config(no_url=["ep-alpha"], busy_upload=1000)  # the job exists, the robot never gets free to upload it
+        self.assertEqual(self.tool("run", "alpha").returncode, 1)
+        job = self.journal()["pieces"]["ep-alpha"]["new"]["job"]
+        self.assertEqual(self.jobs()[job][0], "pending")  # the tick would upload it later
+        r = self.tool("rollback", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.jobs()[job][0], "cancelled")
+        self.assertEqual(self.journal()["pieces"]["ep-alpha"]["state"], "rolled_back")
+        self.assertEqual(self.jobs()[JOBS["ep-alpha"]][0], "done")  # the original is untouched
+        self.assertFalse([c for c in self.calls() if c["tool"] == "retire"])  # nothing in Studio to retire
+
     def test_the_readme_row_must_be_exactly_one(self):
         self.init()
         readme = self.home / "Hermes/README.md"
@@ -388,6 +421,7 @@ class ReplaceTests(unittest.TestCase):
 
     def test_a_job_that_never_gets_a_video_stops_the_pair_with_the_originals_untouched(self):
         self.init()
+        self.env["REPLACE_BUSY_TRIES"] = "3"
         self.config(no_url=["ep-alpha"], busy_upload=99)
         r = self.tool("run", "alpha")
         self.assertEqual(r.returncode, 1, r.stdout)
