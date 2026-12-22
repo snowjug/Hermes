@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # start-pair.sh RUNID: launches ONE daily pair builder in the CURRENT terminal (the supervisor runs it in the tmux window `pair-RUNID` of session `hermes`).
-# Same flags and deny rules as start-agent2.sh (autopilot, claude-sonnet-5.5, max reasoning effort, 1M context) plus: a practically unlimited autopilot
+# Same flags and deny rules as start-agent2.sh (autopilot, claude-sonnet-5.6, max reasoning effort, 1M context) plus: a practically unlimited autopilot
 # budget, the daily-factory deny rules (builders commit only through ~/hermes-run/bin/gitlock, never touch cron, the supervisor or the owner's projects).
 # Env: PAIR_ATTEMPT (set by the supervisor), AGENT_MODEL / AGENT_EFFORT / AGENT_CONTEXT / MAX_CONTINUES to override.
 RUNID="${1:?usage: start-pair.sh RUNID}"
@@ -16,7 +16,7 @@ if [ "$PAIR_LANE" = "breaking" ]; then
   PROMPT="$PROMPT LANE: breaking. Your topic is priority entry $PAIR_PRIORITY_ENTRY in ~/hermes-run/daily/PRIORITY-TOPICS.md: read it and ~/hermes-run/daily/DAILY-ADDENDUM-trend-formats.md (sections 5-7), claim it, build it. RUNBOOK section 15 lists what differs for the breaking lane."
 fi
 exec copilot --autopilot --yolo --no-ask-user \
-  --model "${AGENT_MODEL:-claude-sonnet-5.5}" \
+  --model "${AGENT_MODEL:-claude-sonnet-5.6}" \
   --reasoning-effort "${AGENT_EFFORT:-max}" \
   --context "${AGENT_CONTEXT:-long_context}" \
   --max-autopilot-continues "${MAX_CONTINUES:-1000000}" \

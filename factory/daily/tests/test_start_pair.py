@@ -72,7 +72,7 @@ class LauncherTests(unittest.TestCase):
                      "write(~/Beekeeper/**)", "read(~/beekeeper-run/**)", "read(~/.ssh/**)", "write(~/hermes-run/bin/daily_supervisor.py)", "write(~/hermes-run/bin/start-pair.sh)",
                      "write(~/hermes-run/daily/PRIORITY-TOPICS.md)", "write(~/hermes-run/Hermes/yt-automation/state.db)"):
             self.assertIn(rule, denied, rule)
-        self.assertEqual(argv[argv.index("--model") + 1], "claude-sonnet-5.5")  # and the agent settings are unchanged: autopilot, max effort, long context
+        self.assertEqual(argv[argv.index("--model") + 1], "claude-sonnet-5.6")  # the owner's model since 22 Dec; autopilot, max effort and long context as before
         self.assertEqual(argv[argv.index("--reasoning-effort") + 1], "max")
         self.assertEqual(argv[argv.index("--context") + 1], "long_context")
         self.assertIn("--autopilot", argv)

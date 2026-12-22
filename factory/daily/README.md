@@ -4,7 +4,7 @@
 pair A = video 14:00 + Short 16:00 IST and pair B = video 20:00 + Short 22:00 IST (the Short is always 2 h after its video). Everything runs on THIS VM:
 - cron (every 10 min and at boot) starts `~/hermes-run/bin/daily_supervisor.py`: no AI, plain Python. It keeps the render-queue daemon and the ytauto cron lines alive, counts how many pairs are already scheduled
   (target: the next 6 pairs = 3 days), and starts up to 2 pair-builder sessions when the runway is short and memory/disk allow.
-- a pair builder = one Copilot CLI session (claude-sonnet-5.5, autopilot) in tmux window `hermes:pair-<runid>`. It follows `daily/RUNBOOK.md`: picks a topic (claimed in `daily/topics.jsonl`), researches and fact-checks it, scripts, builds both pieces,
+- a pair builder = one Copilot CLI session (claude-sonnet-5.6, autopilot) in tmux window `hermes:pair-<runid>`. It follows `daily/RUNBOOK.md`: picks a topic (claimed in `daily/topics.jsonl`), researches and fact-checks it, scripts, builds both pieces,
   renders through the central queue, lets independent critic sub-agents review the render, uploads video then Short, verifies them in Studio, commits the source to branch `daily` (never pushed) and writes `runs/<runid>/DONE`.
   A piece that cannot pass the quality gates is NOT posted: the run is marked FAILED and the supervisor tries another topic (after 2 failures in 24 h it stops and writes ALERT.md).
 
