@@ -29,8 +29,9 @@ closes=the catch,how | opens=        | The catch: both devices need the same net
 ## New: a "kinetic" Short style
 [`Motion_as_kit/KINETIC.md`](../../Motion_as_kit/KINETIC.md) and
 [`_kinetic.ts`](../../Motion_as_kit/app/src/scenes/_kinetic.ts): our own hex-nut helper on a workbench, one card per spoken
-line, push transitions, marker captions, a seamless loop. It was proven with a 27 s sample about LocalSend
-([source](../../Motion_as_kit/episodes/0000-kinetic-sample-short/)), which is **not** uploaded.
+line, push transitions, marker captions, a seamless loop. Its 27 s LocalSend sample
+([source](../../Motion_as_kit/episodes/0000-kinetic-sample-short/)) is checked frame by frame in stills and its sound mix
+passes the factory's audio gates; the full render waits behind the factory's own queue, and it is **not** uploaded.
 
 ## The YouTube skill
 We installed the MIT-licensed [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) (commit

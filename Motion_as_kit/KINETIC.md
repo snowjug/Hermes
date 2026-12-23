@@ -43,6 +43,7 @@ Builders do not edit `_kinetic.ts` (it is shared kit code): copy it into the epi
 
 ## Render
 ```sh
-python3 ~/hermes-run/bin/rq add <episode> --samples 3 --part-sec 1 --samples-map "3.2-3.7:6,5.6-6.0:6,..."   # the push seconds
+python3 ~/hermes-run/bin/rq add <episode> --samples 4 --part-sec 0.5 --samples-map "3.27-3.59:16,5.64-5.96:16,..."   # the swaps
 ```
-At 3 samples a calm frame takes about 6 s in software WebGL on this VM. Raise samples only on the pushes.
+A swap moves about 145 px per frame, so its half-seconds need 16 samples (6 shows stepped copies). Calm frames at 4 samples
+took about 7 s each on this VM under load (software WebGL).

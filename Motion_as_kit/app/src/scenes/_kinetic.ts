@@ -37,8 +37,9 @@ export interface Pushed { x: number; y: number; rot: number; alpha: number }
 export const PUSH = 0.36;
 /**
  * A card that pushes in from the right at tIn and is pushed out to the left at tOut (PUSH seconds each, ease in-out: about
- * 145 px per frame at 30 fps, so 6 motion-blur samples are enough). Returns null while it is off stage. The next card's tIn
- * should equal this card's tOut: the pair moves as one carousel, a big enough change to count as a new visual (short_craft b).
+ * 145 px per frame at 30 fps at its fastest, so render the swap seconds with 16 motion-blur samples; 6 shows stepped copies).
+ * Returns null while it is off stage. The next card's tIn should equal this card's tOut: the pair moves as one carousel, a big
+ * enough change to count as a new visual (short_craft b).
  */
 export function pushed(t: number, tIn: number, tOut: number, dist = 1040): Pushed | null {
   if (t < tIn || t >= tOut + PUSH) return null;
@@ -319,12 +320,14 @@ export function drawPhrases(c: C, t: number, ps: Phrase[], o: { cx?: number; y?:
     c.save();
     c.translate(x + ww / 2, y - size * 0.32 + rise); c.scale(punch, punch); c.translate(-(x + ww / 2), -(y - size * 0.32));
     c.globalAlpha = clamp(u * 1.6);
+    c.fillStyle = current ? HEX.bone : rgba('ash', 0.92);
     if (i === p.key) {
       const m = ease.outCubic(clamp((t - t0 - 0.02) / 0.16)), pad = size * 0.2;
-      c.fillStyle = HEX.signal; c.beginPath(); c.roundRect(x - pad, y - size * 0.88, (ww + 2 * pad) * m, size * 1.14, 14); c.fill();
-      c.fillStyle = m > 0.55 ? HEX.ink : HEX.bone;
-    } else {
-      c.fillStyle = current ? HEX.bone : rgba('ash', 0.92);
+      // bone text first, then the marker wipes across and the ink text is drawn only where the marker already is
+      c.fillStyle = HEX.bone; c.fillText(w.w, x, y);
+      c.beginPath(); c.roundRect(x - pad, y - size * 0.88, (ww + 2 * pad) * m, size * 1.14, 14);
+      c.fillStyle = HEX.signal; c.fill(); c.clip();
+      c.fillStyle = HEX.ink;
     }
     c.fillText(w.w, x, y);
     c.restore();

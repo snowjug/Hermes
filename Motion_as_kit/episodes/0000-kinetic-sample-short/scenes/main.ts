@@ -135,8 +135,8 @@ export default class KineticSample extends Stage {
     this.bigX(c, -200, -160, 90, K.to(t, T.no!, T.no! + 0.22));
     c.restore();
     this.dashed(c, [[-330, 330], [-160, -40], [40, 60]], K.glide(t, T.send!, T.laptop! + 0.3), HEX.signal, 8, [16, 20], t * 60);
-    K.stamp(c, t, T.internet!, 'NO INTERNET', 130, -220, { size: 60 });
     K.burst(c, t, T.internet! + 0.14, 130, -220, HEX.blood, 22, 5, 0.8);
+    K.stamp(c, t, T.internet!, 'NO INTERNET', 130, -220, { size: 60 });
   }
 
   private wifiArt(c: C, x: number, y: number, k: number, col: string, s = 1) {
@@ -158,8 +158,8 @@ export default class KineticSample extends Stage {
       c.setLineDash([22, 18]); c.strokeStyle = HEX.ash; c.lineWidth = 7; c.beginPath(); c.roundRect(-140, -140, 280, 280, 60); c.stroke(); c.setLineDash([]);
       K.label(c, '?', 0, 62, 180, { fam: HEAVY, col: HEX.ash });
     });
-    K.stamp(c, t, T.free!, 'FREE', 230, -170, { col: HEX.signal, size: 76, rot: 0.14 });
     K.burst(c, t, T.free! + 0.14, 230, -170, HEX.signal, 20, 9, 0.7);
+    K.stamp(c, t, T.free!, 'FREE', 230, -170, { col: HEX.signal, size: 76, rot: 0.14 });
   }
 
   private appMark(c: C, x: number, y: number, s: number, col: string) {
@@ -175,13 +175,13 @@ export default class KineticSample extends Stage {
 
   private nameCard(c: C, t: number) {
     const T = this.T;
+    K.burst(c, t, T.ls!, 0, -110, HEX.ember, 34, 11, 1.2);
     K.popAt(c, t, T.ls! - 0.04, 0, -110, () => {
       c.fillStyle = HEX.signal; c.beginPath(); c.roundRect(-130, -130, 260, 260, 62); c.fill();
       this.appMark(c, 0, 0, 100, HEX.ink);
     }, 0.4);
     K.popAt(c, t, T.ls!, 0, 140, () => K.label(c, 'LocalSend', 0, 0, 124, { fam: HEAVY }), 0.34);
     K.popAt(c, t, T.ls! + 0.25, 0, 240, () => K.pill(c, 'open-source file sharing', 0, 0, { size: 36, line: HEX.ash }));
-    K.burst(c, t, T.ls!, 0, -110, HEX.ember, 34, 11, 1.2);
     K.popAt(c, t, T.c2! + 0.2, 0, -300, () => K.label(c, 'ILLUSTRATION', 0, 0, 24, { col: HEX.ash }));
   }
 
@@ -310,13 +310,13 @@ export default class KineticSample extends Stage {
 
   private starCard(c: C, t: number) {
     const T = this.T;
+    K.burst(c, t, T.stars! + 0.2, 0, -170, HEX.ember, 30, 29, 1.2);
     K.popAt(c, t, T.c8! + 0.06, 0, -170, () => star(c, 0, 0, 130, HEX.signal), 0.4);
     const n = K.roll(t, T.over! - 0.04, T.stars! + 0.2, STARS);
     K.label(c, n.toLocaleString('en-US'), 0, 110, 148, { fam: HEAVY });
     K.label(c, 'GitHub stars', 0, 190, 48, { fam: BOLD, col: HEX.ember });
     K.label(c, 'as of 23 December 2026', 0, 244, 30, { col: HEX.ash });
     this.ring(c, 0, 64, 370, 80, K.to(t, T.stars! + 0.15, T.stars! + 0.5));
-    K.burst(c, t, T.stars! + 0.2, 0, -170, HEX.ember, 30, 29, 1.2);
   }
 
   private catchCard(c: C, t: number) {
