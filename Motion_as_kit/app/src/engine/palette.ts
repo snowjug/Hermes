@@ -272,6 +272,16 @@ const THEMES = {
     ink: '#07101F', ink2: '#0F1B33', graphite: '#31466B', ash: '#8FA3C4', bone: '#F4F6FA',
     signal: '#FFE14D', ember: '#FFF2A6', blood: '#E3342F', acid: '#27D3F5', halation: [1.0, 0.8, 0.25],
   },
+  // daylight: a sunlit desk: warm paper white, cobalt accent, tangerine and mint, a glossy black phone and a silver monitor
+  daylight: {
+    ink: '#10131A', ink2: '#232936', graphite: '#3A4150', ash: '#8A93A3', bone: '#F3F1EC',
+    signal: '#1F6BFF', ember: '#FF7A1A', blood: '#E5372F', acid: '#12B886', halation: [1.0, 0.85, 0.7],
+  },
+  // sticker: glossy die-cut vinyl stickers slapped on flat colour floods: hot pink, orange, lime, deep plum
+  sticker: {
+    ink: '#141019', ink2: '#2A2233', graphite: '#4A4257', ash: '#A79FB3', bone: '#FFF8F0',
+    signal: '#FF3D81', ember: '#FF9F1C', blood: '#E4002B', acid: '#B7F500', halation: [1.0, 0.7, 0.8],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
