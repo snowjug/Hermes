@@ -8,6 +8,9 @@ episode.json: "voice": {"engine": "zonos"}, and per line
     "pause_after"  seconds after it (after a question, before the answer)
     "emphasis"     words of "say" to stress, "whisper" words to whisper (optional)
     "controls"     extra ZONOS3 controls, "pace" (-2 slower .. +2 faster) and "seed" (another take) (optional)
+    "speed"        1.0 to 1.3: the finished take played faster, same pitch (also "voice": {"speed": 1.12} or
+                   {"speed": {"betaal": 1.15}} for whole voices); "voice": {"max_pause": 0.3} shortens the silences
+                   inside lines. Neither records again.
 Whatever is left out is filled from the series, the line's old voice settings and its punctuation, but writers set
 speaker and delivery on every line: a performance, never a list read aloud."""
 import re
@@ -80,6 +83,7 @@ class Perf:
     seed: int
     spans: list  # (start, end, controls) over code points of "say"
     defaulted: list  # fields the writer left out
+    speed: float = 1.0  # time-stretch of the finished take
 
 
 def narrator(ep: dict) -> str:
@@ -166,5 +170,7 @@ def resolve(ep: dict, line: dict, prev_speaker: str | None, next_line: dict | No
             ELLIPSIS_PAUSE if re.search(r"(\.\.\.|…)$", say) else ep.get("gap", 0.16)
     spans = spans_for(line["say"], line.get("emphasis", []), {"emphasis_nv_nodur.emphasis": 4.0}) + \
         spans_for(line["say"], line.get("whisper", []), {"delivery.whisper": 1.5})
+    speed = ep.get("voice", {}).get("speed", 1.0)
+    speed = float(speed.get(speaker, 1.0) if isinstance(speed, dict) else speed) * float(line.get("speed", 1.0))
     return Perf(speaker, delivery, voice, controls, float(pause_before), float(pause_after), int(line.get("seed", 1)),
-                spans, defaulted)
+                spans, defaulted, round(min(1.35, max(0.8, speed)), 3))

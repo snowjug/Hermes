@@ -78,9 +78,18 @@ def spelled(text: str, numbers: dict | None = None) -> str:
     return " ".join(digits(t.split()))
 
 
+def _heard_as(w: str) -> str:
+    """A word as the ear takes it: Whisper's spelling of nasals, doubled consonants and long or short i and u is not a
+    mistake ("कहाँ" / "कहा", "हम्म" / "हम", "ऊँचे" / "उचे")."""
+    t = re.sub(r"[\u0901\u0902]", "", w)
+    t = re.sub(r"([\u0915-\u0939])\u094d?\1", r"\1", t)
+    return t.translate(str.maketrans("\u0940\u0942\u0908\u090a", "\u093f\u0941\u0907\u0909"))
+
+
 def wer(ref: str, hyp: str, numbers: dict | None = None) -> float:
-    """Word error rate; two words that together spell one ("खालू बार" / "खालूबार") are not a mistake."""
-    r, h = spelled(ref, numbers).split(), spelled(hyp, numbers).split()
+    """Word error rate on the words as heard; two words that together spell one ("खालू बार" / "खालूबार") are not a
+    mistake."""
+    r, h = ([_heard_as(w) for w in spelled(x, numbers).split()] for x in (ref, hyp))
     d = [list(range(len(h) + 1))] + [[i] + [0] * len(h) for i in range(1, len(r) + 1)]
     for i in range(1, len(r) + 1):
         for j in range(1, len(h) + 1):

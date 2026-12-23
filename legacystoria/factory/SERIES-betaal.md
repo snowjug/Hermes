@@ -43,6 +43,8 @@ do not copy it). Before the first voice step run the loop-chain gate and the 5-h
   (with `pause_before` 0.4); the payoff `excited` / `surprise`; Betaal's question `teasing`, the threat `menace`;
   Vikram's answer `calm`; Betaal's last laugh `chuckle`.
 - Write it as talk, not a list: "अरे राजा!", "हम्म...", "सुनो!", a chuckle, questions back to Vikram.
+- The betaal voice speaks slowly (about 1.8 words/s plain). Set `"voice": {"engine": "zonos", "speed": {"betaal": 1.23,
+  "vikram": 1.15}, "max_pause": 0.25}` to reach 2.1-2.6 words/s: recorded takes are reshaped, nothing is re-recorded.
 - voice.py re-records lost words by itself; a line still "words lost" in check.json: simpler words or `--redo`.
 - Line rules: `say` has the same words as `text` (punctuation may differ); `cap` has one Hinglish word per `text` word,
   with "/" where a caption page may break; `hi` lists the highlighted cap words.

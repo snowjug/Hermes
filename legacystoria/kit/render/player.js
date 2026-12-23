@@ -93,9 +93,16 @@ function coverOf(box, faces) {
   }, 0);
 }
 
+/** A scene may turn captions off (captions: false), or from a moment on when a card takes over the words (capUntil);
+ *  a page that would only flash before such a moment is not shown. While a new scene comes in over the last one,
+ *  words from before it still follow the last scene's rules (its card is still on screen). */
 function captionsShown(p, T = p.start + 0.06) {
-  const s = R.scenes[sceneIndex(T)];
-  return s.captions !== false && !(s.capUntil && T >= s.capUntil());
+  const i = sceneIndex(T), s = R.scenes[i];
+  const off = (x) => x.captions === false || (x.capUntil && T >= x.capUntil());
+  if (off(s)) return false;
+  const fadingOut = i && p.words[0].s < s.start && !['cut', 'flash'].includes(s.trans) && T < s.start + (s.transDur ?? TRANS);
+  if (fadingOut && off(R.scenes[i - 1])) return false;
+  return !R.scenes.some((x) => x.capUntil && x.capUntil() > p.start && x.capUntil() - p.start < CAP.hold - 0.05);
 }
 
 /** Each page keeps one height for its whole time: the scene's capY if it is in the band, else the first height in

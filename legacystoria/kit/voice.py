@@ -7,7 +7,7 @@ work/<ep>/vo.json (per line: times, speaker, delivery, pauses, loudness and what
 "voice": {"engine": "zonos"}: a take that loses or changes words is recorded again with another seed (up to TRIES,
 the closest one is kept), pauses after "...", "?", "!" and "।" inside a line are widened, and every voice is levelled
 to the same loudness. "engine": "kokoro" is the old flat voice, kept as the fallback."""
-import argparse, hashlib, json, re
+import argparse, hashlib, json, re, subprocess
 from fractions import Fraction
 
 import numpy as np
@@ -89,6 +89,16 @@ def cap_silences(x: np.ndarray, sr: int, longest: float = MAX_PAUSE) -> np.ndarr
     return x[keep]
 
 
+def stretch(x: np.ndarray, sr: int, speed: float) -> np.ndarray:
+    """Faster or slower at the same pitch (ffmpeg's rubberband)."""
+    if abs(speed - 1.0) < 0.005:
+        return x
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af",
+                          f"rubberband=tempo={speed:.3f}", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(),
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
+
+
 def widen_pauses(x: np.ndarray, sr: int, say: str, path: str, aligner) -> np.ndarray:
     """Make the breaths real: at each mark, silence is added at the quietest point between the two words."""
     marks = pause_marks(say)
@@ -168,15 +178,19 @@ def take_paths(line: dict, perf: P.Perf, takes):
     return takes / f"{line['id']}-{key}.wav", takes / f"{line['id']}-{key}.json"
 
 
-def record_all(jobs: list, takes, redo: set, check: bool, numbers: dict | None) -> dict:
+def record_all(jobs: list, takes, redo: set, check: bool, numbers: dict | None, max_pause: float = MAX_PAUSE) -> dict:
     """The performed takes of all lines: cached ones are kept; new ones are checked together, and a line that lost words
-    is recorded again with another seed (up to TRIES rounds), keeping the closest take."""
+    is recorded again with another seed (up to TRIES rounds), keeping the closest take. A new speed or max_pause only
+    reworks the kept recordings."""
     done, todo = {}, []
     for line, perf in jobs:
         path, meta = take_paths(line, perf, takes)
-        if path.exists() and meta.exists() and line["id"] not in redo:
+        shaped = {"speed": perf.speed, "max_pause": max_pause}
+        info = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
+        if (path.exists() and info and line["id"] not in redo
+                and shaped == {"speed": info.get("speed", 1.0), "max_pause": info.get("max_pause", MAX_PAUSE)}):
             x, sr = sf.read(path, dtype="float32")
-            done[line["id"]] = (x, sr, path, json.loads(meta.read_text(encoding="utf-8")))
+            done[line["id"]] = (x, sr, path, info)
         else:
             n = len(words(line["say"]))
             todo.append({"line": line, "perf": perf, "path": path, "meta": meta, "n": n,
@@ -223,7 +237,8 @@ def record_all(jobs: list, takes, redo: set, check: bool, numbers: dict | None) 
     aligner = None
     for job in todo:
         errors, heard, x, sr, seed = job["best"]
-        line, path = job["line"], job["path"]
+        line, path, speed = job["line"], job["path"], job["perf"].speed
+        x = stretch(cap_silences(x, sr, max_pause), sr, speed)
         if pause_marks(line["say"]):
             if aligner is None:
                 from align import Aligner
@@ -234,6 +249,8 @@ def record_all(jobs: list, takes, redo: set, check: bool, numbers: dict | None) 
         x = level(x, sr)
         sf.write(path, x, sr, subtype="FLOAT")
         info = {"seed": seed, "wer": round(errors / max(1, job["n"]), 3), "heard": heard, "lufs": round(loudness(x, sr), 1)}
+        if speed != 1.0 or max_pause != MAX_PAUSE:
+            info.update(speed=speed, max_pause=max_pause)
         job["meta"].write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
         done[line["id"]] = (x, sr, path, info)
     return done
@@ -277,7 +294,9 @@ def main() -> None:
         for line in ep["lines"]:
             perfs[line["id"]] = P.resolve(ep, line, speaker)
             speaker = perfs[line["id"]].speaker
-        performed = record_all([(l, perfs[l["id"]]) for l in ep["lines"]], takes, redo, not a.no_check, ep.get("numbers"))
+        max_pause = min(MAX_PAUSE, max(0.2, float(ep.get("voice", {}).get("max_pause", MAX_PAUSE))))
+        performed = record_all([(l, perfs[l["id"]]) for l in ep["lines"]], takes, redo, not a.no_check, ep.get("numbers"),
+                               max_pause)
     parts, manifest, t = [np.zeros(int(lead * SR), np.float32)], [], lead
     for i, line in enumerate(ep["lines"]):
         entry: dict = {"id": line["id"]}

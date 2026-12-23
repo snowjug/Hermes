@@ -23,6 +23,8 @@ at the top kept him from watching. The kit now does the following (never edit ki
   `.venv/bin/python kit/voice.py <id> --redo <line>` or reword it (simpler words; clusters like ब्य, दू or names can
   slur). Ideas: `kit/listen.py <id> --try "..." --speaker betaal --delivery hushed`.
 - **Pace**: 2.5-2.95 words/s (soldiers), 2.1-2.6 (stories) over speech; adjust with `"pace"` (per line or top level).
+  Without re-recording: `"voice": {"speed": 1.1}` or per voice `{"speed": {"betaal": 1.23}}`, per line `"speed"`
+  (same pitch, 1.0-1.3), and `"voice": {"max_pause": 0.3}` shortens the silences inside lines.
 - **Mix** (automatic): the melody is kept out of 1-4 kHz while anyone speaks; in 0.8-4 kHz the voice leads the music by
   18 dB (median) / 12 dB (p10); pauses stay 8 dB under the voice. `kit/music_level.py work/<id>` re-measures.
 - **Captions** (automatic): lower-middle (62-72 % of the height), 56-64 px on a soft plate, one or two lines, 3-5 words
