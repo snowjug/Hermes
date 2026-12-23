@@ -1,0 +1,3 @@
+What would you use scrcpy for: answering texts, recording demos, or something else?
+
+scrcpy is free and open source (Apache-2.0) and had 158,913 GitHub stars on 23 Dec 2026. It is Android only, and USB debugging has to be on, so only allow your own computer. Get it only from its official GitHub page: https://github.com/Genymobile/scrcpy

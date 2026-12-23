@@ -1,0 +1,39 @@
+{
+ "fmt": "short",
+ "theme": "sticker",
+ "title": "scrcpy",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_sarah",
+  "speed": 1.04,
+  "lead": 0.15,
+  "line_gap": 0.24,
+  "sentence_gap": 0.26,
+  "tail": 1.6,
+  "master": {
+   "ceiling_dbtp": -8.5
+  },
+  "snap": {"mode": "beat", "min_gap": 0.18, "max_gap": 0.7, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "paper-folk",
+  "bpm": 113,
+  "key": "F major",
+  "seed": 2611,
+  "downbeat_offset": -0.38,
+  "tail": 0.5,
+  "file": "music_raw.wav",
+  "db": -12,
+  "fade_in": 0.01,
+  "fade_out": 0.2,
+  "form": [
+   {"name": "hook", "kind": "drop", "bars": 2, "intensity": 0.8},
+   {"name": "verse", "kind": "drop", "bars": 4, "intensity": 0.7},
+   {"name": "drop", "bars": 2, "intensity": 1.0, "riser": 1},
+   {"name": "drop2", "bars": 4, "intensity": 0.95},
+   {"name": "break", "kind": "drop", "bars": 1, "intensity": 0.6},
+   {"name": "drop2", "bars": 2, "intensity": 1.0, "riser": 1},
+   {"name": "drop", "bars": "rest", "intensity": 0.85}
+  ]
+ }
+}

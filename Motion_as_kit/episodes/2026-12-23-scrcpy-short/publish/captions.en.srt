@@ -1,0 +1,59 @@
+1
+00:00:00,150 --> 00:00:02,410
+Answer texts without picking up your phone.
+
+2
+00:00:02,780 --> 00:00:04,900
+This free tool puts your Android screen
+
+3
+00:00:04,920 --> 00:00:06,400
+in a window on your PC.
+
+4
+00:00:06,520 --> 00:00:08,100
+Type on your real keyboard,
+
+5
+00:00:08,230 --> 00:00:10,750
+drag files over, record the screen.
+
+6
+00:00:10,770 --> 00:00:12,720
+No root, and no app on the phone.
+
+7
+00:00:13,420 --> 00:00:14,520
+It runs on Windows,
+
+8
+00:00:14,540 --> 00:00:15,470
+Mac and Linux.
+
+9
+00:00:16,080 --> 00:00:17,660
+It's called scrcpy,
+
+10
+00:00:17,680 --> 00:00:21,300
+and it has over 158,000 GitHub stars.
+
+11
+00:00:21,390 --> 00:00:23,090
+Turn on USB debugging,
+
+12
+00:00:23,180 --> 00:00:25,240
+get it from its official GitHub page,
+
+13
+00:00:25,360 --> 00:00:26,610
+plug in, and run it.
+
+14
+00:00:27,220 --> 00:00:28,900
+The catch: Android only.
+
+15
+00:00:29,350 --> 00:00:30,690
+What would you use it for?

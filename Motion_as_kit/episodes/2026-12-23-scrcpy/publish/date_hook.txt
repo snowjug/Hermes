@@ -1,0 +1,1 @@
+news: scrcpy 5.2 released on 22 Dec 2026

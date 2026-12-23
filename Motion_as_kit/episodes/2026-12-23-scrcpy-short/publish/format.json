@@ -1,0 +1,67 @@
+{
+ "format": "walkthrough",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.0,
+   "text": "ANSWER TEXTS FROM YOUR PC, then PHONE STAYS PUT typed on at 1.0 s"
+  },
+  "proof": {
+   "at": 17.7,
+   "licence": "Apache-2.0",
+   "stars": "158k"
+  },
+  "intuition": {
+   "at": 12.4,
+   "what": "the phone's screen streams as video frames into a window on the PC, then a click travels back to the phone, where a temporary helper runs"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What would you use it for?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-23T20:40:12Z",
+   "file": "out/final.mp4",
+   "size_bytes": 18653704,
+   "duration_s": 32.13,
+   "cuts": 16,
+   "cut_times": [
+    2.45,
+    5.1,
+    6.55,
+    8.3,
+    9.6,
+    10.65,
+    12.55,
+    13.8,
+    16.85,
+    20.45,
+    21.3,
+    23.1,
+    25.25,
+    26.35,
+    27.3,
+    30.35
+   ],
+   "max_gap_s": 2.4,
+   "longest_gap": [
+    17.85,
+    20.25
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "title": "scrcpy: Answer Android Texts Without Touching Your Phone",
+ "notes": "Short of the scrcpy pair, its own idea: answer texts from the PC without picking up the phone. Facts: daily/runs/r20261223-1400-1/FACTS.md. L1-L2 mirroring + keyboard/mouse control (F2, F3); L3 type, drag files (F21), record (F20); L4 no root, no app (F3); L5 name, 158k stars 23 Dec (F9), Apache-2.0 on screen (F7); L6 USB debugging (F15), official GitHub only (F33), plug in and run (F17 prompt on screen, F39); L7 catch Android only (F34). Loop: the closing question is answered by the first line. 'say' splits and 'pause_after' give each on-screen phase reading time.",
+ "lines": [
+  {"text": "Answer texts without picking up your phone.", "say": ["Answer texts without picking up your phone."], "pause_after": 0.3},
+  {"text": "This free tool puts your Android screen in a window on your PC.", "say": ["This free tool puts your Android screen in a window on your PC."]},
+  {"text": "Type on your real keyboard, drag files over, record the screen.", "say": ["Type on your real keyboard.", "Drag files over.", "Record the screen."]},
+  {"text": "No root, and no app on the phone.", "say": ["No root, and no app on the phone."], "pause_after": 0.5},
+  {"text": "It runs on Windows, Mac and Linux.", "say": ["It runs on Windows, Mac and Linux."]},
+  {"text": "It's called scrcpy, and it has over 158,000 GitHub stars.", "say": ["It's called screen copy,", "and it has over one hundred and fifty-eight thousand GitHub stars."]},
+  {"text": "Turn on USB debugging, get it from its official GitHub page, plug in, and run it.", "say": ["Turn on U S B debugging.", "Get it from its official GitHub page.", "Plug in, and run it."], "pause_after": 0.6},
+  {"text": "The catch: Android only.", "say": ["The catch: Android only."], "pause_after": 0.55},
+  {"text": "What would you use it for?", "say": ["What would you use it for?"]}
+ ],
+ "spoken": {
+  "scrcpy,": ["SCREEN", "COPY"],
+  "158,000": ["ONE", "HUNDRED", "AND", "FIFTY", "EIGHT", "THOUSAND"],
+  "GitHub": ["GIT", "HUB"],
+  "USB": ["U", "S", "B"],
+  "PC.": ["P", "C"]
+ },
+ "fix": {
+  "screencopy": "screen copy",
+  "scrcpy": "screen copy",
+  "158,000": "one hundred and fifty-eight thousand",
+  "usb": "u s b",
+  "route": "root"
+ }
+}

@@ -1,0 +1,3 @@
+What would you try first with your phone on your computer screen: typing messages, dragging files across, or the second virtual screen?
+
+Facts as of 23 December 2026: scrcpy 5.2 (released 22 December), Apache-2.0, over 158,000 stars on GitHub. It needs Android 5.0 or newer (second virtual screen Android 10+, audio 11+, camera mirroring 12+). Xiaomi and some other phones also need "USB debugging (Security settings)" and a reboot before mouse and keyboard work. Download it only from https://github.com/Genymobile/scrcpy (the project warns about fake sites). Turn USB debugging off again when you do not need it, and only accept the prompt on your own computer.

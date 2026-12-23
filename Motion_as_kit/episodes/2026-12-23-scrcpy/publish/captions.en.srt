@@ -1,0 +1,143 @@
+1
+00:00:00,200 --> 00:00:01,840
+This is your Android phone,
+
+2
+00:00:01,860 --> 00:00:03,550
+in a window on your computer.
+
+3
+00:00:03,700 --> 00:00:04,760
+Click it with your mouse,
+
+4
+00:00:04,780 --> 00:00:05,860
+type on your keyboard,
+
+5
+00:00:05,880 --> 00:00:07,180
+and the phone obeys.
+
+6
+00:00:07,200 --> 00:00:09,030
+It's called scrcpy.
+
+7
+00:00:09,070 --> 00:00:11,910
+It's free, with no app to install on the phone.
+
+8
+00:00:12,200 --> 00:00:14,200
+It can even open an app on a second,
+
+9
+00:00:14,220 --> 00:00:17,220
+virtual screen, separate from the one on your phone.
+
+10
+00:00:17,700 --> 00:00:19,380
+Drag a file onto the window,
+
+11
+00:00:19,400 --> 00:00:21,700
+and it lands in your phone's Download folder.
+
+12
+00:00:22,200 --> 00:00:24,920
+Add one option, and it records the screen to a video
+
+13
+00:00:24,940 --> 00:00:26,270
+file on your PC.
+
+14
+00:00:26,700 --> 00:00:28,420
+Or mirror the phone's camera,
+
+15
+00:00:28,440 --> 00:00:30,180
+and watch it live on your monitor.
+
+16
+00:00:30,200 --> 00:00:32,340
+Setting it up takes three steps.
+
+17
+00:00:32,700 --> 00:00:34,880
+One: tap Build number seven times,
+
+18
+00:00:34,900 --> 00:00:36,660
+then turn on USB debugging.
+
+19
+00:00:37,200 --> 00:00:39,840
+Two: get it from the official GitHub page.
+
+20
+00:00:39,880 --> 00:00:43,100
+The project warns that fake sites use its name.
+
+21
+00:00:43,210 --> 00:00:44,460
+Three: plug in the cable,
+
+22
+00:00:44,480 --> 00:00:46,560
+run it, and tap allow on your phone.
+
+23
+00:00:46,700 --> 00:00:48,210
+Want it wireless?
+
+24
+00:00:48,250 --> 00:00:50,340
+One more command moves it to Wi-Fi,
+
+25
+00:00:50,620 --> 00:00:51,780
+on the same network.
+
+26
+00:00:52,180 --> 00:00:55,240
+The trick: a tiny helper on the phone streams its screen
+
+27
+00:00:55,260 --> 00:00:57,730
+as video, and your clicks travel back.
+
+28
+00:00:58,160 --> 00:01:01,700
+The project lists 35 to 70 milliseconds of delay,
+
+29
+00:01:01,750 --> 00:01:04,390
+and up to 120 frames a second.
+
+30
+00:01:04,700 --> 00:01:07,590
+Version 5.2 landed in December,
+
+31
+00:01:07,640 --> 00:01:11,370
+and it has over 158,000 GitHub stars.
+
+32
+00:01:11,700 --> 00:01:13,620
+The catch: Android only.
+
+33
+00:01:13,780 --> 00:01:16,230
+USB debugging is a powerful switch,
+
+34
+00:01:16,290 --> 00:01:18,500
+so allow only computers you trust.
+
+35
+00:01:18,610 --> 00:01:20,620
+And you mostly type commands.
+
+36
+00:01:20,700 --> 00:01:23,220
+Subscribe for a new tool every day.

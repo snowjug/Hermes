@@ -1,0 +1,49 @@
+{
+ "title": "scrcpy: Control Your Android Phone From PC or Mac (Free, No Root)",
+ "notes": "WALKTHROUGH, video. Facts checked Wed 23 Dec 2026: daily/runs/r20261223-1400-1/FACTS.md F1-F37 (README + docs at the v5.2 tag, release v5.2 of 22 Dec, developer.android.com). Hook options: (1, picked) 'This is your Android phone, in a window on your computer.' = the whole promise as a picture at frame 0; (2) 'Your phone is hiding a second screen. Your computer.'; (3) 'Answer texts without ever picking up your phone.' (given to the Short). Claims: L2 keyboard+mouse control (F2); L3 free, no app (F3, F5, F7); L4 virtual display separate from the device display (F23); L5 drag and drop pushes to /sdcard/Download (F21); L6 --record to file (F20); L7 camera mirroring, Android 12+ on screen (F26); L9 Developer options + USB debugging (F18, F15); L10 official GitHub only, fake sites (F33); L11 RSA prompt (F17); L12 --tcpip same network (F19); L13 server streams video, input events go back (F35-F37); L14 the README's 35-70 ms and 30-120 fps (F6); L15 v5.2 22 Dec (F10), 158k stars (F9); L16 Android only (F34), USB debugging (F15, F17), typed commands (F32).",
+ "lines": [
+  {"text": "This is your Android phone, in a window on your computer.", "say": ["This is your Android phone, in a window on your computer."]},
+  {"text": "Click it with your mouse, type on your keyboard, and the phone obeys.", "say": ["Click it with your mouse, type on your keyboard, and the phone obeys."]},
+  {"text": "It's called scrcpy. It's free, with no app to install on the phone.", "say": ["It's called screen copy.", "It's free, with no app to install on the phone."]},
+  {"text": "It can even open an app on a second, virtual screen, separate from the one on your phone.", "say": ["It can even open an app on a second, virtual screen, separate from the one on your phone."]},
+  {"text": "Drag a file onto the window, and it lands in your phone's Download folder.", "say": ["Drag a file onto the window, and it lands in your phone's Download folder."]},
+  {"text": "Add one option, and it records the screen to a video file on your PC.", "say": ["Add one option, and it records the screen to a video file on your PC."]},
+  {"text": "Or mirror the phone's camera, and watch it live on your monitor.", "say": ["Or mirror the phone's camera, and watch it live on your monitor."]},
+  {"text": "Setting it up takes three steps.", "say": ["Setting it up takes three steps."]},
+  {"text": "One: tap Build number seven times, then turn on USB debugging.", "say": ["One: tap Build number seven times, then turn on U S B debugging."]},
+  {"text": "Two: get it from the official GitHub page. The project warns that fake sites use its name.", "say": ["Two: get it from the official GitHub page.", "The project warns that fake sites use its name."]},
+  {"text": "Three: plug in the cable, run it, and tap allow on your phone.", "say": ["Three: plug in the cable, run it, and tap allow on your phone."]},
+  {"text": "Want it wireless? One more command moves it to Wi-Fi, on the same network.", "say": ["Want it wireless?", "One more command moves it to Wi-Fi, on the same network."]},
+  {"text": "The trick: a tiny helper on the phone streams its screen as video, and your clicks travel back.", "say": ["The trick: a tiny helper on the phone streams its screen as video,", "and your clicks travel back."]},
+  {"text": "The project lists 35 to 70 milliseconds of delay, and up to 120 frames a second.", "say": ["The project lists thirty-five to seventy milliseconds of delay, and up to one hundred and twenty frames a second."]},
+  {"text": "Version 5.2 landed in December, and it has over 158,000 GitHub stars.", "say": ["Version five point two landed in December,", "and it has over one hundred and fifty-eight thousand GitHub stars."]},
+  {"text": "The catch: Android only. USB debugging is a powerful switch, so allow only computers you trust. And you mostly type commands.", "say": ["The catch: Android only.", "U S B debugging is a powerful switch, so allow only computers you trust.", "And you mostly type commands."]},
+  {"text": "Subscribe for a new tool every day.", "say": ["Subscribe for a new tool every day."]}
+ ],
+ "spoken": {
+  "scrcpy.": ["SCREEN", "COPY"],
+  "USB": ["U", "S", "B"],
+  "GitHub": ["GIT", "HUB"],
+  "GitHub.": ["GIT", "HUB"],
+  "Wi-Fi,": ["WI", "FI"],
+  "35": ["THIRTY", "FIVE"],
+  "70": ["SEVENTY"],
+  "120": ["ONE", "HUNDRED", "AND", "TWENTY"],
+  "5.2": ["FIVE", "POINT", "TWO"],
+  "22nd,": ["TWENTY", "SECOND"],
+  "158,000": ["ONE", "HUNDRED", "AND", "FIFTY", "EIGHT", "THOUSAND"],
+  "PC": ["P", "C"],
+  "PC.": ["P", "C"]
+ },
+ "fix": {
+  "screencopy": "screen copy",
+  "scrcpy": "screen copy",
+  "158,000": "one hundred and fifty-eight thousand",
+  "5.2": "five point two",
+  "35": "thirty-five",
+  "70": "seventy",
+  "120": "one hundred and twenty",
+  "22nd": "twenty-second",
+  "usb": "u s b"
+ }
+}
