@@ -425,8 +425,15 @@ def main():
     j = json.loads(meas[meas.rindex("{"): meas.rindex("}") + 1])
     af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:"
           f"measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-af", af, "-ar", str(SR), str(EP / "out" / "mix.wav")], check=True)
-    print(f"input {j['input_i']} LUFS -> -14 LUFS; wrote out/mix.wav")
+    second = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", str(out), "-af", af + ":print_format=summary", "-ar", str(SR), str(EP / "out" / "mix.wav")],
+                            capture_output=True, text=True, check=True).stderr
+    mode = re.search(r"Normalization Type:\s*(\w+)", second)
+    sound_report["loudnorm"] = mode.group(1).lower() if mode else "unknown"
+    (EP / "out" / "sound_report.json").write_text(json.dumps(sound_report, indent=1), encoding="utf-8")
+    if sound_report["loudnorm"] == "dynamic":
+        print("WARNING: loudnorm fell back to DYNAMIC mode (a peak too high for a plain gain): it compresses the mix and can swell the quiet parts; "
+              "turn down the loudest hit or lower voice.master.ceiling (MISTAKES M64)")
+    print(f"input {j['input_i']} LUFS -> -14 LUFS ({sound_report['loudnorm']}); wrote out/mix.wav")
     return 0
 
 

@@ -174,8 +174,8 @@ def mixdown(P: Piece, fx: dict, target: float = -14.0, carve=None, windows=None,
     mix = L.sat(mix / (np.abs(mix).max() + 1e-9) * 0.9, fx["sat"]) * 0.9  # soft clip
     if fx["lp"]:  # also keeps near-Nyquist content (aliasing of crushed pulses) from creating inter-sample peaks
         mix = L.lp(mix, fx["lp"], 4 if fx["lp"] >= 14000 else 2)
-    if windows and dip_db:  # the voice pocket: a dynamic dip around 3 kHz on the music, only while the voice speaks
-        mix = SP.voice_dip(mix, SP.voice_mask(windows, n), dip_db)
+    if windows and dip_db:  # the voice pocket: a dynamic dip around 3 kHz on the music while the voice speaks, held through short gaps like the duck (MISTAKES M69)
+        mix = SP.voice_dip(mix, SP.voice_mask(music_policy.merge(windows), n), dip_db)
     # a clean end: the button rings out and the last samples are exactly zero; an 8 ms fade-in at the start (applied before the limiter, so the
     # loudness and true-peak measurements see the file as it will be written)
     fo = float(np.clip(P.tail * 0.35, 0.25, 0.8))

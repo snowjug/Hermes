@@ -1,6 +1,7 @@
 """Sanity checks on a rendered video before it goes out.
 
 - every 0.5 s: a frame must not be the engine's error fill (dark red) or flat black;
+- every frame: no run of 3 or more flat mid-grey frames (a flash that washed the picture out);
 - the audio and video streams must have the same length (within 0.1 s);
 - writes a contact sheet (out/check_sheet.png) to look at.
 
@@ -18,6 +19,23 @@ def probe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration,width,height,r_frame_rate",
                           "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
     return json.loads(out)["streams"]
+
+
+def washed_frames(path, fps):
+    """runs of 3 or more flat mid-grey frames: a post flash that ate the picture (MISTAKES M67). Black, a white flash and a dark sky are not mid-grey."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf", "scale=96:54", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.uint8).reshape(-1, 96 * 54).astype(np.float32)
+    bad = (x.std(axis=1) < 6) & (x.mean(axis=1) > 45) & (x.mean(axis=1) < 210)
+    out, i, n = [], 0, len(bad)
+    while i < n:
+        j = i
+        while bad[i] and j + 1 < n and bad[j + 1]:
+            j += 1
+        if bad[i] and j - i + 1 >= 3 and i >= fps and j < n - fps:
+            out.append(f"t={i / fps:.2f}s: {j - i + 1} flat grey frames (a washed-out picture)")
+        i = j + 1
+    return out
 
 
 def main():
@@ -40,6 +58,9 @@ def main():
             problems.append(f"t={i / 2:.1f}s looks like the error fill (red {red_px:.0%})")
         if max(r, g, b) < 3 and 0 < i < len(frames) - 1:
             problems.append(f"t={i / 2:.1f}s is black")
+    rate = next((s.get("r_frame_rate") for s in streams if s.get("codec_type") == "video"), None) or "30/1"
+    num, den = (int(v) for v in rate.split("/"))
+    problems += washed_frames(path, round(num / den))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf", "fps=1/3,scale=480:-1,tile=6x5", "-frames:v", "1",
                     str(ROOT / "out" / "check_sheet.png")], check=True)
     print(f"{len(frames)} frames checked; sheet: out/check_sheet.png")
