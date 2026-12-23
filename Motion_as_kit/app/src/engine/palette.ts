@@ -262,6 +262,16 @@ const THEMES = {
     ink: '#121110', ink2: '#1F1C19', graphite: '#57514A', ash: '#A09A90', bone: '#F3EEE2',
     signal: '#FF4B1F', ember: '#FFB28C', blood: '#B12A0C', acid: '#FFD21A', halation: [1.0, 0.45, 0.16],
   },
+  // nightshift: a dark night office with a wall of eight lit monitors: deep night navy, cool white type, coral agent cursor, mint for verified
+  nightshift: {
+    ink: '#090B14', ink2: '#121628', graphite: '#3B425C', ash: '#98A0BA', bone: '#EDF0F7',
+    signal: '#FF6F61', ember: '#FFB3A8', blood: '#A3333F', acid: '#6EF0C8', halation: [1.0, 0.42, 0.34],
+  },
+  // replay: a sports video-referee replay: broadcast navy, ruling yellow, a red card stamp and cyan offside check lines
+  replay: {
+    ink: '#07101F', ink2: '#0F1B33', graphite: '#31466B', ash: '#8FA3C4', bone: '#F4F6FA',
+    signal: '#FFE14D', ember: '#FFF2A6', blood: '#E3342F', acid: '#27D3F5', halation: [1.0, 0.8, 0.25],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
