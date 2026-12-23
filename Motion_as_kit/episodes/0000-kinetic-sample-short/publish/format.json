@@ -1,0 +1,9 @@
+{
+ "short_craft": {
+  "hook": {"kind": "typed_headline", "at": 0.1, "text": "How do you send a file to your laptop with no internet?"},
+  "proof": {"at": 18.0, "licence": "Apache-2.0", "stars": "105k"},
+  "intuition": {"at": 10.2, "what": "the file flies from the phone straight to the laptop over the local network"},
+  "captions": {"keyword_pills": true},
+  "cta": {"kind": "question", "text": "So what would you send first?"}
+ }
+}

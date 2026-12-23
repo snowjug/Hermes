@@ -458,6 +458,8 @@ flowchart LR
 | A search-volume score alone does not predict reach | vidIQ scored three published names 84, 74 and 71; they got 248, 9.0K and 110 impressions | `HYPOTHESIS` |
 | The tool's exact name goes first in the title | DeskDive's top search term is its own name (59.9 % of search views) | `HYPOTHESIS`, and enforced by the lint |
 
+**Latest study, 23 December 2026:** [Hooks and style: what two reels taught us](docs/learnings/2026-12-23-hooks-and-style.md): an open-loop script rule with a checker, a hook score check and a new kinetic Short style.
+
 <details>
 <summary><b>Mistakes the factory has already turned into guards</b></summary>
 

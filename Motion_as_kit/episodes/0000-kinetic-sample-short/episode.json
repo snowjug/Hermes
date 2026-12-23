@@ -1,0 +1,35 @@
+{
+ "fmt": "short",
+ "theme": "workbench",
+ "title": "Kinetic style sample (LocalSend)",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_puck",
+  "speed": 1.1,
+  "lead": 0.12,
+  "line_gap": 0.2,
+  "sentence_gap": 0.18,
+  "tail": 1.5,
+  "master": {"ceiling_dbtp": -8.5},
+  "snap": {"mode": "beat", "min_gap": 0.14, "max_gap": 0.6, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "mission-control",
+  "bpm": 128,
+  "key": "A dorian",
+  "seed": 2312,
+  "downbeat_offset": 0.12,
+  "tail": 0.5,
+  "file": "music_raw.wav",
+  "db": -12,
+  "fade_in": 0.01,
+  "fade_out": 0.25,
+  "form": [
+   {"name": "hook", "kind": "drop", "bars": 2, "intensity": 0.8},
+   {"name": "verse", "kind": "drop", "bars": 4, "intensity": 0.7},
+   {"name": "drop", "bars": 4, "intensity": 0.95},
+   {"name": "break", "kind": "drop", "bars": 1, "intensity": 0.6},
+   {"name": "drop", "bars": "rest", "intensity": 0.85}
+  ]
+ }
+}

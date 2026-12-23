@@ -1,0 +1,24 @@
+{
+ "title": "Kinetic style sample: LocalSend (NOT for upload)",
+ "notes": "Sample for the kinetic style (Motion_as_kit/KINETIC.md), not a channel upload. Facts checked Wed 23 Dec 2026 on github.com/localsend/localsend: free and open-source app that shares files with nearby devices over the local network without an internet connection or third-party servers (README About); REST API over HTTPS with a certificate made on each device (README How It Works); Windows, macOS, Linux, Android, iOS (README Download); licence Apache-2.0 and 105,785 stars (GitHub API). The catch (same network) follows from 'nearby devices over your local network'. Lines carry 'closes'/'opens' for the loop rule (analysis/loopcheck.py).",
+ "lines": [
+  {"text": "How do you send a file to your laptop with no internet?", "say": ["How do you send a file to your laptop, with no internet?"], "closes": [], "opens": ["how"]},
+  {"text": "You only need your Wi-Fi and one free app.", "say": ["You only need your wifi, and one free app."], "closes": ["how~"], "opens": ["which app"]},
+  {"text": "It's called LocalSend.", "say": ["It's called Local Send."], "closes": ["which app"], "opens": ["what does it do"]},
+  {"text": "Your phone and laptop find each other on the network,", "say": ["Your phone and laptop find each other on the network."], "closes": ["what does it do"], "opens": ["and then"]},
+  {"text": "Then the file goes straight across. No cloud.", "say": ["Then the file goes straight across.", "No cloud."], "closes": ["and then"], "opens": ["is it safe"]},
+  {"text": "It's encrypted with HTTPS.", "say": ["It's encrypted, with H T T P S."], "closes": ["is it safe"], "opens": ["which devices"]},
+  {"text": "Windows, Mac, Linux, Android and iPhone.", "say": ["Windows, Mac, Linux, Android, and iPhone."], "closes": ["which devices"], "opens": ["what does it cost"]},
+  {"text": "It's free and open source, with over 100,000 GitHub stars.", "say": ["It's free and open source, with over a hundred thousand GitHub stars."], "closes": ["what does it cost"], "opens": ["the catch"]},
+  {"text": "The catch: both devices need the same network.", "say": ["The catch? Both devices need the same network."], "closes": ["the catch", "how"], "opens": [], "pause_after": 0.3},
+  {"text": "So what would you send first?", "say": ["So what would you send first?"], "closes": [], "opens": ["cta"]}
+ ],
+ "spoken": {
+  "Wi-Fi": ["WIFI"],
+  "LocalSend.": ["LOCAL", "SEND"],
+  "HTTPS.": ["H", "T", "T", "P", "S"],
+  "100,000": ["A", "HUNDRED", "THOUSAND"],
+  "GitHub": ["GIT", "HUB"]
+ },
+ "fix": {"local send": "localsend", "wi fi": "wifi", "h t t p s": "https", "100,000": "a hundred thousand"}
+}

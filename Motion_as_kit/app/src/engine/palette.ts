@@ -282,6 +282,11 @@ const THEMES = {
     ink: '#141019', ink2: '#2A2233', graphite: '#4A4257', ash: '#A79FB3', bone: '#FFF8F0',
     signal: '#FF3D81', ember: '#FF9F1C', blood: '#E4002B', acid: '#B7F500', halation: [1.0, 0.7, 0.8],
   },
+  // workbench: a night workbench: deep ink navy with a drifting dot grid, warm bone type, amber hex-nut helper and marker captions, mint for what arrives
+  workbench: {
+    ink: '#0D1122', ink2: '#181E36', graphite: '#3B4468', ash: '#8C94B4', bone: '#F5F2EA',
+    signal: '#FFB020', ember: '#FFD98A', blood: '#E8590C', acid: '#36E2A6', halation: [1.0, 0.62, 0.2],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
