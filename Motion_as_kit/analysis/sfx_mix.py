@@ -391,7 +391,7 @@ def main():
         g = 10 ** ((vo_db + mus.get("db", -17) - m_db) / 20)
         fi, fo = int(mus.get("fade_in", 0.6) * SR), int(mus.get("fade_out", 1.8) * SR)
         ramp = np.ones(n, np.float32); ramp[:fi] = np.linspace(0, 1, fi); ramp[n - fo:] = np.linspace(1, 0, fo)
-        # RUNBOOK section 18 (S9-S12): music >= 20 dB under the voice while it speaks, >= 10 dB in pauses, one smooth duck per stretch of speech (analysis/music_policy.py; it replaces episode.json's "duck")
+        # RUNBOOK section 18 (S9-S12): music about 15 dB under the voice while it speaks, about 9 dB in pauses, one smooth duck per stretch of speech (analysis/music_policy.py; it replaces episode.json's "duck")
         music_stem, music_info = music_policy.apply(vo, m * (g * ramp)[None, :], SR)
         mix = mix + music_stem
         print(f"music {mus['file']}: {m_db:.1f} dB RMS, gain {20*np.log10(g):.1f} dB; policy: {music_info}")

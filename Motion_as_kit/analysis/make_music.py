@@ -159,7 +159,7 @@ def mixdown(P: Piece, fx: dict, target: float = -14.0, carve=None, windows=None,
     arc = arc_curve(P, **fx["arc"]) * breath_curve(P, *fx["breath"])  # the shape of the piece: quiet intro, rising build, breath, full drop, dip in the break, easing outro
     for k in ("drums", "bass", "harmony", "lead"):
         st[k] *= arc
-    if windows:  # RUNBOOK section 18, S11 (owner, 22 Dec): no lead under the voice; it plays in the intro, the pauses and the outro only
+    if windows:  # RUNBOOK section 18, S11: no sharp lead under the voice, so the lead stem plays in the intro, the pauses and the outro only
         st["lead"] *= 1 - music_policy.duck_curve(n, SR, music_policy.merge(windows))
     mix = sum(st.values())
     mix *= 0.7 / (np.abs(mix).max() + 1e-9)
