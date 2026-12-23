@@ -178,6 +178,14 @@ class RetroFileTests(Base):
         self.assertIn("a trending tool beats an evergreen one", text)  # a HIT in the breaking lane
         self.assertIn("relates to PLAYBOOK TOP-1", text)
 
+    def test_a_blended_voice_is_named_by_its_parts(self):
+        self.world()
+        ep = self.kit / "episodes/2026-12-15-rattle/episode.json"
+        data = json.loads(ep.read_text())
+        data["voice"] = {"engine": "kokoro", "blend": {"am_fenrir": 0.5, "am_puck": 0.5}, "speed": 1.05}
+        ep.write_text(json.dumps(data))
+        self.assertIn("| voice | kokoro am_fenrir+am_puck, speed 1.05 |", self.retro_text())
+
     def test_what_nobody_recorded_says_so_and_is_never_guessed(self):
         self.store(*self.videos([100, 120, 140], [2.0, 2.5, 3.0]), rec("BARE", "video", 5, 400, ctr=4.0, impressions=9000, name="Bare", title="Bare: something without any claim or episode folder"))
         text = self.retro_text("BARE")

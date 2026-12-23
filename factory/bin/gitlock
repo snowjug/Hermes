@@ -3,7 +3,8 @@
 every call takes `flock ~/hermes-run/.git.lock`, nothing is ever pushed, the branch is never switched.
 
   gitlock commit -m "message" -- path [path ...]   stage ONLY those paths and commit ONLY them (other builders' staged files stay out);
-                                                  adds the Co-authored-by trailer (and Run-Id: $PAIR_RUNID, and the lines of $GITLOCK_TRAILERS); refuses media, out/, work/ and files > 3 MB
+                                                  adds the Co-authored-by trailer (and Run-Id: $PAIR_RUNID, the lines of $GITLOCK_TRAILERS, and Copilot-Session:
+                                                  $COPILOT_AGENT_SESSION_ID when those give none); refuses media, out/, work/ and files > 3 MB
   gitlock status | diff | log | show | ls-files | rev-parse | check-ignore | blame | grep | cat-file | branch (list only)   read-only passthrough
 Anything else (push, checkout, switch, reset, clean, stash, rebase, merge, restore, rm, remote, config ...) is refused.
 """
@@ -80,6 +81,9 @@ def commit(argv):
     if run:
         body += f"Run-Id: {run}\n"
     extra = os.environ.get("GITLOCK_TRAILERS", "").strip()  # more trailer lines for the same block (the producer's "Copilot-Session: <id>")
+    session = os.environ.get("COPILOT_AGENT_SESSION_ID", "").strip()  # an agent's own session, when the caller gave none (MISTAKES M71)
+    if session and "Copilot-Session:" not in extra:
+        extra = f"{extra}\nCopilot-Session: {session}".strip()
     if extra:
         body += extra + "\n"
     body += TRAILER + "\n"

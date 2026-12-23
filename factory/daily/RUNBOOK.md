@@ -266,10 +266,10 @@ REPLACING A SCHEDULED UPLOAD (main agent only, `bin/sound_replace.py`, journal d
 - P1: every word-cue / `take()` key in a plate is unique, and `take()` throws on a duplicate (a silent overwrite hid a title card).
 - P2: after any move or global transform, view stills at the entry, hold and exit times of every label and fixed overlay; size stamp and pill boxes from `measureText`, never by eye.
 - P3: a card's visibility is ONE expression per state (hidden until the next card drops); check sequentially rendered stills at every switch.
-- P4: fast 2D moves and counters ease once, every fast move window is listed in `fastAt` (more samples), counters read a frame-snapped clock; check moving frames with `stills --samples` BEFORE queueing.
+- P4: fast 2D moves and counters ease once, every fast move window is listed in `fastAt` (more samples), counters read a frame-snapped clock; check moving frames with `stills --samples` BEFORE queueing. A full-frame push or whip needs samples >= pixels moved per frame / 6 (a 1920 px push over 0.6 s: 16 or more; at 8-10 samples it renders as ghost copies, three times now: M35, M49, M65).
 - P5: payoff labels stay readable for words/3.3 + 0.4 s; no wipe through black, no payoff text entering from alpha 0, no card clipped while it slides.
 - P6: measure the seconds per frame on the first plate stills; above about 4 s/frame optimise (shadows, shaders, a calm-frame cache) before you plan the render.
-- P7: no star count or other dated number in a persistent badge (numbers sit on a proof card with their date); every step count, feature limit, model name and quote comes from FACTS.md word for word.
+- P7: no star count or other dated number in a persistent badge (numbers sit on a proof card with their date); every step count, feature limit, model name and quote comes from FACTS.md word for word, and so does every number on screen (a price, a bill, a counter): an unknown amount shows as `??`, never as made-up or rolling digits.
 - P8: thumbnails keep key text out of the bottom-right corner (YouTube's duration badge covers it).
 - P9: captions: pass the plan arrays of script.json to each plate and read the SRT before the mux.
 - P10: after every mix read `dropped` in out/sound_report.json and stagger accents by 0.36 s or more (a riser and a signature chime vanished).
@@ -278,3 +278,7 @@ REPLACING A SCHEDULED UPLOAD (main agent only, `bin/sound_replace.py`, journal d
 - P13: never run a check in the same tool block as the edit it checks; only the create and edit tools write files, scratch files too (no `sed -i`, `tee` or scripts).
 - P14: render review stills to NEW file names every time (the image viewer can show a cached picture for a reused path); settle a doubtful pixel numerically.
 - P15: every video keeps BOTH subscribe cards (`@kit/_subscribe`: the small one mid-way and the end card); answer a critic about the mid-way card by resizing or moving it, never by removing it.
+- P16: an effect hits on its LANDING frame (the impact, not the start of the move); the end card's music does not collapse; a `dynamic` loudnorm in out/sound_report.json means a peak is too high: fix it.
+- P17: a typed headline reveals whole words when a partial word could read as another one ("BUTT" on the way to "BUTTON").
+- P18: queue the first full render only after every critics1 report is in and its changes are made (a queued render has to be cancelled otherwise).
+- P19: a claim about how a tool works is checked against its code or README, not a blog or an announcement, and its limit is said on screen.

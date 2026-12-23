@@ -404,6 +404,23 @@ print(rms(plain, 6.0, 7.6), rms(muted, 6.0, 7.6), rms(muted, 5.0, 5.7) / rms(pla
         for ratio in (before, after):  # before and after the voice the lead plays as it did (only the master gain differs)
             self.assertTrue(0.7 < ratio < 1.5, ratio)
 
+    def test_the_voice_dip_holds_through_a_short_gap_between_two_sentences(self):
+        script = f"""
+import importlib.util, sys
+sys.path.insert(0, {str(ANALYSIS)!r})
+spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+masks = []
+M.SP.voice_dip = lambda mix, mask, depth: (masks.append(mask), mix)[1]
+M.render("chiptune-arcade", 8.0, voice_windows=[(1.0, 2.0), (2.4, 3.4)], voice_dip_db=3.0, seed=5)
+print(float(masks[0][int(2.3 * 48000)]), float(masks[0][int(5.0 * 48000)]))
+"""
+        r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        gap, after = map(float, r.stdout.split()[-2:])
+        self.assertGreater(gap, 0.9)  # MISTAKES M69: the dip opened in every gap and the music swelled
+        self.assertLess(after, 0.1)
+
 
 class CueHelperTests(unittest.TestCase):
     def sheet(self):
@@ -560,7 +577,9 @@ class MixEndToEndTests(unittest.TestCase):
             f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
         (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav", "db": -6, "duck": 6}}), encoding="utf-8")
         self.mix(ep)
-        info = json.loads((ep / "out/sound_report.json").read_text())["music"]
+        report = json.loads((ep / "out/sound_report.json").read_text())
+        self.assertIn(report["loudnorm"], ("linear", "dynamic"))  # MISTAKES M64: a silent fallback to dynamic mode is now written down
+        info = report["music"]
         self.assertTrue(13 <= info["median"] <= 18 and info["p10"] >= 8 and (info["pause"] is None or 7 <= info["pause"] <= 12), info)
         rc, rows, out = self.qa(ep)
         self.assertEqual(rows.get("voice>music"), "PASS", out)

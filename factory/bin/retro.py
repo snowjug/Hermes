@@ -364,6 +364,7 @@ def gather(rec, claims):
     else:
         hook, hook_kind = NOT_RECORDED, None
     voice = episode.get("voice") or {}
+    speaker = voice.get("voice") or "+".join(voice.get("blend") or {}) or "?"  # a blended Kokoro voice has no single name
     music = episode.get("music") or {}
     dur = gates.get("duration_v")
     duration = f"{dur:.1f} s ({int(dur // 60)}:{int(dur % 60):02d})" if isinstance(dur, (int, float)) else (rec.get("duration") or NOT_RECORDED)
@@ -379,7 +380,7 @@ def gather(rec, claims):
         ("title length", f"{len(title)} characters" if title else NOT_RECORDED),
         ("thumbnail text", thumb or ("a Short has no custom thumbnail" if kind == "short" else f"{NOT_RECORDED} (publish/thumb_text.txt)")),
         ("look / theme", episode.get("theme") or episode.get("look") or NOT_RECORDED),
-        ("voice", f"{voice.get('engine', '?')} {voice.get('voice', '?')}, speed {voice.get('speed', '?')}" if voice else NOT_RECORDED),
+        ("voice", f"{voice.get('engine', '?')} {speaker}, speed {voice.get('speed', '?')}" if voice else NOT_RECORDED),
         ("music", f"{music.get('mood', '?')}, {music.get('bpm', '?')} bpm, {music.get('key', '?')}" if music else NOT_RECORDED),
         ("duration", duration),
         ("hook", hook),

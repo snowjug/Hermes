@@ -5,6 +5,7 @@ from pathlib import Path
 HOME = Path.home() / "hermes-run"
 VENV_PY = HOME / "venv-media/bin/python"
 GATE_REPORT = Path(os.environ.get("DAILY_TEST_GATE_REPORT") or HOME / "bin/gate_report.py")
+CHECK_VIDEO = Path(os.environ.get("DAILY_TEST_CHECK_VIDEO") or HOME / "Hermes/Motion_as_kit/analysis/check_video.py")
 
 
 @unittest.skipUnless(VENV_PY.exists() and shutil.which("ffmpeg"), "gate_report.py needs the venv-media packages and ffmpeg")
@@ -22,6 +23,25 @@ class SheetTimeTests(unittest.TestCase):
             px = subprocess.run([str(VENV_PY), "-c", probe], capture_output=True, text=True, timeout=60, check=True).stdout.split()
             for got, want in zip(map(int, px), (0, 90, 180)):  # video range 16-235 after the yuv round trip: allow a margin
                 self.assertLess(abs(got - want), 25, px)
+
+
+@unittest.skipUnless(VENV_PY.exists() and shutil.which("ffmpeg"), "check_video.py needs the venv-media packages and ffmpeg")
+class WashedFrameTests(unittest.TestCase):
+    def run_check(self, tmp, flash):
+        (tmp / "analysis").mkdir()
+        (tmp / "out").mkdir()
+        shutil.copy2(CHECK_VIDEO, tmp / "analysis/check_video.py")
+        vf = "format=yuv420p" if not flash else "drawbox=x=0:y=0:w=iw:h=ih:color=gray:t=fill:enable='between(n,60,64)',format=yuv420p"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=320x180:r=30:d=4", "-vf", vf, "-c:v", "libx264", str(tmp / "film.mp4")], check=True, timeout=120)
+        return subprocess.run([str(VENV_PY), str(tmp / "analysis/check_video.py"), str(tmp / "film.mp4")], capture_output=True, text=True, timeout=300)
+
+    def test_a_washed_out_flash_fails_and_a_normal_clip_passes(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            r = self.run_check(Path(a), flash=True)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("t=2.00s: 5 flat grey frames", r.stdout)
+            r = self.run_check(Path(b), flash=False)
+            self.assertEqual(r.returncode, 0, r.stdout)
 
 
 if __name__ == "__main__":
