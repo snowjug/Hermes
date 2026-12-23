@@ -328,9 +328,9 @@ class MusicPolicyTests(unittest.TestCase):
     SR = 48000
 
     def signals(self, bed_level):
-        """8 s: speech 1-3.0 s and 3.3-5.0 s (a 0.3 s gap between two sentences), a pause to 8 s; a steady bed"""
+        """10 s: speech 1-3.0 s and 3.3-5.0 s (a 0.3 s gap between two sentences), a pause to 10 s; a steady bed"""
         rng = np.random.default_rng(1)
-        t = np.arange(8 * self.SR) / self.SR
+        t = np.arange(10 * self.SR) / self.SR
         speech = ((t >= 1) & (t < 3.0)) | ((t >= 3.3) & (t < 5.0))
         voice = (rng.normal(0, 0.1, len(t)) * speech).astype(np.float32)
         bed = rng.normal(0, bed_level, (2, len(t))).astype(np.float32)
@@ -339,17 +339,23 @@ class MusicPolicyTests(unittest.TestCase):
     def db(self, x, t, a, b):
         return float(10 * np.log10((x[:, (t >= a) & (t < b)].astype(np.float64) ** 2).mean()))
 
-    def test_a_loud_bed_is_made_quiet_enough_and_never_louder(self):
+    def test_a_loud_bed_is_levelled_to_the_new_band(self):
         M = load_music_policy()
-        voice, bed, t = self.signals(0.1)
+        voice, bed, t = self.signals(0.1)  # as loud as the voice
         out, info = M.apply(voice, bed, self.SR)
         m = M.measure(voice, out, self.SR)
         self.assertTrue(M.ok(m), m)
-        self.assertGreaterEqual(m["median"], 20)
-        self.assertGreaterEqual(m["p10"], 10)
-        self.assertGreaterEqual(m["pause"], 10)
+        self.assertTrue(13 <= m["median"] <= 18 and m["p10"] >= 8 and 7 <= m["pause"] <= 12, m)
         self.assertTrue(np.all(np.abs(out) <= np.abs(bed) + 1e-9))
-        self.assertGreater(info["duck_db"], 6)
+
+    def test_a_bed_that_drops_in_a_pause_is_tamed_there_only(self):
+        M = load_music_policy()
+        voice, bed, t = self.signals(0.02)
+        bed[:, (t >= 6.5) & (t < 7.5)] *= 4  # a drop of 12 dB in the pause
+        out, _ = M.apply(voice, bed, self.SR)
+        m = M.measure(voice, out, self.SR)
+        self.assertTrue(M.ok(m), m)
+        self.assertLess(self.db(out, t, 6.6, 7.4) - self.db(out, t, 1.5, 2.5), 10)  # the drop no longer jumps out of the bed
 
     def test_the_duck_holds_through_the_gap_between_two_sentences_and_opens_in_the_pause(self):
         M = load_music_policy()
@@ -357,13 +363,22 @@ class MusicPolicyTests(unittest.TestCase):
         out, _ = M.apply(voice, bed, self.SR)
         speaking, gap, pause = self.db(out, t, 1.5, 2.5), self.db(out, t, 3.05, 3.25), self.db(out, t, 6.5, 7.5)
         self.assertAlmostEqual(gap, speaking, delta=1.0)  # no swell between words: no pumping
-        self.assertGreater(pause, speaking + 5)
+        self.assertGreater(pause, speaking + 3)
 
-    def test_a_bed_that_is_already_quiet_enough_only_gets_the_minimum_duck(self):
+    def test_a_bed_too_quiet_to_be_heard_is_raised(self):
         M = load_music_policy()
-        voice, bed, _ = self.signals(0.001)  # 40 dB under the voice
-        _, info = M.apply(voice, bed, self.SR)
-        self.assertEqual((info["pause_gain_db"], info["duck_db"]), (0.0, M.MIN_DUCK_DB))
+        voice, bed, _ = self.signals(0.004)  # about 28 dB under the voice
+        out, info = M.apply(voice, bed, self.SR)
+        m = M.measure(voice, out, self.SR)
+        self.assertTrue(M.ok(m), m)
+        self.assertGreater(info["speech_gain_db"], 10)
+
+    def test_the_gate_refuses_a_bed_that_is_too_quiet_or_too_loud(self):
+        M = load_music_policy()
+        good = {"median": 15.0, "p10": 9.0, "pause": 9.0}
+        self.assertTrue(M.ok(good))
+        for bad in ({"median": 21.0}, {"median": 11.0}, {"p10": 7.0}, {"pause": 17.6}, {"pause": 3.2}):
+            self.assertFalse(M.ok({**good, **bad}), bad)
 
 
 @unittest.skipUnless(VENV_PY.exists(), "the synth needs scipy (venv-media)")
@@ -546,16 +561,17 @@ class MixEndToEndTests(unittest.TestCase):
         (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav", "db": -6, "duck": 6}}), encoding="utf-8")
         self.mix(ep)
         info = json.loads((ep / "out/sound_report.json").read_text())["music"]
-        self.assertTrue(info["median"] >= 20 and info["p10"] >= 10 and info["pause"] >= 10, info)
+        self.assertTrue(13 <= info["median"] <= 18 and info["p10"] >= 8 and (info["pause"] is None or 7 <= info["pause"] <= 12), info)
         rc, rows, out = self.qa(ep)
         self.assertEqual(rows.get("voice>music"), "PASS", out)
         with wave.open(str(ep / "out/stems/music.wav"), "rb") as f:
             params, frames = f.getparams(), np.frombuffer(f.readframes(f.getnframes()), "<i2")
-        with wave.open(str(ep / "out/stems/music.wav"), "wb") as f:  # the same bed 8 dB louder: under the voice by less than 20 dB
-            f.setparams(params)
-            f.writeframes(np.clip(frames * 10 ** (8 / 20), -32767, 32767).astype("<i2").tobytes())
-        rc, rows, out = self.qa(ep)
-        self.assertEqual((rc, rows.get("voice>music")), (1, "FAIL"), out)
+        for change in (8, -8):  # the same bed 8 dB louder (distracting) or 8 dB quieter (nobody hears it)
+            with wave.open(str(ep / "out/stems/music.wav"), "wb") as f:
+                f.setparams(params)
+                f.writeframes(np.clip(frames * 10 ** (change / 20), -32767, 32767).astype("<i2").tobytes())
+            rc, rows, out = self.qa(ep)
+            self.assertEqual((rc, rows.get("voice>music")), (1, "FAIL"), (change, out))
 
     @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
     def test_qa_audio_turns_the_profile_into_two_gates(self):

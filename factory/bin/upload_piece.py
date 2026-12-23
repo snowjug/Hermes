@@ -72,9 +72,9 @@ def sound_gate_problem():
     bad = [f"{k}={s.get(k)}" for k in ("sfx_density", "voice>sfx") if s.get(k) != "PASS"]
     if s.get("sfx_audible") == "FAIL":  # S8 (MISTAKES M30): a silent cue; a gates.json from before the check has no such key
         bad.append("sfx_audible=FAIL (a hit nobody can hear: see out/sound_report.json `audibility`)")
-    music = s.get("voice>music")  # S9-S10 (owner, 22 Dec): every new upload needs it; a replacement of an upload gated before the check is only refused when it says FAIL
+    music = s.get("voice>music")  # S9-S10 (RUNBOOK section 18): every new upload needs it; a replacement of an upload gated before the check is only refused when it says FAIL
     if music == "FAIL" or (not a.replace_of and music not in ("PASS", "SKIP")):
-        bad.append(f"voice>music={music} (the music gate of 22 Dec: re-run bin/final_gate.sh; on a FAIL re-mix with analysis/sfx_mix.py, which levels and ducks the bed)")
+        bad.append(f"voice>music={music} (the music gate, RUNBOOK section 18: re-run bin/final_gate.sh; on a FAIL re-mix with analysis/sfx_mix.py, which levels and ducks the bed)")
     if bad:
         return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
     if not rep.exists():
