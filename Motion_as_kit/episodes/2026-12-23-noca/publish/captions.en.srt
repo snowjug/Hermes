@@ -1,0 +1,171 @@
+1
+00:00:00,250 --> 00:00:02,530
+Eight computers. Eight AI agents.
+
+2
+00:00:02,550 --> 00:00:03,500
+One terminal.
+
+3
+00:00:03,820 --> 00:00:06,120
+This is NOCA, NVIDIA's open-source
+
+4
+00:00:06,140 --> 00:00:07,160
+computer agent.
+
+5
+00:00:07,390 --> 00:00:08,580
+It reads the screen,
+
+6
+00:00:08,600 --> 00:00:09,900
+moves the mouse, types,
+
+7
+00:00:09,920 --> 00:00:11,560
+and runs terminal commands.
+
+8
+00:00:11,680 --> 00:00:13,790
+In NVIDIA's time-lapse demos,
+
+9
+00:00:13,870 --> 00:00:15,720
+it wires a missing chip into a circuit
+
+10
+00:00:15,740 --> 00:00:16,220
+board,
+
+11
+00:00:16,680 --> 00:00:18,900
+rebuilds a 3D part from a video,
+
+12
+00:00:19,010 --> 00:00:21,090
+and books a train trip on a test website.
+
+13
+00:00:21,660 --> 00:00:23,500
+But the clever part is distrust.
+
+14
+00:00:23,820 --> 00:00:26,440
+NVIDIA says the agent cannot be trusted to
+
+15
+00:00:26,460 --> 00:00:27,280
+limit itself.
+
+16
+00:00:27,390 --> 00:00:29,720
+So five controls sit outside the model.
+
+17
+00:00:30,250 --> 00:00:32,160
+One: your model keys never enter its
+
+18
+00:00:32,180 --> 00:00:32,870
+sandbox.
+
+19
+00:00:33,110 --> 00:00:34,900
+Two: with a window screenshot,
+
+20
+00:00:35,040 --> 00:00:37,060
+if that window moves or gets covered,
+
+21
+00:00:37,080 --> 00:00:38,420
+the click is refused.
+
+22
+00:00:38,830 --> 00:00:40,740
+Three: when you approve an action,
+
+23
+00:00:40,790 --> 00:00:43,030
+your yes covers only that exact one.
+
+24
+00:00:43,140 --> 00:00:45,150
+Four: if a step is cut off midway,
+
+25
+00:00:45,250 --> 00:00:46,660
+it checks what happened instead of
+
+26
+00:00:46,680 --> 00:00:47,420
+repeating it.
+
+27
+00:00:48,140 --> 00:00:49,830
+Five: it can't just say done.
+
+28
+00:00:49,900 --> 00:00:52,620
+Each requirement needs recorded evidence.
+
+29
+00:00:53,110 --> 00:00:55,820
+NVIDIA reports 88 percent full success on
+
+30
+00:00:55,840 --> 00:00:59,630
+OSWorld 1 with Claude Opus 5.5.
+
+31
+00:01:00,250 --> 00:01:02,580
+On the newer OSWorld 2.1,
+
+32
+00:01:02,650 --> 00:01:04,330
+it drops to 44 percent.
+
+33
+00:01:04,520 --> 00:01:06,650
+The catch: it's research software,
+
+34
+00:01:06,690 --> 00:01:07,860
+and you bring your own model,
+
+35
+00:01:07,880 --> 00:01:09,330
+and any API bill.
+
+36
+00:01:09,540 --> 00:01:11,790
+One demo ran about two and a half hours,
+
+37
+00:01:11,810 --> 00:01:13,160
+and NVIDIA's notes say:
+
+38
+00:01:13,350 --> 00:01:14,740
+check the result yourself.
+
+39
+00:01:15,250 --> 00:01:17,170
+It can do anything its account can,
+
+40
+00:01:17,200 --> 00:01:18,750
+so give it a separate machine.
+
+41
+00:01:18,820 --> 00:01:20,490
+It's Apache 2 on GitHub,
+
+42
+00:01:20,520 --> 00:01:22,370
+with over nine thousand stars.
+
+43
+00:01:22,390 --> 00:01:24,420
+Subscribe for a new tool every day.

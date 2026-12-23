@@ -1,0 +1,1380 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Eight computers. Eight AI agents. One terminal.",
+   "start": 0.25,
+   "end": 3.25,
+   "words": [
+    {
+     "w": "Eight",
+     "start": 0.25,
+     "end": 0.45
+    },
+    {
+     "w": "computers.",
+     "start": 0.45,
+     "end": 1.04
+    },
+    {
+     "w": "Eight",
+     "start": 1.24,
+     "end": 1.48
+    },
+    {
+     "w": "AI",
+     "start": 1.48,
+     "end": 1.96
+    },
+    {
+     "w": "agents.",
+     "start": 1.96,
+     "end": 2.42
+    },
+    {
+     "w": "One",
+     "start": 2.55,
+     "end": 2.84
+    },
+    {
+     "w": "terminal.",
+     "start": 2.84,
+     "end": 3.25
+    }
+   ]
+  },
+  {
+   "text": "This is NOCA, NVIDIA's open-source computer agent.",
+   "start": 3.82,
+   "end": 6.91,
+   "words": [
+    {
+     "w": "This",
+     "start": 3.82,
+     "end": 4.02
+    },
+    {
+     "w": "is",
+     "start": 4.02,
+     "end": 4.18
+    },
+    {
+     "w": "NOCA,",
+     "start": 4.18,
+     "end": 4.58
+    },
+    {
+     "w": "NVIDIA's",
+     "start": 4.87,
+     "end": 5.45
+    },
+    {
+     "w": "open-source",
+     "start": 5.45,
+     "end": 6.14
+    },
+    {
+     "w": "computer",
+     "start": 6.14,
+     "end": 6.62
+    },
+    {
+     "w": "agent.",
+     "start": 6.62,
+     "end": 6.91
+    }
+   ]
+  },
+  {
+   "text": "It reads the screen, moves the mouse, types, and runs terminal commands.",
+   "start": 7.39,
+   "end": 11.31,
+   "words": [
+    {
+     "w": "It",
+     "start": 7.39,
+     "end": 7.52
+    },
+    {
+     "w": "reads",
+     "start": 7.52,
+     "end": 7.82
+    },
+    {
+     "w": "the",
+     "start": 7.82,
+     "end": 7.92
+    },
+    {
+     "w": "screen,",
+     "start": 7.92,
+     "end": 8.33
+    },
+    {
+     "w": "moves",
+     "start": 8.6,
+     "end": 8.9
+    },
+    {
+     "w": "the",
+     "start": 8.9,
+     "end": 9.02
+    },
+    {
+     "w": "mouse,",
+     "start": 9.02,
+     "end": 9.48
+    },
+    {
+     "w": "types,",
+     "start": 9.48,
+     "end": 9.92
+    },
+    {
+     "w": "and",
+     "start": 9.92,
+     "end": 10.08
+    },
+    {
+     "w": "runs",
+     "start": 10.08,
+     "end": 10.39
+    },
+    {
+     "w": "terminal",
+     "start": 10.39,
+     "end": 10.78
+    },
+    {
+     "w": "commands.",
+     "start": 10.78,
+     "end": 11.31
+    }
+   ]
+  },
+  {
+   "text": "In NVIDIA's time-lapse demos, it wires a missing chip into a circuit board,",
+   "start": 11.68,
+   "end": 15.97,
+   "words": [
+    {
+     "w": "In",
+     "start": 11.68,
+     "end": 11.88
+    },
+    {
+     "w": "NVIDIA's",
+     "start": 11.88,
+     "end": 12.28
+    },
+    {
+     "w": "time-lapse",
+     "start": 12.28,
+     "end": 13.06
+    },
+    {
+     "w": "demos,",
+     "start": 13.06,
+     "end": 13.54
+    },
+    {
+     "w": "it",
+     "start": 13.87,
+     "end": 14.0
+    },
+    {
+     "w": "wires",
+     "start": 14.0,
+     "end": 14.42
+    },
+    {
+     "w": "a",
+     "start": 14.42,
+     "end": 14.5
+    },
+    {
+     "w": "missing",
+     "start": 14.5,
+     "end": 14.84
+    },
+    {
+     "w": "chip",
+     "start": 14.84,
+     "end": 15.07
+    },
+    {
+     "w": "into",
+     "start": 15.07,
+     "end": 15.34
+    },
+    {
+     "w": "a",
+     "start": 15.34,
+     "end": 15.42
+    },
+    {
+     "w": "circuit",
+     "start": 15.42,
+     "end": 15.74
+    },
+    {
+     "w": "board,",
+     "start": 15.74,
+     "end": 15.97
+    }
+   ]
+  },
+  {
+   "text": "rebuilds a 3D part from a video, and books a train trip on a test website.",
+   "start": 16.68,
+   "end": 20.84,
+   "words": [
+    {
+     "w": "rebuilds",
+     "start": 16.68,
+     "end": 17.12
+    },
+    {
+     "w": "a",
+     "start": 17.12,
+     "end": 17.18
+    },
+    {
+     "w": "3D",
+     "start": 17.28,
+     "end": 17.76,
+     "syl": [
+      [
+       17.28,
+       17.58
+      ],
+      [
+       17.58,
+       17.76
+      ]
+     ]
+    },
+    {
+     "w": "part",
+     "start": 17.76,
+     "end": 18.01
+    },
+    {
+     "w": "from",
+     "start": 18.01,
+     "end": 18.2
+    },
+    {
+     "w": "a",
+     "start": 18.2,
+     "end": 18.26
+    },
+    {
+     "w": "video,",
+     "start": 18.26,
+     "end": 18.65
+    },
+    {
+     "w": "and",
+     "start": 19.01,
+     "end": 19.12
+    },
+    {
+     "w": "books",
+     "start": 19.12,
+     "end": 19.36
+    },
+    {
+     "w": "a",
+     "start": 19.36,
+     "end": 19.44
+    },
+    {
+     "w": "train",
+     "start": 19.44,
+     "end": 19.74
+    },
+    {
+     "w": "trip",
+     "start": 19.74,
+     "end": 19.96
+    },
+    {
+     "w": "on",
+     "start": 19.96,
+     "end": 20.1
+    },
+    {
+     "w": "a",
+     "start": 20.1,
+     "end": 20.15
+    },
+    {
+     "w": "test",
+     "start": 20.15,
+     "end": 20.42
+    },
+    {
+     "w": "website.",
+     "start": 20.42,
+     "end": 20.84
+    }
+   ]
+  },
+  {
+   "text": "But the clever part is distrust.",
+   "start": 21.66,
+   "end": 23.25,
+   "words": [
+    {
+     "w": "But",
+     "start": 21.66,
+     "end": 21.77
+    },
+    {
+     "w": "the",
+     "start": 21.77,
+     "end": 21.88
+    },
+    {
+     "w": "clever",
+     "start": 21.88,
+     "end": 22.2
+    },
+    {
+     "w": "part",
+     "start": 22.2,
+     "end": 22.5
+    },
+    {
+     "w": "is",
+     "start": 22.5,
+     "end": 22.66
+    },
+    {
+     "w": "distrust.",
+     "start": 22.66,
+     "end": 23.25
+    }
+   ]
+  },
+  {
+   "text": "NVIDIA says the agent cannot be trusted to limit itself.",
+   "start": 23.82,
+   "end": 27.03,
+   "words": [
+    {
+     "w": "NVIDIA",
+     "start": 23.82,
+     "end": 24.48
+    },
+    {
+     "w": "says",
+     "start": 24.48,
+     "end": 24.72
+    },
+    {
+     "w": "the",
+     "start": 24.72,
+     "end": 24.92
+    },
+    {
+     "w": "agent",
+     "start": 24.92,
+     "end": 25.23
+    },
+    {
+     "w": "cannot",
+     "start": 25.46,
+     "end": 25.8
+    },
+    {
+     "w": "be",
+     "start": 25.8,
+     "end": 25.9
+    },
+    {
+     "w": "trusted",
+     "start": 25.9,
+     "end": 26.3
+    },
+    {
+     "w": "to",
+     "start": 26.3,
+     "end": 26.46
+    },
+    {
+     "w": "limit",
+     "start": 26.46,
+     "end": 26.7
+    },
+    {
+     "w": "itself.",
+     "start": 26.7,
+     "end": 27.03
+    }
+   ]
+  },
+  {
+   "text": "So five controls sit outside the model.",
+   "start": 27.39,
+   "end": 29.47,
+   "words": [
+    {
+     "w": "So",
+     "start": 27.39,
+     "end": 27.62
+    },
+    {
+     "w": "five",
+     "start": 27.62,
+     "end": 27.94
+    },
+    {
+     "w": "controls",
+     "start": 27.94,
+     "end": 28.58
+    },
+    {
+     "w": "sit",
+     "start": 28.58,
+     "end": 28.78
+    },
+    {
+     "w": "outside",
+     "start": 28.78,
+     "end": 29.16
+    },
+    {
+     "w": "the",
+     "start": 29.16,
+     "end": 29.26
+    },
+    {
+     "w": "model.",
+     "start": 29.26,
+     "end": 29.47
+    }
+   ]
+  },
+  {
+   "text": "One: your model keys never enter its sandbox.",
+   "start": 30.25,
+   "end": 32.62,
+   "words": [
+    {
+     "w": "One:",
+     "start": 30.25,
+     "end": 30.55
+    },
+    {
+     "w": "your",
+     "start": 30.68,
+     "end": 30.82
+    },
+    {
+     "w": "model",
+     "start": 30.82,
+     "end": 31.12
+    },
+    {
+     "w": "keys",
+     "start": 31.12,
+     "end": 31.47
+    },
+    {
+     "w": "never",
+     "start": 31.47,
+     "end": 31.82
+    },
+    {
+     "w": "enter",
+     "start": 31.82,
+     "end": 32.06
+    },
+    {
+     "w": "its",
+     "start": 32.06,
+     "end": 32.18
+    },
+    {
+     "w": "sandbox.",
+     "start": 32.18,
+     "end": 32.62
+    }
+   ]
+  },
+  {
+   "text": "Two: with a window screenshot, if that window moves or gets covered, the click is refused.",
+   "start": 33.11,
+   "end": 38.17,
+   "words": [
+    {
+     "w": "Two:",
+     "start": 33.11,
+     "end": 33.46
+    },
+    {
+     "w": "with",
+     "start": 33.56,
+     "end": 33.72
+    },
+    {
+     "w": "a",
+     "start": 33.72,
+     "end": 33.78
+    },
+    {
+     "w": "window",
+     "start": 33.78,
+     "end": 34.1
+    },
+    {
+     "w": "screenshot,",
+     "start": 34.1,
+     "end": 34.65
+    },
+    {
+     "w": "if",
+     "start": 35.04,
+     "end": 35.16
+    },
+    {
+     "w": "that",
+     "start": 35.16,
+     "end": 35.38
+    },
+    {
+     "w": "window",
+     "start": 35.38,
+     "end": 35.7
+    },
+    {
+     "w": "moves",
+     "start": 35.7,
+     "end": 36.08
+    },
+    {
+     "w": "or",
+     "start": 36.08,
+     "end": 36.18
+    },
+    {
+     "w": "gets",
+     "start": 36.18,
+     "end": 36.46
+    },
+    {
+     "w": "covered,",
+     "start": 36.46,
+     "end": 36.86
+    },
+    {
+     "w": "the",
+     "start": 37.08,
+     "end": 37.2
+    },
+    {
+     "w": "click",
+     "start": 37.2,
+     "end": 37.43
+    },
+    {
+     "w": "is",
+     "start": 37.43,
+     "end": 37.62
+    },
+    {
+     "w": "refused.",
+     "start": 37.62,
+     "end": 38.17
+    }
+   ]
+  },
+  {
+   "text": "Three: when you approve an action, your yes covers only that exact one.",
+   "start": 38.83,
+   "end": 42.78,
+   "words": [
+    {
+     "w": "Three:",
+     "start": 38.83,
+     "end": 39.17
+    },
+    {
+     "w": "when",
+     "start": 39.36,
+     "end": 39.48
+    },
+    {
+     "w": "you",
+     "start": 39.48,
+     "end": 39.62
+    },
+    {
+     "w": "approve",
+     "start": 39.62,
+     "end": 39.94
+    },
+    {
+     "w": "an",
+     "start": 39.94,
+     "end": 40.12
+    },
+    {
+     "w": "action,",
+     "start": 40.12,
+     "end": 40.49
+    },
+    {
+     "w": "your",
+     "start": 40.79,
+     "end": 41.0
+    },
+    {
+     "w": "yes",
+     "start": 41.0,
+     "end": 41.29
+    },
+    {
+     "w": "covers",
+     "start": 41.29,
+     "end": 41.7
+    },
+    {
+     "w": "only",
+     "start": 41.7,
+     "end": 41.98
+    },
+    {
+     "w": "that",
+     "start": 41.98,
+     "end": 42.16
+    },
+    {
+     "w": "exact",
+     "start": 42.16,
+     "end": 42.55
+    },
+    {
+     "w": "one.",
+     "start": 42.55,
+     "end": 42.78
+    }
+   ]
+  },
+  {
+   "text": "Four: if a step is cut off midway, it checks what happened instead of repeating it.",
+   "start": 43.14,
+   "end": 47.17,
+   "words": [
+    {
+     "w": "Four:",
+     "start": 43.14,
+     "end": 43.55
+    },
+    {
+     "w": "if",
+     "start": 43.55,
+     "end": 43.7
+    },
+    {
+     "w": "a",
+     "start": 43.7,
+     "end": 43.76
+    },
+    {
+     "w": "step",
+     "start": 43.76,
+     "end": 43.95
+    },
+    {
+     "w": "is",
+     "start": 43.95,
+     "end": 44.12
+    },
+    {
+     "w": "cut",
+     "start": 44.12,
+     "end": 44.32
+    },
+    {
+     "w": "off",
+     "start": 44.32,
+     "end": 44.46
+    },
+    {
+     "w": "midway,",
+     "start": 44.46,
+     "end": 44.9
+    },
+    {
+     "w": "it",
+     "start": 45.25,
+     "end": 45.36
+    },
+    {
+     "w": "checks",
+     "start": 45.36,
+     "end": 45.72
+    },
+    {
+     "w": "what",
+     "start": 45.72,
+     "end": 45.88
+    },
+    {
+     "w": "happened",
+     "start": 45.88,
+     "end": 46.3
+    },
+    {
+     "w": "instead",
+     "start": 46.3,
+     "end": 46.58
+    },
+    {
+     "w": "of",
+     "start": 46.58,
+     "end": 46.68
+    },
+    {
+     "w": "repeating",
+     "start": 46.68,
+     "end": 47.06
+    },
+    {
+     "w": "it.",
+     "start": 47.06,
+     "end": 47.17
+    }
+   ]
+  },
+  {
+   "text": "Five: it can't just say done. Each requirement needs recorded evidence.",
+   "start": 48.14,
+   "end": 52.37,
+   "words": [
+    {
+     "w": "Five:",
+     "start": 48.14,
+     "end": 48.55
+    },
+    {
+     "w": "it",
+     "start": 48.55,
+     "end": 48.66
+    },
+    {
+     "w": "can't",
+     "start": 48.66,
+     "end": 48.9
+    },
+    {
+     "w": "just",
+     "start": 48.9,
+     "end": 49.1
+    },
+    {
+     "w": "say",
+     "start": 49.1,
+     "end": 49.3
+    },
+    {
+     "w": "done.",
+     "start": 49.3,
+     "end": 49.58
+    },
+    {
+     "w": "Each",
+     "start": 49.9,
+     "end": 50.18
+    },
+    {
+     "w": "requirement",
+     "start": 50.18,
+     "end": 50.73
+    },
+    {
+     "w": "needs",
+     "start": 51.0,
+     "end": 51.34
+    },
+    {
+     "w": "recorded",
+     "start": 51.34,
+     "end": 51.82
+    },
+    {
+     "w": "evidence.",
+     "start": 51.82,
+     "end": 52.37
+    }
+   ]
+  },
+  {
+   "text": "NVIDIA reports 88 percent full success on OSWorld 1 with Claude Opus 5.5.",
+   "start": 53.11,
+   "end": 59.38,
+   "words": [
+    {
+     "w": "NVIDIA",
+     "start": 53.11,
+     "end": 53.66
+    },
+    {
+     "w": "reports",
+     "start": 53.66,
+     "end": 54.13
+    },
+    {
+     "w": "88",
+     "start": 54.13,
+     "end": 54.55,
+     "syl": [
+      [
+       54.13,
+       54.38
+      ],
+      [
+       54.38,
+       54.55
+      ]
+     ]
+    },
+    {
+     "w": "percent",
+     "start": 54.55,
+     "end": 54.88
+    },
+    {
+     "w": "full",
+     "start": 54.88,
+     "end": 55.12
+    },
+    {
+     "w": "success",
+     "start": 55.12,
+     "end": 55.65
+    },
+    {
+     "w": "on",
+     "start": 55.65,
+     "end": 55.84
+    },
+    {
+     "w": "OSWorld",
+     "start": 55.84,
+     "end": 56.72,
+     "syl": [
+      [
+       55.84,
+       56.22
+      ],
+      [
+       56.22,
+       56.32
+      ],
+      [
+       56.32,
+       56.72
+      ]
+     ]
+    },
+    {
+     "w": "1",
+     "start": 56.72,
+     "end": 56.9
+    },
+    {
+     "w": "with",
+     "start": 57.22,
+     "end": 57.4
+    },
+    {
+     "w": "Claude",
+     "start": 57.4,
+     "end": 57.76
+    },
+    {
+     "w": "Opus",
+     "start": 57.76,
+     "end": 58.16
+    },
+    {
+     "w": "5.5.",
+     "start": 58.44,
+     "end": 59.38,
+     "syl": [
+      [
+       58.44,
+       58.78
+      ],
+      [
+       58.78,
+       59.06
+      ],
+      [
+       59.06,
+       59.38
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "On the newer OSWorld 2.1, it drops to 44 percent.",
+   "start": 60.25,
+   "end": 64.08,
+   "words": [
+    {
+     "w": "On",
+     "start": 60.25,
+     "end": 60.38
+    },
+    {
+     "w": "the",
+     "start": 60.38,
+     "end": 60.48
+    },
+    {
+     "w": "newer",
+     "start": 60.48,
+     "end": 60.79
+    },
+    {
+     "w": "OSWorld",
+     "start": 60.79,
+     "end": 61.61,
+     "syl": [
+      [
+       60.79,
+       61.09
+      ],
+      [
+       61.09,
+       61.3
+      ],
+      [
+       61.3,
+       61.61
+      ]
+     ]
+    },
+    {
+     "w": "2.1,",
+     "start": 61.61,
+     "end": 62.33,
+     "syl": [
+      [
+       61.61,
+       61.8
+      ],
+      [
+       61.8,
+       62.16
+      ],
+      [
+       62.16,
+       62.33
+      ]
+     ]
+    },
+    {
+     "w": "it",
+     "start": 62.65,
+     "end": 62.74
+    },
+    {
+     "w": "drops",
+     "start": 62.74,
+     "end": 63.07
+    },
+    {
+     "w": "to",
+     "start": 63.07,
+     "end": 63.2
+    },
+    {
+     "w": "44",
+     "start": 63.2,
+     "end": 63.71,
+     "syl": [
+      [
+       63.2,
+       63.5
+      ],
+      [
+       63.5,
+       63.71
+      ]
+     ]
+    },
+    {
+     "w": "percent.",
+     "start": 63.71,
+     "end": 64.08
+    }
+   ]
+  },
+  {
+   "text": "The catch: it's research software, and you bring your own model, and any API bill.",
+   "start": 64.52,
+   "end": 69.08,
+   "words": [
+    {
+     "w": "The",
+     "start": 64.52,
+     "end": 64.61
+    },
+    {
+     "w": "catch:",
+     "start": 64.61,
+     "end": 65.05
+    },
+    {
+     "w": "it's",
+     "start": 65.3,
+     "end": 65.46
+    },
+    {
+     "w": "research",
+     "start": 65.46,
+     "end": 65.86
+    },
+    {
+     "w": "software,",
+     "start": 65.86,
+     "end": 66.4
+    },
+    {
+     "w": "and",
+     "start": 66.69,
+     "end": 66.8
+    },
+    {
+     "w": "you",
+     "start": 66.8,
+     "end": 66.94
+    },
+    {
+     "w": "bring",
+     "start": 66.94,
+     "end": 67.1
+    },
+    {
+     "w": "your",
+     "start": 67.1,
+     "end": 67.26
+    },
+    {
+     "w": "own",
+     "start": 67.26,
+     "end": 67.44
+    },
+    {
+     "w": "model,",
+     "start": 67.44,
+     "end": 67.88
+    },
+    {
+     "w": "and",
+     "start": 67.88,
+     "end": 68.02
+    },
+    {
+     "w": "any",
+     "start": 68.02,
+     "end": 68.24
+    },
+    {
+     "w": "API",
+     "start": 68.24,
+     "end": 68.82,
+     "syl": [
+      [
+       68.24,
+       68.45
+      ],
+      [
+       68.45,
+       68.74
+      ],
+      [
+       68.74,
+       68.82
+      ]
+     ]
+    },
+    {
+     "w": "bill.",
+     "start": 68.82,
+     "end": 69.08
+    }
+   ]
+  },
+  {
+   "text": "One demo ran about two and a half hours, and NVIDIA's notes say: check the result yourself.",
+   "start": 69.54,
+   "end": 74.49,
+   "words": [
+    {
+     "w": "One",
+     "start": 69.54,
+     "end": 69.78
+    },
+    {
+     "w": "demo",
+     "start": 69.78,
+     "end": 70.12
+    },
+    {
+     "w": "ran",
+     "start": 70.12,
+     "end": 70.38
+    },
+    {
+     "w": "about",
+     "start": 70.38,
+     "end": 70.59
+    },
+    {
+     "w": "two",
+     "start": 70.59,
+     "end": 70.78
+    },
+    {
+     "w": "and",
+     "start": 70.78,
+     "end": 70.88
+    },
+    {
+     "w": "a",
+     "start": 70.88,
+     "end": 70.96
+    },
+    {
+     "w": "half",
+     "start": 70.96,
+     "end": 71.14
+    },
+    {
+     "w": "hours,",
+     "start": 71.14,
+     "end": 71.59
+    },
+    {
+     "w": "and",
+     "start": 71.81,
+     "end": 72.0
+    },
+    {
+     "w": "NVIDIA's",
+     "start": 72.0,
+     "end": 72.4
+    },
+    {
+     "w": "notes",
+     "start": 72.4,
+     "end": 72.66
+    },
+    {
+     "w": "say:",
+     "start": 72.66,
+     "end": 72.91
+    },
+    {
+     "w": "check",
+     "start": 73.35,
+     "end": 73.64
+    },
+    {
+     "w": "the",
+     "start": 73.64,
+     "end": 73.76
+    },
+    {
+     "w": "result",
+     "start": 73.76,
+     "end": 74.07
+    },
+    {
+     "w": "yourself.",
+     "start": 74.07,
+     "end": 74.49
+    }
+   ]
+  },
+  {
+   "text": "It can do anything its account can, so give it a separate machine.",
+   "start": 75.25,
+   "end": 78.5,
+   "words": [
+    {
+     "w": "It",
+     "start": 75.25,
+     "end": 75.34
+    },
+    {
+     "w": "can",
+     "start": 75.34,
+     "end": 75.5
+    },
+    {
+     "w": "do",
+     "start": 75.5,
+     "end": 75.68
+    },
+    {
+     "w": "anything",
+     "start": 75.68,
+     "end": 76.08
+    },
+    {
+     "w": "its",
+     "start": 76.08,
+     "end": 76.24
+    },
+    {
+     "w": "account",
+     "start": 76.24,
+     "end": 76.57
+    },
+    {
+     "w": "can,",
+     "start": 76.57,
+     "end": 76.92
+    },
+    {
+     "w": "so",
+     "start": 77.2,
+     "end": 77.4
+    },
+    {
+     "w": "give",
+     "start": 77.4,
+     "end": 77.54
+    },
+    {
+     "w": "it",
+     "start": 77.54,
+     "end": 77.62
+    },
+    {
+     "w": "a",
+     "start": 77.62,
+     "end": 77.72
+    },
+    {
+     "w": "separate",
+     "start": 77.72,
+     "end": 78.06
+    },
+    {
+     "w": "machine.",
+     "start": 78.06,
+     "end": 78.5
+    }
+   ]
+  },
+  {
+   "text": "It's Apache 2 on GitHub, with over nine thousand stars.",
+   "start": 78.82,
+   "end": 82.12,
+   "words": [
+    {
+     "w": "It's",
+     "start": 78.82,
+     "end": 78.98
+    },
+    {
+     "w": "Apache",
+     "start": 78.98,
+     "end": 79.43
+    },
+    {
+     "w": "2",
+     "start": 79.43,
+     "end": 79.74
+    },
+    {
+     "w": "on",
+     "start": 79.74,
+     "end": 79.86
+    },
+    {
+     "w": "GitHub,",
+     "start": 79.86,
+     "end": 80.24
+    },
+    {
+     "w": "with",
+     "start": 80.52,
+     "end": 80.66
+    },
+    {
+     "w": "over",
+     "start": 80.66,
+     "end": 80.9
+    },
+    {
+     "w": "nine",
+     "start": 80.9,
+     "end": 81.2
+    },
+    {
+     "w": "thousand",
+     "start": 81.2,
+     "end": 81.62
+    },
+    {
+     "w": "stars.",
+     "start": 81.62,
+     "end": 82.12
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 82.39,
+   "end": 84.17,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 82.39,
+     "end": 82.95
+    },
+    {
+     "w": "for",
+     "start": 82.95,
+     "end": 83.08
+    },
+    {
+     "w": "a",
+     "start": 83.08,
+     "end": 83.14
+    },
+    {
+     "w": "new",
+     "start": 83.14,
+     "end": 83.27
+    },
+    {
+     "w": "tool",
+     "start": 83.27,
+     "end": 83.6
+    },
+    {
+     "w": "every",
+     "start": 83.6,
+     "end": 83.9
+    },
+    {
+     "w": "day.",
+     "start": 83.9,
+     "end": 84.17
+    }
+   ]
+  }
+ ]
+}

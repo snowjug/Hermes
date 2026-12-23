@@ -1,0 +1,59 @@
+1
+00:00:00,400 --> 00:00:02,500
+This AI looked at a screen and picked a
+
+2
+00:00:02,520 --> 00:00:03,090
+button.
+
+3
+00:00:03,220 --> 00:00:05,020
+Then a pop-up jumped in front.
+
+4
+00:00:05,270 --> 00:00:07,590
+A blind click would now hit the pop-up.
+
+5
+00:00:07,700 --> 00:00:09,790
+NVIDIA's NOCA can check first:
+
+6
+00:00:10,040 --> 00:00:11,660
+if a window covers the button,
+
+7
+00:00:11,680 --> 00:00:13,040
+the click is refused.
+
+8
+00:00:13,380 --> 00:00:15,150
+It looks again, then decides.
+
+9
+00:00:15,400 --> 00:00:17,500
+That's one of five controls outside the
+
+10
+00:00:17,520 --> 00:00:18,090
+model.
+
+11
+00:00:18,220 --> 00:00:20,850
+Your model keys never enter its sandbox.
+
+12
+00:00:21,080 --> 00:00:22,910
+It's Apache 2 on GitHub.
+
+13
+00:00:23,100 --> 00:00:25,250
+The catch: it's a research toolkit,
+
+14
+00:00:25,270 --> 00:00:26,830
+and you bring your own model.
+
+15
+00:00:27,160 --> 00:00:29,320
+So, would you let an AI click for you?

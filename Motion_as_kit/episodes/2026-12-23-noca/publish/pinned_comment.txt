@@ -1,0 +1,9 @@
+Would you let an AI agent use a computer on its own, if your model keys stayed outside its sandbox and, with window screenshots, a click on a covered window was refused?
+
+As of 23 Dec 2026:
+- NVIDIA NOCA is an Apache-2.0, experimental research toolkit for studying secure computer use by AI agents.
+- NVIDIA's example runs eight VMs, eight sandboxes and eight tasks in parallel from one terminal.
+- NVIDIA's runs with Claude Opus 5.5: 88.1% full success on OSWorld 1.0 (360 tasks), 44.4% on OSWorld 2.1 (108 tasks).
+- You bring your own model. Run it on a separate, isolated machine and check its results.
+
+Repo: https://github.com/NVIDIA/NOCA

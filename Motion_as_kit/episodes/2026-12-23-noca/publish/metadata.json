@@ -1,0 +1,16 @@
+{
+ "title": "NVIDIA NOCA: Open-Source AI Agents That Use 8 Desktops at Once",
+ "description": "NVIDIA NOCA (Open Computer Agent) is an open-source research toolkit for AI agents that use desktops, browsers and terminals. In NVIDIA's example, eight agents work on eight machines, scripted from one terminal.\nWhat it does, the five safety controls that sit outside the AI model, NVIDIA's benchmark numbers and the honest catch.\n\nIn the video\n- NVIDIA's demo tasks: a missing chip wired into a circuit board, a 3D part rebuilt from a video, a train trip for two on a test site\n- Five controls outside the model: keys stay out of the sandbox, a click aimed at a window is refused if that window moved or got covered (content inside the app is not compared), an approval covers one exact call, a cut-off action is checked instead of repeated, and done needs recorded evidence (the last three are part of NOCA's own runtime; other agents that drive its controllers do not get them)\n\nThe catch\n- Experimental research software. You bring your own model (your provider may charge for API requests); no model weights are included.\n- The agent gets its target account's full access: give it a separate, isolated machine and check its results yourself.\n- Long tasks take hours (one demo: about 2.6 hours).\n\nNVIDIA's own runs, Claude Opus 5.5, one attempt per task: OSWorld 1.0 88.1% full success (360 tasks, 90.8% with partial credit); OSWorld 2.1 44.4% (108 tasks, 83.0% with partial credit).\n\nChapters\n0:00 8 AI agents, 1 terminal\n0:11 NVIDIA's demo tasks\n0:21 Five controls outside the model\n0:52 NVIDIA's benchmark numbers\n1:04 The catch, licence and source\n\nSource: https://github.com/NVIDIA/NOCA\nWebsite: https://docs.nvidia.com/noca/docs/overview\nNVIDIA's blog on the controls: https://research.nvidia.com/ai-security/five-controls-help-keep-computer-use-agents-within-scope\nPaper: https://arxiv.org/abs/2612.29645\n\nApache-2.0 licence. As of 23 Dec 2026: over 9,000 GitHub stars.\nAI voice (Kokoro), AI music. Animated in code; the screens, boards and diagrams are recreated illustrations, not the project's footage. We have not installed or run NOCA. Not affiliated with NVIDIA.\n\n#NVIDIA #NOCA #AIAgents",
+ "tags": [
+  "nvidia noca",
+  "noca",
+  "nvidia open computer agent",
+  "computer use agent",
+  "ai agents",
+  "open source ai agent",
+  "nvidia ai agent",
+  "ai computer use",
+  "openshell",
+  "ai agent security"
+ ]
+}

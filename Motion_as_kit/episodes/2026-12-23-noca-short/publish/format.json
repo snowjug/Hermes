@@ -1,0 +1,75 @@
+{
+ "format": "other",
+ "input": "",
+ "before": "docs",
+ "before_source": "",
+ "after_source": "github.com/NVIDIA/NOCA README, docs and NVIDIA research blog (18 Dec 2026)",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.5,
+   "text": "IT PICKED A BUTTON",
+   "cold_open": "frame 0 shows the ruling: CLICK REFUSED"
+  },
+  "proof": {
+   "at": 21.6,
+   "licence": "Apache-2.0",
+   "stars": "9.5k"
+  },
+  "intuition": {
+   "at": 10.0,
+   "what": "the screen splits into layers: another app's window drops over the button, so the click would land on that window and, with a window screenshot, is refused"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "So, would you let an AI click for you?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-23T09:16:53Z",
+   "file": "out/final.mp4",
+   "size_bytes": 18242789,
+   "duration_s": 29.71,
+   "cuts": 19,
+   "cut_times": [
+    0.65,
+    3.45,
+    5.15,
+    6.55,
+    6.85,
+    7.7,
+    10.15,
+    10.7,
+    12.3,
+    13.25,
+    15.25,
+    17.4,
+    18.05,
+    19.35,
+    20.95,
+    23.0,
+    25.1,
+    26.95,
+    29.3
+   ],
+   "max_gap_s": 2.6,
+   "longest_gap": [
+    0.65,
+    3.25
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

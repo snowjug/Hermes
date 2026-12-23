@@ -1,0 +1,49 @@
+{
+ "title": "NVIDIA NOCA: 8 AI Agents, 8 Computers, 1 Terminal",
+ "notes": "FORMAT other (why everyone is talking about NOCA). Facts checked Wed 23 Dec 2026: daily/runs/r20261223-0910-1/FACTS.md. L0/L1 F1/F6/F7 (README: eight VMs, eight sandboxes, eight tasks from one terminal); L2 F8 (agent docs: screenshots, mouse, keyboard, terminal); L3-L4 F9-F11, F13 (README demos, time-lapse; train site is a mock test site); L5-L7 F14/F15 (NVIDIA blog 18 Dec); L8 F17; L9 F18 narrowed (white paper 4.1 + code: the live preflight checks focus, geometry and occlusion, occlusion only for window captures, never app content); L10 F20; L11 F19; L12 F21; L13-L14 F24 (NVIDIA's own runs, Claude Opus 5.5; partial credit on screen); L15 F5/F25; L16 F9/F26 (KiCad demo README: about 2.6 hours, inspect the board yourself); L17 F23/F22; L18 F2/F3. Recreated screens are ILLUSTRATIONs.",
+ "lines": [
+  {"text": "Eight computers. Eight AI agents. One terminal.", "say": ["Eight computers. Eight AI agents. One terminal."], "plan": [2, 3, 2]},
+  {"text": "This is NOCA, NVIDIA's open-source computer agent.", "say": ["This is Noca, NVIDIA's open source computer agent."], "plan": [3, 2, 2]},
+  {"text": "It reads the screen, moves the mouse, types, and runs terminal commands.", "say": ["It reads the screen, moves the mouse, types, and runs terminal commands."], "plan": [2, 2, 3, 1, 2, 2]},
+  {"text": "In NVIDIA's time-lapse demos, it wires a missing chip into a circuit board,", "say": ["In NVIDIA's time lapse demos, it wires a missing chip into a circuit board,"], "plan": [2, 2, 3, 2, 2, 2]},
+  {"text": "rebuilds a 3D part from a video, and books a train trip on a test website.", "say": ["rebuilds a three D part from a video, and books a train trip on a test website."], "plan": [3, 2, 2, 3, 3, 3]},
+  {"text": "But the clever part is distrust.", "say": ["But the clever part is distrust."], "plan": [3, 3]},
+  {"text": "NVIDIA says the agent cannot be trusted to limit itself.", "say": ["NVIDIA says the agent cannot be trusted to limit itself."], "plan": [2, 2, 3, 3]},
+  {"text": "So five controls sit outside the model.", "say": ["So five controls sit outside the model."], "plan": [3, 2, 2]},
+  {"text": "One: your model keys never enter its sandbox.", "say": ["One: your model keys never enter its sandbox."], "plan": [1, 3, 2, 2]},
+  {"text": "Two: with a window screenshot, if that window moves or gets covered, the click is refused.", "say": ["Two: with a window screenshot, if that window moves or gets covered, the click is refused."], "plan": [1, 2, 2, 3, 2, 2, 2, 2]},
+  {"text": "Three: when you approve an action, your yes covers only that exact one.", "say": ["Three: when you approve an action, your yes covers only that exact one."], "plan": [1, 3, 2, 3, 2, 2]},
+  {"text": "Four: if a step is cut off midway, it checks what happened instead of repeating it.", "say": ["Four: if a step is cut off midway, it checks what happened instead of repeating it."], "plan": [1, 3, 3, 2, 3, 2, 2]},
+  {"text": "Five: it can't just say done. Each requirement needs recorded evidence.", "say": ["Five: it can't just say done.", "Each requirement needs recorded evidence."], "plan": [1, 3, 2, 2, 3]},
+  {"text": "NVIDIA reports 88 percent full success on OSWorld 1 with Claude Opus 5.5.", "say": ["NVIDIA reports eighty eight percent full success on O S World one with Claude Opus five point five."], "plan": [2, 2, 3, 3, 3]},
+  {"text": "On the newer OSWorld 2.1, it drops to 44 percent.", "say": ["On the newer O S World two point one, it drops to forty four percent."], "plan": [3, 2, 3, 2]},
+  {"text": "The catch: it's research software, and you bring your own model, and any API bill.", "say": ["The catch: it's research software, and you bring your own model, and any API bill."], "plan": [2, 3, 3, 3, 2, 2]},
+  {"text": "One demo ran about two and a half hours, and NVIDIA's notes say: check the result yourself.", "say": ["One demo ran about two and a half hours, and NVIDIA's notes say: check the result yourself."], "plan": [3, 3, 3, 3, 3, 2]},
+  {"text": "It can do anything its account can, so give it a separate machine.", "say": ["It can do anything its account can, so give it a separate machine."], "plan": [3, 3, 3, 2, 2]},
+  {"text": "It's Apache 2 on GitHub, with over nine thousand stars.", "say": ["It's Apache two on GitHub, with over nine thousand stars."], "plan": [3, 2, 2, 3]},
+  {"text": "Subscribe for a new tool every day.", "say": ["Subscribe for a new tool every day."], "plan": [2, 3, 2]}
+ ],
+ "spoken": {
+  "NOCA,": ["NOCA"],
+  "3D": ["THREE", "D"],
+  "88": ["EIGHTY", "EIGHT"],
+  "API": ["A", "P", "I"],
+  "OSWorld": ["O", "S", "WORLD"],
+  "1": ["ONE"],
+  "5.5.": ["FIVE", "POINT", "FIVE"],
+  "2.1,": ["TWO", "POINT", "ONE"],
+  "44": ["FORTY", "FOUR"],
+  "2": ["TWO"]
+ },
+ "fix": {
+  "nocca": "noca",
+  "noka": "noca",
+  "noker": "noca",
+  "knocka": "noca",
+  "nvidia": "nvidia",
+  "o s world": "osworld",
+  "os world": "osworld",
+  "3d": "three d",
+  "time lapse": "timelapse"
+ }
+}

@@ -1,0 +1,1 @@
+news: NVIDIA NOCA trending on GitHub on 23 Dec 2026 (release v0.0.1 on 16 Dec, NVIDIA blog on 18 Dec)

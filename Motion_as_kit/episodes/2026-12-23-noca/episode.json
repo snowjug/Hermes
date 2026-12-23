@@ -1,0 +1,41 @@
+{
+ "fmt": "main",
+ "theme": "nightshift",
+ "title": "NOCA",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_heart",
+  "speed": 1.05,
+  "lead": 0.25,
+  "line_gap": 0.34,
+  "sentence_gap": 0.2,
+  "tail": 2.8,
+  "master": {"ceiling_dbtp": -8.5, "ratio": 4.0, "threshold_pct": 50, "attack_ms": 2.0, "deess": 1.4, "deess_hi": 11000},
+  "snap": {"mode": "beat", "min_gap": 0.24, "max_gap": 0.9, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "lofi-warm",
+  "bpm": 84,
+  "key": "Bb major",
+  "seed": 2312,
+  "downbeat_offset": 0.25,
+  "tail": 2.0,
+  "file": "music_raw_eq.wav",
+  "voice_dip": 1.0,
+  "db": -13,
+  "duck": 8,
+  "fade_in": 0.01,
+  "fade_out": 1.0,
+  "form": [
+   {"name": "drop", "bars": 4, "intensity": 0.75, "elements": {"lead": false}},
+   {"name": "drop2", "bars": 4, "intensity": 0.9, "elements": {"lead": false}},
+   {"name": "break", "bars": 2, "intensity": 0.35, "stop": true, "elements": {"lead": false, "kick": false, "snare": false, "perc": false, "bass": false}},
+   {"name": "drop", "bars": 8, "intensity": 0.75, "elements": {"lead": false}},
+   {"name": "drop2", "bars": 4, "intensity": 0.85, "elements": {"lead": false}},
+   {"name": "break", "bars": 5, "intensity": 0.5, "elements": {"lead": false, "kick": false, "snare": false}},
+   {"name": "drop", "bars": 2, "intensity": 1.0},
+   {"name": "outro", "bars": "rest", "intensity": [0.7, 0.4], "elements": {"lead": false}}
+  ],
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "title": "NVIDIA NOCA: An AI That Looks Before It Clicks",
+ "notes": "FORMAT other, Short, loops. Facts checked Wed 23 Dec 2026: daily/runs/r20261223-0910-1/FACTS.md. White paper 4.1 + controller code: live preflight checks focus, geometry and occlusion of the target WINDOW (window screenshots only), not application content; a covered, moved or closed window refuses the click and the agent observes again. F14/F15 (five controls outside the model), F5/F25 (research toolkit, bring your own model), F1-F3 (licence and stars shown on screen, not spoken). The windows are an ILLUSTRATION, not the project's footage.",
+ "lines": [
+  {"text": "This AI looked at a screen and picked a button.", "say": ["This AI looked at a screen and picked a button."], "plan": [2, 3, 2, 3]},
+  {"text": "Then a pop-up jumped in front.", "say": ["Then a pop up jumped in front."], "plan": [3, 3]},
+  {"text": "A blind click would now hit the pop-up.", "say": ["A blind click would now hit the pop up."], "plan": [3, 3, 2]},
+  {"text": "NVIDIA's NOCA can check first: if a window covers the button, the click is refused.", "say": ["NVIDIA's Noca can check first: if a window covers the button, the click is refused."], "plan": [2, 3, 3, 3, 2, 2]},
+  {"text": "It looks again, then decides.", "say": ["It looks again, then decides."], "plan": [3, 2]},
+  {"text": "That's one of five controls outside the model.", "say": ["That's one of five controls outside the model."], "plan": [3, 2, 3]},
+  {"text": "Your model keys never enter its sandbox.", "say": ["Your model keys never enter its sandbox."], "plan": [3, 2, 2]},
+  {"text": "It's Apache 2 on GitHub.", "say": ["It's Apache two, on GitHub."], "plan": [3, 2]},
+  {"text": "The catch: it's a research toolkit, and you bring your own model.", "say": ["The catch: it's a research toolkit, and you bring your own model."], "plan": [2, 3, 2, 3, 2]},
+  {"text": "So, would you let an AI click for you?", "say": ["So, would you let an AI click for you?"], "plan": [3, 3, 3]}
+ ],
+ "spoken": {
+  "pop-up": ["POP", "UP"],
+  "pop-up.": ["POP", "UP"],
+  "2": ["TWO"]
+ },
+ "fix": {
+  "nocca": "noca",
+  "noka": "noca",
+  "noker": "noca",
+  "knocka": "noca",
+  "pop up": "popup",
+  "pop-up": "popup"
+ }
+}

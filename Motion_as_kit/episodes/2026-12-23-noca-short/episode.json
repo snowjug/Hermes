@@ -1,0 +1,39 @@
+{
+ "fmt": "short",
+ "theme": "replay",
+ "title": "NOCA Short",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_michael",
+  "speed": 1.07,
+  "lead": 0.12,
+  "line_gap": 0.24,
+  "sentence_gap": 0.16,
+  "tail": 0.5,
+  "master": {"presence_db": 4.0, "ceiling_dbtp": -7.5, "ratio": 3.5, "threshold_pct": 55, "attack_ms": 3.0},
+  "snap": {"mode": "beat", "min_gap": 0.18, "max_gap": 0.6, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "glitch-idm",
+  "bpm": 148,
+  "key": "C phrygian",
+  "seed": 2309,
+  "downbeat_offset": -0.653,
+  "tail": 0.7,
+  "form": [
+    {"name": "intro", "kind": "drop", "bars": 2, "intensity": [0.65, 0.75]},
+    {"name": "verse", "bars": 4, "intensity": 0.8},
+    {"name": "build", "bars": 2, "intensity": [0.45, 0.95], "riser": 2},
+    {"name": "drop", "bars": 6, "intensity": 1.0, "stop": true},
+    {"name": "break", "kind": "build", "bars": 3, "intensity": [0.5, 0.7]},
+    {"name": "drop2", "bars": "rest", "intensity": 1.0}
+  ],
+  "file": "music_raw.wav",
+  "db": -13,
+  "duck": 10,
+  "fade_in": 0.005,
+  "fade_out": 0.005,
+  "voice_dip": 4.0,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}
