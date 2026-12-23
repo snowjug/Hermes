@@ -29,6 +29,8 @@ from ytauto.pipeline import (  # noqa: E402
     VERIFY_KEY, AlreadyRunning, lock_path, single_instance, upload_info, with_upload_info,
 )
 
+READ_MS = 20_000  # reading a field of the visibility card: 3 s was too short on a loaded machine (MISTAKES M77)
+
 ap = argparse.ArgumentParser()
 ap.add_argument("job")
 ap.add_argument("at", help='new slot in the config time zone, e.g. "2026-12-20 14:00"')
@@ -90,12 +92,12 @@ def norm(text):
 def read_slot(page):
     page.locator("ytcp-video-metadata-visibility").first.click()
     page.wait_for_timeout(2000)
-    date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=5000).strip()
+    date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=READ_MS).strip()
     time_text = ""
     for sel in uploader.SEL["time_input"]:
         loc = page.locator(sel).locator("visible=true").first
         if loc.count():
-            time_text = loc.input_value(timeout=3000).strip()
+            time_text = loc.input_value(timeout=READ_MS).strip()
             break
     return date, time_text
 
@@ -115,7 +117,7 @@ with sync_playwright() as pw:
             uploader._first(page, uploader.SEL["title"], step_ms)
             page.wait_for_timeout(2500)
             uploader._dismiss_interstitials(page)
-        state = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=5000) or "")
+        state = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=READ_MS) or "")
         out["state_before"] = state.strip().replace("\n", " ")[:80]
         if a.restore:
             if "private" not in state.lower():
@@ -138,15 +140,15 @@ with sync_playwright() as pw:
             time_input.press("Enter")
             page.wait_for_timeout(1000)
 
-        got_date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=5000).strip()
-        got_time = time_input.input_value(timeout=3000).strip()
+        got_date = page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=READ_MS).strip()
+        got_time = time_input.input_value(timeout=READ_MS).strip()
         out["pickers"] = [got_date, got_time]
         if norm(got_date) != norm(want_date) or norm(got_time) != norm(want_time):
             die(f"the pickers read {got_date!r} {got_time!r}, not the requested slot: nothing saved")
 
         dialog_save = page.locator("#save-button").locator("visible=true").first
         dialog_save.wait_for(state="visible", timeout=step_ms)
-        out["dialog_button"] = (dialog_save.inner_text(timeout=3000) or "").strip()
+        out["dialog_button"] = (dialog_save.inner_text(timeout=READ_MS) or "").strip()
         uploader._guard_button_label(dialog_save, "schedule")
 
         if a.dry_run:
@@ -170,7 +172,7 @@ with sync_playwright() as pw:
                 page.reload(wait_until="domcontentloaded")
                 uploader._first(page, uploader.SEL["title"], step_ms)
                 page.wait_for_timeout(2500)
-                shown = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=5000) or "").strip().replace("\n", " ")
+                shown = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=READ_MS) or "").strip().replace("\n", " ")
                 out["state_after"] = shown[:80]
                 out["ok"] = out["ok"] and "scheduled" in shown.lower()
     finally:

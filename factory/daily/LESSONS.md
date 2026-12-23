@@ -101,3 +101,7 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Motion: before the first full render, give each payoff label words/3.3 + 0.4 s on screen and check the frame between two modes; round-2 motion P2s cost two partial re-renders.
 - Render queue: a preempted job re-runs its --redo list and deletes what it just rendered; after a drain re-add with --adopt and no --redo.
 - Sound: a riser, impact and signature chime within 0.35 s lose all but one in the sparse profile; stagger them and read sound_report.json dropped.
+- NOCA (23 Dec): before a mechanism claim goes into a hook or title, read the paper's 'what the checks do not cover' section and the code; NVIDIA's blog line 'refused if the screen changed' was broader than both.
+- NOCA (23 Dec): pick samples from px per frame (shutter px / samples <= 6); full-frame pushes need >= 0.6 s sine easing at 16 samples, and counters Math.round(t*fps) (centred shutter).
+- NOCA (23 Dec): the post flash is linear light (0.1 = flat grey frame) and make_music's voice_dip releases in every gap (use <= 1.0 when sfx_mix ducks).
+- NOCA (23 Dec): a render whose last part is under 2 s can break constant frame rate (2-frame part: DTS gap); fix losslessly with ffmpeg setts, no re-render.

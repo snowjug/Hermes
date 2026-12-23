@@ -501,7 +501,9 @@ def metric_rows(rec):
         return f"{s[0][0]} {s[0][1]:g}%" if s else "-"
 
     ident = lambda x: "-" if x is None else str(x)
-    return [("impressions", cell(d1, "impressions"), cell(d7, "impressions")), ("click-through rate", cell(d1, "ctr", fmt_pct), cell(d7, "ctr", fmt_pct)),
+    stay = [(label, cell(d1, key, fmt_pct), cell(d7, key, fmt_pct)) for label, key in (("stayed to watch", "stayed_to_watch"), ("average percentage viewed", "avg_pct_viewed"))
+            if any(r and r.get(key) is not None for r in (d1, d7))]  # Shorts only (Engagement tab)
+    return stay + [("impressions", cell(d1, "impressions"), cell(d7, "impressions")), ("click-through rate", cell(d1, "ctr", fmt_pct), cell(d7, "ctr", fmt_pct)),
             ("views", cell(d1, "views"), cell(d7, "views")), ("unique viewers", cell(d1, "unique_viewers"), cell(d7, "unique_viewers")),
             ("search share", cell(d1, "search_share", fmt_pct), cell(d7, "search_share", fmt_pct)), ("top search term", term(d1), term(d7)), ("main source", main(d1), main(d7)),
             ("average view duration", cell(d1, "avd", ident), cell(d7, "avd", ident)), ("engaged views (from impressions)", cell(d1, "engaged_views"), cell(d7, "engaged_views")),
@@ -529,7 +531,7 @@ def render_retro(pieces, rec, claims, vd):
           f"otherwise OK; fewer than {MIN_BASE} earlier pieces = NO BASELINE. n is printed; with this few pieces a verdict is a hint, never a finding. Numbers grow with age: compare pieces read at a similar age.", "",
           "## Features", "", "| feature | value |", "|--|--|"]
     L += [f"| {k} | {str(v).replace('|', '/')} |" for k, v in feats]
-    L += ["", "## Metrics (YouTube Studio, Reach tab, since published)", "", "| metric | 24-48 h | 7 days |", "|--|--|--|"]
+    L += ["", "## Metrics (YouTube Studio, Reach tab, and the Engagement tab of a Short, since published)", "", "| metric | 24-48 h | 7 days |", "|--|--|--|"]
     L += [f"| {a} | {b} | {c} |" for a, b, c in metric_rows(rec)]
     d1, d7 = reading(rec, "d1"), reading(rec, "d7")
     if d1 and d7 and d1.get("views"):

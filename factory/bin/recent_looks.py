@@ -21,6 +21,11 @@ def voice_name(v):
     return str(x)
 
 
+def kinetic(ep):
+    """does this Short use the kinetic style (Motion_as_kit/KINETIC.md: its plate imports _kinetic or its own copy of it)?"""
+    return any(re.search(r"import[^;]*kinetic", f.read_text(errors="replace")) for f in (ep / "scenes").glob("*.ts"))
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     rows = []
@@ -41,7 +46,7 @@ def main():
             except ValueError:
                 pass
         rows.append({"ep": ep.name, "fmt": d.get("fmt", "?"), "theme": d.get("theme", "?"), "voice": voice_name(v), "speed": v.get("speed"),
-                     "mood": m.get("mood"), "bpm": m.get("bpm"), "key": m.get("key"), "title": title})
+                     "mood": m.get("mood"), "bpm": m.get("bpm"), "key": m.get("key"), "title": title, "kinetic": ep.name.endswith("-short") and kinetic(ep)})
     last = rows[-n:]
     for r in last:
         print(f"{r['ep']:36} {r['fmt']:5} theme={r['theme']:11} voice={r['voice']:24} music={r['mood']} {r['bpm']} {r['key']}")
@@ -52,6 +57,9 @@ def main():
     print("  moods  :", ", ".join(sorted({str(r["mood"]) for r in last8 if r["mood"]})))
     print("  keys   :", ", ".join(sorted({str(r["key"]) for r in last8 if r["key"]})), "| bpm:", ", ".join(str(r["bpm"]) for r in last8 if r["bpm"]))
     print(f"  themes ALREADY in palette.ts ({len(themes)}; your theme must be NEW): {', '.join(themes)}")
+    shorts = [r for r in rows if r["ep"].endswith("-short") and not r["ep"].startswith("0000-")][-3:]
+    used = [r["ep"] for r in shorts if r["kinetic"]]
+    print(f"\nKINETIC: {len(used)} of the last {len(shorts)} Shorts used it" + (f" ({', '.join(used)})" if used else ": use it for this one if the tool's action can be seen (RUNBOOK section 6)"))
     return 0
 
 

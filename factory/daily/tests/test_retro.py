@@ -226,6 +226,12 @@ class RetroFileTests(Base):
         self.assertIn("| hook | both: WHERE DID THE CHECK GO? (the Short's short_craft plan) |", text)  # the plan, not the inferred question
         self.assertIn("| thumbnail text | a Short has no custom thumbnail |", text)
 
+    def test_a_shorts_retro_shows_who_stayed_and_how_much_was_watched(self):
+        self.store(rec("SH", "short", 6, 800, stayed_to_watch=36.9, avg_pct_viewed=119.0), rec("VD", "video", 5, 400))
+        self.assertIn("| stayed to watch | 36.9% | - |", self.retro_text("SH"))
+        self.assertIn("| average percentage viewed | 119.0% | - |", self.retro_text("SH"))
+        self.assertNotIn("stayed to watch", self.retro_text("VD"))
+
     def test_a_thin_reading_or_a_median_of_two_pieces_supports_no_hypothesis_about_shares_or_ctr(self):
         thin = rec("THIN", "video", 5, 3, ctr=0.9, impressions=111, search_share=66.7, search_terms=[["thin", 50.0]], avd="0:20", duration="1:28", name="Thin", title="Thin: a free tool nobody saw")
         self.store(*self.videos([100, 120], [2.0, 2.5]), thin)  # two earlier videos: no baseline either

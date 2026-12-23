@@ -7,7 +7,8 @@ builder chooses with numbers. Read-only on YouTube: the only thing that touches 
   1. every ytauto job that is `done`, has a video URL and went public --min-h .. --max-h hours ago is a piece to read; so that a skipped day does not lose a piece, an older one up to
      --late-h hours is read too when it has no reading yet;
   2. studio_stats.py prints the visible text of each video's Reach tab ("since published"); parse_reach() turns it into impressions, click-through rate, views, unique viewers, the
-     traffic sources (with the YouTube search share) and the YouTube search terms. A Short has no impressions or CTR in Studio: its numbers are views and the sources;
+     traffic sources (with the YouTube search share) and the YouTube search terms. A Short has no impressions or CTR in Studio: its numbers are views and the sources, plus (from its
+     Engagement tab, parse_engagement()) "Stayed to watch" and "Average percentage viewed";
   3. the readings are merged into daily/analytics.json (one record per video id, kept 30 days; a good reading is never replaced by a failed one) and daily/ANALYTICS.md is rewritten:
      piece, lane, format, impressions, CTR, views, search share, top search term, main source, plus a few computed lines. A piece is read once, 24-48 h after it went public, so the
      rows are comparable with each other;
@@ -55,7 +56,7 @@ D7_MIN_H = float(os.environ.get("DIGEST_D7_MIN_H", 168))  # the second reading (
 D7_MAX_H = float(os.environ.get("DIGEST_D7_MAX_H", 288))  # ... until 12 days (a skipped day or two loses nothing; the record says the real age)
 PER_CALL = 1  # videos per studio_stats call: one fresh browser each, so that no page can still show the previous video (see stale_page)
 READING_FIELDS = ("title", "measured_utc", "age_h", "ok", "impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "search_share", "search_total",
-                  "sources", "search_terms", "title_differs", "error", "raw")  # what one reading holds: the d7 part of a record has exactly these
+                  "sources", "search_terms", "stayed_to_watch", "avg_pct_viewed", "title_differs", "error", "raw")  # what one reading holds: the d7 part of a record has exactly these
 LANES = ("breaking", "trend", "evergreen", "batch")
 
 LESSON = ("**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK "
@@ -144,6 +145,23 @@ def parse_reach(text):
             out["search_terms"] = []  # "Not enough data"
     out["ok"] = out["views"] is not None
     return out
+
+
+def parse_engagement(text):
+    """The visible text of a Short's Studio Engagement tab -> {"title", "stayed_to_watch", "avg_pct_viewed"}; None when the page does not show it. Studio prints a value
+    before its label ('36.9% | Stayed to watch'); a value right after the label is accepted too."""
+    toks = [t.strip() for t in (text or "").split(" | ") if t.strip()]
+
+    def near(label):
+        if label in toks:
+            i = toks.index(label)
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(toks) and pct(toks[j]) is not None:
+                    return pct(toks[j])
+        return None
+
+    i = toks.index("Your video") + 1 if "Your video" in toks else len(toks)
+    return {"title": toks[i] if i < len(toks) else None, "stayed_to_watch": near("Stayed to watch"), "avg_pct_viewed": near("Average percentage viewed")}
 
 
 # ---- the pieces ---------------------------------------------------------------------------------------------------------------------
@@ -340,7 +358,7 @@ def read_studio(ids, budget_s):
     waited_from = None
     while pending:
         chunk = pending[:PER_CALL]
-        rc, out, err, timed_out = run_group(stats_command() + chunk, timeout=max(30, min(60 + 25 * len(chunk), deadline - time.time())))
+        rc, out, err, timed_out = run_group(stats_command() + chunk, timeout=max(30, min(150 * len(chunk), deadline - time.time())))  # a Short is read on two tabs
         got = 0
         for line in out.splitlines():
             try:
@@ -381,6 +399,10 @@ def make_record(job, rec, ctx, now, known=None):
            "age_h": job["age_h"], "ok": parsed["ok"]}
     for k in ("impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "duration", "search_share", "search_total", "sources", "search_terms"):
         out[k] = parsed[k]
+    eng = parse_engagement(rec.get("engagement"))
+    stale_tab = other or stale_page(job, eng["title"], known or {})
+    for k in ("stayed_to_watch", "avg_pct_viewed"):
+        out[k] = None if stale_tab else eng[k]
     if parsed["ok"] and job.get("title") and parsed["title"] and norm(parsed["title"]) != norm(job["title"]) and not norm(parsed["title"]).startswith(norm(job["title"])) \
             and not norm(job["title"]).startswith(norm(parsed["title"])):
         out["title_differs"] = True  # the title on the page is nobody else's: most likely edited in Studio
@@ -473,6 +495,12 @@ def render_report(store, now):
     vids = [r for r in good if r.get("kind") != "short"]
     shorts = [r for r in good if r.get("kind") == "short"]
     with7 = [r for r in recs if (r.get("d7") or {}).get("ok")]
+    kept = [r for r in shorts if r.get("stayed_to_watch") is not None or r.get("avg_pct_viewed") is not None]
+    if kept:
+        L += ["", "## Shorts: did people stay? (24-48 h)", "", "| published (IST) | Short | stayed to watch | average percentage viewed | views |", "|--|--|--|--|--|"]
+        for r in kept:
+            pub = parse_iso(r.get("published_utc"))
+            L.append(f"| {pub.astimezone(IST).strftime('%a %d %b %H:%M') if pub else '?'} | {r.get('name')} | {fmt_pct(r.get('stayed_to_watch'))} | {fmt_pct(r.get('avg_pct_viewed'))} | {fmt_num(r.get('views'))} |")
     L += ["", "## Readings at 7 days (the second reading of a piece, 7-12 days after it went public)", ""]
     if not with7:
         L.append("No piece has a 7-day reading yet (the first is due 7 days after the first piece went public).")
@@ -503,6 +531,9 @@ def render_report(store, now):
     if shorts:
         main = Counter((r.get("sources") or [["?", 0]])[0][0] for r in shorts)
         L.append(f"- Shorts read: {len(shorts)}; median views {fmt_num(med([r.get('views') for r in shorts]))}; main source: " + ", ".join(f"{n} in {c}" for n, c in main.most_common()) + ".")
+        if kept:
+            L.append(f"- Shorts with retention numbers: {len(kept)}; median stayed to watch {fmt_pct(med([r.get('stayed_to_watch') for r in kept]))}, "
+                     f"median average percentage viewed {fmt_pct(med([r.get('avg_pct_viewed') for r in kept]))} (set the channel's own pass mark after 6).")
     failed = [r for r in recs if not r.get("ok") and not r.get("d1_missing")]
     if failed:
         L += ["", f"## Not readable yet ({len(failed)}): tried again at the next refresh while the piece is under 96 h old"]
@@ -525,7 +556,7 @@ def main(argv=None):
     ap.add_argument("--late-h", type=float, default=96)
     ap.add_argument("--max-pieces", type=int, default=12)
     ap.add_argument("--ids", help="read exactly these video ids (comma separated), whatever their age")
-    ap.add_argument("--timeout", type=float, default=420, help="budget in seconds for all readings together")
+    ap.add_argument("--timeout", type=float, default=720, help="budget in seconds for all readings together")
     ap.add_argument("--now", help="ISO time that replaces the clock (tests, or a look at a past window)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true", help="print one summary line")
@@ -604,6 +635,9 @@ def main(argv=None):
                 else:
                     if old and old.get("d7"):
                         rec["d7"] = old["d7"]
+                    for k in ("stayed_to_watch", "avg_pct_viewed"):  # a later read whose Engagement tab did not load keeps what was read before
+                        if rec.get(k) is None and (old or {}).get(k) is not None:
+                            rec[k] = old[k]
                     store["pieces"][j["vid"]] = rec
             return stale
 

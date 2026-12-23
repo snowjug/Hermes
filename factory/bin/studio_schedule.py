@@ -20,6 +20,8 @@ from ytauto import uploader  # noqa: E402
 from ytauto.config import load_config  # noqa: E402
 from ytauto.pipeline import AlreadyRunning, lock_path, single_instance  # noqa: E402
 
+READ_MS = 20_000  # reading a field of the visibility card: 3 s was too short on a loaded machine (MISTAKES M77)
+
 ap = argparse.ArgumentParser()
 ap.add_argument("video")
 ap.add_argument("--expect", help='intended slot in the config time zone, e.g. "2026-12-19 20:00"')
@@ -56,18 +58,18 @@ with sync_playwright() as pw:
         page.wait_for_timeout(2500)
         uploader._dismiss_interstitials(page)
         card = page.locator("ytcp-video-metadata-visibility").first
-        out["state"] = (card.inner_text(timeout=5000) or "").strip().replace("\n", " ")[:120]
+        out["state"] = (card.inner_text(timeout=READ_MS) or "").strip().replace("\n", " ")[:120]
         card.click()
         page.wait_for_timeout(2000)
         try:
-            out["date"] = (page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=3000) or "").strip().replace("\n", " ")
+            out["date"] = (page.locator("#datepicker-trigger").locator("visible=true").first.inner_text(timeout=READ_MS) or "").strip().replace("\n", " ")
         except Exception:  # noqa: BLE001
             pass
         for sel in uploader.SEL["time_input"]:
             loc = page.locator(sel).locator("visible=true").first
             try:
                 if loc.count():
-                    out["time"] = loc.input_value(timeout=3000).strip()
+                    out["time"] = loc.input_value(timeout=READ_MS).strip()
                     break
             except Exception:  # noqa: BLE001
                 continue

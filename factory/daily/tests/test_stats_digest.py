@@ -24,6 +24,7 @@ if mode == "busy":
 files = json.loads(os.environ.get("FAKE_MAP", "{}"))
 titles = json.loads(os.environ.get("FAKE_TITLES", "{}"))  # vid -> the title Studio shows for it
 stale = json.loads(os.environ.get("FAKE_STALE", "{}"))  # vid -> the fixture of ANOTHER piece: the page that was still showing (a single-page app that has not re-rendered)
+eng = json.loads(os.environ.get("FAKE_ENG", "{}"))  # vid -> the Engagement tab text a Short's reading also carries
 seen = open(os.environ["FAKE_LOG"]).read().split() if os.environ.get("FAKE_LOG") else []
 for vid in sys.argv[1:]:
     if mode == "signedout":
@@ -40,7 +41,7 @@ for vid in sys.argv[1:]:
             toks = text.split(" | ")
             toks[toks.index("Your video") + 1] = titles[vid]
             text = " | ".join(toks)
-        print(json.dumps({"video": vid, "text": text, "error": None}))
+        print(json.dumps({"video": vid, "text": text, "error": None, **({"engagement": eng[vid]} if vid in eng else {})}))
 '''
 
 
@@ -102,6 +103,15 @@ class ParserTests(unittest.TestCase):
         p = S.parse_reach(text)
         self.assertEqual(p["search_terms"], [["2048", 30.0], ["3d", 10.0]])  # a search term may be a number
         self.assertEqual(p["sources"], [["YouTube search", 60.0], ["Other", 40.0]])
+
+    def test_the_engagement_tab_of_a_short_says_who_stayed_and_how_much_was_watched(self):
+        p = self.S.parse_engagement((FX / "studio_engagement_short.txt").read_text())
+        self.assertEqual((p["stayed_to_watch"], p["avg_pct_viewed"]), (36.9, 119.0))  # not the 63.1 % that swiped away, not the 195 % axis tick
+        self.assertEqual(p["title"], "Anthropic's Rattle Language: This Function Has No Bounds Check")
+        self.assertEqual(self.S.parse_engagement("Stayed to watch | 52.0% | Swiped away | 48.0%")["stayed_to_watch"], 52.0)
+        for text in ("", None, "Video analytics | Engagement | Not enough data"):
+            p = self.S.parse_engagement(text)
+            self.assertEqual((p["stayed_to_watch"], p["avg_pct_viewed"]), (None, None), text)
 
 
 class DigestTests(unittest.TestCase):
@@ -265,6 +275,24 @@ class DigestTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = self.store()["WF1TVUDHgpE"]
         self.assertEqual((rec["ok"], rec["views"], rec.get("title_differs")), (True, 1300, True))
+
+    def test_a_shorts_engagement_tab_is_recorded_reported_and_kept(self):
+        self.world()
+        text = (FX / "studio_engagement_short.txt").read_text().strip()
+        rattle = "Anthropic's Rattle Language: This Function Has No Bounds Check"
+        stale = text.replace(rattle, "Gizmo: A Free Tool That Does Things")  # the tab still showed another piece's page
+        self.digest(FAKE_ENG=json.dumps({"EUnqUbk78wI": stale}))
+        self.assertEqual((self.store()["EUnqUbk78wI"]["ok"], self.store()["EUnqUbk78wI"]["stayed_to_watch"]), (True, None))
+        mine = text.replace(rattle, "DeskDive's Departure Board: Four Steps, One Is Delayed (Free App)")
+        r = self.digest(FAKE_ENG=json.dumps({"EUnqUbk78wI": mine}))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = self.store()["EUnqUbk78wI"]
+        self.assertEqual((rec["stayed_to_watch"], rec["avg_pct_viewed"]), (36.9, 119.0))
+        self.assertIsNone(self.store()["WF1TVUDHgpE"]["stayed_to_watch"])
+        self.assertIn("| DeskDive | 36.9% | 119.0% | 468 |", self.report())
+        self.assertIn("median stayed to watch 36.9%", self.report())
+        self.digest()  # a later read whose Engagement tab did not load
+        self.assertEqual(self.store()["EUnqUbk78wI"]["stayed_to_watch"], 36.9)
 
     # ---- the second reading, at 7 days (learning addendum L2) --------------------------------------------------------------------------
     GIZMO = "Gizmo: A Free Tool That Does Things"

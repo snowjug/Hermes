@@ -170,6 +170,40 @@ class ChannelToolTests(unittest.TestCase):
                 gotos = [i for i, c in enumerate(calls) if c.startswith("goto")]
                 self.assertTrue(gotos and calls.index("ensure_channel UCours") < gotos[0], calls)
 
+    def test_stats_reads_the_engagement_tab_of_a_short_only(self):
+        with open(self.yt / "ytauto/uploader.py", "a", encoding="utf-8") as f:
+            f.write(textwrap.dedent("""
+                class Locator:
+                    def __init__(self, page): self.page, self.first, self.want = page, self, None
+                    def inner_text(self, **kw):
+                        if self.page.tab == "Engagement":
+                            return "36.9%\\nStayed to watch\\n119%\\nAverage percentage viewed"
+                        kind = "Short" if "SSSSSSSSSSS" in self.page.url else "video"
+                        return "Views\\n10\\nHow viewers found this " + kind
+                    def filter(self, has_text):
+                        self.want = has_text
+                        return self
+                    def locator(self, sel): return self
+                    def click(self, **kw):
+                        log("click", self.want)
+                        self.page.tab = self.want
+                class Page:
+                    url, tab = "about:blank", None
+                    def goto(self, url, **kw):
+                        log("goto", url)
+                        self.url, self.tab = url, "Reach"
+                    def wait_for_timeout(self, ms): pass
+                    def locator(self, sel): return Locator(self)
+                def _dismiss_interstitials(page): pass
+                """))
+        r = self.run_py([str(BIN / "studio_stats.py"), "SSSSSSSSSSS", "VVVVVVVVVVV"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        short, video = [json.loads(line) for line in r.stdout.strip().splitlines()]
+        self.assertEqual(short["engagement"], "36.9% | Stayed to watch | 119% | Average percentage viewed")
+        self.assertIn("How viewers found this Short", short["text"])
+        self.assertNotIn("engagement", video)
+        self.assertEqual([c.split("/")[-2] if c.startswith("goto") else c for c in self.calls() if c.startswith(("goto", "click"))], ["tab-reach_viewers", "click Engagement", "tab-reach_viewers"])
+
     def test_the_drivers_that_write_stop_on_another_channel_and_release_everything(self):
         for tool in ("studio_retire.py", "studio_chores.py"):
             with self.subTest(tool):

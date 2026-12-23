@@ -11,6 +11,16 @@ PY=~/hermes-run/venv-media/bin/python
 NI=$(nice); ADJ=$((10 - NI)); [ "$ADJ" -lt 0 ] && ADJ=0   # absolute niceness 10 (a nice-10 shell stays at 10 instead of 19)
 LOGS=~/hermes-run/batch/logs
 mkdir -p "$LOGS"
+FAILED=0
+
+loop_gate() {  # RUNBOOK section 5: a Short of a run launched from Wed 23 Dec 21:50 IST keeps a loop chain (loopcheck.py must PASS); any script that carries one is checked too
+  local script=episodes/$1/script.json
+  case "$1" in *-short) ;; *) return 0;; esac
+  [ -f "$script" ] || return 0
+  if [[ "${PAIR_RUNID:-}" > "r20261223-2150" ]] || grep -q '"opens"' "$script"; then
+    $PY analysis/loopcheck.py "$script"
+  fi
+}
 
 holds_lock() {  # true when this shell already holds the lock (flock(1) above it, a 9>lock redirection): taking it again would wait for ourselves
   local ino
@@ -28,6 +38,11 @@ steps() {
 }
 
 for ep in "$@"; do
+  if ! loop_gate "$ep"; then
+    echo "=== $ep NOT voiced: the loop chain check failed (RUNBOOK section 5): fix script.json, then run again"
+    FAILED=1
+    continue
+  fi
   echo "=== $ep $(date -Is) (waiting for the TTS lock if another voice job runs)"
   if holds_lock; then
     steps "$ep"
@@ -39,3 +54,4 @@ for ep in "$@"; do
   fi
 done
 echo "[chain done] $(date -Is)"
+exit $FAILED
