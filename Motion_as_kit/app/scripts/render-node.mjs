@@ -29,6 +29,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashablePalette } from './palette-hash.mjs';
+import { partition } from './partition.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(APP, '..');
@@ -262,14 +263,16 @@ async function fanout() {
     }
   }
   for (const n of readdirSync(dir)) if (n.endsWith('.tmp.mp4')) rmSync(path.join(dir, n));
-  const parts = [];
-  for (let n0 = 0, k = 0; n0 < total; n0 += per, k++) parts.push({ k, n0, n1: Math.min(total, n0 + per), f: path.join(dir, `part_${String(k).padStart(3, '0')}.mp4`), tries: 0 });
+  const parts = partition(total, per, fps).map((p) => ({ ...p, f: path.join(dir, `part_${String(p.k).padStart(3, '0')}.mp4`), tries: 0 }));
+  // parts of an older cut (more of them than now) must not be joined in
+  for (const n of readdirSync(dir)) { const m = n.match(/^part_(\d+)\.mp4$/); if (m && +m[1] >= parts.length) { rmSync(path.join(dir, n)); delete meta.parts[+m[1]]; } }
   for (const p of parts) {
     p.samples = samplesFor(p);
     if (!existsSync(p.f)) continue;
     const rec = meta.parts[p.k];
     const hit = redo.some((r) => r.a < p.n1 / fps && r.b > p.n0 / fps);
-    if (hit || (rec && rec.samples !== p.samples)) { rmSync(p.f); delete meta.parts[p.k]; console.log(`part ${p.k}: ${hit ? 'in --redo' : 'samples changed'}, will be rendered again`); }
+    const moved = (rec?.n1 ?? Math.min(total, p.n0 + per)) !== p.n1; // made before the tail joined it: it ends early
+    if (hit || moved || (rec && rec.samples !== p.samples)) { rmSync(p.f); delete meta.parts[p.k]; console.log(`part ${p.k}: ${hit ? 'in --redo' : moved ? 'cut changed' : 'samples changed'}, will be rendered again`); }
   }
   writeFileSync(metaFile, JSON.stringify(meta));
   const todo = parts.filter((p) => !existsSync(p.f));
@@ -288,7 +291,7 @@ async function fanout() {
       const tmp = p.f.replace(/\.mp4$/, '.tmp.mp4');
       if (code === 0 && existsSync(tmp)) {
         renameSync(tmp, p.f);
-        meta.parts[p.k] = { samples: p.samples, hash }; writeFileSync(metaFile, JSON.stringify(meta));
+        meta.parts[p.k] = { samples: p.samples, hash, n1: p.n1 }; writeFileSync(metaFile, JSON.stringify(meta));
         done++; doneFrames += p.n1 - p.n0;
         const el = (performance.now() - t0) / 1000, rate = doneFrames / el, left = queue.length + [...running].length;
         console.log(`part ${p.k} (frames ${p.n0}-${p.n1 - 1}) done by worker ${w} in ${((performance.now() - ts) / 1000).toFixed(0)}s; ${done}/${todo.length} parts, ${rate.toFixed(2)} fps overall, eta ${(((todo.length - done) * per) / Math.max(rate, 1e-6) / 60).toFixed(0)} min`);
