@@ -310,7 +310,10 @@ export default class KineticSample extends Stage {
 
   private starCard(c: C, t: number) {
     const T = this.T;
+    // the burst stays above the number, so no spark runs through a digit or a letter
+    c.save(); c.beginPath(); c.rect(-440, -360, 880, 355); c.clip();
     K.burst(c, t, T.stars! + 0.2, 0, -170, HEX.ember, 30, 29, 1.2);
+    c.restore();
     K.popAt(c, t, T.c8! + 0.06, 0, -170, () => star(c, 0, 0, 130, HEX.signal), 0.4);
     const n = K.roll(t, T.over! - 0.04, T.stars! + 0.2, STARS);
     K.label(c, n.toLocaleString('en-US'), 0, 110, 148, { fam: HEAVY });
