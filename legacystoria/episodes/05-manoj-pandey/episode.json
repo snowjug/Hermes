@@ -1,0 +1,215 @@
+{
+  "id": "05-manoj-pandey",
+  "series": "Bharat ke Asli Heroes",
+  "number": 5,
+  "hero": "Lieutenant Manoj Kumar Pandey",
+  "voice": {
+    "engine": "zonos"
+  },
+  "pace": 0.5,
+  "fallback_voice": {
+    "engine": "kokoro",
+    "voice": "hf_beta",
+    "speed": 1.0,
+    "fallback": true
+  },
+  "music": {
+    "seed": 5,
+    "style": "phonk",
+    "track": "original",
+    "parts": {
+      "hook": "intro",
+      "vow": "tension",
+      "school": "groove",
+      "ssb": "melody",
+      "answer": "pride",
+      "war": "tension",
+      "night": "danger",
+      "dawn": "build",
+      "plan": "groove",
+      "assault": "groove",
+      "hit": "danger",
+      "grenade": "drop",
+      "fall": "mourn",
+      "khalubar": "hope",
+      "pvc": "honour",
+      "next": "finale"
+    }
+  },
+  "lines": [
+    {
+      "id": "hook",
+      "speaker": "veer",
+      "delivery": "suspense",
+      "text": "मनोज पांडे की डायरी: अपना ख़ून साबित करने से पहले",
+      "say": "मनोज पांडे की डायरी, अपना ख़ून साबित करने से पहले,",
+      "cap": "Manoj Pandey ki diary:/ apna khoon saabit/ karne se pehle",
+      "hi": ["मनोज", "पांडे", "ख़ून"],
+      "pause_after": 0.05
+    },
+    {
+      "id": "vow",
+      "speaker": "veer",
+      "delivery": "proud",
+      "emphasis": ["मार"],
+      "text": "मौत आई तो क़सम है, मौत को मार डालूँगा!",
+      "say": "मौत आई, तो क़सम है, मौत को मार डालूँगा!",
+      "cap": "maut aayi/ to kasam hai,/ maut ko/ maar daalunga!",
+      "hi": ["मार", "डालूँगा!"],
+      "pause_after": 0.2
+    },
+    {
+      "id": "school",
+      "speaker": "veer",
+      "delivery": "tell",
+      "text": "सैनिक स्कूल लखनऊ में पढ़े, फिर गोरखा अफ़सर बने।",
+      "say": "सैनिक स्कूल लखनऊ में पढ़े, फिर गोरखा अफ़सर बने।",
+      "cap": "Sainik School/ Lucknow mein padhe,/ phir Gorkha/ afsar bane.",
+      "hi": ["गोरखा"],
+      "pause_after": 0.15
+    },
+    {
+      "id": "ssb",
+      "speaker": "veer",
+      "delivery": "ask",
+      "text": "कहते हैं, इंटरव्यू में पूछा गया: सेना क्यों?",
+      "say": "कहते हैं, इंटरव्यू में पूछा गया, सेना क्यों?",
+      "cap": "Kehte hain,/ interview mein/ poochha gaya:/ sena kyun?",
+      "hi": ["क्यों?"],
+      "pause_after": 0.3
+    },
+    {
+      "id": "answer",
+      "speaker": "veer",
+      "delivery": "excited",
+      "pause_before": 0.3,
+      "text": "जवाब: परमवीर चक्र जीतना है!",
+      "say": "जवाब? परम वीर चक्र जीतना है!",
+      "cap": "Jawab: Param_Vir Chakra/ jeetna hai!",
+      "hi": ["परमवीर", "चक्र"],
+      "pause_after": 0.3
+    },
+    {
+      "id": "war",
+      "speaker": "veer",
+      "delivery": "tell",
+      "text": "1999, कारगिल। जुबार टॉप जीता, निशाना खालूबार।",
+      "say": "उन्नीस सौ निन्यानबे, कारगिल, जुबार टॉप जीता, निशाना खालूबार।",
+      "pace": 0.4,
+      "cap": "1999, Kargil./ Jubar Top jeeta,/ nishaana Khalubar.",
+      "hi": ["खालूबार।"],
+      "pause_after": 0.2
+    },
+    {
+      "id": "night",
+      "speaker": "veer",
+      "delivery": "urgent",
+      "text": "2 जुलाई की रात, चोटियों से गोलियाँ बरसने लगीं!",
+      "say": "दो जुलाई की रात, चोटियों से गोलियाँ बरसने लगीं!",
+      "cap": "2 July ki raat,/ chotiyon se goliyan/ barasne lagin!",
+      "hi": ["गोलियाँ"],
+      "pause_after": 0.15
+    },
+    {
+      "id": "dawn",
+      "speaker": "veer",
+      "delivery": "worried",
+      "text": "उजाले से पहले रास्ता साफ़ करना था, वरना बटालियन फँसती।",
+      "say": "उजाले से पहले रास्ता साफ़ करना था, वरना बटालियन फँसती।",
+      "cap": "Ujaale se pehle/ raasta saaf/ karna tha,/ warna battalion phansti.",
+      "hi": ["उजाले"],
+      "pause_after": 0.2
+    },
+    {
+      "id": "plan",
+      "speaker": "veer",
+      "delivery": "tell",
+      "text": "एक दस्ता दाईं तरफ़ भेजा, ख़ुद बाईं तरफ़ 4 बंकरों पर!",
+      "say": "एक दस्ता दाईं तरफ़ भेजा, ख़ुद बाईं तरफ़, चार बंकरों पर!",
+      "cap": "Ek dasta/ daayin taraf bheja,/ khud baayin taraf/ 4 bunkeron par!",
+      "hi": ["ख़ुद", "4"],
+      "pause_after": 0.2
+    },
+    {
+      "id": "assault",
+      "speaker": "veer",
+      "delivery": "urgent",
+      "text": "पहले बंकर पर धावा बोला, दूसरा भी तबाह!",
+      "say": "पहले बंकर पर धावा बोला, दूसरा भी तबाह!",
+      "cap": "Pehle bunker par/ dhaava bola,/ doosra bhi tabah!",
+      "hi": ["तबाह!"],
+      "pause_after": 0.3
+    },
+    {
+      "id": "hit",
+      "speaker": "veer",
+      "delivery": "worried",
+      "emphasis": ["रुके"],
+      "text": "तीसरे पर कंधे और पैरों में गोली लगी, पर रुके नहीं!",
+      "say": "तीसरे पर, कंधे और पैरों में गोली लगी, पर रुके नहीं!",
+      "cap": "Teesre par/ kandhe aur pairon/ mein goli lagi,/ par ruke nahi!",
+      "hi": ["रुके", "नहीं!"],
+      "pause_after": 0.2
+    },
+    {
+      "id": "grenade",
+      "speaker": "veer",
+      "delivery": "excited",
+      "emphasis": ["चौथा"],
+      "text": "जवानों को ललकारा, ग्रेनेड फेंका और चौथा बंकर उड़ा दिया!",
+      "say": "जवानों को ललकारा, ग्रेनेड फेंका और चौथा बंकर उड़ा दिया!",
+      "cap": "Jawanon ko lalkaara,/ grenade phenka/ aur chautha bunker/ udaa diya!",
+      "hi": ["चौथा", "बंकर", "उड़ा"],
+      "pause_after": 0.4
+    },
+    {
+      "id": "fall",
+      "speaker": "veer",
+      "delivery": "sad",
+      "pause_before": 0.35,
+      "text": "उसी हमले में शहीद हो गए। उम्र सिर्फ़ 24 साल।",
+      "say": "उसी हमले में शहीद हो गए। उम्र, सिर्फ़ चौबीस साल।",
+      "cap": "Usi hamle mein/ shaheed ho gaye./ Umar sirf/ 24 saal.",
+      "hi": ["शहीद", "24"],
+      "pause_after": 0.35
+    },
+    {
+      "id": "khalubar",
+      "speaker": "veer",
+      "delivery": "calm",
+      "text": "उनकी दिलाई बढ़त से, आख़िर खालूबार जीता गया।",
+      "say": "उनकी दिलाई बढ़त से, आख़िर खालूबार जीता गया।",
+      "cap": "Unki dilayi/ badhat se,/ aakhir Khalubar/ jeeta gaya.",
+      "hi": ["खालूबार"],
+      "pause_after": 0.25
+    },
+    {
+      "id": "pvc",
+      "speaker": "veer",
+      "delivery": "proud",
+      "pause_before": 0.2,
+      "text": "उन्हें मरणोपरांत परमवीर चक्र मिला।",
+      "say": "उन्हें मरणोपरांत परम वीर चक्र मिला।",
+      "cap": "Unhe marnoparant/ Param_Vir Chakra mila.",
+      "hi": ["परमवीर", "चक्र"],
+      "pause_after": 0.45
+    },
+    {
+      "id": "next",
+      "speaker": "veer",
+      "delivery": "ask",
+      "text": "वो क़सम याद रहेगी? कमेंट में लिखिए — जय हिंद!",
+      "say": "वो क़सम याद रहेगी? कमेंट में लिखिए, जय हिंद!",
+      "cap": "Woh kasam/ yaad rahegi?/ Comment mein likhiye —/ Jai Hind!",
+      "hi": ["जय", "हिंद!"]
+    }
+  ],
+  "lead": 0.25,
+  "gap": 0.12,
+  "tail": 0.6,
+  "pronounce": {
+    "लखनऊ": "lˈʌkʰnˈɔː",
+    "ग्रेनेड": "ɡɾɛːnˈeːɖ",
+    "फेंका": "pʰˈeːŋkaː"
+  }
+}

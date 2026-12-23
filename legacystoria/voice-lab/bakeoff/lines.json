@@ -1,0 +1,10 @@
+[
+  {"id": "hook", "speaker": "betaal", "delivery": "sly, teasing", "text": "राजा! आज की पहेली, तेरा सिर घुमा देगी!"},
+  {"id": "reveal", "speaker": "betaal", "delivery": "suspense, then excited", "text": "एक दुल्हन... और दूल्हे? तीन!"},
+  {"id": "shock", "speaker": "betaal", "delivery": "hushed, dramatic", "text": "पर ब्याह के दिन... दुल्हन गायब!"},
+  {"id": "father", "speaker": "betaal", "delivery": "storytelling, the father worried", "text": "घबराए पिता ने पूछा, मेरी बेटी कहाँ है?"},
+  {"id": "ask", "speaker": "betaal", "delivery": "teasing question", "text": "अब बता, विक्रम! दुल्हन किसकी?"},
+  {"id": "threat", "speaker": "betaal", "delivery": "low, menacing whisper", "text": "जवाब जानकर भी चुप रहा, तो तेरा सिर फट जाएगा!"},
+  {"id": "vikram", "speaker": "vikram", "delivery": "calm, deep, certain", "text": "वीर की! क्योंकि जान पर, सिर्फ़ वही खेला।"},
+  {"id": "chuckle", "speaker": "betaal", "delivery": "chuckling, pleased", "text": "हम्म... वाह राजा! अरे, क्या न्याय किया है!"}
+]

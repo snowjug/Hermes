@@ -1,0 +1,46 @@
+{
+ "chatterbox": {
+  "lines": [
+   "hook",
+   "reveal",
+   "shock"
+  ],
+  "utmos": 3.14,
+  "distillmos": 3.83,
+  "f0_sd_st": 2.57,
+  "f0_line_spread_st": 0.43
+ },
+ "voxcpm2": {
+  "lines": [
+   "hook",
+   "reveal",
+   "shock"
+  ],
+  "utmos": 3.26,
+  "distillmos": 3.33,
+  "f0_sd_st": 4.42,
+  "f0_line_spread_st": 2.11
+ },
+ "zonos-kit": {
+  "lines": [
+   "hook",
+   "reveal",
+   "shock"
+  ],
+  "utmos": 3.39,
+  "distillmos": 3.03,
+  "f0_sd_st": 1.93,
+  "f0_line_spread_st": 1.52
+ },
+ "kokoro-old": {
+  "lines": [
+   "hook",
+   "reveal",
+   "shock"
+  ],
+  "utmos": 3.07,
+  "distillmos": 3.11,
+  "f0_sd_st": 5.21,
+  "f0_line_spread_st": 0.19
+ }
+}
