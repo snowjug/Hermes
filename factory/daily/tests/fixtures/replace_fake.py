@@ -130,6 +130,25 @@ def retire(argv):
     return 0
 
 
+def reschedule(argv):
+    """like bin/studio_reschedule.py JOB SLOT --restore: a cancelled job whose video is Private is scheduled again and becomes done"""
+    call("reschedule", argv)
+    job, slot = argv[0], argv[1]
+    con = sqlite3.connect(str(YT / "state.db"))
+    status, url = con.execute("select status, video_url from jobs where id=?", (job,)).fetchone()
+    vid = url.rstrip("/").split("/")[-1]
+    st = studio()
+    if "--restore" not in argv or status != "cancelled" or st.get(vid, {}).get("state") != "Private":
+        print(json.dumps({"ok": False, "error": f"job is {status}, video {st.get(vid)}"}))
+        return 2
+    st[vid] = {"state": "Scheduled", "slot": slot}
+    save_studio(st)
+    con.execute("update jobs set status='done', hints_json=? where id=?", (json.dumps({"_verify": {"state": "Scheduled"}}), job))
+    con.commit()
+    print(json.dumps({"ok": True, "job": job}))
+    return 0
+
+
 def ytauto(argv):
     call("ytauto", argv)
     con = sqlite3.connect(str(YT / "state.db"))
@@ -163,4 +182,4 @@ def ytauto(argv):
 
 if __name__ == "__main__":
     role = sys.argv[1]
-    sys.exit({"upload": upload, "schedule": schedule, "retire": retire, "ytauto": ytauto}[role](sys.argv[2:]))
+    sys.exit({"upload": upload, "schedule": schedule, "retire": retire, "reschedule": reschedule, "ytauto": ytauto}[role](sys.argv[2:]))

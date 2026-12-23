@@ -6,6 +6,8 @@ Studio is changed first; only when Studio reads back the new date and time does 
 (publish_at, the recorded upload intent, and a cleared verifier marker so the next `ytauto verify` run re-checks the
 job against the new slot). It uses the robot's signed-in profile and the same lock as the tick and the verifier.
 --dry-run fills the date and time pickers, reads them back and closes WITHOUT saving anything.
+--restore brings back a RETIRED upload (its job is cancelled and Studio shows Private): it is scheduled again at the
+slot and its job becomes done (bin/sound_replace.py restore).
 
 Run it as:  cd ~/hermes-run/Hermes/yt-automation && xvfb-run -a .venv/bin/python ~/hermes-run/bin/studio_reschedule.py 20261219-8231bb "2026-12-20 14:00"
 Prints one JSON line. Exit 0 when Studio shows the new slot (and, without --dry-run, the job record is updated).
@@ -31,6 +33,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("job")
 ap.add_argument("at", help='new slot in the config time zone, e.g. "2026-12-20 14:00"')
 ap.add_argument("--dry-run", action="store_true")
+ap.add_argument("--restore", action="store_true", help="schedule a retired (cancelled, Private) upload again")
 a = ap.parse_args()
 
 cfg = load_config(YT / "config.yaml")
@@ -49,13 +52,17 @@ def die(msg):
     sys.exit(2)
 
 
-if job.status != "done" or not job.video_url:
-    die(f"job is {job.status}; only an uploaded job can be rescheduled here")
 info = upload_info(job)
 cur = from_iso(info.get("schedule_at"))
-if str(info.get("visibility", "")).lower() != "public" or cur is None:
+if a.restore:
+    if job.status != "cancelled" or not job.video_url:
+        die(f"job is {job.status}; --restore only brings back a retired upload (a cancelled job with a video)")
+    cur = cur or when
+elif job.status != "done" or not job.video_url:
+    die(f"job is {job.status}; only an uploaded job can be rescheduled here")
+elif str(info.get("visibility", "")).lower() != "public" or cur is None:
     die("the job's upload record says it is not a scheduled public video")
-if cur <= now + timedelta(minutes=60):
+elif cur <= now + timedelta(minutes=60):
     die("the current slot is less than 60 minutes away or already past: not touching it")
 if when < now + timedelta(minutes=60):
     die("the new slot must be at least 60 minutes in the future")
@@ -110,7 +117,10 @@ with sync_playwright() as pw:
             uploader._dismiss_interstitials(page)
         state = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=5000) or "")
         out["state_before"] = state.strip().replace("\n", " ")[:80]
-        if "scheduled" not in state.lower():
+        if a.restore:
+            if "private" not in state.lower():
+                die(f"Studio shows {out['state_before']!r}, not Private: not touching it")
+        elif "scheduled" not in state.lower():
             die(f"Studio shows {out['state_before']!r}, not Scheduled: not touching it")
 
         with uploader._step(page, shots, "pick-new-slot"):
@@ -156,15 +166,25 @@ with sync_playwright() as pw:
             read_date, read_time = read_slot(page)
             out["read_back"] = [read_date, read_time]
             out["ok"] = norm(read_date) == norm(want_date) and norm(read_time) == norm(want_time)
+            if a.restore:
+                page.reload(wait_until="domcontentloaded")
+                uploader._first(page, uploader.SEL["title"], step_ms)
+                page.wait_for_timeout(2500)
+                shown = (page.locator("ytcp-video-metadata-visibility").first.inner_text(timeout=5000) or "").strip().replace("\n", " ")
+                out["state_after"] = shown[:80]
+                out["ok"] = out["ok"] and "scheduled" in shown.lower()
     finally:
         ctx.close()
 
 if out["ok"] and not a.dry_run:
     job = p.store.get(job.id)
-    hints = with_upload_info(job, schedule_at=to_iso(when))
+    hints = with_upload_info(job, schedule_at=to_iso(when), **({"visibility": "public"} if a.restore else {}))
     hints.pop(VERIFY_KEY, None)
-    p.store.update(job.id, publish_at=when, hints=hints,
-                   log=f"rescheduled in Studio to {p.fmt(when)} (was {out['was']} IST): owner wants two videos and two Shorts per day")
+    fields = {"publish_at": when, "hints": hints}
+    if a.restore:
+        fields["status"] = "done"
+    p.store.update(job.id, log=(f"restored in Studio: scheduled again for {p.fmt(when)}" if a.restore else
+                                f"rescheduled in Studio to {p.fmt(when)} (was {out['was']} IST): owner wants two videos and two Shorts per day"), **fields)
     out["job_updated"] = True
 
 lock.__exit__(None, None, None)

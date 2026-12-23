@@ -5,6 +5,7 @@ uploads are retired (Visibility PRIVATE, never deleted) and every stored id is m
   sound_replace.py init [--force]               build daily/replace.json: the 5 pairs, each piece matched to its ytauto job by the title of its own publish/metadata.json
   sound_replace.py status                       one line per piece
   sound_replace.py again PAIR                   a second replacement of a finished pair (the music re-mix of 22 Dec): the current uploads become the ones to replace, then `run PAIR`
+  sound_replace.py restore PAIR                 undo the latest round without an upload: the earlier Private uploads are scheduled again (studio_reschedule --restore), then `run PAIR`
   sound_replace.py check PAIR                   no Studio: the artifacts and the preconditions of a pair (what `run` would need)
   sound_replace.py run PAIR [--dry-run]         do every step that is left for the pair, verified one by one; resumable (the journal says where it stopped)
   sound_replace.py rollback PAIR                the NEW uploads of a pair that cannot be completed go Private again (the old ones stay as they are)
@@ -182,6 +183,10 @@ def retire_cmd():
     return cmd_of("REPLACE_RETIRE_CMD", ["xvfb-run", "-a", str(YT / ".venv/bin/python"), str(BIN / "studio_retire.py")])
 
 
+def reschedule_cmd():
+    return cmd_of("REPLACE_RESCHEDULE_CMD", ["xvfb-run", "-a", str(YT / ".venv/bin/python"), str(BIN / "studio_reschedule.py")])
+
+
 def ytauto_cmd():
     return cmd_of("REPLACE_YTAUTO", [str(YT / ".venv/bin/ytauto")])
 
@@ -306,6 +311,37 @@ def cmd_again(a):
             J.data["pieces"][ep] = piece
         J.save()
     log(f"again: {a.pair} is pending a second time (round {max(p['round'] for p in fresh.values())})")
+    return 0
+
+
+def cmd_restore(a):
+    """undo the latest round of a finished pair WITHOUT an upload: the uploads of the round before (Private now) are scheduled again and the current ones
+    retired by `run PAIR` (same slot, same checks); the history goes to "archive" """
+    with Journal() as J:
+        pr = J.data["pairs"].get(a.pair)
+        if not pr:
+            print("unknown pair")
+            return 3
+        jobs = {j["id"]: j for j in db_jobs()}
+        fresh = {}
+        for kind, ep in (("video", pr["video"]), ("short", pr["short"])):
+            p = J.data["pieces"][ep]
+            rnd = p.get("round", 1)
+            prev = next((x for x in reversed(J.data.get("archive", [])) if x["episode"] == ep and x.get("round", 1) == rnd - 1), None)
+            if p["state"] != "done" or not prev or not prev["new"].get("video_id"):
+                raise Stop(f"{ep}: nothing to go back to (state {p['state']}, round {rnd})", 2)
+            job, back = jobs.get(p["new"].get("job")), jobs.get(prev["new"].get("job"))
+            if not job or job["status"] != "done" or job["verify"] != "Scheduled" or not job["url"]:
+                raise Stop(f"{ep}: job {p['new'].get('job')} is not a scheduled upload ({job and job['status']}, {job and job['verify']})", 2)
+            if not back or back["status"] != "cancelled" or video_id(back["url"] or "") != prev["new"]["video_id"]:
+                raise Stop(f"{ep}: the earlier job {prev['new'].get('job')} is not a retired upload ({back and back['status']})", 2)
+            old = {"job": job["id"], "video_id": video_id(job["url"]), "url": job["url"], "slot_ist": slot_ist(job["publish_at"]), "title": job["title"]}
+            fresh[ep] = {"pair": a.pair, "kind": kind, "state": "pending", "restore": True, "round": rnd + 1, "old": old, "new": dict(prev["new"]), "history": []}
+        for ep, piece in fresh.items():
+            J.data.setdefault("archive", []).append({"episode": ep, **J.data["pieces"][ep]})
+            J.data["pieces"][ep] = piece
+        J.save()
+    log(f"restore: {a.pair} goes back to the uploads of the round before: run `sound_replace.py run {a.pair}`")
     return 0
 
 
@@ -452,10 +488,38 @@ def restore_upload_meta(J, ep):
     log(f"{ep}: publish/metadata.upload.json is back as it was (the original Short stays scheduled)")
 
 
+def do_restore(J, ep, dry):
+    """a restore round: the "new" upload is an earlier one that is Private: schedule it again, no upload"""
+    p = J.data["pieces"][ep]
+    new, slot = p["new"], p["old"]["slot_ist"]
+    log(f"{ep}: restore: {new['video_id']} (job {new['job']}) is scheduled again at {slot} IST")
+    if dry:
+        return
+    ok, j = studio_state(new["video_id"], slot)
+    if ok:  # an earlier run scheduled it and stopped before its note
+        restore_job(new["job"])
+    else:
+        for attempt in range(BUSY_TRIES):
+            rc, out = run(reschedule_cmd() + [new["job"], slot, "--restore"], timeout=1500)
+            if "try again in a minute" in out.lower() or ("the robot" in out.lower() and "running" in out.lower()):
+                time.sleep(RETRY_SLEEP_S)
+                continue
+            break
+        r = last_json(out)
+        if rc != 0 or not r.get("ok"):
+            raise Stop(f"{ep}: studio_reschedule --restore failed (exit {rc}): {out[-400:]}")
+        ok, j = studio_state(new["video_id"], slot)
+    if not ok:
+        raise Stop(f"{ep}: Studio does not read back Scheduled at {slot} for the restored upload {new['video_id']}: {j}")
+    J.note(ep, "scheduled_new", note=f"restored: Studio reads back {j.get('state')} {j.get('date')} {j.get('time')}")
+
+
 def do_upload(J, ep, new_video_url, dry):
     p = J.data["pieces"][ep]
     if p["state"] in ("scheduled_new", "retired_old", "registries_updated", "done"):
         return
+    if p.get("restore"):
+        return do_restore(J, ep, dry)
     old = p["old"]
     slot = old["slot_ist"]
     recent = [t for t in J.data.get("uploads", []) if now() - parse_iso(t) < timedelta(hours=24)]
@@ -637,6 +701,10 @@ def registries(J, pair, dry):
     if dry:
         return
     changed = update_readme(J, pair)
+    back = v.get("restore")
+    if back and upload_meta_file(pr["short"]).exists():  # the Short's upload metadata links the video that is scheduled again
+        f = upload_meta_file(pr["short"])
+        f.write_text(f.read_text(encoding="utf-8").replace(v["old"]["video_id"], v["new"]["video_id"]), encoding="utf-8")
     run_id = pr.get("run")
     new_v, new_s = f"https://youtu.be/{v['new']['video_id']}", f"https://youtube.com/shorts/{s['new']['video_id']}"
     if run_id:
@@ -645,16 +713,22 @@ def registries(J, pair, dry):
                        "--video-at", v["old"]["slot_ist"], "--short-at", s["old"]["slot_ist"]], timeout=120, env=env)
         if rc:
             raise Stop(f"topic_claim publish failed: {out[-300:]}")
+        what = "the earlier upload is scheduled again" if back else "sound re-mix: the pair was re-uploaded sparse"
         rc, out = run([sys.executable, str(BIN / "pair_status.py"), "--run", run_id, f"urls.video={new_v}", f"urls.short={new_s}", "--log",
-                       f"sound re-mix: the pair was re-uploaded sparse; video {new_v}, Short {new_s} (old ids {v['old']['video_id']}, {s['old']['video_id']} are Private)"], timeout=120, env=env)
+                       f"{what}; video {new_v}, Short {new_s} (old ids {v['old']['video_id']}, {s['old']['video_id']} are Private)"], timeout=120, env=env)
         if rc:
             raise Stop(f"pair_status failed: {out[-300:]}")
     if changed and not os.environ.get("REPLACE_NO_COMMIT"):
         env = {"GITLOCK_TRAILERS": "Copilot-Session: bfc24b9e-f4dd-4be3-99dd-9134873e0d9d"}
-        rc, out = run([sys.executable, str(BIN / "gitlock"), "commit", "-m", f"README: {pair} re-uploaded with the sparse sound (new ids)", "--", "README.md"], timeout=120, env=env, cwd=README.parent)
+        message = f"README: {pair} back on the earlier upload (ids)" if back else f"README: {pair} re-uploaded with the sparse sound (new ids)"
+        rc, out = run([sys.executable, str(BIN / "gitlock"), "commit", "-m", message, "--", "README.md"], timeout=120, env=env, cwd=README.parent)
         log(f"{pair}: README commit exit {rc} {out.strip()[-120:]}")
     for ep in (pr["video"], pr["short"]):
         J.note(ep, "registries_updated", note="README row, topic registry and run STATUS moved to the new ids")
+    if back and OWNER_FILE.exists():  # the restored uploads must no longer be listed for deletion
+        kept = [l for l in OWNER_FILE.read_text(encoding="utf-8").splitlines()
+                if not ("delete the PRIVATE duplicates" in l and (v["new"]["video_id"] in l or s["new"]["video_id"] in l))]
+        OWNER_FILE.write_text("\n".join(kept) + "\n", encoding="utf-8")
     owner_line(f"{pair}: delete the PRIVATE duplicates in Studio when you like (never public, never needed): {v['old']['video_id']} (video) and {s['old']['video_id']} (Short).")
 
 
@@ -704,7 +778,7 @@ def run_pair(pair, dry):
             if need and len(recent) + need > MAX_PER_24H:  # never start a pair that cannot finish: two copies of a piece stay scheduled until the pair is done
                 raise Stop(f"{pair}: {len(recent)} replacement uploads in the last 24 h and this pair needs {need} more (limit {MAX_PER_24H}): wait", 2)
             for ep in (pr["video"], pr["short"]):
-                if J.data["pieces"][ep]["state"] == "pending":
+                if J.data["pieces"][ep]["state"] == "pending" and not J.data["pieces"][ep].get("restore"):
                     try:
                         facts = check_artifacts(ep)
                     except Stop as e:
@@ -725,7 +799,7 @@ def run_pair(pair, dry):
             if not dry:
                 for ep in (pr["video"], pr["short"]):
                     J.data["pieces"][ep].pop("meta_backup", None)  # the new Short's upload metadata is the live one now
-                    J.note(ep, "done", note="re-sounded and replaced")
+                    J.note(ep, "done", note="the earlier upload is scheduled again" if J.data["pieces"][ep].get("restore") else "re-sounded and replaced")
                 J.data["fails_in_a_row"] = 0
                 J.save()
                 write_remix(J)
@@ -806,8 +880,10 @@ def write_remix(J):
     for ep, p in J.data["pieces"].items():
         rep = read_json(KIT / "episodes" / ep / "out" / "resound" / "report.json") or {}
         o, n = rep.get("old") or {}, rep.get("new") or {}
+        if p.get("restore"):  # the earlier mix is scheduled again: the report's "new" is what was undone
+            o, n = n, o
         vo, vn = o.get("voice_over_sfx") or {}, n.get("voice_over_sfx") or {}
-        kind = p["kind"] + (f" (round {p['round']}: quieter music)" if p.get("round", 1) > 1 else "")
+        kind = p["kind"] + (f" (round {p['round']}: the earlier version again)" if p.get("restore") else f" (round {p['round']}: quieter music)" if p.get("round", 1) > 1 else "")
         rows.append(f"| {p['pair']} | {kind} | {f(o.get('hits_per_min'))} -> {f(n.get('hits_per_min'))} | {f(vo.get('median'))} / {f(vo.get('p10'))} -> {f(vn.get('median'))} / {f(vn.get('p10'))} | "
                     f"{p['old']['video_id']} -> {p['new'].get('video_id') or '-'} | {p['old']['slot_ist']} | {p['state']} |")
         if o.get("voice_over_music") and n.get("voice_over_music"):
@@ -824,6 +900,7 @@ def main(argv=None):
     p = sub.add_parser("init"); p.add_argument("--force", action="store_true")
     sub.add_parser("status")
     p = sub.add_parser("again"); p.add_argument("pair")
+    p = sub.add_parser("restore"); p.add_argument("pair")
     for name in ("check", "run", "rollback"):
         p = sub.add_parser(name); p.add_argument("pair")
         if name == "run":
@@ -834,7 +911,7 @@ def main(argv=None):
     try:
         if a.cmd == "run":
             return run_pair(a.pair, a.dry_run)
-        return {"init": cmd_init, "status": cmd_status, "again": cmd_again, "check": cmd_check, "rollback": cmd_rollback, "reset": cmd_reset, "report": cmd_report}[a.cmd](a)
+        return {"init": cmd_init, "status": cmd_status, "again": cmd_again, "restore": cmd_restore, "check": cmd_check, "rollback": cmd_rollback, "reset": cmd_reset, "report": cmd_report}[a.cmd](a)
     except Stop as e:
         log(f"STOP: {e}")
         return e.code

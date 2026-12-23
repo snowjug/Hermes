@@ -73,7 +73,7 @@ class ReplaceTests(unittest.TestCase):
         py = f"{sys.executable} {FAKE}"
         self.env = {**os.environ, "DAILY_HOME": str(self.home), "REPLACE_KIT": str(self.kit), "REPLACE_YT": str(self.yt), "README_MD": str(self.home / "Hermes/README.md"),
                     "REPLACE_PAIRS": json.dumps(PAIRS), "REPLACE_UPLOAD_CMD": f"{py} upload", "REPLACE_SCHEDULE_CMD": f"{py} schedule", "REPLACE_RETIRE_CMD": f"{py} retire",
-                    "REPLACE_YTAUTO": f"{py} ytauto", "REPLACE_XVFB": "", "FAKE_DIR": str(self.fake_dir), "REPLACE_NO_COMMIT": "1", "REPLACE_RETRY_SLEEP_S": "0"}
+                    "REPLACE_YTAUTO": f"{py} ytauto", "REPLACE_RESCHEDULE_CMD": f"{py} reschedule", "REPLACE_XVFB": "", "FAKE_DIR": str(self.fake_dir), "REPLACE_NO_COMMIT": "1", "REPLACE_RETRY_SLEEP_S": "0"}
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -413,6 +413,30 @@ class ReplaceTests(unittest.TestCase):
             self.assertNotIn(first[ep], readme)
         self.assertEqual(self.tool("report").returncode, 0)
         self.assertIn("13.9 / 7.7 / 7.4 -> 21.0 / 14.7 / 17.6", (self.home / "daily/SOUND-REMIX.md").read_text())  # the music of the second round is reported
+
+        second = {ep: j["pieces"][ep]["new"]["video_id"] for ep in first}  # the owner relaxes the rule: the earlier uploads again, no new upload
+        uploads = len([c for c in self.calls() if c["tool"] == "upload"])
+        r = self.tool("restore", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = self.tool("run", "alpha")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        j = self.journal()
+        for ep, v1 in first.items():
+            self.assertEqual((j["pieces"][ep]["state"], j["pieces"][ep]["new"]["video_id"], j["pieces"][ep]["round"]), ("done", v1, 3))
+            self.assertEqual((self.studio()[v1]["state"], self.studio()[second[ep]]["state"]), ("Scheduled", "Private"))
+            self.assertIn(v1, (self.home / "Hermes/README.md").read_text())
+        self.assertEqual(len([c for c in self.calls() if c["tool"] == "upload"]), uploads)
+        short_meta = (self.kit / "episodes/ep-alpha-short/publish/metadata.upload.json").read_text()
+        self.assertIn(first["ep-alpha"], short_meta)  # the Short's local metadata links the restored video again
+        self.assertNotIn(second["ep-alpha"], short_meta)
+        owner = (self.home / "daily/SOUND-OWNER-TODO.md").read_text()
+        for ep in first:
+            self.assertNotIn(first[ep], owner)  # never ask the owner to delete what is scheduled again
+            self.assertIn(second[ep], owner)
+        self.assertEqual(self.tool("report").returncode, 0)
+        report = (self.home / "daily/SOUND-REMIX.md").read_text()
+        self.assertIn("the earlier version again", report)
+        self.assertIn("21.0 / 14.7 / 17.6 -> 13.9 / 7.7 / 7.4", report)
 
     def test_the_readme_row_must_be_exactly_one(self):
         self.init()
