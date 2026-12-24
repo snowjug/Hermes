@@ -297,6 +297,16 @@ const THEMES = {
     ink: '#05070C', ink2: '#0C111B', graphite: '#1D2533', ash: '#77839A', bone: '#F4F2EA',
     signal: '#FFC21A', ember: '#FF7A14', blood: '#FF3B3B', acid: '#3CF29A', halation: [1.0, 0.72, 0.2],
   },
+  // keepsake: keepsake: a holiday-night photo archive: deep indigo-black, warm photo-paper white, periwinkle search blue, amber fairy-light warmth (the Immich video)
+  keepsake: {
+    ink: '#0C0A14', ink2: '#17142A', graphite: '#3A3658', ash: '#9D99BB', bone: '#F7F2E8',
+    signal: '#7C9BFF', ember: '#FFB85C', blood: '#FF5D6C', acid: '#5EE6A8', halation: [1.0, 0.72, 0.42],
+  },
+  // frost: frost: deep pine winter green with coral, gold and mint, for the kinetic Immich Short
+  frost: {
+    ink: '#0B1F1C', ink2: '#12332D', graphite: '#2F5A4F', ash: '#9DBFB3', bone: '#F5FAF6',
+    signal: '#FF7A5C', ember: '#FFCB47', blood: '#E63946', acid: '#7BF1C4', halation: [1.0, 0.75, 0.35],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
