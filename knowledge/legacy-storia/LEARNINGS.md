@@ -172,9 +172,9 @@
   rig shadows sit at the hips (draw your own shadow).
 
 ## Story series, Zonos rebuild (legacy:stories, 24 Dec)
-- Slow "betaal" voice: better than pace or cutting words, set "voice": {"engine": "zonos", "speed": {"betaal": 1.23,
-  "vikram": 1.15, "bhai3": 1.2}, "max_pause": 0.25} (reshapes cached takes, no re-recording; voice-lab). A per-line
-  "speed": 0.92 eased one blurred line ("जवाब" heard "जब आप"). "speed": 0.95 slows a fast episode (tenali 2.64 w/s).
+- OWNER (24 Dec) on betaal-02: choppy, pauses between words (the "speed" 1.23 stretch of slow takes) and the caption
+  plate on hands, the bone and Betaal's chin. Do not stretch takes to fix length; keep captions off faces, hands and
+  the key prop (voice2 is changing voice and captions).
 - Captions treat countdown medallions and riddle cards as faces: keep them above y≈1150 (inside the thought bubble).
   Faces of the neighbouring scene count during transitions: give sibling scenes the same LIFT.
 - `story_build.py <ep> --from plan --to plan` (under a minute) then pages.json `cover` shows caption overlaps early.
@@ -222,3 +222,29 @@
 - Judge (daily review, each at 24-48 h; all in by 29 Dec): from the retention curve, viewers at 0:12 divided by viewers at
   0:04, plus "stayed to watch". Both followers above both breakers on the first number: SUPPORTED. Both below: drop the
   rule. Mixed: keep testing on the next two heroes. Hero, hour and date differ too, so this is a hint, not proof.
+
+## Owner on betaal-02 (24 Dec 21:00): choppy narration, captions over the action
+- Choppy: ZONOS3 takes read word by word, then stretched 1.23x, gave silences between words with no punctuation
+  (1.8 per 10 s; good takes 0.4, ElevenLabs 0.0-0.3). Now: kit/flow.py measures them, voice.py closes them to 0.04 s and
+  re-records choppy takes, build.py's check (so publish.py) fails above 1.0 per 10 s or 2 in one line, and publish.py
+  refuses a check.json without it. Never fix pace by stretching more than 1.15x: change the words or the voice.
+- Captions: the plate sat on hands, a bone and Betaal's chin. Now centred about y 1450 of 1920 (above the Shorts
+  buttons), never over a face, a hand or a key prop: hands are logged by the rig and folk art; scenes call logKey() around
+  any other prop the line is about (bone, grenade, box, pot); check stills of every caption page.
+- Voice from 24 Dec (voice-lab/round2): "voice": {"engine": "maya"} (Maya 2 Native, Apache-2.0, kit/performance.py casts
+  it; "maya_speed" 0.92-1.15). Popular human Hindi narrators talk at 2.5-2.8 words/s, pause 0-6% of the time, and pause
+  only for a beat before a reveal: keep line-end pauses short (0.05-0.2 s) and save "..." for that beat.
+- Voice choice: nobody can hear on the VM and automatic scores passed a voice the owner rejected. Pick by blind human
+  votes (voicearena.com per language) and compare samples with popular human narrations; give the owner A/B files.
+- Captions check boxes only for logged faces/hands/props: also look at a contact sheet of the finished MP4 (a painted
+  river label sat under the plate in 07). Cards and stamps move with the art when a scene is lifted.
+- Replacing a scheduled Short needs a title the old one does not have (publish.py refuses a duplicate).
+- Continuous delivery leaves few real pauses, so pause music read "hardly audible": mix.py lets an opening rise past its
+  loudest hit (cap_peaks still trims it) instead of turning the whole score down.
+
+## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
+- "रामायण का पहला श्लोक", "रामायण किसने लिखी थी", "रामायण कैसे लिखी गई", "वाल्मीकि रामायण भाग 1", "वाल्मीकि डाकू की
+  कहानी", "क्रौंच पक्षी की कहानी", "रामायण की कहानी शुरू से", "how ramayana was written". Use them where true, in the
+  first two description lines and in chapter or Short titles.
+- Every chapter must last at least 10 s and the first stamp is 0:00, or YouTube shows no chapters at all.
+- Judge (Ep 1, at 48 h and 7 days): share of views from YouTube search and the search terms listed in Studio.

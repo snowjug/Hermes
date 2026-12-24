@@ -1,8 +1,8 @@
 # Build it from scratch: two YouTube channels run by AI agents on one machine
 
 This describes the factories behind **Tool Man** (free and open-source tools, English) and **Legacy Storia** (animated
-Hindi Shorts) as they ran on 24 December 2026. It is written for someone who wants to build their own. The channels are
-days old, so every number here is early evidence.
+Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-25 December 2026. It is written for
+someone who wants to build their own. The channels are days old, so every number here is early evidence.
 
 ## 1. What it produces
 
@@ -12,6 +12,10 @@ days old, so every number here is early evidence.
 | Subjects | Trending or searched-for free tools | Param Vir Chakra heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales |
 | Slots (IST) | 14:00 and 16:00, 20:00 and 22:00 | 12:00, 18:00, 21:00 |
 | Code | `factory/`, `Motion_as_kit/`, `yt-automation/` | `legacystoria/` (part) |
+
+Two smaller lines were added on 24 December: an 8-12 minute Hindi Ramayana episode (1920x1080) for Legacy Storia, built
+by its own agent (section 7), and Instagram Reels cut from the Legacy Shorts (section 9). Their code is not in this
+repository yet.
 
 ## 2. How the parts fit
 
@@ -51,8 +55,9 @@ Two ideas hold it together:
 | 03:50, 09:50, 15:50, 21:50, and after each shift | publisher |
 
 tmux sessions: `hermes` (Tool Man: main agent, one `pair-<run>` window per builder, render queue, live dashboard),
-`legacy` (lead agent, one `ep-<id>` window per builder, review and series agents), `research`, `foreman`. Sessions may
-die at any time; cron recreates what is needed.
+`legacy` (lead agent, one `ep-<id>` window per builder, review, series and Instagram windows), `research`, `foreman`,
+and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild). Sessions may die at any time;
+cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman.
 
 ## 5. The supervisors
 
@@ -75,7 +80,10 @@ die at any time; cron recreates what is needed.
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
 - nudges after 60 minutes without a file change, closes after 100, 8 h time box, 3 attempts;
 - needs 6 GB free memory and 12 GB free disk; starts a daily review after 10:00 IST;
-- obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files.
+- obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files. `PAUSE` stops new builds and also the daily review, which caught us
+  once: check what a pause file really covers;
+- the uploader honours an upload-order file while slots are reserved for urgent pieces: other uploads wait until a
+  release file appears or a set time passes, so a hold can never last for ever.
 
 ## 6. Builder agents
 
@@ -112,10 +120,25 @@ Facts first (a table of claims with primary sources), then script, voice, pictur
 upload, read-back.
 
 **Voice.** Tool Man uses Kokoro-82M on the CPU; faster-whisper listens to every take and compares it with the script,
-and a bake-off picks the voice for each piece by numbers. Legacy Storia uses ZONOS3-Mini with voices designed from text
-descriptions (never a real person), per-line emotion and pauses, Whisper checking, and Kokoro as the fallback
-(`legacystoria/voice-lab/FINDINGS.md`). Against the old voice, the new one moves far more between lines (pitch spread
-0.23 to 2.7 semitones) but is a little less clear to speech-to-text (word error 0.16 against 0.08 on a finished Short).
+and a bake-off picks the voice for each piece by numbers. Legacy Storia tried two voices in two days
+(`legacystoria/voice-lab/FINDINGS.md`):
+
+- ZONOS3-Mini (23 Dec) moved far more between lines than the first voice (pitch spread 0.23 to 2.7 semitones), but its
+  slow takes, stretched to 1.23x, left gaps between words that a listener called choppy.
+- Maya 2 Native (Apache-2.0, from 24 Dec) replaced it, chosen from public blind human votes for Hindi (voicearena.com:
+  1075, against 1114 for the best paid voice, whose free plan bars commercial use). Each character gets one of the
+  model's built-in voices, with its own pace and room sound; nobody's voice is cloned.
+
+A flow gate now counts gaps inside phrases: narration fails above 1.0 per 10 s or two in one line (human narrators
+measured 0.0-0.3, the choppy Short on air 1.8). Whisper checks every line for lost words. Good human Hindi storytellers
+talk at 2.5-2.8 words a second and hardly pause; the scripts now do the same.
+
+**Long-form (16:9).** One folder per episode: a JSON script (scenes, spoken lines with speaker, delivery and pause,
+chapters) checked against the source text, narration through the same voice kit (Sanskrit verses are recorded four times
+and the take heard closest wins), then JavaScript canvas drawings in a miniature-painting style rendered by headless
+Chrome with four workers that pipe frames straight into ffmpeg, so no frame files pile up. Timing comes from the recorded
+narration (estimated from the word count until then), and contact sheets let a critic review it before the full render.
+Notes: `knowledge/epics/`.
 
 **Pictures.** Tool Man scenes are TypeScript functions of time (Canvas2D and three.js), rendered frame by frame in
 headless Chrome with motion blur and joined with ffmpeg. One render runs at a time through `factory/bin/rq`, which has
@@ -154,7 +177,13 @@ ask. They never push to git themselves, never touch other projects and never rea
 it uploads early, uses Studio's Schedule option, never uploads the same job twice and stops if Google asks for a
 sign-in. Two channels share one browser profile, so there is one lock and a channel check before every write. An
 unverified channel accepts about 10 uploads in 24 h and re-uploads count. A title or description can be changed in
-Studio (`ytauto update-details`), so only a new picture or sound needs a new upload.
+Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A better version is uploaded and
+read back first, and only then is the old one set to Private.
+
+**Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
+Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
+label, from a separate browser profile that a human signed in once. A sign-in page or security check stops all posting
+and raises a flag.
 
 ## 10. Learning loops
 
@@ -221,7 +250,10 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 - **Retention is the main problem.** Legacy Shorts hold 54-66 % of viewers at the start ("stayed to watch"), Tool Man
   Shorts 37-54 %, against a target of 70 %. In early curves viewers leave fastest between seconds 4 and 12, where hero
   scripts turn to biography. A test of that is running.
-- The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band.
+- The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band. The second
+  sounded choppy (see section 7). Automatic naturalness scores passed a voice a human listener rejected: pick by ear.
+- A chapter list with one chapter under 10 s shows no chapters at all. A 6 s title chapter was caught before upload.
+- A pause file meant to stop new builds also stopped the daily review; the foreman found it by reading the supervisor.
 - Speaking faster did not buy watch time in the first comparison (4 Shorts, too few to be sure).
 - A description over 4,900 bytes was cut silently by the upload tool.
 - Disk fell from 32 GB free to 18 GB in 15 hours with 3 builders. Other users of the same disk can still fill it:
@@ -246,7 +278,8 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 
 | Blocked | Use instead |
 |---|---|
-| vidIQ out of credits | YouTube autocomplete, view counts from search results (`yt-dlp`), your own analytics |
+| vidIQ out of credits | YouTube autocomplete (`suggestqueries.google.com`, `client=firefox`, `ds=yt`), view counts from search results (`yt-dlp`), your own analytics |
+| An urgent long piece needs an upload slot | A hold file that makes other uploads wait, with a release file and a time it lapses |
 | Video downloads refused | Page data and preview images; do not work around the block |
 | Daily upload limit | Queue for the next window, most important first; retitle in Studio instead of re-uploading |
 | A new voice or model fails | The previous working one, so the slot is still filled |
