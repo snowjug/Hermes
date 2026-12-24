@@ -287,6 +287,16 @@ const THEMES = {
     ink: '#0D1122', ink2: '#181E36', graphite: '#3B4468', ash: '#8C94B4', bone: '#F5F2EA',
     signal: '#FFB020', ember: '#FFD98A', blood: '#E8590C', acid: '#36E2A6', halation: [1.0, 0.62, 0.2],
   },
+  // pitwall: pitwall: a motorsport timing wall for Blood: carbon black, sector purple for the fast lap, race red, amber flag, bone timing type
+  pitwall: {
+    ink: '#0B0D11', ink2: '#151922', graphite: '#2B313E', ash: '#8C95A8', bone: '#F2F4F8',
+    signal: '#FF3B2F', ember: '#FFB327', blood: '#C8102E', acid: '#B46CFF', halation: [1.0, 0.45, 0.35],
+  },
+  // scoreboard: scoreboard: a stadium LED board at night for the Blood Short: amber dot matrix, green lamps, red warning, deep blue-black sky
+  scoreboard: {
+    ink: '#05070C', ink2: '#0C111B', graphite: '#1D2533', ash: '#77839A', bone: '#F4F2EA',
+    signal: '#FFC21A', ember: '#FF7A14', blood: '#FF3B3B', acid: '#3CF29A', halation: [1.0, 0.72, 0.2],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
