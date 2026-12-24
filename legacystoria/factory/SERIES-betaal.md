@@ -38,6 +38,8 @@ do not copy it). Before the first voice step run the loop-chain gate and the 5-h
 - Frame 0 must already show the eyes open (no blink at T=0).
 
 ## Voice (owner 23 Dec; RUNBOOK "Voice, mix and captions"; "voice": {"engine": "zonos"})
+- Betaal's Zonos voice is slow (~1.6 w/s): set "voice": {"engine": "zonos", "speed": {"betaal": 1.23, "vikram": 1.15,
+  "bhai3": 1.2}, "max_pause": 0.25} (voice-lab; reshapes takes, no re-recording). Ep 02: 107 s at 2.47 w/s.
 - Speakers per line: `betaal` (narrator: sly, teasing), `vikram` (calm, deep), story people `bhai1`-`bhai4`, `raja`,
   `naari`, `budha`, `tota`, `rakshas`. Deliveries: hook `teasing`; setup `tell`; before a reveal `suspense` or `hushed`
   (with `pause_before` 0.4); the payoff `excited` / `surprise`; Betaal's question `teasing`, the threat `menace`;
