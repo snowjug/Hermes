@@ -86,3 +86,13 @@ If fewer than 10 undated heroes are "todo", add 10 more with documented gallantr
 official awards), preferring upcoming anniversaries and high search interest; the builder verifies the facts:
 python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usman" "Maha Vir Chakra" "Naushera 1948"
 (ids continue from the highest number in queue.json), then set-air-date where a date applies.
+
+## 8. Niche refresh (every second day; added by the niche research agent, 24 Dec; at most 5 minutes, no Studio)
+- Run it only when the last one is over 40 h old (a missing file means never):
+  `[ -n "$(find ~/research/data/refresh.md -mmin -2400 2>/dev/null)" ] || timeout 600 python3 ~/research/niche.py refresh`
+  It reads public listings only, writes ~/research/data/refresh.md (new winners, Legacy and tool niches) and stops by
+  itself if YouTube asks for a sign-in: never work around that.
+- Look at any new winner's opening frame: `python3 ~/research/niche.py sheet <ID> ...` writes /tmp/nr/sheet.jpg.
+- Only if a winner adds or contradicts a pattern in ~/research/PLAYBOOK.md: add one dated HYPOTHESIS line there and in
+  factory/LEARNINGS.md. A useful "tools:" winner: send hermes:agent one line with tmux send-keys (you cannot write its files).
+  Never copy footage, scripts, titles or thumbnails.

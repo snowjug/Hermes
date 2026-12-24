@@ -1,7 +1,7 @@
 # Learnings (newest last)
 
 ## Episodes 01-02 (lead, 22 Dec)
-- No public views yet (01 publishes 23 Dec 18:00, 02 on 23 Dec 12:00). The owner's verdict on 01: "literally so perfect": keep that style.
+- No public views yet (01 publishes 23 Dec 18:00, 02 on 23 Dec 12:00). The owner rated 01 very highly: keep that style.
 - Hook that works on paper: a concrete, strange, sourced detail as a question ("4:30 AM ... shaheed ki chai?"), words on frame 0.
 - Official citations give precise, checkable details (times, distances, names) that make the action vivid without inventing anything.
 - Whisper catches what phoneme listings hide: जसवंत and सिंह needed fixes; test variants with `listen.py --try`.
@@ -21,7 +21,7 @@
 - Art: put hook words and captions in the top third when faces fill the bottom. The critic caught a pointing arm over a
   face and a muzzle flash touching a friendly helmet: check action poses at full size.
 
-## Owner review of the Batra Short (22 Dec 20:56): "too fast, too many sound effects, no popular song"
+## Owner review of the Batra Short (22 Dec 20:56): judged too fast, too busy with effects, without popular music
 - Measured: 2.98 words/s, 16 scenes (shortest 1.7 s), 41 effects. Fixed by Style v2 in RUNBOOK.md; the build check enforces it
   (episode 02 v2: 2.4 words/s, 13 scenes, 7 effects 15 dB under the voice, 42+ caption pages held 0.8 s or more).
 - No copyrighted song ever. Music: the six instrumental YouTube Audio Library tracks in factory/music/ (rotated, phonk and
@@ -52,7 +52,7 @@
 - "Music too loud in pauses" (9.4 dB) was the finale's last 808 landing just after "Jai Hind!": +0.2 s `tail` fixed it.
 - "तोपें गरजती" is heard as "गरचती" (use "गोलाबारी के बीच"). Big words that repeat the caption crowd it: drop them.
 
-## Owner on Jaswant v2 (23 Dec 08:18): "boring: too slow, huge captions, no relevant effects or music"
+## Owner on Jaswant v2 (23 Dec 08:18): found dull: slow, oversized captions, effects and music that did not fit
 - The calm Style v2 overshot. Style v3 (RUNBOOK) is episode 1, only slightly calmer: 2.8 words/s, 16 moving scenes of
   2.5-4.5 s, 64 px word-by-word captions, 20-28 matching effects plus ambience beds, a story-following score.
 - 03 v3 numbers that passed: 2.80 words/s, 56.3 s, 27 effects, music 15 dB under the voice speaking and 9-10 in pauses
@@ -193,3 +193,24 @@
   (calm 02). Only one calm Short, and hook, hero and hour differ: keep Style v3, do not add speed to fix retention.
 - HYPOTHESIS (n=1): a riddle story holds like a hero: betaal-01 (110 s) stayed 63.7%, 58 s average, 1,166 views at 13 h.
 - HYPOTHESIS (n=1): 12:00 gets fewer views (03: 134 at 22 h against 833-1,166 at 13-15 h for 19:30-21:00). No slot change yet.
+
+## Niche research 24 Dec (public winners; full evidence ~/research/PLAYBOOK.md, per video WINNERS.md). HYPOTHESIS for us.
+- Hero frame 0: a CLOSE-UP face mid-action plus 3-6 big hook words (V0FQJQ8C9GE 80M, JoU5BXfkptY 29.9M). None of our
+  hero openings so far had a close-up face. Title as a question (better in 33 of 48 hero-side channels); put a sourced number
+  in the hook when the record has one, never a disputed count.
+- Hero voice: the biggest winners let the hero speak (Yadav 89M, 65.5M use his own interview). Ours: only a documented
+  quote, attributed on screen and in the voice, in our narrator's voice. One human stake early, from the record only.
+- Story frame 0: the tale's strangest object or moment, not a talking face (pot up a tree 2.0M, 1,000 pots 2.5M, poisoned
+  kheer 1.6M). Title: that strange detail as why/who/how (a bare "?" alone showed no effect); no "moral/kids/cartoon".
+- Keep numbering the series (Katha Kosh Betaal parts 0.3-1.6M); stories may run to 110-150 s, heroes at most 60 s.
+- Topics with search pull: Tukaram Omble (80M, 15.5M, 15M) and Mohit Sharma (23.8M, 17M).
+- Never copy real or film footage, circled real faces, or "fought without a head" legends.
+
+## Experiment 1 (foreman, 24 Dec): no personal history spoken between 0:04 and 0:12
+- Rule for every new hero: in that window the voice gives action or a question, never birth, age, home, school or joining
+  the army; show such facts on screen. Read work/<id>/vo.json before the upload.
+- Compare what is already built (no re-upload): follows the rule: 06 (25 Dec), 07 (26 Dec). Breaks it: 05 (24 Dec,
+  school and commission at 7-10 s), 12 (27 Dec, birthday and age at 3-7 s).
+- Judge (daily review, each at 24-48 h; all in by 29 Dec): from the retention curve, viewers at 0:12 divided by viewers at
+  0:04, plus "stayed to watch". Both followers above both breakers on the first number: SUPPORTED. Both below: drop the
+  rule. Mixed: keep testing on the next two heroes. Hero, hour and date differ too, so this is a hint, not proof.
