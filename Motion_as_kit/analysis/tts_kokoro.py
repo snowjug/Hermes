@@ -10,6 +10,10 @@ episode.json "voice": {"engine": "kokoro", "voice": "am_michael", "speed": 1.08,
 Models: analysis/models/kokoro-v1.0.onnx and voices-v1.0.bin (or the folder in $KOKORO_DIR), from
 github.com/thewh1teagle/kokoro-onnx (release model-files-v1.0).
 
+"engine": "ming" reads with Ming-3.0-tts 0.5B instead (inclusionAI, MIT; rated well above Kokoro by blind listeners):
+"voice" is US_Emma, UK_George or UK_Charlotte, "speed" stretches the read, a take whisper mishears is made again with
+another seed. It runs in its own env through ming_worker.py and is slower: about 10 to 15 minutes for a video and Short.
+
 More "voice" keys, all optional (analysis/VOICE.md has the details):
   "blend": {"af_heart": 0.6, "am_adam": 0.4}   a blend of voice style vectors (weights are normalised); wins over "voice"
   "lang": "en-gb"                               phonemiser language; default en-gb for the b* voices, en-us otherwise
@@ -37,6 +41,7 @@ MODELS = Path(os.environ.get("KOKORO_DIR", ROOT / "analysis" / "models"))
 SCORES = ROOT / "analysis" / "voices_scores.json"  # measured by voices_catalog.py; --list reads it
 WPS = 2.9  # expected words per second at speed 1.0, for the length check
 SR = 24000  # Kokoro's sample rate
+MING_VOICES = ("US_Emma", "UK_George", "UK_Charlotte")
 
 
 def episode():
@@ -281,6 +286,39 @@ def hear(wm, a: np.ndarray, sr: int) -> str:
     return " ".join(s.text for s in segs).strip()
 
 
+def stretch(a: np.ndarray, sr: int, tempo: float) -> np.ndarray:
+    """A take read `tempo` times faster, same pitch."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"rubberband=tempo={tempo}:pitchq=quality",
+                          "-f", "f32le", "-"], input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+class Ming:
+    """The Ming engine in its own env (ming_worker.py), started at the first take."""
+
+    def __init__(self, voice, threads=None):
+        if voice not in MING_VOICES:
+            raise SystemExit(f"unknown Ming voice {voice!r}: one of {', '.join(MING_VOICES)}")
+        self.voice, self.threads, self.proc = voice, threads, None
+
+    def say(self, text: str, seed: int, tmp: Path) -> np.ndarray:
+        """One take of `text` at SR."""
+        if self.proc is None:
+            home = Path(os.environ.get("MING_DIR", Path.home() / "hermes-run" / "ming"))
+            env = dict(os.environ, MING_THREADS=str(self.threads or os.environ.get("MING_THREADS", 6)))
+            self.proc = subprocess.Popen([str(home / "venv" / "bin" / "python"), str(Path(__file__).with_name("ming_worker.py"))],
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+        self.proc.stdin.write(json.dumps({"text": text, "voice": self.voice, "seed": seed, "out": str(tmp)}) + "\n")
+        self.proc.stdin.flush()
+        reply = self.proc.stdout.readline()
+        r = json.loads(reply) if reply else {"ok": False, "error": "ming_worker.py stopped"}
+        if not r["ok"]:
+            raise SystemExit(f'Ming failed ({r["error"]}); "voice": {{"engine": "kokoro", ...}} reads with Kokoro instead')
+        a, sr = sf.read(str(tmp), dtype="float32")
+        tmp.unlink()
+        return resample_poly(a.reshape(-1), SR, sr).astype(np.float32)
+
+
 def audition(kokoro, wm, voice, lang: str, speed: float, text=TEST) -> dict:
     """Read the test text with a voice and measure the read: whisper match (wm given), median pitch and spread in semitones, pace in words
     per second, length, peak and speech level. One take per sentence, as the pipeline makes them; nothing is written to disk."""
@@ -492,8 +530,12 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     only = {int(x) for x in args.only.split(",") if x.strip()}
     threads = V.get("threads")
-    kokoro = load_kokoro(threads)
-    voice, vkey, label, lang = resolve_voice(kokoro, V)
+    ming = Ming(V.get("voice", "US_Emma"), threads) if V.get("engine") == "ming" else None
+    if ming:
+        kokoro, voice, vkey, label, lang = None, None, f"ming:{ming.voice}", f"Ming {ming.voice}", "en"
+    else:
+        kokoro = load_kokoro(threads)
+        voice, vkey, label, lang = resolve_voice(kokoro, V)
     print(f"voice {label} ({lang}), speed {speed}" + (f", snap {snap['mode']} to {60 / grid.period:.1f} bpm" if snap else ""), flush=True)
     jobs = []  # (line, sentence index, text, cache file, read speed)
     for li, line in enumerate(spec["lines"]):
@@ -516,8 +558,14 @@ def main() -> int:
             best = None
             for k in range(args.tries):
                 t0 = time.time()
-                sp = sp0 * (1.0, 0.96, 1.04)[k % 3]
-                samples, sr = kokoro.create(text, voice=voice, speed=sp, lang=lang)
+                if ming:
+                    sp, sr = sp0, SR
+                    samples = ming.say(text, seed=k + 1, tmp=f.with_name(f.stem + "_raw.wav"))
+                    if abs(sp - 1.0) > 0.005:
+                        samples = stretch(samples, sr, sp)
+                else:
+                    sp = sp0 * (1.0, 0.96, 1.04)[k % 3]
+                    samples, sr = kokoro.create(text, voice=voice, speed=sp, lang=lang)
                 a = trim(np.asarray(samples, dtype=np.float32), sr)
                 heard = hear(wm, a, sr)
                 ratio = difflib.SequenceMatcher(a=letters(text, extra), b=letters(heard, extra), autojunk=False).ratio()

@@ -19,6 +19,12 @@ RUN THIS  (from Motion_as_kit/, PY=~/hermes-run/venv-media/bin/python; every voi
     ~/hermes-run/.tts.lock` is harmless (a process that inherited the lock does not take it again); VOICE_LOCK=0 turns the lock off.
   3 Check the finished piece:  $PY analysis/qa_audio.py out/final.mp4   (AUDIO GATE below)
 
+MING (Ming-3.0-tts 0.5B, inclusionAI, MIT; ~/hermes-run/ming; added 25 Dec: the Kokoro voices sound synthetic)
+  "voice": {"engine": "ming", "voice": "US_Emma", "speed": 1.05, ...}   voices: US_Emma (F, American), UK_George (M, British), UK_Charlotte (F, British);
+  lead/gaps/tail/snap/master as for Kokoro. Why: blind Artificial Analysis listeners rate it 1175 against Kokoro's 1060 (24 Dec). Costs: about 10 to 15
+  minutes for a video and its Short on a busy VM (int8, $MING_THREADS 6); it can skip words, so every take is checked with whisper and made again with a
+  new seed (--tries 3): read the take log. The bake-off and the voice catalogue are Kokoro only. If Ming fails, the step stops: switch the episode to Kokoro.
+
 MASTERING (master_vo.py; audio_vo.py runs it before it reads the voice)
   "voice": {"master": true}  is the default; false = off (an earlier mastering is undone); {"presence_db": 3, "ratio": 2.5, "deess": 0.7, "makeup_db": 1}
   sets options (DEFAULTS at the top of master_vo.py). An episode with an "edit" block (edit_vo.py has its own chain) is left alone unless "master" is set.
