@@ -98,6 +98,7 @@ copilot --autopilot --yolo --no-ask-user \
 What we learned about running them:
 
 - Deny builders write access to whatever judges them: the supervisor, the queue, the gates, the uploader.
+- An agent that may not run `crontab` can still check the schedule: its launcher saves a copy before each shift.
 - Several builders sharing one git tree commit only through a lock (`factory/bin/gitlock`), which cannot push.
 - Never let a launcher flag contain the text the supervisor searches for to find builders. It did once, and the
   supervisor restarted two builders that were alive.
@@ -224,6 +225,8 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 - The 11th upload of a day was refused: queue the most important first.
 - Shared CPU: at load 40-60 a 3 s part of a heavy 1080p scene took 15-36 minutes to render.
 - Video downloads are refused from this machine, so research uses public page data and preview images only.
+- After about 2,000 page requests in one research run, YouTube began asking the machine to sign in on video pages. Keep
+  research to listing pages and go slowly. (The oEmbed address still showed whether a video was public.)
 - Nobody can listen to the audio on a server; speech-to-text and level meters only catch part of it.
 
 ## 16. What still needs a human
