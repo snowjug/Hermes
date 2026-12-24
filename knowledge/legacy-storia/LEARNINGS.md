@@ -183,6 +183,8 @@
 - Listen to the finished mix line by line (cut at vo.json times): Whisper on the whole file silently skips sentences.
 - Very short shouted lines ("मैं! मैं! मैं!") babble extra words: try another courtier voice and a few `seed`s
   (birbal-02: bhai4 excited seed 5, bhai3 calm seed 8). Whisper writes that "मैं" as "में": judge by ear and count bursts.
+- Title or description change on a scheduled video needs no re-upload: set_details() (kit/yt/uploader.py) under
+  robot_lock on LEGACY (switch, then switch_back), then `publish.py <ep> --check` with the new title in publish.json.
 
 ## Review 24 Dec: 01-04 and betaal-01 at 13-38 h
 - SUPPORTED (n=3): retention holds to about 0:04, then falls fastest until 0:12 (01 to about 65%, 03 to about 45%).
@@ -205,6 +207,12 @@
 - Keep numbering the series (Katha Kosh Betaal parts 0.3-1.6M); stories may run to 110-150 s, heroes at most 60 s.
 - Topics with search pull: Tukaram Omble (80M, 15.5M, 15M) and Mohit Sharma (23.8M, 17M).
 - Never copy real or film footage, circled real faces, or "fought without a head" legends.
+
+## 06 rebuild for the niche pattern (lead, 24 Dec)
+- Close-up frame 0 + big words; line 1 his own quote, attributed in line 2. Take quotes from a page that quotes him
+  directly and compare two sources (Oneindia printed "उसके ऊपर" as "उन पर ऊपर"). His account vs the citation: keep apart.
+- A big rotated face has a larger face box than it looks: set that scene's `capY: 1382`. Keep the throw/reveal before
+  the scene's last 0.3 s, or it is never seen.
 
 ## Experiment 1 (foreman, 24 Dec): no personal history spoken between 0:04 and 0:12
 - Rule for every new hero: in that window the voice gives action or a question, never birth, age, home, school or joining

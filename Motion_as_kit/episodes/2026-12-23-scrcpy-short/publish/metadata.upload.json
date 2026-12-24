@@ -1,5 +1,5 @@
 {
-  "title": "scrcpy: Answer Android Texts Without Touching Your Phone",
+  "title": "scrcpy: Answer Android Texts Without Touching Your Phone (Free)",
   "description": "scrcpy: answer Android texts without touching your phone.\nThis free, open-source tool mirrors your Android phone to your PC, so you can answer texts with your real keyboard.\n\nFull breakdown: https://youtu.be/dnict4SIaxg\n\nType on your keyboard, drag files onto the window to send them to the phone, record the screen. No root and no app on the phone. It runs on Windows, macOS and Linux.\n\nThe catch: Android only (no iPhone). You have to switch on USB debugging, a powerful developer setting, so only allow your own computer. It is mainly a command-line app, and some phones need one extra setting.\nDownload it only from its official GitHub page: the project warns that fake sites use its name.\n\nSource: https://github.com/Genymobile/scrcpy\nLicence Apache-2.0. 158,913 GitHub stars as of 23 Dec 2026. Version 5.2 was released on 22 Dec 2026.\n\nAI voice (Kokoro), AI music. Animated in code; screens are illustrations, not the project's footage. Not affiliated with Genymobile or Google.\n\n#scrcpy #Android #OpenSource #Shorts",
   "tags": [
     "scrcpy",

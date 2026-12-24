@@ -102,6 +102,8 @@ What we learned about running them:
 - Several builders sharing one git tree commit only through a lock (`factory/bin/gitlock`), which cannot push.
 - Never let a launcher flag contain the text the supervisor searches for to find builders. It did once, and the
   supervisor restarted two builders that were alive.
+- To change something an agent owns, send it one short message (`tmux send-keys`), leave the choice to it and check
+  the result afterwards. Do not edit its files under it.
 - Model: `claude-sonnet-5.5` until 21 December, then `claude-sonnet-5.6`, both at maximum reasoning effort.
 
 ## 7. How a piece is made
@@ -151,7 +153,8 @@ ask. They never push to git themselves, never touch other projects and never rea
 `yt-automation/` (`ytauto`) drives a real Chrome with a signed-in profile under a virtual screen. Jobs live in SQLite:
 it uploads early, uses Studio's Schedule option, never uploads the same job twice and stops if Google asks for a
 sign-in. Two channels share one browser profile, so there is one lock and a channel check before every write. An
-unverified channel accepts about 10 uploads in 24 h and re-uploads count.
+unverified channel accepts about 10 uploads in 24 h and re-uploads count. A title or description can be changed in
+Studio (`ytauto update-details`), so only a new picture or sound needs a new upload.
 
 ## 10. Learning loops
 
@@ -221,7 +224,8 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 - The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band.
 - Speaking faster did not buy watch time in the first comparison (4 Shorts, too few to be sure).
 - A description over 4,900 bytes was cut silently by the upload tool.
-- Disk fell from 32 GB free to 18 GB in 15 hours with 3 builders; other users of the same disk can still fill it.
+- Disk fell from 32 GB free to 18 GB in 15 hours with 3 builders. Other users of the same disk can still fill it:
+  on 24 December it reached 6 GB, and the factory's own cleanup freed very little.
 - The 11th upload of a day was refused: queue the most important first.
 - Shared CPU: at load 40-60 a 3 s part of a heavy 1080p scene took 15-36 minutes to render.
 - Video downloads are refused from this machine, so research uses public page data and preview images only.
@@ -244,7 +248,7 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 |---|---|
 | vidIQ out of credits | YouTube autocomplete, view counts from search results (`yt-dlp`), your own analytics |
 | Video downloads refused | Page data and preview images; do not work around the block |
-| Daily upload limit | Queue for the next window, most important first |
+| Daily upload limit | Queue for the next window, most important first; retitle in Studio instead of re-uploading |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
 | Disk short | Delete only files that can be rebuilt, for pieces already uploaded |
