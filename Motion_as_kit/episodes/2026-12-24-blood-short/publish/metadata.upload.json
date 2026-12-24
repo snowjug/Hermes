@@ -1,0 +1,13 @@
+{
+  "title": "Blood Programming Language: Fast to Check, Slow to Rebuild?",
+  "description": "Blood programming language: fast to check, slow to rebuild? Its makers say a one-line change in 3.6 million lines checks in about 0.2 seconds. In the project's own million-line test, rebuilding after a small edit took 9.5 s; Rust's Cargo took 0.74 s.\n\nFull breakdown: https://youtu.be/qM0ioBWsdwE\n\nEarly pre-alpha, MIT licence, 8,000+ GitHub stars as of 24 Dec 2026.\nSource: https://github.com/anomalyco/blood\nWebsite: https://blood-lang.org\nBenchmarks are the project's own (v0.0.17, 21 Dec 2026, shared cloud VM, provisional): https://github.com/anomalyco/blood-benchmarks\nAI voice (Kokoro), AI music (original, synthesized). Animated in code; screens and boards are illustrations. Not affiliated with Anomaly or Blood.\n\n#programming #bloodlang #opensource #Shorts",
+  "tags": [
+    "blood programming language",
+    "blood language",
+    "blood lang",
+    "new programming language",
+    "blood vs rust",
+    "compiler",
+    "systems programming"
+  ]
+}

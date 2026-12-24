@@ -38,6 +38,7 @@ import synth_styles  # noqa: E402,F401  (the composed versions of eight moods re
 MOODS = synth_moods.MOODS
 DEFAULT_MOOD = "corporate-tech"  # closest to the old bed: bright, major, plucks, light drums
 TP_LIMIT = -2.0  # dBTP
+BED_HP = 150.0  # Hz, the master high-pass of a bed under a voice
 
 
 def arc_curve(P: Piece, floor_db: float = -7.5, power: float = 1.4) -> np.ndarray:
@@ -163,7 +164,8 @@ def mixdown(P: Piece, fx: dict, target: float = -14.0, carve=None, windows=None,
         st["lead"] *= 1 - music_policy.duck_curve(n, SR, music_policy.merge(windows))
     mix = sum(st.values())
     mix *= 0.7 / (np.abs(mix).max() + 1e-9)
-    mix = L.hp(mix, fx["hp"], 2)
+    # a bed under a voice is cut below 150 Hz: phones cannot play it, and sub-bass let it pass the flat 15 dB gate while it was 20 dB+ under the voice (MISTAKES M112)
+    mix = L.hp(mix, max(fx["hp"], BED_HP) if windows else fx["hp"], 2)
     if fx["hshelf"]:
         mix = L.filt(mix, "hs", 7000, 0.7, fx["hshelf"])
     if fx["lshelf"]:

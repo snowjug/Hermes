@@ -421,6 +421,25 @@ print(float(masks[0][int(2.3 * 48000)]), float(masks[0][int(5.0 * 48000)]))
         self.assertGreater(gap, 0.9)  # MISTAKES M69: the dip opened in every gap and the music swelled
         self.assertLess(after, 0.1)
 
+    def test_a_bed_under_a_voice_keeps_no_sub_bass_that_phones_cannot_play(self):
+        script = f"""
+import importlib.util, sys
+import numpy as np
+sys.path.insert(0, {str(ANALYSIS)!r})
+spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+def low(a):  # share of the energy below 90 Hz, mono
+    s = np.abs(np.fft.rfft(a.mean(axis=0))) ** 2
+    f = np.fft.rfftfreq(a.shape[1], 1 / 48000)
+    return float(s[f < 90].sum() / s.sum())
+print(low(M.render("mission-control", 12.0, seed=5)["audio"]), low(M.render("mission-control", 12.0, voice_windows=[(1.0, 11.0)], seed=5)["audio"]))
+"""
+        r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        plain, under = map(float, r.stdout.split()[-2:])
+        self.assertGreater(plain, 0.2)  # this mood has a deep bass
+        self.assertLess(under, 0.08)
+
 
 class CueHelperTests(unittest.TestCase):
     def sheet(self):

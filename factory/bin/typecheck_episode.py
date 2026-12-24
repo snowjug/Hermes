@@ -3,8 +3,8 @@
 
 tsc over one episode's scene code with the vite aliases (@ep, @kit, @engine, @root). Episode code is not part of the app's tsconfig,
 so a made-up name (MISTAKES M89: ease.inOutSine) only showed as an error card in a still. Run by `rq add`; by hand before the stills.
-Exit 0 = no missing names (other type errors are only printed), 1 = a name, member or module that does not exist (it fails at run time),
-2 = could not check (no tsc, no such episode)."""
+Exit 0 = nothing that fails at run time (other type errors are only printed), 1 = a name, member or module that does not exist, or a
+syntax error, 2 = could not check (no tsc, no such episode)."""
 import json
 import os
 import re
@@ -16,6 +16,11 @@ from pathlib import Path
 KIT = Path(os.environ.get("TYPECHECK_KIT") or Path.home() / "hermes-run/Hermes/Motion_as_kit")
 APP = KIT / "app"
 MISSING = {"TS2304", "TS2305", "TS2307", "TS2339", "TS2551", "TS2552", "TS2614", "TS2724"}  # "does not exist" / "cannot find"
+
+
+def blocks(code: str) -> bool:
+    """a name that does not exist, or a syntax error (TS1000-1199): the plate fails at run time"""
+    return code in MISSING or 1000 <= int(code[2:]) < 1200
 
 
 def config(ep_dir: Path) -> dict:
@@ -30,7 +35,7 @@ def config(ep_dir: Path) -> dict:
 
 
 def check(episode: str) -> tuple[int, str]:
-    """-> (0 no missing names | 1 missing names | 2 could not check, the lines to show)"""
+    """-> (0 nothing that fails at run time | 1 missing names or syntax errors | 2 could not check, every tsc line)"""
     ep_dir, tsc = KIT / "episodes" / episode, APP / "node_modules/.bin/tsc"
     if not tsc.exists() or not ep_dir.is_dir():
         return 2, f"no {'tsc' if not tsc.exists() else 'episode folder ' + str(ep_dir)}"
@@ -45,10 +50,7 @@ def check(episode: str) -> tuple[int, str]:
     codes = re.findall(r"error (TS\d+)", out)
     if r.returncode and not codes:
         return 2, out
-    missing = [ln for ln in out.splitlines() if (m := re.search(r"error (TS\d+)", ln)) and m.group(1) in MISSING]
-    if missing:
-        return 1, "\n".join(missing)
-    return 0, out
+    return (1 if any(blocks(c) for c in codes) else 0), out  # every line: one error often explains another (MISTAKES M109)
 
 
 def main(argv=None) -> int:
@@ -59,7 +61,7 @@ def main(argv=None) -> int:
     worst = 0
     for ep in episodes:
         code, out = check(ep)
-        label = ["clean" if not out else "no missing names, other type errors", "MISSING NAMES", "not checked"][code]
+        label = ["clean" if not out else "no missing names, other type errors", "MISSING NAMES OR SYNTAX ERRORS", "not checked"][code]
         print(f"{ep}: {label}" + (f"\n{out}" if out else ""))
         worst = max(worst, code)
     return worst

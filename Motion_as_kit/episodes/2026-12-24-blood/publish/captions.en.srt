@@ -1,0 +1,159 @@
+1
+00:00:00,250 --> 00:00:03,120
+Change one line in 3.6 million lines of
+
+2
+00:00:03,140 --> 00:00:05,490
+code. A new language says it checks that
+
+3
+00:00:05,510 --> 00:00:07,190
+in about 0.2 seconds.
+
+4
+00:00:07,390 --> 00:00:09,620
+It's called Blood, free and open source,
+
+5
+00:00:09,640 --> 00:00:12,500
+from Anomaly, the company behind OpenCode.
+
+6
+00:00:12,630 --> 00:00:14,850
+Its first public release landed December
+
+7
+00:00:14,870 --> 00:00:18,070
+22nd, and Hacker News pushed it past 600
+
+8
+00:00:18,090 --> 00:00:18,800
+points.
+
+9
+00:00:18,820 --> 00:00:20,760
+The trick: checking reuses earlier
+
+10
+00:00:20,780 --> 00:00:23,060
+results, and testing skips any test whose
+
+11
+00:00:23,080 --> 00:00:24,720
+result can't have changed.
+
+12
+00:00:25,010 --> 00:00:27,230
+Memory safety is checked when it compiles.
+
+13
+00:00:27,290 --> 00:00:29,300
+No garbage collector, and you never write
+
+14
+00:00:29,320 --> 00:00:30,160
+a lifetime.
+
+15
+00:00:30,250 --> 00:00:32,740
+Every function lists the services it uses,
+
+16
+00:00:32,760 --> 00:00:34,710
+like the file system or the clock.
+
+17
+00:00:35,000 --> 00:00:37,260
+So a test can swap your real disk for one
+
+18
+00:00:37,280 --> 00:00:39,030
+in memory, with one line.
+
+19
+00:00:39,300 --> 00:00:41,080
+Its property tests shrink a failure for
+
+20
+00:00:41,100 --> 00:00:42,520
+you. In their example,
+
+21
+00:00:42,540 --> 00:00:44,960
+535 rows becomes 1.
+
+22
+00:00:45,010 --> 00:00:46,370
+It ships native UI,
+
+23
+00:00:46,390 --> 00:00:49,550
+SQL, HTTP and JSON libraries.
+
+24
+00:00:49,580 --> 00:00:52,070
+This whole checklist app is 64 lines.
+
+25
+00:00:52,150 --> 00:00:54,500
+Its makers also say their grep runs over
+
+26
+00:00:54,520 --> 00:00:57,350
+twice as fast as ripgrep on a log search.
+
+27
+00:00:57,870 --> 00:00:58,810
+Now the catch.
+
+28
+00:00:58,860 --> 00:01:00,770
+Those are the project's own numbers,
+
+29
+00:01:00,790 --> 00:01:02,840
+and building after an edit is the slow
+
+30
+00:01:02,860 --> 00:01:03,360
+part.
+
+31
+00:01:04,060 --> 00:01:05,740
+In their million-line test,
+
+32
+00:01:05,760 --> 00:01:08,300
+building after a small edit took 9.5
+
+33
+00:01:08,320 --> 00:01:10,700
+seconds. Rust's Cargo took under 1.
+
+34
+00:01:10,730 --> 00:01:12,200
+It's early pre-alpha:
+
+35
+00:01:12,220 --> 00:01:14,260
+the ownership checker has known gaps,
+
+36
+00:01:14,280 --> 00:01:16,420
+and they say not to use its unaudited
+
+37
+00:01:16,440 --> 00:01:18,150
+cryptography in production.
+
+38
+00:01:18,350 --> 00:01:19,790
+Try it on a weekend project,
+
+39
+00:01:19,810 --> 00:01:20,830
+not your server.
+
+40
+00:01:20,910 --> 00:01:22,750
+Subscribe for a new tool every day.

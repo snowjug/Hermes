@@ -1,0 +1,50 @@
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Thu 24 Dec 14:50 IST)
+
+Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, "since published", read-only through `bin/studio_stats.py`. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
+
+**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK beats an evergreen one, the title starts with the exact tool name people type into search, and a trend loses value every day it waits. Studio shows no impressions for a Short: judge it by its views and by where they came from (Shorts feed or search).
+
+## Readings at 24-48 h (newest first)
+
+| published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
+|--|--|--|--|--|--|--|--|--|--|--|--|
+| Wed 23 Dec 14:00 | TableTop Beamer video | evergreen | other | 234 | 1.3% | 10 | 20.0% | - | Direct or unknown 30% | 24.8 h | TableTop Beamer: Free App That Projects Fire onto Real Board |
+| Tue 22 Dec 22:00 | Cinetic Short | breaking | other | - | - | 350 | 10.6% | cinetic (16.7%) | Shorts feed 75.1% | 40.8 h | Cinetic: This Painting Is Code (Free Claude Code Skill) |
+| Tue 22 Dec 20:00 | Cinetic video | breaking | other | 615 | 7.3% | 133 | 73.7% | cinetic (17.6%) | YouTube search 73.7% | 42.8 h | Cinetic: Free Claude Code Skill to Make Launch Videos |
+| Tue 22 Dec 16:00 | Meshtastic Short | evergreen | - | - | - | 548 | 10.6% | meshtastic (29.6%) | Shorts feed 78.3% | 46.8 h | Why Meshtastic® Messages Hop Only 3 Times by Default (Open S |
+| Tue 22 Dec 14:00 | Meshtastic video | evergreen | - | 297 | 3.4% | 44 | 45.4% | - | YouTube search 45.4% | 24.5 h | Meshtastic®: Radios That Text With No Cell Service (354 km R |
+| Mon 21 Dec 22:00 | Magnitude Short | breaking | other | - | - | 943 | 16.1% | magnitude ai (24.6%) | Shorts feed 76.7% | 40.5 h | Magnitude: A 44 GB AI Model on a 12 GB GPU? (Its Own Benchma |
+| Mon 21 Dec 20:00 | Magnitude video | breaking | other | 573 | 3.8% | 123 | 55.3% | magnitude dev (28.6%) | YouTube search 55.3% | 42.5 h | Magnitude: Run AI Models Bigger Than Your GPU (Free, Open So |
+| Mon 21 Dec 16:00 | Rattle (Anthropic) Short | breaking | transformation | - | - | 533 | 11.8% | rattle (36.6%) | Shorts feed 74.9% | 46.5 h | Anthropic's Rattle Language: This Function Has No Bounds Che |
+| Mon 21 Dec 14:00 | Rattle (Anthropic) video | breaking | transformation | 972 | 0.3% | 29 | 20.7% | - | Suggested videos 41.4% | 24.8 h | Anthropic's Rattle: Out of Bounds? This Free Language Won't  |
+| Sun 20 Dec 22:00 | Argus Short | batch | - | - | - | 180 | 6.7% | argus task manager (25%) | Shorts feed 82.2% | 40.8 h | Which Program Froze Your PC Yesterday? A Free Task Manager R |
+| Sun 20 Dec 20:00 | Argus video | batch | - | 336 | 3.0% | 72 | 86.1% | argus task manager (47.1%) | YouTube search 86.1% | 42.8 h | Windows Task Manager Charts Stop at 60 Seconds. Argus Keeps  |
+| Sun 20 Dec 16:00 | Liquid Glass UI Short | batch | - | - | - | 158 | 28.5% | react js (6.7%) | Shorts feed 56.3% | 46.8 h | Liquid Glass UI: a Free React Button With a Melting Arrow |
+| Sun 20 Dec 14:00 | Liquid Glass UI video | batch | - | 111 | 0.9% | 3 | 66.7% | - | YouTube search 66.7% | 24.6 h | Liquid Glass UI: Free React Buttons That Bend Light |
+| Sat 19 Dec 22:00 | DeskDive Short | batch | - | - | - | 471 | 18.3% | deskdive (43.5%) | Shorts feed 67.7% | 40.6 h | DeskDive's Departure Board: Four Steps, One Is Delayed (Free |
+| Sat 19 Dec 20:00 | DeskDive video | batch | - | 9.0K | 5.0% | 1.3K | 85.1% | deskdive (59.9%) | YouTube search 85.1% | 42.6 h | DeskDive: The Free 17 MB AI Agent That Controls Your Desktop |
+| Fri 18 Dec 18:55 | Fast Anything Short | batch | - | - | - | 262 | 4.2% | dum bum 2kg (14.3%) | Shorts feed 78.7% | 66.7 h | Fast Anything: A Free Tool That Speeds Up Slow Code |
+
+## Shorts: did people stay? (24-48 h)
+
+| published (IST) | Short | stayed to watch | average percentage viewed | views |
+|--|--|--|--|--|
+| Tue 22 Dec 22:00 | Cinetic | 42.4% | 36.0% | 350 |
+| Tue 22 Dec 16:00 | Meshtastic | 53.5% | 48.0% | 548 |
+
+## Readings at 7 days (the second reading of a piece, 7-12 days after it went public)
+
+No piece has a 7-day reading yet (the first is due 7 days after the first piece went public).
+
+## What the numbers say (small samples: read them as hints)
+
+- videos read: 8; median impressions 454, median CTR 3.2%, median views 58, median search share 61.0%.
+  - lane breaking (3): median impressions 615, CTR 3.8%, views 123, search share 55.3%
+  - lane evergreen (2): median impressions 265, CTR 2.4%, views 27, search share 32.7%
+  - lane batch (3): median impressions 336, CTR 3.0%, views 72, search share 85.1%
+- the top YouTube search term is the tool's own name in 4 of 4 videos that have search terms.
+- most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
+- Shorts read: 8; median views 410; main source: Shorts feed in 8.
+- Shorts with retention numbers: 2; median stayed to watch 48.0%, median average percentage viewed 42.0% (set the channel's own pass mark after 6).
+
+Last run: ok, 4 read, 0 failed.

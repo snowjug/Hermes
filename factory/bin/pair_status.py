@@ -31,7 +31,7 @@ def conv(v):
 def main():
     args = sys.argv[1:]
     run = os.environ.get("PAIR_RUNID")
-    log = None
+    logs = []
     show = False
     pairs = []
     i = 0
@@ -40,7 +40,7 @@ def main():
         if a == "--run":
             run, i = args[i + 1], i + 2
         elif a == "--log":
-            log, i = args[i + 1], i + 2
+            logs, i = logs + [args[i + 1]], i + 2
         elif a == "--show":
             show, i = True, i + 1
         else:
@@ -76,9 +76,9 @@ def main():
     with os.fdopen(fd, "w") as f:
         json.dump(st, f, indent=1, ensure_ascii=False)
     os.replace(tmp, p)
-    if log:
+    if logs:
         with open(d / "LOG.md", "a") as f:
-            f.write(f"- {now} ({st.get('stage', '-')}) {log}\n")
+            f.write("".join(f"- {now} ({st.get('stage', '-')}) {line}\n" for line in logs))
     print(f"STATUS.json updated: stage={st.get('stage')}")
     return 0
 

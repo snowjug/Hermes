@@ -1,0 +1,5 @@
+What would you try first in a pre-alpha language like this: a command-line tool, a native app, or nothing until 1.0?
+
+Facts as of 24 Dec 2026: MIT licence, first public release 22 Dec, latest v0.0.22. The project says its ownership checker is early pre-alpha with known gaps, and that its cryptography and TLS are unaudited: do not use them in production.
+The speed numbers in the video are the project's own: the 0.2 second check is from the README, the grep and build times are from its blood-benchmarks repo at v0.0.17 on a shared cloud machine.
+Source: github.com/anomalyco/blood

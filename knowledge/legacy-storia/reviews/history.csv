@@ -1,0 +1,16 @@
+read_at,id,slot,weekday,hook,dated,age_h,views,engaged,stayed_pct,avg_viewed_pct,avg_view_s,likes,comments,shares,subs,feed_pct,search_pct,music,words_per_s,scenes,sfx,music_under_db,caption_px,series
+2026-12-23T10:01+05:30,01-vikram-batra,2026-12-22 20:20,Tue,quote,no,13.7,817,,,,,,,,,,,original,2.98,16,41,14.4,86,heroes
+2026-12-23T10:01+05:30,02-jaswant-singh-rawat,2026-12-22 23:30,Tue,question,no,10.5,250,,,,,,,,,,,original,2.40,13,7,22.0,86,heroes
+2026-12-23T10:20+05:30,03-shaitan-singh,2026-12-23 12:00,Wed,question,no,,,,,,,,,,,,,original,2.80,16,27,15.2,64,heroes
+2026-12-23T10:20+05:30,04-abdul-hamid,2026-12-23 18:00,Wed,fact,no,,,,,,,,,,,,,2-hard-final-boss-battle.mp3,2.34,13,7,22.0,86,heroes
+2026-12-23T10:20+05:30,05-manoj-pandey,2026-12-24 12:00,Thu,quote,no,,,,,,,,,,,,,3-phonk-target-fuse.mp3,2.31,12,6,22.0,86,heroes
+2026-12-23T11:32+05:30,01-vikram-batra,2026-12-22 20:20,Tue,quote,no,15.2,833,423,53.5,49.5,29,31,2,0,3,96.0,2.5,original,2.98,16,41,14.4,86,heroes
+2026-12-23T11:34+05:30,02-jaswant-singh-rawat,2026-12-22 23:30,Tue,question,no,12.1,265,142,56.8,87.9,57,12,0,0,0,95.1,3.4,original,2.40,13,7,22.0,86,heroes
+2026-12-24T10:06+05:30,01-vikram-batra,2026-12-22 20:20,Tue,quote,no,37.8,868,442,53.8,49.5,29,35,2,0,3,95.5,3.0,original,2.98,16,41,14.4,86,heroes
+2026-12-24T10:09+05:30,02-jaswant-singh-rawat,2026-12-22 23:30,Tue,question,no,34.7,368,199,57.8,74.0,48,18,0,0,0,91.3,6.3,original,2.40,13,7,22.0,86,heroes
+2026-12-24T10:11+05:30,03-shaitan-singh,2026-12-23 12:00,Wed,question,no,22.2,134,85,66.4,33.7,19,7,1,0,1,82.1,13.4,original,2.80,16,27,15.2,64,heroes
+2026-12-24T10:13+05:30,04-abdul-hamid,2026-12-23 19:30,Wed,fact,no,14.7,1113,649,59.3,33.6,19,16,1,0,1,96.2,2.7,original,2.79,16,28,14.5,64,heroes
+2026-12-24T10:15+05:30,betaal-01,2026-12-23 21:00,Wed,story,no,13.3,1166,718,63.7,52.8,58,27,0,0,1,97.3,1.2,original,2.42,33,48,14.5,64,betaal
+2026-12-24T10:20+05:30,05-manoj-pandey,2026-12-24 12:00,Thu,quote,no,,,,,,,,,,,,,original,2.75,16,27,14.6,60,heroes
+2026-12-24T10:20+05:30,birbal-01,2026-12-24 18:00,Thu,story,no,,,,,,,,,,,,,original,2.54,32,46,14.5,60,birbal
+2026-12-24T10:20+05:30,betaal-02,2026-12-24 21:00,Thu,story,no,,,,,,,,,,,,,original,2.46,33,59,15.0,60,betaal

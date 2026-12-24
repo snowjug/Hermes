@@ -1,0 +1,195 @@
+# Learnings (newest last)
+
+## Episodes 01-02 (lead, 22 Dec)
+- No public views yet (01 publishes 23 Dec 18:00, 02 on 23 Dec 12:00). The owner's verdict on 01: "literally so perfect": keep that style.
+- Hook that works on paper: a concrete, strange, sourced detail as a question ("4:30 AM ... shaheed ki chai?"), words on frame 0.
+- Official citations give precise, checkable details (times, distances, names) that make the action vivid without inventing anything.
+- Whisper catches what phoneme listings hide: जसवंत and सिंह needed fixes; test variants with `listen.py --try`.
+- The critic on episode 02 found: dead source URLs (use gallantryawards.gov.in/awardees/<id>), captions splitting phrases
+  (add "/" breaks), props crossing faces, an end card not matching the voice. Check these yourself before the critic does.
+- The hook's question must be answered by the end ("why tea?" -> "jawans believe he is still on duty").
+- Studio upload quirks (now handled in kit/yt/uploader.py): a title or description ending in a hashtag opens a popup that
+  blocks buttons; the content list sometimes fails to load; a fresh video's subtitle buttons appear only on hover.
+- The VM can reach load 70+, and Studio pages then take a minute or more. publish.py waits and retries; if it exits 1,
+  run it again (it never uploads twice).
+
+## Episode 03 (Shaitan Singh, builder, 22 Dec)
+- Hook = an odd detail from the citation itself (he ordered his men to leave him) as a question; the drop answers it.
+  No legend needed: a documented aftermath (found there in Feb 1963) made the quiet beat. No views yet.
+- Voice: when Whisper garbles a word, reword it (फ़ौज->सेना, बाँहें->हाथ, टूट->तबाह, डटे रहे->पीछे नहीं हटे); split
+  names in `say` ("जोध पुर", "परम वीर"). Music seed 10 is used (and 3 by ep 02): pick a new one.
+- Art: put hook words and captions in the top third when faces fill the bottom. The critic caught a pointing arm over a
+  face and a muzzle flash touching a friendly helmet: check action poses at full size.
+
+## Owner review of the Batra Short (22 Dec 20:56): "too fast, too many sound effects, no popular song"
+- Measured: 2.98 words/s, 16 scenes (shortest 1.7 s), 41 effects. Fixed by Style v2 in RUNBOOK.md; the build check enforces it
+  (episode 02 v2: 2.4 words/s, 13 scenes, 7 effects 15 dB under the voice, 42+ caption pages held 0.8 s or more).
+- No copyrighted song ever. Music: the six instrumental YouTube Audio Library tracks in factory/music/ (rotated, phonk and
+  hardstyle styles alternating); our own composed score only as a fallback.
+- Voice at speed 0.81 is calm and clear; "जय हिंद" needs the series-wide IPA fix (in kit/tts.py HINDI_FIXES).
+- 22:10 owner: music must never distract. Now measured and enforced (music 22 dB under the voice, no leads while speaking);
+  tracks come from the YouTube Audio Library. Studio traps: the channel check's upload page redirects late and can override
+  the next navigation (retry until the URL holds); downloads need accept_downloads; under load a fresh upload can be missing
+  from the list for minutes (publish.py now retries, and a rerun re-schedules a withdrawn private copy).
+
+## Episode 04 (Abdul Hamid, builder, 22 Dec)
+- Fact hook as a visual contrast ("EK JEEP vs PATTON TANK!"), punch-in on the tank, gunshot by 3.5 s. Counts differ by
+  source (citation 2, war memorial 7, plaque 8): narrate the citation, attribute the total on screen, explain in description.
+- Voice: भिड़/टुकड़ी/चढ़ आई/जल उठा/गाँव/श्रद्धांजलि garbled -> टकरा/(drop it)/हमला बोला/जला दिया/इलाक़े/सलामी; कमांडर needs IPA.
+- Critic caught: a caption missing a spoken word (diff text vs say), T.star's snow mountains on a plains battle (draw the
+  real terrain), cards on screen under 1 s (cue 1.5 s+ before the cut), the wrong tank hit for "the front one".
+- At load 75 a Studio read-back saw the wrong page once; rerunning publish.py finished it. Music seed 4 now used.
+
+## Episode 04 v2 (calm rebuild)
+- The rig draws its own hands, so fists painted on a gun show as 3-4 hands: aim the rig hands under them (IK, handAngles).
+- soldierShape faces the viewer: mirror it (sx: -1) for soldiers seen from behind saluting a grave with the right hand.
+- A gun drawn in front of a close-up reads as a rifle: keep the jeep it is mounted on in the shot.
+- "तीस गज़" was heard as "तीज": pronounce "tˈiːsː" fixes it. Label hits by date when two days share one count.
+- Publishing at load ~90: publish.py --replace verified first time (~8 min); it now retries read-backs itself.
+
+## Episode 03 v2 (calm rebuild, 22 Dec)
+- To get under 65 s at speed 0.81, merge or cut weak lines (14 lines/164 words -> 12/139); don't speed the voice up.
+- "Music too loud in pauses" (9.4 dB) was the finale's last 808 landing just after "Jai Hind!": +0.2 s `tail` fixed it.
+- "तोपें गरजती" is heard as "गरचती" (use "गोलाबारी के बीच"). Big words that repeat the caption crowd it: drop them.
+
+## Owner on Jaswant v2 (23 Dec 08:18): "boring: too slow, huge captions, no relevant effects or music"
+- The calm Style v2 overshot. Style v3 (RUNBOOK) is episode 1, only slightly calmer: 2.8 words/s, 16 moving scenes of
+  2.5-4.5 s, 64 px word-by-word captions, 20-28 matching effects plus ambience beds, a story-following score.
+- 03 v3 numbers that passed: 2.80 words/s, 56.3 s, 27 effects, music 15 dB under the voice speaking and 9-10 in pauses
+  and at the drop. Level each pause on its own (`mix.py`): quiet parts of the score fall 20+ dB under otherwise.
+- Owner measures pause music as its typical level there (80th percentile; Batra reads 9-10): kit/music_level.py reports it.
+- Art that works without headlines: muzzle flashes, bursts, an incoming shell, rings for a heartbeat, footprints
+  appearing, a raised year once. A real far-gunfire loop under battle scenes sounds better than synth bursts.
+
+## Upload limit (23 Dec)
+- An unverified channel takes about 10 uploads per 24 h ("Daily upload limit reached" in the upload dialog); re-uploads
+  count. The 11th was refused. Not an owner problem (owner, 11:05): wait for the next free slot (publish.py exits 4 and
+  prints it), never write NEEDS-OWNER for it, it stops all builders. Build once and upload once; check fully before uploading.
+
+## Episode 05 (Manoj Pandey, builder, 22 Dec)
+- Quote hook from a diary entry in the MoD biography, words on frame 0; the SSB answer (badged "kaha jata hai") pays off at
+  the medal. No views yet. Music: factory/music/3-phonk-target-fuse.mp3.
+- Music pauses read 9.4 dB from a 100 ms word gap inside the drop (music still ducked there); kit/mix.py now ducks the bed a
+  bit more only when that happens. `build.py <id> --to mix` checks levels in 3 min before rendering.
+- Voice: "दाएँ/बाएँ" are heard as "दाई/बाई" (say "दाईं/बाईं तरफ़"); "ख़ून साबित करने" can sound like "prove a murder"
+  ("अपना ख़ून").
+- Critic caught: a grin during the assault, pointing left while saying right, an arrow over faces, the payoff's bunker on the
+  opposite side from the plan shot (mirror the canvas; draw numbers after). A flat hand near the shoulder reads as a thumbs-up.
+
+## Episode 04 v3 (style v3, 23 Dec)
+- 16 lines/146 words at voice 0.98 = 2.8 words/s, 56.6 s. The last scene includes the tail: keep the last line at 10 words.
+- Voice: "बस तीस गज़" heard as "तीज/ती से" -> "सिर्फ़ तीस गज़ से"; "आड़" -> "आर्ड" -> "खेत में छिपकर"; "उड़ाए" -> "तबाह किए".
+  Whisper writes सात as साथ in every variant (ignore it).
+- sfx.py has no 'bell', 'tick' or 'pop' (older art used them: KeyError). Camera zoom pushes markers near x=950 into the UI column.
+
+## Episode 05 v3 (Manoj Pandey, builder, 23 Dec)
+- 143 words at voice 1.0 = 2.71 words/s, 57.8 s; long lines (numbers, clause lists) push a scene past 4.5 s: check vo.json first.
+- Voice: "ग्रेनेड से" is heard "ग्रेनेज"; "ग्रेनेड फेंका" with ɡɾɛːnˈeːɖ + pʰˈeːŋkaː is clean. लखनऊ -> lˈʌkʰnˈɔː.
+- Art: keyframe a throwing arm over the helmet so it never crosses the face; trans 'flash' into T.medalReveal shows bare rays
+  for 0.25 s (use 'fade').
+
+## Review 23 Dec: first numbers (01 and 02 at 12-15 h)
+- SUPPORTED (n=5, 24 Dec; was HYPOTHESIS n=2): the opening loses people: stayed to watch 53.8-66.4% on all five public
+  Shorts (01-04, betaal-01); under 60% is weak, 70%+ good. Work hardest on the first 1.5 s (words, motion and sound from frame 0).
+- HYPOTHESIS (n=1): a calm pace did not cost watch time: 02 (2.40 words/s, 7 effects, music 22 dB under) averaged 57 s of 65,
+  01 (2.98, 41, 14 dB) 29 s of 59. Both had 86 px captions. Much else differs and the owner found 02 boring, so keep following
+  Style v3 until more Shorts are read.
+
+## Story series (betaal-01, birbal-01, tenali-01, 23 Dec)
+- Voice: heavy pitch shifts and fast speeds swallow words; keep characters 0.9-1.14 and speed <= 1.0, then listen back.
+  "पहेली" is written पहली by Whisper even with exact IPA (ignore). "झगड़" lost its sound -> "तकरार"; "मान गए" was heard
+  "मान गई" in a woman's voice -> "बात मान ली"; "जलनखोर" -> "जलने वाला".
+- Art: raised hands cross the face unless the elbows bend outwards (left arm negative, right positive): check stills.
+  An answer card raised or centred before the reveal reads as the answer. Text over 100 px (scaled stamps too) fails.
+- Music and sfx cues are per scene part; scenes of 1.7-5 s (7 s for the question): split at a visual beat if longer.
+- Check teasers against the next queue entry, and keep descriptions from giving away the answer.
+- tenali-01 critic: captions must not cover faces at a reveal (move capY); show who does the narrated action (thieves
+  pouring, the box dropped by Tenali); pulling needs a rope in the hands; a character must not lip-sync the narrator;
+  watching eyes stay above the bottom/right UI zones; no 3 s without a change. A blink can close eyes on frame 0.
+- A still picture > 2 s fails the check: add a slow push-in (or ripples, breathing) to quiet moments.
+
+## Episode 06 (Yogendra Yadav, builder, 23 Dec)
+- News-angle hook ("posthumous" while alive); m.rediff.com/news/1999/aug/ has Kargil award reports. Rig arm 0 = the RIGHT arm.
+- Voice: निन्यानबे heard as 1909 (निन्यानवे is fine), साढ़े सोलह हज़ार as सारे 16,000 (सोलह हज़ार पाँच सौ), "हिल फ़तह" garbled, a
+  line ending "साथी शहीद" heard "साथ ही" (add हो गए). Caption pages of one word fail the check: run `--to plan` and read pages.json.
+- A helper named face() in scenes.js silently kills every scene (rig.js has face()): wrap the file in an IIFE, keep window.thumbnail.
+- Critic caught: an altitude written as a cliff height ("16,500 ft ki chattaan"), a grin beside the fallen namesake's card,
+  salutes by a bareheaded patient, names cropped by the camera (draw cards in over()). Cross-fades over a memorial: use 'dip'.
+- New lower-middle captions: raise the action above y≈1180 (capY 1290 or none). The kit picks each page's height to miss
+  faces; after a `render.py --sheet` run, pages.json lists y and cover for every page. A group raised with c.translate
+  needs its ground drawn past 1920 + the raise (and the camera zoom), or the lower edge shows as a line.
+- New voice (ZONOS3): the "hushed" delivery garbled घ (घातक heard "धातक"); "tell" with a full stop before the word fixed it.
+  To fit 58 s, trim pause_after (no re-record) or a word; a pace change re-records every line. T.medalReveal `at` must be a word.
+- Final critic caught: fallen comrades returning later with the same faces; a tracer across the crawler's helmet; "Yogendra
+  Yadav" in a title reading as the politician (use the rank: "Grenadier Yogendra Yadav").
+
+## Episode 07 (Arun Khetarpal, builder, 23 Dec)
+- Fact hook with the burning tank, a burst and the pill on frame 0; "21 saal" first, name by 1.2 s; the end question
+  ("21 ki umar mein aap kya kar rahe the?") loops back. No views yet.
+- New `cannon` cue in kit/sfx.py (factory/sfx/cannon-fire.mp3). Voice: "स्क्वाड्रन" needs skʋˈɔːɖɾən, "फ़ामागुस्ता" fɑːmɑːɡˈʊstɑː.
+- Critic caught: a shell streak crossing the hero's face, a flipped figure saluting left-handed, a tag() label pushed
+  below y=1536 by the camera zoom, tank drawings without barrels (looked like jeeps/robots). Check paths and flips full size.
+- A lead upload hold (factory/upload-order.json) can outlast the 8 h box: tell the lead early (tmux send-keys -t legacy:agent).
+- Zonos rebuild (24 Dec): about 2.5 words/s with "..." pauses widened to 0.45 s; budget words so speech stays under ~52 s,
+  and trim line-end `pause_after` (no re-record) to fix length. Heard wrong: "फ़ौजी" -> "फुजी" (write फौजी in `say`),
+  "अकेले अरुण ने" -> "अरोन" (put the name earlier), "इक्कीस। टैंक" -> "स्टैंक" once. The check accepts 2 lost words in 10,
+  so read vo.json `heard` yourself; `listen.py --try "..." --speaker veer --delivery proud --seed 2` tests a wording.
+
+## Betaal 02 (four brothers make a lion, builder, 23 Dec)
+- Draw the riddle's logic: a maned lion after brother 2 contradicted "the first three didn't know", so grow the mane only
+  after brother 3. Names/roles on labels must not cover heads; a recap of ignorance as "?" shrugs (blindfolds read as captives).
+- Props must read at a glance at full size: a pink "flesh" blob read as raw meat (use light/aura), dotted cloth bundles as
+  strawberries, a fur patch as a biscuit, spiky "hair" as a porcupine. Show dropped objects being carried earlier.
+- Voice: "मांस" heard as "मास" (mˈaːns fixes), "मुँह बंद" as "मून बंद" (reword), a 2-word "तोता बोला" slurred ("तभी तोता बोला").
+  At VM load ~90 a full story build takes ~15 min and listen.py over 34 lines ~35 min: listen only to changed lines after.
+
+## Birbal 02 (make the line shorter, builder, 23 Dec)
+- Keep a puzzle object the same size in every view: the critic saw the king's line "shrink" at the reveal (520 -> 410 px).
+  An extra foreground hand needs the rig arm hidden (behind: [true, false]), or the character has three hands.
+- Folk tales need "lok-katha" on screen and in the voice, not only in the description (episode 1 lacks it too).
+- Lower-middle captions: translate each scene's drawing up and extend floors/skies, else a light strip shows at the bottom.
+- Kokoro: courtiers' pitched "मैं" was heard "मेड" (mˈɛ̃ː fixes), narrator "लोक कथा" as "लोग कथा" (लोक: lˈoːkk).
+
+## Betaal 03 (Mandaravati and three suitors, builder, 23 Dec)
+- Loop chain: a revival lands at ~54% of the words, too early for the main question; open the riddle itself in line 1.
+- Critic caught: "जान दी" reads as "died", not "gave life" (use "जीवन दिया"); 1-2-3 badges must follow the order the story
+  uses; a ghost with closed eyes and crossed arms reads as a laid-out body; lifted book covers cross faces.
+- Rig arms: for hands below the shoulder, elbows out = positive bend on the left arm, negative on the right (opposite when raised).
+- betaal-04 (ch. 83): Tawney's answer argues from caste; don't repeat that reasoning (frame it around skill and valour).
+- ZONOS3 "betaal" voice talks at ~1.5 words/s: set `"pace": 1.2` (2.0 is no faster) and cut words. Lengths vary up to 2x
+  by seed: pre-record seeds into voice.py's take cache and keep the fastest clean one (work/betaal-03/seedtakes.py,
+  pick.py; transcribing many takes of one line in one Whisper window drops words, so interleave lines).
+- ZONOS3 slips: "..." inside a line can cut it off; ब्याह/डट/श्मशान/पुण्य slur; the young bhai1 babbles after very short
+  lines; "दुलहन" is said better than "दुल्हन". Fast takes can hold caption pages under 1.15 s: keep such lines to 5 words.
+
+## Episode 12 (Albert Ekka, builder, 24 Dec; air date 27 Dec, his birthday)
+- ZONOS3 slips: "अल्बर्ट" after के/तब/तो came out "अलबड" (say the surname "एक्का"), "चोट" as "चोड" (near a slur: reword),
+  "ग्रेनेड" clipped ("बम फेंका" clean), and "तो एक्का..." synthesised as silence ("फिर एक्का" fine). Check take durations.
+- Spelling noise from Whisper (एका/एक्का, गायल/घायल) causes slow retakes: list variants in episode.json "numbers".
+  At VM load ~100 a voice pass took 10-25 min; `"pace": 0.6` gave 2.57 words/s; a render took 4 min.
+- Critic caught: one newspaper's venue was wrong (PVCs were given before the 26 Jan 1972 parade, The Hindu archive);
+  legs swinging into a window read as severed, a burst where the hero just entered reads as his death, and crouching
+  rig shadows sit at the hips (draw your own shadow).
+
+## Story series, Zonos rebuild (legacy:stories, 24 Dec)
+- Slow "betaal" voice: better than pace or cutting words, set "voice": {"engine": "zonos", "speed": {"betaal": 1.23,
+  "vikram": 1.15, "bhai3": 1.2}, "max_pause": 0.25} (reshapes cached takes, no re-recording; voice-lab). A per-line
+  "speed": 0.92 eased one blurred line ("जवाब" heard "जब आप"). "speed": 0.95 slows a fast episode (tenali 2.64 w/s).
+- Captions treat countdown medallions and riddle cards as faces: keep them above y≈1150 (inside the thought bubble).
+  Faces of the neighbouring scene count during transitions: give sibling scenes the same LIFT.
+- `story_build.py <ep> --from plan --to plan` (under a minute) then pages.json `cover` shows caption overlaps early.
+- ZONOS3 slips: "आँच" came out "आज" (गर्मी); "एक हड्डी" merged into "एक खड़ी" (say "एक, हड्डी"); "chuckle" garbled a
+  punchline ("teasing" was clear); a `solemn` two-sentence line dropped the second sentence until the 4th take.
+- Listen to the finished mix line by line (cut at vo.json times): Whisper on the whole file silently skips sentences.
+- Very short shouted lines ("मैं! मैं! मैं!") babble extra words: try another courtier voice and a few `seed`s
+  (birbal-02: bhai4 excited seed 5, bhai3 calm seed 8). Whisper writes that "मैं" as "में": judge by ear and count bursts.
+
+## Review 24 Dec: 01-04 and betaal-01 at 13-38 h
+- SUPPORTED (n=3): retention holds to about 0:04, then falls fastest until 0:12 (01 to about 65%, 03 to about 45%).
+- HYPOTHESIS (n=3): the cause is the switch to biography right after the hook (birth year, regiment, home town, "17,000 ft").
+  Until 0:12 go straight to the next action or question; put name, regiment, place and year on screen, not in the voice.
+  (Dated heroes: keep the date to one short line.)
+- HYPOTHESIS (n=4): faster did not buy watch time: average viewed 50% (01), 34% (03, 04: Style v3, 2.8 words/s) against 74%
+  (calm 02). Only one calm Short, and hook, hero and hour differ: keep Style v3, do not add speed to fix retention.
+- HYPOTHESIS (n=1): a riddle story holds like a hero: betaal-01 (110 s) stayed 63.7%, 58 s average, 1,166 views at 13 h.
+- HYPOTHESIS (n=1): 12:00 gets fewer views (03: 134 at 22 h against 833-1,166 at 13-15 h for 19:30-21:00). No slot change yet.

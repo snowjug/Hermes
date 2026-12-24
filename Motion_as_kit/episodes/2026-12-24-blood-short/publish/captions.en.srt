@@ -1,0 +1,79 @@
+1
+00:00:00,080 --> 00:00:02,230
+3.6 million lines of code.
+
+2
+00:00:02,250 --> 00:00:04,470
+Change one. How fast can a language check
+
+3
+00:00:04,490 --> 00:00:04,870
+it?
+
+4
+00:00:05,020 --> 00:00:07,640
+About 0.2 seconds, say the makers of a new
+
+5
+00:00:07,660 --> 00:00:08,670
+one called Blood.
+
+6
+00:00:08,950 --> 00:00:10,420
+It reuses old results,
+
+7
+00:00:10,440 --> 00:00:12,480
+and skips tests whose results can't have
+
+8
+00:00:12,500 --> 00:00:13,230
+changed.
+
+9
+00:00:13,380 --> 00:00:14,540
+No garbage collector.
+
+10
+00:00:14,560 --> 00:00:15,990
+No lifetimes to write.
+
+11
+00:00:16,300 --> 00:00:17,100
+So what's the catch?
+
+12
+00:00:17,120 --> 00:00:17,780
+Building.
+
+13
+00:00:17,800 --> 00:00:19,390
+In their million-line test,
+
+14
+00:00:19,410 --> 00:00:22,130
+rebuilding it after a small edit took 9.5
+
+15
+00:00:22,150 --> 00:00:23,740
+seconds. Rust's Cargo:
+
+16
+00:00:23,760 --> 00:00:24,480
+under 1.
+
+17
+00:00:24,680 --> 00:00:25,590
+And it's pre-alpha:
+
+18
+00:00:25,610 --> 00:00:27,310
+expect breaking changes.
+
+19
+00:00:27,620 --> 00:00:29,120
+Fast to check, slow to rebuild.
+
+20
+00:00:29,140 --> 00:00:29,840
+Worth it?

@@ -1,0 +1,50 @@
+{
+ "title": "Blood Language: Checks in 0.2 Seconds, But...",
+ "notes": "Loop chain Short (one idea: fast to check, slow to build). Facts: daily/runs/r20261224-0910-1/FACTS.md: L0-L1 F6 (README, the makers' claim); L2 F5; L3 F3; L4-L5 F23 (their compile-scale test v0.0.17: dev build after a small edit 9.48 s vs cargo 0.74 s); L6 F12; L7 CTA question.",
+ "lines": [
+  {"text": "3.6 million lines of code. Change one. How fast can a language check it?",
+   "say": ["Three point six million lines of code. Change one.", "How fast can a language check it?"],
+   "plan": [3, 2, 2, 2, 3, 2], "closes": [], "opens": ["really_fast", "how_long"]},
+  {"text": "About 0.2 seconds, say the makers of a new one called Blood.",
+   "say": ["About point two seconds, say the makers of a new one called Blood."],
+   "plan": [3, 3, 3, 3], "closes": ["how_long", "really_fast~"], "opens": ["how"]},
+  {"text": "It reuses old results, and skips tests whose results can't have changed.",
+   "say": ["It reuses old results, and skips tests whose results can't have changed."],
+   "plan": [4, 3, 3, 2], "closes": ["how"], "opens": ["what_else"]},
+  {"text": "No garbage collector. No lifetimes to write.",
+   "say": ["No garbage collector. No lifetimes to write."],
+   "plan": [3, 4], "closes": ["what_else"], "opens": ["catch"]},
+  {"text": "So what's the catch? Building.",
+   "say": ["So what's the catch? Building."],
+   "plan": [4, 1], "closes": ["catch~"], "opens": ["how_slow"]},
+  {"text": "In their million-line test, rebuilding it after a small edit took 9.5 seconds. Rust's Cargo: under 1.",
+   "say": ["In their million line test, rebuilding it after a small edit took nine and a half seconds.", "Rust's Cargo: under one."],
+   "plan": [4, 2, 4, 3, 2, 2], "closes": ["how_slow", "catch", "really_fast"], "opens": ["safe_to_use"]},
+  {"text": "And it's pre-alpha: expect breaking changes.",
+   "say": ["And it's pre alpha: expect breaking changes."],
+   "plan": [3, 3], "closes": ["safe_to_use"], "opens": []},
+  {"text": "Fast to check, slow to rebuild. Worth it?",
+   "say": ["Fast to check, slow to rebuild. Worth it?"],
+   "plan": [3, 3, 2], "closes": [], "opens": ["cta"], "speed": 1.02}
+ ],
+ "spoken": {
+  "3.6": ["THREE", "POINT", "SIX"],
+  "0.2": ["POINT", "TWO"],
+  "million-line": ["MILLION", "LINE"],
+  "9.5": ["NINE", "AND", "A", "HALF"],
+  "1.": ["ONE"],
+  "pre-alpha.": ["PRE", "ALPHA"]
+ },
+ "fix": {
+  "bloods": "blood",
+  "pre alpha": "prealpha",
+  "pre-alpha": "prealpha",
+  "million line": "millionline",
+  "3.6 million": "three point six million",
+  "0.2 seconds": "point two seconds",
+  "9.5 seconds": "nine and a half seconds",
+  ".2 seconds": "point two seconds",
+  "russ cargo": "rust cargo",
+  "rest cargo": "rust cargo"
+ }
+}

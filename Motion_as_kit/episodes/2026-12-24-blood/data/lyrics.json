@@ -1,0 +1,1415 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Change one line in 3.6 million lines of code. A new language says it checks that in about 0.2 seconds.",
+   "start": 0.25,
+   "end": 6.94,
+   "words": [
+    {
+     "w": "Change",
+     "start": 0.25,
+     "end": 0.68
+    },
+    {
+     "w": "one",
+     "start": 0.68,
+     "end": 0.84
+    },
+    {
+     "w": "line",
+     "start": 0.84,
+     "end": 1.18
+    },
+    {
+     "w": "in",
+     "start": 1.18,
+     "end": 1.32
+    },
+    {
+     "w": "3.6",
+     "start": 1.32,
+     "end": 2.14,
+     "syl": [
+      [
+       1.32,
+       1.62
+      ],
+      [
+       1.62,
+       1.91
+      ],
+      [
+       1.91,
+       2.14
+      ]
+     ]
+    },
+    {
+     "w": "million",
+     "start": 2.26,
+     "end": 2.7
+    },
+    {
+     "w": "lines",
+     "start": 2.7,
+     "end": 3.04
+    },
+    {
+     "w": "of",
+     "start": 3.04,
+     "end": 3.14
+    },
+    {
+     "w": "code.",
+     "start": 3.14,
+     "end": 3.41
+    },
+    {
+     "w": "A",
+     "start": 3.84,
+     "end": 3.94
+    },
+    {
+     "w": "new",
+     "start": 3.94,
+     "end": 4.12
+    },
+    {
+     "w": "language",
+     "start": 4.12,
+     "end": 4.58
+    },
+    {
+     "w": "says",
+     "start": 4.58,
+     "end": 4.84
+    },
+    {
+     "w": "it",
+     "start": 4.84,
+     "end": 4.9
+    },
+    {
+     "w": "checks",
+     "start": 4.9,
+     "end": 5.3
+    },
+    {
+     "w": "that",
+     "start": 5.3,
+     "end": 5.51
+    },
+    {
+     "w": "in",
+     "start": 5.51,
+     "end": 5.64
+    },
+    {
+     "w": "about",
+     "start": 5.64,
+     "end": 5.92
+    },
+    {
+     "w": "0.2",
+     "start": 5.92,
+     "end": 6.48,
+     "syl": [
+      [
+       5.92,
+       6.21
+      ],
+      [
+       6.21,
+       6.48
+      ]
+     ]
+    },
+    {
+     "w": "seconds.",
+     "start": 6.48,
+     "end": 6.94
+    }
+   ]
+  },
+  {
+   "text": "It's called Blood, free and open source, from Anomaly, the company behind OpenCode.",
+   "start": 7.39,
+   "end": 12.25,
+   "words": [
+    {
+     "w": "It's",
+     "start": 7.39,
+     "end": 7.57
+    },
+    {
+     "w": "called",
+     "start": 7.57,
+     "end": 7.9
+    },
+    {
+     "w": "Blood,",
+     "start": 7.9,
+     "end": 8.34
+    },
+    {
+     "w": "free",
+     "start": 8.34,
+     "end": 8.68
+    },
+    {
+     "w": "and",
+     "start": 8.68,
+     "end": 8.81
+    },
+    {
+     "w": "open",
+     "start": 8.81,
+     "end": 9.2
+    },
+    {
+     "w": "source,",
+     "start": 9.2,
+     "end": 9.64
+    },
+    {
+     "w": "from",
+     "start": 9.64,
+     "end": 9.84
+    },
+    {
+     "w": "Anomaly,",
+     "start": 9.84,
+     "end": 10.39
+    },
+    {
+     "w": "the",
+     "start": 10.5,
+     "end": 10.62
+    },
+    {
+     "w": "company",
+     "start": 10.62,
+     "end": 11.08
+    },
+    {
+     "w": "behind",
+     "start": 11.08,
+     "end": 11.56
+    },
+    {
+     "w": "OpenCode.",
+     "start": 11.56,
+     "end": 12.25,
+     "syl": [
+      [
+       11.56,
+       11.95
+      ],
+      [
+       11.95,
+       12.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Its first public release landed December 22nd, and Hacker News pushed it past 600 points.",
+   "start": 12.63,
+   "end": 18.56,
+   "words": [
+    {
+     "w": "Its",
+     "start": 12.63,
+     "end": 12.84
+    },
+    {
+     "w": "first",
+     "start": 12.84,
+     "end": 13.14
+    },
+    {
+     "w": "public",
+     "start": 13.14,
+     "end": 13.45
+    },
+    {
+     "w": "release",
+     "start": 13.45,
+     "end": 14.0
+    },
+    {
+     "w": "landed",
+     "start": 14.0,
+     "end": 14.44
+    },
+    {
+     "w": "December",
+     "start": 14.44,
+     "end": 14.87
+    },
+    {
+     "w": "22nd,",
+     "start": 14.87,
+     "end": 15.58,
+     "syl": [
+      [
+       14.87,
+       15.18
+      ],
+      [
+       15.18,
+       15.58
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 15.77,
+     "end": 15.94
+    },
+    {
+     "w": "Hacker",
+     "start": 15.94,
+     "end": 16.32
+    },
+    {
+     "w": "News",
+     "start": 16.32,
+     "end": 16.62
+    },
+    {
+     "w": "pushed",
+     "start": 16.62,
+     "end": 16.92
+    },
+    {
+     "w": "it",
+     "start": 16.92,
+     "end": 17.01
+    },
+    {
+     "w": "past",
+     "start": 17.01,
+     "end": 17.34
+    },
+    {
+     "w": "600",
+     "start": 17.34,
+     "end": 18.09,
+     "syl": [
+      [
+       17.34,
+       17.6
+      ],
+      [
+       17.76,
+       18.09
+      ]
+     ]
+    },
+    {
+     "w": "points.",
+     "start": 18.09,
+     "end": 18.56
+    }
+   ]
+  },
+  {
+   "text": "The trick: checking reuses earlier results, and testing skips any test whose result can't have changed.",
+   "start": 18.82,
+   "end": 24.47,
+   "words": [
+    {
+     "w": "The",
+     "start": 18.82,
+     "end": 18.92
+    },
+    {
+     "w": "trick:",
+     "start": 18.92,
+     "end": 19.18
+    },
+    {
+     "w": "checking",
+     "start": 19.34,
+     "end": 19.76
+    },
+    {
+     "w": "reuses",
+     "start": 19.76,
+     "end": 20.35
+    },
+    {
+     "w": "earlier",
+     "start": 20.35,
+     "end": 20.78
+    },
+    {
+     "w": "results,",
+     "start": 20.78,
+     "end": 21.28
+    },
+    {
+     "w": "and",
+     "start": 21.28,
+     "end": 21.46
+    },
+    {
+     "w": "testing",
+     "start": 21.46,
+     "end": 21.94
+    },
+    {
+     "w": "skips",
+     "start": 21.94,
+     "end": 22.3
+    },
+    {
+     "w": "any",
+     "start": 22.3,
+     "end": 22.48
+    },
+    {
+     "w": "test",
+     "start": 22.48,
+     "end": 22.81
+    },
+    {
+     "w": "whose",
+     "start": 22.81,
+     "end": 23.08
+    },
+    {
+     "w": "result",
+     "start": 23.08,
+     "end": 23.38
+    },
+    {
+     "w": "can't",
+     "start": 23.48,
+     "end": 23.75
+    },
+    {
+     "w": "have",
+     "start": 23.75,
+     "end": 23.99
+    },
+    {
+     "w": "changed.",
+     "start": 23.99,
+     "end": 24.47
+    }
+   ]
+  },
+  {
+   "text": "Memory safety is checked when it compiles. No garbage collector, and you never write a lifetime.",
+   "start": 25.01,
+   "end": 29.91,
+   "words": [
+    {
+     "w": "Memory",
+     "start": 25.01,
+     "end": 25.38
+    },
+    {
+     "w": "safety",
+     "start": 25.38,
+     "end": 25.78
+    },
+    {
+     "w": "is",
+     "start": 25.78,
+     "end": 25.88
+    },
+    {
+     "w": "checked",
+     "start": 25.88,
+     "end": 26.17
+    },
+    {
+     "w": "when",
+     "start": 26.17,
+     "end": 26.3
+    },
+    {
+     "w": "it",
+     "start": 26.3,
+     "end": 26.37
+    },
+    {
+     "w": "compiles.",
+     "start": 26.37,
+     "end": 26.98
+    },
+    {
+     "w": "No",
+     "start": 27.29,
+     "end": 27.48
+    },
+    {
+     "w": "garbage",
+     "start": 27.48,
+     "end": 27.91
+    },
+    {
+     "w": "collector,",
+     "start": 27.91,
+     "end": 28.52
+    },
+    {
+     "w": "and",
+     "start": 28.52,
+     "end": 28.66
+    },
+    {
+     "w": "you",
+     "start": 28.66,
+     "end": 28.84
+    },
+    {
+     "w": "never",
+     "start": 28.84,
+     "end": 29.1
+    },
+    {
+     "w": "write",
+     "start": 29.1,
+     "end": 29.32
+    },
+    {
+     "w": "a",
+     "start": 29.32,
+     "end": 29.4
+    },
+    {
+     "w": "lifetime.",
+     "start": 29.4,
+     "end": 29.91
+    }
+   ]
+  },
+  {
+   "text": "Every function lists the services it uses, like the file system or the clock.",
+   "start": 30.25,
+   "end": 34.46,
+   "words": [
+    {
+     "w": "Every",
+     "start": 30.25,
+     "end": 30.56
+    },
+    {
+     "w": "function",
+     "start": 30.56,
+     "end": 31.02
+    },
+    {
+     "w": "lists",
+     "start": 31.02,
+     "end": 31.36
+    },
+    {
+     "w": "the",
+     "start": 31.36,
+     "end": 31.52
+    },
+    {
+     "w": "services",
+     "start": 31.52,
+     "end": 32.1
+    },
+    {
+     "w": "it",
+     "start": 32.1,
+     "end": 32.34
+    },
+    {
+     "w": "uses,",
+     "start": 32.34,
+     "end": 32.76
+    },
+    {
+     "w": "like",
+     "start": 32.76,
+     "end": 32.96
+    },
+    {
+     "w": "the",
+     "start": 32.96,
+     "end": 33.11
+    },
+    {
+     "w": "file",
+     "start": 33.11,
+     "end": 33.44
+    },
+    {
+     "w": "system",
+     "start": 33.44,
+     "end": 33.93
+    },
+    {
+     "w": "or",
+     "start": 33.93,
+     "end": 34.12
+    },
+    {
+     "w": "the",
+     "start": 34.12,
+     "end": 34.21
+    },
+    {
+     "w": "clock.",
+     "start": 34.21,
+     "end": 34.46
+    }
+   ]
+  },
+  {
+   "text": "So a test can swap your real disk for one in memory, with one line.",
+   "start": 35.0,
+   "end": 38.78,
+   "words": [
+    {
+     "w": "So",
+     "start": 35.0,
+     "end": 35.18
+    },
+    {
+     "w": "a",
+     "start": 35.18,
+     "end": 35.24
+    },
+    {
+     "w": "test",
+     "start": 35.24,
+     "end": 35.58
+    },
+    {
+     "w": "can",
+     "start": 35.58,
+     "end": 35.78
+    },
+    {
+     "w": "swap",
+     "start": 35.78,
+     "end": 36.08
+    },
+    {
+     "w": "your",
+     "start": 36.08,
+     "end": 36.3
+    },
+    {
+     "w": "real",
+     "start": 36.3,
+     "end": 36.58
+    },
+    {
+     "w": "disk",
+     "start": 36.58,
+     "end": 36.88
+    },
+    {
+     "w": "for",
+     "start": 36.88,
+     "end": 37.16
+    },
+    {
+     "w": "one",
+     "start": 37.16,
+     "end": 37.28
+    },
+    {
+     "w": "in",
+     "start": 37.28,
+     "end": 37.4
+    },
+    {
+     "w": "memory,",
+     "start": 37.4,
+     "end": 37.81
+    },
+    {
+     "w": "with",
+     "start": 37.99,
+     "end": 38.3
+    },
+    {
+     "w": "one",
+     "start": 38.3,
+     "end": 38.46
+    },
+    {
+     "w": "line.",
+     "start": 38.46,
+     "end": 38.78
+    }
+   ]
+  },
+  {
+   "text": "Its property tests shrink a failure for you. In their example, 535 rows becomes 1.",
+   "start": 39.3,
+   "end": 44.71,
+   "words": [
+    {
+     "w": "Its",
+     "start": 39.3,
+     "end": 39.44
+    },
+    {
+     "w": "property",
+     "start": 39.44,
+     "end": 39.82
+    },
+    {
+     "w": "tests",
+     "start": 39.82,
+     "end": 40.2
+    },
+    {
+     "w": "shrink",
+     "start": 40.2,
+     "end": 40.48
+    },
+    {
+     "w": "a",
+     "start": 40.48,
+     "end": 40.55
+    },
+    {
+     "w": "failure",
+     "start": 40.55,
+     "end": 40.94
+    },
+    {
+     "w": "for",
+     "start": 40.94,
+     "end": 41.1
+    },
+    {
+     "w": "you.",
+     "start": 41.1,
+     "end": 41.31
+    },
+    {
+     "w": "In",
+     "start": 41.61,
+     "end": 41.7
+    },
+    {
+     "w": "their",
+     "start": 41.7,
+     "end": 41.92
+    },
+    {
+     "w": "example,",
+     "start": 41.92,
+     "end": 42.43
+    },
+    {
+     "w": "535",
+     "start": 42.54,
+     "end": 43.74,
+     "syl": [
+      [
+       42.54,
+       42.88
+      ],
+      [
+       42.88,
+       43.12
+      ],
+      [
+       43.12,
+       43.42
+      ],
+      [
+       43.42,
+       43.74
+      ]
+     ]
+    },
+    {
+     "w": "rows",
+     "start": 43.74,
+     "end": 44.1
+    },
+    {
+     "w": "becomes",
+     "start": 44.1,
+     "end": 44.47
+    },
+    {
+     "w": "1.",
+     "start": 44.47,
+     "end": 44.71
+    }
+   ]
+  },
+  {
+   "text": "It ships native UI, SQL, HTTP and JSON libraries. This whole checklist app is 64 lines.",
+   "start": 45.01,
+   "end": 51.82,
+   "words": [
+    {
+     "w": "It",
+     "start": 45.01,
+     "end": 45.16
+    },
+    {
+     "w": "ships",
+     "start": 45.16,
+     "end": 45.46
+    },
+    {
+     "w": "native",
+     "start": 45.46,
+     "end": 45.84
+    },
+    {
+     "w": "UI,",
+     "start": 45.84,
+     "end": 46.28,
+     "syl": [
+      [
+       45.84,
+       46.08
+      ],
+      [
+       46.08,
+       46.28
+      ]
+     ]
+    },
+    {
+     "w": "SQL,",
+     "start": 46.39,
+     "end": 47.11,
+     "syl": [
+      [
+       46.39,
+       46.6
+      ],
+      [
+       46.6,
+       47.0
+      ],
+      [
+       47.0,
+       47.11
+      ]
+     ]
+    },
+    {
+     "w": "HTTP",
+     "start": 47.29,
+     "end": 48.16,
+     "syl": [
+      [
+       47.29,
+       47.42
+      ],
+      [
+       47.42,
+       47.62
+      ],
+      [
+       47.62,
+       47.86
+      ],
+      [
+       47.86,
+       48.16
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 48.16,
+     "end": 48.3
+    },
+    {
+     "w": "JSON",
+     "start": 48.3,
+     "end": 48.7
+    },
+    {
+     "w": "libraries.",
+     "start": 48.7,
+     "end": 49.3
+    },
+    {
+     "w": "This",
+     "start": 49.58,
+     "end": 49.78
+    },
+    {
+     "w": "whole",
+     "start": 49.78,
+     "end": 49.97
+    },
+    {
+     "w": "checklist",
+     "start": 49.97,
+     "end": 50.48
+    },
+    {
+     "w": "app",
+     "start": 50.48,
+     "end": 50.62
+    },
+    {
+     "w": "is",
+     "start": 50.62,
+     "end": 50.8
+    },
+    {
+     "w": "64",
+     "start": 50.8,
+     "end": 51.38,
+     "syl": [
+      [
+       50.8,
+       51.16
+      ],
+      [
+       51.16,
+       51.38
+      ]
+     ]
+    },
+    {
+     "w": "lines.",
+     "start": 51.38,
+     "end": 51.82
+    }
+   ]
+  },
+  {
+   "text": "Its makers also say their grep runs over twice as fast as ripgrep on a log search.",
+   "start": 52.15,
+   "end": 57.1,
+   "words": [
+    {
+     "w": "Its",
+     "start": 52.15,
+     "end": 52.36
+    },
+    {
+     "w": "makers",
+     "start": 52.36,
+     "end": 52.83
+    },
+    {
+     "w": "also",
+     "start": 52.83,
+     "end": 53.28
+    },
+    {
+     "w": "say",
+     "start": 53.28,
+     "end": 53.5
+    },
+    {
+     "w": "their",
+     "start": 53.5,
+     "end": 53.7
+    },
+    {
+     "w": "grep",
+     "start": 53.7,
+     "end": 53.92
+    },
+    {
+     "w": "runs",
+     "start": 53.92,
+     "end": 54.3
+    },
+    {
+     "w": "over",
+     "start": 54.3,
+     "end": 54.52
+    },
+    {
+     "w": "twice",
+     "start": 54.52,
+     "end": 55.04
+    },
+    {
+     "w": "as",
+     "start": 55.04,
+     "end": 55.2
+    },
+    {
+     "w": "fast",
+     "start": 55.2,
+     "end": 55.55
+    },
+    {
+     "w": "as",
+     "start": 55.55,
+     "end": 55.78
+    },
+    {
+     "w": "ripgrep",
+     "start": 55.78,
+     "end": 56.25,
+     "syl": [
+      [
+       55.78,
+       56.01
+      ],
+      [
+       56.01,
+       56.25
+      ]
+     ]
+    },
+    {
+     "w": "on",
+     "start": 56.25,
+     "end": 56.42
+    },
+    {
+     "w": "a",
+     "start": 56.42,
+     "end": 56.5
+    },
+    {
+     "w": "log",
+     "start": 56.5,
+     "end": 56.84
+    },
+    {
+     "w": "search.",
+     "start": 56.84,
+     "end": 57.1
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. Those are the project's own numbers, and building after an edit is the slow part.",
+   "start": 57.87,
+   "end": 63.11,
+   "words": [
+    {
+     "w": "Now",
+     "start": 57.87,
+     "end": 58.06
+    },
+    {
+     "w": "the",
+     "start": 58.06,
+     "end": 58.15
+    },
+    {
+     "w": "catch.",
+     "start": 58.15,
+     "end": 58.56
+    },
+    {
+     "w": "Those",
+     "start": 58.86,
+     "end": 59.14
+    },
+    {
+     "w": "are",
+     "start": 59.14,
+     "end": 59.26
+    },
+    {
+     "w": "the",
+     "start": 59.26,
+     "end": 59.37
+    },
+    {
+     "w": "project's",
+     "start": 59.37,
+     "end": 59.93
+    },
+    {
+     "w": "own",
+     "start": 59.93,
+     "end": 60.2
+    },
+    {
+     "w": "numbers,",
+     "start": 60.2,
+     "end": 60.68
+    },
+    {
+     "w": "and",
+     "start": 60.79,
+     "end": 60.96
+    },
+    {
+     "w": "building",
+     "start": 60.96,
+     "end": 61.42
+    },
+    {
+     "w": "after",
+     "start": 61.42,
+     "end": 61.66
+    },
+    {
+     "w": "an",
+     "start": 61.66,
+     "end": 61.78
+    },
+    {
+     "w": "edit",
+     "start": 61.78,
+     "end": 62.04
+    },
+    {
+     "w": "is",
+     "start": 62.16,
+     "end": 62.33
+    },
+    {
+     "w": "the",
+     "start": 62.33,
+     "end": 62.5
+    },
+    {
+     "w": "slow",
+     "start": 62.5,
+     "end": 62.86
+    },
+    {
+     "w": "part.",
+     "start": 62.86,
+     "end": 63.11
+    }
+   ]
+  },
+  {
+   "text": "In their million-line test, building after a small edit took 9.5 seconds. Rust's Cargo took under 1.",
+   "start": 64.06,
+   "end": 70.45,
+   "words": [
+    {
+     "w": "In",
+     "start": 64.06,
+     "end": 64.18
+    },
+    {
+     "w": "their",
+     "start": 64.18,
+     "end": 64.38
+    },
+    {
+     "w": "million-line",
+     "start": 64.38,
+     "end": 65.15,
+     "syl": [
+      [
+       64.38,
+       64.82
+      ],
+      [
+       64.82,
+       65.15
+      ]
+     ]
+    },
+    {
+     "w": "test,",
+     "start": 65.15,
+     "end": 65.49
+    },
+    {
+     "w": "building",
+     "start": 65.76,
+     "end": 66.22
+    },
+    {
+     "w": "after",
+     "start": 66.22,
+     "end": 66.48
+    },
+    {
+     "w": "a",
+     "start": 66.48,
+     "end": 66.6
+    },
+    {
+     "w": "small",
+     "start": 66.6,
+     "end": 67.01
+    },
+    {
+     "w": "edit",
+     "start": 67.01,
+     "end": 67.3
+    },
+    {
+     "w": "took",
+     "start": 67.3,
+     "end": 67.5
+    },
+    {
+     "w": "9.5",
+     "start": 67.5,
+     "end": 68.32,
+     "syl": [
+      [
+       67.5,
+       67.88
+      ],
+      [
+       67.88,
+       68.0
+      ],
+      [
+       68.0,
+       68.08
+      ],
+      [
+       68.08,
+       68.32
+      ]
+     ]
+    },
+    {
+     "w": "seconds.",
+     "start": 68.32,
+     "end": 68.78
+    },
+    {
+     "w": "Rust's",
+     "start": 69.07,
+     "end": 69.4
+    },
+    {
+     "w": "Cargo",
+     "start": 69.4,
+     "end": 69.78
+    },
+    {
+     "w": "took",
+     "start": 69.78,
+     "end": 69.93
+    },
+    {
+     "w": "under",
+     "start": 69.93,
+     "end": 70.28
+    },
+    {
+     "w": "1.",
+     "start": 70.28,
+     "end": 70.45
+    }
+   ]
+  },
+  {
+   "text": "It's early pre-alpha: the ownership checker has known gaps, and they say not to use its unaudited cryptography in production.",
+   "start": 70.73,
+   "end": 77.9,
+   "words": [
+    {
+     "w": "It's",
+     "start": 70.73,
+     "end": 70.95
+    },
+    {
+     "w": "early",
+     "start": 70.95,
+     "end": 71.32
+    },
+    {
+     "w": "pre-alpha:",
+     "start": 71.32,
+     "end": 72.06,
+     "syl": [
+      [
+       71.32,
+       71.7
+      ],
+      [
+       71.7,
+       72.06
+      ]
+     ]
+    },
+    {
+     "w": "the",
+     "start": 72.22,
+     "end": 72.42
+    },
+    {
+     "w": "ownership",
+     "start": 72.42,
+     "end": 72.81
+    },
+    {
+     "w": "checker",
+     "start": 72.81,
+     "end": 73.2
+    },
+    {
+     "w": "has",
+     "start": 73.2,
+     "end": 73.42
+    },
+    {
+     "w": "known",
+     "start": 73.42,
+     "end": 73.8
+    },
+    {
+     "w": "gaps,",
+     "start": 73.8,
+     "end": 74.28
+    },
+    {
+     "w": "and",
+     "start": 74.28,
+     "end": 74.4
+    },
+    {
+     "w": "they",
+     "start": 74.4,
+     "end": 74.6
+    },
+    {
+     "w": "say",
+     "start": 74.6,
+     "end": 74.88
+    },
+    {
+     "w": "not",
+     "start": 74.88,
+     "end": 75.12
+    },
+    {
+     "w": "to",
+     "start": 75.12,
+     "end": 75.36
+    },
+    {
+     "w": "use",
+     "start": 75.36,
+     "end": 75.58
+    },
+    {
+     "w": "its",
+     "start": 75.58,
+     "end": 75.76
+    },
+    {
+     "w": "unaudited",
+     "start": 75.76,
+     "end": 76.44
+    },
+    {
+     "w": "cryptography",
+     "start": 76.44,
+     "end": 77.26
+    },
+    {
+     "w": "in",
+     "start": 77.26,
+     "end": 77.38
+    },
+    {
+     "w": "production.",
+     "start": 77.38,
+     "end": 77.9
+    }
+   ]
+  },
+  {
+   "text": "Try it on a weekend project, not your server. Subscribe for a new tool every day.",
+   "start": 78.35,
+   "end": 82.5,
+   "words": [
+    {
+     "w": "Try",
+     "start": 78.35,
+     "end": 78.7
+    },
+    {
+     "w": "it",
+     "start": 78.7,
+     "end": 78.82
+    },
+    {
+     "w": "on",
+     "start": 78.82,
+     "end": 78.9
+    },
+    {
+     "w": "a",
+     "start": 78.9,
+     "end": 78.96
+    },
+    {
+     "w": "weekend",
+     "start": 78.96,
+     "end": 79.32
+    },
+    {
+     "w": "project,",
+     "start": 79.32,
+     "end": 79.81
+    },
+    {
+     "w": "not",
+     "start": 79.81,
+     "end": 80.02
+    },
+    {
+     "w": "your",
+     "start": 80.02,
+     "end": 80.18
+    },
+    {
+     "w": "server.",
+     "start": 80.18,
+     "end": 80.58
+    },
+    {
+     "w": "Subscribe",
+     "start": 80.91,
+     "end": 81.39
+    },
+    {
+     "w": "for",
+     "start": 81.39,
+     "end": 81.52
+    },
+    {
+     "w": "a",
+     "start": 81.52,
+     "end": 81.58
+    },
+    {
+     "w": "new",
+     "start": 81.58,
+     "end": 81.7
+    },
+    {
+     "w": "tool",
+     "start": 81.7,
+     "end": 82.0
+    },
+    {
+     "w": "every",
+     "start": 82.0,
+     "end": 82.3
+    },
+    {
+     "w": "day.",
+     "start": 82.3,
+     "end": 82.5
+    }
+   ]
+  }
+ ]
+}

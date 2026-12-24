@@ -1,0 +1,43 @@
+{
+ "fmt": "main",
+ "theme": "pitwall",
+ "title": "Blood Programming Language",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_fenrir",
+  "speed": 1.07,
+  "lead": 0.25,
+  "line_gap": 0.32,
+  "sentence_gap": 0.2,
+  "tail": 2.8,
+  "master": {"presence_db": 3.0, "ceiling_dbtp": -8.0, "ratio": 3.5, "threshold_pct": 55, "attack_ms": 2.5, "deess": 1.0},
+  "snap": {"mode": "beat", "min_gap": 0.22, "max_gap": 0.85, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "mission-control",
+  "bpm": 126,
+  "key": "B dorian",
+  "seed": 2412,
+  "downbeat_offset": 0.25,
+  "tail": 1.4,
+  "file": "music_raw.wav",
+  "db": -13,
+  "duck": 9,
+  "fade_in": 0.005,
+  "fade_out": 1.0,
+  "voice_dip": 1.0,
+  "form": [
+   {"name": "drop", "bars": 3, "intensity": 0.85, "elements": {"lead": false}},
+   {"name": "break", "bars": 1, "intensity": 0.45, "stop": true},
+   {"name": "drop2", "bars": 8, "intensity": 0.85, "elements": {"lead": false}},
+   {"name": "drop", "bars": 10, "intensity": 0.8, "elements": {"lead": false}},
+   {"name": "drop2", "bars": 8, "intensity": 0.9, "elements": {"lead": false}},
+   {"name": "break", "bars": 2, "intensity": 0.25, "stop": true, "elements": {"lead": false, "kick": false, "snare": false, "hat": false, "bass": false}},
+   {"name": "build", "bars": 2, "intensity": [0.4, 0.6], "elements": {"lead": false, "kick": false, "snare": false}},
+   {"name": "build", "bars": 2, "intensity": [0.6, 0.95], "riser": 2, "elements": {"lead": false}},
+   {"name": "drop2", "bars": 5, "intensity": 1.0, "elements": {"lead": false}},
+   {"name": "outro", "bars": "rest", "intensity": [0.8, 0.65]}
+  ],
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

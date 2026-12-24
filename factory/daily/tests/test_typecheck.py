@@ -16,10 +16,10 @@ class TypecheckGateTests(unittest.TestCase):
         self.kit = self.home / "hermes-run/Hermes/Motion_as_kit"
         (self.kit / "episodes").mkdir(parents=True)
         (self.kit / "app").symlink_to(APP)
-        for name, easing in (("ep-bad", "inOutSine"), ("ep-good", "inOutQuad")):
+        for name, line in (("ep-bad", "export const x = ease.inOutSine;"), ("ep-good", "export const x = ease.inOutQuad;"), ("ep-broken", "export const x = (;")):
             (self.kit / "episodes" / name / "scenes").mkdir(parents=True)
             (self.kit / "episodes" / name / "episode.json").write_text("{}", encoding="utf-8")
-            (self.kit / "episodes" / name / "scenes/main.ts").write_text(f"import {{ ease }} from '@engine/util';\nexport const x = ease.{easing};\n", encoding="utf-8")
+            (self.kit / "episodes" / name / "scenes/main.ts").write_text(f"import {{ ease }} from '@engine/util';\n{line}\n", encoding="utf-8")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -37,6 +37,12 @@ class TypecheckGateTests(unittest.TestCase):
         self.assertFalse(self.queued("ep-bad"))
         self.assertEqual(self.rq("add", "ep-bad", "--no-typecheck").returncode, 0)
         self.assertTrue(self.queued("ep-bad"))
+
+    def test_a_plate_with_a_syntax_error_is_not_queued_and_says_why(self):
+        r = self.rq("add", "ep-broken")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("error TS1", r.stderr)
+        self.assertFalse(self.queued("ep-broken"))
 
     def test_a_clean_plate_is_queued(self):
         r = self.rq("add", "ep-good")

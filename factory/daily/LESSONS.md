@@ -105,3 +105,12 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - NOCA (23 Dec): pick samples from px per frame (shutter px / samples <= 6); full-frame pushes need >= 0.6 s sine easing at 16 samples, and counters Math.round(t*fps) (centred shutter).
 - NOCA (23 Dec): the post flash is linear light (0.1 = flat grey frame) and make_music's voice_dip releases in every gap (use <= 1.0 when sfx_mix ducks).
 - NOCA (23 Dec): a render whose last part is under 2 s can break constant frame rate (2-frame part: DTS gap); fix losslessly with ffmpeg setts, no re-render.
+- Recreated tool UI may show only what the docs show (no invented overlays, timers or counters); write that sentence into every delegated plate brief (scrcpy Short P1, 23 Dec).
+- Check every label against the object it names: a KEYBOARD pill with the keyboard out of frame is a P1, so look at stills for the labels anchors, not only for the screens.
+- If only true peak fails after mux, decode the AAC and find the window: native AAC at 256k overshot a sharp opening attack by 2.7 dB; re-mux at 320k before touching the mix.
+- Type-check a plate before queueing (temp tsconfig extending app/tsconfig.json with @ep/@engine/@kit paths): a non-existent easing only shows as a render error otherwise.
+- Partial redos while another render runs: give --prio a number ABOVE the running job (lower preempts); put it in sub-agent briefs too.
+- Never edit anything in an episode while its render runs, thumbnail plates included: every scenes/*.ts, episode.json and data file is hashed (a thumb.ts edit restarted the Blood video render).
+- Breaking lane: run the critics on the RENDERED mp4 (RUNBOOK 15.5). The stills round missed a 4x-ghosted card slide and a 0.3 s chip that the motion critic found on the render.
+- Sub-only impacts pass sfx_audible but vanish on phones: give every reveal a mid-range sound (success_ding, ui_confirm, station_chime) and high-pass the bed around 120-150 Hz.
+- A dim half-resolution 3D scene behind 2D panels costs little render time and removes the flat slide-deck look the art critic flagged.

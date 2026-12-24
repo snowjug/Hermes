@@ -21,4 +21,4 @@ less well than the old one, so lost words are re-recorded. Now the voice is 22-2
 
 **Please listen** to voice-lab/samples/ (old voice, new voice, runner-up, the first 20 s of 05 new and old). Nobody
 could listen on this machine.
-**Disk:** only about 4 GB free (factories want 12). Most is the hermes factory (16 GB); I asked the agents to prune.
+**Disk:** about 5 GB free (factories want 12). Beekeeper's Rust builds wrote about 20 GB; we may not touch them, so you or the Beekeeper agents must prune.

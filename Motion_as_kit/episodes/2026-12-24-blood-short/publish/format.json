@@ -1,0 +1,68 @@
+{
+ "format": "other",
+ "input": "none",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.0,
+   "text": "3,600,000 LINES OF CODE: the lit board's counter spins and lands, then one line turns red"
+  },
+  "proof": {
+   "at": 13.1,
+   "licence": "MIT",
+   "stars": "7.5k+"
+  },
+  "intuition": {
+   "at": 8.9,
+   "what": "a grid of test lamps reuses old results, then only the lamps wired to the changed function light up and run; the rest show SKIP"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "Fast to check, slow to rebuild. Worth it?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-24T06:32:38Z",
+   "file": "out/final.mp4",
+   "size_bytes": 21591799,
+   "duration_s": 30.75,
+   "cuts": 16,
+   "cut_times": [
+    2.1,
+    3.2,
+    5.05,
+    7.5,
+    9.45,
+    10.6,
+    13.25,
+    16.4,
+    16.85,
+    18.15,
+    20.0,
+    21.35,
+    22.95,
+    24.65,
+    27.6,
+    30.35
+   ],
+   "max_gap_s": 2.8,
+   "longest_gap": [
+    13.45,
+    16.25
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

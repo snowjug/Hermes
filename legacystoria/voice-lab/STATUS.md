@@ -21,6 +21,8 @@
   Still to upload: tenali-01 (YouTube daily limit until 14:19 IST; legacy:stories retries; the old-voice version stays
   scheduled for 25 Dec 18:00 until replaced), birbal-02 and 07 (their builders). Disk 4.5 GB free: asked hermes:agent,
   legacy:stories and legacy:agent to prune.
+- 24 Dec 09:42: the legacy lead removed old soldier backups (5.4 GB free) and found the recent growth is Beekeeper's Rust
+  builds (~20 GB), not hermes as I had written; REPORT.md corrected. Beekeeper is off limits to this factory.
 
 ## Decisions (23 Dec)
 - ZONOS3-Mini (Apache-2.0; zonos3.cpp MIT): ~RTF 3-5 on this busy CPU, per-line emotion/pace/whisper, designed voices.

@@ -1,0 +1,4 @@
+Fast to check but slower to rebuild: would you still try a language like this today, or wait for 1.0?
+
+Facts as of 24 Dec 2026: MIT licence, early pre-alpha with known gaps in the ownership checker; the project says its cryptography and TLS are unaudited, so do not use them in production. The 0.2 second check and the 9.5 s vs 0.74 s rebuild are the project's own numbers (blood-benchmarks v0.0.17, shared cloud machine).
+Source: github.com/anomalyco/blood

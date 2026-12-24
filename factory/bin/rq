@@ -71,7 +71,7 @@ def typecheck(ep):
         return
     r = subprocess.run([sys.executable, str(tool), ep], capture_output=True, text=True, env={**os.environ, "TYPECHECK_KIT": str(KIT)})
     if r.returncode == 1:
-        sys.exit(f"rq add refused: the plate code uses names that do not exist (fix them, or pass --no-typecheck):\n{r.stdout.strip()[:2000]}")
+        sys.exit(f"rq add refused: the plate code has names that do not exist or syntax errors (fix them, or pass --no-typecheck):\n{r.stdout.strip()[:2000]}")
 
 def cmd_add(a):
     JOBS.mkdir(parents=True, exist_ok=True)
