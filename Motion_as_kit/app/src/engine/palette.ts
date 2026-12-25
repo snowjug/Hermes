@@ -307,6 +307,16 @@ const THEMES = {
     ink: '#0B1F1C', ink2: '#12332D', graphite: '#2F5A4F', ash: '#9DBFB3', bone: '#F5FAF6',
     signal: '#FF7A5C', ember: '#FFCB47', blood: '#E63946', acid: '#7BF1C4', halation: [1.0, 0.75, 0.35],
   },
+  // blacklight: a printed front page on a dark desk under a UV torch: violet-black, warm paper, UV violet, glowing invisible ink, HN-style orange (the Hacker News video)
+  blacklight: {
+    ink: '#0C0818', ink2: '#171030', graphite: '#2C2248', ash: '#8F86AC', bone: '#F3EFE2',
+    signal: '#9B6BFF', ember: '#FF6600', blood: '#E5484D', acid: '#8DFFB5', halation: [0.55, 0.38, 1.0],
+  },
+  // switchboard: a steel switch panel under a live page: gunmetal, warm cream, orange and amber lamps, Christmas red and green (the Hacker News Short)
+  switchboard: {
+    ink: '#101417', ink2: '#1C2429', graphite: '#36434B', ash: '#97A6AD', bone: '#F4EFE3',
+    signal: '#FF7A1A', ember: '#FFC24A', blood: '#CC1010', acid: '#3FCB6B', halation: [1.0, 0.62, 0.3],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
