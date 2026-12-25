@@ -252,6 +252,18 @@
 - Continuous delivery leaves few real pauses, so pause music read "hardly audible": mix.py lets an opening rise past its
   loudest hit (cap_peaks still trims it) instead of turning the whole score down.
 
+## Voice round 3 (voice2, 26 Dec): why it still sounded AI, and what fixed it
+- Pitch/formant shifting a finished take (voicefx) wrecks it: Ep 1's live voice scored 1.85 on a naturalness model,
+  the untouched takes 3.5-3.9, ElevenLabs 3.61. Never shift a narrator's pitch; pick a voice that is already right.
+- Chatterbox Multilingual V3 Hindi (MIT, exaggeration 0.65, cfg 0.4; the engine of the owner's favourite old videos)
+  matches human narrators' pace, pauses and pitch movement far better than Maya clones (clones paused 10-17%). Prompted
+  with its own good Hindi takes (cb-katha) it stops garbling conjuncts. Casting: models/voice/chatterbox-hi/voices.json.
+- Betaal (owner: deeper, scarier): cb-betaal ~85-115 Hz (was ~150), "colour" echo and low double in kit/spirit.py, a
+  near whisper on the riddle ("whisper": ["अब बता विक्रम"]), chuckle written "हः हः हः...". Pick takes over 115 Hz again.
+- Hear every Chatterbox take on its own: batched Whisper "heard" राजा where the take said राचा (next to other clips it
+  fills in the expected words). Its weak words: "फूँक" (फूब), "लौटाने" (लटाने): rephrase rather than retry forever.
+- Credit: the Betaal reference voice is IIT Madras Indic TTS (CC BY 4.0); say so in the description (factory/LICENSES.md).
+
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
 - "रामायण का पहला श्लोक", "रामायण किसने लिखी थी", "रामायण कैसे लिखी गई", "वाल्मीकि रामायण भाग 1", "वाल्मीकि डाकू की
   कहानी", "क्रौंच पक्षी की कहानी", "रामायण की कहानी शुरू से", "how ramayana was written". Use them where true, in the
@@ -311,3 +323,11 @@
 - A hook starting "Raja!" took its own caption page and left a gap at 0:00; start on the question itself.
 - The critic caught a teaser bubble showing an old man though ch. 92's hero is still young: check teaser art and words
   against the next tale's source too.
+
+## Omble (24, Bharat ke Asli Hero, 26 Dec)
+- Maya said the names right as "तुकाराम ओम बले" (split) and "एके सैंतालीस". A `"numbers"` map for Whisper spelling variants
+  stops needless retakes.
+- A gun struggle reads as the hero firing unless the attacker visibly holds the grip and the barrel points into the hero:
+  the critic flagged it twice. Draw that from the start.
+- A medalReveal drops the previous line's last caption page if it starts within 1.15 s of the medal's first word, and
+  check.json misses it: compare words per line in pages.json with the cap, or set that line's `pause_after` to 0.5.

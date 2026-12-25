@@ -22,7 +22,7 @@ No other song is ever used. New tracks: only from the Audio Library, instrumenta
 | Chatterbox Multilingual V3 + Hindi pack (ResembleAI) | "cb-" voices (models/voice/chatterbox-hi/) | MIT (output carries an inaudible watermark) |
 | Maya 2 Native (Maya Research) | named voices and Maya clones | Apache-2.0 |
 | IIT Madras Indic TTS recordings (Hindi, Punjabi, Marathi, Rajasthani, Kannada speakers) | voice references | Indic TTS licence, CC BY 4.0; (c) 2016 TTS Consortium, TDIL, MeitY; IIT Madras |
-| IISc SYSPIN_S1.0 (Hindi male) | voice references | CC BY 4.0 |
+| IISc SYSPIN_S1.0 (Hindi male and female) | voice references | CC BY 4.0 |
 
 Which reference each voice uses: models/voice/chatterbox-hi/voices.json. Where a description uses a cloned reference,
 credit it: "Voice references: IIT Madras Indic TTS (CC BY 4.0), IISc SYSPIN (CC BY 4.0)" (as the voices used need),
