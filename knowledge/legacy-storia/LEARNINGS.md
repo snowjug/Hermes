@@ -69,7 +69,7 @@
   rolling 24 h. studio.log: 10 uploads per Pacific day on 22, 23 and 24 Dec, refusals after the 10th; 24 Dec 14:28 and
   14:36 IST were accepted with 10+ uploads already in the past 24 h. publish.py's "run again after" still assumes rolling
   and can name a time after the real reset. Judge: a refused upload goes through at its first retry after 13:30 IST.
-- Judged (foreman, 25 Dec 18:30): FAILED as written. Refused at 13:33 IST, accepted at 14:28, then 6 more by 15:07. The
+- Judged (foreman, 25 Dec 18:20): FAILED as written. Refused at 13:33 IST, accepted at 14:28, then 6 more by 15:07. The
   log also fits a 24 h window that opens with its first upload (14:16, 14:18, 14:23, 14:28 IST on 22-25 Dec), or a late
   midnight reset. So plan on 10 per window and expect the next one about 24 h after this window's first upload, not at
   13:30. publish.py already retries at whichever time comes first.
