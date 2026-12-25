@@ -140,6 +140,11 @@ Chrome with four workers that pipe frames straight into ffmpeg, so no frame file
 narration (estimated from the word count until then), and contact sheets let a critic review it before the full render.
 Notes: `knowledge/epics/`.
 
+Three vertical Shorts are then cut from the same paintings and narration. A clean cut between two lines is not enough: a
+Short has to open on the question or the twist. Two of our first three cuts opened on the sentence that sets the scene,
+and were cut again before upload. The renderer now writes each file under another name and renames it when it is
+complete, so a waiting upload loop cannot pick up half a video.
+
 **Pictures.** Tool Man scenes are TypeScript functions of time (Canvas2D and three.js), rendered frame by frame in
 headless Chrome with motion blur and joined with ffmpeg. One render runs at a time through `factory/bin/rq`, which has
 priorities and can resume. Legacy scenes are JavaScript canvas drawings on a shared kit, 1080x1920, at most 4 render
@@ -179,6 +184,12 @@ sign-in. Two channels share one browser profile, so there is one lock and a chan
 unverified channel accepts about 10 uploads in 24 h and re-uploads count. A title or description can be changed in
 Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A better version is uploaded and
 read back first, and only then is the old one set to Private.
+
+The limit behaved as a rolling window in our logs: a place frees 24 hours after each upload, so the next free time can
+be worked out from the upload log. When a piece is ready and no place is free, a small script in its own tmux session
+publishes it: it retries every 15 minutes while the uploader reports the limit and stops on anything that needs a human.
+The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy, and the builder
+marks its work done so that its time box cannot fail a finished piece.
 
 **Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
 Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
@@ -230,6 +241,7 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 | Copilot AI credits, total | about 397,000: Tool Man 353,000 (of which the long-running producer session 134,000), Legacy Storia 42,000, research and study 2,000 |
 | One Tool Man pair | 21,000-29,000 credits and 7-27 h elapsed (19-21 Dec); 4,000-9,000 and 4-14 h (22-24 Dec) |
 | One Legacy Storia Short | about 1,000-4,000 credits, 1-11 h elapsed |
+| One 9-minute long-form episode (the first) | about 3,400 credits by that agent's own counter, about 6 h from the reference study to a scheduled upload |
 | Machine | one VM, always on; the price depends on your provider |
 | Other | vidIQ free plan (about 150 credits a month); voices, speech-to-text and music are free and local |
 
@@ -281,7 +293,7 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 | vidIQ out of credits | YouTube autocomplete (`suggestqueries.google.com`, `client=firefox`, `ds=yt`), view counts from search results (`yt-dlp`), your own analytics |
 | An urgent long piece needs an upload slot | A hold file that makes other uploads wait, with a release file and a time it lapses |
 | Video downloads refused | Page data and preview images; do not work around the block |
-| Daily upload limit | Queue for the next window, most important first; retitle in Studio instead of re-uploading |
+| Daily upload limit | Queue for the next window, most important first (a retry script in its own tmux session); retitle in Studio instead of re-uploading |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
 | Disk short | Delete only files that can be rebuilt, for pieces already uploaded |

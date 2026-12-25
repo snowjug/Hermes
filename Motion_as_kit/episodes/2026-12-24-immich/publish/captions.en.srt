@@ -1,0 +1,191 @@
+1
+00:00:00,240 --> 00:00:01,460
+Describe a photo.
+
+2
+00:00:01,690 --> 00:00:03,230
+Your own computer finds it.
+
+3
+00:00:04,000 --> 00:00:05,340
+No tagging by hand.
+
+4
+00:00:05,590 --> 00:00:07,050
+Just type what you remember.
+
+5
+00:00:07,740 --> 00:00:09,030
+This is Immich, a free,
+
+6
+00:00:09,050 --> 00:00:10,820
+open source photo library you run
+
+7
+00:00:10,840 --> 00:00:11,450
+yourself.
+
+8
+00:00:12,100 --> 00:00:14,100
+Think Google Photos, except the server is
+
+9
+00:00:14,120 --> 00:00:14,860
+yours.
+
+10
+00:00:15,250 --> 00:00:18,340
+It has over 120,000 stars on GitHub,
+
+11
+00:00:18,360 --> 00:00:20,250
+and version 4 arrived just before
+
+12
+00:00:20,270 --> 00:00:21,060
+Christmas.
+
+13
+00:00:21,500 --> 00:00:22,500
+Install the phone app,
+
+14
+00:00:22,520 --> 00:00:24,420
+pick your albums, and new shots upload
+
+15
+00:00:24,440 --> 00:00:25,310
+when you open it,
+
+16
+00:00:25,330 --> 00:00:26,400
+and in the background.
+
+17
+00:00:27,120 --> 00:00:29,240
+It skips duplicates, and by default waits
+
+18
+00:00:29,260 --> 00:00:30,140
+for Wi-Fi.
+
+19
+00:00:30,870 --> 00:00:32,680
+Everything lands in one timeline,
+
+20
+00:00:32,700 --> 00:00:34,980
+raw files and live photos included.
+
+21
+00:00:35,880 --> 00:00:37,580
+It groups faces into people.
+
+22
+00:00:37,840 --> 00:00:39,950
+Name Grandma, and you can search for her.
+
+23
+00:00:40,260 --> 00:00:42,420
+Photos with a location land on a map,
+
+24
+00:00:42,440 --> 00:00:44,290
+and memories bring back shots from years
+
+25
+00:00:44,310 --> 00:00:44,920
+past.
+
+26
+00:00:45,240 --> 00:00:47,060
+Family get their own accounts and shared
+
+27
+00:00:47,080 --> 00:00:47,750
+albums.
+
+28
+00:00:48,380 --> 00:00:50,470
+So how does a description find a photo?
+
+29
+00:00:50,870 --> 00:00:52,730
+It turns each picture into numbers that
+
+30
+00:00:52,750 --> 00:00:53,880
+capture what's in it.
+
+31
+00:00:54,600 --> 00:00:56,100
+Your words become numbers too,
+
+32
+00:00:56,120 --> 00:00:57,810
+and the closest photos come up.
+
+33
+00:00:58,370 --> 00:01:00,020
+It can even read the text inside your
+
+34
+00:01:00,040 --> 00:01:00,800
+pictures.
+
+35
+00:01:01,520 --> 00:01:03,810
+Version 4 also adds passkeys,
+
+36
+00:01:03,830 --> 00:01:06,150
+notifications to over 200 services,
+
+37
+00:01:06,170 --> 00:01:07,690
+and an optional cloud backup,
+
+38
+00:01:07,730 --> 00:01:08,910
+free while in beta.
+
+39
+00:01:09,620 --> 00:01:11,650
+The catch: you're the admin now.
+
+40
+00:01:11,920 --> 00:01:12,980
+A machine that stays on,
+
+41
+00:01:13,000 --> 00:01:15,190
+Docker, and at least 6 gigs of RAM.
+
+42
+00:01:15,880 --> 00:01:17,260
+It isn't a backup by itself,
+
+43
+00:01:17,280 --> 00:01:18,420
+so keep copies.
+
+44
+00:01:18,680 --> 00:01:21,000
+Their own FAQ says it probably won't save
+
+45
+00:01:21,020 --> 00:01:21,610
+money.
+
+46
+00:01:22,130 --> 00:01:23,520
+Try the public demo first,
+
+47
+00:01:23,540 --> 00:01:24,580
+the link's below.
+
+48
+00:01:24,910 --> 00:01:26,990
+And subscribe for a new tool every day.

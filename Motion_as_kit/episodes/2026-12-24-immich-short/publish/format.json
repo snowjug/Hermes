@@ -1,0 +1,69 @@
+{
+ "format": "walkthrough",
+ "input": "none",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.25,
+   "text": "headline WHERE'S THAT PHOTO? on frame 0; the search bar types 'dog in the snow' and the matching photos come out of the pile"
+  },
+  "proof": {
+   "at": 19.7,
+   "licence": "AGPL-3.0",
+   "stars": "123k"
+  },
+  "intuition": {
+   "at": 13.35,
+   "what": "photos round off into thumbnails that sit close when alike; the typed words become a dot among them and the matching dog photos light up"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "So what would you search for first?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-24T23:44:42Z",
+   "file": "out/final.mp4",
+   "size_bytes": 25437957,
+   "duration_s": 28.03,
+   "cuts": 17,
+   "cut_times": [
+    1.55,
+    3.15,
+    4.9,
+    5.35,
+    6.75,
+    7.45,
+    8.6,
+    9.9,
+    11.9,
+    13.4,
+    15.8,
+    17.1,
+    18.3,
+    20.85,
+    22.7,
+    25.65,
+    27.6
+   ],
+   "max_gap_s": 2.5,
+   "longest_gap": [
+    22.95,
+    25.45
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

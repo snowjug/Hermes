@@ -13,7 +13,8 @@ in `episodes/<id>/episode.json`; working files in `work/<id>/` (not published).
 | 5 | Picture | `python pipeline/render.py <id> --video --workers 4` | `video.mp4` |
 | 6 | Mux picture and mix | `ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 320k -movflags +faststart final.mp4` | `final.mp4` |
 | 7 | Subtitles, description and chapters | `python pipeline/subs.py <id>` and `python pipeline/meta.py <id>` | `captions.*.srt`, `publish.json` |
-| 8 | Upload (private, scheduled), playlist and subtitles | `xvfb-run -a python pipeline/studio.py upload <id>` then `finish <id>` | `upload.json` |
+| 8 | Upload (private, scheduled), playlist and subtitles | `xvfb-run -a python pipeline/studio.py upload <id>` then `finish <id>`, `check <id>` | `upload.json` |
+| 9 | Shorts (vertical crops of the same painting, word-lit captions) | `python pipeline/shorts.py <id>`, then `studio.py shorts <id>` | `shorts/*.mp4` |
 
 Python is the narration/upload virtualenv of the Shorts factory (it has Playwright, Whisper, numpy, scipy).
 
@@ -29,6 +30,16 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
 
 ## Rules learned
 - Open on the strangest moment; no background talk in the first 12 seconds.
+- Shorts too: start on a character asking or calling, not on narration that sets the scene. Check the first 5 seconds
+  of each cut, and move the crop to whoever is being addressed.
 - Say which edition a claim comes from, and label later tradition as later tradition.
+- Community sensitivity: never draw a sacred figure's legendary "past self" as a villain; avoid labels that a living
+  community hears as a slur; name the text, not the accusation.
+- Narration: Whisper's Hindi spellings are not errors (map them in `numbers`). Re-listen to suspicious lines in
+  isolation: real faults hide in dropped aspiration or voicing (गूँज, छा, प्रचलित); rephrase rather than re-take
+  endlessly. The voice can leave a click after a final pause: `voice.py` mutes it.
+- Picture: check one still per narration line for covered faces, clipped or piled-up words and anachronisms (a
+  character shown before the story introduces them); `ffmpeg freezedetect` finds stretches that need camera motion.
 - Chapters: first stamp 0:00, every chapter at least 10 seconds, or YouTube shows none.
-- YouTube Studio: playlists are made from the Content list's "Create" menu; the daily upload limit counts re-uploads.
+- YouTube Studio: playlists are made from the Content list's "Create" menu; the daily upload limit counts re-uploads;
+  a newly added subtitle language offers an icon button rather than the "Add" link.

@@ -1,0 +1,9 @@
+What would you search your own photo library for first?
+
+Immich facts from this video (checked 24 Dec 2026):
+• Free and open source (AGPL-3.0), 123,000+ GitHub stars
+• Version 4.0.0 released 18 Dec 2026 (4.0.1 on 21 Dec)
+• Needs Docker and at least 6 GB of RAM (Linux recommended)
+• It is not a backup on its own: keep a 3-2-1 backup
+• The project's own FAQ says it will probably not save you money
+Public demo: https://demo.immich.app

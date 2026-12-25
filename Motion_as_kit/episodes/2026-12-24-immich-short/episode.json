@@ -1,0 +1,37 @@
+{
+ "fmt": "short",
+ "theme": "frost",
+ "title": "Immich: Free Google Photos Alternative, Just Describe It",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "af_bella",
+  "speed": 1.05,
+  "lead": 0.12,
+  "line_gap": 0.2,
+  "sentence_gap": 0.18,
+  "tail": 1.0,
+  "master": {"ceiling_dbtp": -7.5, "deess": 1.8, "deess_lo": 6500, "deess_hi": 11800, "deess_pct": 85},
+  "snap": {"mode": "beat", "min_gap": 0.14, "max_gap": 0.6, "fallback": "finer"}
+ },
+ "music": {
+  "mood": "chiptune-arcade",
+  "bpm": 137,
+  "key": "D major",
+  "seed": 2427,
+  "downbeat_offset": 0.12,
+  "tail": 0.42,
+  "file": "music_raw.wav",
+  "db": -12,
+  "fade_in": 0.01,
+  "fade_out": 0.25,
+  "form": [
+   {"name": "hook", "kind": "drop", "bars": 2, "intensity": 0.8},
+   {"name": "verse", "kind": "drop", "bars": 4, "intensity": 0.45, "riser": 0, "hit": false},
+   {"name": "build", "bars": 2, "intensity": [0.45, 0.7]},
+   {"name": "drop", "bars": 2, "intensity": 1.0},
+   {"name": "drop2", "bars": 3, "intensity": 0.75, "riser": 0},
+   {"name": "break", "bars": 1, "intensity": 0.2, "stop": true},
+   {"name": "resolve", "kind": "drop", "bars": "rest", "intensity": 0.85}
+  ]
+ }
+}

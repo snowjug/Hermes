@@ -1,0 +1,5 @@
+{
+ "title": "Immich: Free Google Photos Alternative, Just Describe It",
+ "description": "Immich is a free, open-source, self-hosted Google Photos alternative: describe a photo and your own server finds it.\n\nFull breakdown: {{VIDEO_URL}}\n\nTurn backup on: it runs when you open the app and periodically in the background (your phone decides when). Search by description, faces and a map. 123,000+ GitHub stars (24 Dec 2026), AGPL-3.0; version 4 shipped on 18 Dec 2026. The name is said like \"image\".\nThe catch: you run the server, so keep a 3-2-1 backup.\n\nSource: https://github.com/immich-app/immich\nWebsite: https://immich.app\nAI voice (Kokoro), AI music (original, synthesized). Animated in code; the photos, screens, map and server are illustrations. Not affiliated with Immich.\n\n#immich #selfhosted #googlephotos #Shorts",
+ "tags": ["immich", "immich 4", "google photos alternative", "self hosted photos", "photo backup", "homelab"]
+}

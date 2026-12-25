@@ -1,0 +1,63 @@
+1
+00:00:00,100 --> 00:00:01,840
+Can you find one photo in your whole
+
+2
+00:00:01,860 --> 00:00:02,720
+camera roll?
+
+3
+00:00:02,740 --> 00:00:04,680
+With Immich, you just describe it.
+
+4
+00:00:04,940 --> 00:00:07,520
+It's a free, open-source photo library on
+
+5
+00:00:07,540 --> 00:00:08,420
+your own server.
+
+6
+00:00:08,440 --> 00:00:10,780
+Turn on backup, and your phone uploads the
+
+7
+00:00:10,800 --> 00:00:11,920
+new shots for you.
+
+8
+00:00:11,940 --> 00:00:13,380
+It reads what's in each one,
+
+9
+00:00:13,400 --> 00:00:15,350
+so typing dog in the snow works.
+
+10
+00:00:15,450 --> 00:00:17,560
+It groups faces, and puts your trips on a
+
+11
+00:00:17,580 --> 00:00:18,050
+map.
+
+12
+00:00:18,080 --> 00:00:22,010
+120,000+ GitHub stars, and version 4 just
+
+13
+00:00:22,030 --> 00:00:22,650
+arrived.
+
+14
+00:00:22,880 --> 00:00:24,340
+The catch: it's your server,
+
+15
+00:00:24,360 --> 00:00:25,220
+so back it up.
+
+16
+00:00:25,520 --> 00:00:27,160
+So what would you search for first?

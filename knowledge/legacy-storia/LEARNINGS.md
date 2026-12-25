@@ -248,3 +248,25 @@
   first two description lines and in chapter or Short titles.
 - Every chapter must last at least 10 s and the first stamp is 0:00, or YouTube shows no chapters at all.
 - Judge (Ep 1, at 48 h and 7 days): share of views from YouTube search and the search terms listed in Studio.
+- Shorts cut from a long episode (25 Dec, part of Experiment 1): the first spoken line is the question or the twist,
+  never the scene-setting line before it (no opening on "और…" or "धीरे धीरे…"). Check the first 5 s of each cut.
+  Judge: stayed to watch of the Ramayan s2 and s3 at 48 h against s1; one set only, so a hint.
+
+## Betaal 04 (Anangarati and the four men of skill, builder, 25 Dec)
+- Four choices fit as four riddleCards at 0.84 scale in one row (x 180/420/660/900). Never hint the answer outside the
+  reveal: "jawab hunar aur veerta par" in the description was a spoiler (critic).
+- Captions want 3+ words a page, so a 2-word opening ("Toh suno!") drags in the next word and splits phrases: check
+  pages.json after `--from align --to plan` (after `voice.py --redo`, re-plan from align, not plan).
+- Rig: raised hands need x outwards (arm0 negative) or they cover the face; arms coming from off-frame read as detached.
+  The `steps` cue plays a snow recording (not for roads); 4 suitors and a parrot gag held every limit at 91.7 s.
+- The daily upload limit freed at 14:24 IST, past the 8 h box: queued `factory/runs/betaal-04/upload_queue.sh` in tmux
+  `betaal04up` (retries exit 4, tells the lead) and set DONE; claimed slot 26 Dec 21:00 stays.
+
+## Birbal 03 (counting the crows, builder, 25 Dec)
+- Frame 0 as a close-up Akbar under a "?" made of crows, pulling back to Birbal by 1.8 s, gives a face and the strange
+  thing at once. Scenes also get sampled by the previous caption page during a transition: keep the next scene's hands up.
+- Effects on a word mask it in the final mix (bells over "मिलने", drum over "बीरबल", rooster over the narrator): put cues
+  in pauses and check final.mp4 line by line with Whisper. `listen.py --try` uses one Maya voice for every speaker.
+- Maya: "सूझी" is heard "सूजी", "लोक कथा" "लो कथा" ("ये लोक, कथा" is clean), "गिना" "किना". Numbers: the kit spells 95
+  "पचानवे" (map "पंचानवे" in "numbers"). Critic found a third arm from a `behind` arm held outwards: keep it inside.
+- Daily limit again past the box: tmux `birbal03up` runs `factory/runs/birbal-03/upload_queue.sh`.

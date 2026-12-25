@@ -1,0 +1,41 @@
+{
+ "title": "Immich: Describe a Photo, Your Server Finds It",
+ "notes": "Kinetic Short (KINETIC.md). Facts checked Thu 24 Dec 2026: daily/runs/r20261224-2000-1/FACTS.md. L0 F12; L1 F12/F28 (name said like 'image', as the creator says); L2 F1/F4; L3 F7 (uploads only once backup is enabled); L4 F12/F13; L5 F11/F15; L6 F5 (123,829 stars on 24 Dec, so 'over 120,000') / F23 (v4.0.0 on 18 Dec); L7 F19/F21; L8 CTA.",
+ "lines": [
+  {"text": "Can you find one photo in your whole camera roll?",
+   "say": ["Can you find one photo in your whole camera roll?"],
+   "closes": [], "opens": ["how"]},
+  {"text": "With Immich, you just describe it.",
+   "say": ["With image, you just describe it."],
+   "closes": ["how~"], "opens": ["what is it"]},
+  {"text": "It's a free, open-source photo library on your own server.",
+   "say": ["It's a free, open source photo library on your own server."],
+   "closes": ["what is it"], "opens": ["how do photos get there"]},
+  {"text": "Turn on backup, and your phone uploads the new shots for you.",
+   "say": ["Turn on backup, and your phone uploads the new shots for you."],
+   "closes": ["how do photos get there"], "opens": ["then what"]},
+  {"text": "It reads what's in each one, so typing dog in the snow works.",
+   "say": ["It reads what's in each one, so typing dog in the snow works."],
+   "closes": ["then what", "how~"], "opens": ["what else"]},
+  {"text": "It groups faces, and puts your trips on a map.",
+   "say": ["It groups faces, and puts your trips on a map."],
+   "closes": ["what else", "how"], "opens": ["is it popular"]},
+  {"text": "120,000+ GitHub stars, and version 4 just arrived.",
+   "say": ["Over a hundred and twenty thousand GitHub stars, and version four just arrived."],
+   "closes": ["is it popular"], "opens": ["the catch"]},
+  {"text": "The catch: it's your server, so back it up.",
+   "say": ["The catch? It's your server, so back it up."],
+   "closes": ["the catch"], "opens": [], "pause_after": 0.25},
+  {"text": "So what would you search for first?",
+   "say": ["So what would you search for first?"],
+   "closes": [], "opens": ["cta"]}
+ ],
+ "spoken": {
+  "Immich,": ["IMAGE"],
+  "open-source": ["OPEN", "SOURCE"],
+  "120,000+": ["OVER", "A", "HUNDRED", "AND", "TWENTY", "THOUSAND"],
+  "GitHub": ["GIT", "HUB"],
+  "4": ["FOUR"]
+ },
+ "fix": {"image": "immich", "git hub": "github", "120,000": "a hundred and twenty thousand"}
+}
