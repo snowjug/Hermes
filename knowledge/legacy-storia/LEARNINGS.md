@@ -289,3 +289,12 @@
 - HYPOTHESIS (n=1): a high stayed-to-watch does not buy reach on its own: birbal-01 stalled at 148 views, betaal-02 1,434.
 - Experiment 1 baselines (viewers 0:12 / 0:04): heroes before the rule 0.40 (04), 0.41 (03), 0.60 (01), 0.64 (02); breaker
   05 0.49. Also note 0:06→0:12, which replays distort less: 0.58, 0.57, 0.73, 0.76; 05 0.67. Followers 06 and 07 next.
+
+## Betaal 05 (three delicate queens, builder, 25 Dec)
+- Maya was heard wrong on "उज्जयिनी", "छत" ("छट"), "निकली" and "आई" ("आए"); "उज्जैन", "ऊपर वाले", "निकल पड़ी" and "गूँजी"
+  came through.
+- To pick a better read: synth seeds as `<take_paths stem>-s<seed>.wav` in takes/, Whisper them, set that `"seed"` on the
+  line (voice.py reuses the file). `"voice": {"max_pause": 0.25}` tightened lines without cutting words.
+- A hook starting "Raja!" took its own caption page and left a gap at 0:00; start on the question itself.
+- The critic caught a teaser bubble showing an old man though ch. 92's hero is still young: check teaser art and words
+  against the next tale's source too.

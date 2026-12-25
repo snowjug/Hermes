@@ -1,0 +1,22 @@
+{
+  "title": "Hacker News Has Hidden Switches: 3 URLs to Try",
+  "notes": "Short of the pair, its own idea: a switch panel where each switch changes the same page. Facts: daily/runs/r20261225-0910-1/FACTS.md. S2 /latest?id= (F5); S3 /over?points=200 (F6); S4 /pool (F7); S5 Christmas top bar (F16); S6 free unofficial list, over 4,000 stars (F1, F2, F4); S7 honest catch: rules can change (F4) + question CTA. Loop: the question is answered by the first line.",
+  "lines": [
+    {"text": "Hacker News has hidden switches.", "say": ["Hacker News has hidden switches."], "closes": [], "opens": ["switches"], "pause_after": 0.3},
+    {"text": "Change item to latest in a thread's address, and the newest comments jump to the top.", "say": ["Change item to latest in a thread's address,", "and the newest comments jump to the top."], "closes": ["switches~"], "opens": ["more"], "pause_after": 0.35},
+    {"text": "Open /over?points=200, and only the big stories remain.", "say": ["Open slash over, points equals two hundred,", "and only the big stories remain."], "closes": ["more", "switches~"], "opens": ["missed"], "pause_after": 0.35},
+    {"text": "Good posts get missed. /pool holds second chances.", "say": ["Good posts get missed.", "Slash pool holds second chances."], "closes": ["missed"], "opens": ["season"], "pause_after": 0.3},
+    {"text": "And every Christmas Day, the top bar turns red.", "say": ["And every Christmas Day,", "the top bar turns red."], "closes": ["season"], "opens": ["source"], "pause_after": 0.6},
+    {"text": "It's all in a free, unofficial list on GitHub with over 4,000 stars.", "say": ["It's all in a free, unofficial list on Git Hub,", "with over four thousand stars."], "closes": ["switches", "source"], "opens": [], "pause_after": 0.3},
+    {"text": "Rules can change. Which switch was new to you?", "say": ["Rules can change.", "Which switch was new to you?"], "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {
+    "/over?points=200,": ["SLASH", "OVER", "POINTS", "EQUALS", "TWO", "HUNDRED"],
+    "/pool": ["SLASH", "POOL"],
+    "GitHub": ["GIT", "HUB"],
+    "4,000": ["FOUR", "THOUSAND"]
+  },
+  "fix": {
+    "githup": "git hub"
+  }
+}

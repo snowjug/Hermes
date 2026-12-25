@@ -1,0 +1,47 @@
+{
+  "fmt": "main",
+  "theme": "blacklight",
+  "title": "Hacker News Has Hidden Rules",
+  "voice": {
+    "engine": "kokoro",
+    "voice": "bm_lewis",
+    "speed": 1.06,
+    "lead": 0.25,
+    "line_gap": 0.32,
+    "sentence_gap": 0.2,
+    "tail": 2.4,
+    "master": {"presence_db": 3.0, "ceiling_dbtp": -8.6, "ratio": 3.5, "threshold_pct": 55, "attack_ms": 2.5, "deess": 1.0},
+    "snap": {"mode": "beat", "min_gap": 0.22, "max_gap": 0.85, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "synthwave",
+    "bpm": 112,
+    "key": "D minor",
+    "seed": 2512,
+    "downbeat_offset": 0.25,
+    "tail": 1.4,
+    "file": "music_raw.wav",
+    "db": -13,
+    "fade_in": 0.005,
+    "fade_out": 0.6,
+    "duration": 96.6,
+    "voice_dip": 1.0,
+    "form": [
+      {"name": "drop", "bars": 3, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "build", "bars": 4, "intensity": [0.2, 0.7], "riser": 1, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 4, "intensity": 1.0, "elements": {"lead": false}},
+      {"name": "drop", "bars": 6, "intensity": 0.8, "elements": {"lead": false}},
+      {"name": "break", "bars": 1, "intensity": 0.5, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 2, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "build", "bars": 2, "intensity": [0.5, 0.9], "riser": 1, "elements": {"lead": false}},
+      {"name": "drop", "bars": 4, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "break", "bars": 2, "intensity": 0.5, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 3, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 3, "intensity": 0.8, "elements": {"lead": false}},
+      {"name": "drop", "bars": 3, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "break", "bars": 3, "intensity": 0.45, "elements": {"lead": false}},
+      {"name": "drop", "bars": 3, "intensity": 0.9, "elements": {"lead": false}},
+      {"name": "outro", "bars": "rest", "intensity": [0.85, 0.7], "elements": {"lead": true}}
+    ]
+  }
+}

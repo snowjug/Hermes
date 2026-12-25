@@ -1,0 +1,7 @@
+{
+  "format": "transformation",
+  "input": "one Hacker News front page and one of its threads (recreated, same rows in both states)",
+  "before": "recreated",
+  "before_source": "what a visitor sees by default: a faded (downvoted) comment, default comment order, rank changes with no explanation on the page (HN FAQ 'faded comments'; the list's README)",
+  "after_source": "the project's own README (minimaxir/hacker-news-undocumented: latest?id=, over?points=, /pool, karma and time limits, Christmas theme) and news.ycombinator.com/lists"
+}

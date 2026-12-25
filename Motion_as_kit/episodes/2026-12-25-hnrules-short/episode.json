@@ -1,0 +1,38 @@
+{
+  "fmt": "short",
+  "theme": "switchboard",
+  "title": "Hacker News Hidden Switches",
+  "voice": {
+    "engine": "kokoro",
+    "voice": "af_nova",
+    "speed": 1.06,
+    "lead": 0.12,
+    "line_gap": 0.26,
+    "sentence_gap": 0.16,
+    "tail": 0.9,
+    "master": {"presence_hz": 2800, "presence_db": 5.0, "presence_q": 0.7, "ceiling_dbtp": -8.0, "ratio": 3.5, "threshold_pct": 55, "attack_ms": 2.5, "deess": 1.0},
+    "snap": {"mode": "beat", "min_gap": 0.18, "max_gap": 0.7, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "corporate-tech",
+    "bpm": 124,
+    "key": "Db major",
+    "seed": 2525,
+    "downbeat_offset": 0.12,
+    "tail": 0.6,
+    "file": "music_loop.wav",
+    "db": -13,
+    "fade_in": 0.0,
+    "fade_out": 0.0,
+    "duration": 35.5,
+    "voice_dip": 1.0,
+    "form": [
+      {"name": "drop", "bars": 1, "intensity": 0.8, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 3, "intensity": 0.8, "elements": {"lead": false}},
+      {"name": "drop", "bars": 3, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "build", "bars": 2, "intensity": [0.3, 0.8], "riser": 1, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 4, "intensity": 1.0, "elements": {"lead": false}},
+      {"name": "outro", "bars": "rest", "intensity": [0.85, 0.8]}
+    ]
+  }
+}

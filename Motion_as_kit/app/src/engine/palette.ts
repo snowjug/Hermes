@@ -317,6 +317,16 @@ const THEMES = {
     ink: '#101417', ink2: '#1C2429', graphite: '#36434B', ash: '#97A6AD', bone: '#F4EFE3',
     signal: '#FF7A1A', ember: '#FFC24A', blood: '#CC1010', acid: '#3FCB6B', halation: [1.0, 0.62, 0.3],
   },
+  // snowglobe: WLED video: a miniature winter house at night, warm LED gold on deep navy
+  snowglobe: {
+    ink: '#070B18', ink2: '#10172E', graphite: '#222C4A', ash: '#8792B2', bone: '#F3EEE4',
+    signal: '#FFC247', ember: '#FF7A45', blood: '#E8405A', acid: '#5FE39A', halation: [1.0, 0.63, 0.35],
+  },
+  // marquee: WLED Short (kinetic): theatre-bulb marquee, deep plum, bulb yellow, teal
+  marquee: {
+    ink: '#1A0E22', ink2: '#2A1636', graphite: '#43264F', ash: '#A891B4', bone: '#FFF3DC',
+    signal: '#FFC93C', ember: '#FF6F3D', blood: '#E03E52', acid: '#4FD6C4', halation: [1.0, 0.7, 0.31],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

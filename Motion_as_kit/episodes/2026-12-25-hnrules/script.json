@@ -1,0 +1,39 @@
+{
+  "title": "Hacker News Has Hidden Rules. This Free List Reveals Them",
+  "notes": "FORMAT T. Facts: daily/runs/r20261225-0910-1/FACTS.md. L1 grey comment/sinking story (F10, F13); L2 not fully documented (F3); L3 pivot: same page; L4 name, author, MIT, stars over 4,000 on 25 Dec (F1, F2); L5 /latest?id= (F5); L6 /over?points=100 (F6); L7 /pool (F7); L9 31 karma flag, 501 downvote (F8, F9); L10 2 h edit, 1 h unvote (F11, F12); L11 flame-war rule of thumb (F13); L12 green names, black bar (F14, F15); L13 Christmas (F16); L14 unofficial (F4) + official pages (F3); Not affiliated with Hacker News or Y Combinator.",
+  "lines": [
+    {"text": "On Hacker News, a comment turns grey. A popular story sinks. And the page never says why.", "say": ["On Hacker News, a comment turns grey.", "A popular story sinks.", "And the page never says why."], "closes": [], "opens": ["why"], "pause_after": 0.35},
+    {"text": "Behind that are rules Hacker News only partly explains.", "say": ["Behind that are rules Hacker News only partly explains."], "closes": ["why~"], "opens": ["rules"]},
+    {"text": "Now look at the exact same page, with those rules switched on.", "say": ["Now look at the exact same page,", "with those rules switched on."], "closes": ["rules"], "opens": ["which"], "pause_after": 0.6},
+    {"text": "This is Hacker News Undocumented, a free MIT list on GitHub by Max Woolf, with over 4,000 stars.", "say": ["This is Hacker News Undocumented,", "a free M I T list on Git Hub by Max Woolf,", "with over four thousand stars."], "closes": ["which"], "opens": ["switches"], "pause_after": 0.35},
+    {"text": "Switch one. Change item to latest in a thread's address, and the newest comments come first.", "say": ["Switch one.", "Change item to latest in a thread's address,", "and the newest comments come first."], "closes": ["switches~"], "opens": ["two"], "pause_after": 0.35},
+    {"text": "Switch two. Open /over?points=100, and the small stories disappear.", "say": ["Switch two.", "Open slash over, points equals one hundred,", "and the small stories disappear."], "pause_after": 0.45},
+    {"text": "Switch three. Open /pool, where overlooked stories get a second chance at the front page.", "say": ["Switch three.", "Open slash pool,", "where overlooked stories get a second chance at the front page."], "pause_after": 0.4},
+    {"text": "The trick to reading this site: karma and clocks.", "say": ["The trick to reading this site:", "karma, and clocks."], "pause_after": 0.35},
+    {"text": "31 karma lets you flag a story. 501 lets you downvote a comment.", "say": ["Thirty-one karma lets you flag a story.", "Five hundred and one lets you downvote a comment."], "pause_after": 0.3},
+    {"text": "You get 2 hours to edit your post, and 1 hour to take back a vote.", "say": ["You get two hours to edit your post,", "and one hour to take back a vote."], "pause_after": 0.3},
+    {"text": "And the list's rule of thumb: more comments than points, and a flame-war detector pushes the story down.", "say": ["And the list's rule of thumb:", "more comments than points,", "and a flame war detector pushes the story down."], "pause_after": 0.4},
+    {"text": "New accounts show up in green. A thin black bar remembers a major figure in tech or science who has died.", "say": ["New accounts show up in green.", "A thin black bar remembers a major figure in tech or science who has died."], "pause_after": 0.35},
+    {"text": "And every Christmas Day, the top bar turns red, with red and green numbers.", "say": ["And every Christmas Day,", "the top bar turns red,", "with red and green numbers."], "pause_after": 0.6},
+    {"text": "The catch: it's unofficial, rules can change, and the official ones are in the Guidelines and FAQ.", "say": ["The catch: it's unofficial,", "rules can change,", "and the official ones are in the Guidelines and F A Q."], "pause_after": 0.45},
+    {"text": "Same page. Now you can read it. Subscribe for a new tool every day.", "say": ["Same page.", "Now you can read it.", "Subscribe for a new tool every day."]}
+  ],
+  "spoken": {
+    "MIT": ["M", "I", "T"],
+    "GitHub": ["GIT", "HUB"],
+    "4,000": ["FOUR", "THOUSAND"],
+    "/over?points=100,": ["SLASH", "OVER", "POINTS", "EQUALS", "ONE", "HUNDRED"],
+    "/pool,": ["SLASH", "POOL"],
+    "31": ["THIRTY", "ONE"],
+    "501": ["FIVE", "HUNDRED", "AND", "ONE"],
+    "2": ["TWO"],
+    "1": ["ONE"],
+    "flame-war": ["FLAME", "WAR"],
+    "FAQ.": ["F", "A", "Q"]
+  },
+  "fix": {
+    "wolf": "Woolf",
+    "githup": "git hub",
+    "flame-war": "flame war"
+  }
+}

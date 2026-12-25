@@ -1,0 +1,450 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Hacker News has hidden switches.",
+   "start": 0.12,
+   "end": 1.94,
+   "words": [
+    {
+     "w": "Hacker",
+     "start": 0.12,
+     "end": 0.58
+    },
+    {
+     "w": "News",
+     "start": 0.58,
+     "end": 0.9
+    },
+    {
+     "w": "has",
+     "start": 0.9,
+     "end": 1.1
+    },
+    {
+     "w": "hidden",
+     "start": 1.1,
+     "end": 1.46
+    },
+    {
+     "w": "switches.",
+     "start": 1.46,
+     "end": 1.94
+    }
+   ]
+  },
+  {
+   "text": "Change item to latest in a thread's address, and the newest comments jump to the top.",
+   "start": 2.54,
+   "end": 7.3,
+   "words": [
+    {
+     "w": "Change",
+     "start": 2.54,
+     "end": 3.01
+    },
+    {
+     "w": "item",
+     "start": 3.01,
+     "end": 3.36
+    },
+    {
+     "w": "to",
+     "start": 3.36,
+     "end": 3.5
+    },
+    {
+     "w": "latest",
+     "start": 3.5,
+     "end": 3.88
+    },
+    {
+     "w": "in",
+     "start": 4.01,
+     "end": 4.14
+    },
+    {
+     "w": "a",
+     "start": 4.14,
+     "end": 4.24
+    },
+    {
+     "w": "thread's",
+     "start": 4.24,
+     "end": 4.56
+    },
+    {
+     "w": "address,",
+     "start": 4.56,
+     "end": 5.06
+    },
+    {
+     "w": "and",
+     "start": 5.35,
+     "end": 5.48
+    },
+    {
+     "w": "the",
+     "start": 5.48,
+     "end": 5.6
+    },
+    {
+     "w": "newest",
+     "start": 5.6,
+     "end": 5.93
+    },
+    {
+     "w": "comments",
+     "start": 5.93,
+     "end": 6.54
+    },
+    {
+     "w": "jump",
+     "start": 6.54,
+     "end": 6.81
+    },
+    {
+     "w": "to",
+     "start": 6.81,
+     "end": 6.94
+    },
+    {
+     "w": "the",
+     "start": 6.94,
+     "end": 7.02
+    },
+    {
+     "w": "top.",
+     "start": 7.02,
+     "end": 7.3
+    }
+   ]
+  },
+  {
+   "text": "Open /over?points=200, and only the big stories remain.",
+   "start": 7.86,
+   "end": 12.51,
+   "words": [
+    {
+     "w": "Open",
+     "start": 7.86,
+     "end": 8.24
+    },
+    {
+     "w": "/over?points=200,",
+     "start": 8.24,
+     "end": 10.34,
+     "syl": [
+      [
+       8.24,
+       8.66
+      ],
+      [
+       8.66,
+       9.02
+      ],
+      [
+       9.02,
+       9.34
+      ],
+      [
+       9.34,
+       9.74
+      ],
+      [
+       9.74,
+       10.0
+      ],
+      [
+       10.0,
+       10.34
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 10.68,
+     "end": 10.89
+    },
+    {
+     "w": "only",
+     "start": 10.89,
+     "end": 11.24
+    },
+    {
+     "w": "the",
+     "start": 11.24,
+     "end": 11.36
+    },
+    {
+     "w": "big",
+     "start": 11.36,
+     "end": 11.52
+    },
+    {
+     "w": "stories",
+     "start": 11.52,
+     "end": 12.09
+    },
+    {
+     "w": "remain.",
+     "start": 12.09,
+     "end": 12.51
+    }
+   ]
+  },
+  {
+   "text": "Good posts get missed. /pool holds second chances.",
+   "start": 13.18,
+   "end": 16.88,
+   "words": [
+    {
+     "w": "Good",
+     "start": 13.18,
+     "end": 13.43
+    },
+    {
+     "w": "posts",
+     "start": 13.43,
+     "end": 13.88
+    },
+    {
+     "w": "get",
+     "start": 13.88,
+     "end": 14.12
+    },
+    {
+     "w": "missed.",
+     "start": 14.12,
+     "end": 14.44
+    },
+    {
+     "w": "/pool",
+     "start": 14.87,
+     "end": 15.66,
+     "syl": [
+      [
+       14.87,
+       15.32
+      ],
+      [
+       15.32,
+       15.66
+      ]
+     ]
+    },
+    {
+     "w": "holds",
+     "start": 15.66,
+     "end": 16.02
+    },
+    {
+     "w": "second",
+     "start": 16.02,
+     "end": 16.35
+    },
+    {
+     "w": "chances.",
+     "start": 16.35,
+     "end": 16.88
+    }
+   ]
+  },
+  {
+   "text": "And every Christmas Day, the top bar turns red.",
+   "start": 17.54,
+   "end": 20.9,
+   "words": [
+    {
+     "w": "And",
+     "start": 17.54,
+     "end": 17.75
+    },
+    {
+     "w": "every",
+     "start": 17.75,
+     "end": 18.09
+    },
+    {
+     "w": "Christmas",
+     "start": 18.09,
+     "end": 18.62
+    },
+    {
+     "w": "Day,",
+     "start": 18.62,
+     "end": 19.02
+    },
+    {
+     "w": "the",
+     "start": 19.28,
+     "end": 19.42
+    },
+    {
+     "w": "top",
+     "start": 19.42,
+     "end": 19.68
+    },
+    {
+     "w": "bar",
+     "start": 19.78,
+     "end": 20.12
+    },
+    {
+     "w": "turns",
+     "start": 20.12,
+     "end": 20.56
+    },
+    {
+     "w": "red.",
+     "start": 20.56,
+     "end": 20.9
+    }
+   ]
+  },
+  {
+   "text": "It's all in a free, unofficial list on GitHub with over 4,000 stars.",
+   "start": 21.89,
+   "end": 26.58,
+   "words": [
+    {
+     "w": "It's",
+     "start": 21.89,
+     "end": 22.08
+    },
+    {
+     "w": "all",
+     "start": 22.08,
+     "end": 22.26
+    },
+    {
+     "w": "in",
+     "start": 22.26,
+     "end": 22.34
+    },
+    {
+     "w": "a",
+     "start": 22.34,
+     "end": 22.44
+    },
+    {
+     "w": "free,",
+     "start": 22.44,
+     "end": 22.89
+    },
+    {
+     "w": "unofficial",
+     "start": 22.89,
+     "end": 23.46
+    },
+    {
+     "w": "list",
+     "start": 23.46,
+     "end": 23.67
+    },
+    {
+     "w": "on",
+     "start": 23.77,
+     "end": 23.97
+    },
+    {
+     "w": "GitHub",
+     "start": 23.97,
+     "end": 24.41,
+     "syl": [
+      [
+       23.97,
+       24.18
+      ],
+      [
+       24.18,
+       24.41
+      ]
+     ]
+    },
+    {
+     "w": "with",
+     "start": 24.76,
+     "end": 24.89
+    },
+    {
+     "w": "over",
+     "start": 24.89,
+     "end": 25.24
+    },
+    {
+     "w": "4,000",
+     "start": 25.24,
+     "end": 26.02,
+     "syl": [
+      [
+       25.24,
+       25.56
+      ],
+      [
+       25.56,
+       26.02
+      ]
+     ]
+    },
+    {
+     "w": "stars.",
+     "start": 26.02,
+     "end": 26.58
+    }
+   ]
+  },
+  {
+   "text": "Rules can change. Which switch was new to you?",
+   "start": 27.22,
+   "end": 30.48,
+   "words": [
+    {
+     "w": "Rules",
+     "start": 27.22,
+     "end": 27.74
+    },
+    {
+     "w": "can",
+     "start": 27.74,
+     "end": 27.98
+    },
+    {
+     "w": "change.",
+     "start": 27.98,
+     "end": 28.57
+    },
+    {
+     "w": "Which",
+     "start": 28.87,
+     "end": 29.18
+    },
+    {
+     "w": "switch",
+     "start": 29.18,
+     "end": 29.52
+    },
+    {
+     "w": "was",
+     "start": 29.52,
+     "end": 29.78
+    },
+    {
+     "w": "new",
+     "start": 29.78,
+     "end": 30.01
+    },
+    {
+     "w": "to",
+     "start": 30.01,
+     "end": 30.18
+    },
+    {
+     "w": "you?",
+     "start": 30.18,
+     "end": 30.48
+    }
+   ]
+  }
+ ]
+}

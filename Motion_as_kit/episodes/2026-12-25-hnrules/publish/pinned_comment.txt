@@ -1,0 +1,9 @@
+Which of these hidden Hacker News rules did you not know about?
+
+- /latest?id= plus a thread number shows its newest comments first
+- /over?points=100 shows only the bigger stories
+- /pool lists stories moderators are giving a second chance
+
+From the list (unofficial, and rules can change): a grey comment has been downvoted (score below 1); 31 karma to flag a story, 501 to downvote a comment, 2 hours to edit a post, 1 hour to take back a vote.
+
+List: github.com/minimaxir/hacker-news-undocumented (MIT, 4,173 stars on 25 Dec 2026). Not affiliated with Hacker News or Y Combinator.

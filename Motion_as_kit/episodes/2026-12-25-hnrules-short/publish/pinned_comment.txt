@@ -1,0 +1,3 @@
+Which switch was new to you: latest, over, pool or the Christmas colours?
+
+The full list is unofficial and free (MIT), by Max Woolf: github.com/minimaxir/hacker-news-undocumented. Rules can change. Not affiliated with Hacker News or Y Combinator.

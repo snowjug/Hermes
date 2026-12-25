@@ -1,0 +1,14 @@
+{
+  "format": "transformation",
+  "input": "the same recreated Hacker News front page and thread, changed by one switch at a time",
+  "before": "recreated",
+  "before_source": "the default view a visitor sees: default comment order, every story shown, the normal orange top bar (README; HN lists page)",
+  "after_source": "the project's own README (minimaxir/hacker-news-undocumented): latest?id=, over?points=200, /pool, the Christmas theme",
+  "short_craft": {
+    "hook": {"kind": "typed_headline", "at": 0.45, "text": "HACKER NEWS HAS HIDDEN SWITCHES"},
+    "proof": {"at": 25.5, "licence": "MIT", "stars": "4.2k"},
+    "intuition": {"at": 9.3, "what": "a threshold line sweeps down the list and every story under 200 points drops out, the big ones move up"},
+    "captions": {"keyword_pills": true},
+    "cta": {"kind": "question", "text": "Which switch was new to you?"}
+  }
+}

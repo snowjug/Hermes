@@ -1,0 +1,1 @@
+question: "WHY IS IT GREY?" on frame 0 over a comment that greys in the first second; "On Hacker News, a comment turns grey. A popular story sinks. And the page never says why."

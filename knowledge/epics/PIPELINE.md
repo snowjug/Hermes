@@ -39,7 +39,14 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
 - Open on the strangest moment; no background talk in the first 12 seconds.
 - Viewers notice stillness and a flat narrator before anything else: a new shot every 4-8 s, nothing frozen for more
   than 1.5 s (`compare.py` measures it), and a narrator with range.
-- The first 15 seconds need their own staging, not a rearranged version of a later scene.
+- The first 15 seconds need their own staging, not a rearranged version of a later scene. Carry that through the
+  first 40 s: compare frame by frame with the last cut and restage whatever looks the same.
+- A weak voice setting shows up in speech-to-text before anyone listens: run `asr_check.py` on the shaped narration.
+  Praat's "Change gender" blurred consonants ("श्लोक" heard as "श्रोक"); ffmpeg's Rubber Band keeps them.
+- Replacing a few seconds of a finished render: render `--from/--to` on keyframes, then concat with stream copy, and
+  check every packet's timestamp step before muxing (a cut one frame off doubles a frame and shifts the rest).
+- Shorts render with the director off (the composed painting, not the video's framing): set each crop from the
+  Short's own view (`shorts.py --sheet`), not from frames of the finished video.
 - Shorts too: start on a character asking or calling, not on narration that sets the scene. Check the first 5 seconds
   of each cut, and move the crop to whoever is being addressed.
 - Say which edition a claim comes from, and label later tradition as later tradition.

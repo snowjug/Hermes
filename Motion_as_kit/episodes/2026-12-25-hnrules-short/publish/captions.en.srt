@@ -1,0 +1,59 @@
+1
+00:00:00,120 --> 00:00:02,190
+Hacker News has hidden switches.
+
+2
+00:00:02,540 --> 00:00:04,540
+Change item to latest in a thread's
+
+3
+00:00:04,560 --> 00:00:06,920
+address, and the newest comments jump to
+
+4
+00:00:06,940 --> 00:00:07,550
+the top.
+
+5
+00:00:07,860 --> 00:00:11,500
+Open /over?points=200, and only the big
+
+6
+00:00:11,520 --> 00:00:12,760
+stories remain.
+
+7
+00:00:13,180 --> 00:00:14,690
+Good posts get missed.
+
+8
+00:00:14,870 --> 00:00:17,130
+/pool holds second chances.
+
+9
+00:00:17,540 --> 00:00:19,260
+And every Christmas Day,
+
+10
+00:00:19,280 --> 00:00:21,150
+the top bar turns red.
+
+11
+00:00:21,890 --> 00:00:22,870
+It's all in a free,
+
+12
+00:00:22,890 --> 00:00:26,000
+unofficial list on GitHub with over 4,000
+
+13
+00:00:26,020 --> 00:00:26,830
+stars.
+
+14
+00:00:27,220 --> 00:00:28,820
+Rules can change.
+
+15
+00:00:28,870 --> 00:00:30,730
+Which switch was new to you?

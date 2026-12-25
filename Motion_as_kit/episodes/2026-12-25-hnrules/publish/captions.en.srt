@@ -1,0 +1,155 @@
+1
+00:00:00,250 --> 00:00:02,990
+On Hacker News, a comment turns grey.
+
+2
+00:00:03,070 --> 00:00:04,760
+A popular story sinks.
+
+3
+00:00:04,820 --> 00:00:06,900
+And the page never says why.
+
+4
+00:00:07,200 --> 00:00:09,960
+Behind that are rules Hacker News only
+
+5
+00:00:09,980 --> 00:00:11,150
+partly explains.
+
+6
+00:00:11,500 --> 00:00:13,470
+Now look at the exact same page,
+
+7
+00:00:13,620 --> 00:00:15,440
+with those rules switched on.
+
+8
+00:00:16,320 --> 00:00:18,340
+This is Hacker News Undocumented,
+
+9
+00:00:18,360 --> 00:00:21,890
+a free MIT list on GitHub by Max Woolf,
+
+10
+00:00:22,040 --> 00:00:23,790
+with over 4,000 stars.
+
+11
+00:00:24,360 --> 00:00:27,480
+Switch one. Change item to latest in a
+
+12
+00:00:27,500 --> 00:00:29,700
+thread's address, and the newest comments
+
+13
+00:00:29,720 --> 00:00:30,600
+come first.
+
+14
+00:00:30,790 --> 00:00:34,930
+Switch two. Open /over?points=100,
+
+15
+00:00:35,030 --> 00:00:37,060
+and the small stories disappear.
+
+16
+00:00:37,750 --> 00:00:40,320
+Switch three. Open /pool,
+
+17
+00:00:40,380 --> 00:00:42,540
+where overlooked stories get a second
+
+18
+00:00:42,560 --> 00:00:44,210
+chance at the front page.
+
+19
+00:00:44,710 --> 00:00:46,470
+The trick to reading this site:
+
+20
+00:00:46,580 --> 00:00:48,030
+karma and clocks.
+
+21
+00:00:48,460 --> 00:00:51,190
+31 karma lets you flag a story.
+
+22
+00:00:51,280 --> 00:00:54,620
+501 lets you downvote a comment.
+
+23
+00:00:54,900 --> 00:00:57,070
+You get 2 hours to edit your post,
+
+24
+00:00:57,180 --> 00:00:59,310
+and 1 hour to take back a vote.
+
+25
+00:00:59,710 --> 00:01:01,500
+And the list's rule of thumb:
+
+26
+00:01:01,580 --> 00:01:03,330
+more comments than points,
+
+27
+00:01:03,390 --> 00:01:05,870
+and a flame-war detector pushes the story
+
+28
+00:01:05,890 --> 00:01:06,420
+down.
+
+29
+00:01:06,680 --> 00:01:08,650
+New accounts show up in green.
+
+30
+00:01:08,770 --> 00:01:11,540
+A thin black bar remembers a major figure
+
+31
+00:01:11,600 --> 00:01:13,860
+in tech or science who has died.
+
+32
+00:01:14,180 --> 00:01:15,810
+And every Christmas Day,
+
+33
+00:01:15,880 --> 00:01:17,390
+the top bar turns red,
+
+34
+00:01:17,500 --> 00:01:19,480
+with red and green numbers.
+
+35
+00:01:20,070 --> 00:01:21,890
+The catch: it's unofficial,
+
+36
+00:01:21,960 --> 00:01:24,480
+rules can change, and the official ones
+
+37
+00:01:24,500 --> 00:01:26,960
+are in the Guidelines and FAQ.
+
+38
+00:01:27,570 --> 00:01:30,130
+Same page. Now you can read it.
+
+39
+00:01:30,260 --> 00:01:32,730
+Subscribe for a new tool every day.
