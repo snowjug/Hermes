@@ -212,7 +212,9 @@
   quote, attributed on screen and in the voice, in our narrator's voice. One human stake early, from the record only.
 - Story frame 0: the tale's strangest object or moment, not a talking face (pot up a tree 2.0M, 1,000 pots 2.5M, poisoned
   kheer 1.6M). Title: that strange detail as why/who/how (a bare "?" alone showed no effect); no "moral/kids/cartoon".
-- Keep numbering the series (Katha Kosh Betaal parts 0.3-1.6M); stories may run to 110-150 s, heroes at most 60 s.
+- Titles (research/AUDIENCE.md, 25 Dec, newer): a standalone surprising fact beats a numbered serial (Maya Effects
+  median 381K vs 111K), so no `#<n>` in titles; series and order stay in the description and playlist. Stories may run
+  to 110-150 s, heroes at most 60 s.
 - Topics with search pull: Tukaram Omble (80M, 15.5M, 15M) and Mohit Sharma (23.8M, 17M).
 - Never copy real or film footage, circled real faces, or "fought without a head" legends.
 

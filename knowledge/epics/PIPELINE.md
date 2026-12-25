@@ -14,7 +14,7 @@ in `episodes/<id>/episode.json`; working files in `work/<id>/` (not published).
 | 5 | Picture | `python pipeline/render.py <id> --video --workers 4` | `video.mp4` |
 | 6 | Mux picture and mix | `ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 320k -movflags +faststart final.mp4` | `final.mp4` |
 | 7 | Subtitles, description and chapters | `python pipeline/subs.py <id>` and `python pipeline/meta.py <id>` | `captions.*.srt`, `publish.json` |
-| 8 | Upload (private, scheduled), playlist and subtitles | `xvfb-run -a python pipeline/studio.py upload <id>` then `finish <id>`, `check <id>` | `upload.json` |
+| 8 | Upload (private, scheduled), playlist and subtitles, end screen | `xvfb-run -a python pipeline/studio.py upload <id>`, `finish <id>`, `endscreen <id>`, `check <id>` | `upload.json` |
 | 9 | Shorts (vertical crops of the same painting, word-lit captions) | `python pipeline/shorts.py <id>`, then `studio.py shorts <id>` | `shorts/*.mp4` |
 
 Python is the narration/upload virtualenv of the Shorts factory (it has Playwright, Whisper, numpy, scipy).
@@ -34,6 +34,14 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   no age or pitch controls, so `voicefx.py` shapes each with Praat (pitch and formants, age tremor, grit, a room) and
   sets each line's level by its mood; recited verses can be chanted. Connected sentences with short pauses; a line
   that lost words or broke up is recorded again. Sanskrit verses get several takes, the one heard closest wins.
+  `"no_shift": true` keeps voices unshifted (only warmth and room); `"takes_dir"` uses lines recorded elsewhere
+  (one `<line id>.wav` each), with the same word timing and speech-to-text checks.
+- **Version 3 layout** (`"version": 3`, `render/v3.js`): a cold open on the strangest image, the verse with its
+  meaning, a loop to a later payoff, a title card instead of a spoken title, the next question at the end with the
+  middle left free for the end screen. `"burn": true` adds word-lit Hinglish captions (`hinglish.json`, one Latin word
+  per Hindi word) on a band below a slightly smaller painting, so they never cover a face.
+- **Shorts** (`shorts.json`): a Short may join several stretches (`"segments"`, by line or word), with crops fixed to
+  lines and words (`"shots"`), so a re-recorded narration keeps them in step.
 
 ## Rules learned
 - Open on the strangest moment; no background talk in the first 12 seconds.
@@ -58,5 +66,8 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
 - Picture: check one still per narration line for covered faces, clipped or piled-up words and anachronisms (a
   character shown before the story introduces them); `ffmpeg freezedetect` finds stretches that need camera motion.
 - Chapters: first stamp 0:00, every chapter at least 10 seconds, or YouTube shows none.
+- The director's cuts must switch on the same frame as a scene's own picture change (`director.js` offsets), or the new
+  picture flashes with the old framing.
 - YouTube Studio: playlists are made from the Content list's "Create" menu; the daily upload limit counts re-uploads;
-  a newly added subtitle language offers an icon button rather than the "Add" link.
+  a newly added subtitle language offers an icon button rather than the "Add" link. End screens: the timeline's marker
+  takes clicks meant for its row; a playlist is its own element, added after deleting the template's video.

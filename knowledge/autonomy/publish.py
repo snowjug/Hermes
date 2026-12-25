@@ -45,6 +45,7 @@ KNOWLEDGE = [  # (source glob under $HOME, folder in the repo)
     ("research/REPORT.md", "knowledge/research"),
     ("research/top.json", "knowledge/research"),
     ("research/scan.py", "knowledge/research"),
+    ("research/AUDIENCE.md", "knowledge/research"),
     ("epics/kb/*.md", "knowledge/epics"),
     ("study/STUDY.md", "knowledge/study"),
     ("study/REPORT.md", "knowledge/study"),
