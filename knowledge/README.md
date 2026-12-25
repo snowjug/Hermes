@@ -14,7 +14,7 @@ code. Start with [BUILD.md](BUILD.md) if you want to build something like this y
 | `voice/` | How the Hindi voice was chosen and measured |
 | `research/` | What wins in the two niches: playbook, report and the scan script |
 | `study/` | A study of two well-made reels and what each factory took from it |
-| `epics/` | Notes for the long-form Ramayana line: episode ideas and a study of a reference channel |
+| `epics/` | The long-form Ramayana line: the episode pipeline and its rules, episode ideas and a study of a reference channel |
 | `skills/` | Copilot skills for YouTube work (hooks, scripts, packaging, retention, SEO, planning) with their licence |
 | `agents/` | A custom agent: a YouTube strategist that uses those skills |
 

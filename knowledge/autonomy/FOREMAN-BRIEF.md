@@ -23,8 +23,8 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
 - Tool Man: `~/hermes-run/daily` (RUNBOOK.md, STATUS.md, PLAYBOOK.md, ANALYTICS.md), supervisor
   `~/hermes-run/bin/daily_supervisor.py` by cron, tmux `hermes`.
 - Research: `~/research` (tmux `research`; brief, PLAYBOOK.md, REPORT.md). Make sure it is refreshed every 2 days.
-- Long-form epics: `~/epics` (tmux `epics`). **Ramayan Ep 1 must be scheduled public for 19:00 IST on 25 Dec**
-  (EPICS-BRIEF.md). Every shift until it is live: check ~/epics/STATUS.md, unblock it (stuck prompt, disk, upload limit).
+- Long-form epics: `~/epics` (tmux `epics`). Ramayan Ep 1 is being remade (V2-BRIEF.md) for 19:00 IST on 25 Dec; if v2
+  is not up by 17:40 it moves to 27 Dec 09:00. Do not publish the old cut yourself. Check STATUS.md and unblock.
 - Instagram: tmux `instagram`, factory/IG-STATUS.md (never read its browser profile). Voice: tmux `voice2`.
 - Publisher: `~/publish/publish.py` (cron and after your shift), result in `~/publish/LAST.md`.
 - Your cron lines are in `~/foreman/crontab.current` (a copy made before the shift).

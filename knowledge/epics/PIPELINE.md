@@ -7,7 +7,8 @@ in `episodes/<id>/episode.json`; working files in `work/<id>/` (not published).
 | # | Step | Command (from `~/epics`) | Output |
 |---|---|---|---|
 | 1 | Fetch the source texts, check every claim | `pipeline/fetch_sources.sh` | `src/` |
-| 2 | Narration (Maya 2, casting, flow and Whisper checks) | `python pipeline/voice.py <id>` | `vo.wav`, `vo.json` |
+| 2 | Narration (Maya 2, casting, character voices, flow and Whisper checks) | `bash pipeline/record.sh <id>` (records takes in parallel, checks them, then `voice.py`) | `vo.wav`, `vo.json` |
+| 2b | Listen back to the shaped narration (or the mix) | `python pipeline/asr_check.py <id> [wav]` | word error per line |
 | 3 | Look at stills (also writes the real timeline) | `python pipeline/render.py <id> --sheet t1,t2,...` | `sheet.jpg`, `timeline.json` |
 | 4 | Score, effects, mix | `python pipeline/audio.py <id>` | `mix.wav`, `mix_report.json` |
 | 5 | Picture | `python pipeline/render.py <id> --video --workers 4` | `video.mp4` |
@@ -21,15 +22,24 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
 ## How it is built
 - **Picture:** our own Canvas engine in headless Chrome (`pipeline/render/`), a Pahari miniature folio: red ruled
   frame, cartouche labels for kanda and sarga, profile figures, stylised trees, water, birds. Scenes read the word
-  times from the narration, so actions land on the words.
+  times from the narration, so actions land on the words. A director layer (`director.js`) cuts and moves the camera
+  inside each scene, a living-world layer (`world.js`) adds leaves, birds and light shafts, set pieces
+  (`setpieces_*.js`) stage the big moments, and chapter breaks turn a folio page (`transitions.js`). Figures blink,
+  sway and lip-sync to the recorded voice.
 - **Sound:** everything is synthesised (tanpura drone, bansuri, santoor, drums, effects), so the audio is free to use
   anywhere. The mix is -14 LUFS, true peak -1.5 dBTP, the score about 17 dB under the voice while it speaks, with its
-  speech band carved away under the words. Effects are sparse: only for things the viewer sees happen.
-- **Narration:** a storyteller cast (narrator and characters), connected sentences with short pauses; a line that lost
-  words or broke up is recorded again. Sanskrit verses get several takes, the one heard closest wins.
+  speech band carved away under the words. It swells only at the big moments. Effects are sparse: only for things the
+  viewer sees happen.
+- **Voices:** a deep storyteller and one voice per character (`casting.py` makes audition clips). Maya's voices have
+  no age or pitch controls, so `voicefx.py` shapes each with Praat (pitch and formants, age tremor, grit, a room) and
+  sets each line's level by its mood; recited verses can be chanted. Connected sentences with short pauses; a line
+  that lost words or broke up is recorded again. Sanskrit verses get several takes, the one heard closest wins.
 
 ## Rules learned
 - Open on the strangest moment; no background talk in the first 12 seconds.
+- Viewers notice stillness and a flat narrator before anything else: a new shot every 4-8 s, nothing frozen for more
+  than 1.5 s (`compare.py` measures it), and a narrator with range.
+- The first 15 seconds need their own staging, not a rearranged version of a later scene.
 - Shorts too: start on a character asking or calling, not on narration that sets the scene. Check the first 5 seconds
   of each cut, and move the crop to whoever is being addressed.
 - Say which edition a claim comes from, and label later tradition as later tradition.

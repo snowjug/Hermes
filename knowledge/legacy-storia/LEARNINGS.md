@@ -65,6 +65,10 @@
 - An unverified channel takes about 10 uploads per 24 h ("Daily upload limit reached" in the upload dialog); re-uploads
   count. The 11th was refused. Not an owner problem (owner, 11:05): wait for the next free slot (publish.py exits 4 and
   prints it), never write NEEDS-OWNER for it, it stops all builders. Build once and upload once; check fully before uploading.
+- Correction (foreman, 25 Dec): it is a calendar day that resets at midnight Pacific (13:30 IST in winter), not a
+  rolling 24 h. studio.log: 10 uploads per Pacific day on 22, 23 and 24 Dec, refusals after the 10th; 24 Dec 14:28 and
+  14:36 IST were accepted with 10+ uploads already in the past 24 h. publish.py's "run again after" still assumes rolling
+  and can name a time after the real reset. Judge: a refused upload goes through at its first retry after 13:30 IST.
 
 ## Episode 05 (Manoj Pandey, builder, 22 Dec)
 - Quote hook from a diary entry in the MoD biography, words on frame 0; the SSB answer (badged "kaha jata hai") pays off at
@@ -188,13 +192,13 @@
 
 ## Review 24 Dec: 01-04 and betaal-01 at 13-38 h
 - SUPPORTED (n=3): retention holds to about 0:04, then falls fastest until 0:12 (01 to about 65%, 03 to about 45%).
-- HYPOTHESIS (n=3): the cause is the switch to biography right after the hook (birth year, regiment, home town, "17,000 ft").
+- WEAKENED 25 Dec (the fall also starts at 0:04 while still in the hook: see below). HYPOTHESIS (n=3): the cause is the switch to biography right after the hook (birth year, regiment, home town, "17,000 ft").
   Until 0:12 go straight to the next action or question; put name, regiment, place and year on screen, not in the voice.
   (Dated heroes: keep the date to one short line.)
 - HYPOTHESIS (n=4): faster did not buy watch time: average viewed 50% (01), 34% (03, 04: Style v3, 2.8 words/s) against 74%
   (calm 02). Only one calm Short, and hook, hero and hour differ: keep Style v3, do not add speed to fix retention.
 - HYPOTHESIS (n=1): a riddle story holds like a hero: betaal-01 (110 s) stayed 63.7%, 58 s average, 1,166 views at 13 h.
-- HYPOTHESIS (n=1): 12:00 gets fewer views (03: 134 at 22 h against 833-1,166 at 13-15 h for 19:30-21:00). No slot change yet.
+- DISPROVED 25 Dec, 05 got 1,470 views at 22 h from 12:00 (was HYPOTHESIS n=1): 12:00 gets fewer views (03: 134 at 22 h against 833-1,166 at 13-15 h for 19:30-21:00). No slot change yet.
 
 ## Niche research 24 Dec (public winners; full evidence ~/research/PLAYBOOK.md, per video WINNERS.md). HYPOTHESIS for us.
 - Hero frame 0: a CLOSE-UP face mid-action plus 3-6 big hook words (V0FQJQ8C9GE 80M, JoU5BXfkptY 29.9M). None of our
@@ -270,3 +274,18 @@
 - Maya: "सूझी" is heard "सूजी", "लोक कथा" "लो कथा" ("ये लोक, कथा" is clean), "गिना" "किना". Numbers: the kit spells 95
   "पचानवे" (map "पंचानवे" in "numbers"). Critic found a third arm from a `behind` arm held outwards: keep it inside.
 - Daily limit again past the box: tmux `birbal03up` runs `factory/runs/birbal-03/upload_queue.sh`.
+
+## Review 25 Dec: eight public Shorts at 13-62 h
+- SUPPORTED (n=8): the opening is still the weak point: heroes stayed to watch 53-67% (mean 59%); stories 65-74%.
+- SUPPORTED (n=6 curves): curves stay above 100% until 0:04, then fall. All five heroes fall fastest at 0:04-0:06, even
+  while 05 was still quoting its diary, so this fall is not caused by the biography line alone (replays probably inflate
+  the 0:04 value).
+- SUPPORTED (n=3): story openings hold better than hero openings: betaal-01 65%, birbal-01 72%, betaal-02 74% (heroes
+  mean 59%). New voice, puzzle hook and hour differ too.
+- HYPOTHESIS (n=2): loopcheck: PASS builds hold the opening: birbal-01 72%, betaal-02 74% against 53-67% for the six without.
+- HYPOTHESIS (n=8): slower builds (2.40-2.54 words/s) stayed 68% and viewed 58%, faster (2.75-2.98) 58% and 44%, but 3 of
+  the 4 slow ones are stories; effects count and music level show no pattern. Effects cannot be told apart: do not change
+  pace for this.
+- HYPOTHESIS (n=1): a high stayed-to-watch does not buy reach on its own: birbal-01 stalled at 148 views, betaal-02 1,434.
+- Experiment 1 baselines (viewers 0:12 / 0:04): heroes before the rule 0.40 (04), 0.41 (03), 0.60 (01), 0.64 (02); breaker
+  05 0.49. Also note 0:06→0:12, which replays distort less: 0.58, 0.57, 0.73, 0.76; 05 0.67. Followers 06 and 07 next.

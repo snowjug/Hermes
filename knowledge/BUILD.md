@@ -140,6 +140,13 @@ Chrome with four workers that pipe frames straight into ffmpeg, so no frame file
 narration (estimated from the word count until then), and contact sheets let a critic review it before the full render.
 Notes: `knowledge/epics/`.
 
+The first cut passed every automatic gate, yet a human viewer found the animation dull and the narration too flat. The
+rebuild (25 December) uses a deep storyteller voice, a separately shaped voice for each character, a new shot every 4-8 s
+with a camera move in each, characters that act and lip-sync, and a moving background. A 30 s proof of the opening was
+rendered first and compared with the old cut by measurement: still frames fell from 35 % (longest 5.4 s) to none. The
+full 10-minute picture then rendered in 15 minutes (18,146 frames, 4 workers, on a busy machine). Whether viewers stay
+longer is not known yet.
+
 Three vertical Shorts are then cut from the same paintings and narration. A clean cut between two lines is not enough: a
 Short has to open on the question or the twist. Two of our first three cuts opened on the sentence that sets the scene,
 and were cut again before upload. The renderer now writes each file under another name and renames it when it is
@@ -185,8 +192,10 @@ unverified channel accepts about 10 uploads in 24 h and re-uploads count. A titl
 Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A better version is uploaded and
 read back first, and only then is the old one set to Private.
 
-The limit behaved as a rolling window in our logs: a place frees 24 hours after each upload, so the next free time can
-be worked out from the upload log. When a piece is ready and no place is free, a small script in its own tmux session
+In our logs the limit is a calendar day that resets at midnight Pacific time, not a rolling 24 hours: three days in a
+row it took 10 uploads and then refused, and it accepted new ones after the reset while the past 24 hours already held 10
+or more. We first read it as a rolling window, which gave retry times that were later than needed, so check your own log
+before planning round it. When a piece is ready and no place is free, a small script in its own tmux session
 publishes it: it retries every 15 minutes while the uploader reports the limit and stops on anything that needs a human.
 The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy, and the builder
 marks its work done so that its time box cannot fail a finished piece.
