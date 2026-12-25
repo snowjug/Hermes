@@ -1,0 +1,57 @@
+1
+00:00:00,120 --> 00:00:02,970
+Your LED strip can count down
+to midnight.
+
+2
+00:00:02,990 --> 00:00:05,830
+Put WLED on a small ESP32 board.
+
+3
+00:00:05,900 --> 00:00:07,430
+It's free and open source.
+
+4
+00:00:07,450 --> 00:00:09,220
+Wire power, data and ground,
+
+5
+00:00:09,300 --> 00:00:11,590
+then flash it from
+your computer's browser.
+
+6
+00:00:12,120 --> 00:00:14,570
+Each addressable LED
+gets its own color,
+
+7
+00:00:14,680 --> 00:00:16,100
+with over 200 effects.
+
+8
+00:00:16,120 --> 00:00:18,070
+The catch: on a 5-volt strip,
+
+9
+00:00:18,220 --> 00:00:21,370
+full white takes about
+55 milliamps per LED,
+
+10
+00:00:21,390 --> 00:00:23,030
+so size your power supply.
+
+11
+00:00:23,440 --> 00:00:26,240
+Then set a countdown goal
+and a countdown preset,
+
+12
+00:00:26,260 --> 00:00:28,250
+and at zero
+your lights change to it.
+
+13
+00:00:28,790 --> 00:00:30,290
+What would yours do at midnight?

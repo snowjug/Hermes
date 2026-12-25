@@ -41,10 +41,23 @@ dl https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.
 dl https://huggingface.co/Xenova/wav2vec2-base-960h/resolve/main/onnx/model_quantized.onnx "$MODELS/w2v2_base_960h_q.onnx"
 dl https://huggingface.co/facebook/wav2vec2-base-960h/resolve/main/vocab.json "$MODELS/vocab.json"
 
-step "5/7 faster-whisper base.en (voice check)"
+step "5/7 faster-whisper base.en (voice check) + Chatterbox (the house voice, in its own venv)"
 nice -n 10 $H/venv-media/bin/python -c "
 from faster_whisper import WhisperModel
 WhisperModel('base.en', device='cpu', compute_type='int8'); print('base.en ready')"
+CB=$H/chatterbox
+[ -x $CB/venv/bin/python ] || python3 -m venv $CB/venv
+nice -n 10 $CB/venv/bin/pip install -q --no-cache-dir torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+# chatterbox-tts without its dependencies: it pins numpy < 1.26 (no Python 3.12 wheel) and pulls in a web UI
+nice -n 10 $CB/venv/bin/pip install -q --no-cache-dir "numpy<2" transformers==4.46.3 "huggingface_hub<0.26" diffusers==0.29.0 librosa==0.11.0 s3tokenizer \
+  resemble-perth==1.0.1 conformer==0.3.2 safetensors==0.5.3 omegaconf pyloudnorm "setuptools<81" soundfile
+nice -n 10 $CB/venv/bin/pip install -q --no-cache-dir --no-deps chatterbox-tts==0.1.6
+nice -n 10 $CB/venv/bin/python -c "
+import sys; sys.path.insert(0, '$REPO/Motion_as_kit/analysis')
+import chatterbox_worker as w
+from huggingface_hub import hf_hub_download
+for f in w.FILES: hf_hub_download('ResembleAI/chatterbox', f, revision=w.REVISION)
+print('Chatterbox weights ready')"
 
 step "6/7 ytauto venv (the upload robot)"
 cd $REPO/yt-automation

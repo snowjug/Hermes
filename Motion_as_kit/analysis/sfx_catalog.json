@@ -9,26 +9,6 @@
   "end": "the last sample lands on the cue time (risers, reverse sounds)",
   "raw": "the file starts on the cue time (beds, rolls, falls); beds loop with sfx_mix.bed()"
  },
- "roles": {
-  "transition": "marks a change of scene: whooshes, swipes, page turns, downlifters (one per cut, never one per element)",
-  "accent": "marks a moment the viewer must notice: impacts, stamps, risers into a reveal, chimes on a result, the end-card sound",
-  "micro": "tiny detail sounds: ticks, clicks, taps, blips, pops, key strikes, small knocks, rustles; the first to go (RUNBOOK section 18, S2)",
-  "texture": "sustained sound over 1 s: loops, streams, rolls, room tone, tape runs; counted apart from the hits (at most 6 a minute)"
- },
- "role_by_category": {
-  "whoosh": "transition", "ui": "accent", "keyboard": "micro", "impact": "accent", "hit": "accent", "scan": "accent", "riser": "accent", "downlifter": "transition",
-  "counter": "micro", "clock": "micro", "body": "texture", "power": "accent", "glitch": "accent", "tape": "accent", "camera": "accent", "paper": "micro", "card": "micro",
-  "arcade": "micro", "splitflap": "micro", "zap": "accent", "bed": "texture", "electric": "accent", "mechanical": "accent"
- },
- "role_overrides": {
-  "ui_blip": "micro", "ui_tick": "micro", "mouse_click": "micro", "ui_click": "micro", "ui_toggle_on": "micro", "ui_toggle_off": "micro", "ui_ping": "micro", "ui_pop": "micro",
-  "ui_bubble": "micro", "soft_tap": "micro", "pencil_tick": "micro", "lens_clink": "micro", "ui_swipe": "transition",
-  "hull_knock": "micro", "book_knock": "micro",
-  "scan_sweep": "transition", "radar_blip": "micro", "data_stream": "texture",
-  "count_roll": "texture", "vhs_tracking": "texture", "tape_rewind": "texture", "card_shuffle": "texture", "splitflap_long": "texture", "flap_cascade": "texture",
-  "spark_sizzle": "texture", "projector_run": "texture", "pressure_creak": "texture", "printer_feed": "texture", "focus_whirr": "micro", "slide_click": "micro", "level_up": "accent",
-  "paper_rip": "accent", "paper_slide": "transition", "page_turn": "transition", "page_flick": "transition", "paper_flip": "transition"
- },
  "categories": {
   "whoosh": [
    "whoosh_soft",
@@ -76,6 +56,8 @@
   ],
   "impact": [
    "impact_small",
+   "firework_burst",
+   "firework_big",
    "impact_medium",
    "impact_large",
    "sub_drop",
@@ -458,6 +440,85 @@
    "centroid_hz": [
     88,
     85
+   ]
+  },
+  "firework_burst": {
+   "category": "impact",
+   "description": "a firework: a short whistle up, a bright bang and crackling sparks, 1.5 s",
+   "mode": "onset",
+   "gain_db": -11.0,
+   "takes": 3,
+   "loop": false,
+   "durations": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "peak_db": [
+    -1.28,
+    -1.26,
+    -1.27
+   ],
+   "lufs_m": [
+    -14.1,
+    -13.7,
+    -14.5
+   ],
+   "mix_peak_db": [
+    -12.0,
+    -12.0,
+    -12.0
+   ],
+   "mix_lufs_m": [
+    -25.1,
+    -24.7,
+    -25.5
+   ],
+   "placement_ms": [
+    212.3,
+    212.2,
+    212.9
+   ],
+   "centroid_hz": [
+    714,
+    793,
+    883
+   ]
+  },
+  "firework_big": {
+   "category": "impact",
+   "description": "the biggest firework: the bang with a deep boom and a wide crack under it, no whistle, 1.8 s (a countdown hitting zero)",
+   "mode": "onset",
+   "gain_db": -11.0,
+   "takes": 2,
+   "loop": false,
+   "durations": [
+    1.8,
+    1.8
+   ],
+   "peak_db": [
+    -1.26,
+    -1.39
+   ],
+   "lufs_m": [
+    -13.8,
+    -14.0
+   ],
+   "mix_peak_db": [
+    -12.0,
+    -12.0
+   ],
+   "mix_lufs_m": [
+    -24.8,
+    -25.0
+   ],
+   "placement_ms": [
+    0.0,
+    0.0
+   ],
+   "centroid_hz": [
+    172,
+    176
    ]
   },
   "stamp": {
@@ -5092,5 +5153,74 @@
     "impact_small"
    ]
   }
+ },
+ "roles": {
+  "transition": "marks a change of scene: whooshes, swipes, page turns, downlifters (one per cut, never one per element)",
+  "accent": "marks a moment the viewer must notice: impacts, stamps, risers into a reveal, chimes on a result, the end-card sound",
+  "micro": "tiny detail sounds: ticks, clicks, taps, blips, pops, key strikes, small knocks, rustles; the first to go (RUNBOOK section 18, S2)",
+  "texture": "sustained sound over 1 s: loops, streams, rolls, room tone, tape runs; counted apart from the hits (at most 6 a minute)"
+ },
+ "role_by_category": {
+  "whoosh": "transition",
+  "ui": "accent",
+  "keyboard": "micro",
+  "impact": "accent",
+  "hit": "accent",
+  "scan": "accent",
+  "riser": "accent",
+  "downlifter": "transition",
+  "counter": "micro",
+  "clock": "micro",
+  "body": "texture",
+  "power": "accent",
+  "glitch": "accent",
+  "tape": "accent",
+  "camera": "accent",
+  "paper": "micro",
+  "card": "micro",
+  "arcade": "micro",
+  "splitflap": "micro",
+  "zap": "accent",
+  "bed": "texture",
+  "electric": "accent",
+  "mechanical": "accent"
+ },
+ "role_overrides": {
+  "ui_blip": "micro",
+  "ui_tick": "micro",
+  "mouse_click": "micro",
+  "ui_click": "micro",
+  "ui_toggle_on": "micro",
+  "ui_toggle_off": "micro",
+  "ui_ping": "micro",
+  "ui_pop": "micro",
+  "ui_bubble": "micro",
+  "soft_tap": "micro",
+  "pencil_tick": "micro",
+  "lens_clink": "micro",
+  "ui_swipe": "transition",
+  "hull_knock": "micro",
+  "book_knock": "micro",
+  "scan_sweep": "transition",
+  "radar_blip": "micro",
+  "data_stream": "texture",
+  "count_roll": "texture",
+  "vhs_tracking": "texture",
+  "tape_rewind": "texture",
+  "card_shuffle": "texture",
+  "splitflap_long": "texture",
+  "flap_cascade": "texture",
+  "spark_sizzle": "texture",
+  "projector_run": "texture",
+  "pressure_creak": "texture",
+  "printer_feed": "texture",
+  "focus_whirr": "micro",
+  "slide_click": "micro",
+  "level_up": "accent",
+  "paper_rip": "accent",
+  "paper_slide": "transition",
+  "page_turn": "transition",
+  "page_flick": "transition",
+  "paper_flip": "transition"
  }
 }

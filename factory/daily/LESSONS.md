@@ -126,3 +126,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Seamless Short loop: generate the bed longer than the piece, cut at the loop length and crossfade the overflow onto the head, so no closing stab or gap announces the end.
 - Measure every payoff before the first render: seconds it is sharp, complete and fully on screen (ours: rules lit 0.6 s, before/after 0.75 s; both cost a second full re-render).
 - A Studio upload can fail once on open-studio (input[type=file] timeout): keep the job, run ytauto upload <job> again (or let the next tick do it), never add a second job.
+- Kinetic loop: @kit/_kinetic bounce() breaks on negative time (JS % keeps the sign, Nut renders 5x and upside down); pass positive time and check the last 30 frames.
+- Verify a fact a critic suggests against the source before drawing it: a round-2 wording ('main segment' colour) was wrong, WLED v16.1.0 uses the FIRST SELECTED segment.
+- Panels thrown 800-900 px in 0.2 s render as comb copies even at 16 samples: move ~140 px with a 0.1 s fade instead.
+- A bass-only boom is lost on phones: give big hits a 500 Hz-6 kHz crack; catalogue placement_ms already aligns the cue to the bang, so cue at the burst's visual time.
+- A stronger de-ess or presence cut lowers voice loudness and tips loudnorm into dynamic mode: lower voice.master.ceiling_dbtp ~1 dB and re-mix.

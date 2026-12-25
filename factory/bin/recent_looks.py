@@ -3,8 +3,8 @@
 
   recent_looks.py [N]        the last N episodes (default 10) by folder date: theme, voice, music mood/bpm/key, title; then the AVOID summary
 
-A new pair must use a theme that is not in app/src/engine/palette.ts yet (all 32+ of them are listed), a voice or blend not used by the last 8 pieces and a
-music mood + key + tempo band (+-12 bpm) different from the last 8 pieces.
+A new pair must use a theme that is not in app/src/engine/palette.ts yet (all 32+ of them are listed) and a music mood + key + tempo band (+-12 bpm) different
+from the last 8 pieces. The voice is the same for every new episode (Chatterbox, the house voice); a fallback engine must not repeat a recent voice.
 """
 import json, os, re, sys
 from pathlib import Path
@@ -15,6 +15,8 @@ PAL = HOME / "Hermes/Motion_as_kit/app/src/engine/palette.ts"
 
 
 def voice_name(v):
+    if v.get("engine") == "chatterbox":
+        return "chatterbox"
     x = v.get("voice") or v.get("blend") or "?"
     if isinstance(x, dict):
         return "+".join(f"{k}{'' if w == 1 else ':' + str(w)}" for k, w in x.items())
@@ -53,7 +55,7 @@ def main():
     themes = sorted(set(re.findall(r"^  ([a-z][a-z0-9]*): \{", PAL.read_text(), re.M))) if PAL.exists() else []
     last8 = rows[-8:]
     print("\nAVOID (the last 8 pieces):")
-    print("  voices :", ", ".join(sorted({r["voice"] for r in last8})))
+    print("  voices :", ", ".join(sorted({r["voice"] for r in last8} - {"chatterbox"})) or "-", "(new episodes all use the Chatterbox house voice)")
     print("  moods  :", ", ".join(sorted({str(r["mood"]) for r in last8 if r["mood"]})))
     print("  keys   :", ", ".join(sorted({str(r["key"]) for r in last8 if r["key"]})), "| bpm:", ", ".join(str(r["bpm"]) for r in last8 if r["bpm"]))
     print(f"  themes ALREADY in palette.ts ({len(themes)}; your theme must be NEW): {', '.join(themes)}")

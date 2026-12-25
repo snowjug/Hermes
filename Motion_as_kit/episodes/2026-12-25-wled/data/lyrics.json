@@ -1,0 +1,1445 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Five, four, three: your lights count down to New Year by themselves, then switch to fireworks.",
+   "start": 0.34,
+   "end": 5.44,
+   "words": [
+    {
+     "w": "Five,",
+     "start": 0.34,
+     "end": 0.66
+    },
+    {
+     "w": "four,",
+     "start": 0.66,
+     "end": 0.98
+    },
+    {
+     "w": "three:",
+     "start": 0.98,
+     "end": 1.33
+    },
+    {
+     "w": "your",
+     "start": 1.6,
+     "end": 1.76
+    },
+    {
+     "w": "lights",
+     "start": 1.76,
+     "end": 2.06
+    },
+    {
+     "w": "count",
+     "start": 2.06,
+     "end": 2.36
+    },
+    {
+     "w": "down",
+     "start": 2.36,
+     "end": 2.58
+    },
+    {
+     "w": "to",
+     "start": 2.58,
+     "end": 2.72
+    },
+    {
+     "w": "New",
+     "start": 2.72,
+     "end": 2.86
+    },
+    {
+     "w": "Year",
+     "start": 2.86,
+     "end": 3.1
+    },
+    {
+     "w": "by",
+     "start": 3.1,
+     "end": 3.26
+    },
+    {
+     "w": "themselves,",
+     "start": 3.26,
+     "end": 3.72
+    },
+    {
+     "w": "then",
+     "start": 4.2,
+     "end": 4.42
+    },
+    {
+     "w": "switch",
+     "start": 4.42,
+     "end": 4.73
+    },
+    {
+     "w": "to",
+     "start": 4.73,
+     "end": 4.88
+    },
+    {
+     "w": "fireworks.",
+     "start": 4.88,
+     "end": 5.44
+    }
+   ]
+  },
+  {
+   "text": "This is WLED: free, open-source firmware for a tiny ESP32 board. It runs addressable strips, where every LED gets its own color.",
+   "start": 6.04,
+   "end": 15.49,
+   "words": [
+    {
+     "w": "This",
+     "start": 6.04,
+     "end": 6.27
+    },
+    {
+     "w": "is",
+     "start": 6.27,
+     "end": 6.9
+    },
+    {
+     "w": "WLED:",
+     "start": 6.9,
+     "end": 7.24,
+     "syl": [
+      [
+       6.9,
+       7.02
+      ],
+      [
+       7.02,
+       7.24
+      ]
+     ]
+    },
+    {
+     "w": "free,",
+     "start": 7.55,
+     "end": 7.92
+    },
+    {
+     "w": "open-source",
+     "start": 7.92,
+     "end": 8.62,
+     "syl": [
+      [
+       7.92,
+       8.32
+      ],
+      [
+       8.32,
+       8.62
+      ]
+     ]
+    },
+    {
+     "w": "firmware",
+     "start": 8.62,
+     "end": 9.02
+    },
+    {
+     "w": "for",
+     "start": 9.02,
+     "end": 9.18
+    },
+    {
+     "w": "a",
+     "start": 9.18,
+     "end": 9.25
+    },
+    {
+     "w": "tiny",
+     "start": 9.25,
+     "end": 9.66
+    },
+    {
+     "w": "ESP32",
+     "start": 9.79,
+     "end": 11.04,
+     "syl": [
+      [
+       9.79,
+       9.95
+      ],
+      [
+       10.12,
+       10.26
+      ],
+      [
+       10.26,
+       10.32
+      ],
+      [
+       10.54,
+       10.82
+      ],
+      [
+       10.82,
+       11.04
+      ]
+     ]
+    },
+    {
+     "w": "board.",
+     "start": 11.04,
+     "end": 11.28
+    },
+    {
+     "w": "It",
+     "start": 11.64,
+     "end": 11.78
+    },
+    {
+     "w": "runs",
+     "start": 11.78,
+     "end": 12.1
+    },
+    {
+     "w": "addressable",
+     "start": 12.1,
+     "end": 12.68
+    },
+    {
+     "w": "strips,",
+     "start": 12.68,
+     "end": 13.13
+    },
+    {
+     "w": "where",
+     "start": 13.44,
+     "end": 13.64
+    },
+    {
+     "w": "every",
+     "start": 13.64,
+     "end": 13.93
+    },
+    {
+     "w": "LED",
+     "start": 14.12,
+     "end": 14.56
+    },
+    {
+     "w": "gets",
+     "start": 14.56,
+     "end": 14.8
+    },
+    {
+     "w": "its",
+     "start": 14.8,
+     "end": 14.98
+    },
+    {
+     "w": "own",
+     "start": 14.98,
+     "end": 15.2
+    },
+    {
+     "w": "color.",
+     "start": 15.2,
+     "end": 15.49
+    }
+   ]
+  },
+  {
+   "text": "It has over 200 effects and more than 50 color palettes.",
+   "start": 15.96,
+   "end": 19.34,
+   "words": [
+    {
+     "w": "It",
+     "start": 15.96,
+     "end": 16.06
+    },
+    {
+     "w": "has",
+     "start": 16.06,
+     "end": 16.22
+    },
+    {
+     "w": "over",
+     "start": 16.22,
+     "end": 16.44
+    },
+    {
+     "w": "200",
+     "start": 16.44,
+     "end": 16.94,
+     "syl": [
+      [
+       16.44,
+       16.64
+      ],
+      [
+       16.64,
+       16.94
+      ]
+     ]
+    },
+    {
+     "w": "effects",
+     "start": 16.94,
+     "end": 17.38
+    },
+    {
+     "w": "and",
+     "start": 17.66,
+     "end": 17.78
+    },
+    {
+     "w": "more",
+     "start": 17.78,
+     "end": 17.94
+    },
+    {
+     "w": "than",
+     "start": 17.94,
+     "end": 18.16
+    },
+    {
+     "w": "50",
+     "start": 18.16,
+     "end": 18.52
+    },
+    {
+     "w": "color",
+     "start": 18.52,
+     "end": 18.85
+    },
+    {
+     "w": "palettes.",
+     "start": 18.85,
+     "end": 19.34
+    }
+   ]
+  },
+  {
+   "text": "Setup is three steps. One: wire it up: data from the board, power from a supply, and connect the grounds.",
+   "start": 19.76,
+   "end": 26.32,
+   "words": [
+    {
+     "w": "Setup",
+     "start": 19.76,
+     "end": 20.1
+    },
+    {
+     "w": "is",
+     "start": 20.1,
+     "end": 20.3
+    },
+    {
+     "w": "three",
+     "start": 20.3,
+     "end": 20.54
+    },
+    {
+     "w": "steps.",
+     "start": 20.54,
+     "end": 20.96
+    },
+    {
+     "w": "One:",
+     "start": 21.23,
+     "end": 21.6
+    },
+    {
+     "w": "wire",
+     "start": 21.6,
+     "end": 21.96
+    },
+    {
+     "w": "it",
+     "start": 21.96,
+     "end": 22.1
+    },
+    {
+     "w": "up:",
+     "start": 22.1,
+     "end": 22.18
+    },
+    {
+     "w": "data",
+     "start": 22.59,
+     "end": 22.94
+    },
+    {
+     "w": "from",
+     "start": 22.94,
+     "end": 23.12
+    },
+    {
+     "w": "the",
+     "start": 23.12,
+     "end": 23.24
+    },
+    {
+     "w": "board,",
+     "start": 23.24,
+     "end": 23.57
+    },
+    {
+     "w": "power",
+     "start": 23.83,
+     "end": 24.18
+    },
+    {
+     "w": "from",
+     "start": 24.18,
+     "end": 24.34
+    },
+    {
+     "w": "a",
+     "start": 24.34,
+     "end": 24.4
+    },
+    {
+     "w": "supply,",
+     "start": 24.4,
+     "end": 24.87
+    },
+    {
+     "w": "and",
+     "start": 25.2,
+     "end": 25.33
+    },
+    {
+     "w": "connect",
+     "start": 25.33,
+     "end": 25.68
+    },
+    {
+     "w": "the",
+     "start": 25.68,
+     "end": 25.8
+    },
+    {
+     "w": "grounds.",
+     "start": 25.8,
+     "end": 26.32
+    }
+   ]
+  },
+  {
+   "text": "Two: flash it from your computer's browser at install.wled.me. Thirty orange LEDs mean it worked.",
+   "start": 26.75,
+   "end": 33.54,
+   "words": [
+    {
+     "w": "Two:",
+     "start": 26.75,
+     "end": 27.14
+    },
+    {
+     "w": "flash",
+     "start": 27.14,
+     "end": 27.54
+    },
+    {
+     "w": "it",
+     "start": 27.54,
+     "end": 27.62
+    },
+    {
+     "w": "from",
+     "start": 27.62,
+     "end": 27.76
+    },
+    {
+     "w": "your",
+     "start": 27.76,
+     "end": 27.88
+    },
+    {
+     "w": "computer's",
+     "start": 27.88,
+     "end": 28.38
+    },
+    {
+     "w": "browser",
+     "start": 28.38,
+     "end": 28.86
+    },
+    {
+     "w": "at",
+     "start": 29.17,
+     "end": 29.32
+    },
+    {
+     "w": "install.wled.me.",
+     "start": 29.32,
+     "end": 31.12,
+     "syl": [
+      [
+       29.32,
+       29.86
+      ],
+      [
+       29.86,
+       30.13
+      ],
+      [
+       30.52,
+       30.64
+      ],
+      [
+       30.64,
+       30.86
+      ],
+      [
+       30.86,
+       31.08
+      ],
+      [
+       31.08,
+       31.12
+      ]
+     ]
+    },
+    {
+     "w": "Thirty",
+     "start": 31.65,
+     "end": 32.0
+    },
+    {
+     "w": "orange",
+     "start": 32.0,
+     "end": 32.39
+    },
+    {
+     "w": "LEDs",
+     "start": 32.39,
+     "end": 32.95
+    },
+    {
+     "w": "mean",
+     "start": 32.95,
+     "end": 33.18
+    },
+    {
+     "w": "it",
+     "start": 33.18,
+     "end": 33.3
+    },
+    {
+     "w": "worked.",
+     "start": 33.3,
+     "end": 33.54
+    }
+   ]
+  },
+  {
+   "text": "Three: join its WiFi, open wled.me, and add your home network.",
+   "start": 34.15,
+   "end": 38.78,
+   "words": [
+    {
+     "w": "Three:",
+     "start": 34.15,
+     "end": 34.54
+    },
+    {
+     "w": "join",
+     "start": 34.54,
+     "end": 34.78
+    },
+    {
+     "w": "its",
+     "start": 34.78,
+     "end": 34.89
+    },
+    {
+     "w": "WiFi,",
+     "start": 34.89,
+     "end": 35.36,
+     "syl": [
+      [
+       34.89,
+       35.18
+      ],
+      [
+       35.18,
+       35.36
+      ]
+     ]
+    },
+    {
+     "w": "open",
+     "start": 35.72,
+     "end": 36.46
+    },
+    {
+     "w": "wled.me,",
+     "start": 36.46,
+     "end": 37.06,
+     "syl": [
+      [
+       36.46,
+       36.58
+      ],
+      [
+       36.58,
+       36.8
+      ],
+      [
+       36.8,
+       37.02
+      ],
+      [
+       37.02,
+       37.06
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 37.57,
+     "end": 37.72
+    },
+    {
+     "w": "add",
+     "start": 37.72,
+     "end": 37.96
+    },
+    {
+     "w": "your",
+     "start": 37.96,
+     "end": 38.14
+    },
+    {
+     "w": "home",
+     "start": 38.14,
+     "end": 38.42
+    },
+    {
+     "w": "network.",
+     "start": 38.42,
+     "end": 38.78
+    }
+   ]
+  },
+  {
+   "text": "Now any browser on your network is the remote: color, effect, speed, intensity.",
+   "start": 39.32,
+   "end": 43.72,
+   "words": [
+    {
+     "w": "Now",
+     "start": 39.32,
+     "end": 39.68
+    },
+    {
+     "w": "any",
+     "start": 39.68,
+     "end": 39.9
+    },
+    {
+     "w": "browser",
+     "start": 39.9,
+     "end": 40.34
+    },
+    {
+     "w": "on",
+     "start": 40.34,
+     "end": 40.42
+    },
+    {
+     "w": "your",
+     "start": 40.42,
+     "end": 40.56
+    },
+    {
+     "w": "network",
+     "start": 40.56,
+     "end": 40.86
+    },
+    {
+     "w": "is",
+     "start": 41.02,
+     "end": 41.16
+    },
+    {
+     "w": "the",
+     "start": 41.16,
+     "end": 41.3
+    },
+    {
+     "w": "remote:",
+     "start": 41.3,
+     "end": 41.64
+    },
+    {
+     "w": "color,",
+     "start": 42.02,
+     "end": 42.42
+    },
+    {
+     "w": "effect,",
+     "start": 42.42,
+     "end": 42.78
+    },
+    {
+     "w": "speed,",
+     "start": 42.78,
+     "end": 43.2
+    },
+    {
+     "w": "intensity.",
+     "start": 43.2,
+     "end": 43.72
+    }
+   ]
+  },
+  {
+   "text": "Split a strip into segments: fire on the roof, an aurora in the windows. Save it as a preset.",
+   "start": 43.72,
+   "end": 50.06,
+   "words": [
+    {
+     "w": "Split",
+     "start": 43.72,
+     "end": 44.56
+    },
+    {
+     "w": "a",
+     "start": 44.56,
+     "end": 44.66
+    },
+    {
+     "w": "strip",
+     "start": 44.66,
+     "end": 44.9
+    },
+    {
+     "w": "into",
+     "start": 44.9,
+     "end": 45.2
+    },
+    {
+     "w": "segments:",
+     "start": 45.2,
+     "end": 45.58
+    },
+    {
+     "w": "fire",
+     "start": 46.0,
+     "end": 46.36
+    },
+    {
+     "w": "on",
+     "start": 46.36,
+     "end": 46.48
+    },
+    {
+     "w": "the",
+     "start": 46.48,
+     "end": 46.6
+    },
+    {
+     "w": "roof,",
+     "start": 46.6,
+     "end": 46.79
+    },
+    {
+     "w": "an",
+     "start": 47.21,
+     "end": 47.35
+    },
+    {
+     "w": "aurora",
+     "start": 47.35,
+     "end": 47.89
+    },
+    {
+     "w": "in",
+     "start": 47.89,
+     "end": 48.0
+    },
+    {
+     "w": "the",
+     "start": 48.0,
+     "end": 48.12
+    },
+    {
+     "w": "windows.",
+     "start": 48.12,
+     "end": 48.68
+    },
+    {
+     "w": "Save",
+     "start": 48.95,
+     "end": 49.32
+    },
+    {
+     "w": "it",
+     "start": 49.32,
+     "end": 49.44
+    },
+    {
+     "w": "as",
+     "start": 49.44,
+     "end": 49.56
+    },
+    {
+     "w": "a",
+     "start": 49.56,
+     "end": 49.63
+    },
+    {
+     "w": "preset.",
+     "start": 49.63,
+     "end": 50.06
+    }
+   ]
+  },
+  {
+   "text": "For midnight, turn on the clock overlay and countdown mode, set the goal to New Year, and pick a fireworks preset to follow.",
+   "start": 50.49,
+   "end": 57.32,
+   "words": [
+    {
+     "w": "For",
+     "start": 50.49,
+     "end": 50.66
+    },
+    {
+     "w": "midnight,",
+     "start": 50.66,
+     "end": 51.06
+    },
+    {
+     "w": "turn",
+     "start": 51.23,
+     "end": 51.56
+    },
+    {
+     "w": "on",
+     "start": 51.56,
+     "end": 51.66
+    },
+    {
+     "w": "the",
+     "start": 51.66,
+     "end": 51.75
+    },
+    {
+     "w": "clock",
+     "start": 51.75,
+     "end": 52.02
+    },
+    {
+     "w": "overlay",
+     "start": 52.02,
+     "end": 52.52
+    },
+    {
+     "w": "and",
+     "start": 52.52,
+     "end": 52.64
+    },
+    {
+     "w": "countdown",
+     "start": 52.64,
+     "end": 53.22
+    },
+    {
+     "w": "mode,",
+     "start": 53.22,
+     "end": 53.46
+    },
+    {
+     "w": "set",
+     "start": 53.83,
+     "end": 54.04
+    },
+    {
+     "w": "the",
+     "start": 54.04,
+     "end": 54.16
+    },
+    {
+     "w": "goal",
+     "start": 54.16,
+     "end": 54.41
+    },
+    {
+     "w": "to",
+     "start": 54.41,
+     "end": 54.58
+    },
+    {
+     "w": "New",
+     "start": 54.58,
+     "end": 54.82
+    },
+    {
+     "w": "Year,",
+     "start": 54.82,
+     "end": 55.03
+    },
+    {
+     "w": "and",
+     "start": 55.37,
+     "end": 55.51
+    },
+    {
+     "w": "pick",
+     "start": 55.51,
+     "end": 55.74
+    },
+    {
+     "w": "a",
+     "start": 55.74,
+     "end": 55.82
+    },
+    {
+     "w": "fireworks",
+     "start": 55.82,
+     "end": 56.44
+    },
+    {
+     "w": "preset",
+     "start": 56.44,
+     "end": 56.81
+    },
+    {
+     "w": "to",
+     "start": 56.81,
+     "end": 56.96
+    },
+    {
+     "w": "follow.",
+     "start": 56.96,
+     "end": 57.32
+    }
+   ]
+  },
+  {
+   "text": "The strip counts down.",
+   "start": 57.82,
+   "end": 58.91,
+   "words": [
+    {
+     "w": "The",
+     "start": 57.82,
+     "end": 57.94
+    },
+    {
+     "w": "strip",
+     "start": 57.94,
+     "end": 58.23
+    },
+    {
+     "w": "counts",
+     "start": 58.23,
+     "end": 58.56
+    },
+    {
+     "w": "down.",
+     "start": 58.56,
+     "end": 58.91
+    }
+   ]
+  },
+  {
+   "text": "And at zero: your fireworks, all on their own.",
+   "start": 59.98,
+   "end": 62.65,
+   "words": [
+    {
+     "w": "And",
+     "start": 59.98,
+     "end": 60.1
+    },
+    {
+     "w": "at",
+     "start": 60.1,
+     "end": 60.26
+    },
+    {
+     "w": "zero:",
+     "start": 60.26,
+     "end": 60.68
+    },
+    {
+     "w": "your",
+     "start": 60.68,
+     "end": 60.86
+    },
+    {
+     "w": "fireworks,",
+     "start": 60.86,
+     "end": 61.5
+    },
+    {
+     "w": "all",
+     "start": 61.78,
+     "end": 62.06
+    },
+    {
+     "w": "on",
+     "start": 62.06,
+     "end": 62.16
+    },
+    {
+     "w": "their",
+     "start": 62.16,
+     "end": 62.36
+    },
+    {
+     "w": "own.",
+     "start": 62.36,
+     "end": 62.65
+    }
+   ]
+  },
+  {
+   "text": "The catch is power. On a five-volt strip at full white, count about 55 milliamps per LED, so 100 LEDs can pull five and a half amps.",
+   "start": 63.64,
+   "end": 73.41,
+   "words": [
+    {
+     "w": "The",
+     "start": 63.64,
+     "end": 63.75
+    },
+    {
+     "w": "catch",
+     "start": 63.75,
+     "end": 64.08
+    },
+    {
+     "w": "is",
+     "start": 64.08,
+     "end": 64.25
+    },
+    {
+     "w": "power.",
+     "start": 64.25,
+     "end": 64.72
+    },
+    {
+     "w": "On",
+     "start": 65.0,
+     "end": 65.12
+    },
+    {
+     "w": "a",
+     "start": 65.12,
+     "end": 65.2
+    },
+    {
+     "w": "five-volt",
+     "start": 65.2,
+     "end": 65.82,
+     "syl": [
+      [
+       65.2,
+       65.52
+      ],
+      [
+       65.52,
+       65.82
+      ]
+     ]
+    },
+    {
+     "w": "strip",
+     "start": 65.82,
+     "end": 66.1
+    },
+    {
+     "w": "at",
+     "start": 66.1,
+     "end": 66.2
+    },
+    {
+     "w": "full",
+     "start": 66.2,
+     "end": 66.56
+    },
+    {
+     "w": "white,",
+     "start": 66.56,
+     "end": 66.8
+    },
+    {
+     "w": "count",
+     "start": 67.31,
+     "end": 67.58
+    },
+    {
+     "w": "about",
+     "start": 67.58,
+     "end": 67.86
+    },
+    {
+     "w": "55",
+     "start": 67.86,
+     "end": 68.48,
+     "syl": [
+      [
+       67.86,
+       68.18
+      ],
+      [
+       68.18,
+       68.48
+      ]
+     ]
+    },
+    {
+     "w": "milliamps",
+     "start": 68.48,
+     "end": 69.02
+    },
+    {
+     "w": "per",
+     "start": 69.02,
+     "end": 69.2
+    },
+    {
+     "w": "LED,",
+     "start": 69.42,
+     "end": 69.91
+    },
+    {
+     "w": "so",
+     "start": 70.26,
+     "end": 70.5
+    },
+    {
+     "w": "100",
+     "start": 70.5,
+     "end": 71.16,
+     "syl": [
+      [
+       70.5,
+       70.68
+      ],
+      [
+       70.68,
+       71.16
+      ]
+     ]
+    },
+    {
+     "w": "LEDs",
+     "start": 71.16,
+     "end": 71.69
+    },
+    {
+     "w": "can",
+     "start": 71.82,
+     "end": 71.98
+    },
+    {
+     "w": "pull",
+     "start": 71.98,
+     "end": 72.28
+    },
+    {
+     "w": "five",
+     "start": 72.28,
+     "end": 72.6
+    },
+    {
+     "w": "and",
+     "start": 72.6,
+     "end": 72.7
+    },
+    {
+     "w": "a",
+     "start": 72.7,
+     "end": 72.8
+    },
+    {
+     "w": "half",
+     "start": 72.8,
+     "end": 73.0
+    },
+    {
+     "w": "amps.",
+     "start": 73.0,
+     "end": 73.41
+    }
+   ]
+  },
+  {
+   "text": "Use a proper power supply, thick enough wire, and set the brightness limiter.",
+   "start": 73.84,
+   "end": 78.29,
+   "words": [
+    {
+     "w": "Use",
+     "start": 73.84,
+     "end": 74.06
+    },
+    {
+     "w": "a",
+     "start": 74.06,
+     "end": 74.15
+    },
+    {
+     "w": "proper",
+     "start": 74.15,
+     "end": 74.51
+    },
+    {
+     "w": "power",
+     "start": 74.51,
+     "end": 74.88
+    },
+    {
+     "w": "supply,",
+     "start": 74.88,
+     "end": 75.29
+    },
+    {
+     "w": "thick",
+     "start": 75.61,
+     "end": 75.84
+    },
+    {
+     "w": "enough",
+     "start": 75.84,
+     "end": 76.16
+    },
+    {
+     "w": "wire,",
+     "start": 76.16,
+     "end": 76.58
+    },
+    {
+     "w": "and",
+     "start": 76.86,
+     "end": 77.02
+    },
+    {
+     "w": "set",
+     "start": 77.02,
+     "end": 77.26
+    },
+    {
+     "w": "the",
+     "start": 77.26,
+     "end": 77.42
+    },
+    {
+     "w": "brightness",
+     "start": 77.42,
+     "end": 77.96
+    },
+    {
+     "w": "limiter.",
+     "start": 77.96,
+     "end": 78.29
+    }
+   ]
+  },
+  {
+   "text": "Already running WLED? Update to 16.1, out on Christmas Day: it stops malicious websites from quietly changing your settings.",
+   "start": 79.04,
+   "end": 87.62,
+   "words": [
+    {
+     "w": "Already",
+     "start": 79.04,
+     "end": 79.48
+    },
+    {
+     "w": "running",
+     "start": 79.48,
+     "end": 79.88
+    },
+    {
+     "w": "WLED?",
+     "start": 80.22,
+     "end": 80.51,
+     "syl": [
+      [
+       80.22,
+       80.32
+      ],
+      [
+       80.32,
+       80.51
+      ]
+     ]
+    },
+    {
+     "w": "Update",
+     "start": 80.87,
+     "end": 81.23
+    },
+    {
+     "w": "to",
+     "start": 81.23,
+     "end": 81.38
+    },
+    {
+     "w": "16.1,",
+     "start": 81.38,
+     "end": 82.4,
+     "syl": [
+      [
+       81.38,
+       81.82
+      ],
+      [
+       81.82,
+       82.26
+      ],
+      [
+       82.26,
+       82.4
+      ]
+     ]
+    },
+    {
+     "w": "out",
+     "start": 82.76,
+     "end": 83.08
+    },
+    {
+     "w": "on",
+     "start": 83.08,
+     "end": 83.21
+    },
+    {
+     "w": "Christmas",
+     "start": 83.21,
+     "end": 83.66
+    },
+    {
+     "w": "Day:",
+     "start": 83.66,
+     "end": 83.94
+    },
+    {
+     "w": "it",
+     "start": 84.23,
+     "end": 84.38
+    },
+    {
+     "w": "stops",
+     "start": 84.38,
+     "end": 84.78
+    },
+    {
+     "w": "malicious",
+     "start": 84.78,
+     "end": 85.33
+    },
+    {
+     "w": "websites",
+     "start": 85.33,
+     "end": 85.94
+    },
+    {
+     "w": "from",
+     "start": 85.94,
+     "end": 86.17
+    },
+    {
+     "w": "quietly",
+     "start": 86.17,
+     "end": 86.71
+    },
+    {
+     "w": "changing",
+     "start": 86.71,
+     "end": 87.2
+    },
+    {
+     "w": "your",
+     "start": 87.2,
+     "end": 87.36
+    },
+    {
+     "w": "settings.",
+     "start": 87.36,
+     "end": 87.62
+    }
+   ]
+  },
+  {
+   "text": "What would yours do at midnight? Subscribe for a new tool every day.",
+   "start": 88.1,
+   "end": 91.79,
+   "words": [
+    {
+     "w": "What",
+     "start": 88.1,
+     "end": 88.22
+    },
+    {
+     "w": "would",
+     "start": 88.22,
+     "end": 88.42
+    },
+    {
+     "w": "yours",
+     "start": 88.42,
+     "end": 88.82
+    },
+    {
+     "w": "do",
+     "start": 88.82,
+     "end": 89.0
+    },
+    {
+     "w": "at",
+     "start": 89.0,
+     "end": 89.12
+    },
+    {
+     "w": "midnight?",
+     "start": 89.12,
+     "end": 89.47
+    },
+    {
+     "w": "Subscribe",
+     "start": 89.86,
+     "end": 90.46
+    },
+    {
+     "w": "for",
+     "start": 90.46,
+     "end": 90.58
+    },
+    {
+     "w": "a",
+     "start": 90.58,
+     "end": 90.64
+    },
+    {
+     "w": "new",
+     "start": 90.64,
+     "end": 90.83
+    },
+    {
+     "w": "tool",
+     "start": 90.83,
+     "end": 91.15
+    },
+    {
+     "w": "every",
+     "start": 91.25,
+     "end": 91.56
+    },
+    {
+     "w": "day.",
+     "start": 91.56,
+     "end": 91.79
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "fmt": "main",
+ "theme": "snowglobe",
+ "title": "WLED",
+ "voice": {
+  "engine": "kokoro",
+  "voice": "am_michael",
+  "speed": 1.12,
+  "lead": 0.3,
+  "line_gap": 0.32,
+  "sentence_gap": 0.16,
+  "tail": 2.4,
+  "master": {"ceiling_dbtp": -10.7, "presence_db": 0.5, "deess": 2.4, "deess_pct": 70, "deess_lo": 4500, "deess_hi": 9000},
+  "snap": false
+ },
+ "music": {
+  "mood": "glass-ambient",
+  "bpm": 76,
+  "key": "D lydian",
+  "seed": 2512,
+  "downbeat_offset": 0.26,
+  "form": [
+   {"name": "intro", "bars": 1, "intensity": [0.45, 0.75]},
+   {"name": "drop", "bars": 1, "intensity": 0.85, "hit": true},
+   {"name": "drop", "bars": 3, "intensity": 0.7},
+   {"name": "drop2", "bars": 1, "intensity": 0.9},
+   {"name": "build", "bars": 6, "intensity": [0.4, 0.55], "elements": {"arp": false}},
+   {"name": "drop", "bars": 4, "intensity": 0.72},
+   {"name": "build", "bars": 2, "intensity": [0.45, 0.75]},
+   {"name": "break", "bars": 1, "intensity": 0.2, "stop": true, "elements": {"drums": false, "perc": false, "arp": false}},
+   {"name": "drop2", "bars": 1, "intensity": 1.0, "stop": true, "hit": true},
+   {"name": "break", "bars": 3, "intensity": 0.28, "elements": {"arp": false}},
+   {"name": "build", "bars": 2, "intensity": [0.32, 0.55]},
+   {"name": "drop", "bars": 3, "intensity": 0.65},
+   {"name": "drop2", "bars": "rest", "intensity": 0.95}
+  ],
+  "file": "music_bed.wav",
+  "db": -9,
+  "fade_in": 0.1,
+  "fade_out": 1.2,
+  "source": "Generated for this video by a seeded synthesizer script (original, royalty-free)"
+ }
+}

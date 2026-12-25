@@ -1,0 +1,75 @@
+"""The Chatterbox house voice (owner, 25 Dec): tts_kokoro.py reads an episode with "engine": "chatterbox" through chatterbox_worker.py with the October
+settings, never loads Kokoro, and caches takes by those settings. The model is replaced by a fake worker behind a fake Chatterbox env (no model is loaded)."""
+import json, os, subprocess, sys, tempfile, textwrap, unittest
+from pathlib import Path
+
+HOME = Path(__file__).resolve().parents[2]
+ANALYSIS = Path(os.environ.get("DAILY_TEST_ANALYSIS") or HOME / "Hermes/Motion_as_kit/analysis")
+VENV_PY = HOME / "venv-media/bin/python"
+
+FAKE_WORKER = """
+import json, math, struct, sys, wave
+for line in sys.stdin:
+    job = json.loads(line)
+    with open(sys.argv[1], "a") as log:
+        log.write(line)
+    with wave.open(job["out"], "wb") as w:
+        w.setparams((1, 2, 24000, 0, "NONE", ""))
+        w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 220 * i / 24000))) for i in range(24000)))
+    print(json.dumps({"ok": True}), flush=True)
+"""
+DRIVER = """
+import sys
+sys.path.insert(0, sys.argv[1])
+import tts_kokoro as T
+T.load_whisper = lambda threads=None: None
+T.hear = lambda wm, a, sr: "Hello there."
+
+
+def no_kokoro(*a, **k):
+    raise AssertionError("Kokoro was loaded for a Chatterbox episode")
+
+
+T.load_kokoro = no_kokoro
+sys.argv = ["tts_kokoro.py"]
+sys.exit(T.main())
+"""
+
+
+@unittest.skipUnless(VENV_PY.exists(), "tts_kokoro.py needs scipy (venv-media)")
+class ChatterboxVoiceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.log = self.tmp / "requests.jsonl"
+        (self.tmp / "fake_worker.py").write_text(textwrap.dedent(FAKE_WORKER))
+        shim = self.tmp / "cb/venv/bin/python"
+        shim.parent.mkdir(parents=True)
+        shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{self.tmp}/fake_worker.py" "{self.log}"\n')
+        shim.chmod(0o755)
+        self.ep = self.tmp / "episode"
+        self.ep.mkdir()
+        (self.ep / "script.json").write_text(json.dumps({"lines": [{"text": "a", "say": ["Hello there.", "Hello there."]}, {"text": "b", "say": ["Hello there."]}]}))
+
+    def voice(self, **settings):
+        (self.ep / "episode.json").write_text(json.dumps({"voice": {"engine": "chatterbox", **settings}}))
+        env = {**os.environ, "EPISODE": str(self.ep), "CHATTERBOX_DIR": str(self.tmp / "cb"), "VOICE_LOCK": "0"}
+        r = subprocess.run([str(VENV_PY), "-c", DRIVER, str(ANALYSIS)], capture_output=True, text=True, env=env, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        sent = [json.loads(x) for x in self.log.read_text().splitlines()] if self.log.exists() else []
+        self.log.unlink(missing_ok=True)
+        return sent
+
+    def test_the_worker_reads_with_the_october_settings_and_takes_are_cached_by_them(self):
+        sent = self.voice()
+        self.assertEqual([(j["exaggeration"], j["cfg"], j["temperature"], j["seed"]) for j in sent],
+                         [(0.65, 0.4, 0.8, 1000), (0.65, 0.4, 0.8, 1010), (0.65, 0.4, 0.8, 2000)])
+        self.assertTrue((self.ep / "audio/voiceover.wav").exists())
+        self.assertEqual(len(json.loads((self.ep / "work/vo/manifest.json").read_text())), 3)
+        self.assertEqual(self.voice(), [], "the same settings must reuse the takes")
+        self.assertEqual({j["exaggeration"] for j in self.voice(exaggeration=0.7)}, {0.7}, "new settings must read every sentence again")
+
+
+if __name__ == "__main__":
+    unittest.main()

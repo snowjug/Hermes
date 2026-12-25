@@ -1,0 +1,9 @@
+What would your lights do at midnight?
+
+WLED New Year countdown setup (docs and v16.1.0, checked 25 Dec 2026): first join the WLED-AP Wi-Fi (password wled1234), open wled.me and connect the board to your home Wi-Fi (the countdown needs internet time). Then in Config, Time & Macros, turn on NTP time (off by default), pick your time zone, set the Countdown Goal and choose a Countdown-Over preset you saved. To see it count on the strip, also turn on the Analog Clock overlay and Countdown Mode, set First/Last LED to your strip, and give the first selected segment a visible Bg colour on the Colors tab.
+
+Power: about 55 mA per LED at full white on a 5 V strip. Use a separate supply with the grounds joined, set the brightness limiter and fuse the positive wire. The official wiring guide also recommends a data level shifter.
+
+Prone to photosensitive epilepsy? The project recommends not using WLED.
+
+Source: https://github.com/wled/WLED

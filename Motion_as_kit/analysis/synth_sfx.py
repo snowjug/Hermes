@@ -168,6 +168,34 @@ def impact_small(rng, k):
     return body + 0.5 * snap
 
 
+@sfx("firework_burst", "impact", "onset", -16, "a firework: a short whistle up, a bright bang and crackling sparks, 1.5 s", takes=3)
+def firework_burst(r, k):
+    n = ns(1.5)
+    out = np.zeros(n)
+    w = ns(0.22)
+    tw = tt(w)
+    f = 1100 + 150 * k + 1500 * (tw / 0.22) ** 1.4
+    out[:w] += 0.12 * np.sin(2 * np.pi * np.cumsum(f) / SR) * (tw / 0.22) ** 2  # quiet, so the bang is what lands on the cue
+    tb = tt(n - w)
+    bang = _lbp(r.uniform(-1, 1, len(tb)), 700, 4200) * np.exp(-tb / (0.07 + 0.012 * k))
+    body = np.sin(2 * np.pi * np.cumsum(70 + 90 * np.exp(-tb / 0.04)) / SR) * np.exp(-tb / 0.12)
+    out[w:] += bang + 0.55 * body
+    ticks = (r.uniform(size=len(tb)) < 0.006 * np.exp(-tb / 0.45)) * r.uniform(0.25, 1.0, len(tb)) * r.choice((-1.0, 1.0), len(tb))
+    crackle = L.hp(np.convolve(ticks, np.exp(-np.arange(96) / 14.0), mode="full")[: len(tb)], 2200, 1) * (tb > 0.05)
+    out[w:] += 0.75 * crackle * np.exp(-tb / 0.7)
+    return out
+
+
+@sfx("firework_big", "impact", "onset", -9, "the biggest firework: the bang with a deep boom and a wide crack under it, no whistle, 1.8 s (a countdown hitting zero)")
+def firework_big(r, k):
+    out = firework_burst(r, k)[ns(0.22):]
+    out = np.pad(out, (0, ns(1.8) - len(out)))
+    tb = tt(len(out))
+    boom = np.sin(2 * np.pi * np.cumsum(44 + 70 * np.exp(-tb / 0.05)) / SR) * np.exp(-tb / 0.32)
+    crack = _lbp(r.uniform(-1, 1, len(tb)), 500, 6000) * np.exp(-tb / 0.1)
+    return out + 0.8 * boom + 0.9 * crack
+
+
 @sfx("stamp", "hit", "onset", -16, "rubber stamp: thump, paper slap and a ring, 0.8 s (VERIFIED, PATCH LOCKED)")
 def stamp(rng, k):
     t = tt(ns(0.8))

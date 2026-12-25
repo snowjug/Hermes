@@ -1,0 +1,1 @@
+moving_number: an LED-dot countdown from 00:00:05 while a roof strip fills LED by LED, then fireworks (typed headline "COUNTING DOWN TO 2027")

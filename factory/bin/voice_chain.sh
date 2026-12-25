@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# voice_chain.sh <episode>...: Kokoro TTS (checked by Whisper) -> forced alignment -> audio data. audio_vo.py masters the voice first
+# voice_chain.sh <episode>...: TTS per episode.json voice.engine (Chatterbox, Ming or Kokoro; checked by Whisper) -> forced alignment -> audio data. audio_vo.py masters the voice first
 # (episode.json "voice": {"master": ...}, on by default; analysis/master_vo.py), so the finished voiceover.wav/.mp3 are the mastered voice.
 # One voice job at a time machine-wide: every episode runs under ~/hermes-run/.tts.lock (flock), nice 10, cores 0..nproc-2 ($TTS_CORES).
 # Wrapping this script in `flock ~/hermes-run/.tts.lock ...` is harmless: a lock this shell already holds is not taken again.

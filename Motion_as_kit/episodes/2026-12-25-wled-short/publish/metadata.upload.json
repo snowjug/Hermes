@@ -1,0 +1,16 @@
+{
+  "title": "WLED: Make Your LED Strip Count Down to New Year (Free)",
+  "description": "WLED New Year countdown on an LED strip: free, open-source ESP32 firmware that counts down to midnight.\nSet a countdown goal and a Countdown-Over preset, and your LED strip changes to it at zero.\n\nFull breakdown: https://youtu.be/zNh9iAyBkls\n\nFor a different colour on every LED you need an addressable strip (for example WS2812B); ordinary fairy lights are not addressable. You also need an ESP32 board and a power supply sized for the strip. Flash at install.wled.me from desktop Chrome, Edge, Opera or Firefox 151+.\nAfter flashing, join the WLED-AP Wi-Fi (password wled1234), open wled.me, connect it to your home Wi-Fi (the countdown needs internet time) and change the AP password.\nCountdown (Config, Time & Macros): turn on NTP time (off by default), pick your time zone, set the Countdown Goal and a Countdown-Over preset. To watch it count on the strip, turn on the Analog Clock overlay and Countdown Mode, set First/Last LED, and give the first selected segment a visible Bg colour on the Colors tab.\nEUPL-1.2 licence, over 19,000 GitHub stars as of 25 Dec 2026. v16.1.0 (25 Dec 2026) has security fixes: update if you run WLED.\nThe catch: on a 5 V strip each LED draws about 55 mA at full white, so use a separate supply and set the brightness limiter.\nFuse the supply's positive wire; the official wiring guide also recommends a data level shifter. Prone to photosensitive epilepsy? The project recommends not using WLED.\n\nSource: https://github.com/wled/WLED\nWebsite: https://kno.wled.ge\nWLED was originally created by Aircoookie and is maintained by a community under the stewardship of the Open Home Foundation.\nAI voice (Kokoro), AI music. Animated in code; the lights and screens are illustrations, not the project's footage. Not affiliated with WLED.\n\n#WLED #NewYear #ESP32 #Shorts",
+  "tags": [
+    "wled",
+    "wled countdown",
+    "wled tutorial",
+    "wled esp32",
+    "led strip countdown",
+    "addressable led strip",
+    "esp32 led",
+    "ws2812b",
+    "new year countdown lights",
+    "wled new year"
+  ]
+}

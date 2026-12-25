@@ -24,8 +24,9 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
   `~/hermes-run/bin/daily_supervisor.py` by cron, tmux `hermes`.
 - Research: `~/research` (tmux `research`; brief, PLAYBOOK.md, REPORT.md). Make sure it is refreshed every 2 days.
 - Long-form epics: `~/epics` (tmux `epics`; FIX-BRIEF.md). Ep 1 v2 (exuISt3g8W8) is live; v3 (burned-in Hinglish
-  captions, better voice, research applied) premieres Sun 27 Dec 09:00, then v2 goes Private unless the owner says
-  otherwise. Teaser Shorts come from v3. Check STATUS.md and unblock.
+  captions, better voice, research applied) is public 27 Dec 19:00, then v2 goes Private unless the owner says
+  otherwise. Teaser Shorts come from v3. Owner's cadence: one new episode EVERY 2 DAYS at 19:00 IST (29 Dec Ep 2, 31 Dec
+  Ep 3, 2 Jan Ep 4, ...), never weekly. Keep the next episode built a day ahead. Check STATUS.md and unblock.
 - Instagram: tmux `instagram`, factory/IG-STATUS.md (never read its browser profile). Voice: tmux `voice2`.
 - Publisher: `~/publish/publish.py` (cron and after your shift), result in `~/publish/LAST.md`.
 - Your cron lines are in `~/foreman/crontab.current` (a copy made before the shift).

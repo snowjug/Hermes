@@ -1,0 +1,67 @@
+{
+ "format": "walkthrough",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.1,
+   "text": "MIDNIGHT COUNTDOWN: a window framed by a lit LED strip, its dot-matrix clock rolls 00:10 to 00:00"
+  },
+  "proof": {
+   "at": 6.4,
+   "licence": "EUPL-1.2",
+   "stars": "19k"
+  },
+  "intuition": {
+   "at": 12.4,
+   "what": "a data line lights ten addressable LEDs one by one, each in its own colour"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What would yours do at midnight?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-25T18:17:12Z",
+   "file": "out/final.mp4",
+   "size_bytes": 23021695,
+   "duration_s": 32.02,
+   "cuts": 16,
+   "cut_times": [
+    2.75,
+    5.7,
+    7.45,
+    9.15,
+    9.5,
+    12.15,
+    14.6,
+    16.15,
+    18.15,
+    18.85,
+    21.4,
+    23.25,
+    25.65,
+    26.75,
+    28.55,
+    31.6
+   ],
+   "max_gap_s": 2.7,
+   "longest_gap": [
+    28.75,
+    31.45
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

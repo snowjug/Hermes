@@ -10,6 +10,11 @@ episode.json "voice": {"engine": "kokoro", "voice": "am_michael", "speed": 1.08,
 Models: analysis/models/kokoro-v1.0.onnx and voices-v1.0.bin (or the folder in $KOKORO_DIR), from
 github.com/thewh1teagle/kokoro-onnx (release model-files-v1.0).
 
+"engine": "chatterbox" reads with Chatterbox's default voice (Resemble AI, MIT), the house voice of new Tool Man episodes
+since 25 Dec (owner; the October openGym and text-to-cad videos): "exaggeration" 0.65, "cfg" 0.4, "temperature" 0.8 are
+the defaults, one voice only. It runs in its own env through chatterbox_worker.py, slow on the CPU: about 30 times real
+time on a busy VM, so about an hour for a video and its Short; start the voice step early.
+
 "engine": "ming" reads with Ming-3.0-tts 0.5B instead (inclusionAI, MIT; rated well above Kokoro by blind listeners):
 "voice" is US_Emma, UK_George or UK_Charlotte, "speed" stretches the read, a take whisper mishears is made again with
 another seed. It runs in its own env through ming_worker.py and is slower: about 10 to 15 minutes for a video and Short.
@@ -295,28 +300,53 @@ def stretch(a: np.ndarray, sr: int, tempo: float) -> np.ndarray:
 
 class Ming:
     """The Ming engine in its own env (ming_worker.py), started at the first take."""
+    name, env_dir, home, worker, env_threads = "Ming", "MING_DIR", "ming", "ming_worker.py", "MING_THREADS"
 
     def __init__(self, voice, threads=None):
         if voice not in MING_VOICES:
             raise SystemExit(f"unknown Ming voice {voice!r}: one of {', '.join(MING_VOICES)}")
         self.voice, self.threads, self.proc = voice, threads, None
+        self.key, self.label = f"ming:{voice}", f"Ming {voice}"
+
+    def seed(self, li: int, si: int, k: int) -> int:
+        return k + 1
+
+    def request(self) -> dict:
+        return {"voice": self.voice}
 
     def say(self, text: str, seed: int, tmp: Path) -> np.ndarray:
         """One take of `text` at SR."""
         if self.proc is None:
-            home = Path(os.environ.get("MING_DIR", Path.home() / "hermes-run" / "ming"))
-            env = dict(os.environ, MING_THREADS=str(self.threads or os.environ.get("MING_THREADS", 6)))
-            self.proc = subprocess.Popen([str(home / "venv" / "bin" / "python"), str(Path(__file__).with_name("ming_worker.py"))],
+            home = Path(os.environ.get(self.env_dir, Path.home() / "hermes-run" / self.home))
+            env = dict(os.environ, **{self.env_threads: str(self.threads or os.environ.get(self.env_threads, 6))})
+            self.proc = subprocess.Popen([str(home / "venv" / "bin" / "python"), str(Path(__file__).with_name(self.worker))],
                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
-        self.proc.stdin.write(json.dumps({"text": text, "voice": self.voice, "seed": seed, "out": str(tmp)}) + "\n")
+        self.proc.stdin.write(json.dumps({"text": text, **self.request(), "seed": seed, "out": str(tmp)}) + "\n")
         self.proc.stdin.flush()
         reply = self.proc.stdout.readline()
-        r = json.loads(reply) if reply else {"ok": False, "error": "ming_worker.py stopped"}
+        r = json.loads(reply) if reply else {"ok": False, "error": f"{self.worker} stopped"}
         if not r["ok"]:
-            raise SystemExit(f'Ming failed ({r["error"]}); "voice": {{"engine": "kokoro", ...}} reads with Kokoro instead')
+            raise SystemExit(f'{self.name} failed ({r["error"]}); "voice": {{"engine": "kokoro", ...}} reads with Kokoro instead')
         a, sr = sf.read(str(tmp), dtype="float32")
         tmp.unlink()
         return resample_poly(a.reshape(-1), SR, sr).astype(np.float32)
+
+
+class Chatterbox(Ming):
+    """Chatterbox with its default voice (chatterbox_worker.py): the house voice, the one of the October openGym and text-to-cad videos."""
+    name, env_dir, home, worker, env_threads = "Chatterbox", "CHATTERBOX_DIR", "chatterbox", "chatterbox_worker.py", "CHATTERBOX_THREADS"
+
+    def __init__(self, cfg: dict, threads=None):
+        self.params = {k: float(cfg.get(k, d)) for k, d in (("exaggeration", 0.65), ("cfg", 0.4), ("temperature", 0.8))}
+        self.threads, self.proc = threads, None
+        self.key = "chatterbox:" + ":".join(f"{v:g}" for v in self.params.values())
+        self.label = "Chatterbox default voice (exaggeration {exaggeration:g}, cfg {cfg:g})".format(**self.params)
+
+    def seed(self, li: int, si: int, k: int) -> int:
+        return 1000 * (li + 1) + 10 * si + k  # a seed per sentence, as the October videos
+
+    def request(self) -> dict:
+        return self.params
 
 
 def audition(kokoro, wm, voice, lang: str, speed: float, text=TEST) -> dict:
@@ -530,9 +560,10 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     only = {int(x) for x in args.only.split(",") if x.strip()}
     threads = V.get("threads")
-    ming = Ming(V.get("voice", "US_Emma"), threads) if V.get("engine") == "ming" else None
-    if ming:
-        kokoro, voice, vkey, label, lang = None, None, f"ming:{ming.voice}", f"Ming {ming.voice}", "en"
+    engine = V.get("engine", "kokoro")
+    own = Ming(V.get("voice", "US_Emma"), threads) if engine == "ming" else Chatterbox(V, threads) if engine == "chatterbox" else None
+    if own:
+        kokoro, voice, vkey, label, lang = None, None, own.key, own.label, "en"
     else:
         kokoro = load_kokoro(threads)
         voice, vkey, label, lang = resolve_voice(kokoro, V)
@@ -558,9 +589,9 @@ def main() -> int:
             best = None
             for k in range(args.tries):
                 t0 = time.time()
-                if ming:
+                if own:
                     sp, sr = sp0, SR
-                    samples = ming.say(text, seed=k + 1, tmp=f.with_name(f.stem + "_raw.wav"))
+                    samples = own.say(text, seed=own.seed(li, si, k), tmp=f.with_name(f.stem + "_raw.wav"))
                     if abs(sp - 1.0) > 0.005:
                         samples = stretch(samples, sr, sp)
                 else:

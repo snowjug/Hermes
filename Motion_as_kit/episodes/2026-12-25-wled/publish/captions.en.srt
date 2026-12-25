@@ -1,0 +1,183 @@
+1
+00:00:00,340 --> 00:00:01,580
+Five, four, three:
+
+2
+00:00:01,600 --> 00:00:03,240
+your lights count down to New Year by
+
+3
+00:00:03,260 --> 00:00:05,690
+themselves, then switch to fireworks.
+
+4
+00:00:06,040 --> 00:00:07,490
+This is WLED:
+
+5
+00:00:07,550 --> 00:00:09,770
+free, open-source firmware for a tiny
+
+6
+00:00:09,790 --> 00:00:13,380
+ESP32 board. It runs addressable strips,
+
+7
+00:00:13,440 --> 00:00:15,740
+where every LED gets its own color.
+
+8
+00:00:15,960 --> 00:00:18,500
+It has over 200 effects and more than 50
+
+9
+00:00:18,520 --> 00:00:19,590
+color palettes.
+
+10
+00:00:19,760 --> 00:00:21,210
+Setup is three steps.
+
+11
+00:00:21,230 --> 00:00:22,430
+One: wire it up:
+
+12
+00:00:22,590 --> 00:00:23,810
+data from the board,
+
+13
+00:00:23,830 --> 00:00:25,120
+power from a supply,
+
+14
+00:00:25,200 --> 00:00:26,570
+and connect the grounds.
+
+15
+00:00:26,750 --> 00:00:29,110
+Two: flash it from your computer's browser
+
+16
+00:00:29,170 --> 00:00:32,930
+at install.wled.me. Thirty orange LEDs
+
+17
+00:00:32,950 --> 00:00:33,790
+mean it worked.
+
+18
+00:00:34,150 --> 00:00:35,610
+Three: join its WiFi,
+
+19
+00:00:35,720 --> 00:00:39,030
+open wled.me, and add your home network.
+
+20
+00:00:39,320 --> 00:00:41,280
+Now any browser on your network is the
+
+21
+00:00:41,300 --> 00:00:43,180
+remote: color, effect, speed,
+
+22
+00:00:43,200 --> 00:00:43,700
+intensity.
+
+23
+00:00:43,720 --> 00:00:45,830
+Split a strip into segments:
+
+24
+00:00:46,000 --> 00:00:47,040
+fire on the roof,
+
+25
+00:00:47,210 --> 00:00:48,930
+an aurora in the windows.
+
+26
+00:00:48,950 --> 00:00:50,310
+Save it as a preset.
+
+27
+00:00:50,490 --> 00:00:52,500
+For midnight, turn on the clock overlay
+
+28
+00:00:52,520 --> 00:00:54,800
+and countdown mode, set the goal to New
+
+29
+00:00:54,820 --> 00:00:56,940
+Year, and pick a fireworks preset to
+
+30
+00:00:56,960 --> 00:00:57,570
+follow.
+
+31
+00:00:57,820 --> 00:00:59,160
+The strip counts down.
+
+32
+00:00:59,980 --> 00:01:00,660
+And at zero:
+
+33
+00:01:00,680 --> 00:01:02,900
+your fireworks, all on their own.
+
+34
+00:01:03,640 --> 00:01:04,970
+The catch is power.
+
+35
+00:01:05,000 --> 00:01:07,050
+On a five-volt strip at full white,
+
+36
+00:01:07,310 --> 00:01:10,160
+count about 55 milliamps per LED,
+
+37
+00:01:10,260 --> 00:01:13,660
+so 100 LEDs can pull five and a half amps.
+
+38
+00:01:13,840 --> 00:01:15,540
+Use a proper power supply,
+
+39
+00:01:15,610 --> 00:01:17,940
+thick enough wire, and set the brightness
+
+40
+00:01:17,960 --> 00:01:18,540
+limiter.
+
+41
+00:01:19,040 --> 00:01:20,760
+Already running WLED?
+
+42
+00:01:20,870 --> 00:01:24,190
+Update to 16.1, out on Christmas Day:
+
+43
+00:01:24,230 --> 00:01:26,690
+it stops malicious websites from quietly
+
+44
+00:01:26,710 --> 00:01:27,870
+changing your settings.
+
+45
+00:01:28,100 --> 00:01:29,720
+What would yours do at midnight?
+
+46
+00:01:29,860 --> 00:01:32,040
+Subscribe for a new tool every day.

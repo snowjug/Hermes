@@ -1,0 +1,10 @@
+What would your lights do at midnight?
+
+WLED countdown, from its docs: connect the board to your home Wi-Fi (it needs internet time), then save your fireworks look as a preset. In Config, Time & Macros: tick Get time from NTP server and set your time zone, tick Analog Clock overlay, set First and Last LED to your strip (the default covers only the first 30), tick Countdown Mode, set the Countdown Goal, and enter the preset's ID as Countdown-Over Preset. The countdown draws in the Bg (second) colour of the first selected segment, set on the Colors tab; it is black by default, so pick one you can see. Keep the running preset dim so the countdown stands out. Colours are not kept after a power cut: save them in a preset and set it as "Apply preset at boot" (LED settings).
+
+Already running WLED? 16.1.0 (released 25 Dec 2026) includes security fixes, so update.
+
+Power first: about 55 mA per LED at full white (typical 5 V WS281x), so 100 LEDs is about 5.5 A. Set the brightness limiter, and fuse the supply lead (the official wiring diagram says fuses are not optional; it also highly recommends a level shifter).
+
+Docs: https://kno.wled.ge
+Source: https://github.com/wled/WLED

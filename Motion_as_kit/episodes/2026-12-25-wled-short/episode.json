@@ -1,0 +1,36 @@
+{
+  "fmt": "short",
+  "theme": "marquee",
+  "title": "WLED: Lights That Count Down to Midnight (Free)",
+  "voice": {
+    "engine": "kokoro",
+    "voice": "af_heart",
+    "speed": 1.08,
+    "lead": 0.12,
+    "line_gap": 0.2,
+    "sentence_gap": 0.16,
+    "tail": 1.75,
+    "master": {"ceiling_dbtp": -8.5},
+    "snap": {"mode": "beat", "min_gap": 0.14, "max_gap": 0.6, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "lofi-warm",
+    "bpm": 90.91,
+    "key": "G major",
+    "seed": 25121,
+    "voice_dip": 1.0,
+    "downbeat_offset": 0.12,
+    "tail": 0.5,
+    "file": "music_raw.wav",
+    "db": -12,
+    "fade_in": 0.01,
+    "fade_out": 0.25,
+    "form": [
+      {"name": "hook", "kind": "drop", "bars": 2, "intensity": 0.85},
+      {"name": "verse", "kind": "drop", "bars": 4, "intensity": 0.7},
+      {"name": "catch", "kind": "drop", "bars": 3, "intensity": 0.55},
+      {"name": "rise", "kind": "build", "bars": 1, "intensity": 0.75},
+      {"name": "drop", "bars": "rest", "intensity": 1.0}
+    ]
+  }
+}

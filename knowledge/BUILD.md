@@ -119,9 +119,10 @@ What we learned about running them:
 Facts first (a table of claims with primary sources), then script, voice, pictures, sound, render, checks, critics,
 upload, read-back.
 
-**Voice.** Tool Man uses Kokoro-82M on the CPU; faster-whisper listens to every take and compares it with the script,
-and a bake-off picks the voice for each piece by numbers. Legacy Storia tried two voices in two days
-(`legacystoria/voice-lab/FINDINGS.md`):
+**Voice.** Everything runs on the CPU, and faster-whisper listens to every take and compares it with the script. Tool
+Man started with Kokoro-82M and a per-piece bake-off by numbers. From the evening of 25 December new episodes use
+Chatterbox (MIT licence, its default voice), chosen by ear by the channel's owner, with Kokoro still the fallback; no
+viewer data yet. Legacy Storia's history (`legacystoria/voice-lab/FINDINGS.md`):
 
 - ZONOS3-Mini (23 Dec) moved far more between lines than the first voice (pitch spread 0.23 to 2.7 semitones), but its
   slow takes, stretched to 1.23x, left gaps between words that a listener called choppy.
@@ -132,6 +133,14 @@ and a bake-off picks the voice for each piece by numbers. Legacy Storia tried tw
 A flow gate now counts gaps inside phrases: narration fails above 1.0 per 10 s or two in one line (human narrators
 measured 0.0-0.3, the choppy Short on air 1.8). Whisper checks every line for lost words. Good human Hindi storytellers
 talk at 2.5-2.8 words a second and hardly pause; the scripts now do the same.
+
+A listener still found the long episode's voices synthetic: pitch and formant shifting to make characters (a god 4
+semitones down, boys made from a woman's voice) is what gave it away. The next round (25-26 December, in progress)
+clones characters from openly licensed recordings that voice artists made for speech synthesis (IIT Madras Indic TTS
+and IISc SYSPIN, both CC BY 4.0, credited in the description), with no pitch shifting, and compares Maya 2 with
+Chatterbox Multilingual's Hindi model. Plan the disk for voice models: the two Chatterbox downloads and their Python
+environment took about 8 GB in an afternoon, and one worker runs from another voice's environment, so check what is in
+use before deleting a model folder.
 
 **Long-form (16:9).** One folder per episode: a JSON script (scenes, spoken lines with speaker, delivery and pause,
 chapters) checked against the source text, narration through the same voice kit (Sanskrit verses are recorded four times
@@ -152,6 +161,12 @@ Short has to open on the question or the twist. Two of our first three cuts open
 and were cut again before upload. The renderer now writes each file under another name and renames it when it is
 complete, so a waiting upload loop cannot pick up half a video.
 
+**Cadence.** Since 25 December one episode goes out every 2 days at 19:00 IST (never weekly), the next one is kept built
+a day ahead, and each is uploaded the evening before. Its three Shorts follow on the two days after it is public. The
+subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
+into the picture, on their own band below the painting so that they never cover a face. An end screen (subscribe and the
+series playlist) is added in Studio.
+
 **Pictures.** Tool Man scenes are TypeScript functions of time (Canvas2D and three.js), rendered frame by frame in
 headless Chrome with motion blur and joined with ffmpeg. One render runs at a time through `factory/bin/rq`, which has
 priorities and can resume. Legacy scenes are JavaScript canvas drawings on a shared kit, 1080x1920, at most 4 render
@@ -167,6 +182,9 @@ Target loudness is -14 LUFS with true peak at or below -1 dB.
 
 - File and text: size, resolution, duration, title rules (tool name in the first 4 words, no "POV:", 70 characters),
   description under 4,900 bytes, chapters, tags, AI disclosure, source links.
+- Legacy titles and descriptions must be readable without the local script: the uploader refuses Devanagari before the
+  first `|` of a title and on a description's first line. Titles drop series numbers ("#3"), because standalone surprising
+  facts did far better than numbered serials on the niche's leading channel (public counts, a hint only).
 - Sound: loudness, true peak, no long silence, Whisper match of 95 % or more, effect density and level.
 - Picture: no black or frozen stretches; Shorts must move in the first 2 s and change at least every 3.5 s.
 - Legacy check file: length, words per second, caption placement (never over a face), music level under speech.
@@ -214,7 +232,10 @@ and raises a flag.
 - **Legacy Storia:** a daily 10:00 review records stayed-to-watch, views and traffic in `reviews/`, and writes
   `LEARNINGS.md`, which every builder reads.
 - **Research:** an agent studies winning videos in both niches from public page data and preview images, writes a niche
-  playbook, and leaves a refresh script that the daily review runs every second day.
+  playbook, and leaves a refresh script that the daily review runs every second day. A second pass on 25 December studied
+  who watches and why the strongest channel in the story niche wins (`knowledge/research/AUDIENCE.md`): one surprising
+  concrete fact per title, standalone Shorts over numbered serials, one look of its own, and a voice that is not flat
+  (it need not be human). Keep your own Studio audience numbers out of anything public.
 - **Trends and demand:** Hacker News, GitHub trending and lobste.rs; vidIQ lookups within a small budget.
 - **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, tries to
   turn one finding into a change, and publishes. Its brief is in `autonomy/`.
@@ -244,11 +265,12 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 10. Only then add the cron line for the supervisor (every 10 minutes and at reboot); it adds the upload lines itself.
 11. Add the learning loop, then the foreman and the publisher.
 
-## 13. What it costs (18-24 December 2026)
+## 13. What it costs (18-25 December 2026)
 
 | Item | Measured |
 |---|---|
-| Copilot AI credits, total | about 397,000: Tool Man 353,000 (of which the long-running producer session 134,000), Legacy Storia 42,000, research and study 2,000 |
+| Copilot AI credits, total for these factories | about 458,000: Tool Man 386,000 (of which the long-running producer session about 136,000), Legacy Storia 56,000, long-form 12,000, research, study and foreman 5,000 |
+| A normal day once built (24 and 25 December) | 31,000-37,000 credits for both channels, of which Tool Man 17,000-20,000, Legacy Storia 6,000-9,000, long-form 3,000-8,000, research and foreman 1,000-2,000 |
 | One Tool Man pair | 21,000-29,000 credits and 7-27 h elapsed (19-21 Dec); 4,000-9,000 and 4-14 h (22-24 Dec) |
 | One Legacy Storia Short | about 1,000-4,000 credits, 1-11 h elapsed |
 | One 9-minute long-form episode (the first) | about 3,400 credits by that agent's own counter, about 6 h from the reference study to a scheduled upload |
@@ -305,6 +327,7 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 | An urgent long piece needs an upload slot | A hold file that makes other uploads wait, with a release file and a time it lapses |
 | Video downloads refused | Page data and preview images; do not work around the block |
 | Daily upload limit | Queue for the next window, most important first (a retry script in its own tmux session); retitle in Studio instead of re-uploading |
+| A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded |
+| Disk short | Delete only files that can be rebuilt, for pieces already public: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short and costs one command to remake. Package caches next. Renders, voice takes and models in use stay |

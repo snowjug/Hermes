@@ -1,0 +1,541 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Your LED strip can count down to midnight.",
+   "start": 0.12,
+   "end": 2.99,
+   "words": [
+    {
+     "w": "Your",
+     "start": 0.12,
+     "end": 0.26
+    },
+    {
+     "w": "LED",
+     "start": 0.42,
+     "end": 0.76
+    },
+    {
+     "w": "strip",
+     "start": 0.76,
+     "end": 0.99
+    },
+    {
+     "w": "can",
+     "start": 1.18,
+     "end": 1.38
+    },
+    {
+     "w": "count",
+     "start": 1.38,
+     "end": 1.64
+    },
+    {
+     "w": "down",
+     "start": 1.64,
+     "end": 1.84
+    },
+    {
+     "w": "to",
+     "start": 1.84,
+     "end": 1.96
+    },
+    {
+     "w": "midnight.",
+     "start": 1.96,
+     "end": 2.99
+    }
+   ]
+  },
+  {
+   "text": "Put WLED on a small ESP32 board. It's free and open source.",
+   "start": 2.99,
+   "end": 7.22,
+   "words": [
+    {
+     "w": "Put",
+     "start": 2.99,
+     "end": 3.32
+    },
+    {
+     "w": "WLED",
+     "start": 3.32,
+     "end": 3.62,
+     "syl": [
+      [
+       3.32,
+       3.4
+      ],
+      [
+       3.4,
+       3.62
+      ]
+     ]
+    },
+    {
+     "w": "on",
+     "start": 3.62,
+     "end": 3.72
+    },
+    {
+     "w": "a",
+     "start": 3.72,
+     "end": 3.82
+    },
+    {
+     "w": "small",
+     "start": 3.82,
+     "end": 4.28
+    },
+    {
+     "w": "ESP32",
+     "start": 4.28,
+     "end": 5.34,
+     "syl": [
+      [
+       4.28,
+       4.46
+      ],
+      [
+       4.46,
+       4.7
+      ],
+      [
+       4.7,
+       4.92
+      ],
+      [
+       4.92,
+       5.18
+      ],
+      [
+       5.18,
+       5.34
+      ]
+     ]
+    },
+    {
+     "w": "board.",
+     "start": 5.34,
+     "end": 5.58
+    },
+    {
+     "w": "It's",
+     "start": 5.9,
+     "end": 6.1
+    },
+    {
+     "w": "free",
+     "start": 6.1,
+     "end": 6.38
+    },
+    {
+     "w": "and",
+     "start": 6.38,
+     "end": 6.54
+    },
+    {
+     "w": "open",
+     "start": 6.54,
+     "end": 6.8
+    },
+    {
+     "w": "source.",
+     "start": 6.8,
+     "end": 7.22
+    }
+   ]
+  },
+  {
+   "text": "Wire power, data and ground, then flash it from your computer's browser.",
+   "start": 7.45,
+   "end": 11.34,
+   "words": [
+    {
+     "w": "Wire",
+     "start": 7.45,
+     "end": 7.76
+    },
+    {
+     "w": "power,",
+     "start": 7.76,
+     "end": 8.09
+    },
+    {
+     "w": "data",
+     "start": 8.22,
+     "end": 8.5
+    },
+    {
+     "w": "and",
+     "start": 8.5,
+     "end": 8.64
+    },
+    {
+     "w": "ground,",
+     "start": 8.64,
+     "end": 8.97
+    },
+    {
+     "w": "then",
+     "start": 9.3,
+     "end": 9.56
+    },
+    {
+     "w": "flash",
+     "start": 9.56,
+     "end": 9.96
+    },
+    {
+     "w": "it",
+     "start": 9.96,
+     "end": 10.1
+    },
+    {
+     "w": "from",
+     "start": 10.1,
+     "end": 10.24
+    },
+    {
+     "w": "your",
+     "start": 10.24,
+     "end": 10.37
+    },
+    {
+     "w": "computer's",
+     "start": 10.37,
+     "end": 10.86
+    },
+    {
+     "w": "browser.",
+     "start": 10.86,
+     "end": 11.34
+    }
+   ]
+  },
+  {
+   "text": "Each addressable LED gets its own color, with over 200 effects.",
+   "start": 12.12,
+   "end": 15.94,
+   "words": [
+    {
+     "w": "Each",
+     "start": 12.12,
+     "end": 12.36
+    },
+    {
+     "w": "addressable",
+     "start": 12.36,
+     "end": 12.86
+    },
+    {
+     "w": "LED",
+     "start": 13.1,
+     "end": 13.5
+    },
+    {
+     "w": "gets",
+     "start": 13.5,
+     "end": 13.74
+    },
+    {
+     "w": "its",
+     "start": 13.74,
+     "end": 13.88
+    },
+    {
+     "w": "own",
+     "start": 13.88,
+     "end": 14.06
+    },
+    {
+     "w": "color,",
+     "start": 14.06,
+     "end": 14.32
+    },
+    {
+     "w": "with",
+     "start": 14.68,
+     "end": 14.84
+    },
+    {
+     "w": "over",
+     "start": 14.84,
+     "end": 15.03
+    },
+    {
+     "w": "200",
+     "start": 15.03,
+     "end": 15.52,
+     "syl": [
+      [
+       15.03,
+       15.26
+      ],
+      [
+       15.26,
+       15.52
+      ]
+     ]
+    },
+    {
+     "w": "effects.",
+     "start": 15.52,
+     "end": 15.94
+    }
+   ]
+  },
+  {
+   "text": "The catch: on a 5-volt strip, full white takes about 55 milliamps per LED, so size your power supply.",
+   "start": 16.12,
+   "end": 22.78,
+   "words": [
+    {
+     "w": "The",
+     "start": 16.12,
+     "end": 16.2
+    },
+    {
+     "w": "catch:",
+     "start": 16.2,
+     "end": 16.61
+    },
+    {
+     "w": "on",
+     "start": 16.82,
+     "end": 16.94
+    },
+    {
+     "w": "a",
+     "start": 16.94,
+     "end": 17.04
+    },
+    {
+     "w": "5-volt",
+     "start": 17.04,
+     "end": 17.58,
+     "syl": [
+      [
+       17.04,
+       17.34
+      ],
+      [
+       17.34,
+       17.58
+      ]
+     ]
+    },
+    {
+     "w": "strip,",
+     "start": 17.58,
+     "end": 17.82
+    },
+    {
+     "w": "full",
+     "start": 18.22,
+     "end": 18.46
+    },
+    {
+     "w": "white",
+     "start": 18.46,
+     "end": 18.69
+    },
+    {
+     "w": "takes",
+     "start": 18.69,
+     "end": 18.94
+    },
+    {
+     "w": "about",
+     "start": 18.94,
+     "end": 19.18
+    },
+    {
+     "w": "55",
+     "start": 19.18,
+     "end": 19.8,
+     "syl": [
+      [
+       19.18,
+       19.5
+      ],
+      [
+       19.5,
+       19.8
+      ]
+     ]
+    },
+    {
+     "w": "milliamps",
+     "start": 19.8,
+     "end": 20.3
+    },
+    {
+     "w": "per",
+     "start": 20.3,
+     "end": 20.47
+    },
+    {
+     "w": "LED,",
+     "start": 20.64,
+     "end": 21.12
+    },
+    {
+     "w": "so",
+     "start": 21.39,
+     "end": 21.64
+    },
+    {
+     "w": "size",
+     "start": 21.64,
+     "end": 21.92
+    },
+    {
+     "w": "your",
+     "start": 21.92,
+     "end": 22.05
+    },
+    {
+     "w": "power",
+     "start": 22.05,
+     "end": 22.38
+    },
+    {
+     "w": "supply.",
+     "start": 22.38,
+     "end": 22.78
+    }
+   ]
+  },
+  {
+   "text": "Then set a countdown goal and a countdown preset, and at zero your lights change to it.",
+   "start": 23.44,
+   "end": 28.0,
+   "words": [
+    {
+     "w": "Then",
+     "start": 23.44,
+     "end": 23.64
+    },
+    {
+     "w": "set",
+     "start": 23.64,
+     "end": 23.8
+    },
+    {
+     "w": "a",
+     "start": 23.8,
+     "end": 23.85
+    },
+    {
+     "w": "countdown",
+     "start": 23.85,
+     "end": 24.36
+    },
+    {
+     "w": "goal",
+     "start": 24.36,
+     "end": 24.67
+    },
+    {
+     "w": "and",
+     "start": 24.91,
+     "end": 25.02
+    },
+    {
+     "w": "a",
+     "start": 25.02,
+     "end": 25.07
+    },
+    {
+     "w": "countdown",
+     "start": 25.07,
+     "end": 25.56
+    },
+    {
+     "w": "preset,",
+     "start": 25.56,
+     "end": 25.94
+    },
+    {
+     "w": "and",
+     "start": 26.26,
+     "end": 26.38
+    },
+    {
+     "w": "at",
+     "start": 26.38,
+     "end": 26.52
+    },
+    {
+     "w": "zero",
+     "start": 26.52,
+     "end": 26.92
+    },
+    {
+     "w": "your",
+     "start": 27.04,
+     "end": 27.22
+    },
+    {
+     "w": "lights",
+     "start": 27.22,
+     "end": 27.51
+    },
+    {
+     "w": "change",
+     "start": 27.51,
+     "end": 27.8
+    },
+    {
+     "w": "to",
+     "start": 27.8,
+     "end": 27.96
+    },
+    {
+     "w": "it.",
+     "start": 27.96,
+     "end": 28.0
+    }
+   ]
+  },
+  {
+   "text": "What would yours do at midnight?",
+   "start": 28.79,
+   "end": 30.04,
+   "words": [
+    {
+     "w": "What",
+     "start": 28.79,
+     "end": 28.94
+    },
+    {
+     "w": "would",
+     "start": 28.94,
+     "end": 29.08
+    },
+    {
+     "w": "yours",
+     "start": 29.08,
+     "end": 29.42
+    },
+    {
+     "w": "do",
+     "start": 29.42,
+     "end": 29.58
+    },
+    {
+     "w": "at",
+     "start": 29.58,
+     "end": 29.68
+    },
+    {
+     "w": "midnight?",
+     "start": 29.68,
+     "end": 30.04
+    }
+   ]
+  }
+ ]
+}

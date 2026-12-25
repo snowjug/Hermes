@@ -1,0 +1,21 @@
+{
+  "title": "WLED: Lights That Count Down to Midnight (Free)",
+  "notes": "Facts: daily/runs/r20261225-1400-1/FACTS.md, checked 25 Dec 2026, plus the video fact checker's v16.1.0 source corrections. L1 countdown (F20); L2 free open-source ESP32 firmware (F1, F2); L3 power/data/ground + desktop web installer (F14, F16); L4 addressable LEDs, 200+ effects (F1, F8); L5 catch: about 55 mA per LED at full white on 5 V WS281x, size the supply (F22-F24); L6 countdown goal + countdown-over preset (F20; NTP off by default); L7 question that loops back to L1.",
+  "lines": [
+    {"text": "Your LED strip can count down to midnight.", "say": ["Your LED strip can count down to midnight."], "closes": [], "opens": ["how"]},
+    {"text": "Put WLED on a small ESP32 board. It's free and open source.", "say": ["Put W led on a small E S P thirty-two board.", "It's free and open source."], "closes": ["how~"], "opens": ["flash"]},
+    {"text": "Wire power, data and ground, then flash it from your computer's browser.", "say": ["Wire power, data and ground,", "then flash it from your computer's browser."], "closes": ["flash"], "opens": ["what"]},
+    {"text": "Each addressable LED gets its own color, with over 200 effects.", "say": ["Each addressable LED gets its own color,", "with over two hundred effects."], "closes": ["what"], "opens": ["power"]},
+    {"text": "The catch: on a 5-volt strip, full white takes about 55 milliamps per LED, so size your power supply.", "say": ["The catch: on a five volt strip, full white takes about fifty-five milliamps per LED,", "so size your power supply."], "closes": ["power"], "opens": ["zero"]},
+    {"text": "Then set a countdown goal and a countdown preset, and at zero your lights change to it.", "say": ["Then set a countdown goal and a countdown preset,", "and at zero, your lights change to it."], "pause_after": 0.55, "closes": ["zero", "how"], "opens": []},
+    {"text": "What would yours do at midnight?", "say": ["What would yours do at midnight?"], "speed": 0.95, "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {
+    "WLED": ["W", "LED"],
+    "ESP32": ["E", "S", "P", "THIRTY", "TWO"],
+    "200": ["TWO", "HUNDRED"],
+    "5-volt": ["FIVE", "VOLT"],
+    "55": ["FIFTY", "FIVE"]
+  },
+  "fix": {"w lead": "w led", "double u led": "w led", "wled": "w led", "leds": "l e d s", "esp 32": "e s p thirty two", "esp32": "e s p thirty two", "milli amps": "milliamps", "mill amps": "milliamps", "millie amps": "milliamps", "colour": "color", "5 volt": "five volt", "5-volt": "five volt", "5v": "five volt"}
+}
