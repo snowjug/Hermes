@@ -202,7 +202,8 @@ def cmd_assemble(a) -> int:
                        ("voice>sfx", lambda d: (f"effects {d['median']:.1f} dB under the voice (median), {d['p10']:.1f} dB (10th percentile)" if d and d.get("median") is not None
                                                else "no effect audible under the voice" if d else "not measured")),
                        ("sfx_audible", lambda d: (f"{d['checked']} hits checked, {len(d['dead'])} silent, {len(d['quiet'])} quieter than {d['quiet_below_db']:g} dBFS"
-                                                  + ("" if not d["dead"] else ": " + ", ".join(f"{x['name']}@{x['t']:.2f}s {x['peak_db']:.0f} dBFS" for x in d["dead"][:6])) if d else "not measured"))):
+                                                  + ("" if not d["dead"] else ": " + ", ".join(f"{x['name']}@{x['t']:.2f}s {x['peak_db']:.0f} dBFS" for x in d["dead"][:6]))
+                                                  + ("" if not d.get("phone_fail") else "; bass-only opening/signature: " + ", ".join(f"{x['name']}@{x['t']:.2f}s" for x in d["phone_fail"][:4])) if d else "not measured"))):
         st = aj.get("checks", {}).get(gate) if audio_ran else None
         if st is None and audio_ran and gate not in ("sfx_audible", "voice>music"):
             print(f"  {gate:<14}NOT RUN  qa_audio.py of this kit version has no such check (RUNBOOK section 18)")

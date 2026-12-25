@@ -36,6 +36,16 @@ class TitleLintTests(unittest.TestCase):
     def fails(self, summary, prefix):
         return [f for f in summary["fails"] if f.startswith(prefix)]
 
+    def test_words_that_go_stale_are_warned_about(self):
+        ep = self.episode("Gizmo: A Free Tool, Live Today")
+        (ep / "publish/thumb_text.txt").write_text("TONIGHT ONLY\n")
+        _, s = self.lint(ep, "--name", "Gizmo")
+        (w,) = [w for w in s["warns"] if w.startswith("dated words")]
+        self.assertIn("'today' in the title", w)
+        self.assertIn("'tonight' in the thumbnail words", w)
+        _, s = self.lint(self.episode("Gizmo: A Free Tool", slug="2026-12-21-other"), "--name", "Gizmo")
+        self.assertEqual([w for w in s["warns"] if w.startswith("dated words")], [])
+
     def test_the_tool_name_must_be_within_the_first_four_words(self):
         r, s = self.lint(self.episode("DeskDive: The Free 17 MB AI Agent"), "--name", "DeskDive")
         self.assertEqual(self.fails(s, "title name"), [])

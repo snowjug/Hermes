@@ -11,6 +11,8 @@ Checks (limits are options):
   voice>music  RUNBOOK section 18, S9-S10: while the voice speaks the music stem is about 15 dB under the voice stem (median 13-17, at least 8 dB at the 10th
                percentile), in pauses about 9 dB (7-12) under the voice's typical level (analysis/music_policy.py); needs the stems sfx_mix.py writes to out/stems
                for a mix with a music bed (or --stems DIR), else SKIP
+  end card     the mix from 0.5 s after the last spoken word to 0.8 s before the end is at most 18 dB under the voice's typical level (a bed that collapsed there
+               passed the pause check, which leaves the last seconds out: MISTAKES M124); needs the stems and a music bed, and 0.6 s of end card, else SKIP
   voice>sfx    RUNBOOK section 18, S5: in the stretches where the voice speaks AND an effect is audible, the effect stem (out/stems/sfx_hits.wav, else the older
                sfx.wav with its beds) is at least 12 dB (median) and 6 dB (10th percentile) under the voice; needs the stems, else SKIP
   sfx_density  RUNBOOK section 18, S1-S3, measured on out/sfx_cues.json (the cues of the mix) with analysis/sfx_sparse.py: hits per minute (video <= 30, <= 45 in any 90 s;
@@ -35,6 +37,7 @@ import sfx_sparse  # noqa: E402  (RUNBOOK section 18: the sfx_density and voice>
 import music_policy  # noqa: E402  (RUNBOOK section 18: the voice>music check)
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
+END_MAX_DB = 18.0  # the end card is at most this far under the voice's typical level (recent approved pieces sit at 5-12 dB)
 # BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
 K1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585])
 K2 = ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
@@ -53,6 +56,19 @@ def probe(path: Path) -> dict:
 def decode(path: Path, ch: int, sr: int = SR) -> np.ndarray:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", str(ch), "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, ch).T.copy()  # (channels, samples)
+
+
+def end_card_db(voice: np.ndarray, mix: np.ndarray, sr: int = SR):
+    """(how many dB the mix sits under the voice's typical level between 0.5 s after the last word and 0.8 s before the end, that stretch's length), or None without 0.6 s of it"""
+    V = music_policy.window_db(voice, sr)
+    speak = music_policy.speaking(V)
+    if speak.sum() < 5:
+        return None
+    a = int(np.nonzero(speak)[0][-1] * (sr // 10) + 0.4 * sr) + sr // 2
+    b = mix.shape[-1] - int(0.8 * sr)
+    if b - a < int(0.6 * sr):
+        return None
+    return float(np.median(V[speak]) - np.median(music_policy.window_db(mix[..., a:b], sr))), (b - a) / sr
 
 
 # ---------------------------------------------------------------- BS.1770 / EBU R128
@@ -278,6 +294,12 @@ def main() -> int:
                   f"music is {music['median']:.1f} dB under the voice (median), {music['p10']:.1f} dB (10th percentile) over {music['windows']} speaking windows, {pause} "
                   f"(need {music_policy.SPEECH_MIN_DB:g}-{music_policy.SPEECH_MAX_DB:g} median, >= {music_policy.SPEECH_P10_DB:g} 10th percentile, "
                   f"{music_policy.PAUSE_MIN_DB:g}-{music_policy.PAUSE_MAX_DB:g} in pauses; analysis/sfx_mix.py levels and ducks it)")
+        tail = end_card_db(sv, x)
+        if tail is None:
+            check("end card", "SKIP", "no stretch of 0.6 s or more after the last word")
+        else:
+            check("end card", "PASS" if tail[0] <= END_MAX_DB else "FAIL", f"the {tail[1]:.1f} s after the last word sit {tail[0]:.1f} dB under the voice (at most {END_MAX_DB:g}: "
+                  "the music must carry the end card)")
     elif stems and (stems / "voice.wav").exists():
         check("voice>music", "SKIP", "no music stem: a voice-only mix")
     else:
@@ -331,10 +353,11 @@ def main() -> int:
     if not audible or "error" in audible:
         check("sfx_audible", "SKIP", "no audibility measured in out/sound_report.json" + (f" ({audible['error']})" if audible else " (a mix from before 22 Dec, or SFX_PROFILE=dense)"))
     else:
-        dead = audible.get("dead") or []
-        check("sfx_audible", "FAIL" if dead else "PASS",
+        dead, phone = audible.get("dead") or [], audible.get("phone_fail") or []
+        check("sfx_audible", "FAIL" if dead or phone else "PASS",
               f"{audible['checked']} hits checked, " + (f"{len(dead)} SILENT (peak below {audible['dead_below_db']:g} dBFS): " + ", ".join(f"{d['name']}@{d['t']:.2f}s {d['peak_db']:.0f} dBFS" for d in dead[:6])
                                                        + ": a length= cut before its energy? fix or delete it" if dead else "none silent")
+              + (f"; the opening or signature hit is bass only (a phone barely plays it): " + ", ".join(f"{d['name']}@{d['t']:.2f}s" for d in phone[:4]) + ": use a mid-range or composite sound" if phone else "")
               + f"; {len(audible.get('quiet') or [])} quieter than {audible['quiet_below_db']:g} dBFS (listed in sound_report.json)")
 
     if vdur is None:

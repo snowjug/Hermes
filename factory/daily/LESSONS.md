@@ -114,3 +114,15 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Breaking lane: run the critics on the RENDERED mp4 (RUNBOOK 15.5). The stills round missed a 4x-ghosted card slide and a 0.3 s chip that the motion critic found on the render.
 - Sub-only impacts pass sfx_audible but vanish on phones: give every reveal a mid-range sound (success_ding, ui_confirm, station_chime) and high-pass the bed around 120-150 Hz.
 - A dim half-resolution 3D scene behind 2D panels costs little render time and removes the flat slide-deck look the art critic flagged.
+- 2026-12-25 Immich: a short voice.tail drops the music's closing button under the last words, and sfx_mix keeps the bed ducked after them; run make_music --seconds duration+0.6, lift the bed after the last word (per-episode music_lift.py) and check the last 2 s by ear level.
+- 2026-12-25 Immich: low-bass reveal hits (impact_small, thunk_stamp, stamp) are inaudible on a phone though sfx_audible passes (full-band peak); use shutter, ui_confirm, ui_chime, level_up, power_down for reveals.
+- 2026-12-25 Immich: swarm or card moves render as stepped copies unless samples >= pixels per frame / 6 per window; inOutQuad instead of inOutCubic lowers the peak speed by a third; check 100 % crops of each fast window on the real render, and snap cuts and caption switches to half frames.
+- 2026-12-25 Immich: batch/benchmark/*/detail is empty, so art critics score vs_benchmark blind; render the benchmark episodes' stills (bin/stills.sh) into your review folder and name them in the critic prompt.
+- 2026-12-25 Immich: a flat 2D kinetic Short moves from depth 5-6 to 8 with real layers: a blurred far wall, near out-of-focus prints that swing past on card swaps, lit slab cards with a soft floor shadow, and a slow loop-safe camera sway.
+- Every question the title, thumbnail or first line asks must be answered on screen: note the second where the answer shows (a click-through critic found ours painted on a card that had already left the frame).
+- Headless Chrome can blank the whole canvas when a shadowed card is drawn inside a scaled rounded clip: paint the page to an off-screen canvas, then scale that image; sweep stills across every zoom window.
+- A switch or button SFX needs a click layer: vcr_clunk alone is mostly below 150 Hz and vanishes on phones; mix it with ui_toggle_on into an episode switch_snap take.
+- Never write TODAY or LIVE on screen for a date-bound joke: the Short stays up; write EVERY 25 DEC (UTC).
+- Seamless Short loop: generate the bed longer than the piece, cut at the loop length and crossfade the overflow onto the head, so no closing stab or gap announces the end.
+- Measure every payoff before the first render: seconds it is sharp, complete and fully on screen (ours: rules lit 0.6 s, before/after 0.75 s; both cost a second full re-render).
+- A Studio upload can fail once on open-studio (input[type=file] timeout): keep the job, run ytauto upload <job> again (or let the next tick do it), never add a second job.

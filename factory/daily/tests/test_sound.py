@@ -674,6 +674,33 @@ class MixEndToEndTests(unittest.TestCase):
         self.assertEqual(rows["sfx_audible"], "PASS", out)
         self.assertEqual(rc, 0, out)
 
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_music_that_collapses_on_the_end_card_fails(self):
+        for name, stop, want in (("2026-12-22-endok-test-short", 12.0, "PASS"), ("2026-12-22-enddead-test-short", 9.8, "FAIL")):
+            ep = self.make_episode(name)
+            bed = np.random.default_rng(9).normal(0, 0.1, 12 * self.SR)
+            bed[int(stop * self.SR):] = 0
+            with wave.open(str(ep / "audio/bed.wav"), "wb") as f:
+                f.setnchannels(1); f.setsampwidth(2); f.setframerate(self.SR)
+                f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
+            (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav", "db": -6, "duck": 6}}), encoding="utf-8")
+            self.mix(ep)
+            _, rows, out = self.qa(ep)
+            self.assertEqual(rows.get("end card"), want, out)
+
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_a_bass_only_hook_hit_fails_the_audibility_gate(self):
+        # phones barely play impacts: the library's impact_* sounds have under 10 % of their energy above 315 Hz (MISTAKES M112, M125)
+        bad = self.make_episode("2026-12-22-phone-test-short", extra='cue(0.0, "impact_medium", -14)')
+        self.assertIn("PHONE impact_medium at 0.00s", self.mix_dry(bad))
+        self.mix(bad)
+        rc, rows, out = self.qa(bad)
+        self.assertEqual((rc, rows["sfx_audible"]), (1, "FAIL"), out)
+        ok = self.make_episode("2026-12-22-phoneok-test-short", extra='cue(0.0, "camera_shutter", -14)')
+        self.assertNotIn("PHONE", self.mix_dry(ok))
+        self.mix(ok)
+        self.assertEqual(json.loads((ok / "out/sound_report.json").read_text())["audibility"]["phone_fail"], [])
+
     @unittest.skipUnless(VENV_PY.exists(), "gate_report.py needs the venv-media packages")
     def test_gate_report_shows_both_gates_and_a_failed_one_fails_the_piece(self):
         ep = self.root / "episodes/2026-12-22-report-test-short"

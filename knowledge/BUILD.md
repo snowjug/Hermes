@@ -187,15 +187,16 @@ ask. They never push to git themselves, never touch other projects and never rea
 
 `yt-automation/` (`ytauto`) drives a real Chrome with a signed-in profile under a virtual screen. Jobs live in SQLite:
 it uploads early, uses Studio's Schedule option, never uploads the same job twice and stops if Google asks for a
-sign-in. Two channels share one browser profile, so there is one lock and a channel check before every write. An
-unverified channel accepts about 10 uploads in 24 h and re-uploads count. A title or description can be changed in
-Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A better version is uploaded and
-read back first, and only then is the old one set to Private.
+sign-in. Two channels share one browser profile, so there is one lock and a channel check before every write. A new
+channel without YouTube's "advanced features" accepts about 10 uploads a day and re-uploads count. A title or
+description can be changed in Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A
+better version is uploaded and read back first, and only then is the old one set to Private.
 
-In our logs the limit is a calendar day that resets at midnight Pacific time, not a rolling 24 hours: three days in a
-row it took 10 uploads and then refused, and it accepted new ones after the reset while the past 24 hours already held 10
-or more. We first read it as a rolling window, which gave retry times that were later than needed, so check your own log
-before planning round it. When a piece is ready and no place is free, a small script in its own tmux session
+Do not trust a guess about when the limit resets; we got it wrong twice. Our log is not a rolling 24 hours (14 uploads
+went through inside one 24-hour span), and it did not reset at midnight Pacific time either (refused 3 minutes after it,
+accepted 55 minutes later). Four days of logs fit 10 uploads in a 24-hour window that opens with its first upload, so
+each window opens a few minutes later than the one before; a midnight reset that arrives late would fit too. Let the
+uploader try both times. When a piece is ready and no place is free, a small script in its own tmux session
 publishes it: it retries every 15 minutes while the uploader reports the limit and stops on anything that needs a human.
 The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy, and the builder
 marks its work done so that its time box cannot fail a finished piece.
@@ -268,9 +269,10 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 
 ## 15. What failed or is not solved
 
-- **Retention is the main problem.** Legacy Shorts hold 54-66 % of viewers at the start ("stayed to watch"), Tool Man
-  Shorts 37-54 %, against a target of 70 %. In early curves viewers leave fastest between seconds 4 and 12, where hero
-  scripts turn to biography. A test of that is running.
+- **Retention is the main problem.** Legacy Storia Shorts hold 53-74 % of viewers ("stayed to watch": heroes 53-67 %,
+  folk tales 65-74 %, eight Shorts), Tool Man Shorts 37-54 %, against a target of 70 %. Curves fall fastest from second
+  4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free
+  second 4-12 is running.
 - The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band. The second
   sounded choppy (see section 7). Automatic naturalness scores passed a voice a human listener rejected: pick by ear.
 - A chapter list with one chapter under 10 s shows no chapters at all. A 6 s title chapter was caught before upload.
@@ -289,8 +291,8 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 ## 16. What still needs a human
 
 - Creating accounts and channels, the first sign-in, and any verification or captcha.
-- YouTube's one-time phone verification. Without it Legacy Storia cannot pin comments or link one Short to the next,
-  custom thumbnails are off and the daily upload limit stays low.
+- YouTube's channel verification. Phone verification turns on custom thumbnails; pinning comments and linking one Short
+  to the next need "advanced features" (ours is pending a video check), and until then the daily upload limit stays low.
 - Paying for Copilot; signing in `gh`; optional vidIQ and Instagram sign-ins.
 - Licence conditions that ask for an e-mail (for example a trademark notice).
 - Listening to the pieces, and policy choices: what not to cover, what may be public, what to spend.

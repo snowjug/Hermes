@@ -69,6 +69,10 @@
   rolling 24 h. studio.log: 10 uploads per Pacific day on 22, 23 and 24 Dec, refusals after the 10th; 24 Dec 14:28 and
   14:36 IST were accepted with 10+ uploads already in the past 24 h. publish.py's "run again after" still assumes rolling
   and can name a time after the real reset. Judge: a refused upload goes through at its first retry after 13:30 IST.
+- Judged (foreman, 25 Dec 18:30): FAILED as written. Refused at 13:33 IST, accepted at 14:28, then 6 more by 15:07. The
+  log also fits a 24 h window that opens with its first upload (14:16, 14:18, 14:23, 14:28 IST on 22-25 Dec), or a late
+  midnight reset. So plan on 10 per window and expect the next one about 24 h after this window's first upload, not at
+  13:30. publish.py already retries at whichever time comes first.
 
 ## Episode 05 (Manoj Pandey, builder, 22 Dec)
 - Quote hook from a diary entry in the MoD biography, words on frame 0; the SSB answer (badged "kaha jata hai") pays off at
@@ -274,6 +278,13 @@
 - Maya: "सूझी" is heard "सूजी", "लोक कथा" "लो कथा" ("ये लोक, कथा" is clean), "गिना" "किना". Numbers: the kit spells 95
   "पचानवे" (map "पंचानवे" in "numbers"). Critic found a third arm from a `behind` arm held outwards: keep it inside.
 - Daily limit again past the box: tmux `birbal03up` runs `factory/runs/birbal-03/upload_queue.sh`.
+
+## Topic demand (foreman, 25 Dec; research rule L6): Tukaram Omble moved to the front of the undated heroes
+- He is the next hero build, for 28 Dec 12:00 (public winners on him: 80M, 15.5M, 15M). Experiment 1 is judged on 05,
+  06, 07 and 12, so this does not mix with it; follow its rule in this build too.
+- Judge (daily review, 48 h after it is public): views against the median of the undated heroes 01-05 (about 900 on
+  25 Dec) and stayed to watch against their 59%. 1,800 views or more: search demand is worth ordering the queue by
+  (one Short, a hint). Under 900: leave the queue order alone.
 
 ## Review 25 Dec: eight public Shorts at 13-62 h
 - SUPPORTED (n=8): the opening is still the weak point: heroes stayed to watch 53-67% (mean 59%); stories 65-74%.

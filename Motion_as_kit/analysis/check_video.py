@@ -22,19 +22,22 @@ def probe(path):
 
 
 def washed_frames(path, fps):
-    """runs of 3 or more flat mid-grey frames: a post flash that ate the picture (MISTAKES M67). Black, a white flash and a dark sky are not mid-grey."""
+    """runs of flat frames that show no picture: 3 or more flat mid-grey ones (a post flash that ate the picture, MISTAKES M67; black, a white flash and a dark sky are not mid-grey),
+    or flat dark ones for 0.4 s or more (a ground drawn before its content, a canvas the renderer blanked: M121, M139; no approved final had one)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf", "scale=96:54", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
                          capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.uint8).reshape(-1, 96 * 54).astype(np.float32)
-    bad = (x.std(axis=1) < 6) & (x.mean(axis=1) > 45) & (x.mean(axis=1) < 210)
-    out, i, n = [], 0, len(bad)
-    while i < n:
-        j = i
-        while bad[i] and j + 1 < n and bad[j + 1]:
-            j += 1
-        if bad[i] and j - i + 1 >= 3 and i >= fps and j < n - fps:
-            out.append(f"t={i / fps:.2f}s: {j - i + 1} flat grey frames (a washed-out picture)")
-        i = j + 1
+    std, mean, n, out = x.std(axis=1), x.mean(axis=1), len(x), []
+    for bad, least, what in (((std < 6) & (mean > 45) & (mean < 210), 3, "flat grey frames (a washed-out picture)"),
+                             ((std < 4) & (mean <= 45), max(3, round(0.4 * fps)), "flat dark frames (an empty picture)")):
+        i = 0
+        while i < n:
+            j = i
+            while bad[i] and j + 1 < n and bad[j + 1]:
+                j += 1
+            if bad[i] and j - i + 1 >= least and i >= fps and j < n - fps:
+                out.append(f"t={i / fps:.2f}s: {j - i + 1} {what}")
+            i = j + 1
     return out
 
 

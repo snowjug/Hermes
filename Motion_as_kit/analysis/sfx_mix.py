@@ -125,6 +125,8 @@ def resample(x, rate):
 # ------------------------------------------------------------------ is every hit heard? (RUNBOOK section 18, S8; MISTAKES M30)
 DEAD_DB = -55.0   # a hit whose own peak is lower than this cannot be heard at any level a -14 LUFS mix is made for (a length= cut before the energy of a riser or a reverse whoosh)
 QUIET_DB = -45.0  # informational: a hit this quiet is only heard in a silent stretch
+PHONE_MIN = 0.10  # a hit with less than this share of its energy above 315 Hz is bass only: a phone speaker barely plays it (MISTAKES M112, M125)
+OPEN_S = 0.75  # the opening sound of a piece: the first hit in this time
 
 
 def cue_peak_db(c):
@@ -155,16 +157,30 @@ def cue_peak_db(c):
     return float(20 * np.log10(max(float(np.abs(seg[:m]).max()), 1e-9)) + c["db"])
 
 
-def audit_cues(cues):
-    """S8: every hit (not a bed, not a texture) is heard. {"checked", "dead": hits below DEAD_DB, "quiet": hits below QUIET_DB (informational), the two floors}; each entry {t, name, peak_db}.
+def phone_share(c):
+    """the share of one cue's energy above 315 Hz (take, rate and length cut as main() renders it)"""
+    tk = takes(c["name"])
+    x = resample(tk[(c["take"] - 1) % len(tk)] if c["take"] else tk[c["k"] % len(tk)], c["rate"])
+    if c.get("length"):
+        x = x[: int(c["length"] * SR)]
+    e = np.abs(np.fft.rfft(x.astype(np.float64))) ** 2
+    return float(e[np.fft.rfftfreq(len(x), 1 / SR) >= 315].sum() / max(e.sum(), 1e-12))
+
+
+def audit_cues(cues, signature=None):
+    """S8: every hit (not a bed, not a texture) is heard. {"checked", "dead": hits below DEAD_DB, "quiet": hits below QUIET_DB (informational), "bass_only": hits a phone barely plays,
+    "phone_fail": the ones among them that open the piece (the first transition or accent in the first OPEN_S seconds) or are the signature sound, the two floors}; each entry {t, name, peak_db}.
     Cues that cannot be rendered (a sound the library lacks) are left to main() and --dry, which say so."""
     cat = sfx_sparse.load_catalog()
-    out = {"checked": 0, "dead_below_db": DEAD_DB, "quiet_below_db": QUIET_DB, "dead": [], "quiet": []}
+    out = {"checked": 0, "dead_below_db": DEAD_DB, "quiet_below_db": QUIET_DB, "dead": [], "quiet": [], "bass_only": [], "phone_fail": []}
+    heard = []  # (t, bass only) of the transition and accent hits
     for c in cues:
-        if c.get("mode") == "bed" or sfx_sparse.role_of(c["name"], cat) == "texture":
+        role = sfx_sparse.role_of(c["name"], cat)
+        if c.get("mode") == "bed" or role == "texture":
             continue
         try:
             pk = cue_peak_db(c)
+            bass = phone_share(c) < PHONE_MIN
         except (FileNotFoundError, ValueError, IndexError):
             continue
         out["checked"] += 1
@@ -173,6 +189,14 @@ def audit_cues(cues):
             out["dead"].append(item)
         elif pk < QUIET_DB:
             out["quiet"].append(item)
+        if role in ("transition", "accent"):
+            heard.append((float(c["t"]), bass, item))
+        if bass:
+            out["bass_only"].append(item)
+    opening = sorted((h for h in heard if h[0] <= OPEN_S), key=lambda h: h[0])
+    if opening and opening[0][1] and not any(not b and abs(t - opening[0][0]) <= 0.35 for t, b, _ in opening[1:]):
+        out["phone_fail"].append(opening[0][2])
+    out["phone_fail"] += [i for i in out["bass_only"] if i["name"] == signature and i not in out["phone_fail"]]
     return out
 
 
@@ -245,7 +269,7 @@ if not DENSE:
         _c["k"] = _kk.get(_c["name"], 0)
         _kk[_c["name"]] = _c["k"] + 1
     try:  # S8: is every hit that is left heard? (listed in out/sound_report.json, the `sfx_audible` gate of qa_audio.py fails a silent one)
-        SPARSE_REPORT["audibility"] = audit_cues(CUES)
+        SPARSE_REPORT["audibility"] = audit_cues(CUES, (SPARSE_REPORT.get("signature") or {}).get("name"))
     except Exception as _exc:  # noqa: BLE001 - an audit that cannot run must never stop a mix: the gate then says SKIP
         SPARSE_REPORT["audibility"] = {"error": f"{type(_exc).__name__}: {_exc}"}
 
@@ -277,6 +301,10 @@ def dry_run():
         print(f"  audibility (S8): {aud['checked']} hits checked, {len(dead)} silent (peak below {aud['dead_below_db']:g} dBFS), {len(aud['quiet'])} quieter than {aud['quiet_below_db']:g} dBFS")
         for d in dead[:8]:
             print(f"    SILENT {d['name']} at {d['t']:.2f}s: peak {d['peak_db']:.0f} dBFS (a length= cut before its energy? db far too low? outside the piece?): fix or delete it")
+        for d in aud.get("phone_fail", [])[:8]:
+            print(f"    PHONE {d['name']} at {d['t']:.2f}s: the opening or signature hit is bass only, a phone barely plays it: use a mid-range or composite sound")
+        if aud.get("bass_only"):
+            print(f"    a phone barely plays {len(aud['bass_only'])} hit(s): " + ", ".join(f"{d['name']}@{d['t']:.2f}s" for d in aud["bass_only"][:8]) + " (give key reveals a mid-range sound)")
     elif aud:
         print(f"  audibility (S8): not measured ({aud['error']})")
     if secs:
@@ -286,7 +314,7 @@ def dry_run():
         print(f"  {len(outside)} cues outside 0..{DUR:.2f}s: " + ", ".join(f"{c['name']}@{c['t']:.2f}" for c in outside[:8]))
     if missing:
         print("  NOT IN THE LIBRARY (audio/sfx/<name>_N.mp3): " + ", ".join(missing))
-    return 1 if (missing or dead) else 0
+    return 1 if (missing or dead or (aud or {}).get("phone_fail")) else 0
 
 
 def wav16(path, x):

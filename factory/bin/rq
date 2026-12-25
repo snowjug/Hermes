@@ -2,9 +2,9 @@
 """rq - the central render queue (one picture render at a time, all workers on it, priority order).
 
   rq add <episode> [--prio N] [--samples S] [--samples-map "6-12:8,30-36:6"] [--crf 18] [--preset veryfast] [--tune none]
-                    [--part-sec 5] [--workers W] [--to SECONDS] [--adopt] [--redo "12-30,55-60"] [--label TEXT] [--no-typecheck]
+                    [--part-sec 5] [--workers W] [--to SECONDS] [--adopt] [--redo "12-30,55-60"] [--label TEXT] [--no-typecheck] [--no-critics-check]
         queue (or re-queue) the picture render of episodes/<episode>. Refused when the plate code uses a name that does not exist
-        (bin/typecheck_episode.py). Lower --prio runs first (default: from the episode's pair:
+        (bin/typecheck_episode.py), or for a builder's first video render without its round-1 fact check. Lower --prio runs first (default: from the episode's pair:
         deskdive video 10, deskdive short 11, argus 20/21, liquidglass 30/31, cloudlab 40/41). SAMPLES is normally decided centrally
         (queue/config.json "samples"), pass --samples only to override. After a plate fix use --adopt --redo "<seconds ranges>"
         to keep the finished parts and render only the parts that overlap those ranges.
@@ -73,6 +73,17 @@ def typecheck(ep):
     if r.returncode == 1:
         sys.exit(f"rq add refused: the plate code has names that do not exist or syntax errors (fix them, or pass --no-typecheck):\n{r.stdout.strip()[:2000]}")
 
+def critics_first(ep):
+    """a builder's first render of a video waits for the round-1 fact check (MISTAKES M107, M138: queued early, cancelled at 27 of 47 parts)"""
+    run = os.environ.get("PAIR_RUNID")
+    out = KIT / "episodes" / ep / "out"
+    if not run or is_short(ep) or (out / "picture.mp4").exists() or (out / "picture_parts").exists():
+        return
+    slug = re.sub(r"^\d{4}-\d\d-\d\d-", "", ep)
+    report = "reviews/r1-video-fact_checker.md"
+    if not any((HOME / "hermes-run" / d / report).exists() for d in (f"batch/{slug}", f"daily/runs/{run}")):
+        sys.exit(f"rq add refused: no round-1 fact check of this video yet (batch/{slug}/{report}). Queue after the critics report (RUNBOOK 19 P18), or pass --no-critics-check.")
+
 def cmd_add(a):
     JOBS.mkdir(parents=True, exist_ok=True)
     ep = a.episode.strip("/").split("/")[-1]
@@ -81,6 +92,8 @@ def cmd_add(a):
     old = load(ep)
     if old and old["status"] == "running":
         sys.exit(f"{ep} is rendering now; cancel it first (rq cancel {ep}) or wait")
+    if not a.no_critics_check:
+        critics_first(ep)
     if not a.no_typecheck:
         typecheck(ep)
     j = {"episode": ep, "prio": lane_prio(a.prio) if a.prio is not None else default_prio(ep), "status": "queued", "added": now(), "attempts": 0,
@@ -337,7 +350,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("add"); p.add_argument("episode"); p.add_argument("--prio", type=int); p.add_argument("--samples"); p.add_argument("--samples-map", dest="samples_map")
     p.add_argument("--crf"); p.add_argument("--preset"); p.add_argument("--tune"); p.add_argument("--part-sec", dest="part_sec"); p.add_argument("--workers"); p.add_argument("--to")
-    p.add_argument("--adopt", action="store_true"); p.add_argument("--redo"); p.add_argument("--label"); p.add_argument("--no-typecheck", action="store_true"); p.set_defaults(f=cmd_add)
+    p.add_argument("--adopt", action="store_true"); p.add_argument("--redo"); p.add_argument("--label"); p.add_argument("--no-typecheck", action="store_true"); p.add_argument("--no-critics-check", action="store_true"); p.set_defaults(f=cmd_add)
     sub.add_parser("list").set_defaults(f=cmd_list)
     p = sub.add_parser("show"); p.add_argument("episode"); p.add_argument("--json", action="store_true", help="print only the job's JSON, no log tail"); p.set_defaults(f=cmd_show)
     p = sub.add_parser("cancel"); p.add_argument("episode"); p.set_defaults(f=cmd_cancel)

@@ -1,4 +1,4 @@
-# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Thu 24 Dec 14:50 IST)
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Fri 25 Dec 15:20 IST)
 
 Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, "since published", read-only through `bin/studio_stats.py`. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
 
@@ -8,6 +8,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
 |--|--|--|--|--|--|--|--|--|--|--|--|
+| Thu 24 Dec 14:00 | Ladybird video | evergreen | other | 389 | 1.5% | 31 | 22.6% | - | Browse features 61.3% | 25.3 h | Ladybird Browser Alpha: Free, Not Built on Chrome or Firefox |
+| Wed 23 Dec 22:00 | Cloud Lab Short | batch | - | - | - | 389 | 8.0% | hueforge (9.1%) | Shorts feed 84.3% | 41.3 h | Cloud Lab: One Cloud, Seven Lights (Free WebGL Clouds) |
+| Wed 23 Dec 20:00 | Cloud Lab video | batch | - | 275 | 1.8% | 12 | 33.3% | - | YouTube search 33.3% | 43.3 h | Cloud Lab: This Free Tool Draws Clouds From Almost 3 Million |
+| Wed 23 Dec 16:00 | TableTop Beamer Short | evergreen | other | - | - | 477 | 3.6% | fog project (10%) | Shorts feed 82.6% | 47.3 h | Fog of War on a Real Table (TableTop Beamer, a Free App) |
 | Wed 23 Dec 14:00 | TableTop Beamer video | evergreen | other | 234 | 1.3% | 10 | 20.0% | - | Direct or unknown 30% | 24.8 h | TableTop Beamer: Free App That Projects Fire onto Real Board |
 | Tue 22 Dec 22:00 | Cinetic Short | breaking | other | - | - | 350 | 10.6% | cinetic (16.7%) | Shorts feed 75.1% | 40.8 h | Cinetic: This Painting Is Code (Free Claude Code Skill) |
 | Tue 22 Dec 20:00 | Cinetic video | breaking | other | 615 | 7.3% | 133 | 73.7% | cinetic (17.6%) | YouTube search 73.7% | 42.8 h | Cinetic: Free Claude Code Skill to Make Launch Videos |
@@ -29,6 +33,8 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | Short | stayed to watch | average percentage viewed | views |
 |--|--|--|--|--|
+| Wed 23 Dec 22:00 | Cloud Lab | 52.7% | 35.0% | 389 |
+| Wed 23 Dec 16:00 | TableTop Beamer | 45.8% | 47.0% | 477 |
 | Tue 22 Dec 22:00 | Cinetic | 42.4% | 36.0% | 350 |
 | Tue 22 Dec 16:00 | Meshtastic | 53.5% | 48.0% | 548 |
 
@@ -38,13 +44,13 @@ No piece has a 7-day reading yet (the first is due 7 days after the first piece 
 
 ## What the numbers say (small samples: read them as hints)
 
-- videos read: 8; median impressions 454, median CTR 3.2%, median views 58, median search share 61.0%.
+- videos read: 10; median impressions 362, median CTR 2.4%, median views 37, median search share 50.3%.
   - lane breaking (3): median impressions 615, CTR 3.8%, views 123, search share 55.3%
-  - lane evergreen (2): median impressions 265, CTR 2.4%, views 27, search share 32.7%
-  - lane batch (3): median impressions 336, CTR 3.0%, views 72, search share 85.1%
+  - lane evergreen (3): median impressions 297, CTR 1.5%, views 31, search share 22.6%
+  - lane batch (4): median impressions 305, CTR 2.4%, views 42, search share 75.9%
 - the top YouTube search term is the tool's own name in 4 of 4 videos that have search terms.
 - most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
-- Shorts read: 8; median views 410; main source: Shorts feed in 8.
-- Shorts with retention numbers: 2; median stayed to watch 48.0%, median average percentage viewed 42.0% (set the channel's own pass mark after 6).
+- Shorts read: 10; median views 430; main source: Shorts feed in 10.
+- Shorts with retention numbers: 4; median stayed to watch 49.2%, median average percentage viewed 41.5% (set the channel's own pass mark after 6).
 
 Last run: ok, 4 read, 0 failed.

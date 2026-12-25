@@ -454,6 +454,30 @@ def check_learning_record(r: Report, ep: Path, kind: str) -> None:
         r.warn("date hook", "publish/date_hook.txt is missing or empty: one line 'news: <what happened, date>', 'anniversary: <what, date>' or 'none' (RUNBOOK section 5)")
 
 
+DATED = re.compile(r"\b(today|tonight|tomorrow|this week|this morning)\b", re.I)
+
+
+def check_dated_words(r: Report, ep: Path) -> None:
+    """A video stays up: "today" is false once the day passes (MISTAKES M141: a Short's hook read 25 DEC: LIVE TODAY). A WARN on the title, thumbnail words, hook and spoken lines."""
+    def read(rel):
+        try:
+            return (ep / rel).read_text(encoding="utf-8")
+        except OSError:
+            return ""
+
+    places = {"thumbnail words": read("publish/thumb_text.txt"), "hook": read("publish/hook.txt")}
+    try:
+        places["title"] = str(json.loads(read("publish/metadata.json")).get("title", ""))
+        places["spoken lines"] = " ".join(str(line.get("text", "")) for line in json.loads(read("script.json")).get("lines", []))
+    except (ValueError, AttributeError, TypeError):
+        pass
+    found = [f"'{w}' in the {where}" for where, s in places.items() for w in sorted({m.lower() for m in DATED.findall(s)})]
+    if found:
+        r.warn("dated words", ", ".join(found) + ": false once the day passes; name the date or the event instead")
+    else:
+        r.ok("dated words", "none")
+
+
 def check_pinned_comment(r: Report, ep: Path) -> None:
     """The factory posts and pins publish/pinned_comment.txt itself (bin/studio_chores.py). It leaves a comment to the owner when the file is missing, over the limit, or holds an @mention
     (YouTube would turn it into one): only a WARN, so the builder can still upload, but it says why the chore will not run (RUNBOOK section 10)."""
@@ -530,6 +554,7 @@ def main() -> int:
     check_meta(r, ep, facts, expected_names(ep, args.name, args.run))
     check_thumb(r, ep, facts["kind"] or guess_kind(ep))
     check_learning_record(r, ep, facts["kind"] or guess_kind(ep))
+    check_dated_words(r, ep)
     check_pinned_comment(r, ep)
     check_srt(r, ep, facts["duration_v"])
     ok = not r.fails

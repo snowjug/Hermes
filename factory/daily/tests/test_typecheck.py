@@ -24,8 +24,10 @@ class TypecheckGateTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def rq(self, *args):
-        return subprocess.run([sys.executable, str(RQ), *args], capture_output=True, text=True, env={**os.environ, "HOME": str(self.home)}, timeout=300)
+    def rq(self, *args, run=None):
+        env = {k: v for k, v in os.environ.items() if k not in ("PAIR_RUNID", "PAIR_LANE")}
+        env.update({"HOME": str(self.home), **({"PAIR_RUNID": run} if run else {})})
+        return subprocess.run([sys.executable, str(RQ), *args], capture_output=True, text=True, env=env, timeout=300)
 
     def queued(self, ep):
         return (self.home / f"hermes-run/queue/jobs/{ep}.json").exists()
@@ -43,6 +45,22 @@ class TypecheckGateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("error TS1", r.stderr)
         self.assertFalse(self.queued("ep-broken"))
+
+    def test_a_builders_first_video_render_waits_for_the_fact_check(self):
+        for name in ("2026-12-30-gizmo", "2026-12-30-gizmo-short"):
+            (self.kit / "episodes" / name).mkdir(parents=True)
+            (self.kit / "episodes" / name / "episode.json").write_text("{}", encoding="utf-8")
+        r = self.rq("add", "2026-12-30-gizmo", run="r1")
+        self.assertIn("no round-1 fact check", r.stderr)
+        self.assertFalse(self.queued("2026-12-30-gizmo"))
+        self.assertEqual(self.rq("add", "2026-12-30-gizmo-short", run="r1").returncode, 0)  # Shorts have no fact check of their own
+        report = self.home / "hermes-run/batch/gizmo/reviews/r1-video-fact_checker.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("ok\n", encoding="utf-8")
+        self.assertEqual(self.rq("add", "2026-12-30-gizmo", run="r1").returncode, 0)
+        report.unlink()
+        (self.kit / "episodes/2026-12-30-gizmo/out/picture_parts").mkdir(parents=True)  # a re-render after fixes
+        self.assertEqual(self.rq("add", "2026-12-30-gizmo", "--adopt", run="r1").returncode, 0)
 
     def test_a_clean_plate_is_queued(self):
         r = self.rq("add", "ep-good")

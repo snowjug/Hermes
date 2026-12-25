@@ -45,7 +45,7 @@ class DrainTests(unittest.TestCase):
         (self.kit / "app/scripts").mkdir(parents=True)
         (self.kit / "app/scripts/render-node.mjs").write_text(FAKE_RENDER)
         (self.home / "hermes-run/queue").mkdir(parents=True)
-        self.env = dict(os.environ, HOME=str(self.home), RQ_POLL_S="0.3")
+        self.env = dict({k: v for k, v in os.environ.items() if k not in ("PAIR_RUNID", "PAIR_LANE")}, HOME=str(self.home), RQ_POLL_S="0.3")
         self.daemon_log = self.home / "daemon.log"
         self.daemon = None
 
