@@ -135,6 +135,12 @@ def switched_off():
     return os.environ.get("DAILY_NO_CHORES") == "1" or (DAILY / "NO-CHORES").exists()
 
 
+def comments_held():
+    """daily/POLICY-HOLD (YouTube warned the owner's sign-in, 26 Dec): no comment is posted or pinned until the owner lifts it; a Short still gets its Related video, and the piece stays
+    open for its comment"""
+    return (DAILY / "POLICY-HOLD").exists()
+
+
 # ---- what the factory knows about a piece --------------------------------------------------------------------------------------------
 def digest_module():
     sys.path.insert(0, str(BIN))
@@ -269,6 +275,8 @@ def classify(vid, jobs, ctx, SD, st, now):
     nxt = parse_iso(rec.get("next_try"))
     if nxt and now < nxt:
         return ("wait", f"next attempt after {iso(nxt)}")
+    if comments_held() and spec["comment"] and (spec["kind"] == "video" or {"set_utc", "skipped"} & set(rec.get("related") or {})):
+        return ("wait", "comments are held (daily/POLICY-HOLD)")
     mode = "real" if dry_gate_open(st, spec["kind"]) else "dry-run"
     return ("due", mode, spec)
 
@@ -299,7 +307,7 @@ def cmd_status(args, now):
     gave = [v for v, r in vids.items() if r.get("gave_up") and not r.get("done_utc")]
     dry = ", ".join(f"{k} ok" for k in ("video", "short") if dry_gate_open(st, k)) or "none yet"
     broken = [k for k in ("video", "short") if breaker_open(st, k)]
-    print(f"chores: {'SWITCHED OFF' if switched_off() else 'on'}; {done} piece(s) done, {len(gave)} given up ({', '.join(gave) or '-'}); dry-run passed: {dry}"
+    print(f"chores: {'SWITCHED OFF' if switched_off() else 'on'}; {'comments HELD (daily/POLICY-HOLD), Related video only; ' if comments_held() else ''}{done} piece(s) done, {len(gave)} given up ({', '.join(gave) or '-'}); dry-run passed: {dry}"
           + (f"; STOPPED for {', '.join(broken)} (the driver needs a fix)" if broken else ""))
     return 0
 
@@ -413,7 +421,10 @@ def run_piece(drv, spec, st, dry, now, force=False):
         res["error"] = f"given up after {rec.get('attempts')} attempts ({rec['gave_up'].get('reason', '')[:100]}); --force or --reset to try again"
         return res
     try:
-        comment_chore(drv, spec, st, rec, res, dry, now)
+        if comments_held() and spec["comment"]:
+            res["steps"].append("comment: held (daily/POLICY-HOLD), not posted or pinned")
+        else:
+            comment_chore(drv, spec, st, rec, res, dry, now)
         if kind == "short":
             related_chore(drv, spec, rec, res, dry, now)
         res["ok"] = True
@@ -444,7 +455,7 @@ def finish(st, rec, spec, res, dry, now):
         b["count"] = 0
         if dry:
             st["dry_ok"][kind] = {"driver": DRIVER_VERSION, "video": spec["video"], "at": iso(now)}
-        else:
+        elif not (comments_held() and spec["comment"]):  # a held comment stays due for when the owner lifts the hold
             rec["done_utc"] = iso(now)  # a real run only succeeds when the comment is pinned (or someone else's pin was respected) and, for a Short, the related video is set (or another was respected)
         return
     rec["attempts"] = rec.get("attempts", 0) + 1

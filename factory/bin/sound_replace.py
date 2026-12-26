@@ -763,6 +763,9 @@ def run_pair(pair, dry):
     if switched_off():
         print("sound_replace: switched off (daily/NO-REPLACE)")
         return 2
+    if not dry and (DAILY / "POLICY-HOLD").exists():
+        print("sound_replace: POLICY HOLD (daily/POLICY-HOLD): no replacement re-uploads until the owner lifts it")
+        return 2
     with Journal() as J:
         if not J.data["pieces"]:
             print("sound_replace: no journal (run init)")

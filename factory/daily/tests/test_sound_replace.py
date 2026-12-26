@@ -244,6 +244,14 @@ class ReplaceTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout)
         self.assertFalse([c for c in self.calls() if c["tool"] in ("upload", "retire", "ytauto")])
 
+    def test_a_policy_hold_refuses_every_replacement_upload(self):
+        self.init()
+        (self.home / "daily/POLICY-HOLD").write_text("hold")
+        self.assertEqual(self.tool("run", "alpha").returncode, 2)
+        self.assertEqual(self.calls(), [])
+        r = subprocess.run([sys.executable, str(BIN / "upload_piece.py"), "ep-alpha", "--at", "2027-01-01 10:00", "--replace-of", "job"], capture_output=True, text=True, env=self.env, timeout=60)
+        self.assertEqual((r.returncode, "POLICY-HOLD" in r.stdout), (9, True), r.stdout + r.stderr)
+
     def test_a_sparse_file_that_changed_more_than_the_effects_is_refused_without_counting_as_a_failure(self):
         self.init()
         out = self.kit / "episodes/ep-alpha/out"

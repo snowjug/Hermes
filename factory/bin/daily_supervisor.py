@@ -1710,7 +1710,8 @@ def chores_todo_items(st):
         else:
             pending = True
     if pending:
-        items.append("The factory pins the comment and sets the Short's Related video by itself once each piece is public (bin/studio_chores.py; the 'chores' line of STATUS.md shows how it goes): nothing to do.")
+        items.append("Comments are held (daily/POLICY-HOLD): the factory sets the Short's Related video but posts and pins nothing until you lift the hold." if (DAILY / "POLICY-HOLD").exists() else
+                     "The factory pins the comment and sets the Short's Related video by itself once each piece is public (bin/studio_chores.py; the 'chores' line of STATUS.md shows how it goes): nothing to do.")
     items.append("Play both once (nobody can listen to audio on this VM).")
     return items
 

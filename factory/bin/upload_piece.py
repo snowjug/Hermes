@@ -34,6 +34,9 @@ ap.add_argument("episode"); ap.add_argument("--at", required=True); ap.add_argum
 ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--hold", action="store_true")
 ap.add_argument("--replace-of", metavar="JOB", help="the ytauto job this upload REPLACES (the sound re-mix of a scheduled piece, bin/sound_replace.py): the one job allowed to carry the same title")
 a = ap.parse_args()
+if a.replace_of and not a.dry_run and (HOME / "daily/POLICY-HOLD").exists():
+    print("HOLD: daily/POLICY-HOLD (YouTube warned the owner's sign-in): no replacement re-uploads until the owner lifts it")
+    sys.exit(9)
 
 # the SOUND hold (RUNBOOK section 18): a ytauto job that is not held is uploaded by the 10-minute tick, so the add itself must wait
 if not SOUND_READY.exists():

@@ -193,6 +193,7 @@
   (birbal-02: bhai4 excited seed 5, bhai3 calm seed 8). Whisper writes that "मैं" as "में": judge by ear and count bursts.
 - Title or description change on a scheduled video needs no re-upload: set_details() (kit/yt/uploader.py) under
   robot_lock on LEGACY (switch, then switch_back), then `publish.py <ep> --check` with the new title in publish.json.
+  Not while factory/POLICY-HOLD exists (no extra Studio sessions).
 
 ## Review 24 Dec: 01-04 and betaal-01 at 13-38 h
 - SUPPORTED (n=3): retention holds to about 0:04, then falls fastest until 0:12 (01 to about 65%, 03 to about 45%).

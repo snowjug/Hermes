@@ -447,6 +447,22 @@ class ChoresTests(unittest.TestCase):
         rc, lines, r = self.chores("--status", DAILY_NO_CHORES=1)
         self.assertIn("chores: SWITCHED OFF", r.stdout)
 
+    def test_a_policy_hold_keeps_comments_back_but_sets_the_related_video(self):
+        self.ready()
+        (self.daily / "POLICY-HOLD").write_text("hold")
+        d = self.due()
+        self.assertEqual([x["video"] for x in d["due"]], [SHORT])
+        self.assertIn("comments are held", self.why(d)[VIDEO])
+        rc, res = self.real(SHORT)
+        self.assertEqual((rc, res["error"]), (0, None), res)
+        self.assertEqual(self.channel()["videos"][SHORT]["related"], T_VIDEO)
+        self.assertEqual(self.actions("post") + self.actions("pin"), [])
+        self.assertIn("comments are held", self.why(self.due())[SHORT])  # not opened again while held
+        (self.daily / "POLICY-HOLD").unlink()
+        self.assertEqual({x["video"] for x in self.due()["due"]}, {VIDEO, SHORT})  # the held comments are still due
+        self.real(SHORT)
+        self.assertEqual((len(self.actions("post")), self.actions("set_related")), (1, [f"set_related {SHORT}"]))
+
     # ---- the comment ----------------------------------------------------------------------------------------------------------------
     def test_a_dry_run_types_the_comment_into_the_box_and_submits_nothing(self):
         res = self.dry(VIDEO)
