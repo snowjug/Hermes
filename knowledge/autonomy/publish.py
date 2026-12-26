@@ -191,6 +191,17 @@ def sync_knowledge():
             write(path, data)
 
 
+def sweep_private_notes():
+    """Re-apply drop_private_blocks to prose that an earlier run already published."""
+    for path in git("ls-files", "-z", binary=True).decode().split("\0"):
+        target = CLONE / path
+        if path and target.suffix.lower() in PROSE and target.is_file():
+            data = target.read_bytes()
+            swept = drop_private_blocks(data.decode("utf-8", errors="surrogateescape")).encode("utf-8", errors="surrogateescape")
+            if swept != data:
+                target.write_bytes(swept)
+
+
 def gate():
     """Problems in what is about to be committed. Names files and rules, never the matched text."""
     problems = set()
@@ -235,6 +246,7 @@ def publish(dry_run):
         git("clean", "-qfdx")
         new, subjects, skipped = sync_code(state)
         sync_knowledge()
+        sweep_private_notes()
         git("add", "-A")
         problems = gate()
         if problems:
