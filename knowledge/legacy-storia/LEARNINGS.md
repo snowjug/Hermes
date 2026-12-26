@@ -244,6 +244,18 @@
 - Judge: 0:12 / 0:04 at 24-48 h on the first two heroes built this way. Both 0.66 or more (the lowest story):
   SUPPORTED. Both under 0.62 (the best hero so far): drop it. Else test two more. Also stayed to watch against 66%.
 
+## Hero frame 0 (foreman, 27 Dec): a big face on the very first frame (the 24 Dec rule, now with our numbers)
+- First frames of our finished Shorts against stayed to watch: a large face or eyes looking out 65-75% (betaal-01, 02,
+  03, birbal-01, tenali-01); heroes with a small face or none 53-59% (01 silhouette and title, 02 big time and objects,
+  04 tiny gunner in a wide field, 05 small figure at a desk); 06 and 03 (soldiers in mid shot) 66%. Series, date and
+  voice differ too: HYPOTHESIS (6 heroes).
+- Rule: at 0.00 s the hero's face is at least a third of the frame width (360 px of 1080), eyes to the viewer, hook
+  words above it. Never a title card, silhouette, objects alone or a wide shot. Before upload, look at that one frame:
+  `ffmpeg -v error -y -ss 0 -i work/<id>/final.mp4 -frames:v 1 work/<id>/frame0.png`
+- Predicted before their readings: 07 and 12 open on small figures (stayed under 62%), 24 on a larger face (over 62%).
+- Judge: stayed to watch at 24-48 h of the next two heroes built this way. Both 66% or more: SUPPORTED. Both under
+  59% (today's hero median): drop it. Experiment 1b is then judged on 0:12 / 0:04 alone.
+
 ## Owner on betaal-02 (24 Dec 21:00): choppy narration, captions over the action
 - Choppy: ZONOS3 takes read word by word, then stretched 1.23x, gave silences between words with no punctuation
   (1.8 per 10 s; good takes 0.4, ElevenLabs 0.0-0.3). Now: kit/flow.py measures them, voice.py closes them to 0.04 s and
@@ -392,3 +404,12 @@
 - Clip close-up horse heads to their window (`horseHead(..., {clip})` in episodes/tenali-02/scenes.js) or the neck floats
   over the wall. For a tug-of-war, draw one thick tail and put the fists on it with `reach()`.
 - Hindi subtitles can show "Automatic / Ineligible" right after upload; `publish.py <id> --captions` 10 min later worked.
+
+## Build notes betaal-06 (26 Dec)
+- Chatterbox (betaal, katha) says डुबकी as "डुक्की" and mangles उज्जैन, "पर सुबह", छिन: reword (गोता, "मगर") after
+  testing with `kit/listen.py --try`. The caption pager wants 3+ words a page, so write phrases that long.
+- On review sheets, time the payoffs: a riddle card, the answer glow or a breaking pot can be on screen under 0.5 s
+  before the cut; flip earlier or give the next scene a smaller `lead`.
+- The critic caught what the maker stops seeing: a poof on Nandi, riddle hints in earlier shots (lamp, ticks, one card's
+  halo), crossed arms reading as refusal (`pray()` in episodes/betaal-06/scenes.js draws a namaste), "morning" under a moon.
+- The story check counts text after camera zoom: a "?" drawn at 130 px with zoom failed "nothing above 100 px".

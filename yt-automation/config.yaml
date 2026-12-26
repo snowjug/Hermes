@@ -66,7 +66,7 @@ verify:                            # `ytauto verify`: check uploaded videos in S
   max_fix_attempts: 3              # tries to finish one Draft before it is only reported
   time_tolerance_minutes: 1        # a Scheduled row may differ from the job's slot by this much
   slot_grace_minutes: 15           # a row still Scheduled this long after its slot is a problem
-  recheck_after_slot_minutes: 10   # a right Scheduled row is looked at again this long after its slot
+  recheck_after_slot_minutes: 10   # this long after its slot, a right Scheduled one is checked on the public oEmbed, not in Studio
   max_minutes: 20                  # time budget of one run (the tick's lock is held meanwhile)
 
 notify:

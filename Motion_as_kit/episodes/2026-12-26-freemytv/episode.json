@@ -1,0 +1,40 @@
+{
+  "fmt": "main",
+  "theme": "primetime",
+  "title": "Free My TV: Remove Google TV Home Screen Ads (Free, No Root)",
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.25,
+    "line_gap": 0.45,
+    "sentence_gap": 0.26,
+    "tail": 2.8,
+    "master": {"ceiling_dbtp": -7.0},
+    "snap": {"mode": "beat", "min_gap": 0.32, "max_gap": 1.1, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "mission-control",
+    "bpm": 118,
+    "key": "F dorian",
+    "seed": 26127,
+    "downbeat_offset": 0.25,
+    "tail": 1.4,
+    "file": "music_raw.wav",
+    "db": -13,
+    "fade_in": 0.01,
+    "fade_out": 1.0,
+    "voice_dip": 1.0,
+    "form": [
+      {"name": "intro", "bars": 4, "intensity": 0.7},
+      {"name": "build", "bars": 3, "intensity": [0.4, 0.9]},
+      {"name": "drop", "bars": 12, "intensity": 1.0},
+      {"name": "break", "bars": 5, "intensity": 0.45},
+      {"name": "build", "bars": 2, "intensity": [0.5, 0.8]},
+      {"name": "drop2", "bars": 5, "intensity": 0.8},
+      {"name": "break", "bars": 8, "intensity": 0.35},
+      {"name": "drop2", "bars": 2, "intensity": 0.9},
+      {"name": "outro", "bars": "rest", "intensity": [0.5, 0.15]}
+    ]
+  }
+}

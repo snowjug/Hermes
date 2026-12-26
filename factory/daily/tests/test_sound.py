@@ -835,6 +835,14 @@ class UploadSoundGateTests(unittest.TestCase):
             self.assertIn("SOUND GATE", r.stderr, name)
             self.assertIn(text, r.stderr, name)
 
+    def test_nothing_is_added_while_youtube_is_stopped(self):
+        self.gates()
+        (self.home / "YOUTUBE-STOPPED").write_text("stop", encoding="utf-8")
+        r = self.upload()
+        self.assertEqual(r.returncode, 9, r.stdout + r.stderr)
+        self.assertIn("YOUTUBE-STOPPED", r.stdout)
+        self.assertNotIn("unexpected", r.stdout + r.stderr)  # the fake ytauto was never asked to add
+
     def test_a_piece_with_passing_sound_gates_goes_on_to_the_next_check(self):
         self.gates()
         r = self.upload("--dry-run")

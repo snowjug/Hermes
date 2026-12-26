@@ -136,3 +136,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Camera moves in three.js plates: sine easing plus 16-24 blur samples remove comb copies, and cut times quantised to whole frames remove double exposures.
 - Voice gate: read what Whisper heard for each take; a 0.95 match passed a lost word (and it asks your phone heard as and ask your phone).
 - Music: check voice over music per line, not only the global median; the hook sat 22-24 dB under the voice (inaudible) while the gate passed at 15 dB.
+- sfx_audible checks peak level only: a signature press at -13 dB was masked by voice and bed; lift the key hit to about -4 dB and put it where the music breaks.
+- Cards over a busy screen must enter and leave opaque (slide, not fade): a 0.2 s alpha fade double-exposes text; a sliding focus ring combs at 8 samples, so jump it with a scale-in.
+- Draw only the real product UI; put our explanations on tilted sticker notes (critics fail invented switches and in-app captions).
+- 26 Dec 20:45 (supersedes the "NOT uploaded" line above): the stop was lifted and the Free My TV pair is uploaded and scheduled for 30 Dec 20:00 / 22:00; nothing left to do for it.
+- From 30 Dec (the new pace): a video day every 3rd day at 20:00 with its Short at 22:00, else one Short at 22:00; claim with bin/next_pair_slots.py, which knows the calendar.

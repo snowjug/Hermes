@@ -133,6 +133,17 @@ class TopicTests(unittest.TestCase):
         t = [x for x in self.m.topics(self.m.load_entries()) if x.get("run") == "r1"][0]
         self.assertEqual(t["published"]["video_url"], "https://youtu.be/AAAAAAAAAAA")
 
+    def test_a_short_only_run_is_no_video_for_the_quota_and_publishes_without_one(self):
+        run = Path(os.environ["DAILY_HOME"]) / "daily/runs/r-short"
+        run.mkdir(parents=True)
+        (run / "meta.json").write_text(json.dumps({"lane": "short"}))
+        self.claim("r-short", "Tool Solo", "o/solo", "privacy and security", fmt="transformation")
+        self.assertEqual(self.quota(NOW)["last4_videos_by_format"].get("transformation"), None)
+        self.claim("r1", "Tool One", "o/one", "education")
+        short_url = ["--short-url", "https://youtube.com/shorts/BBBBBBBBBBB"]
+        self.assertEqual(self.cli("publish", "--run", "r1", *short_url).returncode, 2)  # a pair must name its video
+        self.assertEqual(self.cli("publish", "--run", "r-short", *short_url).returncode, 0)
+
     def test_a_published_topic_is_never_released(self):
         self.claim("r1", "Tool One", "o/one", "privacy and security")
         pub = type("A", (), dict(run="r1", video_url="https://youtu.be/AAAAAAAAAAA", short_url="https://youtube.com/shorts/BBBBBBBBBBB",

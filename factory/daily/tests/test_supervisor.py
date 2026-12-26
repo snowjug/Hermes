@@ -4,6 +4,9 @@
 import json, os, signal, sqlite3, subprocess, sys, tempfile, time, unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
 
 BIN = Path(__file__).resolve().parents[2] / "bin"
 SUP = Path(os.environ.get("DAILY_TEST_SUP") or (BIN / "daily_supervisor.py"))  # DAILY_TEST_SUP: test a working copy before it replaces the live file
@@ -37,6 +40,7 @@ class SupervisorTests(unittest.TestCase):
                     "DAILY_NO_REVIEW": "1",  # the daily review trigger and the Monday report (they would type into a tmux window named `agent`) are off unless a test turns them on
                     "DAILY_NO_VIDIQ": "1",  # the weekly vidIQ radar (it spends credits) is off unless a test turns it on with a fake client
                     "DAILY_NO_CHORES": "1",  # the Studio chores (a real browser session on YouTube) are off unless a test turns them on with a fake tool
+                    "DAILY_PACE_SET": "2099-01-01 00:00",  # the old two-pairs-a-day calendar, so these tests do not depend on today's date; the slower-pace tests set their own
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -82,7 +86,7 @@ class SupervisorTests(unittest.TestCase):
         time.sleep(0.5)
 
     def test_launches_two_then_holds(self):
-        out = self.sup()
+        out = self.sup(DAILY_MAX_PARALLEL=2)
         self.assertIn("launch_decision", out)
         runs = self.runs()
         self.assertEqual(len(runs), 2)
@@ -92,7 +96,7 @@ class SupervisorTests(unittest.TestCase):
             self.assertTrue(pgrep(f"fake pair builder {r}"), r)
             self.assertEqual(self.meta(r)["attempt"], 1)
             self.assertTrue((self.home / "daily/runs" / r / "STATUS.json").exists())
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         self.assertEqual(self.runs(), runs)  # still 2 builders: MAX_PARALLEL
         status = (self.home / "daily/STATUS.md").read_text()
         self.assertIn("running", status)
@@ -105,16 +109,54 @@ class SupervisorTests(unittest.TestCase):
         self.assertIn("PAUSE", (self.home / "daily/STATUS.md").read_text())
         self.assertNotIn("launch_decision", out)
 
-    def test_runway_full_blocks_launch(self):
-        now = datetime.now(timezone.utc)
+    # the slower pace (26 Dec): a video day every 3rd day (video 20:00 + Short 22:00), one Short of its own at 22:00 on the other days
+    def slow_pace(self, *taken):
+        """env for the new calendar starting tomorrow (IST: video day, short, short, video day); `taken` = day offsets whose slot already holds a job"""
+        today = datetime.now(IST).date()
+        first = today + timedelta(days=1)
         con = sqlite3.connect(self.db)
-        for i in range(8):  # eight free-standing jobs two days ahead at 20:00 IST = 14:30Z on consecutive days -> 8 pairs taken
-            day = (now + timedelta(days=1 + i)).replace(hour=14, minute=30, second=0, microsecond=0)
-            con.execute("INSERT INTO jobs (id, status, publish_at) VALUES (?,?,?)", (f"j{i}", "done", day.isoformat()))
+        for off in taken:
+            day = today + timedelta(days=off)
+            at = datetime(day.year, day.month, day.day, 20 if (day - first).days % 3 == 0 else 22, 0, tzinfo=IST)
+            con.execute("INSERT INTO jobs (id, status, publish_at) VALUES (?,?,?)", (f"taken{off}", "done", at.astimezone(timezone.utc).isoformat()))
         con.commit()
         con.close()
-        self.sup()
+        return {"DAILY_PACE_SET": "2020-01-01 00:00", "DAILY_PACE_FROM": first.isoformat()}
+
+    def test_slower_pace_builds_one_pair_for_the_next_video_day(self):
+        env = self.slow_pace()
+        self.sup(**env)
+        (run,) = self.runs()  # one builder, not two
+        self.assertNotIn("lane", self.meta(run))
+        self.sup(**env)
+        self.assertEqual(self.runs(), [run])
+
+    def test_slower_pace_builds_a_short_of_its_own_for_a_short_day(self):
+        env = self.slow_pace(1)  # tomorrow's video day is booked: the day after needs a Short of its own
+        self.sup(**env)
+        (run,) = self.runs()
+        self.assertEqual(self.meta(run)["lane"], "short")
+        self.assertEqual(json.loads((self.home / "daily/runs" / run / "STATUS.json").read_text())["lane"], "short")
+
+    def test_runway_full_blocks_launch(self):
+        self.sup(**self.slow_pace(1, 2, 3))
         self.assertEqual(self.runs(), [])
+        self.assertIn("runway full", (self.home / "daily/STATUS.md").read_text())
+
+    def test_a_breaking_topic_is_only_queued_when_a_pair_is_needed_anyway(self):
+        trends = {"ok": True, "stale": False, "generated_utc": datetime.now(timezone.utc).isoformat(),
+                  "candidates": [{"repo": "o/newthing", "breaking": ["HN 900 points"], "score": 9, "why": ["front page"], "spdx": "MIT"}]}
+        (self.home / "daily/trends.json").write_text(json.dumps(trends))
+        prio = self.home / "daily/PRIORITY-TOPICS.md"
+        env = dict(self.slow_pace(1), DAILY_NO_TREND="0", DAILY_MAX_PARALLEL="0")  # the runway's video day booked
+        self.sup(**env)
+        self.assertNotIn("o/newthing", prio.read_text() if prio.exists() else "")
+        con = sqlite3.connect(self.db)
+        con.execute("DELETE FROM jobs WHERE id='taken1'")
+        con.commit()
+        con.close()
+        self.sup(**env)
+        self.assertIn("o/newthing", prio.read_text())
 
     def test_a_dead_builder_is_restarted_three_times_then_fails_and_frees_its_topic(self):
         self.sup(DAILY_MAX_PARALLEL=1)
@@ -194,11 +236,11 @@ class SupervisorTests(unittest.TestCase):
 
     def test_needs_login_alerts_and_blocks(self):
         (self.home / "Hermes/yt-automation/NEEDS_LOGIN").write_text("expired")
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         self.assertEqual(self.runs(), [])
         self.assertIn("sign-in", (self.home / "daily/ALERT.md").read_text())
         (self.home / "Hermes/yt-automation/NEEDS_LOGIN").unlink()
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         self.assertFalse((self.home / "daily/ALERT.md").exists())  # cleared (archived), launches resume
         self.assertEqual(len(self.runs()), 2)
 
@@ -235,17 +277,17 @@ class SupervisorTests(unittest.TestCase):
 
     def test_stop_kills_only_pair_windows_and_resumes_without_burning_an_attempt(self):
         subprocess.run(["tmux", "-L", self.sock, "new-window", "-d", "-t", f"{self.session}:", "-n", "owner-project", "sleep 900"], check=True)
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         runs = self.runs()
         (self.home / "daily/STOP").write_text("")
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         time.sleep(0.5)
         w = self.windows()
         self.assertIn("owner-project", w)
         self.assertFalse([x for x in w if x.startswith("pair-")])
         self.assertEqual(len(self.runs()), 2)  # no new runs while STOP
         (self.home / "daily/STOP").unlink()
-        self.sup()
+        self.sup(DAILY_MAX_PARALLEL=2)
         time.sleep(0.5)
         for r in runs:
             self.assertEqual(self.meta(r)["attempt"], 1)

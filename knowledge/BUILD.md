@@ -1,17 +1,21 @@
 # Build it from scratch: two YouTube channels run by AI agents on one machine
 
 This describes the factories behind **Tool Man** (free and open-source tools, English) and **Legacy Storia** (animated
-Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-26 December 2026. It is written for
+Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-27 December 2026. It is written for
 someone who wants to build their own. The channels are days old, so every number here is early evidence.
 
 ## 1. What it produces
 
 | | Tool Man (@tooladay) | Legacy Storia (@legacystoria) |
 |---|---|---|
-| Output a day | 2 videos (about 90 s) and 2 Shorts (about 30 s) | 3 Shorts |
+| Output until 26 December | 2 videos (about 90 s) and 2 Shorts (about 30 s) a day | 3 Shorts a day |
+| Output since | one Short a day; a video with its own Short every third day | one Short a day; a long episode every third day, with one Short |
 | Subjects | Trending or searched-for free tools | Param Vir Chakra heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales |
-| Slots (IST) | 14:00 and 16:00, 20:00 and 22:00 | 12:00, 18:00, 21:00 |
+| Slots now (IST) | video 20:00, Short 22:00 | Short 18:00, episode 19:00 |
 | Code | `factory/`, `Motion_as_kit/`, `yt-automation/` | `legacystoria/` (part) |
+
+The pace was cut on 26 December, after a policy warning on one channel (section 15). What was already scheduled stayed
+as booked, and nothing is now built more than 3 days ahead.
 
 Two smaller lines were added on 24 December: an 8-12 minute Hindi Ramayana episode (1920x1080) for Legacy Storia, built
 by its own agent (section 7), and Instagram Reels cut from the Legacy Shorts (section 9). Their code is not in this
@@ -64,7 +68,9 @@ cron recreates the factories' windows. A project agent that cron does not watch 
 **Tool Man** (`factory/bin/daily_supervisor.py`), on every pass:
 
 - keeps the render queue, the dashboard and the upload cron lines alive;
-- keeps 6 pairs (a pair is a video and its Short, so 3 days) scheduled ahead, with at most 2 builders at once;
+- builds only the slots of the next 3 days, with 1 builder: a video day needs a pair (a video and its Short), every
+  other day a Short of its own. A trending tool may add one extra builder, whose pair takes a video day (until
+  26 December: 6 pairs ahead and 2 builders);
 - restarts a builder that died (up to 3 attempts), nudges one that has written nothing for 3 h while no render is
   queued, and enforces a time box (20 h, or 14 h for a breaking trend, longer once rendering);
 - stops launching after 2 failed runs in 24 h and writes `ALERT.md`; needs 6 GB free memory and 10-12 GB free disk;
@@ -75,8 +81,9 @@ cron recreates the factories' windows. A project agent that cron does not watch 
 
 **Legacy Storia** (`supervisor.py`, not in this repository):
 
-- a queue of heroes and tales and a schedule of slots: 12:00 heroes, 18:00 Birbal or Tenali, 21:00 Betaal;
-- builds until 9 Shorts are scheduled in the next 3 days, 2 builders at once, anniversaries on their own day;
+- a queue of heroes and tales and one Short slot a day (18:00) shared by all series: the series that has waited longest
+  goes next, an anniversary goes on its own day, and the day after a long episode belongs to that episode's Short;
+- builds at most 3 days ahead, with at most 2 builders at once;
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
 - nudges after 60 minutes without a file change, closes after 100, 8 h time box, 3 attempts;
 - needs 6 GB free memory and 12 GB free disk; starts a daily review after 10:00 IST;
@@ -168,15 +175,17 @@ rendered first and compared with the old cut by measurement: still frames fell f
 full 10-minute picture then rendered in 15 minutes (18,146 frames, 4 workers, on a busy machine). Whether viewers stay
 longer is not known yet.
 
-Three vertical Shorts are then cut from the same paintings and narration. A clean cut between two lines is not enough: a
+Vertical Shorts are then cut from the same paintings and narration (three at first, one per episode at the slower pace).
+Each ends with a spoken and on-screen pointer to the full episode and starts its description with the link, which is not
+clickable on a channel without "advanced features". A clean cut between two lines is not enough: a
 Short has to open on the question or the twist. Two of our first three cuts opened on the sentence that sets the scene,
 and were cut again before upload. Start on the first content word too: a leading "and" or a form of address wastes the
 first second. The renderer now writes each file under another name and renames it when it is complete, so a waiting
 upload loop cannot pick up half a video.
 
-**Cadence.** Since 25 December one episode goes out every 2 days at 19:00 IST (never weekly), the next one is kept built
-a day ahead, and each is uploaded the evening before. Its three Shorts follow on the two days after it is public. The
-subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
+**Cadence.** From 30 December one episode goes out every third day at 19:00 IST (the first plan, on 25 December, was every
+second day; never weekly), the next one is kept built a day ahead, and each is uploaded the evening before. Its Short
+takes the next day's 18:00 slot. The subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
 into the picture, on their own band below the painting so that they never cover a face. An end screen (subscribe and the
 series playlist) is added in Studio.
 
@@ -206,11 +215,15 @@ Target loudness is -14 LUFS with true peak at or below -1 dB.
 Tool Man: `factory/bin/final_gate.sh`. Legacy: `legacystoria/kit/build.py` and `kit/stories/story_build.py`.
 
 **After upload** the robot reads YouTube Studio back (state, date, time, title, audience setting, AI use). A verifier
-repeats this twice an hour and finishes drafts. A replaced video is set to Private, never deleted.
+repeats this twice an hour until a video has verified, and finishes drafts. Once the publish time has passed it asks the
+public oEmbed address instead (200 = public) and never opens Studio for that; anything else is flagged for the one
+daily read (since 27 December; until then it reopened Studio after every slot). A replaced video is set to Private,
+never deleted.
 
 **Content rules:** facts from official sources; legends labelled as legend; no copyrighted music, footage, scripts or
 thumbnails; no imitation of a real person's voice (see the note on licensed voice recordings in section 7); no gore; no
 comment bait; synthetic content declared.
+
 
 **The owner's off switch.** For a release the owner may want to stop while away, the episode carries a hold phrase. If
 the owner writes it at the top of the notes file, the uploader refuses to upload, replace or publish. The matcher ignores
@@ -260,6 +273,11 @@ and raises a flag.
   line stops the hook's moment to set the scene (date, place, unit, who said it). Heroes kept 32-62 % of their 0:04
   viewers at 0:12; folk tales, whose second line stays in the scene, kept 66-77 %. New rule: line 2 is what happens
   next; the date and place go on screen. It is judged on the first two heroes built that way.
+- **Look at frame 0 next to the numbers.** A sheet of our own first frames, sorted by "stayed to watch", showed that
+  Shorts opening on a large face or eyes looking out kept 65-75 % (mostly folk tales), heroes opening on a small figure
+  or no face 53-59 %, and two in between 66 %. The research rule "open on a close-up face" had been written down, but
+  no hero build followed it closely. It now has a size: the face at least a third of the frame width at 0.00 s. Under
+  test (six heroes is a hint, and series, date and voice differ too).
 - **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.
   Since 26 December it also reads one long episode a day (`REVIEW.md`, section 9) and passes findings to the episode
   builder before the next render.
@@ -277,6 +295,11 @@ and raises a flag.
 `autonomy/publish.py` copies the factory's committed code and a fixed list of notes into this repository, fast-forward
 only. It refuses to push if it finds a key, an e-mail address, a public IP address, a media or model file, a private
 file name or a file over 1.5 MB, and it drops private lines from the notes.
+
+It follows one branch of the factory's repository and remembers the last commit it took. **Never amend or rebase a
+commit the publisher has already taken.** An agent did (to reword a note), and every later run said "code not synced"
+while the notes kept publishing, so it was easy to miss. The repair kept history: a merge with `-s ours` that records
+the old commit as a parent without changing any file. Read the publisher's result file, not only its exit code.
 
 ## 12. Set it up, step by step
 

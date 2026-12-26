@@ -9,7 +9,8 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
      gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; 20 h time-box -> FAILED (30 h once the run reached stage render or has a render queued);
      breaking lane: 14 h, 20 h in a late stage or with a render queued, +2 h while uploading, hard cap 22 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
-  f. launch: taken_pairs_ahead + running < TARGET(6) and running < MAX_PARALLEL(2), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
+  f. launch: for each slot due within the next RUNWAY_DAYS(3) days that is free and no running builder will fill (calendar: bin/next_pair_slots.py; a video day needs a pair, any other
+     day a Short of its own = a run with lane "short"), while running < MAX_PARALLEL(1), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
   g. housekeeping of old episodes and ytauto work copies (disk-pressure tiers: free < 25 GB = A: transcripts of finished runs after 6 h, scratch* of DONE runs, pieces public for 6 h; < 15 GB = B: also pieces
      that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).
   h. analytics: once a day from 14:30 IST, when no run is uploading and the robot is signed in, bin/stats_digest.py reads the Studio Reach numbers of the pieces that are 24-48 h public and
@@ -24,7 +25,7 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
      chores_dry_ok / chores_done / chores_failed; the tool keeps the attempts (3 per piece, then OWNER-TODO.md and a MISTAKES row); kill switch daily/NO-CHORES.
   l. heartbeat.json + STATUS.md + supervisor.log (one JSON line per decision).
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
-Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_TARGET, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
+Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_RUNWAY_DAYS, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
 DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
 DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_NO_REVIEW=1, DAILY_REVIEW_AT ("HH:MM" IST), DAILY_REVIEW_WINDOW, DAILY_NO_VIDIQ=1, DAILY_VIDIQ_AT, DAILY_NO_CHORES=1, DAILY_CHORES_CMD,
@@ -49,8 +50,8 @@ USER_HOME = Path(os.environ.get("DAILY_USER_HOME") or Path.home())  # only the t
 TMP = Path(os.environ.get("DAILY_TMP", "/tmp"))
 SESSION_KEEP_DAYS = float(os.environ.get("DAILY_SESSION_KEEP_DAYS", 2))
 BUILDER_PROMPT = re.compile(rb"You are pair builder (r\d{8}-\d{4}-\d+) for the Tool Man")
-TARGET = int(os.environ.get("DAILY_TARGET", 6))
-MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 2))
+RUNWAY_DAYS = int(os.environ.get("DAILY_RUNWAY_DAYS", 3))  # slots this many days ahead are built (lead: keep only a 3-day buffer)
+MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 1))  # one builder is plenty for one Short a day and a video every 3rd day (lead, 26 Dec)
 MIN_MEM_GB = float(os.environ.get("DAILY_MIN_MEM_GB", 6))
 MIN_DISK_GB = float(os.environ.get("DAILY_MIN_DISK_GB", 10))
 STUCK_H = float(os.environ.get("DAILY_STUCK_H", 3))
@@ -793,42 +794,59 @@ def write_alerts(alerts):
 
 
 def runway():
-    rc, out = sh([PY, str(BIN / "next_pair_slots.py"), "--runway"])
+    rc, out = sh([PY, str(BIN / "next_pair_slots.py"), "--runway", "--runway-days", str(RUNWAY_DAYS)])
     try:
         return json.loads(out.strip().splitlines()[-1])
     except (ValueError, IndexError):
         raise RuntimeError(f"next_pair_slots --runway failed: {out.strip()[:200]}")
 
 
+def uncovered(open_units, active):
+    """The kinds ("pair" / "short"), in date order, of the open slots that no running builder will fill. A breaking run builds a pair."""
+    cover = {"pair": 0, "short": 0}
+    for r in active:
+        cover["short" if run_lane(r) == "short" else "pair"] += 1
+    need = []
+    for u in open_units:
+        if cover[u["kind"]]:
+            cover[u["kind"]] -= 1
+        else:
+            need.append(u["kind"])
+    return need
+
+
 def launch_plan(g, active, alerts, force=0):
-    """How many new builders to start now (pure: no side effects)."""
+    """Which new builders to start now: (how many, why, their kinds) (pure: no side effects)."""
     if g["pause"] or g["stop"]:
-        return 0, "PAUSE" if g["pause"] else "STOP"
+        return 0, "PAUSE" if g["pause"] else "STOP", []
     if g["needs_login"]:
-        return 0, "NEEDS_LOGIN"
+        return 0, "NEEDS_LOGIN", []
     if any("FAILED within 24 h" in a for a in alerts):
-        return 0, "2 failed runs in 24 h"
+        return 0, "2 failed runs in 24 h", []
     if not g["disk_ok"]:
-        return 0, f"disk {g['disk_gb']} GB < {g['min_disk_gb']:g} GB"
-    rw = runway()
-    taken, running = rw["taken_pairs_ahead"], len([r for r in active if run_lane(r) != "breaking"])  # the breaking lane is outside DAILY_MAX_PARALLEL
-    n = 0
+        return 0, f"disk {g['disk_gb']} GB < {g['min_disk_gb']:g} GB", []
+    need = uncovered(runway()["open"], active)
+    need += ["pair"] * max(0, force - len(need))
+    running = len([r for r in active if run_lane(r) != "breaking"])  # the breaking lane is outside DAILY_MAX_PARALLEL
     mem = g["mem_gb"]
-    while running + n < MAX_PARALLEL and (taken + running + n < TARGET or n < force) and mem - 3.0 * n >= MIN_MEM_GB:
-        n += 1
-    if n == 0:
-        why = (f"runway full ({taken} pairs ahead + {running} running >= {TARGET})" if taken + running >= TARGET else
+    kinds = []
+    for kind in need:
+        if running + len(kinds) >= MAX_PARALLEL or mem - 3.0 * len(kinds) < MIN_MEM_GB:
+            break
+        kinds.append(kind)
+    if not kinds:
+        why = (f"runway full (no slot in the next {RUNWAY_DAYS} days needs a builder)" if not need else
                f"{running} builders running (max {MAX_PARALLEL})" if running >= MAX_PARALLEL else f"MemAvailable {mem} GB < {MIN_MEM_GB:g}")
-        return 0, why
-    return n, f"{taken} pairs ahead + {running} running < {TARGET}"
+        return 0, why, []
+    return len(kinds), f"open in the next {RUNWAY_DAYS} days: {', '.join(need)}", kinds
 
 
 @guarded("launch")
-def launch_new(n, g):
+def launch_new(kinds, g):
     created = []
     ist_now = now_utc().astimezone(IST)
     existing = {d.name for d in RUNS.iterdir()} if RUNS.exists() else set()
-    for i in range(1, n + 1):
+    for i, kind in enumerate(kinds, 1):
         k = i
         while True:
             runid = f"r{ist_now:%Y%m%d-%H%M}-{k}"
@@ -837,14 +855,15 @@ def launch_new(n, g):
             k += 1
         existing.add(runid)
         d = RUNS / runid
-        meta = {"runid": runid, "created_utc": iso(now_utc()), "attempt": 0, "history": []}
+        lane = {"lane": "short"} if kind == "short" else {}
+        meta = {"runid": runid, "created_utc": iso(now_utc()), "attempt": 0, "history": [], **lane}
         if DRY:
-            log_event("would_launch_run", run=runid)
+            log_event("would_launch_run", run=runid, kind=kind)
             continue
         d.mkdir(parents=True, exist_ok=True)
         write_json(d / "meta.json", meta)
-        (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created\n")
-        write_json(d / "STATUS.json", {"runid": runid, "stage": "launching", "updated": iso(now_utc()), "episodes": []})
+        (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created{': one Short of its own, no video' if lane else ''}\n")
+        write_json(d / "STATUS.json", {"runid": runid, "stage": "launching", "updated": iso(now_utc()), "episodes": [], **lane})
         run = {"id": runid, "dir": d, "meta": meta, "status": {}, "done": False, "failed": False}
         start_builder(run, 1, "new run")
         created.append(runid)
@@ -895,6 +914,8 @@ def auto_priority(runs):
             first = parse_iso(r["meta"].get("first_launch_utc")) or parse_iso(r["meta"].get("created_utc"))
             if first and (now - first) < timedelta(hours=24):
                 return None
+    if "pair" not in uncovered(runway()["open"], [r for r in runs if not (r["done"] or r["failed"])]):
+        return None  # under the slower pace a breaking pair takes the place of the next planned one, it never adds one
     if DRY:
         log_event("would_auto_priority", repo=top["repo"], breaking=top.get("breaking"))
         return None
@@ -1692,27 +1713,29 @@ INSTAGRAM_TODO = [
 ]
 
 
-def chores_todo_items(st):
-    """the standing Studio chores of a finished pair as the owner's lines: the factory does the pin and the Related video itself (bin/studio_chores.py) unless it is switched off or gave up on a piece"""
+def chores_todo_items(st, short_only=False):
+    """the standing Studio chores of a finished pair as the owner's lines: the factory does the pin and the Related video itself (bin/studio_chores.py) unless it is switched off or gave up on a piece.
+    A Short of its own has no Related video, so it only needs playing (and a line if its comment chore gave up)."""
+    listen = "Play it once (nobody can listen to audio on this VM)." if short_only else "Play both once (nobody can listen to audio on this VM)."
     if chores_switched_off() or not (BIN / "studio_chores.py").exists():
-        return [MANUAL_CHORES]
+        return [listen] if short_only else [MANUAL_CHORES]
     recs = (read_json(DAILY / "chores.json", {}) or {}).get("videos") or {}
     items, pending = [], False
-    for kind in ("video", "short"):
+    for kind in ("short",) if short_only else ("video", "short"):
         m = PIECE_ID.search((st.get("urls") or {}).get(kind) or "")
         rec = recs.get(m.group(1)) or {} if m else {}
         if rec.get("done_utc"):
             continue
         if rec.get("gave_up"):
             items.append(f"STUDIO CHORE GIVEN UP after {rec.get('attempts', 3)} attempts for the {kind} {m.group(1)} ({str(rec['gave_up'].get('reason', ''))[:140]}): in Studio pin the comment from its episode's "
-                         f"publish/pinned_comment.txt{' and set the Short' + chr(39) + 's Related video to the video' if kind == 'short' else ''} (the factory does not try again unless you run: "
+                         f"publish/pinned_comment.txt{' and set the Short' + chr(39) + 's Related video to the video' if kind == 'short' and not short_only else ''} (the factory does not try again unless you run: "
                          f"python3 ~/hermes-run/bin/studio_chores.py --reset {m.group(1)}).")
         else:
             pending = True
-    if pending:
-        items.append("Comments are held (daily/POLICY-HOLD): the factory sets the Short's Related video but posts and pins nothing until you lift the hold." if (DAILY / "POLICY-HOLD").exists() else
+    if pending and not short_only:
+        items.append("The Studio chores (pinned comment, the Short's Related video) are held (daily/POLICY-HOLD) until the hold is lifted: nothing to do." if (DAILY / "POLICY-HOLD").exists() else
                      "The factory pins the comment and sets the Short's Related video by itself once each piece is public (bin/studio_chores.py; the 'chores' line of STATUS.md shows how it goes): nothing to do.")
-    items.append("Play both once (nobody can listen to audio on this VM).")
+    items.append(listen)
     return items
 
 
@@ -1746,13 +1769,14 @@ def owner_todo(runs):
         if r["done"]:
             if now - (parse_iso(r["meta"].get("done_seen")) or now) > timedelta(days=14):
                 continue
-            items.extend(chores_todo_items(st))
+            items.extend(chores_todo_items(st, run_lane(r) == "short"))
         if not items:
             continue
         topic = (st.get("topic") or {}).get("name") or r["id"]
         head = f"## {topic} ({r['id']}, {'DONE' if r['done'] else 'still building'})"
         if urls.get("video") or urls.get("short"):
-            head += f"\nvideo {urls.get('video', '-')} at {slots.get('video_at', '?')} IST; Short {urls.get('short', '-')} at {slots.get('short_at', '?')} IST; episodes {', '.join(run_episodes(r)) or '-'}"
+            video = "" if run_lane(r) == "short" else f"video {urls.get('video', '-')} at {slots.get('video_at', '?')} IST; "
+            head += f"\n{video}Short {urls.get('short', '-')} at {slots.get('short_at', '?')} IST; episodes {', '.join(run_episodes(r)) or '-'}"
         blocks.append(head + "\n" + "\n".join(f"- {i}" for i in items))
         total += len(items)
     if INSTAGRAM_ACK not in acked:
@@ -1836,8 +1860,10 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
               f"Launch decision this pass: {plan[0]} new builder(s): {plan[1]}", ""]
     if todo:
         lines += [f"Owner to-do: {todo} open item(s), see ~/hermes-run/daily/OWNER-TODO.md", ""]
-    lines += ["## Runway (slots are IST; pair A = video 14:00 + Short 16:00, pair B = video 20:00 + Short 22:00)",
-              f"taken pairs ahead: {rw.get('taken_pairs_ahead') if rw else '?'}   target {TARGET}   first free pair: {json.dumps((rw or {}).get('first_free'))}", "```", table.strip(), "```", ""]
+    open_units = ", ".join(f"{u['kind']} {u['day']}" for u in (rw or {}).get("open", [])) or "none"
+    lines += ["## Runway (slots are IST; from Wed 30 Dec a video day every 3rd day: video 20:00 + its Short 22:00; one Short of its own at 22:00 on the other days)",
+              f"taken ahead: {rw.get('taken_pairs_ahead') if rw else '?'} video days, {rw.get('taken_shorts_ahead') if rw else '?'} Shorts   open within {RUNWAY_DAYS} days: {open_units}",
+              "```", table.strip(), "```", ""]
     lines += ["## Builders"]
     shown = False
     for r in runs:
@@ -1865,7 +1891,8 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
         pubs = []
     for t in pubs:
         pub = t["published"]
-        lines.append(f"- {t['name']} ({t.get('category')}): video {pub.get('video_url')} at {pub.get('video_at')} IST; Short {pub.get('short_url')} at {pub.get('short_at')} IST")
+        video = f"video {pub['video_url']} at {pub.get('video_at')} IST; " if pub.get("video_url") else ""
+        lines.append(f"- {t['name']} ({t.get('category')}): {video}Short {pub.get('short_url')} at {pub.get('short_at')} IST")
     if not pubs:
         lines.append("- nothing yet (the first pair is still being built)")
     lines += ["", "## Priority entries (PRIORITY-TOPICS.md) and the breaking lane"]
@@ -1966,7 +1993,8 @@ def main():
         log_event("breaking_blocked", why=blocked)
     runs = list_runs()
     windows = tmux_windows()
-    plan = (0, "error")
+    active = [r for r in runs if not (r["done"] or r["failed"])]  # with a breaking run launched just above, so it is not doubled
+    plan = (0, "error", [])
     rw = None
     try:
         rw = runway()
@@ -1976,7 +2004,7 @@ def main():
         log_event("error", phase="launch_plan", error=str(exc))
     if plan[0] > 0:
         log_event("launch_decision", n=plan[0], why=plan[1], mem_gb=g["mem_gb"], disk_gb=g["disk_gb"])
-        launch_new(plan[0], g)
+        launch_new(plan[2], g)
         windows = tmux_windows()
         runs = list_runs()
     elif prev.get("last_no_launch") != plan[1]:

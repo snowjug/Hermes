@@ -1,0 +1,7 @@
+{
+  "format": "transformation",
+  "input": "the same TV with the same apps",
+  "before": "recreated",
+  "before_source": "a stock Google TV home with sponsored content, as Google's help pages describe it (answer 10070784: 'sponsored content and teasers'; answer 13392198: 'You can't turn off ads'), and the project's own 'Stock home screen (illustration)' on freemytv.io",
+  "after_source": "the project's own README, website screenshots and film (simbasjungles/free-my-tv, freemytv.io)"
+}

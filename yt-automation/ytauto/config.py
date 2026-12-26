@@ -67,7 +67,7 @@ DEFAULTS: dict[str, Any] = {
         "max_fix_attempts": 3,  # tries to finish one Draft before only reporting it
         "time_tolerance_minutes": 1,  # a Scheduled row may differ from the job's slot by this much
         "slot_grace_minutes": 15,  # a row still Scheduled this long after its slot is a problem
-        "recheck_after_slot_minutes": 10,  # a right Scheduled row is looked at again this long after its slot
+        "recheck_after_slot_minutes": 10,  # this long after its slot, a right Scheduled one is checked on the public oEmbed
         "max_minutes": 20,  # time budget of one run (it holds the tick's lock meanwhile)
     },
     "retry": {"max_attempts": 3, "backoff_minutes": [10, 60, 240], "wrong_channel_minutes": 10},

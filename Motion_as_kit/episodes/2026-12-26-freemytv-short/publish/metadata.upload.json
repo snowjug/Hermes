@@ -1,0 +1,14 @@
+{
+  "title": "Free My TV: Get the Ad Banner Off Your Google TV",
+  "description": "Free My TV: remove the ad banner from your Google TV home screen for free. It is a free, open-source home screen for Google TV and Android TV (8 or newer).\nThe catch: on LG and Samsung it is only an app, and their own home screen stays. On Google TV, asking the Assistant to play a show can fail.\n\nFull breakdown: https://youtu.be/TmYevWaC7Cw\n\nOn Google TV and Android TV it becomes your home screen and screensaver: your apps on a glass shelf, and no sponsored rows. It switches off (it does not uninstall) the stock home screen and screensaver, Google TV's recovery home, Play Games, YouTube Music and some TV-maker apps. Pick Original to bring them back.\nThe trending picks come from apps you already have, and need a free TMDB key.\nTCL TVs need one extra adb command (in the README's install steps), or the switch never starts. Keep USB debugging on: the app uses the TV's own ADB to switch back. On Chromecast with Google TV, phones and Chrome can't cast to it while Free My TV is on (Original plus a restart brings casting back); the README says other Google TV devices may do the same. On Android 14 Chromecasts, setup also needs Wireless debugging, and after a restart Original only works once \"adb tcpip 5555\" is run again.\nIt does not block ads inside your apps. Google lets you hide featured banners one at a time; this replaces the whole home screen.\n\nBefore/after: both panels use the same input (the same TV and apps). BEFORE is our illustration of a stock Google TV home with sponsored content; Google's help says sponsored content shows even in Apps only mode. AFTER is recreated from the project's README and screenshots.\nGoogle's help: https://support.google.com/googletv/answer/10070784\n\nSource: https://github.com/simbasjungles/free-my-tv\nWebsite: https://freemytv.io\nAs of 26 Dec 2026: 7,359 GitHub stars, MIT licence, latest release v2.1.0 (22 Dec).\n\nAI voice (Chatterbox), AI music (original, synthesized). Animated in code; screens are illustrations, not the project's footage. Not affiliated with Free My TV, Google, LG or Samsung.\n\n#FreeMyTV #GoogleTV #AndroidTV #Shorts",
+  "tags": [
+    "free my tv",
+    "remove ads google tv",
+    "google tv ads",
+    "google tv home screen",
+    "android tv launcher",
+    "google tv launcher",
+    "google tv sponsored content",
+    "free my tv app"
+  ]
+}

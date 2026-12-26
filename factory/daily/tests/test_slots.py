@@ -113,6 +113,29 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(rw["taken_pairs_ahead"], 4)  # Sun A (job, still ahead at 10:00), Sun B, Mon A (reserved), Mon B
         self.assertEqual(rw["first_free"]["video_at"], "2026-12-22 14:00")
 
+    # the slower pace (lead, 26 Dec 20:30): nothing before 30 Dec, then a video day every 3rd day (20:00 + 22:00) and one Short at 22:00 on the other days
+    def test_after_the_pace_change_only_video_days_and_short_days_are_offered(self):
+        self.assertEqual(self.first("2026-12-26 21:00"), {"day": "2026-12-30", "pair": "B", "video_at": "2026-12-30 20:00", "short_at": "2026-12-30 22:00"})
+        now, lead = self.m.parse_ist("2026-12-26 21:00"), timedelta(minutes=150)
+        self.assertEqual(self.m.claim("pair-1", now, lead)["video_at"], "2026-12-30 20:00")
+        self.assertEqual(self.m.claim("pair-2", now, lead)["video_at"], "2027-01-02 20:00")
+        shorts = [self.m.claim(f"short-{i}", now, lead, short=True) for i in range(3)]
+        self.assertEqual([(s["video_at"], s["short_at"]) for s in shorts], [(None, "2026-12-31 22:00"), (None, "2027-01-01 22:00"), (None, "2027-01-03 22:00")])
+        self.assertEqual(self.m.claim("short-0", now + timedelta(minutes=30), lead, short=True)["short_at"], "2026-12-31 22:00")  # asking again: the same day
+
+    def test_a_short_only_run_claims_a_short_day(self):
+        run = self.m.home() / "daily/runs/r-short"
+        run.mkdir(parents=True)
+        (run / "meta.json").write_text(json.dumps({"lane": "short"}))
+        got = self.m.claim("r-short", self.m.parse_ist("2026-12-27 09:00"), timedelta(minutes=150))
+        self.assertEqual((got["pair"], got["video_at"], got["short_at"]), ("S", None, "2026-12-31 22:00"))
+
+    def test_runway_lists_the_free_slots_due_within_three_days(self):
+        self.add_job("v", "2026-12-30T14:30:00+00:00")  # Wed 30 20:00 IST: that video day is booked
+        rw = self.m.runway(self.m.parse_ist("2026-12-29 09:00"), timedelta(minutes=150), self.m.job_times(), [])
+        self.assertEqual([(u["kind"], u["day"]) for u in rw["open"]], [("short", "2026-12-31"), ("short", "2027-01-01")])
+        self.assertEqual(rw["taken_pairs_ahead"], 1)
+
     def test_cli_prints_the_documented_json(self):
         import subprocess
         out = subprocess.run([sys.executable, str(BIN / "next_pair_slots.py"), "--now", "2026-12-20 10:00"], capture_output=True, text=True,

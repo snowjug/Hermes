@@ -1,0 +1,195 @@
+1
+00:00:00,250 --> 00:00:01,970
+You paid for your Google TV.
+
+2
+00:00:02,110 --> 00:00:04,160
+So why is there an ad above your apps?
+
+3
+00:00:04,320 --> 00:00:05,620
+A big sponsored banner,
+
+4
+00:00:05,640 --> 00:00:08,030
+sponsored picks, and your own apps pushed
+
+5
+00:00:08,050 --> 00:00:08,680
+down.
+
+6
+00:00:08,880 --> 00:00:10,720
+Google's own help says even Apps only mode
+
+7
+00:00:10,740 --> 00:00:12,200
+still shows sponsored content.
+
+8
+00:00:12,960 --> 00:00:14,890
+Now watch the exact same TV.
+
+9
+00:00:15,640 --> 00:00:18,010
+No banner. No sponsored rows.
+
+10
+00:00:18,140 --> 00:00:19,700
+Your apps sit on a glass shelf.
+
+11
+00:00:20,080 --> 00:00:21,760
+This is Free My TV,
+
+12
+00:00:21,890 --> 00:00:24,160
+an open-source home screen with over 7,000
+
+13
+00:00:24,180 --> 00:00:25,250
+GitHub stars.
+
+14
+00:00:25,680 --> 00:00:26,660
+And here's the trick:
+
+15
+00:00:26,870 --> 00:00:28,220
+it doesn't block ads.
+
+16
+00:00:28,350 --> 00:00:29,780
+It switches off the home screen that shows
+
+17
+00:00:29,800 --> 00:00:30,290
+them.
+
+18
+00:00:30,760 --> 00:00:32,060
+Clean doesn't mean empty.
+
+19
+00:00:32,180 --> 00:00:33,540
+Trending picks come only from apps you
+
+20
+00:00:33,560 --> 00:00:34,430
+already have.
+
+21
+00:00:34,820 --> 00:00:36,280
+Press down for your inputs and the
+
+22
+00:00:36,300 --> 00:00:36,870
+weather.
+
+23
+00:00:37,370 --> 00:00:40,040
+And at sunset, it turns dark on its own.
+
+24
+00:00:40,420 --> 00:00:42,420
+On Google TV and Android TV,
+
+25
+00:00:42,440 --> 00:00:43,680
+setup takes about ten minutes,
+
+26
+00:00:43,700 --> 00:00:44,680
+its makers say.
+
+27
+00:00:45,000 --> 00:00:47,120
+One: turn on developer mode and USB
+
+28
+00:00:47,140 --> 00:00:47,900
+debugging.
+
+29
+00:00:48,040 --> 00:00:50,200
+Two: install the app from a computer on
+
+30
+00:00:50,220 --> 00:00:51,420
+the same Wi-Fi.
+
+31
+00:00:51,580 --> 00:00:54,320
+Three: open it, and pick Free My TV as
+
+32
+00:00:54,340 --> 00:00:55,290
+your home screen.
+
+33
+00:00:55,800 --> 00:00:57,820
+Nothing gets uninstalled, and one button
+
+34
+00:00:57,840 --> 00:00:59,340
+brings the factory screen back.
+
+35
+00:00:59,740 --> 00:01:01,380
+If the new screen crashes three times in
+
+36
+00:01:01,400 --> 00:01:03,400
+five minutes, it switches back by itself.
+
+37
+00:01:04,320 --> 00:01:05,280
+Now the catch.
+
+38
+00:01:05,410 --> 00:01:06,560
+On LG and Samsung,
+
+39
+00:01:06,580 --> 00:01:07,460
+it's only an app,
+
+40
+00:01:07,480 --> 00:01:08,700
+so their home screens stay.
+
+41
+00:01:08,890 --> 00:01:10,560
+On a Chromecast with Google TV,
+
+42
+00:01:10,580 --> 00:01:12,130
+casting stops while it's on.
+
+43
+00:01:12,460 --> 00:01:13,980
+Asking Google for a show by voice can
+
+44
+00:01:14,000 --> 00:01:15,880
+fail, and YouTube Music is switched off.
+
+45
+00:01:16,520 --> 00:01:18,020
+And Google's Play Protect may warn you
+
+46
+00:01:18,040 --> 00:01:18,960
+when you install it.
+
+47
+00:01:19,560 --> 00:01:21,040
+But if your Google TV feels like a
+
+48
+00:01:21,060 --> 00:01:23,280
+billboard, this is your way out.
+
+49
+00:01:23,640 --> 00:01:25,540
+Subscribe for a new tool every day.

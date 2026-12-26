@@ -195,6 +195,11 @@ class BumpTests(unittest.TestCase):
         code, res = self.bump("apply", f"{MON} 08:00")
         self.assertEqual((code, res["bump"]), (0, False))
         self.assertEqual(self.studio_calls(), [])
+        (self.root / "daily" / "NO-BUMP").unlink()
+        (self.root / "daily" / "POLICY-HOLD").write_text("")  # no extra Studio sessions: nothing scheduled is moved
+        code, plan = self.bump("apply", f"{MON} 08:00")
+        self.assertEqual((plan["bump"], self.studio_calls()), (False, []))
+        self.assertIn("POLICY-HOLD", plan["reason"])
 
     # --- apply
     def test_apply_moves_short_first_verifies_every_move_and_keeps_the_target_for_the_run(self):

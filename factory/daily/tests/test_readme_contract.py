@@ -67,6 +67,18 @@ class ReadmeContract(unittest.TestCase):
             self.assertEqual(new[:sep + 1], self.lines[:sep + 1])
             self.assertEqual(new[sep + 2:], self.lines[sep + 1:])
 
+    def test_a_short_of_its_own_gets_a_row_without_a_video(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d) / "README.md"
+            tmp.write_text(self.text, encoding="utf-8")
+            r = subprocess.run([sys.executable, str(BIN / "readme_publish.py"), "--date", "31 Dec 2026", "--short-title", "Solo short", "--short-url", "https://youtube.com/shorts/SOLO0000001",
+                                "--tool", "Solo Tool", "--tool-url", "https://github.com/example/solo", "--short-ep", "2026-12-31-solo-short"],
+                               env=dict(os.environ, README_MD=str(tmp), DAILY_HOME=d), capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("Solo Tool", [name for name, *_ in topic_claim._readme_tools(tmp)])
+            _, sep = self.table_start()
+            self.assertIn("| — | [Solo short]", tmp.read_text(encoding="utf-8").split("\n")[sep + 1])
+
     def test_linked_pictures_exist(self):
         refs = sorted(set(re.findall(r'(?:src|href)="(docs/[^"]+)"', self.text)))
         self.assertTrue(refs, "the README links its pictures from docs/")

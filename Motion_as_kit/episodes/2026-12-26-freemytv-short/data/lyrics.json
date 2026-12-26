@@ -1,0 +1,518 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Why is there an ad on your TV's home screen?",
+   "start": 0.12,
+   "end": 2.53,
+   "words": [
+    {
+     "w": "Why",
+     "start": 0.12,
+     "end": 0.42
+    },
+    {
+     "w": "is",
+     "start": 0.42,
+     "end": 0.52
+    },
+    {
+     "w": "there",
+     "start": 0.52,
+     "end": 0.72
+    },
+    {
+     "w": "an",
+     "start": 0.72,
+     "end": 0.85
+    },
+    {
+     "w": "ad",
+     "start": 0.85,
+     "end": 1.16
+    },
+    {
+     "w": "on",
+     "start": 1.16,
+     "end": 1.26
+    },
+    {
+     "w": "your",
+     "start": 1.26,
+     "end": 1.4
+    },
+    {
+     "w": "TV's",
+     "start": 1.4,
+     "end": 1.78
+    },
+    {
+     "w": "home",
+     "start": 1.78,
+     "end": 2.02
+    },
+    {
+     "w": "screen?",
+     "start": 2.02,
+     "end": 2.53
+    }
+   ]
+  },
+  {
+   "text": "On Google TV, even Apps only mode shows sponsored content, Google says.",
+   "start": 3.12,
+   "end": 6.88,
+   "words": [
+    {
+     "w": "On",
+     "start": 3.12,
+     "end": 3.28
+    },
+    {
+     "w": "Google",
+     "start": 3.28,
+     "end": 3.58
+    },
+    {
+     "w": "TV,",
+     "start": 3.58,
+     "end": 3.98
+    },
+    {
+     "w": "even",
+     "start": 3.98,
+     "end": 4.32
+    },
+    {
+     "w": "Apps",
+     "start": 4.32,
+     "end": 4.58
+    },
+    {
+     "w": "only",
+     "start": 4.58,
+     "end": 4.78
+    },
+    {
+     "w": "mode",
+     "start": 4.78,
+     "end": 5.02
+    },
+    {
+     "w": "shows",
+     "start": 5.02,
+     "end": 5.28
+    },
+    {
+     "w": "sponsored",
+     "start": 5.28,
+     "end": 5.66
+    },
+    {
+     "w": "content,",
+     "start": 5.66,
+     "end": 6.14
+    },
+    {
+     "w": "Google",
+     "start": 6.14,
+     "end": 6.46
+    },
+    {
+     "w": "says.",
+     "start": 6.46,
+     "end": 6.88
+    }
+   ]
+  },
+  {
+   "text": "So this free app switches off that whole home screen instead.",
+   "start": 7.12,
+   "end": 9.55,
+   "words": [
+    {
+     "w": "So",
+     "start": 7.12,
+     "end": 7.28
+    },
+    {
+     "w": "this",
+     "start": 7.28,
+     "end": 7.46
+    },
+    {
+     "w": "free",
+     "start": 7.46,
+     "end": 7.74
+    },
+    {
+     "w": "app",
+     "start": 7.74,
+     "end": 7.85
+    },
+    {
+     "w": "switches",
+     "start": 7.85,
+     "end": 8.26
+    },
+    {
+     "w": "off",
+     "start": 8.26,
+     "end": 8.39
+    },
+    {
+     "w": "that",
+     "start": 8.39,
+     "end": 8.54
+    },
+    {
+     "w": "whole",
+     "start": 8.54,
+     "end": 8.74
+    },
+    {
+     "w": "home",
+     "start": 8.74,
+     "end": 8.92
+    },
+    {
+     "w": "screen",
+     "start": 8.92,
+     "end": 9.16
+    },
+    {
+     "w": "instead.",
+     "start": 9.16,
+     "end": 9.55
+    }
+   ]
+  },
+  {
+   "text": "Free My TV puts your apps on a clean glass shelf.",
+   "start": 10.12,
+   "end": 12.33,
+   "words": [
+    {
+     "w": "Free",
+     "start": 10.12,
+     "end": 10.32
+    },
+    {
+     "w": "My",
+     "start": 10.32,
+     "end": 10.46
+    },
+    {
+     "w": "TV",
+     "start": 10.46,
+     "end": 10.85
+    },
+    {
+     "w": "puts",
+     "start": 10.85,
+     "end": 11.02
+    },
+    {
+     "w": "your",
+     "start": 11.02,
+     "end": 11.2
+    },
+    {
+     "w": "apps",
+     "start": 11.2,
+     "end": 11.38
+    },
+    {
+     "w": "on",
+     "start": 11.38,
+     "end": 11.48
+    },
+    {
+     "w": "a",
+     "start": 11.48,
+     "end": 11.56
+    },
+    {
+     "w": "clean",
+     "start": 11.56,
+     "end": 11.8
+    },
+    {
+     "w": "glass",
+     "start": 11.8,
+     "end": 12.04
+    },
+    {
+     "w": "shelf.",
+     "start": 12.04,
+     "end": 12.33
+    }
+   ]
+  },
+  {
+   "text": "Trending picks from apps you have, and no sponsored rows.",
+   "start": 12.62,
+   "end": 15.74,
+   "words": [
+    {
+     "w": "Trending",
+     "start": 12.62,
+     "end": 13.04
+    },
+    {
+     "w": "picks",
+     "start": 13.04,
+     "end": 13.34
+    },
+    {
+     "w": "from",
+     "start": 13.34,
+     "end": 13.58
+    },
+    {
+     "w": "apps",
+     "start": 13.58,
+     "end": 13.78
+    },
+    {
+     "w": "you",
+     "start": 13.78,
+     "end": 13.94
+    },
+    {
+     "w": "have,",
+     "start": 13.94,
+     "end": 14.27
+    },
+    {
+     "w": "and",
+     "start": 14.43,
+     "end": 14.62
+    },
+    {
+     "w": "no",
+     "start": 14.62,
+     "end": 14.82
+    },
+    {
+     "w": "sponsored",
+     "start": 14.82,
+     "end": 15.3
+    },
+    {
+     "w": "rows.",
+     "start": 15.3,
+     "end": 15.74
+    }
+   ]
+  },
+  {
+   "text": "Open source, with over 7,000 GitHub stars.",
+   "start": 16.12,
+   "end": 18.67,
+   "words": [
+    {
+     "w": "Open",
+     "start": 16.12,
+     "end": 16.4
+    },
+    {
+     "w": "source,",
+     "start": 16.4,
+     "end": 16.89
+    },
+    {
+     "w": "with",
+     "start": 16.89,
+     "end": 17.06
+    },
+    {
+     "w": "over",
+     "start": 17.06,
+     "end": 17.3
+    },
+    {
+     "w": "7,000",
+     "start": 17.3,
+     "end": 17.92,
+     "syl": [
+      [
+       17.3,
+       17.58
+      ],
+      [
+       17.58,
+       17.92
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 17.92,
+     "end": 18.24
+    },
+    {
+     "w": "stars.",
+     "start": 18.24,
+     "end": 18.67
+    }
+   ]
+  },
+  {
+   "text": "One button brings the old screen back.",
+   "start": 19.12,
+   "end": 20.74,
+   "words": [
+    {
+     "w": "One",
+     "start": 19.12,
+     "end": 19.36
+    },
+    {
+     "w": "button",
+     "start": 19.36,
+     "end": 19.66
+    },
+    {
+     "w": "brings",
+     "start": 19.66,
+     "end": 19.9
+    },
+    {
+     "w": "the",
+     "start": 19.9,
+     "end": 20.04
+    },
+    {
+     "w": "old",
+     "start": 20.04,
+     "end": 20.2
+    },
+    {
+     "w": "screen",
+     "start": 20.2,
+     "end": 20.52
+    },
+    {
+     "w": "back.",
+     "start": 20.52,
+     "end": 20.74
+    }
+   ]
+  },
+  {
+   "text": "The catch: on LG and Samsung, their home screen stays.",
+   "start": 21.12,
+   "end": 24.21,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.12,
+     "end": 21.22
+    },
+    {
+     "w": "catch:",
+     "start": 21.22,
+     "end": 21.65
+    },
+    {
+     "w": "on",
+     "start": 21.78,
+     "end": 22.04
+    },
+    {
+     "w": "LG",
+     "start": 22.04,
+     "end": 22.3,
+     "syl": [
+      [
+       22.04,
+       22.14
+      ],
+      [
+       22.14,
+       22.3
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 22.3,
+     "end": 22.42
+    },
+    {
+     "w": "Samsung,",
+     "start": 22.42,
+     "end": 23.04
+    },
+    {
+     "w": "their",
+     "start": 23.04,
+     "end": 23.22
+    },
+    {
+     "w": "home",
+     "start": 23.22,
+     "end": 23.42
+    },
+    {
+     "w": "screen",
+     "start": 23.42,
+     "end": 23.72
+    },
+    {
+     "w": "stays.",
+     "start": 23.72,
+     "end": 24.21
+    }
+   ]
+  },
+  {
+   "text": "So, is there still an ad on yours?",
+   "start": 24.62,
+   "end": 26.57,
+   "words": [
+    {
+     "w": "So,",
+     "start": 24.62,
+     "end": 24.97
+    },
+    {
+     "w": "is",
+     "start": 25.07,
+     "end": 25.22
+    },
+    {
+     "w": "there",
+     "start": 25.22,
+     "end": 25.42
+    },
+    {
+     "w": "still",
+     "start": 25.42,
+     "end": 25.64
+    },
+    {
+     "w": "an",
+     "start": 25.64,
+     "end": 25.76
+    },
+    {
+     "w": "ad",
+     "start": 25.76,
+     "end": 25.96
+    },
+    {
+     "w": "on",
+     "start": 25.96,
+     "end": 26.06
+    },
+    {
+     "w": "yours?",
+     "start": 26.06,
+     "end": 26.57
+    }
+   ]
+  }
+ ]
+}

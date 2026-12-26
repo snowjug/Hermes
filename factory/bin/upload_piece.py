@@ -35,7 +35,7 @@ ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--hold", act
 ap.add_argument("--replace-of", metavar="JOB", help="the ytauto job this upload REPLACES (the sound re-mix of a scheduled piece, bin/sound_replace.py): the one job allowed to carry the same title")
 a = ap.parse_args()
 if a.replace_of and not a.dry_run and (HOME / "daily/POLICY-HOLD").exists():
-    print("HOLD: daily/POLICY-HOLD (YouTube warned the owner's sign-in): no replacement re-uploads until the owner lifts it")
+    print("HOLD: daily/POLICY-HOLD: no replacement re-uploads until the owner lifts it")
     sys.exit(9)
 
 # the SOUND hold (RUNBOOK section 18): a ytauto job that is not held is uploaded by the 10-minute tick, so the add itself must wait
@@ -145,6 +145,9 @@ if not short: cmd += ["--thumbnail", str(thumb)]
 if a.hold: cmd += ["--hold"]
 print("ADD:", " ".join(cmd))
 if a.dry_run: sys.exit(0)
+if (Path.home() / "YOUTUBE-STOPPED").exists():
+    print("STOP: ~/YOUTUBE-STOPPED: no YouTube uploads or Studio use; nothing was added. Do not retry, run ytauto login or remove the file.")
+    sys.exit(9)
 rc, out = run(cmd, check=True)
 print(out[-800:])
 m = re.search(r"\b(\d{8}-[0-9a-f]{6})\b", out)

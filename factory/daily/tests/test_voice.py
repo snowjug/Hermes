@@ -1,6 +1,6 @@
 """The Chatterbox house voice (owner, 25 Dec): tts_kokoro.py reads an episode with "engine": "chatterbox" through chatterbox_worker.py with the October
 settings, never loads Kokoro, and caches takes by those settings. The model is replaced by a fake worker behind a fake Chatterbox env (no model is loaded)."""
-import json, os, subprocess, sys, tempfile, textwrap, unittest
+import ast, json, os, re, subprocess, sys, tempfile, textwrap, unittest
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[2]
@@ -82,6 +82,15 @@ class TakeCheckTests(unittest.TestCase):
         r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), ["seventy five thousand users", "up to forty five percent", "seven thousand five hundred lines", ["it asks"], [], []])
+
+
+class AlignSpokenTests(unittest.TestCase):
+    def test_a_lower_case_spoken_value_is_aligned_in_upper_case(self):
+        src = (ANALYSIS / "align_vo.py").read_text(encoding="utf-8")  # align_vo loads an episode at import: compile the one function
+        fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "spoken")
+        ns = {"re": re, "SPOKEN": {"7,000": ["seven", "thousand"]}}
+        exec(compile(ast.Module([fn], []), "align_vo", "exec"), ns)
+        self.assertEqual(ns["spoken"]("7,000"), ["SEVEN", "THOUSAND"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+Did your TV show you an ad above your apps? Which TV do you have?
+
+Free My TV is free and open source (MIT): 7,359 GitHub stars on 26 Dec 2026, latest release v2.1.0 (22 Dec). On Google TV and Android TV it replaces the home screen and screensaver without uninstalling anything, and Original brings them back (keep USB debugging on, or it can't switch back). It also switches off Play Games and YouTube Music, and asking the Assistant for a show can fail. On Chromecast with Google TV, and maybe other Google TV devices, casting stops until you go back to Original and restart. On LG and Samsung it is an app, and their own home screen stays. It does not block ads inside apps.
+
+Source and install steps: https://github.com/simbasjungles/free-my-tv

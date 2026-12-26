@@ -15,7 +15,8 @@ from pathlib import Path
 from . import instagram, scheduling, uploader, verify as verify_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import Store
-from .pipeline import AlreadyRunning, Pipeline, lock_path, possibly_uploaded, single_instance, with_upload_info
+from .pipeline import (VERIFY_KEY, AlreadyRunning, Pipeline, lock_path, possibly_uploaded, single_instance,
+                       with_upload_info)
 
 log = logging.getLogger("ytauto")
 
@@ -110,6 +111,10 @@ def cmd_status(cfg: Config, args) -> int:
         print("! uploads paused: run `ytauto login`\n")
     if p.needs_ig_login_flag.exists():
         print("! Reels paused: run `ytauto ig-login`\n")
+    for job in p.store.list(("done",)):
+        marker = job.hints.get(VERIFY_KEY) or {}
+        if marker.get("via") == "oembed" and not marker.get("ok"):  # nothing opens Studio for it on its own
+            print(f"! {job.id} is not public after its slot ({job.video_url}): look at it in Studio at the daily read\n")
     shown = {job.id for job in jobs}
     reels = {r.job_id: r for r in p.store.reels(("pending", "posting", "failed", "done"))}
     # A job that finished on YouTube stays listed while its Reel is still to come.

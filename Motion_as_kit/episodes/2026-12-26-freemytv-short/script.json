@@ -1,0 +1,17 @@
+{
+  "title": "Free My TV: Get the Ad Banner Off Your Google TV",
+  "notes": "FORMAT T Short, loop. Facts: daily/runs/r20261226-1400-1/FACTS.md (checked 26 Dec 2026). L1 situation (illustration); L2 F21 (Google help: Apps only mode still shows sponsored content); L3 F5; L4 F3; L5 F6 F3; L6 F2 F19; L7 F4; L8 F10 F11; L9 loops to L1. Not affiliated with Google, LG, Samsung.",
+  "lines": [
+    {"text": "Why is there an ad on your TV's home screen?", "say": ["Why is there an ad on your TV's home screen?"], "closes": [], "opens": ["fix", "why"], "pause_after": 0.25},
+    {"text": "On Google TV, even Apps only mode shows sponsored content, Google says.", "say": ["On Google TV, even Apps only mode shows sponsored content, Google says."], "closes": ["why"], "opens": ["so"]},
+    {"text": "So this free app switches off that whole home screen instead.", "say": ["So this free app switches off that whole home screen instead."], "closes": ["so"], "opens": ["what"]},
+    {"text": "Free My TV puts your apps on a clean glass shelf.", "say": ["Free My TV puts your apps on a clean glass shelf."], "closes": ["what"], "opens": ["content"]},
+    {"text": "Trending picks from apps you have, and no sponsored rows.", "say": ["Trending picks from apps you have, and no sponsored rows."], "closes": ["content"], "opens": ["real"]},
+    {"text": "Open source, with over 7,000 GitHub stars.", "say": ["Open source, with over seven thousand GitHub stars."], "closes": ["real"], "opens": ["undo"]},
+    {"text": "One button brings the old screen back.", "say": ["One button brings the old screen back."], "closes": ["undo"], "opens": ["mine"]},
+    {"text": "The catch: on LG and Samsung, their home screen stays.", "say": ["The catch: on L G and Samsung, their home screen stays."], "closes": ["mine", "fix"], "opens": []},
+    {"text": "So, is there still an ad on yours?", "say": ["So, is there still an ad on yours?"], "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {"LG": ["L", "G"], "7,000": ["SEVEN", "THOUSAND"]},
+  "fix": {}
+}

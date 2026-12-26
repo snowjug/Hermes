@@ -1,0 +1,59 @@
+1
+00:00:00,120 --> 00:00:01,780
+Why is there an ad on your TV's
+
+2
+00:00:01,790 --> 00:00:02,780
+home screen?
+
+3
+00:00:03,120 --> 00:00:05,260
+On Google TV, even Apps only mode shows
+
+4
+00:00:05,280 --> 00:00:07,100
+sponsored content, Google says.
+
+5
+00:00:07,120 --> 00:00:08,720
+So this free app switches off that whole
+
+6
+00:00:08,740 --> 00:00:09,800
+home screen instead.
+
+7
+00:00:10,120 --> 00:00:11,370
+Free My TV puts your apps
+
+8
+00:00:11,380 --> 00:00:12,580
+on a clean glass shelf.
+
+9
+00:00:12,620 --> 00:00:14,410
+Trending picks from apps you have,
+
+10
+00:00:14,430 --> 00:00:15,990
+and no sponsored rows.
+
+11
+00:00:16,120 --> 00:00:18,920
+Open source, with over 7,000 GitHub stars.
+
+12
+00:00:19,120 --> 00:00:20,990
+One button brings the old screen back.
+
+13
+00:00:21,120 --> 00:00:23,020
+The catch: on LG and Samsung,
+
+14
+00:00:23,040 --> 00:00:24,460
+their home screen stays.
+
+15
+00:00:24,620 --> 00:00:26,820
+So, is there still an ad on yours?

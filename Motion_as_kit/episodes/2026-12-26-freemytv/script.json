@@ -1,0 +1,30 @@
+{
+  "title": "Free My TV: Remove Google TV Home Screen Ads (Free, No Root)",
+  "notes": "FORMAT T. Facts: daily/runs/r20261226-1400-1/FACTS.md (checked 26 Dec 2026). L1 situation (illustration); L2 the stock Google TV home (illustration; F21 F26); L3 F21 (Google help, Apps only mode); L4-L5 F3 F26; L6 F2 F19 (7,359 stars on 26 Dec); L7 F5; L8 F6; L9 F7; L10 F7; L11 F8 (about ten minutes, its README says; Android 8+); L12-L13 F8; L14 F4 F5; L15 F15; L16 F4 F5; L17 F10 F11; L18 F12; L19 F13 F5; L20 F9. Not affiliated with Google, LG, Samsung.",
+  "lines": [
+    {"text": "You paid for your Google TV. So why is there an ad above your apps?", "say": ["You paid for your Google TV.", "So why is there an ad above your apps?"], "closes": [], "opens": ["fix", "what"], "pause_after": 0.35},
+    {"text": "A big sponsored banner, sponsored picks, and your own apps pushed down.", "say": ["A big sponsored banner, sponsored picks,", "and your own apps pushed down."], "closes": ["what"], "opens": ["off"]},
+    {"text": "Google's own help says even Apps only mode still shows sponsored content.", "say": ["Google's own help says even Apps only mode still shows sponsored content."], "closes": ["off"], "opens": ["then"], "pause_after": 0.45},
+    {"text": "Now watch the exact same TV.", "say": ["Now watch the exact same TV."], "closes": ["then~"], "opens": ["see"], "pause_after": 0.75},
+    {"text": "No banner. No sponsored rows. Your apps sit on a glass shelf.", "say": ["No banner.", "No sponsored rows.", "Your apps sit on a glass shelf."], "closes": ["see", "then"], "opens": ["name"]},
+    {"text": "This is Free My TV, an open-source home screen with over 7,000 GitHub stars.", "say": ["This is Free My TV,", "an open-source home screen with over seven thousand GitHub stars."], "closes": ["name"], "opens": ["how"]},
+    {"text": "And here's the trick: it doesn't block ads. It switches off the home screen that shows them.", "say": ["And here's the trick:", "it doesn't block ads.", "It switches off the home screen that shows them."], "closes": ["how~"], "opens": ["empty"], "pause_after": 0.5},
+    {"text": "Clean doesn't mean empty. Trending picks come only from apps you already have.", "say": ["Clean doesn't mean empty.", "Trending picks come only from apps you already have."], "closes": ["empty"], "opens": ["more"]},
+    {"text": "Press down for your inputs and the weather.", "say": ["Press down for your inputs and the weather."], "closes": ["more~"], "opens": []},
+    {"text": "And at sunset, it turns dark on its own.", "say": ["And at sunset, it turns dark on its own."], "closes": ["more"], "opens": ["setup"], "pause_after": 0.5},
+    {"text": "On Google TV and Android TV, setup takes about ten minutes, its makers say.", "say": ["On Google TV and Android TV, setup takes about ten minutes, its makers say."], "closes": ["setup", "how"], "opens": ["steps"]},
+    {"text": "One: turn on developer mode and USB debugging.", "say": ["One: turn on developer mode and U S B debugging."]},
+    {"text": "Two: install the app from a computer on the same Wi-Fi.", "say": ["Two: install the app from a computer on the same Wi-Fi."]},
+    {"text": "Three: open it, and pick Free My TV as your home screen.", "say": ["Three: open it,", "and pick Free My TV as your home screen."], "pause_after": 0.4},
+    {"text": "Nothing gets uninstalled, and one button brings the factory screen back.", "say": ["Nothing gets uninstalled,", "and one button brings the factory screen back."]},
+    {"text": "If the new screen crashes three times in five minutes, it switches back by itself.", "say": ["If the new screen crashes three times in five minutes, it switches back by itself."], "pause_after": 0.5},
+    {"text": "Now the catch. On LG and Samsung, it's only an app, so their home screens stay.", "say": ["Now the catch.", "On L G and Samsung, it's only an app, so their home screens stay."]},
+    {"text": "On a Chromecast with Google TV, casting stops while it's on.", "say": ["On a Chromecast with Google TV, casting stops while it's on."]},
+    {"text": "Asking Google for a show by voice can fail, and YouTube Music is switched off.", "say": ["Asking Google for a show by voice can fail, and YouTube Music is switched off."]},
+    {"text": "And Google's Play Protect may warn you when you install it.", "say": ["And Google's Play Protect may warn you when you install it."], "pause_after": 0.5},
+    {"text": "But if your Google TV feels like a billboard, this is your way out.", "say": ["But if your Google TV feels like a billboard,", "this is your way out."]},
+    {"text": "Subscribe for a new tool every day.", "say": ["Subscribe for a new tool every day."]}
+  ],
+  "spoken": {"LG": ["L", "G"], "USB": ["U", "S", "B"], "7,000": ["SEVEN", "THOUSAND"]},
+  "fix": {}
+}

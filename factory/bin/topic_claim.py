@@ -10,7 +10,7 @@
           - RUNID already holds a different live claim (release it first).   Asking again with the same repo/name is idempotent (exit 0).
   topic_claim.py check   (same arguments, writes nothing)
   topic_claim.py release --run RUNID [--reason R]            a failed run frees its topic
-  topic_claim.py publish --run RUNID --video-url U --short-url U [--video-at "YYYY-MM-DD HH:MM"] [--short-at ...]
+  topic_claim.py publish --run RUNID --video-url U --short-url U [--video-at "YYYY-MM-DD HH:MM"] [--short-at ...]   (a Short-only run: no --video-url)
   topic_claim.py list [--all] [--json]                       live claims (and published); --all adds the seeds
   topic_claim.py quota [--now T]                             JSON: claims by lane in the last 24 h, formats of the last 4 videos, need_trend, need_transformation
   topic_claim.py format --run RUNID --format F               change the format of the run's live claim (decided for good at the format stage)
@@ -94,6 +94,14 @@ def topics_path() -> Path:
 
 def lock_file() -> Path:
     return home() / "daily/.topics.lock"
+
+
+def short_only(run: str) -> bool:
+    """a run of one Short and no video (the supervisor writes lane "short" into its meta.json)"""
+    try:
+        return json.loads((home() / "daily/runs" / run / "meta.json").read_text()).get("lane") == "short"
+    except (OSError, ValueError):
+        return False
 
 
 def norm(s: str) -> str:
@@ -302,7 +310,8 @@ def cmd_claim(a, write=True):
             names = sorted({norm(a.name), *(norm(x) for x in (a.aka or []))} - {""})
             snap = trend_snapshot(a.repo, now)
             append_entry({"op": "claim", "ts": now.isoformat(), "run": a.run, "name": a.name, "names": names, "repo": norm_repo(a.repo),
-                          "category": slug, "ai": info["ai"], "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"), **({"trend": snap} if snap else {})})
+                          "category": slug, "ai": info["ai"], "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"), **({"trend": snap} if snap else {}),
+                          **({"pieces": "short"} if short_only(a.run) else {})})
         print(json.dumps({"ok": True, "run": a.run, "name": a.name, "repo": norm_repo(a.repo), "category": info["category"], "ai": info["ai"],
                           "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"),
                           **({"existing": True} if info.get("existing") else {}), **({} if write else {"dry_run": True})}, ensure_ascii=False))
@@ -325,6 +334,9 @@ def cmd_publish(a):
         held = [t for t in topics(entries) if t["kind"] == "claim" and t.get("run") == a.run]
         if not held:
             print(json.dumps({"ok": False, "reason": f"run {a.run} has no claim"}))
+            return 2
+        if not a.video_url and held[-1].get("pieces") != "short":
+            print(json.dumps({"ok": False, "reason": "--video-url is required: only a Short-only run has no video"}))
             return 2
         append_entry({"op": "publish", "ts": parse_now(a.now).isoformat(), "run": a.run, "video_url": a.video_url, "short_url": a.short_url,
                       "video_at": a.video_at, "short_at": a.short_at})
@@ -381,7 +393,7 @@ def cmd_quota(a):
     # a trend or breaking claim made in the last 24 h, or one that is not published yet, satisfies the trend quota
     need_trend = not any(lane_of(t) in ("trend", "breaking") and (now - ts_of(t) <= timedelta(hours=24) or not t["published"]) for t in claims)
     by_format = {}
-    for t in sorted(live, key=ts_of)[-LAST_N:]:
+    for t in sorted((t for t in live if t.get("pieces") != "short"), key=ts_of)[-LAST_N:]:  # Short-only runs make no video
         by_format[format_of(t)] = by_format.get(format_of(t), 0) + 1
     print(json.dumps({"today_ist": now.astimezone(IST).date().isoformat(), "claims_by_lane_last_24h": by_lane, "last4_videos_by_format": by_format,
                       "need_trend": need_trend, "need_transformation": by_format.get("transformation", 0) < 1}, ensure_ascii=False))
@@ -509,7 +521,7 @@ def main(argv=None):
         p.add_argument("--format", choices=FORMATS, default="other")
         p.add_argument("--now")
     p = sub.add_parser("release"); p.add_argument("--run", required=True); p.add_argument("--reason"); p.add_argument("--now")
-    p = sub.add_parser("publish"); p.add_argument("--run", required=True); p.add_argument("--video-url", required=True); p.add_argument("--short-url", required=True)
+    p = sub.add_parser("publish"); p.add_argument("--run", required=True); p.add_argument("--video-url"); p.add_argument("--short-url", required=True)
     p.add_argument("--video-at"); p.add_argument("--short-at"); p.add_argument("--now")
     p = sub.add_parser("list"); p.add_argument("--all", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("quota"); p.add_argument("--now")

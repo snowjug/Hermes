@@ -59,7 +59,7 @@ missing = [t for t in alltimes if not (png / f"f_{t:07.2f}.png").exists()]
 RUNSLOT = str(Path.home() / "hermes-run/bin/runslot")
 
 if missing:
-    env = dict(os.environ, EPISODE=a.episode, RUNSLOT_NICE="19")   # background job: below the render and the builders' small checks
+    env = dict(os.environ, EPISODE=a.episode, RUNSLOT_NICE="15")   # background job: below the render and the builders' small checks (19 starved vite's start on a loaded VM, M205)
     for i in range(0, len(missing), 24):          # a fresh browser every 24 stills keeps memory flat and releases the slot often
         chunk = missing[i:i + 24]
         cmd = [sys.executable, RUNSLOT, "--", "node", "scripts/render-node.mjs", "stills", "--t", ",".join(f"{t:.2f}" for t in chunk), "--out", str(png), "--samples", a.samples]

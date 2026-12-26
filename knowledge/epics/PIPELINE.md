@@ -46,6 +46,9 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   (`CHECK` in the output means no frame passed). `shorts_preview.py <id>` shows the crops before the narration exists.
   Only Shorts with a `"slot"` are uploaded; Instagram mirrors each (claim, `work/<id>/shorts/`, caption from
   `shorts.json`), so keep that layout and the audio our own (YouTube Audio Library files are for YouTube only).
+  Every Ramayan teaser ends on a closing card (`episodes/cta`: the narrator says where the full episode is, over the
+  score; the card names our channel and playlist), since Shorts cannot link to it; its description must start with the
+  episode link (`studio.py` refuses otherwise).
 - **Episode 2 onwards** gets its own scene file (`render/r2.js`, with new art in `r2_art.js`): each scene is a list of
   shots anchored to lines and words, using the shared figures and backdrops; on-screen cards are Hinglish (hidden in
   Shorts, which have their own headline and captions). Its score and effects live in `cues_r2.py` (`audio.py` picks a

@@ -447,21 +447,17 @@ class ChoresTests(unittest.TestCase):
         rc, lines, r = self.chores("--status", DAILY_NO_CHORES=1)
         self.assertIn("chores: SWITCHED OFF", r.stdout)
 
-    def test_a_policy_hold_keeps_comments_back_but_sets_the_related_video(self):
+    def test_a_policy_hold_keeps_every_chore_back_until_it_is_lifted(self):
         self.ready()
         (self.daily / "POLICY-HOLD").write_text("hold")
         d = self.due()
-        self.assertEqual([x["video"] for x in d["due"]], [SHORT])
-        self.assertIn("comments are held", self.why(d)[VIDEO])
-        rc, res = self.real(SHORT)
-        self.assertEqual((rc, res["error"]), (0, None), res)
-        self.assertEqual(self.channel()["videos"][SHORT]["related"], T_VIDEO)
-        self.assertEqual(self.actions("post") + self.actions("pin"), [])
-        self.assertIn("comments are held", self.why(self.due())[SHORT])  # not opened again while held
+        self.assertEqual(d["due"], [])
+        self.assertIn("held (daily/POLICY-HOLD)", self.why(d)[SHORT])
+        rc, lines, r = self.chores(SHORT)
+        self.assertEqual((rc, lines[0]["why"]), (3, "daily/POLICY-HOLD"))
+        self.assertEqual(self.actions(), [])  # no browser: no comment, no Related video
         (self.daily / "POLICY-HOLD").unlink()
-        self.assertEqual({x["video"] for x in self.due()["due"]}, {VIDEO, SHORT})  # the held comments are still due
-        self.real(SHORT)
-        self.assertEqual((len(self.actions("post")), self.actions("set_related")), (1, [f"set_related {SHORT}"]))
+        self.assertEqual({x["video"] for x in self.due()["due"]}, {VIDEO, SHORT})  # still due
 
     # ---- the comment ----------------------------------------------------------------------------------------------------------------
     def test_a_dry_run_types_the_comment_into_the_box_and_submits_nothing(self):
@@ -636,6 +632,27 @@ class ChoresTests(unittest.TestCase):
         self.assertEqual(self.actions("dry_fill"), [])
 
     # ---- the Short's Related video --------------------------------------------------------------------------------------------------
+    def test_a_short_of_its_own_has_a_chore_only_for_a_comment_and_never_a_related_video(self):
+        self.ready()
+        vid = "SOLOSOLOSOL"
+        self.job("j-solo", vid, 2, "Solo: A Short", short=True)
+        with open(self.daily / "topics.jsonl", "a") as f:
+            f.write(json.dumps({"op": "claim", "run": "rsolo", "name": "Solo", "pieces": "short"}) + "\n")
+            f.write(json.dumps({"op": "publish", "run": "rsolo", "short_url": f"https://youtube.com/shorts/{vid}"}) + "\n")
+        run = self.daily / "runs/rsolo"
+        run.mkdir()
+        (run / "meta.json").write_text(json.dumps({"lane": "short"}))
+        (run / "STATUS.json").write_text(json.dumps({"stage": "done", "episodes": ["2026-12-20-solo-short"]}))
+        (run / "DONE").write_text("")
+        d = self.due()
+        self.assertNotIn(vid, [x["video"] for x in d["due"]])
+        self.assertNotIn(vid, self.why(d))  # not waiting for a video that will never exist
+        self.episode("2026-12-20-solo-short", C_SHORT)
+        self.assertIn(vid, [x["video"] for x in self.due()["due"]])
+        rc, res = self.real(vid)
+        self.assertEqual((rc, res["error"]), (0, None), res)
+        self.assertEqual(res["steps"], ["comment: posted and read back", "pin: pinned and read back"])
+
     def test_a_short_gets_its_related_video_set_and_read_back(self):
         self.ready()
         rc, res = self.real(SHORT)

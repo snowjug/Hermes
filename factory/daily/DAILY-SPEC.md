@@ -6,10 +6,13 @@ Owner order, Sat 19 Dec 2026 ~23:00 IST. THE OWNER IS GOING TO SLEEP: nobody ans
 - "Make sure it runs everyday and takes misc topic for video and automatically posts vids and shorts or schedules it everyday."
 - "i want two vids 2 shorts per day"
 - "run in tmux vm this session i am going to sleep"  => everything runs on THIS VM inside tmux + cron. Nothing may depend on the owner's laptop.
-- Earlier standing orders: credits are unlimited; videos must be of outstanding level; agents on this VM run in autopilot with claude-sonnet-5.5,
+- Earlier standing orders: credits are unlimited; videos must be of outstanding level; agents on this VM run in autopilot with claude-sonnet-5.6 (owner, 22 Dec),
   max reasoning effort, long_context (1M) (same flags as ~/hermes-run/bin/start-agent2.sh).
 
 ## 2. Cadence and slots (IST = Asia/Kolkata, the ytauto config time zone)
+NEW PACE (lead, Sat 26 Dec; replaces the cadence of this section and 2b): the pairs already scheduled publish as booked; from Wed 30 Dec one Short a day and a video every 3rd day with its Short:
+a video day (30 Dec, 2 Jan, 5 Jan, ...) has the video at 20:00 and its Short at 22:00, every other day one Short of its own at 22:00 (RUNBOOK section 20). The supervisor builds the slots of the
+next 3 days with 1 builder (plus the breaking lane, whose pair takes a video day). The calendar lives in bin/next_pair_slots.py.
 Every day, forever (until the owner pauses it): 2 videos + 2 Shorts about 2 DIFFERENT "misc" topics (section 5), each topic = one PAIR (video + its Short).
   Pair A: VIDEO 14:00, SHORT 16:00        Pair B: VIDEO 20:00, SHORT 22:00        (Short = video + 120 min; the video always goes first.)
 Rules kept from the batch (batch/schedule.md): video first (its URL goes into the Short's "Full breakdown:" line), no slot closer than 60 min to another,

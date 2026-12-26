@@ -144,6 +144,9 @@ def _shot(page, shots: Path, name: str, *, stamp: bool = False) -> Path | None:
 
 
 def _launch(pw, cfg: dict, profile_dir: Path, tz: ZoneInfo, headless: bool | None = None):
+    stop = Path.home() / "YOUTUBE-STOPPED"
+    if stop.exists() and Path(profile_dir).name == "browser-profile":
+        raise RuntimeError("YouTube automation is stopped: " + stop.read_text(encoding="utf-8").strip())
     profile_dir.mkdir(parents=True, exist_ok=True)
     kwargs = dict(
         user_data_dir=str(profile_dir),

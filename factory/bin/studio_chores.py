@@ -16,7 +16,7 @@ another related video is already set, it stays and the chore says so; text with 
 --dry-run does everything up to the last click: it types the comment into the box and reads it back, opens the pin menu of an existing comment, and selects the related video in the dialog, then
 cancels; nothing is submitted. The FIRST real chore of each kind (video, short) needs a successful dry-run of that kind with the same DRIVER_VERSION (--due says "dry-run" until then).
 After 3 failed attempts a piece is given up (a row goes into MISTAKES.md, the chore stays on OWNER-TODO.md); 3 failures in a row for one kind stop that kind (the driver needs a fix: bump
-DRIVER_VERSION after fixing it and run --dry-run again). Kill switch: the file daily/NO-CHORES or DAILY_NO_CHORES=1.
+DRIVER_VERSION after fixing it and run --dry-run again). Kill switch: the file daily/NO-CHORES or DAILY_NO_CHORES=1. daily/POLICY-HOLD holds every chore too (no extra Studio session).
 State: daily/chores.json.  Run it as:  cd ~/hermes-run/Hermes/yt-automation && xvfb-run -a .venv/bin/python ~/hermes-run/bin/studio_chores.py --dry-run gtkaSSie46I
 
 Exit codes: 0 all done, 1 a chore failed, 2 refused (nothing to do for that id), 3 switched off, 4 YouTube is signed out, 75 the robot is busy (try again).
@@ -135,9 +135,8 @@ def switched_off():
     return os.environ.get("DAILY_NO_CHORES") == "1" or (DAILY / "NO-CHORES").exists()
 
 
-def comments_held():
-    """daily/POLICY-HOLD (YouTube warned the owner's sign-in, 26 Dec): no comment is posted or pinned until the owner lifts it; a Short still gets its Related video, and the piece stays
-    open for its comment"""
+def held():
+    """daily/POLICY-HOLD: no chore opens Studio (no comment, no Related video: no extra Studio sessions) until the owner lifts it; the pieces stay due"""
     return (DAILY / "POLICY-HOLD").exists()
 
 
@@ -203,6 +202,10 @@ def spec_for(vid, jobs, ctx, SD, now):
     spec = {"video": vid, "kind": kind, "run": run, "episode": ep, "job": job["job"], "pub": job["pub"], "title": job["title"], "comment": text, "verified": job["verified"],
             "related_vid": None, "related_title": None}
     if kind == "short":
+        if read_json(DAILY / "runs" / run / "meta.json", {}).get("lane") == "short":  # a Short of its own: nothing to link
+            if not text:
+                return None, "not a piece with a chore: a standalone Short without a pinned comment"
+            return spec, None
         videos = [v for v, (r, k) in ctx["by_vid"].items() if r == run and k == "video"]  # two after a replaced upload, the old one's job cancelled
         partner = next((v for v in reversed(videos) if (jobs.get(v) or {}).get("status") == "done"), videos[-1] if videos else None)
         pj = jobs.get(partner) if partner else None
@@ -275,8 +278,8 @@ def classify(vid, jobs, ctx, SD, st, now):
     nxt = parse_iso(rec.get("next_try"))
     if nxt and now < nxt:
         return ("wait", f"next attempt after {iso(nxt)}")
-    if comments_held() and spec["comment"] and (spec["kind"] == "video" or {"set_utc", "skipped"} & set(rec.get("related") or {})):
-        return ("wait", "comments are held (daily/POLICY-HOLD)")
+    if held():
+        return ("wait", "Studio chores are held (daily/POLICY-HOLD)")
     mode = "real" if dry_gate_open(st, spec["kind"]) else "dry-run"
     return ("due", mode, spec)
 
@@ -307,7 +310,7 @@ def cmd_status(args, now):
     gave = [v for v, r in vids.items() if r.get("gave_up") and not r.get("done_utc")]
     dry = ", ".join(f"{k} ok" for k in ("video", "short") if dry_gate_open(st, k)) or "none yet"
     broken = [k for k in ("video", "short") if breaker_open(st, k)]
-    print(f"chores: {'SWITCHED OFF' if switched_off() else 'on'}; {'comments HELD (daily/POLICY-HOLD), Related video only; ' if comments_held() else ''}{done} piece(s) done, {len(gave)} given up ({', '.join(gave) or '-'}); dry-run passed: {dry}"
+    print(f"chores: {'SWITCHED OFF' if switched_off() else 'HELD (daily/POLICY-HOLD)' if held() else 'on'}; {done} piece(s) done, {len(gave)} given up ({', '.join(gave) or '-'}); dry-run passed: {dry}"
           + (f"; STOPPED for {', '.join(broken)} (the driver needs a fix)" if broken else ""))
     return 0
 
@@ -421,11 +424,8 @@ def run_piece(drv, spec, st, dry, now, force=False):
         res["error"] = f"given up after {rec.get('attempts')} attempts ({rec['gave_up'].get('reason', '')[:100]}); --force or --reset to try again"
         return res
     try:
-        if comments_held() and spec["comment"]:
-            res["steps"].append("comment: held (daily/POLICY-HOLD), not posted or pinned")
-        else:
-            comment_chore(drv, spec, st, rec, res, dry, now)
-        if kind == "short":
+        comment_chore(drv, spec, st, rec, res, dry, now)
+        if spec["related_vid"]:  # a paired Short; a standalone Short and a video have none
             related_chore(drv, spec, rec, res, dry, now)
         res["ok"] = True
     except (Busy, SignedOut):
@@ -455,7 +455,7 @@ def finish(st, rec, spec, res, dry, now):
         b["count"] = 0
         if dry:
             st["dry_ok"][kind] = {"driver": DRIVER_VERSION, "video": spec["video"], "at": iso(now)}
-        elif not (comments_held() and spec["comment"]):  # a held comment stays due for when the owner lifts the hold
+        else:
             rec["done_utc"] = iso(now)  # a real run only succeeds when the comment is pinned (or someone else's pin was respected) and, for a Short, the related video is set (or another was respected)
         return
     rec["attempts"] = rec.get("attempts", 0) + 1
@@ -877,8 +877,8 @@ def make_driver():
 
 # ---- the command line ----------------------------------------------------------------------------------------------------------------
 def cmd_run(args, now):
-    if switched_off():
-        print(json.dumps({"switched_off": True}))
+    if switched_off() or held():
+        print(json.dumps({"switched_off": True, **({"why": "daily/POLICY-HOLD"} if held() else {})}))
         return 3
     SD = digest_module()
     jobs, ctx = load_jobs(SD), SD.load_context()

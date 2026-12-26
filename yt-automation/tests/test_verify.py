@@ -23,6 +23,15 @@ def new(tmp_path, clock=None):
     return p
 
 
+@pytest.fixture(autouse=True)
+def no_real_oembed(monkeypatch):
+    monkeypatch.setattr(verify, "oembed_status", lambda vid: pytest.fail(f"a real oEmbed request for {vid}"))
+
+
+def no_studio(_pipeline):
+    pytest.fail("no Studio session")
+
+
 def job_in(p, *, title=TITLE, status="done", slot=SLOT, hints=None, name="clip.mp4"):
     video = p.cfg.root / name
     video.write_bytes(b"\x00" * 10)
@@ -136,20 +145,43 @@ def test_a_run_that_checks_nothing_keeps_what_was_last_seen_of_each_job(tmp_path
     assert json.loads((p.cfg.path("logs") / "verify_last.json").read_text())["jobs"] == {}
 
 
-def test_scheduled_at_the_right_time_is_ok_and_looked_at_again_after_the_slot(tmp_path):
+def test_scheduled_at_the_right_time_is_ok_and_asked_about_after_the_slot_without_studio(tmp_path):
     clock = Clock(NOW)
     p = new(tmp_path, clock)
     job = job_in(p)
+    p.store.update(job.id, video_url="https://youtu.be/vid00000001")  # what the upload records
     report = run(p, FakeSession([scheduled()]))
     assert report.exit_code == 0 and report.checks[0].verdict.recheck_after == SLOT + timedelta(minutes=10)
 
-    calls = []
-    verify.run(p, session_factory=lambda _p: calls.append(1))  # before the slot: not due, so no browser
-    assert calls == []
+    asked = []
+    verify.run(p, session_factory=no_studio, oembed=asked.append)  # before the slot: nothing is due
+    assert asked == []
     clock.dt = SLOT + timedelta(minutes=11)
-    after = run(p, FakeSession([row(date_cell="Dec 19, 2026\nPublished")]))
-    assert after.exit_code == 0 and after.checks[0].verdict.state == "Public"
+    after = verify.run(p, session_factory=no_studio, oembed=lambda v: asked.append(v) or 200)
+    assert asked == ["vid00000001"] and after.exit_code == 0 and [c.result for c in after.checks] == ["ok"]
     assert p.store.get(job.id).hints[VERIFY_KEY]["state"] == "Public"
+    assert events(p, job)[-1] == "public after its slot (oEmbed), as intended"
+    assert verify.run(p, session_factory=no_studio, oembed=lambda v: pytest.fail("verified: nothing to ask")).checks == []
+
+
+def test_not_public_after_the_slot_is_a_problem_for_the_daily_read_and_never_opens_studio(tmp_path, capsys):
+    p = new(tmp_path, Clock(SLOT + timedelta(minutes=11)))
+    marker = {"ok": True, "state": "Scheduled", "recheck_after": (SLOT + timedelta(minutes=10)).isoformat()}
+    job = job_in(p, hints={VERIFY_KEY: marker})
+    p.store.update(job.id, video_url="https://youtube.com/shorts/vid00000001")
+
+    assert verify.run(p, session_factory=no_studio, oembed=lambda v: None).exit_code == 0  # no answer: ask again
+    assert p.store.get(job.id).hints[VERIFY_KEY] == marker
+    report = verify.run(p, session_factory=no_studio, oembed=lambda v: 403)
+    assert report.exit_code == 1 and "daily read" in report.checks[0].verdict.problem
+    seen = p.store.get(job.id).hints[VERIFY_KEY]
+    assert (seen["ok"], seen["state"], seen["via"]) == (False, "NotPublic", "oembed")
+    cli.cmd_status(p.cfg, Namespace(all=False))
+    assert "is not public after its slot" in capsys.readouterr().out
+    assert run(p, FakeSession([]), job_id=job.id).exit_code == 1  # a named look may open Studio
+    assert p.store.get(job.id).hints[VERIFY_KEY]["via"] == "oembed"  # and a problem there keeps it out of Studio
+    assert verify.run(p, session_factory=no_studio, oembed=lambda v: 200).exit_code == 0  # it went public late
+    assert p.store.get(job.id).hints[VERIFY_KEY]["ok"] is True
 
 
 @pytest.mark.parametrize("date_cell, ok", [("Dec 19, 2026\nScheduled", True), ("Dec 20, 2026\nScheduled", False)])

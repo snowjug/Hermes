@@ -1,0 +1,1508 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "You paid for your Google TV. So why is there an ad above your apps?",
+   "start": 0.25,
+   "end": 3.91,
+   "words": [
+    {
+     "w": "You",
+     "start": 0.25,
+     "end": 0.52
+    },
+    {
+     "w": "paid",
+     "start": 0.52,
+     "end": 0.7
+    },
+    {
+     "w": "for",
+     "start": 0.7,
+     "end": 0.84
+    },
+    {
+     "w": "your",
+     "start": 0.84,
+     "end": 0.98
+    },
+    {
+     "w": "Google",
+     "start": 0.98,
+     "end": 1.26
+    },
+    {
+     "w": "TV.",
+     "start": 1.26,
+     "end": 1.72
+    },
+    {
+     "w": "So",
+     "start": 2.11,
+     "end": 2.32
+    },
+    {
+     "w": "why",
+     "start": 2.32,
+     "end": 2.5
+    },
+    {
+     "w": "is",
+     "start": 2.5,
+     "end": 2.56
+    },
+    {
+     "w": "there",
+     "start": 2.56,
+     "end": 2.76
+    },
+    {
+     "w": "an",
+     "start": 2.76,
+     "end": 2.85
+    },
+    {
+     "w": "ad",
+     "start": 2.85,
+     "end": 3.04
+    },
+    {
+     "w": "above",
+     "start": 3.04,
+     "end": 3.26
+    },
+    {
+     "w": "your",
+     "start": 3.26,
+     "end": 3.39
+    },
+    {
+     "w": "apps?",
+     "start": 3.54,
+     "end": 3.91
+    }
+   ]
+  },
+  {
+   "text": "A big sponsored banner, sponsored picks, and your own apps pushed down.",
+   "start": 4.32,
+   "end": 8.43,
+   "words": [
+    {
+     "w": "A",
+     "start": 4.32,
+     "end": 4.46
+    },
+    {
+     "w": "big",
+     "start": 4.46,
+     "end": 4.72
+    },
+    {
+     "w": "sponsored",
+     "start": 4.72,
+     "end": 5.16
+    },
+    {
+     "w": "banner,",
+     "start": 5.16,
+     "end": 5.64
+    },
+    {
+     "w": "sponsored",
+     "start": 5.64,
+     "end": 6.12
+    },
+    {
+     "w": "picks,",
+     "start": 6.12,
+     "end": 6.5
+    },
+    {
+     "w": "and",
+     "start": 7.02,
+     "end": 7.2
+    },
+    {
+     "w": "your",
+     "start": 7.2,
+     "end": 7.4
+    },
+    {
+     "w": "own",
+     "start": 7.4,
+     "end": 7.6
+    },
+    {
+     "w": "apps",
+     "start": 7.6,
+     "end": 7.82
+    },
+    {
+     "w": "pushed",
+     "start": 7.82,
+     "end": 8.05
+    },
+    {
+     "w": "down.",
+     "start": 8.05,
+     "end": 8.43
+    }
+   ]
+  },
+  {
+   "text": "Google's own help says even Apps only mode still shows sponsored content.",
+   "start": 8.88,
+   "end": 11.95,
+   "words": [
+    {
+     "w": "Google's",
+     "start": 8.88,
+     "end": 9.18
+    },
+    {
+     "w": "own",
+     "start": 9.18,
+     "end": 9.32
+    },
+    {
+     "w": "help",
+     "start": 9.32,
+     "end": 9.58
+    },
+    {
+     "w": "says",
+     "start": 9.58,
+     "end": 9.8
+    },
+    {
+     "w": "even",
+     "start": 9.8,
+     "end": 10.1
+    },
+    {
+     "w": "Apps",
+     "start": 10.1,
+     "end": 10.34
+    },
+    {
+     "w": "only",
+     "start": 10.34,
+     "end": 10.54
+    },
+    {
+     "w": "mode",
+     "start": 10.54,
+     "end": 10.74
+    },
+    {
+     "w": "still",
+     "start": 10.74,
+     "end": 10.96
+    },
+    {
+     "w": "shows",
+     "start": 10.96,
+     "end": 11.16
+    },
+    {
+     "w": "sponsored",
+     "start": 11.16,
+     "end": 11.54
+    },
+    {
+     "w": "content.",
+     "start": 11.54,
+     "end": 11.95
+    }
+   ]
+  },
+  {
+   "text": "Now watch the exact same TV.",
+   "start": 12.96,
+   "end": 14.64,
+   "words": [
+    {
+     "w": "Now",
+     "start": 12.96,
+     "end": 13.16
+    },
+    {
+     "w": "watch",
+     "start": 13.16,
+     "end": 13.4
+    },
+    {
+     "w": "the",
+     "start": 13.4,
+     "end": 13.56
+    },
+    {
+     "w": "exact",
+     "start": 13.56,
+     "end": 13.84
+    },
+    {
+     "w": "same",
+     "start": 13.84,
+     "end": 14.12
+    },
+    {
+     "w": "TV.",
+     "start": 14.12,
+     "end": 14.64
+    }
+   ]
+  },
+  {
+   "text": "No banner. No sponsored rows. Your apps sit on a glass shelf.",
+   "start": 15.64,
+   "end": 19.45,
+   "words": [
+    {
+     "w": "No",
+     "start": 15.64,
+     "end": 15.98
+    },
+    {
+     "w": "banner.",
+     "start": 15.98,
+     "end": 16.31
+    },
+    {
+     "w": "No",
+     "start": 16.69,
+     "end": 16.94
+    },
+    {
+     "w": "sponsored",
+     "start": 16.94,
+     "end": 17.38
+    },
+    {
+     "w": "rows.",
+     "start": 17.38,
+     "end": 17.76
+    },
+    {
+     "w": "Your",
+     "start": 18.14,
+     "end": 18.36
+    },
+    {
+     "w": "apps",
+     "start": 18.36,
+     "end": 18.61
+    },
+    {
+     "w": "sit",
+     "start": 18.61,
+     "end": 18.86
+    },
+    {
+     "w": "on",
+     "start": 18.86,
+     "end": 18.94
+    },
+    {
+     "w": "a",
+     "start": 18.94,
+     "end": 19.0
+    },
+    {
+     "w": "glass",
+     "start": 19.0,
+     "end": 19.26
+    },
+    {
+     "w": "shelf.",
+     "start": 19.26,
+     "end": 19.45
+    }
+   ]
+  },
+  {
+   "text": "This is Free My TV, an open-source home screen with over 7,000 GitHub stars.",
+   "start": 20.08,
+   "end": 25.0,
+   "words": [
+    {
+     "w": "This",
+     "start": 20.08,
+     "end": 20.37
+    },
+    {
+     "w": "is",
+     "start": 20.37,
+     "end": 20.6
+    },
+    {
+     "w": "Free",
+     "start": 20.6,
+     "end": 20.86
+    },
+    {
+     "w": "My",
+     "start": 20.86,
+     "end": 21.06
+    },
+    {
+     "w": "TV,",
+     "start": 21.06,
+     "end": 21.51
+    },
+    {
+     "w": "an",
+     "start": 21.89,
+     "end": 22.08
+    },
+    {
+     "w": "open-source",
+     "start": 22.08,
+     "end": 22.56
+    },
+    {
+     "w": "home",
+     "start": 22.56,
+     "end": 22.76
+    },
+    {
+     "w": "screen",
+     "start": 22.76,
+     "end": 23.06
+    },
+    {
+     "w": "with",
+     "start": 23.06,
+     "end": 23.24
+    },
+    {
+     "w": "over",
+     "start": 23.24,
+     "end": 23.48
+    },
+    {
+     "w": "7,000",
+     "start": 23.48,
+     "end": 24.18,
+     "syl": [
+      [
+       23.48,
+       23.78
+      ],
+      [
+       23.78,
+       24.18
+      ]
+     ]
+    },
+    {
+     "w": "GitHub",
+     "start": 24.18,
+     "end": 24.54
+    },
+    {
+     "w": "stars.",
+     "start": 24.54,
+     "end": 25.0
+    }
+   ]
+  },
+  {
+   "text": "And here's the trick: it doesn't block ads. It switches off the home screen that shows them.",
+   "start": 25.68,
+   "end": 30.04,
+   "words": [
+    {
+     "w": "And",
+     "start": 25.68,
+     "end": 25.82
+    },
+    {
+     "w": "here's",
+     "start": 25.82,
+     "end": 26.05
+    },
+    {
+     "w": "the",
+     "start": 26.05,
+     "end": 26.18
+    },
+    {
+     "w": "trick:",
+     "start": 26.18,
+     "end": 26.41
+    },
+    {
+     "w": "it",
+     "start": 26.87,
+     "end": 26.98
+    },
+    {
+     "w": "doesn't",
+     "start": 26.98,
+     "end": 27.26
+    },
+    {
+     "w": "block",
+     "start": 27.26,
+     "end": 27.68
+    },
+    {
+     "w": "ads.",
+     "start": 27.68,
+     "end": 27.97
+    },
+    {
+     "w": "It",
+     "start": 28.35,
+     "end": 28.48
+    },
+    {
+     "w": "switches",
+     "start": 28.48,
+     "end": 28.78
+    },
+    {
+     "w": "off",
+     "start": 28.78,
+     "end": 28.9
+    },
+    {
+     "w": "the",
+     "start": 28.9,
+     "end": 29.02
+    },
+    {
+     "w": "home",
+     "start": 29.02,
+     "end": 29.18
+    },
+    {
+     "w": "screen",
+     "start": 29.18,
+     "end": 29.42
+    },
+    {
+     "w": "that",
+     "start": 29.42,
+     "end": 29.54
+    },
+    {
+     "w": "shows",
+     "start": 29.54,
+     "end": 29.8
+    },
+    {
+     "w": "them.",
+     "start": 29.8,
+     "end": 30.04
+    }
+   ]
+  },
+  {
+   "text": "Clean doesn't mean empty. Trending picks come only from apps you already have.",
+   "start": 30.76,
+   "end": 34.18,
+   "words": [
+    {
+     "w": "Clean",
+     "start": 30.76,
+     "end": 31.02
+    },
+    {
+     "w": "doesn't",
+     "start": 31.02,
+     "end": 31.24
+    },
+    {
+     "w": "mean",
+     "start": 31.24,
+     "end": 31.44
+    },
+    {
+     "w": "empty.",
+     "start": 31.44,
+     "end": 31.81
+    },
+    {
+     "w": "Trending",
+     "start": 32.18,
+     "end": 32.5
+    },
+    {
+     "w": "picks",
+     "start": 32.5,
+     "end": 32.7
+    },
+    {
+     "w": "come",
+     "start": 32.7,
+     "end": 32.92
+    },
+    {
+     "w": "only",
+     "start": 32.92,
+     "end": 33.1
+    },
+    {
+     "w": "from",
+     "start": 33.1,
+     "end": 33.26
+    },
+    {
+     "w": "apps",
+     "start": 33.26,
+     "end": 33.42
+    },
+    {
+     "w": "you",
+     "start": 33.42,
+     "end": 33.56
+    },
+    {
+     "w": "already",
+     "start": 33.56,
+     "end": 33.86
+    },
+    {
+     "w": "have.",
+     "start": 33.86,
+     "end": 34.18
+    }
+   ]
+  },
+  {
+   "text": "Press down for your inputs and the weather.",
+   "start": 34.82,
+   "end": 36.62,
+   "words": [
+    {
+     "w": "Press",
+     "start": 34.82,
+     "end": 35.06
+    },
+    {
+     "w": "down",
+     "start": 35.06,
+     "end": 35.26
+    },
+    {
+     "w": "for",
+     "start": 35.26,
+     "end": 35.38
+    },
+    {
+     "w": "your",
+     "start": 35.38,
+     "end": 35.56
+    },
+    {
+     "w": "inputs",
+     "start": 35.56,
+     "end": 36.0
+    },
+    {
+     "w": "and",
+     "start": 36.0,
+     "end": 36.18
+    },
+    {
+     "w": "the",
+     "start": 36.18,
+     "end": 36.3
+    },
+    {
+     "w": "weather.",
+     "start": 36.3,
+     "end": 36.62
+    }
+   ]
+  },
+  {
+   "text": "And at sunset, it turns dark on its own.",
+   "start": 37.37,
+   "end": 39.79,
+   "words": [
+    {
+     "w": "And",
+     "start": 37.37,
+     "end": 37.58
+    },
+    {
+     "w": "at",
+     "start": 37.58,
+     "end": 37.67
+    },
+    {
+     "w": "sunset,",
+     "start": 37.67,
+     "end": 38.15
+    },
+    {
+     "w": "it",
+     "start": 38.26,
+     "end": 38.41
+    },
+    {
+     "w": "turns",
+     "start": 38.41,
+     "end": 38.74
+    },
+    {
+     "w": "dark",
+     "start": 38.74,
+     "end": 38.99
+    },
+    {
+     "w": "on",
+     "start": 39.16,
+     "end": 39.26
+    },
+    {
+     "w": "its",
+     "start": 39.26,
+     "end": 39.52
+    },
+    {
+     "w": "own.",
+     "start": 39.52,
+     "end": 39.79
+    }
+   ]
+  },
+  {
+   "text": "On Google TV and Android TV, setup takes about ten minutes, its makers say.",
+   "start": 40.42,
+   "end": 44.43,
+   "words": [
+    {
+     "w": "On",
+     "start": 40.42,
+     "end": 40.66
+    },
+    {
+     "w": "Google",
+     "start": 40.66,
+     "end": 40.9
+    },
+    {
+     "w": "TV",
+     "start": 40.9,
+     "end": 41.34
+    },
+    {
+     "w": "and",
+     "start": 41.34,
+     "end": 41.47
+    },
+    {
+     "w": "Android",
+     "start": 41.47,
+     "end": 41.88
+    },
+    {
+     "w": "TV,",
+     "start": 41.88,
+     "end": 42.31
+    },
+    {
+     "w": "setup",
+     "start": 42.44,
+     "end": 42.72
+    },
+    {
+     "w": "takes",
+     "start": 42.72,
+     "end": 42.94
+    },
+    {
+     "w": "about",
+     "start": 42.94,
+     "end": 43.15
+    },
+    {
+     "w": "ten",
+     "start": 43.15,
+     "end": 43.34
+    },
+    {
+     "w": "minutes,",
+     "start": 43.34,
+     "end": 43.55
+    },
+    {
+     "w": "its",
+     "start": 43.7,
+     "end": 43.84
+    },
+    {
+     "w": "makers",
+     "start": 43.84,
+     "end": 44.14
+    },
+    {
+     "w": "say.",
+     "start": 44.14,
+     "end": 44.43
+    }
+   ]
+  },
+  {
+   "text": "One: turn on developer mode and USB debugging.",
+   "start": 45.0,
+   "end": 47.65,
+   "words": [
+    {
+     "w": "One:",
+     "start": 45.0,
+     "end": 45.31
+    },
+    {
+     "w": "turn",
+     "start": 45.45,
+     "end": 45.68
+    },
+    {
+     "w": "on",
+     "start": 45.68,
+     "end": 45.74
+    },
+    {
+     "w": "developer",
+     "start": 45.74,
+     "end": 46.18
+    },
+    {
+     "w": "mode",
+     "start": 46.18,
+     "end": 46.38
+    },
+    {
+     "w": "and",
+     "start": 46.49,
+     "end": 46.8
+    },
+    {
+     "w": "USB",
+     "start": 46.8,
+     "end": 47.14,
+     "syl": [
+      [
+       46.8,
+       46.94
+      ],
+      [
+       46.94,
+       47.02
+      ],
+      [
+       47.02,
+       47.14
+      ]
+     ]
+    },
+    {
+     "w": "debugging.",
+     "start": 47.14,
+     "end": 47.65
+    }
+   ]
+  },
+  {
+   "text": "Two: install the app from a computer on the same Wi-Fi.",
+   "start": 48.04,
+   "end": 51.17,
+   "words": [
+    {
+     "w": "Two:",
+     "start": 48.04,
+     "end": 48.46
+    },
+    {
+     "w": "install",
+     "start": 48.65,
+     "end": 49.04
+    },
+    {
+     "w": "the",
+     "start": 49.04,
+     "end": 49.22
+    },
+    {
+     "w": "app",
+     "start": 49.22,
+     "end": 49.37
+    },
+    {
+     "w": "from",
+     "start": 49.37,
+     "end": 49.58
+    },
+    {
+     "w": "a",
+     "start": 49.58,
+     "end": 49.62
+    },
+    {
+     "w": "computer",
+     "start": 49.62,
+     "end": 50.12
+    },
+    {
+     "w": "on",
+     "start": 50.12,
+     "end": 50.22
+    },
+    {
+     "w": "the",
+     "start": 50.22,
+     "end": 50.32
+    },
+    {
+     "w": "same",
+     "start": 50.32,
+     "end": 50.62
+    },
+    {
+     "w": "Wi-Fi.",
+     "start": 50.62,
+     "end": 51.17
+    }
+   ]
+  },
+  {
+   "text": "Three: open it, and pick Free My TV as your home screen.",
+   "start": 51.58,
+   "end": 55.04,
+   "words": [
+    {
+     "w": "Three:",
+     "start": 51.58,
+     "end": 51.91
+    },
+    {
+     "w": "open",
+     "start": 52.07,
+     "end": 52.38
+    },
+    {
+     "w": "it,",
+     "start": 52.38,
+     "end": 52.47
+    },
+    {
+     "w": "and",
+     "start": 52.92,
+     "end": 53.19
+    },
+    {
+     "w": "pick",
+     "start": 53.19,
+     "end": 53.4
+    },
+    {
+     "w": "Free",
+     "start": 53.4,
+     "end": 53.62
+    },
+    {
+     "w": "My",
+     "start": 53.62,
+     "end": 53.78
+    },
+    {
+     "w": "TV",
+     "start": 53.78,
+     "end": 54.24
+    },
+    {
+     "w": "as",
+     "start": 54.24,
+     "end": 54.34
+    },
+    {
+     "w": "your",
+     "start": 54.34,
+     "end": 54.5
+    },
+    {
+     "w": "home",
+     "start": 54.5,
+     "end": 54.7
+    },
+    {
+     "w": "screen.",
+     "start": 54.7,
+     "end": 55.04
+    }
+   ]
+  },
+  {
+   "text": "Nothing gets uninstalled, and one button brings the factory screen back.",
+   "start": 55.8,
+   "end": 59.09,
+   "words": [
+    {
+     "w": "Nothing",
+     "start": 55.8,
+     "end": 56.1
+    },
+    {
+     "w": "gets",
+     "start": 56.1,
+     "end": 56.32
+    },
+    {
+     "w": "uninstalled,",
+     "start": 56.32,
+     "end": 56.88
+    },
+    {
+     "w": "and",
+     "start": 57.24,
+     "end": 57.44
+    },
+    {
+     "w": "one",
+     "start": 57.44,
+     "end": 57.56
+    },
+    {
+     "w": "button",
+     "start": 57.56,
+     "end": 57.84
+    },
+    {
+     "w": "brings",
+     "start": 57.84,
+     "end": 58.1
+    },
+    {
+     "w": "the",
+     "start": 58.1,
+     "end": 58.22
+    },
+    {
+     "w": "factory",
+     "start": 58.22,
+     "end": 58.58
+    },
+    {
+     "w": "screen",
+     "start": 58.58,
+     "end": 58.86
+    },
+    {
+     "w": "back.",
+     "start": 58.86,
+     "end": 59.09
+    }
+   ]
+  },
+  {
+   "text": "If the new screen crashes three times in five minutes, it switches back by itself.",
+   "start": 59.74,
+   "end": 63.15,
+   "words": [
+    {
+     "w": "If",
+     "start": 59.74,
+     "end": 59.9
+    },
+    {
+     "w": "the",
+     "start": 59.9,
+     "end": 60.02
+    },
+    {
+     "w": "new",
+     "start": 60.02,
+     "end": 60.16
+    },
+    {
+     "w": "screen",
+     "start": 60.16,
+     "end": 60.46
+    },
+    {
+     "w": "crashes",
+     "start": 60.46,
+     "end": 60.82
+    },
+    {
+     "w": "three",
+     "start": 60.82,
+     "end": 61.02
+    },
+    {
+     "w": "times",
+     "start": 61.02,
+     "end": 61.3
+    },
+    {
+     "w": "in",
+     "start": 61.3,
+     "end": 61.4
+    },
+    {
+     "w": "five",
+     "start": 61.4,
+     "end": 61.62
+    },
+    {
+     "w": "minutes,",
+     "start": 61.62,
+     "end": 61.98
+    },
+    {
+     "w": "it",
+     "start": 61.98,
+     "end": 62.14
+    },
+    {
+     "w": "switches",
+     "start": 62.14,
+     "end": 62.46
+    },
+    {
+     "w": "back",
+     "start": 62.46,
+     "end": 62.68
+    },
+    {
+     "w": "by",
+     "start": 62.68,
+     "end": 62.84
+    },
+    {
+     "w": "itself.",
+     "start": 62.84,
+     "end": 63.15
+    }
+   ]
+  },
+  {
+   "text": "Now the catch. On LG and Samsung, it's only an app, so their home screens stay.",
+   "start": 64.32,
+   "end": 68.45,
+   "words": [
+    {
+     "w": "Now",
+     "start": 64.32,
+     "end": 64.56
+    },
+    {
+     "w": "the",
+     "start": 64.56,
+     "end": 64.66
+    },
+    {
+     "w": "catch.",
+     "start": 64.66,
+     "end": 65.03
+    },
+    {
+     "w": "On",
+     "start": 65.41,
+     "end": 65.68
+    },
+    {
+     "w": "LG",
+     "start": 65.68,
+     "end": 65.88,
+     "syl": [
+      [
+       65.68,
+       65.76
+      ],
+      [
+       65.76,
+       65.88
+      ]
+     ]
+    },
+    {
+     "w": "and",
+     "start": 65.88,
+     "end": 66.0
+    },
+    {
+     "w": "Samsung,",
+     "start": 66.0,
+     "end": 66.47
+    },
+    {
+     "w": "it's",
+     "start": 66.58,
+     "end": 66.74
+    },
+    {
+     "w": "only",
+     "start": 66.74,
+     "end": 66.98
+    },
+    {
+     "w": "an",
+     "start": 66.98,
+     "end": 67.16
+    },
+    {
+     "w": "app,",
+     "start": 67.16,
+     "end": 67.25
+    },
+    {
+     "w": "so",
+     "start": 67.48,
+     "end": 67.6
+    },
+    {
+     "w": "their",
+     "start": 67.6,
+     "end": 67.74
+    },
+    {
+     "w": "home",
+     "start": 67.74,
+     "end": 67.88
+    },
+    {
+     "w": "screens",
+     "start": 67.88,
+     "end": 68.14
+    },
+    {
+     "w": "stay.",
+     "start": 68.14,
+     "end": 68.45
+    }
+   ]
+  },
+  {
+   "text": "On a Chromecast with Google TV, casting stops while it's on.",
+   "start": 68.89,
+   "end": 71.88,
+   "words": [
+    {
+     "w": "On",
+     "start": 68.89,
+     "end": 69.02
+    },
+    {
+     "w": "a",
+     "start": 69.02,
+     "end": 69.08
+    },
+    {
+     "w": "Chromecast",
+     "start": 69.08,
+     "end": 69.54
+    },
+    {
+     "w": "with",
+     "start": 69.54,
+     "end": 69.68
+    },
+    {
+     "w": "Google",
+     "start": 69.68,
+     "end": 69.94
+    },
+    {
+     "w": "TV,",
+     "start": 69.94,
+     "end": 70.37
+    },
+    {
+     "w": "casting",
+     "start": 70.58,
+     "end": 70.96
+    },
+    {
+     "w": "stops",
+     "start": 70.96,
+     "end": 71.26
+    },
+    {
+     "w": "while",
+     "start": 71.26,
+     "end": 71.46
+    },
+    {
+     "w": "it's",
+     "start": 71.46,
+     "end": 71.7
+    },
+    {
+     "w": "on.",
+     "start": 71.7,
+     "end": 71.88
+    }
+   ]
+  },
+  {
+   "text": "Asking Google for a show by voice can fail, and YouTube Music is switched off.",
+   "start": 72.46,
+   "end": 75.63,
+   "words": [
+    {
+     "w": "Asking",
+     "start": 72.46,
+     "end": 72.84
+    },
+    {
+     "w": "Google",
+     "start": 72.84,
+     "end": 73.14
+    },
+    {
+     "w": "for",
+     "start": 73.14,
+     "end": 73.26
+    },
+    {
+     "w": "a",
+     "start": 73.26,
+     "end": 73.34
+    },
+    {
+     "w": "show",
+     "start": 73.34,
+     "end": 73.5
+    },
+    {
+     "w": "by",
+     "start": 73.5,
+     "end": 73.64
+    },
+    {
+     "w": "voice",
+     "start": 73.64,
+     "end": 73.82
+    },
+    {
+     "w": "can",
+     "start": 73.82,
+     "end": 74.0
+    },
+    {
+     "w": "fail,",
+     "start": 74.0,
+     "end": 74.3
+    },
+    {
+     "w": "and",
+     "start": 74.39,
+     "end": 74.52
+    },
+    {
+     "w": "YouTube",
+     "start": 74.52,
+     "end": 74.84
+    },
+    {
+     "w": "Music",
+     "start": 74.84,
+     "end": 75.12
+    },
+    {
+     "w": "is",
+     "start": 75.12,
+     "end": 75.2
+    },
+    {
+     "w": "switched",
+     "start": 75.2,
+     "end": 75.52
+    },
+    {
+     "w": "off.",
+     "start": 75.52,
+     "end": 75.63
+    }
+   ]
+  },
+  {
+   "text": "And Google's Play Protect may warn you when you install it.",
+   "start": 76.52,
+   "end": 78.71,
+   "words": [
+    {
+     "w": "And",
+     "start": 76.52,
+     "end": 76.8
+    },
+    {
+     "w": "Google's",
+     "start": 76.8,
+     "end": 77.1
+    },
+    {
+     "w": "Play",
+     "start": 77.1,
+     "end": 77.24
+    },
+    {
+     "w": "Protect",
+     "start": 77.24,
+     "end": 77.54
+    },
+    {
+     "w": "may",
+     "start": 77.54,
+     "end": 77.68
+    },
+    {
+     "w": "warn",
+     "start": 77.68,
+     "end": 77.92
+    },
+    {
+     "w": "you",
+     "start": 77.92,
+     "end": 78.04
+    },
+    {
+     "w": "when",
+     "start": 78.04,
+     "end": 78.14
+    },
+    {
+     "w": "you",
+     "start": 78.14,
+     "end": 78.26
+    },
+    {
+     "w": "install",
+     "start": 78.26,
+     "end": 78.58
+    },
+    {
+     "w": "it.",
+     "start": 78.58,
+     "end": 78.71
+    }
+   ]
+  },
+  {
+   "text": "But if your Google TV feels like a billboard, this is your way out.",
+   "start": 79.56,
+   "end": 83.03,
+   "words": [
+    {
+     "w": "But",
+     "start": 79.56,
+     "end": 79.8
+    },
+    {
+     "w": "if",
+     "start": 79.8,
+     "end": 79.96
+    },
+    {
+     "w": "your",
+     "start": 79.96,
+     "end": 80.14
+    },
+    {
+     "w": "Google",
+     "start": 80.14,
+     "end": 80.36
+    },
+    {
+     "w": "TV",
+     "start": 80.36,
+     "end": 80.68
+    },
+    {
+     "w": "feels",
+     "start": 80.68,
+     "end": 80.88
+    },
+    {
+     "w": "like",
+     "start": 80.88,
+     "end": 81.02
+    },
+    {
+     "w": "a",
+     "start": 81.02,
+     "end": 81.06
+    },
+    {
+     "w": "billboard,",
+     "start": 81.06,
+     "end": 81.52
+    },
+    {
+     "w": "this",
+     "start": 81.9,
+     "end": 82.32
+    },
+    {
+     "w": "is",
+     "start": 82.32,
+     "end": 82.44
+    },
+    {
+     "w": "your",
+     "start": 82.44,
+     "end": 82.66
+    },
+    {
+     "w": "way",
+     "start": 82.66,
+     "end": 82.88
+    },
+    {
+     "w": "out.",
+     "start": 82.88,
+     "end": 83.03
+    }
+   ]
+  },
+  {
+   "text": "Subscribe for a new tool every day.",
+   "start": 83.64,
+   "end": 85.29,
+   "words": [
+    {
+     "w": "Subscribe",
+     "start": 83.64,
+     "end": 84.12
+    },
+    {
+     "w": "for",
+     "start": 84.12,
+     "end": 84.28
+    },
+    {
+     "w": "a",
+     "start": 84.28,
+     "end": 84.36
+    },
+    {
+     "w": "new",
+     "start": 84.36,
+     "end": 84.54
+    },
+    {
+     "w": "tool",
+     "start": 84.54,
+     "end": 84.86
+    },
+    {
+     "w": "every",
+     "start": 84.86,
+     "end": 85.08
+    },
+    {
+     "w": "day.",
+     "start": 85.08,
+     "end": 85.29
+    }
+   ]
+  }
+ ]
+}

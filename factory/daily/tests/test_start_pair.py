@@ -46,6 +46,14 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("deviating from a SUPPORTED rule needs a one-line reason in LOG.md", prompt)
         self.assertIn("mistakes.py (RUNBOOK section 12)", prompt)
 
+    def test_a_short_only_run_is_told_to_build_no_video(self):
+        argv = run_launcher(self.home, PAIR_LANE="short")
+        self.assertIn("LANE: short. Build ONE Short of its own and NO video", argv[argv.index("-i") + 1])
+
+    def test_the_spec_names_the_launchers_model(self):
+        argv = run_launcher(self.home)
+        self.assertIn(argv[argv.index("--model") + 1], (BIN.parent / "daily/DAILY-SPEC.md").read_text(encoding="utf-8"))  # M219
+
     def test_the_breaking_lane_sentence_is_still_appended(self):
         argv = run_launcher(self.home, PAIR_LANE="breaking", PAIR_PRIORITY_ENTRY="P3")
         prompt = argv[argv.index("-i") + 1]

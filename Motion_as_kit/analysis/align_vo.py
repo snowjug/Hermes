@@ -34,7 +34,7 @@ SPOKEN = {**_VO.get("spoken", {}), "—": [], "→": ["TO"]}
 
 def spoken(w: str) -> list[str]:
     if w in SPOKEN:
-        return SPOKEN[w]
+        return [s.upper() for s in SPOKEN[w]]  # the CTC letters are upper case: a lower-case value crashed with KeyError (M203)
     s = w.replace("’", "'").upper()
     s = re.sub(r"[^A-Z' ]", "", s).strip("'")
     return [s] if s else []

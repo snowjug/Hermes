@@ -6,7 +6,7 @@
   bump_slot.py apply --run RUNID [--now ...] [--min-lead-min 150] [--expect "YYYY-MM-DD HH:MM"] [--dry-run]
 
 plan   prints {"bump": true, "target": {the slot the breaking pair would take}, "without_bump": {the first free pair}, "gain_hours", "displaced": {...},
-       "new_slot": {...}, "steps": [ordered moves]} or {"bump": false, "reason": ...}. "no bump" when: NO-BUMP exists, the run is not in the breaking lane, the earliest
+       "new_slot": {...}, "steps": [ordered moves]} or {"bump": false, "reason": ...}. "no bump" when: NO-BUMP or POLICY-HOLD exists, the run is not in the breaking lane, the earliest
        slot is free, no pair before the first free one may be bumped, or the gain is under 12 h.
        A pair may be bumped only when BOTH its jobs are uploaded and Scheduled (status done), its video slot is >= 3 h away, it is not public, and its lane is evergreen
        (a trend or breaking pair is never bumped; a pair that is in no claim counts as evergreen). At most ONE pair is displaced and it goes to the first FREE pair slot after
@@ -170,6 +170,8 @@ def make_plan(run: str, now: datetime, lead_min: int = 150) -> dict:
     ff = nps.first_free(now, lead, jt, res, ignore_run=run)
     if (daily() / "NO-BUMP").exists():
         return no_bump(run, now, "kill switch: daily/NO-BUMP exists", ff)
+    if (daily() / "POLICY-HOLD").exists():
+        return no_bump(run, now, "daily/POLICY-HOLD: no extra Studio sessions, nothing scheduled is moved", ff)
     if not is_breaking(run, lanes):
         return no_bump(run, now, f"run {run} is not in the breaking lane: only a breaking pair may bump", ff)
     if ff is None:

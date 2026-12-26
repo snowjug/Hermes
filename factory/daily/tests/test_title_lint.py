@@ -148,6 +148,14 @@ class TitleLintTests(unittest.TestCase):
         self.assertEqual(warns(s), [])
         self.assertIn("PASS    pinned comment", r.stdout)
 
+    def test_a_short_of_its_own_links_no_video(self):
+        ep = self.episode("Gizmo: One Thing, Fast", slug="2026-12-31-gizmo-short")
+        self.assertTrue(self.fails(self.lint(ep, "--name", "Gizmo")[1], "full breakdown"))  # a paired Short must link its video
+        (ep / "episode.json").write_text(json.dumps({"fmt": "short", "standalone": True}))
+        self.assertEqual(self.fails(self.lint(ep, "--name", "Gizmo")[1], "full breakdown"), [])
+        self.episode("Gizmo: One Thing, Fast", desc="A free tool.\n\nFull breakdown: {{VIDEO_URL}}\n#a #b #Shorts", slug="2026-12-31-gizmo-short")
+        self.assertTrue(self.fails(self.lint(ep, "--name", "Gizmo")[1], "full breakdown"))
+
     def test_a_missing_thumbnail_text_or_hook_is_only_a_warning_and_a_short_needs_no_thumbnail_text(self):
         """what bin/retro.py needs (MISTAKES M18): publish/thumb_text.txt for a video, publish/hook.txt (or a Short's short_craft hook) for every piece; missing = WARN, never a FAIL"""
         warns = lambda s, prefix: [w for w in s["warns"] if w.startswith(prefix)]

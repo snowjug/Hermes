@@ -15,6 +15,7 @@ METADATA (publish/metadata.json)    title <= 70 chars, not "POV:", the TOOL'S NA
     chapters in a video (first 0:00, >= 3, ascending, >= 10 s apart, the last one before the end, WARN when the last chapter is shorter than 10 s);
     hashtags at the END (the last line is hashtags only; WARN when not exactly 3, or a Short without #Shorts); tags total <= 500 chars (WARN outside 6-10);
     a Short's "Full breakdown:" with a youtu.be / youtube.com URL (PASS) or the literal {{VIDEO_URL}} (TO-FILL, not a FAIL; fill it before the upload);
+    a Short of its own (episode.json "standalone": true) has no "Full breakdown:" line;
     any {{...}} in a VIDEO's metadata, any {token} anywhere = FAIL; the disclosure line (AI voice + AI music + illustration / animated in code + Not affiliated);
     a source link ("Source: <url>" or a "Sources" list); "Website:" (WARN); "best / fastest / safest"-type claims in our own voice (WARN, with the snippet).
 FILES   videos: publish/thumbnail.jpg = a JPEG of exactly 1280x720 under 2 MB; both: publish/captions.en.srt parses and its cues cover the speech
@@ -101,6 +102,14 @@ def guess_kind(ep: Path) -> str:
     except (OSError, ValueError):
         pass
     return "short" if ep.name.endswith("-short") else "video"
+
+
+def standalone(ep: Path) -> bool:
+    """a Short of its own, with no video to link: episode.json "standalone": true"""
+    try:
+        return bool(json.loads((ep / "episode.json").read_text(encoding="utf-8")).get("standalone"))
+    except (OSError, ValueError):
+        return False
 
 
 # ------------------------------------------------------------------ the file
@@ -344,7 +353,10 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> 
                 r.warn("hashtags", "a Short should carry #Shorts")
 
         # a Short links to its video
-        if kind == "short":
+        if kind == "short" and standalone(ep):
+            r.check("Full breakdown:" not in desc and "{{VIDEO_URL}}" not in desc, "full breakdown", "a Short of its own: no video to link",
+                    "a standalone Short has no video: remove the 'Full breakdown:' line")
+        elif kind == "short":
             m = re.search(r"Full breakdown:[ \t]*(\S*)", desc)
             if not m:
                 r.say("FAIL", "full breakdown", "the description has no 'Full breakdown: <video url>'")

@@ -5,7 +5,8 @@ while the job said "scheduled". This module reads Studio's Content list (read-on
 its exact title and compares the row with what the job intended. The only thing it ever changes is a Draft,
 which it finishes through Review and publish. A wrong time, a wrong visibility, a missing row or two rows with
 the same title are reported for a human and left alone (unless the job already knows its own video id: it is then
-judged on the row that carries it). It never uploads and never deletes.
+judged on the row that carries it). It never uploads and never deletes. The one look after a video's slot does not
+open Studio: YouTube's public oEmbed endpoint answers it.
 
 The decisions (`judge`, `plan_finish`, `intent_for`) are plain functions; the browser sits behind `Session`,
 so most of this is tested without Chrome.
@@ -21,6 +22,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Protocol
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 from . import scheduling, studio, uploader as uploader_mod
@@ -41,7 +45,7 @@ class Settings:
     max_fix_attempts: int
     tolerance: timedelta  # how far a Scheduled time may be from the job's slot
     slot_grace: timedelta  # a row still Scheduled this long after its slot is a problem
-    recheck_after: timedelta  # a right Scheduled row is looked at again this long after its slot
+    recheck_after: timedelta  # this long after its slot, a right Scheduled one is checked on the public oEmbed
     budget: timedelta
 
     @classmethod
@@ -249,6 +253,7 @@ class Check:
     can_adopt: bool  # the job is not done only because the upload was cut short or unconfirmed
     attempts: int = 0  # fix attempts made so far (this run included)
     tried: bool = False  # a fix was attempted in this run
+    via: str = "studio"  # "oembed": the look after the slot, answered without Studio
     verdict: Verdict = field(default_factory=lambda: Verdict("NotChecked"))
     action: str = "none"
     fix_error: str = ""
@@ -290,15 +295,55 @@ def _title_of(job: Job, store=None) -> str | None:
     return None
 
 
-def _due(job: Job, now: datetime) -> bool:
-    """A job that verified fine is left alone, except a Scheduled one, which gets one more look after its slot."""
+def _after_slot(job: Job, now: datetime) -> bool:
+    """Only the look after its slot is due: the public oEmbed answers it, never a Studio session."""
     marker = job.hints.get(VERIFY_KEY) or {}
-    if not marker.get("ok"):
-        return True
-    if marker.get("state") == "Scheduled":
-        after = from_iso(marker.get("recheck_after"))
-        return after is None or now >= after
-    return False
+    if marker.get("via") == "oembed":
+        return not marker.get("ok")  # not public at the last look: ask again, it costs nothing
+    if not (marker.get("ok") and marker.get("state") == "Scheduled"):
+        return False
+    after = from_iso(marker.get("recheck_after"))
+    return (after is None or now >= after) and (job.publish_at is None or now >= job.publish_at)
+
+
+def oembed_status(vid: str) -> int | None:
+    """The HTTP status of YouTube's public oEmbed endpoint for a video (no sign-in, no Studio); None without an answer."""
+    url = "https://www.youtube.com/oembed?format=json&url=" + quote(f"https://www.youtube.com/watch?v={vid}", safe="")
+    try:
+        with urlopen(url, timeout=20) as resp:
+            return resp.status
+    except HTTPError as exc:
+        return exc.code
+    except OSError:  # no network, a timeout, a reset connection
+        return None
+
+
+def _check_public(pipeline: Pipeline, job: Job, ask: Callable[[str], int | None]) -> Check | None:
+    """200 = public; another client-error answer = not public, a problem for the daily read; no real answer
+    (network, 408, 429, 5xx) = None, and the next run asks again."""
+    try:
+        status = ask(uploader_mod.video_id(job.video_url or ""))
+    except ValueError:
+        status = 0  # no video id to ask about: that needs a person too
+    if status is None or status in (408, 429) or status >= 500:
+        log.warning("verify %s: no answer from oEmbed (%s); the next run asks again", job.id, status)
+        return None
+    c = Check(job=job, title=_title_of(job, pipeline.store), intent=intent_for(job, pipeline.cfg), explicit=False,
+              can_finish=False, can_adopt=False, via="oembed")
+    if status == 200:
+        c.verdict = Verdict("Public", ok=True)
+    else:
+        why = f"oEmbed answered {status}" if status else "the job has no video URL"
+        c.verdict = Verdict("NotPublic", problem=f"not public after its slot ({why}): look at it in Studio at the "
+                                                 "daily read")
+    return c
+
+
+def _due(job: Job, now: datetime) -> bool:
+    """Whether an automatic run must look at the job in Studio: until it has verified fine. The look after a
+    Scheduled one's slot is not a Studio look (see _after_slot)."""
+    marker = job.hints.get(VERIFY_KEY) or {}
+    return not marker.get("ok") and marker.get("via") != "oembed"
 
 
 def _select(pipeline: Pipeline, job_id: str | None, check_all: bool, now: datetime) -> tuple[list[Check], str]:
@@ -423,6 +468,8 @@ def _settle(c: Check) -> None:
 
 def _message(c: Check) -> str:
     v = c.verdict
+    if c.via == "oembed" and v.ok:
+        return "public after its slot (oEmbed), as intended"
     seen = f" {v.seen}" if v.seen else ""
     note = f" ({v.note})" if v.note else ""
     if c.result == "fixed":
@@ -442,6 +489,9 @@ def _record(pipeline: Pipeline, c: Check, now: datetime) -> None:
     message = _message(c)
     marker = {"ok": v.ok, "state": v.state, "at": to_iso(now), "fix_attempts": c.attempts,
               "recheck_after": to_iso(v.recheck_after)}
+    # once oEmbed has answered for a job, automatic runs stay out of Studio for it until a named look finds it fine
+    if c.via == "oembed" or (not v.ok and (job.hints.get(VERIFY_KEY) or {}).get("via") == "oembed"):
+        marker["via"] = "oembed"
     hints = {**job.hints, VERIFY_KEY: {k: x for k, x in marker.items() if x is not None}}
     changes: dict = {}
     if v.ok and job.status != "done" and c.can_adopt:
@@ -538,8 +588,10 @@ def write_report(pipeline: Pipeline, report: Report, finished: datetime) -> Path
 
 
 def run(pipeline: Pipeline, *, job_id: str | None = None, dry_run: bool = False, check_all: bool = False,
-        session_factory: Callable[[Pipeline], Session] | None = None) -> Report:
-    """Verify the uploaded jobs against Studio. The caller holds the lock (the same one the tick takes).
+        session_factory: Callable[[Pipeline], Session] | None = None,
+        oembed: Callable[[str], int | None] | None = None) -> Report:
+    """Verify the uploaded jobs against Studio (after a slot: against the public oEmbed, without Studio). The caller
+    holds the lock (the same one the tick takes).
 
     Exit code of the report: 0 all as intended, 1 something needs a human, 2 signed out.
     `dry_run` reads and reports but never changes Studio or the job database; it looks at every uploaded job,
@@ -549,8 +601,10 @@ def run(pipeline: Pipeline, *, job_id: str | None = None, dry_run: bool = False,
     report = Report(started=started, dry_run=dry_run, tz=str(cfg.tz.key))
     check_all = check_all or dry_run
     explicit = bool(job_id or check_all)  # a person asked: say so even when there is nothing to do
+    public: list[Check] = []  # answered by oEmbed
 
     def finish() -> Report:
+        report.checks += public
         write_report(pipeline, report, pipeline.now())
         report.lines += [line for c in report.checks for line in _line(c)]
         if report.error:
@@ -558,6 +612,14 @@ def run(pipeline: Pipeline, *, job_id: str | None = None, dry_run: bool = False,
         elif report.skipped and explicit:
             report.lines.append(report.skipped)
         return report
+
+    if not explicit:  # the looks after the slots need neither the sign-in nor Studio
+        for job in pipeline.store.list(("done",)):
+            if _after_slot(job, started) and (c := _check_public(pipeline, job, oembed or oembed_status)):
+                _settle(c)
+                _record(pipeline, c, pipeline.now())
+                log.log(logging.INFO if c.result == "ok" else logging.WARNING, "verify %s: %s", c.job.id, _message(c))
+                public.append(c)
 
     if pipeline.needs_login_flag.exists():
         report.signed_out = True
