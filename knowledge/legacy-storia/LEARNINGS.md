@@ -256,12 +256,16 @@
 - Pitch/formant shifting a finished take (voicefx) wrecks it: Ep 1's live voice scored 1.85 on a naturalness model,
   the untouched takes 3.5-3.9, ElevenLabs 3.61. Never shift a narrator's pitch; pick a voice that is already right.
 - Chatterbox Multilingual V3 Hindi (MIT, exaggeration 0.65, cfg 0.4; the engine of the owner's favourite old videos)
-  matches human narrators' pace, pauses and pitch movement far better than Maya clones (clones paused 10-17%). Prompted
-  with its own good Hindi takes (cb-katha) it stops garbling conjuncts. Casting: models/voice/chatterbox-hi/voices.json.
+  matches human narrators' pace, pauses and pitch movement far better than Maya clones (clones paused 10-17%). Casting:
+  models/voice/chatterbox-hi/voices.json.
 - Betaal (owner: deeper, scarier): cb-betaal ~85-115 Hz (was ~150), "colour" echo and low double in kit/spirit.py, a
   near whisper on the riddle ("whisper": ["अब बता विक्रम"]), chuckle written "हः हः हः...". Pick takes over 115 Hz again.
 - Hear every Chatterbox take on its own: batched Whisper "heard" राजा where the take said राचा (next to other clips it
   fills in the expected words). Its weak words: "फूँक" (फूब), "लौटाने" (लटाने): rephrase rather than retry forever.
+- Never condition a voice on its own synthetic takes: the storyteller prompted with katha_hi2 (a Chatterbox output)
+  rushed (3.45 words/s), mangled words ("घाव" → "फूटकाव") and scored 2.69 on naturalness. A real human reference (IIT
+  Madras Indic TTS Hindi female, "f48") gives 2.7 words/s, 95% words, 3.87. Narrator and Betaal's "katha" use it.
+- Chatterbox garbles long inputs: lines over 16 words are spoken sentence by sentence (kit/tts.py sentences()).
 - Credit: the Betaal reference voice is IIT Madras Indic TTS (CC BY 4.0); say so in the description (factory/LICENSES.md).
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
@@ -331,3 +335,9 @@
   the critic flagged it twice. Draw that from the start.
 - A medalReveal drops the previous line's last caption page if it starts within 1.15 s of the medal's first word, and
   check.json misses it: compare words per line in pages.json with the cap, or set that line's `pause_after` to 0.5.
+
+## Teaser openings (foreman, 26 Dec; research: first words are the surprise)
+- A teaser or Short cut from a longer story starts on its first content word: skip a leading "और" or an address such as
+  "भगवन!" (Ep 1 v3 s2 and s3 already do; asked `epics` to do the same for Ep 2 s2 and s3).
+- Judge: stayed to watch of Ep 2 s2 and s3 at 48 h against 70% (the research target for episode Shorts). Two pieces on
+  different tales: a hint only.

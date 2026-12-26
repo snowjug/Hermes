@@ -1,7 +1,7 @@
 # Build it from scratch: two YouTube channels run by AI agents on one machine
 
 This describes the factories behind **Tool Man** (free and open-source tools, English) and **Legacy Storia** (animated
-Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-25 December 2026. It is written for
+Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-26 December 2026. It is written for
 someone who wants to build their own. The channels are days old, so every number here is early evidence.
 
 ## 1. What it produces
@@ -134,13 +134,22 @@ A flow gate now counts gaps inside phrases: narration fails above 1.0 per 10 s o
 measured 0.0-0.3, the choppy Short on air 1.8). Whisper checks every line for lost words. Good human Hindi storytellers
 talk at 2.5-2.8 words a second and hardly pause; the scripts now do the same.
 
-A listener still found the long episode's voices synthetic: pitch and formant shifting to make characters (a god 4
-semitones down, boys made from a woman's voice) is what gave it away. The next round (25-26 December, in progress)
-clones characters from openly licensed recordings that voice artists made for speech synthesis (IIT Madras Indic TTS
-and IISc SYSPIN, both CC BY 4.0, credited in the description), with no pitch shifting, and compares Maya 2 with
-Chatterbox Multilingual's Hindi model. Plan the disk for voice models: the two Chatterbox downloads and their Python
-environment took about 8 GB in an afternoon, and one worker runs from another voice's environment, so check what is in
-use before deleting a model folder.
+A listener still found the long episode's voices synthetic. A naturalness model (1 to 5; the real artists in the
+datasets below score 3.4-4.4) found our own processing to blame:
+
+- Pitch and formant shifting to make characters (a god 4 semitones down, boys made from a woman's voice): the finished
+  episode scored 1.85, against 3.5-3.9 for untouched takes.
+- Changing speed with ffmpeg's `rubberband` filter took speech from 3.9 to about 2.5; `atempo` keeps 3.9. This had hit
+  every video, Shorts included.
+
+The long episode moves to Chatterbox Multilingual V3 Hindi (MIT): each character follows a short, openly licensed
+recording of a real voice artist (IIT Madras Indic TTS and IISc SYSPIN, both CC BY 4.0, credited in the description),
+with no pitch shifting. The new storyteller scores 3.7 and speaks at 2.7 words a second. Two traps: never give the model
+its own output as the reference (2.69, and words garbled), and have speech-to-text hear each take on its own, because in
+a batch it fills in the words it expects. Whether viewers notice is not known yet. Plan the disk for voice models: the
+two Chatterbox downloads and their Python environment took about 8 GB in an afternoon, and one worker runs from another
+voice's environment, so check what is in use before deleting a model folder. The Shorts keep their voices with the
+speed fix, except Betaal, who got a deeper Chatterbox voice.
 
 **Long-form (16:9).** One folder per episode: a JSON script (scenes, spoken lines with speaker, delivery and pause,
 chapters) checked against the source text, narration through the same voice kit (Sanskrit verses are recorded four times
@@ -158,8 +167,9 @@ longer is not known yet.
 
 Three vertical Shorts are then cut from the same paintings and narration. A clean cut between two lines is not enough: a
 Short has to open on the question or the twist. Two of our first three cuts opened on the sentence that sets the scene,
-and were cut again before upload. The renderer now writes each file under another name and renames it when it is
-complete, so a waiting upload loop cannot pick up half a video.
+and were cut again before upload. Start on the first content word too: a leading "and" or a form of address wastes the
+first second. The renderer now writes each file under another name and renames it when it is complete, so a waiting
+upload loop cannot pick up half a video.
 
 **Cadence.** Since 25 December one episode goes out every 2 days at 19:00 IST (never weekly), the next one is kept built
 a day ahead, and each is uploaded the evening before. Its three Shorts follow on the two days after it is public. The
@@ -216,8 +226,9 @@ accepted 55 minutes later). Four days of logs fit 10 uploads in a 24-hour window
 each window opens a few minutes later than the one before; a midnight reset that arrives late would fit too. Let the
 uploader try both times. When a piece is ready and no place is free, a small script in its own tmux session
 publishes it: it retries every 15 minutes while the uploader reports the limit and stops on anything that needs a human.
-The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy, and the builder
-marks its work done so that its time box cannot fail a finished piece.
+The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy (and a replacement
+needs a title the old video does not have), and the builder marks its work done so that its time box cannot fail a
+finished piece. In the refusal we checked, Studio had not yet made a video link: nothing was left behind to clean up.
 
 **Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
 Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
