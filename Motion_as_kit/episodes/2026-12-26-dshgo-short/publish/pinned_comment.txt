@@ -1,0 +1,3 @@
+Where are you when your coding agent stops and asks for permission?
+
+DSH Go is a free, open-source (AGPL-3.0) community app. It is unofficial: not a DeepSeek, Anthropic, OpenAI or Google product. The full walkthrough is in the linked video.

@@ -1,0 +1,6 @@
+Which agent would you run from your phone: Claude Code, Codex, or something else?
+
+DSH Go is a free, open-source (AGPL-3.0) community app. It is unofficial: not a DeepSeek, Anthropic, OpenAI or Google product. As of 26 December 2026 it has over 78,000 stars on GitHub.
+Source: https://github.com/ccch1mneyyy/dsh-Go
+
+One safety note: DeepSeek Harness is still a developer preview with no security audit, so read every command before you tap Allow.

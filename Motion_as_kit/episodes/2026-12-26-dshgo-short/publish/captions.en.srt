@@ -1,0 +1,67 @@
+1
+00:00:00,120 --> 00:00:01,460
+Your coding agent just stopped,
+
+2
+00:00:01,480 --> 00:00:02,360
+and you're not there.
+
+3
+00:00:02,380 --> 00:00:03,920
+Run it in DSH Go,
+
+4
+00:00:03,940 --> 00:00:05,440
+a free app, and your phone gets the
+
+5
+00:00:05,460 --> 00:00:06,170
+question.
+
+6
+00:00:06,350 --> 00:00:07,540
+A card shows the command,
+
+7
+00:00:07,560 --> 00:00:08,450
+and the reason.
+
+8
+00:00:08,610 --> 00:00:10,970
+Tap Allow once, or Decline.
+
+9
+00:00:11,440 --> 00:00:12,690
+It drives Claude Code,
+
+10
+00:00:12,710 --> 00:00:14,950
+Codex, DeepSeek's harness and more.
+
+11
+00:00:15,400 --> 00:00:18,450
+It's open source, with over 75,000 stars.
+
+12
+00:00:18,800 --> 00:00:20,180
+The catch: it's unofficial,
+
+13
+00:00:20,200 --> 00:00:21,610
+and you bring your own key.
+
+14
+00:00:21,630 --> 00:00:22,900
+So read the command,
+
+15
+00:00:22,920 --> 00:00:25,010
+tap once, and your agent's back to work.
+
+16
+00:00:25,590 --> 00:00:26,640
+Next time it stops,
+
+17
+00:00:26,660 --> 00:00:27,720
+where will you be?

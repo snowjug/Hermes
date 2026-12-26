@@ -1,0 +1,183 @@
+1
+00:00:00,240 --> 00:00:01,790
+Your coding agent just stopped.
+
+2
+00:00:02,130 --> 00:00:03,320
+It wants to run a command,
+
+3
+00:00:03,340 --> 00:00:05,020
+and it's waiting for your yes.
+
+4
+00:00:05,710 --> 00:00:07,190
+And you're nowhere near your desk.
+
+5
+00:00:07,520 --> 00:00:08,820
+Run it through DSH Go,
+
+6
+00:00:08,840 --> 00:00:10,450
+and the question lands on your phone.
+
+7
+00:00:10,710 --> 00:00:12,030
+A card shows the command,
+
+8
+00:00:12,050 --> 00:00:13,330
+and why it wants to run it.
+
+9
+00:00:13,880 --> 00:00:15,960
+Tap Allow once, and it carries on.
+
+10
+00:00:16,160 --> 00:00:18,480
+Tap Decline, and that command doesn't run.
+
+11
+00:00:19,340 --> 00:00:20,800
+DSH Go is a free,
+
+12
+00:00:20,820 --> 00:00:22,130
+open source community app.
+
+13
+00:00:22,430 --> 00:00:23,920
+It began with DeepSeek's harness,
+
+14
+00:00:23,940 --> 00:00:25,100
+and now drives Claude Code,
+
+15
+00:00:25,120 --> 00:00:27,110
+Codex and more from one chat screen.
+
+16
+00:00:27,520 --> 00:00:29,000
+Even DeepSeek's agent can run right on the
+
+17
+00:00:29,020 --> 00:00:29,560
+phone.
+
+18
+00:00:29,780 --> 00:00:30,920
+With phone control switched on,
+
+19
+00:00:30,940 --> 00:00:32,250
+it can tap through your apps.
+
+20
+00:00:32,460 --> 00:00:34,180
+Passwords and payments stay blocked by
+
+21
+00:00:34,200 --> 00:00:34,730
+default.
+
+22
+00:00:35,380 --> 00:00:37,910
+Or connect to your own computer over SSH,
+
+23
+00:00:37,950 --> 00:00:39,960
+or pair with the desktop app by scanning a
+
+24
+00:00:39,980 --> 00:00:40,520
+code.
+
+25
+00:00:41,160 --> 00:00:42,560
+Changed your mind mid task?
+
+26
+00:00:42,840 --> 00:00:44,090
+Steer it without stopping it,
+
+27
+00:00:44,110 --> 00:00:45,550
+or queue up your next message.
+
+28
+00:00:46,160 --> 00:00:47,380
+More than one machine?
+
+29
+00:00:47,590 --> 00:00:49,400
+Agent Hive puts the agents on your phone,
+
+30
+00:00:49,420 --> 00:00:51,500
+computers and servers on one honeycomb
+
+31
+00:00:51,520 --> 00:00:51,950
+map.
+
+32
+00:00:52,520 --> 00:00:54,170
+The agents can ask each other questions,
+
+33
+00:00:54,190 --> 00:00:56,000
+and commands waiting for you land in one
+
+34
+00:00:56,020 --> 00:00:56,600
+queue.
+
+35
+00:00:57,070 --> 00:00:59,280
+It already has more than 75,000 stars on
+
+36
+00:00:59,300 --> 00:01:01,610
+GitHub, under the AGPL licence.
+
+37
+00:01:02,520 --> 00:01:03,560
+Now the catch.
+
+38
+00:01:03,770 --> 00:01:05,360
+It's unofficial, not a DeepSeek product,
+
+39
+00:01:05,380 --> 00:01:06,940
+and you bring your own API key or
+
+40
+00:01:06,960 --> 00:01:07,770
+subscription.
+
+41
+00:01:07,980 --> 00:01:10,150
+On an iPhone you sign the app yourself.
+
+42
+00:01:10,380 --> 00:01:11,800
+And DeepSeek's harness is still a
+
+43
+00:01:11,820 --> 00:01:13,820
+developer preview, so read every command
+
+44
+00:01:13,840 --> 00:01:15,140
+before you tap Allow.
+
+45
+00:01:15,710 --> 00:01:17,270
+Your agents, in your pocket.
+
+46
+00:01:17,580 --> 00:01:19,650
+Subscribe for a new tool every day.

@@ -1,0 +1,16 @@
+{
+ "title": "DSH Go: Control Claude Code and Codex From Your Phone (Free)",
+ "description": "Run Claude Code, Codex and more from your phone with DSH Go, a free, open-source app. When an agent you run through it wants to run a command, the question lands on your phone: Allow once or Decline.\n\nHow it works: start or resume an agent in DSH Go, read the card (command and reason), tap your answer. It can also connect over SSH, or pair with the desktop app by scanning a code (same Wi-Fi; DSH Remote or your own relay for other networks). Agent Hive puts your phone, computers and servers on one map, with one queue for commands waiting on you.\n\nThe catch: it is an unofficial community app, not a DeepSeek, Anthropic, OpenAI or Google product, and you bring your own API key or subscription. You sign the iOS build yourself, the macOS build is not notarized, remote alerts need the app running, anonymous usage stats are on by default (you can turn them off), and DeepSeek Harness is a developer preview with no security audit: read every command before you tap Allow.\n\nAs of 26 December 2026: version 2.3.3, over 78,000 stars on GitHub, AGPL-3.0.\n\nSource: https://github.com/ccch1mneyyy/dsh-Go\nWebsite: https://go.chimneys.ai\n\nChapters:\n0:00 Your agent is waiting for a yes\n0:10 Allow once or Decline, from your phone\n0:20 What DSH Go is\n0:30 Phone control, SSH and desktop pairing\n0:41 Steering and Agent Hive\n1:02 The honest catch\n\nAI voice (Chatterbox), AI music. Animated in code; the screens and phones are illustrations recreated from the app's docs and code, not the project's footage. Not affiliated with DSH Go, DeepSeek, Anthropic, OpenAI or Google.\n\n#ClaudeCode #Codex #AIcoding",
+ "tags": [
+  "DSH Go",
+  "dsh-Go",
+  "claude code on phone",
+  "control claude code from phone",
+  "claude code from phone",
+  "codex on phone",
+  "DeepSeek Harness",
+  "AI coding agent",
+  "Claude Code",
+  "open source app"
+ ]
+}

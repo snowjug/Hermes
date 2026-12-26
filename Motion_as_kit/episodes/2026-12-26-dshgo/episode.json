@@ -1,0 +1,40 @@
+{
+  "fmt": "main",
+  "theme": "pneumatic",
+  "title": "DSH Go: Control Claude Code and Codex From Your Phone (Free)",
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.25,
+    "line_gap": 0.55,
+    "sentence_gap": 0.34,
+    "tail": 2.8,
+    "master": {"ceiling_dbtp": -7.0},
+    "snap": {"mode": "beat", "min_gap": 0.45, "max_gap": 1.2, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "newspaper-swing",
+    "bpm": 132,
+    "key": "Bb major",
+    "seed": 26121,
+    "downbeat_offset": 0.25,
+    "tail": 1.4,
+    "file": "music_raw.wav",
+    "db": -13,
+    "fade_in": 0.01,
+    "fade_out": 1.0,
+    "voice_dip": 1.0,
+    "form": [
+      {"name": "build", "bars": 4, "intensity": [0.55, 0.75], "elements": {"lead": false}},
+      {"name": "drop", "bars": 6, "intensity": 0.85},
+      {"name": "drop2", "bars": 9, "intensity": 0.75, "elements": {"lead": false}},
+      {"name": "drop", "bars": 6, "intensity": 0.8},
+      {"name": "drop2", "bars": 6, "intensity": 0.95},
+      {"name": "drop", "bars": 3, "intensity": 0.75, "elements": {"lead": false}},
+      {"name": "break", "bars": 6, "intensity": [0.4, 0.55], "elements": {"lead": false}},
+      {"name": "build", "bars": 1, "intensity": [0.6, 0.9], "elements": {"lead": false}},
+      {"name": "outro", "bars": "rest", "intensity": [0.9, 0.85]}
+    ]
+  }
+}

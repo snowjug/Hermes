@@ -1,0 +1,14 @@
+{
+  "title": "DSH Go: Claude Code Waiting? Say Yes From Your Phone",
+  "description": "Say yes to Claude Code from your phone. DSH Go is a free, open-source app: run your coding agent in it and the permission question lands on your phone.\n\nFull breakdown: https://youtu.be/1NknhxuWHW0\n\nThe catch: it is an unofficial community app, not a DeepSeek, Anthropic, OpenAI or Google product, and you bring your own API key or subscription. Remote alerts need the app running and connected, and away from your Wi-Fi you need DSH Remote or your own relay. On iPhone you sign the app yourself, and anonymous usage stats are on by default (you can turn them off). DeepSeek Harness is a developer preview with no security audit, so read each command before you tap Allow.\n\nAs of 26 December 2026: over 78,000 stars on GitHub, AGPL-3.0.\nSource: https://github.com/ccch1mneyyy/dsh-Go\nWebsite: https://go.chimneys.ai\n\nAI voice (Chatterbox), AI music. Animated in code; the screens and phones are illustrations recreated from the app's docs and code, not the project's footage. Not affiliated with DSH Go, DeepSeek, Anthropic, OpenAI or Google.\n\n#ClaudeCode #Codex #AIcoding #Shorts",
+  "tags": [
+    "DSH Go",
+    "claude code on phone",
+    "control claude code from phone",
+    "codex on phone",
+    "DeepSeek Harness",
+    "AI coding agent",
+    "Claude Code",
+    "open source app"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "title": "DSH Go: Control Claude Code and Codex From Your Phone (Free)",
+  "notes": "Why-everyone-is-talking-about-it piece. Facts: daily/runs/r20261226-0910-1/FACTS.md (checked 26 Dec 2026). L1-L2 the situation (illustration); L3 D1 D2 D26 (approvals for sessions DSH Go runs); L4-L5 D11 D27 (chat approval card, decline); L6 D4 D6; L7 D7; L8 D25 (phone control, sensitive steps blocked by default); L9 D8 D10; L10 D12; L11-L12 D13; L13 D5 D21; L14 D3 D4 D15; L15 D17 D23 D24.",
+  "lines": [
+    {
+      "text": "Your coding agent just stopped. It wants to run a command, and it's waiting for your yes.",
+      "say": ["Your coding agent just stopped.", "It wants to run a command, and it's waiting for your yes."],
+      "plan": [3, 2, 3, 3, 3, 3],
+      "pause_after": 0.8,
+      "opens": ["pocket"]
+    },
+    {
+      "text": "And you're nowhere near your desk.",
+      "say": ["And you're nowhere near your desk."],
+      "plan": [2, 2, 2],
+      "closes": [],
+      "opens": ["reach"]
+    },
+    {
+      "text": "Run it through DSH Go, and the question lands on your phone.",
+      "say": ["Run it through D S H Go, and the question lands on your phone."],
+      "plan": [3, 2, 3, 4],
+      "closes": ["reach"],
+      "opens": ["what_see"]
+    },
+    {
+      "text": "A card shows the command, and why it wants to run it.",
+      "say": ["A card shows the command, and why it wants to run it."],
+      "plan": [3, 2, 3, 4],
+      "closes": ["what_see"],
+      "opens": ["what_do"]
+    },
+    {
+      "text": "Tap Allow once, and it carries on. Tap Decline, and that command doesn't run.",
+      "say": ["Tap Allow once, and it carries on.", "Tap Decline, and that command doesn't run."],
+      "plan": [3, 4, 2, 3, 2],
+      "pause_after": 0.75,
+      "closes": ["what_do"],
+      "opens": ["what_is_it"]
+    },
+    {
+      "text": "DSH Go is a free, open source community app. It began with DeepSeek's harness, and now drives Claude Code, Codex and more from one chat screen.",
+      "say": ["D S H Go is a free, open source community app.", "It began with DeepSeek's harness, and now drives Claude Code, Codex, and more, from one chat screen."],
+      "plan": [3, 2, 2, 2, 3, 2, 3, 2, 3, 4],
+      "closes": ["what_is_it"],
+      "opens": ["on_phone"]
+    },
+    {
+      "text": "Even DeepSeek's agent can run right on the phone.",
+      "say": ["Even DeepSeek's agent can run right on the phone."],
+      "plan": [2, 3, 4],
+      "closes": ["on_phone"],
+      "opens": ["what_else"]
+    },
+    {
+      "text": "With phone control switched on, it can tap through your apps. Passwords and payments stay blocked by default.",
+      "say": ["With phone control switched on, it can tap through your apps.", "Passwords and payments stay blocked by default."],
+      "plan": [3, 2, 3, 3, 3, 2, 2]
+    },
+    {
+      "text": "Or connect to your own computer over SSH, or pair with the desktop app by scanning a code.",
+      "say": ["Or connect to your own computer over S S H, or pair with the desktop app by scanning a code."],
+      "plan": [3, 3, 2, 3, 3, 4]
+    },
+    {
+      "text": "Changed your mind mid task? Steer it without stopping it, or queue up your next message.",
+      "say": ["Changed your mind mid task?", "Steer it without stopping it, or queue up your next message."],
+      "plan": [3, 2, 2, 3, 3, 3]
+    },
+    {
+      "text": "More than one machine? Agent Hive puts the agents on your phone, computers and servers on one honeycomb map.",
+      "say": ["More than one machine?", "Agent Hive puts the agents on your phone, computers, and servers, on one honeycomb map."],
+      "plan": [2, 2, 3, 3, 2, 3, 2, 2]
+    },
+    {
+      "text": "The agents can ask each other questions, and commands waiting for you land in one queue.",
+      "say": ["The agents can ask each other questions, and commands waiting for you land in one queue."],
+      "plan": [3, 3, 1, 2, 3, 4]
+    },
+    {
+      "text": "It already has more than 75,000 stars on GitHub, under the AGPL licence.",
+      "say": ["It already has more than seventy five thousand stars on GitHub, under the A G P L licence."],
+      "plan": [3, 4, 2, 2, 2],
+      "pause_after": 0.8
+    },
+    {
+      "text": "Now the catch. It's unofficial, not a DeepSeek product, and you bring your own API key or subscription.",
+      "say": ["Now the catch.", "It's unofficial, not a DeepSeek product, and you bring your own A P I key or subscription."],
+      "plan": [3, 2, 2, 2, 3, 4, 2]
+    },
+    {
+      "text": "On an iPhone you sign the app yourself. And DeepSeek's harness is still a developer preview, so read every command before you tap Allow.",
+      "say": ["On an iPhone, you sign the app yourself.", "And DeepSeek's harness is still a developer preview, so read every command before you tap Allow."],
+      "plan": [3, 2, 3, 3, 3, 2, 2, 2, 2, 2]
+    },
+    {
+      "text": "Your agents, in your pocket. Subscribe for a new tool every day.",
+      "say": ["Your agents, in your pocket.", "Subscribe for a new tool every day."],
+      "plan": [2, 3, 2, 3, 2],
+      "closes": ["pocket"]
+    }
+  ],
+  "spoken": {
+    "DSH": ["D", "S", "H"],
+    "DeepSeek": ["DEEP", "SEEK"],
+    "DeepSeek's": ["DEEP", "SEEKS"],
+    "SSH,": ["S", "S", "H"],
+    "75,000": ["SEVENTY", "FIVE", "THOUSAND"],
+    "AGPL": ["A", "G", "P", "L"],
+    "API": ["A", "P", "I"]
+  },
+  "fix": {
+    "dsh": "dsh",
+    "d s h": "dsh",
+    "deep seek": "deepseek",
+    "codecs": "codex",
+    "clod code": "claude code",
+    "cloud code": "claude code",
+    "open sourced": "open source",
+    "75 thousand": "seventy five thousand",
+    "a g p l": "agpl",
+    "a p i": "api",
+    "s s h": "ssh",
+    "license": "licence",
+    "git hub": "github",
+    "i phone": "iphone"
+  }
+}

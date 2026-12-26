@@ -1,4 +1,4 @@
-# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Fri 25 Dec 15:20 IST)
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Sat 26 Dec 14:30 IST)
 
 Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, "since published", read-only through `bin/studio_stats.py`. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
 
@@ -8,6 +8,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
 |--|--|--|--|--|--|--|--|--|--|--|--|
+| Fri 25 Dec 14:00 | Stellarium video | evergreen | - | 52 | 1.9% | 4 | 25.0% | - | Direct or unknown 50% | 24.5 h | Stellarium: Rewind the Sky to the Night You Were Born (Free) |
+| Thu 24 Dec 22:00 | Blood Short | breaking | other | - | - | 1.3K | 32.2% | blood programming language (27%) | Shorts feed 59.4% | 40.5 h | Blood Programming Language: Fast to Check, Slow to Rebuild? |
+| Thu 24 Dec 20:00 | Blood video | breaking | other | 3.8K | 2.9% | 528 | 70.6% | blood lang (29.1%) | YouTube search 70.6% | 42.5 h | Blood Programming Language: 0.2 s to Check 1 Changed Line in |
+| Thu 24 Dec 16:00 | Ladybird Short | evergreen | other | - | - | 690 | 6.5% | ladybird (27%) | Shorts feed 80.3% | 46.5 h | Ladybird: What If a Website Attacks Your Browser? |
 | Thu 24 Dec 14:00 | Ladybird video | evergreen | other | 389 | 1.5% | 31 | 22.6% | - | Browse features 61.3% | 25.3 h | Ladybird Browser Alpha: Free, Not Built on Chrome or Firefox |
 | Wed 23 Dec 22:00 | Cloud Lab Short | batch | - | - | - | 389 | 8.0% | hueforge (9.1%) | Shorts feed 84.3% | 41.3 h | Cloud Lab: One Cloud, Seven Lights (Free WebGL Clouds) |
 | Wed 23 Dec 20:00 | Cloud Lab video | batch | - | 275 | 1.8% | 12 | 33.3% | - | YouTube search 33.3% | 43.3 h | Cloud Lab: This Free Tool Draws Clouds From Almost 3 Million |
@@ -33,6 +37,8 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | Short | stayed to watch | average percentage viewed | views |
 |--|--|--|--|--|
+| Thu 24 Dec 22:00 | Blood | 58.9% | 51.0% | 1.3K |
+| Thu 24 Dec 16:00 | Ladybird | 48.5% | 46.0% | 690 |
 | Wed 23 Dec 22:00 | Cloud Lab | 52.7% | 35.0% | 389 |
 | Wed 23 Dec 16:00 | TableTop Beamer | 45.8% | 47.0% | 477 |
 | Tue 22 Dec 22:00 | Cinetic | 42.4% | 36.0% | 350 |
@@ -40,17 +46,19 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 ## Readings at 7 days (the second reading of a piece, 7-12 days after it went public)
 
-No piece has a 7-day reading yet (the first is due 7 days after the first piece went public).
+| published (IST) | piece | views at 24-48 h | views at 7 d | growth | impressions | CTR | search share | avg view duration | engaged views | age at reading |
+|--|--|--|--|--|--|--|--|--|--|--|
+| Fri 18 Dec 18:55 | Fast Anything Short | 262 | 268 | x1.0 | - | - | 8.2% | - | - | 187.6 h |
 
 ## What the numbers say (small samples: read them as hints)
 
-- videos read: 10; median impressions 362, median CTR 2.4%, median views 37, median search share 50.3%.
-  - lane breaking (3): median impressions 615, CTR 3.8%, views 123, search share 55.3%
-  - lane evergreen (3): median impressions 297, CTR 1.5%, views 31, search share 22.6%
+- videos read: 12; median impressions 362, median CTR 2.4%, median views 37, median search share 50.3%.
+  - lane breaking (4): median impressions 793, CTR 3.3%, views 128, search share 62.9%
+  - lane evergreen (4): median impressions 265, CTR 1.7%, views 20, search share 23.8%
   - lane batch (4): median impressions 305, CTR 2.4%, views 42, search share 75.9%
-- the top YouTube search term is the tool's own name in 4 of 4 videos that have search terms.
+- the top YouTube search term is the tool's own name in 5 of 5 videos that have search terms.
 - most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
-- Shorts read: 10; median views 430; main source: Shorts feed in 10.
-- Shorts with retention numbers: 4; median stayed to watch 49.2%, median average percentage viewed 41.5% (set the channel's own pass mark after 6).
+- Shorts read: 12; median views 474; main source: Shorts feed in 12.
+- Shorts with retention numbers: 6; median stayed to watch 50.6%, median average percentage viewed 46.5% (set the channel's own pass mark after 6).
 
-Last run: ok, 4 read, 0 failed.
+Last run: ok, 5 read, 0 failed.

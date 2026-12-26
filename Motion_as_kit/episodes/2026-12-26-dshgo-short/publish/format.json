@@ -1,0 +1,73 @@
+{
+ "format": "other",
+ "input": "none",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.0,
+   "text": "YOUR AGENT STOPPED.: headline on screen at frame 0, STOPPED. slams in at 1.0 s; a waiting clock ticks from 00:12:44 beside the terminal's permission question"
+  },
+  "proof": {
+   "at": 15.4,
+   "licence": "AGPL-3.0",
+   "stars": "78.1k"
+  },
+  "intuition": {
+   "at": 2.4,
+   "what": "the question rides a paper capsule down a glass tube to the phone; you tap Allow once and the answer capsule rides back up to the PC, which runs on"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "Next time it stops, where will you be?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-26T09:05:14Z",
+   "file": "out/final.mp4",
+   "size_bytes": 23455144,
+   "duration_s": 29.17,
+   "cuts": 21,
+   "cut_times": [
+    0.95,
+    1.25,
+    2.55,
+    4.25,
+    6.4,
+    8.6,
+    9.15,
+    10.7,
+    11.9,
+    12.65,
+    13.35,
+    14.2,
+    15.3,
+    16.65,
+    18.85,
+    19.25,
+    19.8,
+    21.55,
+    24.4,
+    26.3,
+    28.15
+   ],
+   "max_gap_s": 2.2,
+   "longest_gap": [
+    21.65,
+    23.85
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

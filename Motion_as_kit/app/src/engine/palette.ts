@@ -337,6 +337,16 @@ const THEMES = {
     ink: '#061A1D', ink2: '#0C2A2E', graphite: '#1A4B4F', ash: '#92B5AF', bone: '#F7F0E1',
     signal: '#FFC455', ember: '#FF6D4D', blood: '#D94452', acid: '#75E39E', halation: [0.55, 1.0, 0.85],
   },
+  // primetime: night living room; TV glow; sponsored yellow vs calm glass blue (Free My TV video)
+  primetime: {
+    ink: '#0B0E1A', ink2: '#151B2E', graphite: '#2A3348', ash: '#8A93A8', bone: '#EEF3FA',
+    signal: '#6FD3FF', ember: '#FFB35C', blood: '#FF6A55', acid: '#FFD23F', halation: [1.0, 0.66, 0.36],
+  },
+  // clicker: a giant TV remote on cream; Home button orange (Free My TV Short)
+  clicker: {
+    ink: '#141416', ink2: '#222226', graphite: '#3A3A42', ash: '#9A9AA6', bone: '#F3EFE6',
+    signal: '#FF6A3D', ember: '#FFB000', blood: '#FF6A55', acid: '#B8F24A', halation: [1.0, 0.47, 0.24],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

@@ -1,0 +1,39 @@
+{
+  "fmt": "short",
+  "theme": "tubestation",
+  "title": "DSH Go: Say Yes to Your Coding Agent From Your Phone",
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.38,
+    "sentence_gap": 0.2,
+    "tail": 1.6,
+    "master": {"ceiling_dbtp": -5.5},
+    "snap": {"mode": "beat", "min_gap": 0.2, "max_gap": 0.8, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "paper-folk",
+    "bpm": 106,
+    "key": "A minor",
+    "seed": 26122,
+    "downbeat_offset": 0.12,
+    "tail": 0.5,
+    "file": "music_raw.wav",
+    "db": -12,
+    "fade_in": 0.01,
+    "fade_out": 0.3,
+    "voice_dip": 1.0,
+    "form": [
+      {"name": "intro", "bars": 1, "intensity": 0.62},
+      {"name": "drop", "bars": 3, "intensity": 0.82, "elements": {"lead": false}},
+      {"name": "drop2", "bars": 2, "intensity": 0.9, "elements": {"lead": false}},
+      {"name": "drop", "bars": 2, "intensity": 0.85, "elements": {"lead": false}},
+      {"name": "break", "bars": 1, "intensity": 0.45, "stop": true},
+      {"name": "build", "bars": 1, "intensity": [0.55, 0.85], "riser": 1},
+      {"name": "drop", "bars": 2, "intensity": 0.95},
+      {"name": "outro", "bars": "rest", "intensity": [0.85, 0.75]}
+    ]
+  }
+}
