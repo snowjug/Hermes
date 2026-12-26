@@ -59,6 +59,7 @@ Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
   Shorts agree, then "SUPPORTED (n=k): ...". Mark a disproved line, do not remove it. Builders read this file.
 
 ## 5. Slot changes (only on evidence)
+**Off since 26 Dec: the owner set one Short a day at 18:00 IST. Do not change slots.json.**
 Change "default" in slots.json (three "HH:MM" slots; "series" says which series takes each) only if, with 10 or more
 undated Shorts in each slot, median views at the same age differ by 30% or more while stayed-to-watch is within 5 points,
 or the audience chart clearly shows another peak. Add a dated line with the numbers under "Slots" in GROWTH.md. Never
@@ -67,7 +68,7 @@ move a Short already claimed or scheduled.
 ## 6. Tell the owner only what matters
 Fewer than 4 heroes left "todo" in queue.json, or a slot change: update GROWTH-SUMMARY.md (at most 8 lines).
 
-## 7. Keep the queue full (3 Shorts a day: heroes and the three story series)
+## 7. Keep the queue full (one Short a day, shared by heroes and the three story series; add at the end only)
 Every ready story series (factory/READY-<series> exists) needs at least 5 stories "todo" in queue.json. Top up with the
 next id, naming a tale from the sources in factory/SERIES-<series>.md: python3 factory/supervisor.py add-story birbal
 birbal-13 "Akbar Birbal: ..." (betaal, birbal or tenali).

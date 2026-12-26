@@ -25,20 +25,25 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
 - Research: `~/research` (tmux `research`; brief, PLAYBOOK.md, REPORT.md). Make sure it is refreshed every 2 days.
 - Long-form epics: `~/epics` (tmux `epics`; FIX-BRIEF.md). Ep 1 v2 (exuISt3g8W8) is live; v3 (burned-in Hinglish
   captions, better voice, research applied) is public 27 Dec 19:00, then v2 goes Private unless the owner says
-  otherwise. Teaser Shorts come from v3. Owner's cadence: one new episode EVERY 2 DAYS at 19:00 IST (29 Dec Ep 2, 31 Dec
-  Ep 3, 2 Jan Ep 4, ...), never weekly. Keep the next episode built a day ahead. Check STATUS.md and unblock.
+  otherwise. Teaser Shorts come from v3. Owner's cadence: one new episode every third day at 19:00 IST (30 Dec Ep 2,
+  2 Jan Ep 3, 5 Jan Ep 4, ...). Keep the next episode built a day ahead. Check STATUS.md and unblock.
 - Instagram: tmux `instagram`, factory/IG-STATUS.md (never read its browser profile). Voice: tmux `voice2`.
 - Publisher: `~/publish/publish.py` (cron and after your shift), result in `~/publish/LAST.md`.
 - Your cron lines are in `~/foreman/crontab.current` (a copy made before the shift).
 
 ## Shift checklist
 
+**Owner's pace (26 Dec 20:30): YouTube uploads are on.** Scheduled videos stay as they are. After them, per channel: one
+Short a day (Legacy at 18:00 IST; Instagram mirrors it) and one long video every third day with its Short (Ramayan Ep 2
+on 30 Dec 19:00, then 2 Jan, 5 Jan...). Keep only a 3-day buffer. Guardrails: no replacement re-uploads, no automated
+comments, no appeal or verification attempts, no extra Studio sessions beyond planned uploads and one daily read; stop
+and record any new warning or strike in NEEDS-OWNER.md.
 1. Health: cron lines present; both supervisors logged recently; tmux sessions alive; agents not stuck on an error or a
    prompt; next 48 h of slots filled on both channels; failed or stale claimed jobs. Fix what you can; restart a dead
    agent with its own launcher, or brief a fresh one.
 2. Published: today's past slots really are public (watch page or oembed). If not, find out why and fix it.
 3. Disk: keep at least 12 GB free. Delete only regenerable files of our two factories for pieces already uploaded, and
-   package caches. Beekeeper's and Tailgate's files are not yours: ask `beekeeper:agent` by tmux to prune its own.
+   package caches. Never delete a `final.mp4`: if YouTube removes the channels, these are the only copies. Beekeeper's and Tailgate's files are not yours: ask `beekeeper:agent` by tmux to prune its own.
 4. Learn: read new analytics, reviews and research. Turn at least one finding into a concrete change (a line in
    LEARNINGS.md or PLAYBOOK.md that builders read, or a better title or hook for an unpublished piece, sent to its
    owner agent). One experiment at a time, and write down how you will judge it.

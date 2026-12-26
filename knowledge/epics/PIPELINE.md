@@ -44,6 +44,8 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   lines and words (`"shots"`), so a re-recorded narration keeps them in step. A stretch that starts inside a line is
   cut by ear: the frame nearest the quietest point between the words where Whisper no longer hears the skipped word
   (`CHECK` in the output means no frame passed). `shorts_preview.py <id>` shows the crops before the narration exists.
+  Only Shorts with a `"slot"` are uploaded; Instagram mirrors each (claim, `work/<id>/shorts/`, caption from
+  `shorts.json`), so keep that layout and the audio our own (YouTube Audio Library files are for YouTube only).
 - **Episode 2 onwards** gets its own scene file (`render/r2.js`, with new art in `r2_art.js`): each scene is a list of
   shots anchored to lines and words, using the shared figures and backdrops; on-screen cards are Hinglish (hidden in
   Shorts, which have their own headline and captions). Its score and effects live in `cues_r2.py` (`audio.py` picks a

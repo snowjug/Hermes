@@ -294,6 +294,9 @@
 - Most Whisper "errors" are normal fluent speech (लय → "लै", चौंक गए → "चौंग गए", रचयिता → "रचैता"): add them to
   SPELLINGS in record_v3.py instead of re-recording. Keep a good clause from an earlier take (stitch_parts.py).
 - Credit: the Betaal reference voice is IIT Madras Indic TTS (CC BY 4.0); say so in the description (factory/LICENSES.md).
+- VoiceStudio's engine list (github.com/debpalash/VoiceStudio, glanced 26 Dec): the one untried commercial-use Hindi
+  option is VoxCPM2 (Apache-2.0, huggingface.co/openbmb/VoxCPM2), a 2B-parameter model built for a GPU. Its default
+  OmniVoice weights are non-commercial; Supertonic was tried (samples/5).
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
 - "रामायण का पहला श्लोक", "रामायण किसने लिखी थी", "रामायण कैसे लिखी गई", "वाल्मीकि रामायण भाग 1", "वाल्मीकि डाकू की
