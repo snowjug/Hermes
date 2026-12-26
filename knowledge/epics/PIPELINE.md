@@ -41,8 +41,9 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   middle left free for the end screen. `"burn": true` adds word-lit Hinglish captions (`hinglish.json`, one Latin word
   per Hindi word) on a band below a slightly smaller painting, so they never cover a face.
 - **Shorts** (`shorts.json`): a Short may join several stretches (`"segments"`, by line or word), with crops fixed to
-  lines and words (`"shots"`), so a re-recorded narration keeps them in step. `shorts_preview.py <id>` shows the crops
-  before the narration exists.
+  lines and words (`"shots"`), so a re-recorded narration keeps them in step. A stretch that starts inside a line is
+  cut by ear: the frame nearest the quietest point between the words where Whisper no longer hears the skipped word
+  (`CHECK` in the output means no frame passed). `shorts_preview.py <id>` shows the crops before the narration exists.
 - **Episode 2 onwards** gets its own scene file (`render/r2.js`, with new art in `r2_art.js`): each scene is a list of
   shots anchored to lines and words, using the shared figures and backdrops; on-screen cards are Hinglish (hidden in
   Shorts, which have their own headline and captions). Its score and effects live in `cues_r2.py` (`audio.py` picks a

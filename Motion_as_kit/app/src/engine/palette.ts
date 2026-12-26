@@ -327,6 +327,16 @@ const THEMES = {
     ink: '#1A0E22', ink2: '#2A1636', graphite: '#43264F', ash: '#A891B4', bone: '#FFF3DC',
     signal: '#FFC93C', ember: '#FF6F3D', blood: '#E03E52', acid: '#4FD6C4', halation: [1.0, 0.7, 0.31],
   },
+  // pneumatic: a pneumatic-tube post office: walnut wall, brass tubes, paper capsules, vermilion stamp, approval green (DSH Go video)
+  pneumatic: {
+    ink: '#140D08', ink2: '#23170F', graphite: '#4B3421', ash: '#B59F86', bone: '#F5ECDC',
+    signal: '#E9AE52', ember: '#EC5B30', blood: '#C0392B', acid: '#8BD173', halation: [1.0, 0.7, 0.35],
+  },
+  // tubestation: a teal-enamel tube station: cream slips, lamp amber, coral stamps (DSH Go Short)
+  tubestation: {
+    ink: '#061A1D', ink2: '#0C2A2E', graphite: '#1A4B4F', ash: '#92B5AF', bone: '#F7F0E1',
+    signal: '#FFC455', ember: '#FF6D4D', blood: '#D94452', acid: '#75E39E', halation: [0.55, 1.0, 0.85],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

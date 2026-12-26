@@ -260,6 +260,10 @@
   models/voice/chatterbox-hi/voices.json.
 - Betaal (owner: deeper, scarier): cb-betaal ~85-115 Hz (was ~150), "colour" echo and low double in kit/spirit.py, a
   near whisper on the riddle ("whisper": ["अब बता विक्रम"]), chuckle written "हः हः हः...". Pick takes over 115 Hz again.
+- A noise-driven (vocoded) whisper scored 1.2 on the naturalness model and sounds robotic: hush = quieter, thinner,
+  a little breath (spirit.whisper, 3.5). Reverb costs naturalness too: keep echoes faint.
+- Time-stretch speech only with ffmpeg atempo: rubberband dropped takes from 3.9 to 2.5 (every Short with a speed
+  change before 26 Dec had this; rebuild from the voice step fixes it with the cached takes).
 - Hear every Chatterbox take on its own: batched Whisper "heard" राजा where the take said राचा (next to other clips it
   fills in the expected words). Its weak words: "फूँक" (फूब), "लौटाने" (लटाने): rephrase rather than retry forever.
 - Never condition a voice on its own synthetic takes: the storyteller prompted with katha_hi2 (a Chatterbox output)
