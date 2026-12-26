@@ -220,6 +220,13 @@ channel without YouTube's "advanced features" accepts about 10 uploads a day and
 description can be changed in Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A
 better version is uploaded and read back first, and only then is the old one set to Private.
 
+**Read this before you copy the robot.** YouTube's Terms of Service do not allow access by automated means (robots)
+without its written permission ([Permissions and Restrictions](https://www.youtube.com/t/terms)), and a robot driving
+Studio is that. The official route is the YouTube Data API: free, 100 uploads a day on the default quota, and Google's
+current documentation says uploads from unaudited projects can be public
+([quota and audits](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits); older guides say they
+stay private). We built the robot before looking hard at this. If you start now, start with the API.
+
 Do not trust a guess about when the limit resets; we got it wrong twice. Our log is not a rolling 24 hours (14 uploads
 went through inside one 24-hour span), and it did not reset at midnight Pacific time either (refused 3 minutes after it,
 accepted 55 minutes later). Four days of logs fit 10 uploads in a 24-hour window that opens with its first upload, so
@@ -241,7 +248,10 @@ and raises a flag.
   `PLAYBOOK.md` rules marked HYPOTHESIS (under 3 pieces), SUPPORTED or RETIRED. Every mistake gets a row in
   `MISTAKES.md` and a guard: a test, a lint or a runbook line.
 - **Legacy Storia:** a daily 10:00 review records stayed-to-watch, views and traffic in `reviews/`, and writes
-  `LEARNINGS.md`, which every builder reads.
+  `LEARNINGS.md`, which every builder reads. Current finding under test (6 hero Shorts): viewers leave when the second
+  line stops the hook's moment to set the scene (date, place, unit, who said it). Heroes kept 32-62 % of their 0:04
+  viewers at 0:12; folk tales, whose second line stays in the scene, kept 66-77 %. New rule: line 2 is what happens
+  next; the date and place go on screen. It is judged on the first two heroes built that way.
 - **Research:** an agent studies winning videos in both niches from public page data and preview images, writes a niche
   playbook, and leaves a refresh script that the daily review runs every second day. A second pass on 25 December studied
   who watches and why the strongest channel in the story niche wins (`knowledge/research/AUDIENCE.md`): one surprising
@@ -299,13 +309,23 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 - Critics on the finished render: they caught covered faces, wrong facts from a newspaper, unreadable props.
 - Fewer sound effects: from 150-770 a minute down to about 21-28.
 - A supervisor that restarts and time-boxes builders, so a dead session loses little.
+- A script gate for open loops (every beat answers something and opens the next question; the main one is answered
+  late): the 5 Shorts that passed it kept 66-75 % of viewers ("stayed to watch"), the 6 older ones 53-66 %. Voice and
+  captions changed at the same time, so the gate's own share is unknown.
 
 ## 15. What failed or is not solved
 
-- **Retention is the main problem.** Legacy Storia Shorts hold 53-74 % of viewers ("stayed to watch": heroes 53-67 %,
-  folk tales 65-74 %, eight Shorts), Tool Man Shorts 37-54 %, against a target of 70 %. Curves fall fastest from second
+- **A channel lost "advanced features".** On 26 December, while its video verification was pending, one channel's status
+  turned to *Disabled*: "we believe you may have previously violated YouTube policies" (the owner may appeal or reapply;
+  trying to get round it can end the account). The cause is unknown. Uploads, scheduling, custom thumbnails and long
+  videos still work, and the other channel on the same sign-in kept all three feature levels. Lost: extra daily uploads,
+  monetization applications, clickable links in descriptions, Content ID appeals. We then stopped what a reviewer might
+  dislike and we could stop: automatic question comments, and re-uploads made only to polish. See the robot warning in
+  section 9.
+- **Retention is the main problem.** Legacy Storia Shorts hold 53-75 % of viewers ("stayed to watch": heroes 53-66 %,
+  folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-54 %, against a target of 70 %. Curves fall fastest from second
   4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free
-  second 4-12 is running.
+  second 4-12 is running; its first follower fell hardest of all, which led to the second-line rule above.
 - The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band. The second
   sounded choppy (see section 7). Automatic naturalness scores passed a voice a human listener rejected: pick by ear.
 - A chapter list with one chapter under 10 s shows no chapters at all. A 6 s title chapter was caught before upload.
@@ -325,7 +345,9 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 
 - Creating accounts and channels, the first sign-in, and any verification or captcha.
 - YouTube's channel verification. Phone verification turns on custom thumbnails; pinning comments and linking one Short
-  to the next need "advanced features" (ours is pending a video check), and until then the daily upload limit stays low.
+  to the next need "advanced features". Ours was refused after a video check (section 15); only a human may appeal, and
+  until then the daily upload limit stays low.
+- A Google Cloud project and its approval, if uploads go through the official API (section 9).
 - Paying for Copilot; signing in `gh`; optional vidIQ and Instagram sign-ins.
 - Licence conditions that ask for an e-mail (for example a trademark notice).
 - Listening to the pieces, and policy choices: what not to cover, what may be public, what to spend.
@@ -338,6 +360,7 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 | An urgent long piece needs an upload slot | A hold file that makes other uploads wait, with a release file and a time it lapses |
 | Video downloads refused | Page data and preview images; do not work around the block |
 | Daily upload limit | Queue for the next window, most important first (a retry script in its own tmux session); retitle in Studio instead of re-uploading |
+| A feature is removed or a policy warning arrives | Retry nothing and do not work around it; stop optional re-uploads and automatic comments; tell the owner |
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |

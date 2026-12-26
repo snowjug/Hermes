@@ -233,6 +233,16 @@
   0:04, plus "stayed to watch". Both followers above both breakers on the first number: SUPPORTED. Both below: drop the
   rule. Mixed: keep testing on the next two heroes. Hero, hour and date differ too, so this is a hint, not proof.
 
+## Experiment 1b (foreman, 26 Dec): line 2 is the next thing that happens (for every hero not yet uploaded)
+- Why (review 26 Dec, n=6 heroes): viewers leave when line 2 stops the hook's moment for setup. Heroes keep 32-62% of
+  their 0:04 viewers at 0:12; stories, whose line 2 stays in the scene, keep 66-77%.
+- Rule: line 2 continues the hook's own moment with an action or a threat. War, date, unit, place and "X ne kaha" go on
+  screen, not in the voice, until 0:12. The name goes inside line 1 (or in line 2 as the one acting). Where RUNBOOK
+  section 3 reads differently, this wins. 05, 06, 07 and 12 are still judged under Experiment 1.
+- First case: 24-tukaram-omble (28 Dec 12:00): its setup line "26/11 की रात... मुंबई पर आतंकी हमला!" moves on screen.
+- Judge: 0:12 / 0:04 at 24-48 h on the first two heroes built this way. Both 0.66 or more (the lowest story):
+  SUPPORTED. Both under 0.62 (the best hero so far): drop it. Else test two more. Also stayed to watch against 66%.
+
 ## Owner on betaal-02 (24 Dec 21:00): choppy narration, captions over the action
 - Choppy: ZONOS3 takes read word by word, then stretched 1.23x, gave silences between words with no punctuation
   (1.8 per 10 s; good takes 0.4, ElevenLabs 0.0-0.3). Now: kit/flow.py measures them, voice.py closes them to 0.04 s and
@@ -258,8 +268,9 @@
 - Chatterbox Multilingual V3 Hindi (MIT, exaggeration 0.65, cfg 0.4; the engine of the owner's favourite old videos)
   matches human narrators' pace, pauses and pitch movement far better than Maya clones (clones paused 10-17%). Casting:
   models/voice/chatterbox-hi/voices.json.
-- Betaal (owner: deeper, scarier): cb-betaal ~85-115 Hz (was ~150), "colour" echo and low double in kit/spirit.py, a
-  near whisper on the riddle ("whisper": ["अब बता विक्रम"]), chuckle written "हः हः हः...". Pick takes over 115 Hz again.
+- Betaal (owner: deeper, scarier): cb-betaal ~85-115 Hz (was ~150). Our own additions, not asked for: a very faint echo
+  and low double (kit/spirit.py), a near whisper on the riddle ("whisper": ["अब बता विक्रम"]), chuckle written
+  "हः हः हः...". Pick takes over 115 Hz again.
 - A noise-driven (vocoded) whisper scored 1.2 on the naturalness model and sounds robotic: hush = quieter, thinner,
   a little breath (spirit.whisper, 3.5). Reverb costs naturalness too: keep echoes faint.
 - Time-stretch speech only with ffmpeg atempo: rubberband dropped takes from 3.9 to 2.5 (every Short with a speed
@@ -270,6 +281,12 @@
   rushed (3.45 words/s), mangled words ("घाव" → "फूटकाव") and scored 2.69 on naturalness. A real human reference (IIT
   Madras Indic TTS Hindi female, "f48") gives 2.7 words/s, 95% words, 3.87. Narrator and Betaal's "katha" use it.
 - Chatterbox garbles long inputs: lines over 16 words are spoken sentence by sentence (kit/tts.py sentences()).
+- Narrator recast (owner 26 Dec: a calm DEEP storyteller): IIT Madras Indic TTS Hindi male (SPRINGLab/IndicTTS-Hindi,
+  CC BY 4.0), ~105 Hz, naturalness 3.99, best of 8 deep men. He talks ~3 words/s: "pace": 0.92 in voices.json.
+  cb-narrator = sutradhar (epics) and kahani (Birbal/Tenali). Betaal's "katha" stays a woman so the two differ.
+- Chatterbox (all voices) says झ as ज: reword (झाड़ियों → पेड़ों, झूठी → असत्य). For a long line with one bad clause,
+  record clauses separately and keep the best of each (voice-lab/round3/splice.py).
+- Gap closing must never cut inside a word: it chopped stop consonants (शक्ति → "शती"). Fixed in kit/flow.py.
 - Credit: the Betaal reference voice is IIT Madras Indic TTS (CC BY 4.0); say so in the description (factory/LICENSES.md).
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
@@ -315,7 +332,7 @@
   the 0:04 value).
 - SUPPORTED (n=3): story openings hold better than hero openings: betaal-01 65%, birbal-01 72%, betaal-02 74% (heroes
   mean 59%). New voice, puzzle hook and hour differ too.
-- HYPOTHESIS (n=2): loopcheck: PASS builds hold the opening: birbal-01 72%, betaal-02 74% against 53-67% for the six without.
+- HYPOTHESIS (n=2; SUPPORTED 26 Dec, see below): loopcheck: PASS builds hold the opening: birbal-01 72%, betaal-02 74% against 53-67% for the six without.
 - HYPOTHESIS (n=8): slower builds (2.40-2.54 words/s) stayed 68% and viewed 58%, faster (2.75-2.98) 58% and 44%, but 3 of
   the 4 slow ones are stories; effects count and music level show no pattern. Effects cannot be told apart: do not change
   pace for this.
@@ -345,3 +362,18 @@
   "भगवन!" (Ep 1 v3 s2 and s3 already do; asked `epics` to do the same for Ep 2 s2 and s3).
 - Judge: stayed to watch of Ep 2 s2 and s3 at 48 h against 70% (the research target for episode Shorts). Two pieces on
   different tales: a hint only.
+
+## Review 26 Dec: eleven public Shorts at 13-86 h
+- CHANNEL, all builders: YouTube disabled Advanced features on @legacystoria ("may have previously violated YouTube
+  policies"; circumvention can end the account). No pinned comments or Related video, and the daily upload limit stays
+  low. Only the owner appeals. Never retry verification or make another account or channel.
+- HYPOTHESIS (n=6 heroes): viewers leave when line 2 stops the hook's moment for setup (birth, home, unit, war, date,
+  place, "X ne kaha"). Heroes keep 32-62% of their 0:04 viewers at 0:12; stories, whose line 2 stays in the scene, keep
+  66-77% (n=3). Try in every new hero: line 2 = what happens next in that moment; names, war, date, place on screen only.
+- Experiment 1 interim: follower 06 obeyed the rule (no biography) and still fell hardest, 0.32 (0:06→0:12: 0.46) at
+  "Ye kaha Yogendra Yadav ne... Kargil ki jang... 3 July ki raat"; breaker 05 0.51 (0.69). 07 and 12 next.
+- SUPPORTED (n=5 against 6): loopcheck: PASS builds stayed 66.4-74.7%, the others 53.3-66.0% (betaal 75 and 71 against
+  65; hero 06 highest of the heroes). New voice and captions came at the same time: the loop chain's own share is unknown.
+- HYPOTHESIS (n=1): a good hook does not carry a slow middle: 06 had the best hero stayed (66%) and the lowest average
+  viewed (29%).
+- HYPOTHESIS (n=3 against 2): question-hook heroes stayed 59-66%, quote 53-56% (06 is a quote plus a question).
