@@ -14,7 +14,7 @@ in `episodes/<id>/episode.json`; working files in `work/<id>/` (not published).
 | 5 | Picture | `python pipeline/render.py <id> --video --workers 4` | `video.mp4` |
 | 6 | Mux picture and mix | `ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 320k -movflags +faststart final.mp4` | `final.mp4` |
 | 7 | Subtitles, description and chapters | `python pipeline/subs.py <id>` and `python pipeline/meta.py <id>` | `captions.*.srt`, `publish.json` |
-| 8 | Upload (private, scheduled), playlist and subtitles, end screen | `xvfb-run -a python pipeline/studio.py upload <id>`, `finish <id>`, `endscreen <id>`, `check <id>` | `upload.json` |
+| 8 | Upload (private, scheduled), then playlist, subtitles, end screen and read-back in one Studio session | `xvfb-run -a python pipeline/studio.py upload <id>`, `finish <id>` (`endscreen <id>` retries just the end screen) | `upload.json` |
 | 9 | Shorts (vertical crops of the same painting, word-lit captions) | `python pipeline/shorts.py <id>`, then `studio.py shorts <id>` | `shorts/*.mp4` |
 
 Python is the narration/upload virtualenv of the Shorts factory (it has Playwright, Whisper, numpy, scipy).
@@ -76,4 +76,5 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   picture flashes with the old framing.
 - YouTube Studio: playlists are made from the Content list's "Create" menu; the daily upload limit counts re-uploads;
   a newly added subtitle language offers an icon button rather than the "Add" link. End screens: the timeline's marker
-  takes clicks meant for its row; a playlist is its own element, added after deleting the template's video.
+  takes clicks meant for its row; a playlist is its own element, added after deleting the template's video; its picker
+  entry has the same name as the Playlist dropdown on the page behind, so click the picker's one.

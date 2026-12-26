@@ -370,9 +370,6 @@
   different tales: a hint only.
 
 ## Review 26 Dec: eleven public Shorts at 13-86 h
-- CHANNEL, all builders: YouTube disabled Advanced features on @legacystoria ("may have previously violated YouTube
-  policies"; circumvention can end the account). No pinned comments or Related video, and the daily upload limit stays
-  low. Only the owner appeals. Never retry verification or make another account or channel.
 - HYPOTHESIS (n=6 heroes): viewers leave when line 2 stops the hook's moment for setup (birth, home, unit, war, date,
   place, "X ne kaha"). Heroes keep 32-62% of their 0:04 viewers at 0:12; stories, whose line 2 stays in the scene, keep
   66-77% (n=3). Try in every new hero: line 2 = what happens next in that moment; names, war, date, place on screen only.

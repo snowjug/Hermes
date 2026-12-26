@@ -33,10 +33,6 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
 
 ## Shift checklist
 
-**Policy hold (26 Dec): YouTube disabled Advanced features on Legacy Storia with a warning that circumvention may end
-the account.** Until the owner decides: no replacement re-uploads (the Ramayan v3 the owner asked for is the only one),
-no automated comments, no appeal, re-apply or verification attempt (only the owner can), no extra Studio sessions
-beyond planned uploads and one daily read. Stop and record any new warning or strike in NEEDS-OWNER.md.
 1. Health: cron lines present; both supervisors logged recently; tmux sessions alive; agents not stuck on an error or a
    prompt; next 48 h of slots filled on both channels; failed or stale claimed jobs. Fix what you can; restart a dead
    agent with its own launcher, or brief a fresh one.

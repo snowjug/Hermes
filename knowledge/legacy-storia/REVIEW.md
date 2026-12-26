@@ -8,8 +8,6 @@ Rules: BRIEF.md. Studio work only on @legacystoria (UCyzb39Rocm-lAsRtm55f62A). N
 Tool Man. Never delete anything, never reply to anyone, post no comments (section 3 is stopped). No sub-for-sub, bots or
 bought views. Never type a password or pass a verification or captcha: if one appears, write factory/NEEDS-OWNER and stop.
 Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
-**Policy hold (26 Dec, reviews/2026-12-26.md, factory/POLICY-HOLD):** never appeal, re-apply or retry verification, no
-replacement uploads; note improvements for the next build. One Studio session at most, read-only analytics.
 
 ## 1. Before Studio
 - Once, after 23 Dec: if slots.json "days" has "wed", set "days" to {} (it only protected 23 Dec).
@@ -33,9 +31,6 @@ replacement uploads; note improvements for the next build. One Studio session at
 - Also open https://studio.youtube.com/channel/UCyzb39Rocm-lAsRtm55f62A/analytics/tab-build_audience/period-default:
   if "When your viewers are on YouTube" has data, save it. It is our own best timing evidence.
 
-## 3. Pinned question: STOPPED (26 Dec, until the owner answers)
-Post no comment on any Short, ours or anyone's: it cannot be pinned (Advanced features lost) and automatic comments can
-count as spam. Leave reviews/pinned.json as it is.
 - Finish: write work/studio/cmd/quit.py (any content). Check work/studio/studio.log ends with
   "active channel confirmed: @tooladay" and "robot lock released".
 

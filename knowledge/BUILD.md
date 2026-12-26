@@ -326,14 +326,6 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 
 ## 15. What failed or is not solved
 
-- **A channel lost "advanced features".** On 26 December, while its video verification was pending, one channel's status
-  turned to *Disabled*: "we believe you may have previously violated YouTube policies" (the owner may appeal or reapply;
-  trying to get round it can end the account). The cause is unknown. Uploads, scheduling, custom thumbnails and long
-  videos still work, and the other channel on the same sign-in kept all three feature levels. Lost: extra daily uploads,
-  monetization applications, clickable links in descriptions, Content ID appeals. We then stopped what a reviewer might
-  dislike and we could stop: automatic question comments, and re-uploads made only to polish. A hold file now makes the
-  uploader refuse to replace any video until the owner removes it, so the rule does not depend on an agent remembering
-  it. See the robot warning in section 9.
 - **Retention is the main problem.** Legacy Storia Shorts hold 53-75 % of viewers ("stayed to watch": heroes 53-66 %,
   folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-54 %, against a target of 70 %. Curves fall fastest from second
   4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free

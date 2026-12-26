@@ -24,6 +24,7 @@ CLONE = PUB / "Hermes"
 SOURCE = HOME / "hermes-run" / "Hermes"  # read only
 STATE = PUB / "state.json"
 MASK = PUB / "mask.txt"  # private strings (server address...), never published
+PRIVATE_NOTES = PUB / "drop-private.txt"  # regexes for notes that stay off the public repo
 AUTHOR = ["-c", "user.name=Atharv Shukla", "-c", "user.email=201610522+snowjug@users.noreply.github.com"]
 TRAILER = "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 
@@ -102,7 +103,22 @@ def clean(path, data):
         text = text.replace("tgdev@" + term, "USER@VM-ADDRESS").replace(term, "VM-ADDRESS")
     if Path(path).suffix.lower() in PROSE:
         text = "".join(line for line in text.splitlines(keepends=True) if not DROP.search(line))
+        text = drop_private_blocks(text)
     return text.encode("utf-8", errors="surrogateescape")
+
+
+def drop_private_blocks(text):
+    """Leave out whole paragraphs, list items or table rows that match a pattern in drop-private.txt."""
+    patterns = [p.strip() for p in PRIVATE_NOTES.read_text().splitlines() if p.strip()] if PRIVATE_NOTES.exists() else []
+    if not patterns:
+        return text
+    blocks = [[]]
+    for line in text.splitlines(keepends=True):
+        if blocks[-1] and (not line.strip() or re.match(r"\s*([-*#|>]|\d+\.\s)", line)):
+            blocks.append([])
+        blocks[-1].append(line)
+    private = re.compile("|".join(patterns), re.I)
+    return "".join("".join(b) for b in blocks if not private.search(" ".join(line.strip() for line in b)))
 
 
 def blob(rev, path):
