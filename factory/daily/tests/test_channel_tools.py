@@ -10,6 +10,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 BIN = Path(os.environ.get("DAILY_TEST_CHANNEL_BIN") or Path(__file__).resolve().parents[2] / "bin")
 
@@ -65,12 +66,16 @@ FAKES = {
     """,
     "ytauto/pipeline.py": """
         from ytauto.uploader import log
+        import os
         VERIFY_KEY = "_verify"
         class AlreadyRunning(RuntimeError): pass
         def lock_path(cfg): return "lock"
         class single_instance:
             def __init__(self, path): pass
-            def __enter__(self): log("lock")
+            def __enter__(self):
+                log("lock")
+                with open(os.environ["FAKE_LOG"] + ".wait", "w") as f:
+                    f.write(os.environ.get("YTAUTO_LOCK_WAIT_S", "0"))  # what the real single_instance waits with
             def __exit__(self, *a): log("unlock")
         def upload_info(job): return job.hints.get("_upload", {})
         def with_upload_info(job, **changes): return {}
@@ -150,6 +155,16 @@ class ChannelToolTests(unittest.TestCase):
 
     SCRIPTS = {"studio_schedule.py": ["AAAAAAAAAAA"], "studio_read.py": ["AAAAAAAAAAA"], "studio_stats.py": ["AAAAAAAAAAA"],
                "studio_reschedule.py": ["20261222-abcdef", "2027-01-05 14:00"]}
+
+    def test_the_studio_tools_of_an_upload_queue_for_the_robot_lock(self):
+        """MISTAKES M199: studio_reschedule gave up at once while other callers queued, and a breaking pair slipped three days."""
+        with mock.patch.dict(os.environ):
+            os.environ.pop("YTAUTO_LOCK_WAIT_S", None)
+            for tool in ("studio_reschedule.py", "studio_schedule.py", "studio_read.py"):
+                with self.subTest(tool):
+                    self.run_py([str(BIN / tool), *self.SCRIPTS[tool]])
+                    self.assertGreater(float(Path(str(self.log) + ".wait").read_text()), 0)
+                    Path(str(self.log) + ".wait").unlink()
 
     def test_the_scripts_open_no_studio_page_on_another_channel(self):
         for tool, args in self.SCRIPTS.items():

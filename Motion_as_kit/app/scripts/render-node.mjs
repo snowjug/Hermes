@@ -65,7 +65,7 @@ async function startVite() {
   const cache = path.join(tmpdir(), `vite-cache-${EPISODE}-${process.pid}`);
   const proc = spawn(process.execPath, [path.join(APP, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { cwd: APP, stdio: 'ignore', env: { ...process.env, PDOOM_NO_HMR: '1', VITE_CACHE_DIR: cache } });
   const url = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 600 && !(await reachable(url)); i++) await sleep(100);
+  for (let i = 0; i < 1800 && !(await reachable(url)); i++) await sleep(100);  // 3 minutes: under render load vite takes well over 1 (M172)
   if (!(await reachable(url))) { proc.kill(); throw new Error(`vite did not start on ${url}`); }
   return { url, stop: () => { proc.kill(); try { rmSync(cache, { recursive: true, force: true }); } catch {} } };
 }

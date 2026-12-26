@@ -71,5 +71,18 @@ class ChatterboxVoiceTests(unittest.TestCase):
         self.assertEqual({j["exaggeration"] for j in self.voice(exaggeration=0.7)}, {0.7}, "new settings must read every sentence again")
 
 
+@unittest.skipUnless(VENV_PY.exists(), "tts_kokoro.py needs scipy (venv-media)")
+class TakeCheckTests(unittest.TestCase):
+    """The take check of tts_kokoro.py: whole-number spellings (M182) and words whisper never heard (M192)."""
+
+    def test_digit_spellings_match_whole_numbers_and_lost_words_are_reported(self):
+        code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
+                "print(json.dumps([T.norm_text(s) for s in ('75000 users', 'up to 45%', '7500 lines')] + [T.dropped_words(a, b) for a, b in ("
+                "('and it asks your phone', 'and ask your phone'), ('It is on GitHub.', 'It is on git hub.'), ('a hundred and twenty thousand stars', '120,000 stars'))]))")
+        r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), ["seventy five thousand users", "up to forty five percent", "seven thousand five hundred lines", ["it asks"], [], []])
+
+
 if __name__ == "__main__":
     unittest.main()

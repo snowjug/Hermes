@@ -8,9 +8,9 @@ Checks (limits are options):
   true peak    <= -1.0 dBTP (4x oversampled)
   clipping     no run longer than 3 samples at >= 0.999 of full scale
   silence      no stretch below -50 dBFS longer than 1.5 s inside the programme (the first 0.3 s and the last 1.0 s are left out)
-  voice>music  RUNBOOK section 18, S9-S10: while the voice speaks the music stem is about 15 dB under the voice stem (median 13-17, at least 8 dB at the 10th
-               percentile), in pauses about 9 dB (7-12) under the voice's typical level (analysis/music_policy.py); needs the stems sfx_mix.py writes to out/stems
-               for a mix with a music bed (or --stems DIR), else SKIP
+  voice>music  RUNBOOK section 18, S9-S10: while the voice speaks the music stem is about 15 dB under the voice stem (median 13-18, at least 8 dB at the 10th
+               percentile, at most 20 dB over the first 8 s of speech), in pauses about 9 dB (7-12) under the voice's typical level (analysis/music_policy.py); needs the
+               stems sfx_mix.py writes to out/stems for a mix with a music bed (or --stems DIR), else SKIP
   end card     the mix from 0.5 s after the last spoken word to 0.8 s before the end is at most 18 dB under the voice's typical level (a bed that collapsed there
                passed the pause check, which leaves the last seconds out: MISTAKES M124); needs the stems and a music bed, and 0.6 s of end card, else SKIP
   voice>sfx    RUNBOOK section 18, S5: in the stretches where the voice speaks AND an effect is audible, the effect stem (out/stems/sfx_hits.wav, else the older
@@ -291,8 +291,10 @@ def main() -> int:
         else:
             pause = "no pauses" if music["pause"] is None else f"{music['pause']:.1f} dB under it in the pauses"
             check("voice>music", "PASS" if music_policy.ok(music) else "FAIL",
-                  f"music is {music['median']:.1f} dB under the voice (median), {music['p10']:.1f} dB (10th percentile) over {music['windows']} speaking windows, {pause} "
+                  f"music is {music['median']:.1f} dB under the voice (median), {music['p10']:.1f} dB (10th percentile) over {music['windows']} speaking windows, "
+                  f"{music['opening']:.1f} dB in the first {music_policy.OPENING_S:g} s, {pause} "
                   f"(need {music_policy.SPEECH_MIN_DB:g}-{music_policy.SPEECH_MAX_DB:g} median, >= {music_policy.SPEECH_P10_DB:g} 10th percentile, "
+                  f"<= {music_policy.OPENING_MAX_DB:g} at the opening, "
                   f"{music_policy.PAUSE_MIN_DB:g}-{music_policy.PAUSE_MAX_DB:g} in pauses; analysis/sfx_mix.py levels and ducks it)")
         tail = end_card_db(sv, x)
         if tail is None:

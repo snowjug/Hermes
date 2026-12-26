@@ -149,7 +149,10 @@ its own output as the reference (2.69, and words garbled), and have speech-to-te
 a batch it fills in the words it expects. Whether viewers notice is not known yet. Plan the disk for voice models: the
 two Chatterbox downloads and their Python environment took about 8 GB in an afternoon, and one worker runs from another
 voice's environment, so check what is in use before deleting a model folder. The Shorts keep their voices with the
-speed fix, except Betaal, who got a deeper Chatterbox voice.
+speed fix, except Betaal's two voices and, since 26 December, the calm narrator of the Akbar Birbal and Tenali Rama
+tales: these use Chatterbox too (about a minute a line here), and the uploader refuses such a Short if the credit line
+is missing. These voices are modelled on real speakers who recorded for openly licensed speech datasets. If your own
+rule against imitating real voices covers that, stay with the models' built-in voices.
 
 **Long-form (16:9).** One folder per episode: a JSON script (scenes, spoken lines with speaker, delivery and pause,
 chapters) checked against the source text, narration through the same voice kit (Sanskrit verses are recorded four times
@@ -206,7 +209,12 @@ Tool Man: `factory/bin/final_gate.sh`. Legacy: `legacystoria/kit/build.py` and `
 repeats this twice an hour and finishes drafts. A replaced video is set to Private, never deleted.
 
 **Content rules:** facts from official sources; legends labelled as legend; no copyrighted music, footage, scripts or
-thumbnails; no imitation of a real person's voice; no gore; no comment bait; synthetic content declared.
+thumbnails; no imitation of a real person's voice (see the note on licensed voice recordings in section 7); no gore; no
+comment bait; synthetic content declared.
+
+**The owner's off switch.** For a release the owner may want to stop while away, the episode carries a hold phrase. If
+the owner writes it at the top of the notes file, the uploader refuses to upload, replace or publish. The matcher ignores
+a sentence that merely quotes the phrase (our own instructions to the owner contain it); test that case.
 
 **Account and machine rules:** agents never type a password, pass a verification or work around a limit; they stop and
 ask. They never push to git themselves, never touch other projects and never read credential files.
@@ -252,6 +260,9 @@ and raises a flag.
   line stops the hook's moment to set the scene (date, place, unit, who said it). Heroes kept 32-62 % of their 0:04
   viewers at 0:12; folk tales, whose second line stays in the scene, kept 66-77 %. New rule: line 2 is what happens
   next; the date and place go on screen. It is judged on the first two heroes built that way.
+- **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.
+  Since 26 December it also reads one long episode a day (`REVIEW.md`, section 9) and passes findings to the episode
+  builder before the next render.
 - **Research:** an agent studies winning videos in both niches from public page data and preview images, writes a niche
   playbook, and leaves a refresh script that the daily review runs every second day. A second pass on 25 December studied
   who watches and why the strongest channel in the story niche wins (`knowledge/research/AUDIENCE.md`): one surprising
@@ -335,7 +346,8 @@ file name or a file over 1.5 MB, and it drops private lines from the notes.
 - Disk fell from 32 GB free to 18 GB in 15 hours with 3 builders. Other users of the same disk can still fill it:
   on 24 December it reached 6 GB, and the factory's own cleanup freed very little.
 - The 11th upload of a day was refused: queue the most important first.
-- Shared CPU: at load 40-60 a 3 s part of a heavy 1080p scene took 15-36 minutes to render.
+- Shared CPU: at load 40-60 a 3 s part of a heavy 1080p scene took 15-36 minutes to render. Voice takes for a later
+  episode now run with `nice`, so the piece due first gets the cores.
 - Video downloads are refused from this machine, so research uses public page data and preview images only.
 - After about 2,000 page requests in one research run, YouTube began asking the machine to sign in on video pages. Keep
   research to listing pages and go slowly. (The oEmbed address still showed whether a video was public.)

@@ -64,6 +64,7 @@ if taskset -c "$CPUS" true 2>/dev/null; then NT=(nice -n 10 taskset -c "$CPUS");
 export PYTHONUNBUFFERED=1
 OUT="$EP/out"; LOGS="$OUT/gate_logs"; mkdir -p "$LOGS" "$KIT/out"
 rm -f "$OUT/gates.json" "$LOGS/rc" "$LOGS/craft.json" "$LOGS/craft.txt"   # a crashed run must not leave the previous verdict behind
+touch "$LOGS/.start"   # files changed after this moment were edited (or muxed) while the gate read them
 T0=$(date +%s)
 {
 echo "final_gate $ID  ($(date -u +%FT%TZ), cpus $CPUS, freeze limit ${FREEZE_MAX}s$([ $QUICK = 1 ] && echo ', QUICK'))"
@@ -105,6 +106,12 @@ echo; echo "== 6/6 gates.json"
 QARG=(); [ $QUICK = 1 ] && QARG=(--quick)
 "$PY" "$BIN/gate_report.py" assemble "$EP" --logs "$LOGS" --rc-lint "$RC_LINT" --rc-audio "$RC_AUDIO" --rc-video "$RC_VIDEO" "${QARG[@]}"
 echo "$?" > "$LOGS/rc"
+CHANGED=$(cd "$EP" && find . -type f -newer "$LOGS/.start" \( -path './out/final.mp4' -o -path './out/mix.wav' -o ! -path './out/*' ! -path './work/*' ! -path './data/*' ! -path './audio/*' \) ! -path '*/__pycache__/*' | head -5 | tr '\n' ' ')
+if [ -n "$CHANGED" ]; then
+  echo "FAIL: files changed while the gate ran: $CHANGED(a check in the same tool block as an edit or the mux reads old or half-written files, MISTAKES M166): run the gate again"
+  [ -f "$OUT/gates.json" ] && "$PY" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["pass"]=False; d["changed_during_gate"]=sys.argv[2:]; json.dump(d,open(p,"w"),indent=1)' "$OUT/gates.json" $CHANGED
+  echo 1 > "$LOGS/rc"
+fi
 echo; echo "final_gate done in $(( $(date +%s) - T0 )) s"
 } 2>&1 | tee "$LOGS/gate.log"
 exit "$(cat "$LOGS/rc" 2>/dev/null || echo 1)"

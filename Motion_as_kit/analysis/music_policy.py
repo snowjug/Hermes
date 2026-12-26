@@ -11,6 +11,7 @@ SPEECH_TARGET_DB = 15.0
 SPEECH_MIN_DB, SPEECH_MAX_DB = 13.0, 18.0  # the median while the voice speaks
 SPEECH_P10_MAX_MEDIAN_DB = 17.5            # apply() may sit this low under a very dynamic voice to keep the 10th percentile
 SPEECH_P10_DB = 8.0
+OPENING_S, OPENING_MAX_DB = 8.0, 20.0  # the first seconds of speech on their own: a bass-only intro sat 22-24 dB under while the whole piece passed (M193)
 PAUSE_TARGET_DB = 9.0
 PAUSE_MIN_DB, PAUSE_MAX_DB = 7.0, 12.0
 SPEAKING_DBFS = -45.0  # a 400 ms window of the voice above this is audible
@@ -52,7 +53,9 @@ def measure(voice, music, sr):
     ref = float(np.median(V[speak]))
     free = pause_windows(voice, sr, n)
     pause = ref - float(np.percentile(M[free], 95)) if free.any() else None
-    return {"median": float(np.median(d)), "p10": float(np.percentile(d, 10)), "pause": pause, "voice_db": ref, "windows": int(speak.sum())}
+    idx = np.nonzero(speak)[0]
+    opening = float(np.median(d[idx < idx[0] + int(OPENING_S * 10)]))
+    return {"median": float(np.median(d)), "p10": float(np.percentile(d, 10)), "opening": opening, "pause": pause, "voice_db": ref, "windows": int(speak.sum())}
 
 
 def pause_windows(voice, sr, n):
@@ -69,6 +72,7 @@ def pause_windows(voice, sr, n):
 
 def ok(m):
     return (SPEECH_MIN_DB <= m["median"] <= SPEECH_MAX_DB and m["p10"] >= SPEECH_P10_DB
+            and (m.get("opening") is None or m["opening"] <= OPENING_MAX_DB)
             and (m["pause"] is None or PAUSE_MIN_DB <= m["pause"] <= PAUSE_MAX_DB))
 
 

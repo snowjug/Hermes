@@ -87,5 +87,20 @@ class SuggestTests(unittest.TestCase):
             S.urllib.request.urlopen = real
 
 
+class KineticKitTests(unittest.TestCase):
+    """app/src/scenes/_kinetic.ts: a Short's loop tail runs the stage on negative time (M163: Nut huge and upside down)."""
+    APP = Path(__file__).resolve().parents[2] / "Hermes/Motion_as_kit/app"
+
+    @unittest.skipUnless(shutil.which("node") and (APP / "node_modules/rolldown").exists(), "node and the app's rolldown (vite's transpiler)")
+    def test_the_beat_bounce_stays_small_before_time_zero(self):
+        line = next(x for x in (self.APP / "src/scenes/_kinetic.ts").read_text(encoding="utf-8").splitlines() if x.startswith("export const bounce"))
+        js = ("const code = require('rolldown/utils').transformSync('k.ts', %s).code.replace(/^export /, ''); const bounce = new Function(code + '; return bounce;')();"
+              "console.log(JSON.stringify([-3.1, -0.05, 0.2].map((t) => bounce(t).sy)))") % json.dumps(line)
+        r = subprocess.run(["node", "-e", js], cwd=self.APP, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for sy in json.loads(r.stdout):
+            self.assertTrue(0.9 < sy <= 1.0, r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

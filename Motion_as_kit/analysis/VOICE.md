@@ -24,7 +24,8 @@ CHATTERBOX (Resemble AI, MIT; ~/hermes-run/chatterbox; the house voice of new To
   Those settings are the October openGym and text-to-cad videos'. Pace: about 3.5 words a second while speaking (the same as Kokoro at 1.05-1.1; short sentences
   read faster), so the word counts stay; a read that comes out short gets a wider line_gap first (October: 0.5-0.7 s). Spell numbers and acronyms in `say` as
   words. Cost: about 30 times real time on a busy VM (measured 25 Dec under load 45), about an hour for a video and its Short: start the voice step early; only
-  changed sentences are made again (takes are cached). Every take is checked with whisper and made again with another seed (--tries 3): read the take log. No
+  changed sentences are made again (takes are cached). Every take is checked with whisper and made again with another seed (--tries 3) when it matches poorly, runs
+  too long or drops a word (DROPPED in the take log; DROP in the line table: no take had every word, reword the sentence). No
   bake-off. Weights pinned in chatterbox_worker.py. If it fails or would miss a slot: Ming, then Kokoro, and say why in LOG.md.
 
 MING (Ming-3.0-tts 0.5B, inclusionAI, MIT; ~/hermes-run/ming; the fallback since 25 Dec. Never delete that folder: Legacy Storia's voice workers run on its venv)

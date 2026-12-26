@@ -287,6 +287,11 @@
 - Chatterbox (all voices) says झ as ज: reword (झाड़ियों → पेड़ों, झूठी → असत्य). For a long line with one bad clause,
   record clauses separately and keep the best of each (voice-lab/round3/splice.py).
 - Gap closing must never cut inside a word: it chopped stop consonants (शक्ति → "शती"). Fixed in kit/flow.py.
+- Catching slips (v3): transcribing alone misses swapped sounds ("शिकारी" heard right by us, "शिकाली" by epics).
+  voice-lab/round3/confuse.py compares the forced-alignment likelihood of each word and its one-letter swap; below -0.5
+  is a real slip. A clause that passes alone can still be heard wrong inside the whole line: check the final file too.
+- Most Whisper "errors" are normal fluent speech (लय → "लै", चौंक गए → "चौंग गए", रचयिता → "रचैता"): add them to
+  SPELLINGS in record_v3.py instead of re-recording. Keep a good clause from an earlier take (stitch_parts.py).
 - Credit: the Betaal reference voice is IIT Madras Indic TTS (CC BY 4.0); say so in the description (factory/LICENSES.md).
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
@@ -377,3 +382,12 @@
 - HYPOTHESIS (n=1): a good hook does not carry a slow middle: 06 had the best hero stayed (66%) and the lowest average
   viewed (29%).
 - HYPOTHESIS (n=3 against 2): question-hook heroes stayed 59-66%, quote 53-56% (06 is a quote plus a question).
+
+## Build notes tenali-02 (26 Dec)
+- The narrator voice says घोड़े as गोडे/खोड़े and झ as ज, and re-takes "fast" lines up to 6 times (about 2.5 min each under
+  load): reword, or give a hook with these words to a Maya character voice.
+- Keep effects off words (Whisper mishears the masked word in the final mix): cue them in pauses or at line ends. Per-line
+  `maya_speed` 0.92-0.95 brought a long script from 2.71 to 2.57 words/s without new takes.
+- Clip close-up horse heads to their window (`horseHead(..., {clip})` in episodes/tenali-02/scenes.js) or the neck floats
+  over the wall. For a tug-of-war, draw one thick tail and put the fists on it with `reach()`.
+- Hindi subtitles can show "Automatic / Ineligible" right after upload; `publish.py <id> --captions` 10 min later worked.

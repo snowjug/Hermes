@@ -14,10 +14,12 @@ Prints one JSON line. Exit 0 when Studio shows the new slot (and, without --dry-
 """
 import argparse
 import json
+import os
 import sys
 from datetime import timedelta
 from pathlib import Path
 
+os.environ.setdefault("YTAUTO_LOCK_WAIT_S", "600")  # queue for the robot's lock like studio_read/schedule: trying once loses to every queued caller (M199)
 YT = Path.home() / "hermes-run/Hermes/yt-automation"
 sys.path.insert(0, str(YT))
 

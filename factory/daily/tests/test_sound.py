@@ -71,7 +71,7 @@ class CatalogRoleTests(unittest.TestCase):
     def test_every_sound_has_a_declared_role(self):
         missing = [n for n in CAT["sounds"] if S.catalog_role(n, CAT) not in S.ROLES]
         self.assertEqual(missing, [], "add the sound's category to role_by_category or the sound to role_overrides in analysis/sfx_catalog.json")
-        self.assertEqual(len(CAT["sounds"]), 123)
+        self.assertGreaterEqual(len(CAT["sounds"]), 123)  # a rebuild must not drop sounds; builders add their own
 
     def test_the_role_tables_name_only_real_sounds_and_categories(self):
         cats = {v["category"] for v in CAT["sounds"].values()}
@@ -377,8 +377,20 @@ class MusicPolicyTests(unittest.TestCase):
         M = load_music_policy()
         good = {"median": 15.0, "p10": 9.0, "pause": 9.0}
         self.assertTrue(M.ok(good))
-        for bad in ({"median": 21.0}, {"median": 11.0}, {"p10": 7.0}, {"pause": 17.6}, {"pause": 3.2}):
+        for bad in ({"median": 21.0}, {"median": 11.0}, {"p10": 7.0}, {"pause": 17.6}, {"pause": 3.2}, {"opening": 22.0}):
             self.assertFalse(M.ok({**good, **bad}), bad)
+
+    def test_music_missing_under_the_hook_fails_although_the_median_passes(self):
+        M = load_music_policy()
+        rng = np.random.default_rng(2)
+        t = np.arange(30 * self.SR) / self.SR
+        voice = (rng.normal(0, 0.1, len(t)) * ((t >= 1) & (t < 29))).astype(np.float32)[None, :]
+        bed = rng.normal(0, 0.1 * 10 ** (-15 / 20), (2, len(t))).astype(np.float32)
+        bed[:, t < 9] *= 10 ** (-8 / 20)  # a bass-and-ride intro: 23 dB under
+        m = M.measure(voice, bed, self.SR)
+        self.assertTrue(13 <= m["median"] <= 18, m)
+        self.assertGreater(m["opening"], 20)
+        self.assertFalse(M.ok(m), m)
 
 
 @unittest.skipUnless(VENV_PY.exists(), "the synth needs scipy (venv-media)")

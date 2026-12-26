@@ -10,7 +10,7 @@ code. Start with [BUILD.md](BUILD.md) if you want to build something like this y
 | `BUILD.md` | Architecture, setup steps, safety gates, costs, what worked and what failed |
 | `autonomy/` | The "foreman" that runs the whole operation in 6-hour shifts (brief and launch scripts) and the publisher that fills this folder |
 | `tool-man/` | Analytics of the Tool Man channel: impressions, click-through, views, retention, lessons |
-| `legacy-storia/` | Learnings, growth plan, anniversary calendar, daily review instructions and results, public view counts, music licences |
+| `legacy-storia/` | Learnings, growth plan, anniversary calendar, daily review instructions and results, public view counts, music and voice licences |
 | `voice/` | How the Hindi voice was chosen and measured |
 | `research/` | What wins in the two niches: playbook, report and the scan script, and a plan from a study of audiences and of why the leading story channel wins (`AUDIENCE.md`) |
 | `study/` | A study of two well-made reels and what each factory took from it |

@@ -106,12 +106,21 @@ def spell_numbers(s: str) -> str:
     return _NUM.sub(_say_number, s)
 
 
+def _respell(s: str, a: str, b: str) -> str:
+    """Spelling a -> b. One that starts or ends with a digit matches a whole number only: '7,500' is not inside '75,000' (M182), '5%' not inside '45%'."""
+    if not (a[:1].isdigit() or a[-1:].isdigit()):
+        return s.replace(a, b)
+    before = r"(?<![\d.,])" if a[:1].isdigit() else ""
+    after = r"(?!\d|[.,]\d)" if a[-1:].isdigit() else ""
+    return re.sub(before + re.escape(a) + after, lambda _: b, s)
+
+
 def norm_text(s: str, extra: tuple = ()) -> str:
     """The spoken form of s in lower case, without punctuation: whisper's spellings folded to the script's (`extra`, then FIX)
     and digits spelled out, so '41%' and 'forty-one percent' compare equal."""
     s = s.lower().replace("’", "'")
     for a, b in (*extra, *FIX):
-        s = s.replace(a, b)
+        s = _respell(s, a, b)
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9' ]", " ", spell_numbers(s))).strip()
 
 
@@ -122,6 +131,17 @@ def letters(s: str, extra: tuple = ()) -> str:
 def similarity(a: str, b: str, extra: tuple = ()) -> float:
     """Letters-only similarity (0..1) of two texts."""
     return difflib.SequenceMatcher(a=letters(a, extra), b=letters(b, extra), autojunk=False).ratio()
+
+
+def dropped_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
+    """Script words that whisper did not hear at all: a lost 'it' still scores 0.95 on a long sentence (M192). A misheard spelling is not a drop;
+    'and' is ignored (numbers are said with or without it)."""
+    a, b = ([w for w in norm_text(t, extra).split() if w != "and"] for t in (text, heard))
+    out = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if tag != "equal" and len("".join(a[i1:i2])) - len("".join(b[j1:j2])) >= 2:
+            out.append(" ".join(a[i1:i2]))
+    return out
 
 
 def trim(a: np.ndarray, sr: int) -> np.ndarray:
@@ -603,12 +623,13 @@ def main() -> int:
                 dur = len(a) / sr
                 expect = len(words(text)) / (WPS * sp0)
                 long = dur > expect * 1.7 + 0.8
-                score = ratio - (0.3 if long else 0)
+                drop = dropped_words(text, heard, extra)
+                score = ratio - (0.3 if long else 0) - (0.1 if drop else 0)
                 print(f"line {li + 1}.{si + 1} try {k + 1} (speed {sp:.2f}): {dur:.2f}s (expect ~{expect:.1f}) match {ratio:.2f}"
-                      f"{' TOO LONG' if long else ''}  [{time.time() - t0:.0f}s]  heard: {heard}", flush=True)
+                      f"{' TOO LONG' if long else ''}{' DROPPED ' + repr(', '.join(drop)) if drop else ''}  [{time.time() - t0:.0f}s]  heard: {heard}", flush=True)
                 if best is None or score > best[0]:
                     best = (score, a, ratio, heard, sp)
-                if ratio >= 0.93 and not long:
+                if ratio >= 0.93 and not long and not drop:
                     break
             sf.write(str(f), best[1], sr)
             f.with_suffix(".json").write_text(json.dumps({"text": text, "match": round(best[2], 4), "heard": best[3], "speed": round(best[4], 3)}), encoding="utf-8")
@@ -630,12 +651,14 @@ def main() -> int:
         try:
             info = json.loads(f.with_suffix(".json").read_text(encoding="utf-8"))
             match = info.get("match")
+            drop = []
             if info.get("heard") is not None:  # scored against today's "fix" list, not the one of the day the take was made
                 match = round(similarity(text, info["heard"], extra), 4)
+                drop = dropped_words(text, info["heard"], extra)
         except (OSError, ValueError):
-            match = None
+            match, drop = None, []
         after = spec["lines"][jobs[idx - 1][0]].get("pause_after") if idx and jobs[idx - 1][0] != li else None  # the pause the line before asks for
-        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match,
+        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match, "drop": drop,
                       "last": idx + 1 == len(jobs) or jobs[idx + 1][0] != li, "pause_before": None if after is None else float(after),
                       "gap_before": line_gap if after is None else float(after)})
     pre, _ = plan_gaps(takes, sr, lead, sent_gap, None, None)
@@ -652,7 +675,7 @@ def main() -> int:
 
     # what came out: where every line's first word really starts in the file, against the grid
     ref = ref_level(audio, sr)
-    line_match = {}
+    line_match, dropped = {}, {tk["li"] for tk in takes if tk["drop"]}
     for tk in takes:
         if tk["match"] is not None:
             line_match[tk["li"]] = min(line_match.get(tk["li"], 1.0), tk["match"])
@@ -667,7 +690,7 @@ def main() -> int:
             g, bi = (inf["grid"], inf["beat"]) if inf else (grid.nearest(onset) if grid else (None, None))
             row = {"line": tk["li"] + 1, "start": t0, "onset": onset, "gap": None if prev_end is None else onset - prev_end,
                    "grid": None if g is None else Grid.label(bi) + ("*" if inf and snap and inf["mode"] != snap["mode"] else ""), "err": None if g is None else (onset - g) * 1000, "match": line_match.get(tk["li"]),
-                   "flag": " ".join(x for x in (inf.get("flag", ""), "LOW" if line_match.get(tk["li"], 1) < 0.93 else "") if x), "text": tk["text"]}
+                   "flag": " ".join(x for x in (inf.get("flag", ""), "LOW" if line_match.get(tk["li"], 1) < 0.93 else "", "DROP" if tk["li"] in dropped else "") if x), "text": tk["text"]}
             rows.append(row)
             m["onset"] = round(onset, 3)
             if g is not None:

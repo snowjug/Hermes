@@ -90,3 +90,15 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
 - Only if a winner adds or contradicts a pattern in ~/research/PLAYBOOK.md: add one dated HYPOTHESIS line there and in
   factory/LEARNINGS.md. A useful "tools:" winner: send hermes:agent one line with tmux send-keys (you cannot write its files).
   Never copy footage, scripts, titles or thumbnails.
+
+## 9. Long Ramayan episodes (foreman, 26 Dec: sections 2 and 4 read only Shorts)
+- In the same Studio session (read only, 2 minutes), read one long episode: on 27 Dec exuISt3g8W8 (Ep 1 v2), before v3
+  replaces it at 19:00; after that the newest public youtu.be episode in ~/epics/STATUS.md that is 12 h to 7 days old.
+- Read: impressions, CTR, views, average view duration, average percentage viewed, viewers left at 0:30 and 1:00, where
+  the curve falls fastest and what is on screen there, traffic sources, top search terms.
+- Append one row to reviews/long.csv (create it with this header):
+  read_at,id,episode,version,age_h,impressions,ctr,views,avg_view_s,avg_viewed_pct,pct_30s,pct_60s,search_pct,browse_pct,top_term
+- One HYPOTHESIS line in LEARNINGS.md ("Ramayan long-form"). If it says where viewers leave and the next episode is not
+  rendered yet, send it to the builder: tmux send-keys -t epics "<one line with the numbers>" Enter.
+  Under 100 views: record the row and draw no conclusion.
+- Judge: Ep 2's viewers left at 0:30 against Ep 1's at about the same age.

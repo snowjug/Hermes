@@ -3,6 +3,7 @@
 # ~/hermes-run/logs/<window-name>.log (overwritten per run) and appending "[exit N]" when it finishes.
 set -euo pipefail
 name="$1"; shift
+[ $# -eq 1 ] && [[ "$1" == *[[:space:]]* ]] && set -- bash -c "$1"   # a quoted command line, not a program path with a space in its name (MISTAKES M183)
 mkdir -p ~/hermes-run/logs
 runner=~/hermes-run/logs/$name.run.sh
 {
@@ -15,6 +16,6 @@ runner=~/hermes-run/logs/$name.run.sh
   echo 'exec bash'
 } > "$runner"
 chmod +x "$runner"
-tmux kill-window -t "hermes:$name" 2>/dev/null || true
+tmux kill-window -t "hermes:=$name" 2>/dev/null || true
 tmux new-window -d -t hermes: -n "$name" "bash $runner"
 echo "started tmux window hermes:$name  (log: ~/hermes-run/logs/$name.log)"

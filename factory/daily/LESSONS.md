@@ -131,3 +131,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Panels thrown 800-900 px in 0.2 s render as comb copies even at 16 samples: move ~140 px with a 0.1 s fade instead.
 - A bass-only boom is lost on phones: give big hits a 500 Hz-6 kHz crack; catalogue placement_ms already aligns the cue to the bang, so cue at the burst's visual time.
 - A stronger de-ess or presence cut lowers voice loudness and tips loudnorm into dynamic mode: lower voice.master.ceiling_dbtp ~1 dB and re-mix.
+- Slot bump: run it as YTAUTO_LOCK_WAIT_S=600 python3 bin/bump_slot.py apply ... ; studio_reschedule.py does not queue for the robot lock by itself and a busy robot rolled a breaking bump back (66 h later slot).
+- Critics on a Short: hold the queued render (rq hold), apply every P1/P2 from art and motion in one pass, then release, so one full render carries all fixes.
+- Camera moves in three.js plates: sine easing plus 16-24 blur samples remove comb copies, and cut times quantised to whole frames remove double exposures.
+- Voice gate: read what Whisper heard for each take; a 0.95 match passed a lost word (and it asks your phone heard as and ask your phone).
+- Music: check voice over music per line, not only the global median; the hook sat 22-24 dB under the voice (inaudible) while the gate passed at 15 dB.

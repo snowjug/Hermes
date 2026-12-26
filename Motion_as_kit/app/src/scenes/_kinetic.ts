@@ -226,7 +226,7 @@ export function nut(c: C, t: number, p: NutPose) {
   c.fillStyle = HEX.ink; c.beginPath(); c.arc(0, 0, R * 0.6, 0, TAU); c.fill();
   c.strokeStyle = AMBER.deep; c.lineWidth = 6; c.stroke();
   const mood = p.mood ?? 'idle', [lx, ly] = p.look ?? [0, 0];
-  const blink = (t + 0.9) % 2.7 < 0.12 ? 1 : 0;
+  const blink = ((t + 0.9) % 2.7 + 2.7) % 2.7 < 0.12 ? 1 : 0;  // positive modulo: the loop tail runs on negative time
   for (const ex of [-16, 16]) {
     if (mood === 'happy') {
       c.strokeStyle = HEX.bone; c.lineWidth = 6; c.lineCap = 'round';
@@ -258,7 +258,7 @@ export function hop(t: number, t0: number, t1: number, a: [number, number], b: [
 }
 
 /** A small idle bounce on the music's beat, so Nut never freezes. */
-export const bounce = (t: number, bpm = 128) => { const u = ((t * bpm) / 60) % 1; return { sy: 1 - 0.035 * Math.exp(-u * 7), sx: 1 + 0.03 * Math.exp(-u * 7) }; };
+export const bounce = (t: number, bpm = 128) => { const u = ((((t * bpm) / 60) % 1) + 1) % 1; return { sy: 1 - 0.035 * Math.exp(-u * 7), sx: 1 + 0.03 * Math.exp(-u * 7) }; };  // positive modulo: a negative t made Nut huge and upside down (M163)
 
 // ------------------------------------------------------------------------------------------------ captions
 export interface Phrase { words: Word[]; key: number; start: number; end: number; xs: number[]; ws: number[]; size: number }

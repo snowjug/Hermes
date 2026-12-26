@@ -1,11 +1,12 @@
 """The QA sheet shows each frame under its own time (MISTAKES M62: a cell showed a frame about 0.75 s later than its label)."""
-import os, shutil, subprocess, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HOME = Path.home() / "hermes-run"
 VENV_PY = HOME / "venv-media/bin/python"
 GATE_REPORT = Path(os.environ.get("DAILY_TEST_GATE_REPORT") or HOME / "bin/gate_report.py")
 CHECK_VIDEO = Path(os.environ.get("DAILY_TEST_CHECK_VIDEO") or HOME / "Hermes/Motion_as_kit/analysis/check_video.py")
+FINAL_GATE = Path(os.environ.get("DAILY_TEST_FINAL_GATE") or HOME / "bin/final_gate.sh")
 
 
 @unittest.skipUnless(VENV_PY.exists() and shutil.which("ffmpeg"), "gate_report.py needs the venv-media packages and ffmpeg")
@@ -48,6 +49,25 @@ class WashedFrameTests(unittest.TestCase):
             r = self.run_check(Path(a), ("0x141414", 74))  # a dark ground with nothing on it, not black
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("t=2.00s: 15 flat dark frames", r.stdout)
+
+
+class ChangedDuringGateTests(unittest.TestCase):
+    def test_a_source_edited_while_the_gate_runs_fails_it(self):
+        """MISTAKES M166: a check issued in the same tool block as an edit read the file before the edit was done."""
+        for edit, rc in ((True, 1), (False, 0)):
+            with tempfile.TemporaryDirectory() as tmp:
+                hr = Path(tmp) / "hermes-run"
+                ep = hr / "Hermes/Motion_as_kit/episodes/2026-01-01-x"
+                for d in (hr / "bin", hr / "venv-media/bin", ep):
+                    d.mkdir(parents=True)
+                (ep / "script.json").write_text("{}")
+                os.symlink(sys.executable, hr / "venv-media/bin/python")
+                touch = "import time, pathlib\ntime.sleep(0.1)\npathlib.Path(%r).write_text('{\"v\": 2}')\n" % str(ep / "script.json") if edit else ""
+                (hr / "bin/lint_publish.py").write_text(touch)
+                (hr / "bin/gate_report.py").write_text("import json, sys\npathlib_out = sys.argv[2] + '/out/gates.json'\njson.dump({'pass': True}, open(pathlib_out, 'w'))\n")
+                r = subprocess.run(["bash", str(FINAL_GATE), str(ep)], capture_output=True, text=True, env=dict(os.environ, HOME=tmp), timeout=120)
+                self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
+                self.assertEqual(json.loads((ep / "out/gates.json").read_text())["pass"], not edit, r.stdout)
 
 
 if __name__ == "__main__":

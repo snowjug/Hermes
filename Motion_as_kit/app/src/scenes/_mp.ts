@@ -84,7 +84,10 @@ export abstract class Plate extends Scene {
     const l = lineOf(this.ctx.lyrics, q, nthLine);
     for (const s of specs) {
       const [k, wq, n] = typeof s === 'string' ? [keyOf(s), s, 0] : [s[0], s[1], s[2] ?? 0];
-      this.w[k] = wordOf(l, wq, n);
+      const word = wordOf(l, wq, n), had = this.w[k];
+      // a reused key silently moves every beat that reads it (M170); older plates do it on purpose, so warn (it shows in BROWSER LOG)
+      if (had && had !== word) console.warn(`take: key '${k}' now means another word (${had.start.toFixed(2)}s -> ${word.start.toFixed(2)}s): use [key, word, nth]`);
+      this.w[k] = word;
     }
     return l;
   }
