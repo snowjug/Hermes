@@ -49,10 +49,13 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   Every Ramayan teaser ends on a closing card (`episodes/cta`: the narrator says where the full episode is, over the
   score; the card names our channel and playlist), since Shorts cannot link to it; its description must start with the
   episode link (`studio.py` refuses otherwise).
-- **Episode 2 onwards** gets its own scene file (`render/r2.js`, with new art in `r2_art.js`): each scene is a list of
+  Frame 0 shows a large face or the strangest moment, never a bare prop: `"open": {"draw", "dur", "crop"}` draws a
+  picture of its own (e.g. `r3CoverDawn`) for the first second, under the same headline and audio.
+- **Episode 2 onwards** gets its own scene file (`render/r2.js`, `r3.js`, with new art in `r2_art.js`, `r3_art.js`): each scene is a list of
   shots anchored to lines and words, using the shared figures and backdrops; on-screen cards are Hinglish (hidden in
-  Shorts, which have their own headline and captions). Its score and effects live in `cues_r2.py` (`audio.py` picks a
-  `cues_<id>.py` up by name), and its thumbnail is a drawing function (`render.py r2 --call thumbnailKheer`).
+  Shorts, which have their own headline and captions). Its score and effects live in `cues_<id>.py` (`audio.py` picks
+  it up by name), and its thumbnail is a drawing function (`render.py r3 --call thumbnailDawn`). Before the takes are
+  final, `render.py <id> --sheet` draws every shot on estimated timings.
 
 ## Rules learned
 - Open on the strangest moment; no background talk in the first 12 seconds.

@@ -322,6 +322,10 @@
 - Shorts cut from a long episode (25 Dec, part of Experiment 1): the first spoken line is the question or the twist,
   never the scene-setting line before it (no opening on "और…" or "धीरे धीरे…"). Check the first 5 s of each cut.
   Judge: stayed to watch of the Ramayan s2 and s3 at 48 h against s1; one set only, so a hint.
+- Teaser frame 0 (foreman, 27 Dec, HYPOTHESIS): a teaser cut from the episode starts on whatever the episode shows
+  first; Ep 2's s1 started on a bare fire with no face. Give frame 0 a large face at the tale's strangest moment (the big
+  face and strange-moment rules above, never measured on teasers). Epics re-rendered s1 to open on Sumitra with two
+  bowls. Judge: s1 stayed to watch at 48 h (about 2 Jan) against the story median (71% on 27 Dec); one piece, a hint.
 
 ## Betaal 04 (Anangarati and the four men of skill, builder, 25 Dec)
 - Four choices fit as four riddleCards at 0.84 scale in one row (x 180/420/660/900). Never hint the answer outside the
@@ -393,7 +397,7 @@
   66-77% (n=3). Try in every new hero: line 2 = what happens next in that moment; names, war, date, place on screen only.
 - Experiment 1 interim: follower 06 obeyed the rule (no biography) and still fell hardest, 0.32 (0:06→0:12: 0.46) at
   "Ye kaha Yogendra Yadav ne... Kargil ki jang... 3 July ki raat"; breaker 05 0.51 (0.69). 07 and 12 next.
-- SUPPORTED (n=5 against 6): loopcheck: PASS builds stayed 66.4-74.7%, the others 53.3-66.0% (betaal 75 and 71 against
+- WEAKENED 27 Dec (07 passed the loop check and stayed 45%, the lowest yet). Was SUPPORTED (n=5 against 6): loopcheck: PASS builds stayed 66.4-74.7%, the others 53.3-66.0% (betaal 75 and 71 against
   65; hero 06 highest of the heroes). New voice and captions came at the same time: the loop chain's own share is unknown.
 - HYPOTHESIS (n=1): a good hook does not carry a slow middle: 06 had the best hero stayed (66%) and the lowest average
   viewed (29%).
@@ -416,3 +420,15 @@
 - The critic caught what the maker stops seeing: a poof on Nandi, riddle hints in earlier shots (lamp, ticks, one card's
   halo), crossed arms reading as refusal (`pray()` in episodes/betaal-06/scenes.js draws a namaste), "morning" under a moon.
 - The story check counts text after camera zoom: a "?" drawn at 130 px with zoom failed "nothing above 100 px".
+
+## Review 27 Dec: fourteen public Shorts at 13-110 h
+- HYPOTHESIS (n=3, none clean): reach may have fallen after the 26 Dec restriction. 07, birbal-02, betaal-04 had 272, 235, 92
+  views at 13-22 h (ten earlier at that age: median 1,240). betaal-04 stayed 71% and got 92 (betaal 1-3: 1,166-1,434) but
+  also switched to the cb Betaal voice. Do not rewrite hooks or style over views from 26 Dec on; judge by stayed.
+- HYPOTHESIS (n=7 heroes): a small face on frame 0 and a setup line 2 lose viewers. 07 (wide shot; line 2 "सुनिए, 71 की
+  जंग...") stayed 45% and kept 0.48 of its 0:04 viewers at 0:12 (heroes 0.33-0.62, stories 0.61-0.77), as predicted.
+- Experiment 1 interim: followers 06 0.33 and 07 0.48 are below breaker 05 (0.51). If 12 is also above both, drop the rule.
+- SUPPORTED (n=3): Birbal and Tenali bring search: 26%, 14%, 12% of views; heroes and Betaal 0-7%. Keep the series name
+  in the title.
+- HYPOTHESIS (n=14): builds at 2.55 words/s or less stayed 68% and viewed 62% against 59% and 40%, but 6 of 7 are stories.
+- Ramayan long-form: Ep 1 v2 at 39 h had 32 impressions, CTR 6.2%, 6 views (reviews/long.csv): under 100, no conclusion.

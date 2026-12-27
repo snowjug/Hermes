@@ -285,6 +285,13 @@ and raises a flag.
   topics differ.
 - **Test on what is already scheduled.** For that rule we wrote a prediction for 8 queued or just-published Shorts
   before reading their numbers. It costs no render and no upload, and a rule found by looking back can fail forward.
+- **A Short cut from a long video starts on whatever the long video showed.** The second episode's teaser opened on a
+  bare fire under a headline about a queen: it took the episode's own first picture, and she appears much later. Look
+  at frame 0 of every cut-down as if it were a separate piece, and give it its own opening picture.
+- **Watch reach between reviews from the channel's Shorts page.** One request to `youtube.com/@handle/shorts` returns
+  the public view count of every Short (in each tile's accessibility text, rounded above 999), with no sign-in and no
+  Studio session. The foreman logs both channels once per shift, so counts can be compared at the same age. Reading the
+  videos' own pages one by one is heavier, and this machine is already asked to sign in on them.
 - **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.
   Since 26 December it also reads one long episode a day (`REVIEW.md`, section 9) and passes findings to the episode
   builder before the next render.
@@ -358,6 +365,10 @@ the old commit as a parent without changing any file. Read the publisher's resul
 
 ## 15. What failed or is not solved
 
+- **Reach after a restriction is hard to read.** The three Shorts published in the day after it stopped at 100-275
+  views after 15-24 hours, where the Shorts before them had 1,200-1,700 at 13 hours or more. The next day's first Short
+  passed 400 views in 42 minutes. Restriction, weekend, re-uploaded versions and a new voice cannot be told apart with
+  three pieces, so no hook or style was changed over it.
 - **Retention is the main problem.** Legacy Storia Shorts hold 53-75 % of viewers ("stayed to watch": heroes 53-66 %,
   folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-59 %, against a target of 70 %. Curves fall fastest from second
   4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free
