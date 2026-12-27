@@ -69,8 +69,9 @@ cron recreates the factories' windows. A project agent that cron does not watch 
 
 - keeps the render queue, the dashboard and the upload cron lines alive;
 - builds only the slots of the next 3 days, with 1 builder: a video day needs a pair (a video and its Short), every
-  other day a Short of its own. A trending tool may add one extra builder, whose pair takes a video day (until
-  26 December: 6 pairs ahead and 2 builders);
+  other day a Short of its own. A trending tool may add one extra builder, only while a video day inside those 3 days
+  is still empty, so it takes a planned place and never adds an upload (until 26 December: 6 pairs ahead and 2
+  builders);
 - restarts a builder that died (up to 3 attempts), nudges one that has written nothing for 3 h while no render is
   queued, and enforces a time box (20 h, or 14 h for a breaking trend, longer once rendering);
 - stops launching after 2 failed runs in 24 h and writes `ALERT.md`; needs 6 GB free memory and 10-12 GB free disk;
@@ -278,6 +279,12 @@ and raises a flag.
   or no face 53-59 %, and two in between 66 %. The research rule "open on a close-up face" had been written down, but
   no hero build followed it closely. It now has a size: the face at least a third of the frame width at 0.00 s. Under
   test (six heroes is a hint, and series, date and voice differ too).
+  The tool Shorts have no faces; there the sheet split on something else. Those whose frame 0 already held a whole claim
+  (a complete sentence, or a number with its label) kept 42-59 % (median 53 %, four Shorts); those that opened on a
+  headline still typing, half a sentence or small print kept 37-49 % (median 46 %, three). One counter-example, and the
+  topics differ.
+- **Test on what is already scheduled.** For that rule we wrote a prediction for 8 queued or just-published Shorts
+  before reading their numbers. It costs no render and no upload, and a rule found by looking back can fail forward.
 - **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.
   Since 26 December it also reads one long episode a day (`REVIEW.md`, section 9) and passes findings to the episode
   builder before the next render.
@@ -343,6 +350,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
 - Critics on the finished render: they caught covered faces, wrong facts from a newspaper, unreadable props.
 - Fewer sound effects: from 150-770 a minute down to about 21-28.
 - A supervisor that restarts and time-boxes builders, so a dead session loses little.
+- A calendar tool that accepts a pretend date (`next_pair_slots.py --runway --now ...`): before the first Short-only day
+  we saw which day it would open, and ran that path's tests, without launching anything.
 - A script gate for open loops (every beat answers something and opens the next question; the main one is answered
   late): the 5 Shorts that passed it kept 66-75 % of viewers ("stayed to watch"), the 6 older ones 53-66 %. Voice and
   captions changed at the same time, so the gate's own share is unknown.
@@ -350,7 +359,7 @@ the old commit as a parent without changing any file. Read the publisher's resul
 ## 15. What failed or is not solved
 
 - **Retention is the main problem.** Legacy Storia Shorts hold 53-75 % of viewers ("stayed to watch": heroes 53-66 %,
-  folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-54 %, against a target of 70 %. Curves fall fastest from second
+  folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-59 %, against a target of 70 %. Curves fall fastest from second
   4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free
   second 4-12 is running; its first follower fell hardest of all, which led to the second-line rule above.
 - The first Hindi voice was flat and in pauses the music was 4 dB louder than the voice in the speech band. The second
