@@ -330,6 +330,9 @@
   first; Ep 2's s1 started on a bare fire with no face. Give frame 0 a large face at the tale's strangest moment (the big
   face and strange-moment rules above, never measured on teasers). Epics re-rendered s1 to open on Sumitra with two
   bowls. Judge: s1 stayed to watch at 48 h (about 2 Jan) against the story median (71% on 27 Dec); one piece, a hint.
+- A teaser's audio is cut separately from its picture: s1 had the question on screen at frame 0 but spoke it only at
+  about 12 s. Start the voice on the episode's own question line (`shorts.json` segments may start and end on a word),
+  then tell the story. Sent to `epics` 27 Dec for s1 and Ep 3; judged with frame 0 above (both changes, one reading).
 
 ## Betaal 04 (Anangarati and the four men of skill, builder, 25 Dec)
 - Four choices fit as four riddleCards at 0.84 scale in one row (x 180/420/660/900). Never hint the answer outside the

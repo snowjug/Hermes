@@ -295,7 +295,9 @@ and raises a flag.
   before reading their numbers. It costs no render and no upload, and a rule found by looking back can fail forward.
 - **A Short cut from a long video starts on whatever the long video showed.** The second episode's teaser opened on a
   bare fire under a headline about a queen: it took the episode's own first picture, and she appears much later. Look
-  at frame 0 of every cut-down as if it were a separate piece, and give it its own opening picture.
+  at frame 0 of every cut-down as if it were a separate piece, and give it its own opening picture. Listen to its first
+  five seconds too: the same teaser had its question on screen at 0:00 and spoke it only at about 12 s, after the setup
+  lines it shares with the episode. A cut that may start and end on single words can open on the question's own line.
 - **Watch reach between reviews from the channel's Shorts page.** One request to `youtube.com/@handle/shorts` returns
   the public view count of every Short (in each tile's accessibility text, rounded above 999), with no sign-in and no
   Studio session. The foreman logs both channels once per shift, so counts can be compared at the same age. Reading the
@@ -406,6 +408,11 @@ the old commit as a parent without changing any file. Read the publisher's resul
   time boxes, 2 render workers, threads that follow the cores, voice jobs that wait for memory. A five-frame test
   suggests a video now renders in 3-6 h and a Short in 1-2 h. No build had finished on the smaller machine when this
   was written.
+- **Compressed swap is not spare memory.** The first evening on the smaller VM, a Short's voice step (about 6 GB) ran
+  beside a second voice job with its Chatterbox worker (about 6 GB). The 12 GB of zram filled to 10.4 GB, and because
+  model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
+  but it was close. A memory gate checked only when a build starts does not see a heavy job that begins a minute later:
+  have the lower-priority job wait while the other one's voice script is running.
 - Nobody can listen to the audio on a server; speech-to-text and level meters only catch part of it.
 
 ## 16. What still needs a human
