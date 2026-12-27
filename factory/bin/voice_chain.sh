@@ -3,6 +3,7 @@
 # (episode.json "voice": {"master": ...}, on by default; analysis/master_vo.py), so the finished voiceover.wav/.mp3 are the mastered voice.
 # One voice job at a time machine-wide: every episode runs under ~/hermes-run/.tts.lock (flock), nice 10, cores 0..nproc-2 ($TTS_CORES).
 # Wrapping this script in `flock ~/hermes-run/.tts.lock ...` is harmless: a lock this shell already holds is not taken again.
+# A Chatterbox episode first waits for ~7 GB of free memory ($VOICE_MIN_GB, at most 2 h).
 # Usage: voice_chain.sh 2026-12-21-liquidglass [more episodes]
 cd ~/hermes-run/Hermes/Motion_as_kit || exit 1
 LOCK=~/hermes-run/.tts.lock
@@ -28,8 +29,21 @@ holds_lock() {  # true when this shell already holds the lock (flock(1) above it
   grep -hs '^lock:' /proc/$$/fdinfo/* 2>/dev/null | grep -v -- '->' | grep -q "FLOCK.*:${ino} "
 }
 
+mem_gb() { awk '/^MemAvailable:/{print int($2 / 1048576)}' /proc/meminfo; }
+
+wait_for_memory() {  # Chatterbox needs ~7 GB, and another factory's voice jobs share this 16 GB VM: wait up to 2 h, then go anyway (zram swap)
+  local ep=$1 need=${VOICE_MIN_GB:-7} i=0
+  grep -q '"chatterbox"' "episodes/$ep/episode.json" 2>/dev/null || return 0
+  while [ "$(mem_gb)" -lt "$need" ] && [ "$i" -lt 120 ]; do
+    [ $((i % 10)) = 0 ] && echo "waiting for $need GB of free memory ($(mem_gb) GB now)"
+    touch "episodes/$ep"  # the supervisor counts it as progress
+    sleep 60; i=$((i + 1))
+  done
+}
+
 steps() {
   local ep=$1
+  wait_for_memory "$ep"
   echo "=== $ep running $(date -Is)"
   export EPISODE=$ep KOKORO_THREADS=3
   taskset -c "$CORES" nice -n $ADJ $PY analysis/tts_kokoro.py 2>&1 | tail -45

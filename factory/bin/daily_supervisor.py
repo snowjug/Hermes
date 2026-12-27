@@ -6,11 +6,11 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
   b. services: tmux session `hermes`; the render-queue daemon (window `rq`); the live dashboard window `factory` (bin/factory_view.sh); the ytauto tick + verify cron lines (re-added if missing, nothing else is ever removed).
   c. guards: MemAvailable, disk free, load; yt-automation/NEEDS_LOGIN -> ALERT.md and no new builder.
   d. builders = tmux windows pair-<RUNID> with run folders daily/runs/<RUNID>/ {meta.json, STATUS.json, LOG.md, DONE | FAILED + REASON.txt}: a builder whose copilot process is
-     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; 20 h time-box -> FAILED (30 h once the run reached stage render or has a render queued);
-     breaking lane: 14 h, 20 h in a late stage or with a render queued, +2 h while uploading, hard cap 22 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
+     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; time-box 30 h for a pair, 20 h for a Short-only run -> FAILED (+10 h once the run reached stage render or has a render queued);
+     breaking lane: 30 h, 40 h in a late stage or with a render queued, +2 h while uploading, hard cap 42 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
   f. launch: for each slot due within the next RUNWAY_DAYS(3) days that is free and no running builder will fill (calendar: bin/next_pair_slots.py; a video day needs a pair, any other
-     day a Short of its own = a run with lane "short"), while running < MAX_PARALLEL(1), guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
+     day a Short of its own = a run with lane "short"), while fewer than MAX_PARALLEL(1) builders of any lane run, guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
   g. housekeeping of old episodes and ytauto work copies (disk-pressure tiers: free < 25 GB = A: transcripts of finished runs after 6 h, scratch* of DONE runs, pieces public for 6 h; < 15 GB = B: also pieces
      that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).
   h. analytics: once a day from 14:30 IST, when no run is uploading and the robot is signed in, bin/stats_digest.py reads the Studio Reach numbers of the pieces that are 24-48 h public and
@@ -52,13 +52,14 @@ SESSION_KEEP_DAYS = float(os.environ.get("DAILY_SESSION_KEEP_DAYS", 2))
 BUILDER_PROMPT = re.compile(rb"You are pair builder (r\d{8}-\d{4}-\d+) for the Tool Man")
 RUNWAY_DAYS = int(os.environ.get("DAILY_RUNWAY_DAYS", 3))  # slots this many days ahead are built (lead: keep only a 3-day buffer)
 MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 1))  # one builder is plenty for one Short a day and a video every 3rd day (lead, 26 Dec)
-MIN_MEM_GB = float(os.environ.get("DAILY_MIN_MEM_GB", 6))
+MIN_MEM_GB = float(os.environ.get("DAILY_MIN_MEM_GB", 4))  # 4 vCPU / 16 GB since 27 Dec; the heavy voice step waits for its own memory (voice_chain.sh)
 MIN_DISK_GB = float(os.environ.get("DAILY_MIN_DISK_GB", 10))
 STUCK_H = float(os.environ.get("DAILY_STUCK_H", 3))
 NUDGE_GRACE_MIN = float(os.environ.get("DAILY_NUDGE_GRACE_MIN", 60))
-TIMEBOX_H = float(os.environ.get("DAILY_TIMEBOX_H", 20))
+TIMEBOX_H = float(os.environ.get("DAILY_TIMEBOX_H", 30))  # a pair; on 4 vCPU a video renders in 3-6 h (27 Dec)
+SHORT_TIMEBOX_H = float(os.environ.get("DAILY_SHORT_TIMEBOX_H", 20))  # a Short-only run
 MAX_ATTEMPTS = 3
-LATE_EXTRA_H = float(os.environ.get("DAILY_LATE_EXTRA_H", 10))  # a run that already reached the render stage may exceed the time-box by this much (cap 30 h): failing it would throw its work away, and mid-upload would leave half-uploaded pieces
+LATE_EXTRA_H = float(os.environ.get("DAILY_LATE_EXTRA_H", 10))  # a run that already reached the render stage may exceed the time-box by this much (cap 40 h, Short-only 30 h): failing it would throw its work away, and mid-upload would leave half-uploaded pieces
 LATE_STAGES = {"render", "mux_gate", "critics2", "fixes", "metadata", "freshness", "upload", "verify", "commit", "done"}
 LAUNCH_GRACE_S = int(os.environ.get("DAILY_LAUNCH_GRACE_S", 150))
 HEALTHY_RUN_H = float(os.environ.get("DAILY_HEALTHY_RUN_H", 2))  # a builder that ran this long before it vanished (reboot, crash, OOM) is not in a crash loop: its attempt counter starts again
@@ -69,10 +70,10 @@ SESSION = os.environ.get("DAILY_TMUX_SESSION", "hermes")
 START_CMD = os.environ.get("DAILY_START_CMD", f"bash {HOME}/bin/start-pair.sh {{runid}}")
 PY = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
 ENV = {**os.environ, "PATH": f"{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin"}
-BREAKING_TIMEBOX_H = float(os.environ.get("DAILY_BREAKING_TIMEBOX_H", 14))  # lane breaking: uploaded AND verified within this many hours of the launch
+BREAKING_TIMEBOX_H = float(os.environ.get("DAILY_BREAKING_TIMEBOX_H", 30))  # lane breaking: uploaded AND verified within this many hours of the launch (a 14 h box cannot be met on 4 vCPU)
 BREAKING_UPLOAD_GRACE_H = float(os.environ.get("DAILY_BREAKING_UPLOAD_GRACE_H", 2))  # a breaking run already uploading is not cut off in the middle
-BREAKING_LATE_EXTRA_H = float(os.environ.get("DAILY_BREAKING_LATE_EXTRA_H", 6))  # a breaking run in a late stage (render ... verify) or with a render in the queue may pass its box by this much: failing it would throw a night of rendering away
-BREAKING_HARD_CAP_H = float(os.environ.get("DAILY_BREAKING_HARD_CAP_H", 22))  # nothing extends a breaking run beyond this many hours from its launch
+BREAKING_LATE_EXTRA_H = float(os.environ.get("DAILY_BREAKING_LATE_EXTRA_H", 10))  # a breaking run in a late stage (render ... verify) or with a render in the queue may pass its box by this much: failing it would throw a night of rendering away
+BREAKING_HARD_CAP_H = float(os.environ.get("DAILY_BREAKING_HARD_CAP_H", 42))  # nothing extends a breaking run beyond this many hours from its launch
 BOX_GUARD_H = float(os.environ.get("DAILY_BOX_GUARD_H", 8))  # a normal run with less than this many hours of time-box left and renders in the queue jumps ahead of the breaking lane
 BOX_GUARD_PRIO = int(os.environ.get("DAILY_BOX_GUARD_PRIO", 29))  # rq priority of such a run's jobs (breaking jobs are 30-39, normal ones 40 and up)
 DISK_TIER_A_GB = float(os.environ.get("DAILY_DISK_TIER_A_GB", 25))  # free disk below this: tier A of the disk-pressure cleanup (housekeeping)
@@ -80,9 +81,9 @@ DISK_TIER_B_GB = float(os.environ.get("DAILY_DISK_TIER_B_GB", 15))  # ... tier B
 DISK_TIER_C_GB = float(os.environ.get("DAILY_DISK_TIER_C_GB", 12))  # ... tier C: ALERT.md with the top 10 space users
 PRESSURE_KEEP_H = float(os.environ.get("DAILY_PRESSURE_KEEP_H", 6))  # under pressure: transcripts of finished runs, public pieces and /tmp junk older than this go (normally 2 days / 36 h / 2 days)
 RENDER_QUEUE_MIN_DISK_GB = float(os.environ.get("DAILY_RENDER_QUEUE_MIN_DISK_GB", 12))  # new builders need at least this much free disk while the render queue has work
-BREAKING_MIN_MEM_GB = float(os.environ.get("DAILY_BREAKING_MIN_MEM_GB", 8))
+BREAKING_MIN_MEM_GB = float(os.environ.get("DAILY_BREAKING_MIN_MEM_GB", 4))
 BREAKING_MAX_ATTEMPTS = int(os.environ.get("DAILY_BREAKING_MAX_ATTEMPTS", 2))  # runs per priority entry; then the entry is SKIPPED
-LOW_MEM_GB = float(os.environ.get("DAILY_LOW_MEM_GB", 5))  # below this the supervisor closes idle helper windows (never the owner's agents)
+LOW_MEM_GB = float(os.environ.get("DAILY_LOW_MEM_GB", 3))  # below this the supervisor closes idle helper windows (never the owner's agents)
 LOW_MEM_IDLE_MIN = float(os.environ.get("DAILY_LOW_MEM_IDLE_MIN", 10))  # ... that have been idle this long
 TREND_EVERY_H = float(os.environ.get("DAILY_TREND_EVERY_H", 3))  # bin/trend_scan.py runs this often (the first time right away)
 TREND_TIMEOUT_S = int(os.environ.get("DAILY_TREND_TIMEOUT_S", 90))
@@ -569,7 +570,7 @@ def box_limit_h(run):
     late = stage in LATE_STAGES or render_active(run)
     if run_lane(run) == "breaking":
         return min(BREAKING_TIMEBOX_H + (BREAKING_LATE_EXTRA_H if late else 0) + (BREAKING_UPLOAD_GRACE_H if stage in UPLOAD_STAGES else 0), BREAKING_HARD_CAP_H)
-    return TIMEBOX_H + (LATE_EXTRA_H if late else 0)
+    return (SHORT_TIMEBOX_H if run_lane(run) == "short" else TIMEBOX_H) + (LATE_EXTRA_H if late else 0)
 
 
 @guarded("box_guard")
@@ -827,7 +828,7 @@ def launch_plan(g, active, alerts, force=0):
         return 0, f"disk {g['disk_gb']} GB < {g['min_disk_gb']:g} GB", []
     need = uncovered(runway()["open"], active)
     need += ["pair"] * max(0, force - len(need))
-    running = len([r for r in active if run_lane(r) != "breaking"])  # the breaking lane is outside DAILY_MAX_PARALLEL
+    running = len(active)  # every lane counts
     mem = g["mem_gb"]
     kinds = []
     for kind in need:
@@ -922,7 +923,7 @@ def auto_priority(runs):
     name = top["repo"].split("/")[-1]
     notes = [f"why now: {'; '.join(top.get('why') or [])}", f"breaking thresholds met: {'; '.join(top['breaking'])}",
              f"licence {top.get('spdx')}; score {top.get('score')}; hint: {top.get('desc', '')[:160]}",
-             "deadline: uploaded and verified within 14 h of the launch (hard time-box); the builder re-verifies every fact from primary sources (addendum section 7), applies every refusal rule and may SKIP this entry",
+             f"deadline: uploaded and verified within {BREAKING_TIMEBOX_H:g} h of the launch (time-box); the builder re-verifies every fact from primary sources (addendum section 7), applies every refusal rule and may SKIP this entry",
              "format: the builder may use transformation when the tool allows a FAIR before/after (addendum section 5); otherwise 'why is everyone talking about it'"]
     if top.get("radio"):
         notes.append("RADIO / SPECTRUM project (it can transmit): RUNBOOK section 3 step 3a and addendum section 7 apply: say plainly that transmitting on licensed spectrum needs authorisation, "
@@ -936,7 +937,7 @@ def auto_priority(runs):
 # ---- breaking lane (PRIORITY-TOPICS.md) -------------------------------------------------------------------------------------------
 @guarded("breaking")
 def breaking_lane(g, runs):
-    """PRIORITY-TOPICS.md: ONE extra builder (lane breaking, outside DAILY_MAX_PARALLEL) while an entry is OPEN; a FAILED breaking run gives its entry back
+    """PRIORITY-TOPICS.md: one breaking builder while an entry is OPEN, once no other builder runs (at most max(1, DAILY_MAX_PARALLEL) in all); a FAILED breaking run gives its entry back
     (BREAKING_MAX_ATTEMPTS runs per entry, then SKIPPED). Returns why nothing was launched (None when nothing was waiting or a run was launched)."""
     if PRIO is None:
         return "priority module missing"
@@ -967,6 +968,8 @@ def breaking_lane(g, runs):
         return "NEEDS_LOGIN"
     if any(run_lane(r) == "breaking" and not (r["done"] or r["failed"]) for r in runs):
         return "a breaking run is alive"
+    if sum(not (r["done"] or r["failed"]) for r in runs) >= max(1, MAX_PARALLEL):  # one builder at a time on this VM, whatever its lane
+        return "a builder is running"
     if g["mem_gb"] < BREAKING_MIN_MEM_GB:
         return f"MemAvailable {g['mem_gb']} GB < {BREAKING_MIN_MEM_GB:g}"
     if not g["disk_ok"]:

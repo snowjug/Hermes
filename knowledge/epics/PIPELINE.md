@@ -72,6 +72,9 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
 - Shorts too: start on a character asking or calling, not on narration that sets the scene. Check the first 5 seconds
   of each cut, and move the crop to whoever is being addressed.
 - Say which edition a claim comes from, and label later tradition as later tradition.
+- Description: one Hindi line near the top with the terms people type (YouTube autocomplete, hi/IN), and the same as
+  tags; claims stay as the sources say (e.g. Shanta as Rama's sister is the Bhagavata Purana's). `meta.py` refuses
+  tags over 480 characters.
 - Community sensitivity: never draw a sacred figure's legendary "past self" as a villain; avoid labels that a living
   community hears as a slur; name the text, not the accusation.
 - Narration: Whisper's Hindi spellings are not errors (map them in `numbers`). Re-listen to suspicious lines in

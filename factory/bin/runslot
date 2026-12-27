@@ -2,8 +2,8 @@
 """runslot [--wait SECONDS] -- command [args...]
 
 Runs a CPU-heavy browser job (stills, perf) inside a machine-wide slot so that the producer, the builders, the critics and the sub-agents never overload the shared VM.
-  - Up to 3 BIG slots at any time (deadline mode: the CPU budget is 7 of 8 vCPUs = cores 0..nproc-2, nice 10, shared fairly with the render queue's workers) plus 2 SMALL lanes
-    for short interactive jobs (`--small`: a stills batch of <= 16 times) so a builder's 8-frame check never waits behind a 60-frame sheet job.
+  - Big slots and small lanes (`--small`: a stills batch of <= 16 times, so a builder's 8-frame check never waits behind a 60-frame sheet job) scale with nproc: 1 + 1 up to 4 vCPUs
+    (each 1080p browser job takes ~1.8 GB), 2 + 2 up to 8, else 3 + 2. Cores 0..nproc-2, nice 10, shared fairly with the render queue's workers.
   - The lock is held for the lifetime of the command (the fd is inherited across exec).
 """
 import fcntl, os, subprocess, sys, time
@@ -24,7 +24,9 @@ if not args:
 t0 = time.time()
 NCORES = os.cpu_count() or 8
 CORES = f"0-{max(0, NCORES - 2)}"
-LANES = (["s0", "s1"] if small else []) + ["0", "1", "2"]
+BIG = 1 if NCORES <= 4 else 2 if NCORES <= 8 else 3
+SMALL = 1 if NCORES <= 4 else 2
+LANES = ([f"s{i}" for i in range(SMALL)] if small else []) + [str(i) for i in range(BIG)]
 while True:
     got = None
     for n in LANES:

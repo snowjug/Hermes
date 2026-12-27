@@ -41,6 +41,7 @@ class SupervisorTests(unittest.TestCase):
                     "DAILY_NO_VIDIQ": "1",  # the weekly vidIQ radar (it spends credits) is off unless a test turns it on with a fake client
                     "DAILY_NO_CHORES": "1",  # the Studio chores (a real browser session on YouTube) are off unless a test turns them on with a fake tool
                     "DAILY_PACE_SET": "2099-01-01 00:00",  # the old two-pairs-a-day calendar, so these tests do not depend on today's date; the slower-pace tests set their own
+                    "DAILY_TIMEBOX_H": "20", "DAILY_LATE_EXTRA_H": "10", "DAILY_BREAKING_TIMEBOX_H": "14", "DAILY_BREAKING_LATE_EXTRA_H": "6", "DAILY_BREAKING_HARD_CAP_H": "22",  # the time-box tests' own hours, whatever the machine's
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
 
@@ -495,11 +496,27 @@ class SupervisorTests(unittest.TestCase):
         self.assertEqual(len(self.runs()), 2)  # the next entry starts when the first breaking run is finished
         self.assertRegex((self.home / "daily/PRIORITY-TOPICS.md").read_text(), r"## P2 \| CLAIMED r\S+ \| Beta")
 
-    def test_the_breaking_run_does_not_count_against_the_normal_builders(self):
+    def test_the_breaking_run_takes_the_one_builder_seat_and_the_normal_run_waits(self):
         self.priority_file(("P1", "OPEN", "Alpha"))
         self.sup(DAILY_MAX_PARALLEL=1)
         self.sup(DAILY_MAX_PARALLEL=1)
-        self.assertEqual(sorted(self.meta(r).get("lane", "evergreen") for r in self.runs()), ["breaking", "evergreen"])
+        (run,) = self.runs()
+        self.assertEqual(self.meta(run)["lane"], "breaking")
+        (self.home / "daily/runs" / run / "DONE").write_text("x")
+        self.sup(DAILY_MAX_PARALLEL=1)
+        self.assertEqual(len(self.runs()), 2)  # now the normal builder
+        self.priority_file(("P2", "OPEN", "Beta"))
+        self.sup(DAILY_MAX_PARALLEL=1)
+        self.assertEqual(len(self.runs()), 2)  # and a new entry waits for it
+        self.assertIn("breaking lane waiting: a builder is running", (self.home / "daily/STATUS.md").read_text())
+
+    def test_a_short_only_run_has_the_shorter_box(self):
+        self.sup(DAILY_MAX_PARALLEL=1)
+        (run,) = self.runs()
+        (self.home / "daily/runs" / run / "meta.json").write_text(json.dumps(dict(self.meta(run), lane="short")))
+        self.age_run(run, 21, "plates")
+        self.sup(DAILY_MAX_PARALLEL=0, DAILY_TIMEBOX_H=30)  # a pair would still have 9 h
+        self.assertIn("time-box of 20 h", (self.home / "daily/runs" / run / "REASON.txt").read_text())
 
     def test_a_failed_breaking_run_gives_its_entry_back_once_then_it_is_skipped(self):
         self.priority_file(("P1", "OPEN", "Alpha"))

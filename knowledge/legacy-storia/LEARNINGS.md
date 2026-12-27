@@ -319,6 +319,10 @@
   first two description lines and in chapter or Short titles.
 - Every chapter must last at least 10 s and the first stamp is 0:00, or YouTube shows no chapters at all.
 - Judge (Ep 1, at 48 h and 7 days): share of views from YouTube search and the search terms listed in Studio.
+- Ep 2 and 3 (foreman, 27 Dec, autocomplete): nobody is suggested "ऋष्यशृंग"; people type "श्रृंगी ऋषि की कथा",
+  "राम की बहन शांता", "पुत्रकामेष्टि यज्ञ", "राम जन्म की कथा", "ताड़का वध", "बला अतिबला विद्या". Use the popular name
+  next to the Sanskrit one in description and tags. Sent to `epics` before the Ep 2 upload. Judge (Ep 2 at 7 days): these
+  in Studio's search terms, and search share of views.
 - Shorts cut from a long episode (25 Dec, part of Experiment 1): the first spoken line is the question or the twist,
   never the scene-setting line before it (no opening on "और…" or "धीरे धीरे…"). Check the first 5 s of each cut.
   Judge: stayed to watch of the Ramayan s2 and s3 at 48 h against s1; one set only, so a hint.

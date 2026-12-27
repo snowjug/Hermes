@@ -65,7 +65,7 @@ async function startVite() {
   const cache = path.join(tmpdir(), `vite-cache-${EPISODE}-${process.pid}`);
   const proc = spawn(process.execPath, [path.join(APP, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { cwd: APP, stdio: 'ignore', env: { ...process.env, PDOOM_NO_HMR: '1', VITE_CACHE_DIR: cache } });
   const url = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 1800 && !(await reachable(url)); i++) await sleep(100);  // 3 minutes: under render load vite takes well over 1 (M172)
+  for (let i = 0; i < 3000 && !(await reachable(url)); i++) await sleep(100);  // 5 minutes: under render load vite takes well over 1 (M172; 4 vCPU since 27 Dec)
   if (!(await reachable(url))) { proc.kill(); throw new Error(`vite did not start on ${url}`); }
   return { url, stop: () => { proc.kill(); try { rmSync(cache, { recursive: true, force: true }); } catch {} } };
 }
@@ -84,7 +84,7 @@ async function openPage(url) {
   page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
   const only = opt('only');
   await page.goto(`${url}/?export=1${only ? `&only=${only}` : ''}`);
-  await page.waitForFunction(() => window.__pdoom?.ready || window.__pdoom?.error, null, { timeout: 180000 });
+  await page.waitForFunction(() => window.__pdoom?.ready || window.__pdoom?.error, null, { timeout: 300000 });
   const err = await page.evaluate(() => window.__pdoom.error);
   if (err) throw new Error(`app failed to boot:\n${err}\n${logs.join('\n')}`);
   [OW, OH] = await page.evaluate(() => [window.__pdoom.width, window.__pdoom.height]);

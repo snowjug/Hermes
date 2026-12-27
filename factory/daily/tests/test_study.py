@@ -53,6 +53,19 @@ class LoopGateTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, ep + r.stdout)
             self.assertIn("fake analysis/tts_kokoro.py", r.stdout)
 
+    def test_a_chatterbox_voice_waits_for_memory_and_goes_on_after_the_cap(self):
+        self.episode("2026-12-24-c", [{"text": "Hi."}])
+        (self.kit / "episodes/2026-12-24-c/episode.json").write_text(json.dumps({"voice": {"engine": "chatterbox"}}))
+        fakebin = self.home / "fakebin"
+        fakebin.mkdir()
+        (fakebin / "sleep").write_text("#!/bin/sh\n")  # the waiting loop runs without real minutes
+        (fakebin / "sleep").chmod(0o755)
+        env = {**os.environ, "HOME": str(self.home), "PATH": f"{fakebin}:{os.environ['PATH']}", "VOICE_MIN_GB": "9999"}
+        r = subprocess.run(["bash", str(VOICE_CHAIN), "2026-12-24-c"], capture_output=True, text=True, env=env, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.count("waiting for 9999 GB"), 12)  # 120 minutes, a line every 10
+        self.assertLess(r.stdout.index("waiting for"), r.stdout.index("fake analysis/tts_kokoro.py"))
+
     def test_a_carried_chain_that_breaks_is_refused_even_without_a_run(self):
         self.episode("x-short", [CHAIN[0], {"text": "Nothing happens here at all."}, CHAIN[-1]])
         r = self.chain("x-short", "")

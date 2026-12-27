@@ -41,8 +41,10 @@ Two ideas hold it together:
 
 ## 3. The machine and software
 
-- One Linux VM: Ubuntu 24.04, 16 vCPU, 64 GB RAM, 128 GB disk, no GPU, no swap. It is shared with other projects and
-  a load of 40-100 is common, so heavy steps run with `nice`, thread limits and one-at-a-time locks.
+- One Linux VM: Ubuntu 24.04, 128 GB disk, no GPU. It was built on 16 vCPU and 64 GB of RAM. Since 27 December it has
+  4 vCPU (2 physical cores), 16 GB and 12 GB of compressed (zram) swap: run one heavy step at a time (section 15). It
+  is shared with other projects, so heavy steps run with `nice`, thread limits and one-at-a-time locks. Size thread and
+  worker counts from `nproc`, not from fixed numbers.
 - GitHub Copilot CLI 1.0, tmux, Python 3.12, Node 22, ffmpeg 6, Google Chrome, Xvfb (a virtual screen).
 - x11vnc and noVNC, only for the one-time sign-in. The `gh` CLI for the publisher.
 - No paid APIs beyond the Copilot subscription (vidIQ is on its free plan). Voices, speech-to-text and music run
@@ -63,18 +65,23 @@ tmux sessions: `hermes` (Tool Man: main agent, one `pair-<run>` window per build
 and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild). Sessions may die at any time;
 cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman.
 
+**A resume brings back the conversation, not the running work.** After a reboot on 27 December the tmux sessions were
+back within two minutes, each agent resumed (`copilot --resume=<session id>`), and cron ran the supervisors and a
+foreman shift. The long-form agent's status line still showed its 4 scheduled prompts. The voice agent's background
+commands were gone: it sat idle at its prompt in the middle of a job. So after a reboot, read every agent's screen,
+check that files written at that moment are whole, and send each interrupted agent one message.
+
 ## 5. The supervisors
 
 **Tool Man** (`factory/bin/daily_supervisor.py`), on every pass:
 
 - keeps the render queue, the dashboard and the upload cron lines alive;
-- builds only the slots of the next 3 days, with 1 builder: a video day needs a pair (a video and its Short), every
-  other day a Short of its own. A trending tool may add one extra builder, only while a video day inside those 3 days
-  is still empty, so it takes a planned place and never adds an upload (until 26 December: 6 pairs ahead and 2
-  builders);
+- builds only the slots of the next 3 days, with 1 builder at a time: a video day needs a pair (a video and its Short),
+  every other day a Short of its own. A trending tool may take a video day inside those 3 days, so it never adds an
+  upload; since 27 December it waits its turn for the one builder (until 26 December: 6 pairs ahead and 2 builders);
 - restarts a builder that died (up to 3 attempts), nudges one that has written nothing for 3 h while no render is
-  queued, and enforces a time box (20 h, or 14 h for a breaking trend, longer once rendering);
-- stops launching after 2 failed runs in 24 h and writes `ALERT.md`; needs 6 GB free memory and 10-12 GB free disk;
+  queued, and enforces a time box (30 h for a pair or a breaking trend, 20 h for a Short alone, longer once rendering);
+- stops launching after 2 failed runs in 24 h and writes `ALERT.md`; needs 4 GB free memory and 10-12 GB free disk;
 - cleans its own leftovers in tiers as free disk drops below 25, 15 and 12 GB;
 - scans for trends every 3 h, reads analytics once a day, asks the main agent for a review, writes a weekly report, and
   pins a prepared comment and sets the Short's "Related video" once a piece is public;
@@ -84,10 +91,11 @@ cron recreates the factories' windows. A project agent that cron does not watch 
 
 - a queue of heroes and tales and one Short slot a day (18:00) shared by all series: the series that has waited longest
   goes next, an anniversary goes on its own day, and the day after a long episode belongs to that episode's Short;
-- builds at most 3 days ahead, with at most 2 builders at once;
+- builds at most 3 days ahead, with 1 builder at a time (2 until 27 December, on the larger VM);
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
-- nudges after 60 minutes without a file change, closes after 100, 8 h time box, 3 attempts;
-- needs 6 GB free memory and 12 GB free disk; starts a daily review after 10:00 IST;
+- nudges after 90 minutes without a file change, closes after 180, 20 h time box, 3 attempts (60, 100 and 8 h until 27
+  December);
+- needs 5 GB free memory and 12 GB free disk; starts a daily review after 10:00 IST;
 - obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files. `PAUSE` stops new builds and also the daily review, which caught us
   once: check what a pause file really covers;
 - the uploader honours an upload-order file while slots are reserved for urgent pieces: other uploads wait until a
@@ -301,6 +309,10 @@ and raises a flag.
   concrete fact per title, standalone Shorts over numbered serials, one look of its own, and a voice that is not flat
   (it need not be human). Keep your own Studio audience numbers out of anything public.
 - **Trends and demand:** Hacker News, GitHub trending and lobste.rs; vidIQ lookups within a small budget.
+- **Check the words people type before an upload.** YouTube autocomplete
+  (`suggestqueries.google.com`, `client=firefox`, `ds=yt`) suggested nothing for the Sanskrit name ऋष्यशृंग, which our
+  second episode used, and many queries for the popular Hindi form श्रृंगी ऋषि. Put the popular name beside the correct
+  one in the description and tags.
 - **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, tries to
   turn one finding into a change, and publishes. Its brief is in `autonomy/`.
 
@@ -367,8 +379,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
 
 - **Reach after a restriction is hard to read.** The three Shorts published in the day after it stopped at 100-275
   views after 15-24 hours, where the Shorts before them had 1,200-1,700 at 13 hours or more. The next day's first Short
-  passed 400 views in 42 minutes. Restriction, weekend, re-uploaded versions and a new voice cannot be told apart with
-  three pieces, so no hook or style was changed over it.
+  had 946 views after 1.6 hours, so the drop did not last; the three stayed low. Restriction, weekend, re-uploaded
+  versions and a new voice cannot be told apart with three pieces, so no hook or style was changed over it.
 - **Retention is the main problem.** Legacy Storia Shorts hold 53-75 % of viewers ("stayed to watch": heroes 53-66 %,
   folk tales 65-75 %, eleven Shorts), Tool Man Shorts 37-59 %, against a target of 70 %. Curves fall fastest from second
   4, even while the hook is still running, so the turn to biography is not the only cause. A test of a biography-free
@@ -387,6 +399,13 @@ the old commit as a parent without changing any file. Read the publisher's resul
 - Video downloads are refused from this machine, so research uses public page data and preview images only.
 - After about 2,000 page requests in one research run, YouTube began asking the machine to sign in on video pages. Keep
   research to listing pages and go slowly. (The oEmbed address still showed whether a video was public.)
+- **The VM shrank under the factory.** On 27 December it came back from a reboot with 4 vCPU and 16 GB instead of 16
+  and 64. What read `nproc` adjusted by itself. Fixed numbers did not: Legacy's 8 h build limit (a late build is marked
+  failed with no retry), its 8-thread voice worker, Tool Man's memory floors and time boxes, and the machine size
+  written into the builders' runbook. The two lead agents changed them the same day: one builder in every lane, longer
+  time boxes, 2 render workers, threads that follow the cores, voice jobs that wait for memory. A five-frame test
+  suggests a video now renders in 3-6 h and a Short in 1-2 h. No build had finished on the smaller machine when this
+  was written.
 - Nobody can listen to the audio on a server; speech-to-text and level meters only catch part of it.
 
 ## 16. What still needs a human

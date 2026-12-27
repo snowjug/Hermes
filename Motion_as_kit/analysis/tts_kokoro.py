@@ -338,7 +338,8 @@ class Ming:
         """One take of `text` at SR."""
         if self.proc is None:
             home = Path(os.environ.get(self.env_dir, Path.home() / "hermes-run" / self.home))
-            env = dict(os.environ, **{self.env_threads: str(self.threads or os.environ.get(self.env_threads, 6))})
+            threads = self.threads or os.environ.get(self.env_threads) or min(6, max(1, (os.cpu_count() or 8) - 1))  # no more threads than the voice's cores
+            env = dict(os.environ, **{self.env_threads: str(threads)})
             self.proc = subprocess.Popen([str(home / "venv" / "bin" / "python"), str(Path(__file__).with_name(self.worker))],
                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
         self.proc.stdin.write(json.dumps({"text": text, **self.request(), "seed": seed, "out": str(tmp)}) + "\n")
