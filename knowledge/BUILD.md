@@ -418,8 +418,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
   in progress, would have skipped that Short's reel 12 h after its slot. Only its status file said so. Keep times when
   restoring (`cp -p`), or record a hash of each input at build time and compare content instead.
 - **Look at the picture, enlarged.** A finished long-video thumbnail, three days old and not yet uploaded, had a glow
-  painted over one hand and loose fingers above a bowl. The video's quality checks did not cover the thumbnail's art;
-  a 2x crop of hands and faces does.
+  painted over one hand and loose fingers above a bowl. Nothing had flagged it; a 2x crop of hands and faces shows such
+  faults at once.
 - Nobody can listen to the audio on a server; speech-to-text and level meters only catch part of it.
 
 ## 16. What still needs a human
