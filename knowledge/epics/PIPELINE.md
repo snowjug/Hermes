@@ -76,6 +76,8 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   endlessly. The voice can leave a click after a final pause: `voice.py` mutes it.
 - Picture: check one still per narration line for covered faces, clipped or piled-up words and anachronisms (a
   character shown before the story introduces them); `ffmpeg freezedetect` finds stretches that need camera motion.
+  It misses an empty frame with drifting particles, so also measure detail (edge density, twice a second) and give
+  every line something to look at from its first word.
 - Chapters: first stamp 0:00, every chapter at least 10 seconds, or YouTube shows none.
 - The director's cuts must switch on the same frame as a scene's own picture change (`director.js` offsets), or the new
   picture flashes with the old framing.
