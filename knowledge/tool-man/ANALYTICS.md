@@ -1,4 +1,4 @@
-# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Sat 26 Dec 14:30 IST)
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Sun 27 Dec 14:30 IST)
 
 Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, "since published", read-only through `bin/studio_stats.py`. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
 
@@ -8,6 +8,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
 |--|--|--|--|--|--|--|--|--|--|--|--|
+| Sat 26 Dec 14:00 | NOCA video | breaking | other | 877 | 1.2% | 41 | 78.0% | - | YouTube search 78% | 24.5 h | NVIDIA NOCA: Open-Source AI Agents That Use 8 Desktops at On |
+| Fri 25 Dec 22:00 | Hacker News Undocumented Short | breaking | transformation | - | - | 501 | 0.0% | - | Shorts feed 79.2% | 40.5 h | Hacker News Has Hidden Switches: 3 URLs to Try |
+| Fri 25 Dec 20:00 | Hacker News Undocumented video | breaking | transformation | 80 | 5.0% | 12 | 25.0% | - | Browse features 50% | 42.5 h | Hacker News Undocumented: Why Posts Sink (Free List) |
+| Fri 25 Dec 16:00 | Stellarium Short | evergreen | - | - | - | 298 | 8.0% | stellarium (7.7%) | Shorts feed 80.5% | 46.5 h | The North Star Won't Always Be North (Stellarium, a Free App |
 | Fri 25 Dec 14:00 | Stellarium video | evergreen | - | 52 | 1.9% | 4 | 25.0% | - | Direct or unknown 50% | 24.5 h | Stellarium: Rewind the Sky to the Night You Were Born (Free) |
 | Thu 24 Dec 22:00 | Blood Short | breaking | other | - | - | 1.3K | 32.2% | blood programming language (27%) | Shorts feed 59.4% | 40.5 h | Blood Programming Language: Fast to Check, Slow to Rebuild? |
 | Thu 24 Dec 20:00 | Blood video | breaking | other | 3.8K | 2.9% | 528 | 70.6% | blood lang (29.1%) | YouTube search 70.6% | 42.5 h | Blood Programming Language: 0.2 s to Check 1 Changed Line in |
@@ -37,6 +41,8 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | Short | stayed to watch | average percentage viewed | views |
 |--|--|--|--|--|
+| Fri 25 Dec 22:00 | Hacker News Undocumented | 46.4% | 73.0% | 501 |
+| Fri 25 Dec 16:00 | Stellarium | 48.5% | 67.0% | 298 |
 | Thu 24 Dec 22:00 | Blood | 58.9% | 51.0% | 1.3K |
 | Thu 24 Dec 16:00 | Ladybird | 48.5% | 46.0% | 690 |
 | Wed 23 Dec 22:00 | Cloud Lab | 52.7% | 35.0% | 389 |
@@ -48,17 +54,20 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | views at 24-48 h | views at 7 d | growth | impressions | CTR | search share | avg view duration | engaged views | age at reading |
 |--|--|--|--|--|--|--|--|--|--|--|
+| Sun 20 Dec 14:00 | Liquid Glass UI video | 3 | 42 | x14.0 | 200 | 3.0% | 76.2% | 0:10 | 5 | 168.5 h |
+| Sat 19 Dec 22:00 | DeskDive Short | 471 | 520 | x1.1 | - | - | 25.0% | - | - | 184.5 h |
+| Sat 19 Dec 20:00 | DeskDive video | 1.3K | 4.1K | x3.2 | 14K | 9.4% | 84.1% | 0:45 | 1.2K | 186.5 h |
 | Fri 18 Dec 18:55 | Fast Anything Short | 262 | 268 | x1.0 | - | - | 8.2% | - | - | 187.6 h |
 
 ## What the numbers say (small samples: read them as hints)
 
-- videos read: 12; median impressions 362, median CTR 2.4%, median views 37, median search share 50.3%.
-  - lane breaking (4): median impressions 793, CTR 3.3%, views 128, search share 62.9%
+- videos read: 14; median impressions 362, median CTR 2.4%, median views 36, median search share 50.3%.
+  - lane breaking (6): median impressions 746, CTR 3.3%, views 82, search share 62.9%
   - lane evergreen (4): median impressions 265, CTR 1.7%, views 20, search share 23.8%
   - lane batch (4): median impressions 305, CTR 2.4%, views 42, search share 75.9%
 - the top YouTube search term is the tool's own name in 5 of 5 videos that have search terms.
 - most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
-- Shorts read: 12; median views 474; main source: Shorts feed in 12.
-- Shorts with retention numbers: 6; median stayed to watch 50.6%, median average percentage viewed 46.5% (set the channel's own pass mark after 6).
+- Shorts read: 14; median views 474; main source: Shorts feed in 14.
+- Shorts with retention numbers: 8; median stayed to watch 48.5%, median average percentage viewed 47.5% (set the channel's own pass mark after 6).
 
-Last run: ok, 5 read, 0 failed.
+Last run: ok, 7 read, 0 failed.
