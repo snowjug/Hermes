@@ -312,6 +312,10 @@
 - Ep 2 takes (27 Dec): a clause-final "हों" comes out "हूं", कैकेयी often "कहकेई" (कै-कई works), ऋष्यशृंग as
   रिश्यश्रिंग: reword or respell (voice-lab/round3/record_v3.py SAY/WORDS). Marginal words flip between decodings: check
   each final file on its own too (repick.py does both).
+- Ep 3 takes (27 Dec): the Chatterbox voices cannot say साठ (→ साथ; use हज़ारों), loses retroflex/medial aspirates
+  (डेढ़ → डेड़, ठहरे → थहरे, चढ़ा → चड़ा, विघ्न → विगन, महर्षि → मारशी, तभी → तबी), तप → तब, क्रोध → ग्रोध, राघव →
+  रागो, टूट → तूट; reword early. अगस्त्य needs the respelling अगस्तिय. 16 GB VM: one model job at a time
+  (voice-lab/round3/wait_mem.sh).
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
 - "रामायण का पहला श्लोक", "रामायण किसने लिखी थी", "रामायण कैसे लिखी गई", "वाल्मीकि रामायण भाग 1", "वाल्मीकि डाकू की
@@ -446,3 +450,6 @@
   captain, a "ढेर!" that rose like a question. Check direction of action, insignia and intonation.
 - Art: `E.back(0)` is 2e-16, not 0 (a "not yet shown" part can draw); `logHidden` rocks or walls also clip the previous
   scene's caption boxes during a fade. earlyoom kills voice.py (4-6 GB) when others fill memory: check `free -g`, rerun.
+- Restoring an earlier take: keep its old time (`cp -p`, or `touch -m -r timeline.json vo.wav` if it is the take that was
+  built). A `vo.wav` newer than `final.mp4` reads as "a rebuild is in progress" to the Instagram robot, which then skips
+  the reel 12 h after its slot (09 would have lost its 30 Dec reel after a byte-identical restore; foreman, 28 Dec).

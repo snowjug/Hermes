@@ -413,6 +413,13 @@ the old commit as a parent without changing any file. Read the publisher's resul
   model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
   but it was close. A memory gate checked only when a build starts does not see a heavy job that begins a minute later:
   have the lower-priority job wait while the other one's voice script is running.
+- **A restored file can block a later step.** A builder tried a new voice take, then copied the old one back. The bytes
+  were the same, the timestamp was not, and the Instagram step, which treats an input newer than the video as a rebuild
+  in progress, would have skipped that Short's reel 12 h after its slot. Only its status file said so. Keep times when
+  restoring (`cp -p`), or record a hash of each input at build time and compare content instead.
+- **Look at the picture, enlarged.** A finished long-video thumbnail, three days old and not yet uploaded, had a glow
+  painted over one hand and loose fingers above a bowl. The video's quality checks did not cover the thumbnail's art;
+  a 2x crop of hands and faces does.
 - Nobody can listen to the audio on a server; speech-to-text and level meters only catch part of it.
 
 ## 16. What still needs a human
@@ -438,4 +445,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already public: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short and costs one command to remake. Package caches next. Renders, voice takes and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already public: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first. Package caches next. Finished videos, voice takes of the current cuts and models in use stay |

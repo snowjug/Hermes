@@ -347,6 +347,11 @@ const THEMES = {
     ink: '#141416', ink2: '#222226', graphite: '#3A3A42', ash: '#9A9AA6', bone: '#F3EFE6',
     signal: '#FF6A3D', ember: '#FFB000', blood: '#FF6A55', acid: '#B8F24A', halation: [1.0, 0.47, 0.24],
   },
+  // atelier: a sculptor's studio: a porcelain GNM head on saturated seamless backdrops, tangerine faders (GNM Head Short)
+  atelier: {
+    ink: '#14161F', ink2: '#20232F', graphite: '#3B4054', ash: '#A7ACBF', bone: '#F5F0E6',
+    signal: '#FF6B35', ember: '#FFB13B', blood: '#C73A24', acid: '#35E0AE', halation: [1.0, 0.55, 0.3],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

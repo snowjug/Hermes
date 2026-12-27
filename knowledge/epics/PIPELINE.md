@@ -67,12 +67,16 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   first 40 s: compare frame by frame with the last cut and restage whatever looks the same.
 - A weak voice setting shows up in speech-to-text before anyone listens: run `asr_check.py` on the shaped narration.
   Praat's "Change gender" blurred consonants ("श्लोक" heard as "श्रोक"); ffmpeg's Rubber Band keeps them.
-- Replacing a few seconds of a finished render: render `--from/--to` on keyframes, then concat with stream copy, and
-  check every packet's timestamp step before muxing (a cut one frame off doubles a frame and shifts the rest).
+- Replacing a few seconds of a finished render: keep a copy of `video.mp4` (every render overwrites it), render
+  `--from/--to` on keyframes (scene changes add keyframes, so list them with `ffprobe`), then concat with stream copy,
+  and check every packet's timestamp step before muxing (a cut one frame off doubles a frame and shifts the rest).
+- Memory: a 9-minute mix peaks near 4 GB, and `earlyoom` stops whatever pushes the machine low, so check `free -m`
+  first. A step piped into `tail` hides that it was stopped: check its output file exists.
 - Shorts render with the director off (the composed painting, not the video's framing): set each crop from the
   Short's own view (`shorts.py --sheet`), not from frames of the finished video.
 - Shorts too: start on a character asking or calling, not on narration that sets the scene. Check the first 5 seconds
-  of each cut, and move the crop to whoever is being addressed.
+  of each cut, and move the crop to whoever is being addressed. Put lines that follow each other in one segment (two
+  segments there repeat a beat of the score), and start a segment at `[line, 0]` to trim the lead before its first word.
 - Say which edition a claim comes from, and label later tradition as later tradition.
 - Description: one Hindi line near the top with the terms people type (YouTube autocomplete, hi/IN), and the same as
   tags; claims stay as the sources say (e.g. Shanta as Rama's sister is the Bhagavata Purana's). `meta.py` refuses
