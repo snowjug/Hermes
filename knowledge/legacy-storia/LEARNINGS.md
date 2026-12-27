@@ -439,3 +439,10 @@
   in the title.
 - HYPOTHESIS (n=14): builds at 2.55 words/s or less stayed 68% and viewed 62% against 59% and 40%, but 6 of 7 are stories.
 - Ramayan long-form: Ep 1 v2 at 39 h had 32 impressions, CTR 6.2%, 6 views (reviews/long.csv): under 100, no conclusion.
+## Build notes 09-sanjay-kumar (27 Dec)
+- Maya `veer` slips on घुसपैठिए, हड़कंप, बौछार, टूट पड़े, फ़्लैट टॉप: use plain words (दुश्मन, खलबली, चोटी). Judge a doubtful
+  take by Whisper forced alignment with letter swaps, not only its transcript; a `--redo` take can be worse.
+- The critic caught what the maker misses: the enemy fleeing against the line of fire, one star per shoulder for a
+  captain, a "ढेर!" that rose like a question. Check direction of action, insignia and intonation.
+- Art: `E.back(0)` is 2e-16, not 0 (a "not yet shown" part can draw); `logHidden` rocks or walls also clip the previous
+  scene's caption boxes during a fade. earlyoom kills voice.py (4-6 GB) when others fill memory: check `free -g`, rerun.
