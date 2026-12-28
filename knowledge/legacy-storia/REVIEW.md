@@ -1,65 +1,57 @@
 # Daily review (supervisor, 10:00 IST). Finish in 45 minutes. The owner is asleep: decide, do not ask.
 
-**23 Dec (Addendum 4, owner found 02 boring):** record "Stayed to watch" (viewed against swiped away) and "average view
-duration" for 01 (x18P9F_zYSU) and 02 (iV1DRCdfIDw) in reviews/history.csv and reviews/2026-12-23.md. The lead is replacing
-03 (12:00) and 04 today and needs the robot lock: do your Studio session only after 11:30 IST (do section 1 first and wait).
+Rules: BRIEF.md. **No Studio at all (lead, 28 Dec: Google flagged an automated request from this browser):** never run
+kit/studio_session.py or open studio.youtube.com; the numbers come from the official APIs (section 2). Never edit, upload
+or delete anything on Tool Man. Never delete anything, never reply to anyone, post no comments (section 3 is stopped). No
+sub-for-sub, bots or bought views. Never type a password or pass a verification or captcha: if one appears, write
+factory/NEEDS-OWNER and stop. Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
 
-Rules: BRIEF.md. Studio work only on @legacystoria (UCyzb39Rocm-lAsRtm55f62A). Never edit, upload or delete anything on
-Tool Man. Never delete anything, never reply to anyone, post no comments (section 3 is stopped). No sub-for-sub, bots or
-bought views. Never type a password or pass a verification or captcha: if one appears, write factory/NEEDS-OWNER and stop.
-Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
-
-## 1. Before Studio
+## 1. Read first
 - Once, after 23 Dec: if slots.json "days" has "wed", set "days" to {} (it only protected 23 Dec).
 - Read ~/growth/DECISIONS.md first (growth engine: its hook, title and time rules win; never change GROWTH.md or
   RUNBOOK.md against them).
 - Read GROWTH.md, LEARNINGS.md, STATS.md, schedule.json, reviews/history.csv and reviews/pinned.json (create the last
   two if missing). "Public" = has a url and its slot time has passed.
-- Fresh public views: python3 -c "import sys;sys.path.insert(0,'factory');import supervisor as s;print(s.views('<ID>'))"
 
-## 2. One Studio session (keep it under 10 minutes; it holds the factory's robot lock)
-- If work/studio/out/ready exists, another agent has a session: wait for it to go.
-- Start (async): xvfb-run -a .venv/bin/python kit/studio_session.py --idle 240 --max 900
-  It switches to Legacy Storia under the lock and switches back to Tool Man when it ends.
-- After work/studio/out/ready appears, write commands as work/studio/cmd/001.py, 002.py ... They get page, uploader,
-  shot, texts, check, LEGACY. Output: work/studio/out/001.txt and .png. Example:
-      page.goto("https://studio.youtube.com/video/<ID>/analytics/tab-overview/period-default")
-      uploader.check_page_channel(page, LEGACY); page.wait_for_timeout(8000)
-      shot("<ID>-overview", full=True); print(texts("body", 6000))
-  Repeat with tab-reach_viewers and tab-interest_viewers. Look at the screenshots.
-- Which Shorts: public for under 8 days, plus a last reading at 28 days.
-- Read: views, engaged views, "Stayed to watch" (viewed against swiped away), average percentage viewed, average view
-  duration, traffic sources (Shorts feed, search, other), likes, comments, shares, subscribers gained.
-- To stay under 10 minutes (28 Dec took 13): take views, average viewed, likes, shares and subs of every Short from the
-  channel table in one load (Insights > Advanced mode, breakdown by Content). Open per-video pages (about 20 s each, by
-  page.goto) only for what the table lacks, first for Shorts 1-3 days old and those a running experiment needs; leave a
-  cell blank in history.csv rather than run over.
-- Also open https://studio.youtube.com/channel/UCyzb39Rocm-lAsRtm55f62A/analytics/tab-build_audience/period-default:
-  if "When your viewers are on YouTube" has data, save it. It is our own best timing evidence.
+## 2. The numbers: official API data only (no browser)
+The growth engine collects them; only read (never run its collectors).
+- `~/growth/NOW.md` and `~/growth/data/metrics.db` (every 15 min): views, likes, comments per video (`video_stats`;
+  `videos.channel='legacy'`; UTC), subscribers (`channel_stats`). For the 48 h and 7-day values take the reading nearest
+  publish + 48 h and + 7 days.
+- `~/growth/DEEP.md` and `~/growth/data/deep.db` (YouTube Analytics, written 09:00 and 21:00 IST, about 3 days behind):
+  engaged views, average percentage viewed (`avp`) and duration (`avd`), subscribers, shares (table `video`), traffic
+  sources (`source`: SHORTS = feed, YT_SEARCH = search, SUBSCRIBER = browse), search terms, and thumbnail impressions
+  and CTR (`reach`, from about 30 Dec).
+- Retention second by second beside the script (reads deep.db only): `~/growth/deep.py --show <video id>`.
+- The API has no "Stayed to watch". Use feed engaged/views (DEEP.md's "~" figures) and viewers at 0:10 / 0:03; do not
+  mix them with the older Studio readings.
+- Which Shorts: public for under 8 days, plus a last reading at 28 days. "When your viewers are on YouTube" is Studio
+  only: skip it.
 
-- Finish: write work/studio/cmd/quit.py (any content). Check work/studio/studio.log ends with
-  "active channel confirmed: @tooladay" and "robot lock released".
 
 ## 4. Record and compare
 - Append one row per Short per reading to reviews/history.csv:
   read_at,id,slot,weekday,hook,dated,age_h,views,engaged,stayed_pct,avg_viewed_pct,avg_view_s,likes,comments,shares,subs,feed_pct,search_pct,music,words_per_s,scenes,sfx,music_under_db,caption_px
+  views, likes, comments: metrics.db at read_at. engaged, avg_viewed_pct, avg_view_s, shares, subs, feed_pct,
+  search_pct: deep.db (as of its data-through date, so never divide them by the fresh views; blank until it covers the
+  Short). Leave stayed_pct blank: deep.py reads it as Studio's "Stayed to watch".
   hook: from runs/<id>/STATUS.md ("music: ..." line: an Audio Library file name with "phonk" or "hard", or original;
   01 and 02 are original hardstyle); dated: the hero has air_date in queue.json.
   Style, from the build that was uploaded (work/<id>/, or its v<N>/ backup if an older version went live): check.json
   "style" gives words_per_s, scenes, sfx and music_under_db (= music_under_voice_db median); caption_px is the usual
   "size" in pages.json. Rows without views (not public yet) only hold style: leave them out of comparisons.
-- Sweet spot: at the same age, set stayed_pct and avg_viewed_pct against words_per_s, sfx and music_under_db across
-  all Shorts, and report it in the day's review. Change style advice on this data, not on one comment; while these
+- Sweet spot: at the same age, set feed engaged/views and avg_viewed_pct against words_per_s, sfx and music_under_db
+  across all Shorts, and report it in the day's review. Change style advice on this data, not on one comment; while these
   values move together, say that their effects cannot be told apart.
 - Compare at the same age (48 h, 7 days): slot (12:00 against 19:00, leaving out dated or news-driven Shorts and 23 Dec),
-  weekday, hook type, dated against undated, phonk against hardstyle. Judge the hook by stayed-to-watch, the story (and
-  the music) by average viewed, timing by views.
+  weekday, hook type, dated against undated, phonk against hardstyle. Judge the hook by 0:10 / 0:03 and feed
+  engaged/views, the story (and the music) by average viewed, timing by views.
 - Series (owner, 23 Dec): heroes 12:00, Akbar Birbal or Tenali Rama 18:00, Vikram Betaal 21:00. history.csv gets a
   last column "series" (heroes, betaal, birbal, tenali; add it to the header once). Stories run 60-110 s: compare them
-  with heroes by stayed-to-watch and average percentage viewed (not seconds), and the four series and three slots by
+  with heroes by 0:10 / 0:03 and average percentage viewed (not seconds), and the four series and three slots by
   views at the same age. Series and slot are tied, so say when their effects cannot be told apart. For stories, hook =
   "story", music = "original"; style numbers from work/<id>/check.json "style" as usual.
-- Loop-chain test (study, 23 Dec): compare stayed-to-watch of Shorts whose uploaded build has "loopcheck: PASS" in
+- Loop-chain test (study, 23 Dec): compare 0:10 / 0:03 of Shorts whose uploaded build has "loopcheck: PASS" in
   runs/<id>/STATUS.md with the earlier ones; HYPOTHESIS until 3 of each.
 - Write reviews/YYYY-MM-DD.md (under 30 lines) and update factory/LEARNINGS.md: "HYPOTHESIS (n=k): ..." until 3 or more
   Shorts agree, then "SUPPORTED (n=k): ...". Mark a disproved line, do not remove it. Builders read this file.
@@ -67,9 +59,8 @@ Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
 ## 5. Slot changes (only on evidence)
 **Off since 26 Dec: the owner set one Short a day at 18:00 IST. Do not change slots.json.**
 Change "default" in slots.json (three "HH:MM" slots; "series" says which series takes each) only if, with 10 or more
-undated Shorts in each slot, median views at the same age differ by 30% or more while stayed-to-watch is within 5 points,
-or the audience chart clearly shows another peak. Add a dated line with the numbers under "Slots" in GROWTH.md. Never
-move a Short already claimed or scheduled.
+undated Shorts in each slot, median views at the same age differ by 30% or more while 0:10 / 0:03 is within 0.05.
+Add a dated line with the numbers under "Slots" in GROWTH.md. Never move a Short already claimed or scheduled.
 
 ## 6. Tell the owner only what matters
 Fewer than 4 heroes left "todo" in queue.json, or a slot change: update GROWTH-SUMMARY.md (at most 8 lines).
@@ -94,10 +85,11 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
   Never copy footage, scripts, titles or thumbnails.
 
 ## 9. Long Ramayan episodes (foreman, 26 Dec: sections 2 and 4 read only Shorts)
-- In the same Studio session (read only, 2 minutes), read one long episode: on 27 Dec exuISt3g8W8 (Ep 1 v2), before v3
-  replaces it at 19:00; after that the newest public youtu.be episode in ~/epics/STATUS.md that is 12 h to 7 days old.
-- Read: impressions, CTR, views, average view duration, average percentage viewed, viewers left at 0:30 and 1:00, where
-  the curve falls fastest and what is on screen there, traffic sources, top search terms.
+- From the same API data (2 minutes), read one long episode: the newest public youtu.be episode in ~/epics/STATUS.md
+  that Analytics already covers.
+- Read: impressions and CTR (blank until reach reports arrive), views, average view duration, average percentage viewed,
+  viewers left at 0:30 and 1:00, where the curve falls fastest and what is said or on screen there
+  (`~/growth/deep.py --show <video id>`), traffic sources (browse = SUBSCRIBER), top search terms.
 - Append one row to reviews/long.csv (create it with this header):
   read_at,id,episode,version,age_h,impressions,ctr,views,avg_view_s,avg_viewed_pct,pct_30s,pct_60s,search_pct,browse_pct,top_term
 - One HYPOTHESIS line in LEARNINGS.md ("Ramayan long-form"). If it says where viewers leave and the next episode is not

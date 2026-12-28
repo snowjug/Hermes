@@ -59,6 +59,16 @@ enables the YouTube Reporting API (see `~/hermes-run/api/SWITCHED`).
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
 
+## Owner requests in flight (28 Dec night, owner asleep): check each shift
+- tmux `mytho` (brief `~/mytho/BRIEF.md`; restart: `tmux new-session -d -s mytho -c ~/mytho "bash ~/mytho/start-mytho.sh"`,
+  then tell it to read `STATUS.md` first): 3 mythology Shorts, READY in `~/mytho/shorts/1..3` by 30 Dec, 31 Dec and
+  1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
+- `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
+  Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
+- tmux `horror` (`~/horror/BRIEF.md`, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
+  `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"`.
+- Close `mytho` or `horror` once its work is done and handed over. Scheduled factory slots come first if memory is short.
+
 ## Alternatives that are allowed
 - vidIQ out of credits: YouTube autocomplete (suggestqueries.google.com, client=firefox, ds=yt), search result view
   counts with `~/research/venv/bin/yt-dlp`, and our own analytics.

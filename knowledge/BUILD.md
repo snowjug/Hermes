@@ -103,7 +103,7 @@ the time, the zone and the whole prompt. Then check that the files the prompt na
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
 - nudges after 90 minutes without a file change, closes after 180, 20 h time box, 3 attempts (60, 100 and 8 h until 27
   December);
-- needs 5 GB free memory and 12 GB free disk; starts a daily review after 10:00 IST;
+- needs 5 GB free memory and 10 GB free disk; starts a daily review after 10:00 IST;
 - obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files. `PAUSE` stops new builds and also the daily review, which caught us
   once: check what a pause file really covers;
 - the uploader honours an upload-order file while slots are reserved for urgent pieces: other uploads wait until a
@@ -214,6 +214,14 @@ workers; a Short renders in 5-10 minutes on a quiet machine.
 **Sound.** Tool Man music is synthesised by code; effects are capped at 30 a minute in videos and 40 in Shorts, 12 dB
 under the voice. Legacy uses its own composed score or YouTube Audio Library tracks, kept well under the narration.
 Target loudness is -14 LUFS with true peak at or below -1 dB.
+
+**A side series.** A new line (since 28 December, mythology Shorts in a "felt puppet" style; none published yet when
+this was written) gets its own agent, folder and engine, so it cannot break the daily factory. The agent never uploads:
+it writes `final.mp4`, `meta.json`, `captions.srt` and, after looking at the render, a `READY` file. A small uploader
+in the channel's kit takes only files inside that folder, and only if the title hook is readable (English or
+Hinglish), the voice is credited, the video is a 9:16 Short of at most 180 s, loudness is between -20 and -10 LUFS and
+the captions fit the video. It checks the evening before, records each upload before reading it back (so nothing goes
+up twice), and a late Short takes the next free morning. Its slot is extra, so the daily queue is untouched.
 
 ## 8. Safety gates
 
@@ -515,4 +523,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already public: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first. Package caches next. Finished videos, voice takes of the current cuts and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Package caches next. Finished videos, voice takes of the current cuts and models in use stay |

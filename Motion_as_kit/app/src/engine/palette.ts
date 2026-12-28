@@ -352,6 +352,11 @@ const THEMES = {
     ink: '#14161F', ink2: '#20232F', graphite: '#3B4054', ash: '#A7ACBF', bone: '#F5F0E6',
     signal: '#FF6B35', ember: '#FFB13B', blood: '#C73A24', acid: '#35E0AE', halation: [1.0, 0.55, 0.3],
   },
+  // airmail: airmail: cream writing paper, navy ink, airmail red and blue envelope stripes, teal delivery stamps; postcards and a folded paper plane (LocalSend)
+  airmail: {
+    ink: '#14213D', ink2: '#233456', graphite: '#5C677D', ash: '#8D97A8', bone: '#F4ECDC',
+    signal: '#D7263D', ember: '#F29E4C', blood: '#9E1B32', acid: '#0F8B8D', halation: [1.0, 0.7, 0.4],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;
