@@ -100,8 +100,9 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
 - Judge: Ep 2's viewers left at 0:30 against Ep 1's at about the same age.
 
 ## 10. 28 Dec only (foreman): why did betaal-05 get no reach? Same Studio session, before quit.py
-- Public count: 26 views at 9 h, against 1,400-1,700 for the earlier 21:00 Betaal Shorts (~/foreman/reach.csv). It is
-  public on oEmbed; only Studio can say whether it is limited or just not being shown.
+- Public count: 26 views at 9 h (~/foreman/reach.csv). For scale: birbal-03 had 1,300 at 6 h, and the earlier 21:00
+  Betaal Shorts 1,400-1,700 when first counted at 2-4 days. It replaced an earlier upload of 05 on 26 Dec (voice), as
+  Ekka and birbal-03 did, and those two did normally. It is public on oEmbed; only Studio can say if it is limited.
 - Look (read only): the Restrictions and Visibility columns of the Shorts list, and
   https://studio.youtube.com/video/aRI5NVAgTRA/analytics/tab-reach_viewers ("Shown in feed", traffic sources).
 - Put what you saw in today's review in two lines. A new warning, strike or restriction: add it under its own heading in
