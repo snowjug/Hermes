@@ -531,7 +531,7 @@ def render_retro(pieces, rec, claims, vd):
           f"otherwise OK; fewer than {MIN_BASE} earlier pieces = NO BASELINE. n is printed; with this few pieces a verdict is a hint, never a finding. Numbers grow with age: compare pieces read at a similar age.", "",
           "## Features", "", "| feature | value |", "|--|--|"]
     L += [f"| {k} | {str(v).replace('|', '/')} |" for k, v in feats]
-    L += ["", "## Metrics (YouTube Studio, Reach tab, and the Engagement tab of a Short, since published)", "", "| metric | 24-48 h | 7 days |", "|--|--|--|"]
+    L += ["", "## Metrics (since published: the YouTube APIs since 28 Dec, Studio's Reach and Engagement tabs before and for impressions/CTR)", "", "| metric | 24-48 h | 7 days |", "|--|--|--|"]
     L += [f"| {a} | {b} | {c} |" for a, b, c in metric_rows(rec)]
     d1, d7 = reading(rec, "d1"), reading(rec, "d7")
     if d1 and d7 and d1.get("views"):
@@ -573,14 +573,15 @@ def run(now=None, dry=False):
 
 
 def readings(pieces=None):
-    """every reading on file: {'key': 'video_id:slot', 'piece', 'name', 'kind', 'slot', 'views', 'verdict', ...}. The supervisor compares the keys with the readings the last review covered"""
+    """every complete reading on file: {'key': 'video_id:slot', 'piece', 'name', 'kind', 'slot', 'views', 'verdict', ...}. The supervisor compares the keys with the readings the last review covered;
+    a reading still waiting for API numbers ("pending", stats_digest.py) joins once they are filled in"""
     pieces = load_pieces() if pieces is None else pieces
     vd = verdicts(pieces)
     out = []
     for rec in pieces:
         for slot in ("d1", "d7"):
             rd = reading(rec, slot)
-            if rd:
+            if rd and not rd.get("pending"):
                 out.append({"key": f"{rec.get('video_id')}:{slot}", "video_id": rec.get("video_id"), "slot": slot, "piece": piece_id(rec), "name": rec.get("name"), "kind": rec.get("kind"),
                             "title": rec.get("title"), "views": rd.get("views"), "verdict": (vd.get((rec.get("video_id"), slot)) or {}).get("label"), "measured_utc": rd.get("measured_utc")})
     return out

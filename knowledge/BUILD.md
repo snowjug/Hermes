@@ -1,7 +1,7 @@
 # Build it from scratch: two YouTube channels run by AI agents on one machine
 
 This describes the factories behind **Tool Man** (free and open-source tools, English) and **Legacy Storia** (animated
-Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-27 December 2026. It is written for
+Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-28 December 2026. It is written for
 someone who wants to build their own. The channels are days old, so every number here is early evidence.
 
 ## 1. What it produces
@@ -27,9 +27,10 @@ repository yet.
 cron ─► supervisors (plain Python, no AI) ─► builder agents (Copilot CLI, one tmux window each)
                                                    │ facts → script → voice → pictures → sound → render
                                                    ▼
-                              quality gates and critic agents ─► upload robot ─► YouTube Studio (scheduled)
+                       quality gates and critic agents ─► uploader (YouTube Data API) ─► YouTube (scheduled)
                                                                                    │
-        playbooks and learnings ◄── daily review ◄── Studio analytics ◄────────────┘
+        playbooks and learnings ◄── daily review ◄── analytics ◄───────────────────┤
+cron ─► collector (every 15 min) ─► growth agent (twice a day) ─► DECISIONS.md ◄───┘  (builders read it)
 cron ─► foreman (every 6 h: health, published, disk, learn, publish)   cron ─► publisher (code and notes to GitHub)
 ```
 
@@ -57,11 +58,13 @@ Two ideas hold it together:
 | every 10 min, and after a reboot | Tool Man supervisor and Legacy supervisor, each under `flock` |
 | every 10 min | upload tick (`ytauto tick`) |
 | minutes 7 and 32 | upload verifier (`ytauto verify`) |
+| every 15 min | growth collector: both channels' numbers from the official API, read-only, under `flock` |
 | 00:40, 06:40, 12:40, 18:40, and after a reboot | foreman shift |
 | 03:50, 09:50, 15:50, 21:50, and after each shift | publisher |
 
 tmux sessions: `hermes` (Tool Man: main agent, one `pair-<run>` window per builder, render queue, live dashboard),
 `legacy` (lead agent, one `ep-<id>` window per builder, review, series and Instagram windows), `research`, `foreman`,
+`growth` (section 10; its 09:00 and 21:00 IST passes are prompts scheduled inside the session, not cron lines),
 and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild). Sessions may die at any time;
 cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman.
 
@@ -228,8 +231,9 @@ Target loudness is -14 LUFS with true peak at or below -1 dB.
 
 Tool Man: `factory/bin/final_gate.sh`. Legacy: `legacystoria/kit/build.py` and `kit/stories/story_build.py`.
 
-**After upload** the robot reads YouTube Studio back (state, date, time, title, audience setting, AI use). A verifier
-repeats this twice an hour until a video has verified, and finishes drafts. Once the publish time has passed it asks the
+**After upload** the uploader reads the video back (state, date, time, title, audience setting, AI use): through the
+API, or in YouTube Studio when the robot is in use. A verifier repeats this twice an hour until a video has verified
+(and, for the robot, finishes drafts). Once the publish time has passed it asks the
 public oEmbed address instead (200 = public) and never opens Studio for that; anything else is flagged for the one
 daily read (since 27 December; until then it reopened Studio after every slot). A replaced video is set to Private,
 never deleted.
@@ -246,21 +250,46 @@ a sentence that merely quotes the phrase (our own instructions to the owner cont
 **Account and machine rules:** agents never type a password, pass a verification or work around a limit; they stop and
 ask. They never push to git themselves, never touch other projects and never read credential files.
 
-## 9. The upload robot
+## 9. Uploading: the official API, and the robot before it
 
-`yt-automation/` (`ytauto`) drives a real Chrome with a signed-in profile under a virtual screen. Jobs live in SQLite:
-it uploads early, uses Studio's Schedule option, never uploads the same job twice and stops if Google asks for a
-sign-in. Two channels share one browser profile, so there is one lock and a channel check before every write. A new
-channel without YouTube's "advanced features" accepts about 10 uploads a day and re-uploads count. A title or
-description can be changed in Studio (`ytauto update-details`), so only a new picture or sound needs a new upload. A
-better version is uploaded and read back first, and only then is the old one set to Private.
+**Since 28 December both channels upload through the YouTube Data API.** One module
+(`yt-automation/ytauto/youtube_api.py`) serves all three pipelines (Tool Man's queue, Legacy's uploader, the long-form
+uploader), and `upload_method: browser | api` in `config.yaml` switches each channel; the robot below stays as the
+fallback.
+
+- An upload is a resumable `videos.insert`: private with a publish time, category, "made for kids", the altered-content
+  flag (`containsSyntheticMedia`) and no paid promotion; then the thumbnail, captions and playlist; then a read-back
+  with `videos.list`.
+- Retitling, rescheduling, retiring (set to Private) and the daily stats read use the APIs too. `videos.list` lags a
+  few seconds behind an update, so a change counts only once the read-back shows it.
+- Set up once: a Google Cloud project with the YouTube Data API v3, YouTube Analytics API and YouTube Reporting API
+  enabled; an OAuth consent screen published **In production** (in "Testing", tokens expire after 7 days); an OAuth
+  client of type Desktop app; then `ytauto api-login --channel <name>` through an SSH tunnel, once per channel. Tokens
+  stay outside the repository, mode 600.
+- We switched after one private test upload per channel, each read back and then deleted.
+- The API has no end screens. It did accept a custom thumbnail on a channel where our robot had been told that
+  thumbnails were not available.
+- Numbers: views at once; retention, traffic sources and search terms from the Analytics API about 3 days late;
+  thumbnail impressions and click-through from the Reporting API's daily reach reports (create the job once; the first
+  reports, with 30 days of history, are due within about 2 days; we have not checked them against Studio yet). Shorts'
+  "stayed to watch" is close to Shorts-feed engaged views divided by views (0-4 points from Studio on 8 of 9 Shorts,
+  9 on one).
+
+**The robot (until 28 December).** `yt-automation/` (`ytauto`) drives a real Chrome with a signed-in profile under a
+virtual screen. Jobs live in SQLite: it uploads early, uses Studio's Schedule option, never uploads the same job twice
+and stops if Google asks for a sign-in. Two channels share one browser profile, so there is one lock and a channel
+check before every write.
+
+**Both ways:** a new channel without YouTube's "advanced features" accepts about 10 uploads a day and re-uploads count.
+A title or description can be changed after upload (`ytauto update-details`), so only a new picture or sound needs a
+new upload. A better version is uploaded and read back first, and only then is the old one set to Private.
 
 **Read this before you copy the robot.** YouTube's Terms of Service do not allow access by automated means (robots)
 without its written permission ([Permissions and Restrictions](https://www.youtube.com/t/terms)), and a robot driving
 Studio is that. The official route is the YouTube Data API: free, 100 uploads a day on the default quota, and Google's
 current documentation says uploads from unaudited projects can be public
 ([quota and audits](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits); older guides say they
-stay private). We built the robot before looking hard at this. If you start now, start with the API.
+stay private). We built the robot before looking hard at this and switched later. Start with the API.
 
 Do not trust a guess about when the limit resets; we got it wrong twice. Our log is not a rolling 24 hours (14 uploads
 went through inside one 24-hour span), and it did not reset at midnight Pacific time either (refused 3 minutes after it,
@@ -268,9 +297,10 @@ accepted 55 minutes later). Four days of logs fit 10 uploads in a 24-hour window
 each window opens a few minutes later than the one before; a midnight reset that arrives late would fit too. Let the
 uploader try both times. When a piece is ready and no place is free, a small script in its own tmux session
 publishes it: it retries every 15 minutes while the uploader reports the limit and stops on anything that needs a human.
-The uploader looks in Studio for the title before it uploads, so a retry does not make a second copy (and a replacement
-needs a title the old video does not have), and the builder marks its work done so that its time box cannot fail a
-finished piece. In the refusal we checked, Studio had not yet made a video link: nothing was left behind to clean up.
+The uploader looks for the title on the channel before it uploads, so a retry does not make a second copy (and a
+replacement needs a title the old video does not have), and the builder marks its work done so that its time box cannot
+fail a finished piece. In the refusal we checked, Studio had not yet made a video link: nothing was left behind to clean
+up.
 
 **Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
 Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
@@ -279,6 +309,22 @@ and raises a flag.
 
 ## 10. Learning loops
 
+- **One agent owns growth** (since 28 December). Its code (`~/growth/` on the machine) is not in this repository yet:
+  - `collect.py`, from cron every 15 minutes, read-only: subscribers, and every video's views, likes and comments, into
+    SQLite, plus a one-page `NOW.md`. A Short under 0.15 times the usual views at 6 h or later ("stalled"), or a video
+    with 500 views and 2.5 times the usual ("spike"), sends the agent one line in its tmux session, at most twice a day.
+  - `deep.py`, at each pass: per video, from the Analytics API, watch share, subscribers, shares, traffic sources,
+    search terms and the retention curve, with each drop placed next to the line spoken at that second.
+  - At 09:00 and 21:00 IST the agent writes `DECISIONS.md` (60 lines at most: rules in force and one running experiment
+    per channel, each with its metric and judge date) and `EXPERIMENTS.md` (the log with verdicts). Builders read
+    `DECISIONS.md` before every build. It may retitle a weak public video once (after 48 h, logged, never misleading)
+    and keeps the playlists. It may not change how many videos go out, delete or re-upload, or answer comments.
+  - First findings (early): Tool Man's subscribers came from long videos (median 5.8 per 1,000 engaged views over 18,
+    Shorts 0.0 over 22), and its Shorts had sent 1 view to the long videos through the Shorts link.
+  - First experiments: Tool Man Shorts keep the hook's result moving on screen from second 3 to 10, with no product
+    introduction in the voice before 0:10 (viewers at 0:10 over viewers at 0:03: median 0.52 over 13; win at 0.62 over
+    the next 6; judged 12 January). Legacy hero hooks are a "how" or "why" question and then what happens next (win: 2
+    of the next 3 reach 0.65; judged 14 January).
 - **Tool Man:** Studio numbers are read at 24-48 h and again at 7-12 days (`daily/ANALYTICS.md`). Reviews turn them into
   `PLAYBOOK.md` rules marked HYPOTHESIS (under 3 pieces), SUPPORTED or RETIRED. Every mistake gets a row in
   `MISTAKES.md` and a guard: a test, a lint or a runbook line.
@@ -327,8 +373,9 @@ and raises a flag.
   one in the description and tags. It also shows the spelling people type: for a Birbal tale it completes "dadhi", not
   the "daadhi" our queue had, and offers the idiom's meaning (मुहावरे का अर्थ), which students search for. Both went
   into the builders' notes as a title test before that Short was built.
-- **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, tries to
-  turn one finding into a change, and publishes. Its brief is in `autonomy/`.
+- **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, checks that
+  the factories follow the growth agent's decisions (it runs no experiment of its own), and publishes. Its brief is in
+  `autonomy/`.
 
 ## 11. The publisher
 
@@ -351,14 +398,15 @@ the old commit as a parent without changing any file. Read the publisher's resul
 4. Read, then run `~/hermes-run/bin/vm_setup.sh` (it uses `sudo`): Chrome, noVNC, Node modules, Python environments,
    voice and alignment models.
 5. Edit `yt-automation/config.yaml`: your channel ID, time zone and slots.
-6. Sign in once with `~/hermes-run/bin/yt-login.sh` through an SSH tunnel; the script explains how.
+6. Set up the official API (section 9) and put `upload_method: api` on each channel. Only if you keep the robot: sign
+   in once with `~/hermes-run/bin/yt-login.sh` through an SSH tunnel; the script explains how.
 7. Rewrite `daily/DAILY-SPEC.md` and `daily/RUNBOOK.md` for your subject and style. Search the scripts for the channel
    names and replace them.
 8. Test: `python3 -m unittest discover -s ~/hermes-run/daily/tests`, then
    `python3 ~/hermes-run/bin/daily_supervisor.py --once --dry-run`.
 9. Start the render queue and one builder by hand. Watch one whole piece, and check the upload in Studio yourself.
 10. Only then add the cron line for the supervisor (every 10 minutes and at reboot); it adds the upload lines itself.
-11. Add the learning loop, then the foreman and the publisher.
+11. Add the learning loops (section 10), then the foreman and the publisher.
 
 ## 13. What it costs (18-25 December 2026)
 
@@ -426,7 +474,10 @@ the old commit as a parent without changing any file. Read the publisher's resul
   but it was close. A memory gate checked only when a build starts does not see a heavy job that begins a minute later:
   have the lower-priority job wait while the other one's voice script is running. It happened again the next day with a
   different script: two voice jobs, each loading its own model worker of about 3 GB. A written rule only covers the
-  scripts it names, so put the limit in the shared worker (a file lock taken before the model loads). We have not yet.
+  scripts it names, so put the limit in the shared worker. Since 28 December `kit/cb_worker.py` loads one model at a
+  time, under a file lock, and only when 5 GB of memory is available (after 45 minutes it loads anyway). It lets go of
+  the lock once loaded: one pipeline keeps its model while it waits for another voice job, so a lock held for the
+  worker's whole life would have deadlocked the two.
 - **The feed can stop offering a good Short.** One folk tale got 26 views with 81 % stayed to watch, shown about 21
   times in the feed, where its neighbours got 1,300-1,700. Studio showed no restriction or warning, and the cause is
   unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case.
@@ -445,7 +496,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
 - YouTube's channel verification. Phone verification turns on custom thumbnails; pinning comments and linking one Short
   to the next need "advanced features". Ours was refused after a video check (section 15); only a human may appeal, and
   until then the daily upload limit stays low.
-- A Google Cloud project and its approval, if uploads go through the official API (section 9).
+- A Google Cloud project for the official API (section 9): enabling the APIs, publishing the OAuth app and approving it
+  once per channel (and again if a token is refused).
 - Paying for Copilot; signing in `gh`; optional vidIQ and Instagram sign-ins.
 - Licence conditions that ask for an e-mail (for example a trademark notice).
 - Listening to the pieces, and policy choices: what not to cover, what may be public, what to spend.
@@ -457,7 +509,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | vidIQ out of credits | YouTube autocomplete (`suggestqueries.google.com`, `client=firefox`, `ds=yt`), view counts from search results (`yt-dlp`), your own analytics |
 | An urgent long piece needs an upload slot | A hold file that makes other uploads wait, with a release file and a time it lapses |
 | Video downloads refused | Page data and preview images; do not work around the block |
-| Daily upload limit | Queue for the next window, most important first (a retry script in its own tmux session); retitle in Studio instead of re-uploading |
+| Daily upload limit | Queue for the next window, most important first (a retry script in its own tmux session); retitle instead of re-uploading |
+| An API token is refused | The owner signs in again (`ytauto api-login`); `upload_method: browser` puts that channel back on the robot |
 | A feature is removed or a policy warning arrives | Retry nothing and do not work around it; stop optional re-uploads and automatic comments; tell the owner |
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |

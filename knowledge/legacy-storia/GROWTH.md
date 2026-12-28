@@ -17,8 +17,9 @@ The "wed" entry only stops a third upload on 23 Dec; the first review removes it
 
 ## Patterns builders must follow
 1. Hook spoken and on screen in the first 1.5 s; no intro card before it. Hero's name within 3 s.
-2. Hook type = episode number mod 3: 0 question, 1 surprising true fact, 2 a documented quote or citation line (none
-   documented: use a fact). Write "hook: question|fact|quote" in factory/runs/<id>/STATUS.md.
+2. Heroes, from 28 Dec (~/growth/DECISIONS.md experiment LS1; the question/fact/quote rotation is off): line 1 a how
+   or why question the viewer cannot answer yet, never a claim or quote; line 2 what happens next. Write
+   "hook: question" in factory/runs/<id>/STATUS.md.
 3. 45-59 s, no filler, a payoff reveal near the end, last line loops back to the hook.
 4. Hinglish word-timed captions, clear of the bottom 20% and right edge; Hindi voice.
 5. Title: "<Hero>: <true hook in Hinglish> | <award> #Shorts". Description lines 1-2: Hinglish first, then Hindi and
@@ -46,7 +47,8 @@ The "wed" entry only stops a third upload on 23 Dec; the first review removes it
 
 ## What is tested, and how it is judged
 - Slot: 12:00 against 19:00, after 10 undated Shorts in each. Views at the same age (48 h, 7 days).
-- Hook type: question, fact, quote. "Stayed to watch" first [11], then average percentage viewed.
+- Hook type: question, fact, quote. "Stayed to watch" first [11], then average percentage viewed. (Since 28 Dec
+  heroes use questions only: LS1 in ~/growth/DECISIONS.md, judged there.)
 - Anniversaries: do dated Shorts earn more views and search traffic at 7 days than undated ones?
 - Also tracked: likes, shares, comments and subscribers per 1,000 views.
 - Rough bars: stayed to watch 70%+ good, under 60% weak [9]; average viewed 80%+ good (OPINION). Compare our own

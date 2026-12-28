@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """studio_reschedule.py <job-id> "YYYY-MM-DD HH:MM" [--dry-run]
 
-Moves an UPLOADED video that is still Scheduled in YouTube Studio to a new publish time (config time zone, IST).
-Studio is changed first; only when Studio reads back the new date and time does the script update the job record
-(publish_at, the recorded upload intent, and a cleared verifier marker so the next `ytauto verify` run re-checks the
-job against the new slot). It uses the robot's signed-in profile and the same lock as the tick and the verifier.
+Moves an UPLOADED video that is still Scheduled to a new publish time (config time zone, IST). YouTube is changed first; only when it
+reads back the new date and time does the script update the job record (publish_at, the recorded upload intent, and a cleared verifier
+marker so the next `ytauto verify` run re-checks the job against the new slot). It takes the same lock as the tick and the verifier.
+With upload_method: api (config.yaml) it uses the YouTube Data API (videos.update, no browser): the video must read as Scheduled and not
+publish within the hour; --dry-run only reads. With upload_method: browser it uses YouTube Studio with the robot's signed-in profile, and
 --dry-run fills the date and time pickers, reads them back and closes WITHOUT saving anything.
---restore brings back a RETIRED upload (its job is cancelled and Studio shows Private): it is scheduled again at the
+--restore brings back a RETIRED upload (its job is cancelled and YouTube shows Private): it is scheduled again at the
 slot and its job becomes done (bin/sound_replace.py restore).
 
 Run it as:  cd ~/hermes-run/Hermes/yt-automation && xvfb-run -a .venv/bin/python ~/hermes-run/bin/studio_reschedule.py 20261219-8231bb "2026-12-20 14:00"
-Prints one JSON line. Exit 0 when Studio shows the new slot (and, without --dry-run, the job record is updated).
+Prints one JSON line. Exit 0 when YouTube shows the new slot (and, without --dry-run, the job record is updated).
 """
 import argparse
 import json
@@ -31,6 +32,11 @@ from ytauto.pipeline import (  # noqa: E402
     VERIFY_KEY, AlreadyRunning, lock_path, single_instance, upload_info, with_upload_info,
 )
 
+try:
+    from ytauto import youtube_api  # noqa: E402
+except ImportError:  # a ytauto without the API (ytauto.cli imports it, so a broken one fails above): Studio
+    youtube_api = None
+
 READ_MS = 20_000  # reading a field of the visibility card: 3 s was too short on a loaded machine (MISTAKES M77)
 
 ap = argparse.ArgumentParser()
@@ -40,7 +46,7 @@ ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--restore", action="store_true", help="schedule a retired (cancelled, Private) upload again")
 a = ap.parse_args()
 
-cfg = load_config(YT / "config.yaml")
+cfg = load_config(os.environ.get("YTAUTO_CONFIG") or YT / "config.yaml")
 p = _pipeline(cfg)
 job = p.store.get(a.job)
 tz = cfg.tz
@@ -77,6 +83,36 @@ try:
     lock.__enter__()
 except AlreadyRunning:
     sys.exit("the robot (tick or verifier) is running: try again in a minute")
+
+
+def finish(where):
+    """record the new slot in the job (only when YouTube reads it back), print the answer and exit"""
+    if out["ok"] and not a.dry_run:
+        current = p.store.get(job.id)
+        hints = with_upload_info(current, schedule_at=to_iso(when), **({"visibility": "public"} if a.restore else {}))
+        hints.pop(VERIFY_KEY, None)
+        fields = {"publish_at": when, "hints": hints}
+        if a.restore:
+            fields["status"] = "done"
+        p.store.update(current.id, log=(f"restored {where}: scheduled again for {p.fmt(when)}" if a.restore else
+                                        f"rescheduled {where} to {p.fmt(when)} (was {out['was']} IST)"), **fields)
+        out["job_updated"] = True
+    lock.__exit__(None, None, None)
+    print(json.dumps(out))
+    sys.exit(0 if out["ok"] else 1)
+
+
+if youtube_api and youtube_api.method(cfg) == "api":  # upload_method: api: videos.update instead of Studio
+    out["via"] = "api"
+    try:
+        moved = youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg)).move_schedule(
+            uploader.video_id(job.video_url), when, expect="Private" if a.restore else "Scheduled",
+            altered_content=bool(job.hints.get("altered_content")), dry_run=a.dry_run)
+    except (uploader.UploadError, uploader.NeedsLogin, uploader.WrongChannel) as exc:
+        die(str(exc))
+    out.update(moved)
+    out["ok"] = a.dry_run or (moved.get("state_after") == "Scheduled" and moved.get("publish_at") == out["want"])
+    finish("through the API")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
@@ -180,17 +216,4 @@ with sync_playwright() as pw:
     finally:
         ctx.close()
 
-if out["ok"] and not a.dry_run:
-    job = p.store.get(job.id)
-    hints = with_upload_info(job, schedule_at=to_iso(when), **({"visibility": "public"} if a.restore else {}))
-    hints.pop(VERIFY_KEY, None)
-    fields = {"publish_at": when, "hints": hints}
-    if a.restore:
-        fields["status"] = "done"
-    p.store.update(job.id, log=(f"restored in Studio: scheduled again for {p.fmt(when)}" if a.restore else
-                                f"rescheduled in Studio to {p.fmt(when)} (was {out['was']} IST): owner wants two videos and two Shorts per day"), **fields)
-    out["job_updated"] = True
-
-lock.__exit__(None, None, None)
-print(json.dumps(out))
-sys.exit(0 if out["ok"] else 1)
+finish("in Studio")

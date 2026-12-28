@@ -7,7 +7,7 @@ code. Start with [BUILD.md](BUILD.md) if you want to build something like this y
 
 | Folder or file | What it holds |
 |---|---|
-| `BUILD.md` | Architecture, setup steps, safety gates, costs, what worked and what failed |
+| `BUILD.md` | Architecture, setup steps, safety gates, the official-API uploads, the growth agent, costs, what worked and what failed |
 | `autonomy/` | The "foreman" that runs the whole operation in 6-hour shifts (brief and launch scripts) and the publisher that fills this folder |
 | `tool-man/` | Analytics of the Tool Man channel: impressions, click-through, views, retention, lessons |
 | `legacy-storia/` | Learnings, growth plan, anniversary calendar, daily review instructions and results, public view counts, music and voice licences |
@@ -24,10 +24,12 @@ code. Start with [BUILD.md](BUILD.md) if you want to build something like this y
 |---|---|
 | `factory/` | Tool Man daily factory: supervisor, builder launcher, render queue, quality gates, upload wrappers, analytics and review tools, runbook, playbook, mistakes register, tests |
 | `Motion_as_kit/` | The animation engine: every frame drawn by code, plus voice, sound, music and render scripts and the published episodes |
-| `yt-automation/` | `ytauto`, the upload robot: queue, scheduling in YouTube Studio, read-back verifier |
+| `yt-automation/` | `ytauto`, the uploader: queue, the official YouTube Data API module, the Studio robot kept as a fallback, read-back verifier |
 | `legacystoria/` | A part of the Legacy Storia kit: performed voice, music mix, captions, scene rendering, series guides and the voice lab. Its supervisor, builder launcher and uploader are not in this repository; BUILD.md describes their rules |
 | `tech-daily/` | An earlier laptop version of the daily pipeline, kept for history |
 | `docs/` | Images and notes for the main README |
 
-Numbers in these files come from the factories' logs and from YouTube Studio. The channels are small and young, so read
+The growth agent's code (`~/growth/` on the machine) is not in this repository yet; BUILD.md section 10 describes it.
+
+Numbers in these files come from the factories' logs, from YouTube Studio and from YouTube's APIs. The channels are small and young, so read
 every rule as early evidence, not as a law.

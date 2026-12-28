@@ -1397,5 +1397,64 @@ class RealDriverLifecycleTests(unittest.TestCase):
         self.assertEqual(events, ["lock", "browser launched", "playwright stopped", "unlock"])
 
 
+class ApiDriverTests(unittest.TestCase):
+    """upload_method: api: the same flow over videos.list and videos.update (a fake of ytauto's Api)"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        with mock.patch.dict(os.environ, {"DAILY_HOME": self.tmp.name}):
+            self.T = load_tool()
+        self.calls, self.state, self.stale = [], "Scheduled", 0
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_flow(self, dry, signed_out=False):
+        test = self
+
+        class NeedsLogin(RuntimeError):
+            pass
+
+        class Api:
+            def read_back(self, vid):
+                test.calls.append("read")
+                if signed_out:
+                    raise NeedsLogin("run `ytauto api-login`")
+                state = "Scheduled" if test.stale else test.state
+                test.stale = max(0, test.stale - 1)
+                slot = (NOW + timedelta(hours=48)).astimezone(IST).strftime("%Y-%m-%d %H:%M")
+                return {"found": True, "state": state, "publish_at": slot if state == "Scheduled" else None}
+
+            def read_back_when(self, vid, ready):
+                info = self.read_back(vid)
+                while not ready(info):
+                    info = self.read_back(vid)
+                return info
+
+            def set_visibility(self, vid, visibility, altered_content=True):
+                test.calls.append((visibility, altered_content))
+                test.state, test.stale = visibility.capitalize(), 1  # videos.list is a moment behind
+
+        out = self.T.new_result(OLD, "dry-run" if dry else "real")
+        driver = self.T.ApiDriver(api=Api())
+        code, _ = self.T.execute(driver, types.SimpleNamespace(dry_run=dry), OLD, lambda: NOW, out)
+        return code, out
+
+    def test_a_dry_run_only_reads(self):
+        code, out = self.run_flow(dry=True)
+        self.assertEqual((code, out["ok"], out["before"]["state"], self.calls), (0, True, "Scheduled", ["read", "read"]))
+        self.assertIn("nothing sent", out["note"])
+
+    def test_a_real_run_sets_private_once_with_the_disclosure_and_reads_it_back(self):
+        code, out = self.run_flow(dry=False)
+        self.assertEqual((code, out["after"]["state"]), (0, "Private"), out)
+        self.assertEqual(self.calls, ["read", ("private", True), "read", "read"])  # the second read after the save catches up
+
+    def test_a_refused_token_is_exit_4(self):
+        code, out = self.run_flow(dry=False, signed_out=True)
+        self.assertEqual(code, 4)
+        self.assertIn("ytauto api-login", out["note"])
+
+
 if __name__ == "__main__":
     unittest.main()

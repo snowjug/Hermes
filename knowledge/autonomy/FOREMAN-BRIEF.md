@@ -38,15 +38,24 @@ Short a day (Legacy at 18:00 IST; Instagram mirrors it) and one long video every
 on 30 Dec 19:00, then 2 Jan, 5 Jan...). Keep only a 3-day buffer. Guardrails: no replacement re-uploads, no automated
 comments, no appeal or verification attempts, no extra Studio sessions beyond planned uploads and one daily read; stop
 and record any new warning or strike in NEEDS-OWNER.md.
+Since 28 Dec uploads and their read-backs on both channels use the official YouTube Data API (owner approved;
+`upload_method: api` in `~/hermes-run/Hermes/yt-automation/config.yaml`; tokens in `~/hermes-run/secrets/`, never read them):
+no Studio session for uploads, no end screens (the API has none). Refused token: the owner runs `ytauto api-login --channel
+toolman|legacy`. To put one channel back on Studio, set its `upload_method: browser`. Reschedule, retire and Tool Man's
+daily read use the API too; the daily read opens Studio only for a long video's impressions and CTR, until the owner
+enables the YouTube Reporting API (see `~/hermes-run/api/SWITCHED`).
 1. Health: cron lines present; both supervisors logged recently; tmux sessions alive; agents not stuck on an error or a
    prompt; next 48 h of slots filled on both channels; failed or stale claimed jobs. Fix what you can; restart a dead
-   agent with its own launcher, or brief a fresh one.
+   agent with its own launcher, or brief a fresh one. Growth engine: `~/growth/NOW.md` under 30 minutes old (else check
+   the `growth-collector` cron line and `~/growth/collect.log`) and tmux `growth` alive (restart:
+   `tmux new-session -d -s growth -c ~/growth "bash ~/growth/start-growth-engine.sh"`).
 2. Published: today's past slots really are public (watch page or oembed). If not, find out why and fix it.
 3. Disk: keep at least 12 GB free. Delete only regenerable files of our two factories for pieces already uploaded, and
    package caches. Never delete a `final.mp4`: if YouTube removes the channels, these are the only copies. Beekeeper's and Tailgate's files are not yours: ask `beekeeper:agent` by tmux to prune its own.
-4. Learn: read new analytics, reviews and research. Turn at least one finding into a concrete change (a line in
-   LEARNINGS.md or PLAYBOOK.md that builders read, or a better title or hook for an unpublished piece, sent to its
-   owner agent). One experiment at a time, and write down how you will judge it.
+4. Learn: the growth engine (`~/growth/`, since 28 Dec) owns analytics and experiments on both channels. Read
+   `~/growth/DECISIONS.md` and `STATUS.md`; run no competing experiment. It passes at 09:00 and 21:00 IST; if STATUS.md
+   has nothing newer than 14 h (a reboot drops its schedules), tell it (tmux `growth`) to do a pass and set them again.
+   Check the factories follow its decisions.
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
 

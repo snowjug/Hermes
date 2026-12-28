@@ -16,12 +16,15 @@ api:
   login_port: 8765                    # api-login waits here; approve through `ssh -L 8765:localhost:8765 <vm>`
   channels:                           # add upload_method: api to one channel to switch only that one
     toolman:
+      upload_method: api              # switched 28 Dec after a private test upload, read back and deleted
       channel_id: UCh_KvZVzNiyRjwrlBFp-PEA
-      category_id: "28"               # Science & Technology
+      category_id: "22"               # People & Blogs, as the channel's Studio uploads
       policy_hold: ~/hermes-run/daily/POLICY-HOLD
+      create_playlists: false         # the growth engine keeps the playlists (~/growth/DECISIONS.md T5)
     legacy:                           # Legacy Storia Shorts and the Ramayan series
+      upload_method: api              # switched 28 Dec after a private test with thumbnail, captions and playlist
       channel_id: UCyzb39Rocm-lAsRtm55f62A
-      category_id: "24"               # Entertainment
+      category_id: "27"               # Education, as the channel's Studio uploads
       policy_hold: ~/legacystoria-run/factory/POLICY-HOLD
 
 publish:

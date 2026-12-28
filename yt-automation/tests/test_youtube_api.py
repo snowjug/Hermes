@@ -1,5 +1,6 @@
 """The YouTube Data API path, against a fake service (no network, no Google account)."""
 
+import copy
 import json
 import stat
 from datetime import datetime, timedelta, timezone
@@ -81,6 +82,8 @@ class FakeYouTube:
         self.calls = []
         self.upload_errors = []
         self.session_uri = "https://upload/session"
+        self.keeps_schedule = False  # videos.update answers with the old publishAt still there
+        self.lag, self.stale = 0, {}  # videos.list shows the old item this many times after an update (seen live)
 
     def add(self, vid, title, privacyStatus="private", publishAt=None, duration="PT50S", **status):
         item = {"id": vid, "snippet": {"title": title, "tags": ["a", "b"], "categoryId": "28",
@@ -121,16 +124,22 @@ class FakeYouTube:
 
             def list(self, **kw):
                 return fake.call("videos.list", kw, lambda: {"items": [
-                    fake.items[i] for i in kw["id"].split(",") if i in fake.items]})
+                    fake.stale[i].pop() if fake.stale.get(i) else fake.items[i]
+                    for i in kw["id"].split(",") if i in fake.items]})
 
             def update(self, **kw):
                 def run():
                     item = fake.items.get(kw["body"]["id"])
+                    old = item["status"].get("publishAt") if item else None
+                    if item and fake.lag:
+                        fake.stale[kw["body"]["id"]] = [copy.deepcopy(item) for _ in range(fake.lag)]
                     if item and "status" in kw["body"]:
                         status = {k: v for k, v in kw["body"]["status"].items() if k != "containsSyntheticMedia"}
                         item["status"] = {"uploadStatus": "processed", **status}
                     if item and "snippet" in kw["body"]:
                         item["snippet"] = {**item["snippet"], **kw["body"]["snippet"]}
+                    if fake.keeps_schedule:
+                        return {**kw["body"], "status": {**kw["body"]["status"], "publishAt": old}}
                     return {**kw["body"]}
                 return fake.call("videos.update", kw, run)
         return R()
@@ -307,6 +316,49 @@ def test_changes_keep_the_disclosure_and_the_rest(tmp_path):
     assert details["snippet"] == {"title": "New", "description": "d", "tags": ["b", "c d"], "categoryId": "28"}
 
 
+def test_retiring_fails_unless_the_schedule_is_really_cleared(tmp_path):
+    cfg, fake = make_cfg(tmp_path), FakeYouTube()
+    fake.add("VID00000001", "A title", publishAt="2026-12-30T16:30:00Z")
+    fake.keeps_schedule = True
+    with pytest.raises(uploader.UploadError, match="with its schedule"):
+        api(cfg, fake).set_visibility("VID00000001", "private")
+
+
+def test_move_schedule_checks_first_and_a_dry_run_only_reads(tmp_path):
+    cfg, fake = make_cfg(tmp_path), FakeYouTube()
+    fake.add("VID00000001", "A title", publishAt="2026-12-30T16:30:00Z")  # 22:00 IST
+    fake.add("VID00000002", "Soon", publishAt="2026-12-28T05:00:00Z")  # 10:30 IST, NOW is 10:00
+    fake.add("VID00000003", "Retired")
+
+    dry = api(cfg, fake).move_schedule("VID00000001", SLOT, dry_run=True)
+    assert dry == {"state_before": "Scheduled", "publish_at_before": "2026-12-30 22:00"}
+    assert "videos.update" not in fake.names()
+
+    fake.lag = 2  # videos.list catches up a moment after the update
+    moved = api(cfg, fake).move_schedule("VID00000001", SLOT)
+    assert (moved["state_after"], moved["publish_at"]) == ("Scheduled", "2026-12-31 22:00")
+    fake.lag = 0
+    for vid, expect, why in [("VID00000002", "Scheduled", "less than 60 minutes"), ("VID00000003", "Scheduled", "Private"),
+                             ("VID00000001", "Private", "Scheduled"), ("NOPE0000001", "Scheduled", "no video")]:
+        with pytest.raises(uploader.UploadError, match=why):
+            api(cfg, fake).move_schedule(vid, SLOT, expect=expect)
+    assert fake.names().count("videos.update") == 1
+    api(cfg, fake).move_schedule("VID00000003", SLOT, expect="Private")  # a retired upload is scheduled again
+    assert fake.items["VID00000003"]["status"]["publishAt"] == "2026-12-31T16:30:00Z"
+
+
+def test_kept_playlists_are_added_to_but_never_created(tmp_path):
+    cfg, fake = make_cfg(tmp_path), FakeYouTube()
+    cfg.raw["api"]["channels"]["toolman"]["create_playlists"] = False
+    fake.add("VID00000001", "A title")
+    fake.lists["Kept"] = ("PL0", set())
+    client = api(cfg, fake)
+    assert client.add_to_playlist("VID00000001", "Kept") == "added"
+    with pytest.raises(uploader.UploadError, match="not created"):
+        client.add_to_playlist("VID00000001", "A sixth one")
+    assert "playlists.insert" not in fake.names()
+
+
 class Flow:
     def __init__(self, scopes):
         self.granted_scopes = scopes
@@ -422,7 +474,11 @@ def test_cli_changes_go_through_the_api(tmp_path, monkeypatch):
     p.store.update(job.id, status="done", video_url="https://youtu.be/VID00000001")
     fake.add("VID00000001", "Old title", publishAt="2026-12-31T16:30:00Z")
     (job.work_dir / "thumbnail.jpg").write_bytes(b"jpg")
-    for command in (["publish", job.id], ["update-details", job.id], ["set-thumbnail", job.id],
+    for command in (["publish", job.id], ["update-details", job.id]):
+        assert cli.main(["--config", str(tmp_path / "config.yaml"), *command]) == 0, command
+    assert fake.items["VID00000001"]["snippet"]["title"] == "Old title"  # public: retitled there, maybe
+    assert fake.items["VID00000001"]["snippet"]["description"] == "Line one"
+    for command in (["update-details", job.id, "--set-title"], ["set-thumbnail", job.id],
                     ["api-check", "https://youtu.be/VID00000001"]):
         assert cli.main(["--config", str(tmp_path / "config.yaml"), *command]) == 0, command
     item = fake.items["VID00000001"]

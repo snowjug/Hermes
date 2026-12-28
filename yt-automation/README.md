@@ -89,7 +89,7 @@ visibility: public
 | `ytauto upload job_id --resume-draft` | Finishes the job's existing Studio draft (Edit draft, Review and publish) instead of uploading the file again |
 | `ytauto verify [--job job_id] [--dry-run] [--all]` | Checks in Studio that uploaded videos are as intended and finishes a Draft (see Verify uploads) |
 | `ytauto publish job_id` | Makes an uploaded video public now |
-| `ytauto update-details job_id` | Pushes an edited `metadata.json` title and description to an uploaded video |
+| `ytauto update-details job_id` | Pushes an edited `metadata.json` title and description to an uploaded video (API mode: a public video keeps its title unless `--set-title`, as it may have been retitled on YouTube) |
 | `ytauto set-thumbnail job_id [--image file]` | Uploads a custom thumbnail to an uploaded video |
 
 Custom thumbnails need a phone-verified channel (done on 2026-09-27). If verification ever lapses, uploads still succeed, YouTube picks a frame, and the job history records a warning.
@@ -189,7 +189,7 @@ Set up once:
 
 An API upload is `videos.insert` (resumable): private with `publishAt`, the altered-content and audience answers, no paid promotion, the channel's `category_id`; then the thumbnail, the captions (`ytauto add --captions captions.en.srt`) and the playlist (`playlist` in the metadata). `ytauto verify` and `bin/studio_schedule.py` read back with `videos.list`; it never returns the altered-content flag, so the upload's own response is checked for it. `ytauto api-check VIDEO_URL` shows a read-back.
 
-The API has no end screens, and the factory's reschedule, retire, statistics and comment tools still use Studio.
+The API has no end screens, and the comment and Related video chores still use Studio. With `upload_method: api` the factory's reschedule and retire tools use `videos.update` (`move_schedule`; `videos.list` lags a few seconds behind an update, so the read-back waits for it). Its daily statistics come from `ytauto/youtube_stats.py`: views, then retention, traffic sources and search terms from the **YouTube Analytics API** (about 3 days late), and thumbnail impressions and CTR from the **YouTube Reporting API**'s reach reports once that API is enabled in the Cloud project (until then from Studio's Reach tab). `create_playlists: false` on a channel adds uploads only to playlists it already has.
 
 ## Fix a broken upload step
 

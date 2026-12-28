@@ -314,8 +314,14 @@ def cmd_update_details(cfg: Config, args) -> int:
     try:
         with single_instance(lock_path(cfg)):
             if p.uses_api:
-                youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg)).update_details(
-                    uploader.video_id(job.video_url), title=meta["title"], description=meta["description"])
+                api = youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg))
+                vid, title = uploader.video_id(job.video_url), meta["title"]
+                live = api.read_back(vid)
+                if live.get("state") == "Public" and live.get("title") != title.strip() and not args.set_title:
+                    print(f"public video: kept its title {live.get('title')!r} (it may have been retitled on YouTube; "
+                          f"--set-title sets {title!r})")
+                    title = None
+                api.update_details(vid, title=title, description=meta["description"])
             else:
                 uploader.set_details(job.video_url, meta["title"], meta["description"], cfg=cfg.uploader,
                                      profile_dir=cfg.path("browser_profile"), tz=cfg.tz, shots_dir=job.work_dir)
@@ -554,6 +560,9 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         c = sub.add_parser(name, help=help_)
         c.add_argument("job")
+        if name == "update-details":
+            c.add_argument("--set-title", action="store_true",
+                           help="also on a public video (by default it keeps its title: it may have been retitled there)")
         c.set_defaults(fn=fn)
 
     r = sub.add_parser("reschedule", help="change a job's publish time")

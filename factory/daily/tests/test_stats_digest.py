@@ -495,5 +495,84 @@ class DigestTests(unittest.TestCase):
             self.fail("the child of the wrapper is still running")
 
 
+FAKE_API = '''
+import json, os, sys
+args = sys.argv[sys.argv.index("--") + 1:]
+open(os.environ["FAKE_API_LOG"], "a").write(json.dumps(args) + "\\n")
+known = json.loads(os.environ["FAKE_API"])
+if known.get("error"):
+    print(json.dumps({"error": known["error"]}))
+    sys.exit(4)
+pieces = {}
+for a in args:
+    vid, start, end, kind = a.rsplit(":", 3)
+    pieces[f"{vid}:{start}:{end}"] = {"video": vid, "error": None, "analytics": None, **known["videos"].get(vid, {"views": 7, "duration": "0:30"})}
+print(json.dumps({"through": "2026-12-20", "reach": known["reach"], "pieces": pieces}))
+'''
+
+ANALYTICS = {"avd": "0:17", "sources": [["Shorts feed", 61.7], ["YouTube search", 32.5]], "search_share": 32.5, "search_total": 32.5, "search_terms": [["deskdive", 41.0]],
+             "stayed_to_watch": 50.3, "avg_pct_viewed": 51.0}
+
+
+class ApiModeTests(DigestTests.__base__):
+    """upload_method: api: the numbers come from the YouTube APIs (a fake api_stats), Studio only for a long video while there are no reach reports"""
+    setUp, tearDown, job, topics, digest, store, report, calls, world = (DigestTests.setUp, DigestTests.tearDown, DigestTests.job, DigestTests.topics, DigestTests.digest,
+                                                                         DigestTests.store, DigestTests.report, DigestTests.calls, DigestTests.world)
+
+    def api_world(self, reach_working=False, **videos):
+        self.world()
+        (self.yt / "config.yaml").write_text("api:\n  channels:\n    toolman:\n      upload_method: api\n")
+        (self.home / "fake_api.py").write_text(FAKE_API)
+        self.fake_api(reach_working, **videos)
+
+    def fake_api(self, reach_working=False, **videos):
+        known = {"reach": {"working": reach_working, "note": "" if reach_working else "the YouTube Reporting API is not enabled"},
+                 "videos": {"WF1TVUDHgpE": {"views": 1329, "duration": "1:35", "analytics": ANALYTICS, **({"impressions": 9100, "ctr": 4.4} if reach_working else {})},
+                            "EUnqUbk78wI": {"views": 522, "duration": "0:32"}, **videos}}
+        self.env.update(DIGEST_API_CMD=f"{sys.executable} {self.home / 'fake_api.py'}", FAKE_API_LOG=str(self.home / "api.log"), FAKE_API=json.dumps(known))
+
+    def test_shorts_never_open_studio_and_their_late_numbers_are_filled_in_later(self):
+        self.api_world()
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(self.calls()), ["AAAAAAAAAAA", "WF1TVUDHgpE"])  # Studio for the long videos' impressions only
+        video, short = self.store()["WF1TVUDHgpE"], self.store()["EUnqUbk78wI"]
+        self.assertEqual((video["impressions"], video["ctr"], video["views"], video["via"]), (8900, 4.9, 1300, "api"))  # the Studio page's numbers
+        self.assertNotIn("pending", video)
+        self.assertEqual((short["views"], short["sources"], short["pending"]["need"]), (522, None, ["analytics"]))
+        self.assertEqual((short["pending"]["start"], short["pending"]["end"]), ("2026-12-19", "2026-12-20"))  # published in Pacific time .. the day before the reading
+        row = next(l for l in self.report().splitlines() if "| DeskDive Short |" in l)
+        self.assertIn("| - | - | 522 | … | … | … |", row)  # no impressions for a Short; sources still to come
+        sys.path.insert(0, str(BIN))
+        import retro
+        self.assertNotIn("EUnqUbk78wI:d1", [f"{p['video_id']}:d1" for p in retro.readings([short, video])])
+
+        self.fake_api(EUnqUbk78wI={"views": 600, "duration": "0:32", "analytics": ANALYTICS})
+        self.log.write_text("")
+        r = self.digest("--json", "--now", (NOW + timedelta(days=1)).isoformat())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.calls(), ["DDDDDDDDDDD"])  # only the newly due long video; filling the Short needs no Studio
+        short = self.store()["EUnqUbk78wI"]
+        self.assertEqual((short["views"], short["stayed_to_watch"], short["search_share"]), (522, 50.3, 32.5))  # the views of the reading are kept
+        self.assertNotIn("pending", short)
+        self.assertIn("| 50.3% | 51.0% |", self.report())
+
+    def test_with_reach_reports_a_long_video_needs_no_studio(self):
+        self.api_world(reach_working=True, AAAAAAAAAAA={"views": 44, "duration": "1:00"})
+        r = self.digest("--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.calls(), [])
+        video, waiting = self.store()["WF1TVUDHgpE"], self.store()["AAAAAAAAAAA"]
+        self.assertEqual((video["impressions"], video["ctr"], video["views"]), (9100, 4.4, 1329))
+        self.assertEqual(waiting["pending"]["need"], ["analytics", "reach"])
+
+    def test_a_refused_api_sign_in_is_exit_4_and_nothing_is_recorded(self):
+        self.api_world()
+        r = self.digest("--json", FAKE_API=json.dumps({"error": "NeedsLogin: run `ytauto api-login`"}))
+        self.assertEqual(r.returncode, 4, r.stderr)
+        self.assertEqual(self.store(), {})
+        self.assertEqual(self.calls(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

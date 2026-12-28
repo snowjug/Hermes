@@ -11,6 +11,8 @@ Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
 
 ## 1. Before Studio
 - Once, after 23 Dec: if slots.json "days" has "wed", set "days" to {} (it only protected 23 Dec).
+- Read ~/growth/DECISIONS.md first (growth engine: its hook, title and time rules win; never change GROWTH.md or
+  RUNBOOK.md against them).
 - Read GROWTH.md, LEARNINGS.md, STATS.md, schedule.json, reviews/history.csv and reviews/pinned.json (create the last
   two if missing). "Public" = has a url and its slot time has passed.
 - Fresh public views: python3 -c "import sys;sys.path.insert(0,'factory');import supervisor as s;print(s.views('<ID>'))"

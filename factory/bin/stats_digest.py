@@ -17,11 +17,16 @@ builder chooses with numbers. Read-only on YouTube: the only thing that touches 
      impressions" and "watch time from impressions (hours)": they are read as engaged_views and watch_hours.
 Lane and format: the claim of the run that made the piece (daily/topics.jsonl) and the episode's publish/format.json; pieces made before the daily factory (the first batch) are lane "batch".
 
+API MODE (Tool Man's upload_method is api in ytauto/config.yaml, since 28 Dec): the numbers come from the YouTube APIs through bin/api_stats.py instead. Views are read at the reading; retention,
+traffic sources and search terms (Analytics API) are about 3 days late, so the record keeps "pending" until a later run fills them in (given up after PENDING_MAX_D days). "Stayed to watch" is the
+Shorts feed's engagedViews/views. Studio is opened only for long videos, for impressions and CTR, and only while the YouTube Reporting API's reach reports are not available (a Short needs no Studio).
+
 The supervisor calls it once a day at 14:30 IST when no run is uploading (RUNBOOK section 3 tells the topic stage to read ANALYTICS.md). By hand:  python3 ~/hermes-run/bin/stats_digest.py
 Exit: 0 fine (also when nothing was due), 2 every reading failed, 3 the robot was busy (try again later; when it got busy only after some pieces were read, those are kept: status "partial"),
-4 YouTube is signed out (the owner signs in; nothing was changed).
+4 YouTube is signed out, or the API sign-in refused (the owner signs in; nothing was changed).
 --json prints one summary line (the supervisor reads it).  --dry-run lists what would be read and changes nothing.  --ids reads exactly these video ids (any age).
-Environment: DAILY_HOME (default ~/hermes-run); DIGEST_STATS_CMD replaces the studio_stats command (the tests use a fake); DIGEST_BUSY_WAIT_S (default 90): how long to wait for the robot.
+Environment: DAILY_HOME (default ~/hermes-run); DIGEST_STATS_CMD replaces the studio_stats command and DIGEST_API_CMD the api_stats one (the tests use fakes); DIGEST_BUSY_WAIT_S (default 90):
+how long to wait for the robot.
 """
 from __future__ import annotations
 
@@ -38,7 +43,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -55,8 +60,12 @@ KEEP_DAYS = 30
 D7_MIN_H = float(os.environ.get("DIGEST_D7_MIN_H", 168))  # the second reading (d7) of a piece: from 7 days after it went public ...
 D7_MAX_H = float(os.environ.get("DIGEST_D7_MAX_H", 288))  # ... until 12 days (a skipped day or two loses nothing; the record says the real age)
 PER_CALL = 1  # videos per studio_stats call: one fresh browser each, so that no page can still show the previous video (see stale_page)
+PACIFIC = ZoneInfo("America/Los_Angeles")  # the days the YouTube APIs count in
+PENDING_MAX_D = 10  # API mode: days after a reading's window before the numbers it still waits for are given up
+ANALYTICS_FIELDS = ("avd", "sources", "search_share", "search_total", "search_terms", "stayed_to_watch", "avg_pct_viewed")  # from the Analytics API
+STUDIO_FIELDS = ("impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "duration", "search_share", "search_total", "sources", "search_terms")  # a Reach tab's
 READING_FIELDS = ("title", "measured_utc", "age_h", "ok", "impressions", "ctr", "views", "unique_viewers", "avd", "engaged_views", "watch_hours", "search_share", "search_total",
-                  "sources", "search_terms", "stayed_to_watch", "avg_pct_viewed", "title_differs", "error", "raw")  # what one reading holds: the d7 part of a record has exactly these
+                  "sources", "search_terms", "stayed_to_watch", "avg_pct_viewed", "title_differs", "error", "raw", "via", "pending")  # what one reading holds: the d7 part of a record has exactly these
 LANES = ("breaking", "trend", "evergreen", "batch")
 
 LESSON = ("**What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK "
@@ -385,6 +394,143 @@ def read_studio(ids, budget_s):
     return "ok", results, ""
 
 
+# ---- reading the APIs (upload_method: api) ------------------------------------------------------------------------------------------
+def api_mode():
+    """Tool Man's upload_method (config.yaml, read by ytauto/upload_switch.py) is api"""
+    try:
+        sys.path.append(str(Path.home() / "hermes-run/Hermes/yt-automation"))
+        from ytauto import upload_switch
+        return upload_switch.read(YT / "config.yaml", "toolman") == "api"
+    except Exception:  # noqa: BLE001 - no ytauto or no readable config: the Studio way, as before
+        return False
+
+
+def api_command():
+    custom = os.environ.get("DIGEST_API_CMD")
+    if custom:
+        return shlex.split(custom)
+    return ["nice", "-n", "10", str(YT / ".venv/bin/python"), str(BIN / "api_stats.py")]
+
+
+def read_api(requests, budget_s):
+    """bin/api_stats.py for [{"video", "start", "end", "short"}] -> (answer, "") or (None, why)"""
+    args = [f"{r['video']}:{r['start']}:{r['end']}:{'short' if r['short'] else 'video'}" for r in requests]
+    rc, out, err, timed_out = run_group(api_command() + ["--"] + args, timeout=max(60, budget_s))  # "--": an id may start with '-'
+    for line in reversed(out.strip().splitlines()):
+        try:
+            data = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(data, dict):
+            return (None, str(data["error"])) if data.get("error") else (data, "")
+    return None, "timeout" if timed_out else f"api_stats: no output (rc {rc}) {err.strip()[-160:]}"
+
+
+def window(job, now):
+    """the Pacific days a reading taken now covers: publication to the day before the reading, the same span as Studio's "since published" at that moment"""
+    start = job["pub"].astimezone(PACIFIC).date()
+    end = max(start, now.astimezone(PACIFIC).date() - timedelta(days=1))
+    return start.isoformat(), end.isoformat()
+
+
+def pending_reads(store, ids=None):
+    """the stored readings that still wait for API numbers"""
+    out = []
+    for vid, r in store["pieces"].items():
+        for slot, rd in (("d1", r), ("d7", r.get("d7") or {})):
+            if rd.get("pending") and (ids is None or vid in ids):
+                out.append({"vid": vid, "slot": slot, "start": rd["pending"]["start"], "end": rd["pending"]["end"], "short": r.get("kind") == "short"})
+    return out
+
+
+def api_record(job, data, studio_rec, reach_working, win, ctx, now, known=None):
+    """a reading from api_stats' `data`; a long video is completed from its Studio Reach page (`studio_rec`) while there are no reach reports. What is not there yet is listed in "pending\""""
+    studio = make_record(job, studio_rec, ctx, now, known) if studio_rec is not None else None
+    title = data.get("title") or job.get("title") or ""  # YouTube's own: a video retitled after the upload keeps its new name
+    d = describe({**job, "title": title}, ctx)
+    out = {"video_id": job["vid"], "job": job["job"], "kind": d["kind"], "name": d["name"], "title": title, "episode": d["episode"], "run": d["run"], "lane": d["lane"], "format": d["format"],
+           "published_utc": job["pub"].isoformat(timespec="seconds"), "measured_utc": now.isoformat(timespec="seconds"), "age_h": job["age_h"], "via": "api"}
+    out.update({k: None for k in STUDIO_FIELDS + ("stayed_to_watch", "avg_pct_viewed")})
+    out["views"], out["duration"] = data.get("views"), data.get("duration")
+    analytics = data.get("analytics")
+    out.update({k: (analytics or {}).get(k) for k in ANALYTICS_FIELDS})
+    if d["kind"] != "short":
+        out["impressions"], out["ctr"] = data.get("impressions"), data.get("ctr")
+        if studio and studio["ok"]:
+            out.update({k: studio[k] for k in STUDIO_FIELDS if studio.get(k) is not None})
+    out["ok"] = out["views"] is not None and (studio is None or studio["ok"])
+    if not out["ok"]:
+        out["error"] = f"Studio's Reach tab: {studio.get('error')}" if studio and not studio["ok"] else (data.get("error") or "the API gave no views")
+        return out
+    need = [] if analytics or (studio and studio["ok"]) else ["analytics"]
+    if d["kind"] != "short" and reach_working and out["impressions"] is None:
+        need.append("reach")
+    if need:
+        out["pending"] = {"start": win[0], "end": win[1], "need": need}
+    return out
+
+
+def fill_pending(rd, data, now):
+    """put a later run's numbers into a stored reading that waited for them"""
+    pending = rd["pending"]
+    need = set(pending.get("need") or [])
+    if data.get("analytics") is not None:
+        rd.update({k: data["analytics"].get(k) for k in ANALYTICS_FIELDS if rd.get(k) in (None, [])})
+        need.discard("analytics")
+    if data.get("impressions") is not None:
+        rd.update(impressions=data["impressions"], ctr=data.get("ctr"))
+        need.discard("reach")
+    if not need or (now.date() - date.fromisoformat(pending["end"])).days > PENDING_MAX_D:
+        del rd["pending"]
+    else:
+        pending["need"] = sorted(need)
+
+
+def api_run(store, due, waiting, ctx, known, now, keep, budget_s):
+    """API mode for the due pieces and the waiting readings -> (status, note): "ok" | "failed" | "needs_login" | "busy" (Studio's lock: the long videos not read stay due)"""
+    started = time.time()
+    kinds = {j["vid"]: describe(j, ctx)["kind"] for j in due}
+    requests = []
+    for j in due:
+        start, end = window(j, now)
+        requests.append({"video": j["vid"], "start": start, "end": end, "short": kinds[j["vid"]] == "short"})
+    requests += [{"video": w["vid"], "start": w["start"], "end": w["end"], "short": w["short"]} for w in waiting]
+    data, error = read_api(requests, min(budget_s, 300))
+    if data is None:
+        return ("needs_login" if error.startswith("NeedsLogin") else "failed"), error
+
+    def answer(r):
+        return (data.get("pieces") or {}).get(f"{r['video']}:{r['start']}:{r['end']}") or {"error": "api_stats gave no answer"}
+
+    reach = data.get("reach") or {}
+    studio_ids = [j["vid"] for j in due if kinds[j["vid"]] != "short" and not reach.get("working")]  # a Short never needs Studio
+    left = max(60.0, budget_s - (time.time() - started))  # the supervisor's backstop counts both reads
+    status, studio, note = read_studio(studio_ids, left) if studio_ids else ("ok", {}, "")
+    signed_out = {v for v, r in studio.items() if not r.get("text") and "NeedsLogin" in str(r.get("error"))}
+    for j, r in zip(due, requests):
+        vid = j["vid"]
+        if vid in studio_ids and (vid not in studio or vid in signed_out):
+            continue  # Studio was busy or signed out: the long video stays due
+
+        def record(page):
+            return api_record(j, answer(r), page, reach.get("working"), (r["start"], r["end"]), ctx, now, known)
+
+        if keep(j, record(studio.get(vid))) and status != "busy":  # a stale Studio page: one more try in a fresh browser
+            again = read_studio([vid], max(60.0, budget_s / 3))[1]
+            if vid in again:
+                keep(j, record(again[vid]))
+    for w, r in zip(waiting, requests[len(due):]):
+        rd = store["pieces"].get(w["vid"])
+        rd = (rd or {}).get("d7") if w["slot"] == "d7" else rd
+        if rd and rd.get("pending"):
+            fill_pending(rd, answer(r), now)
+    if signed_out:
+        return "needs_login", f"Studio is signed out: {len(signed_out)} long video(s) not read"
+    if studio_ids and reach.get("note"):
+        note = "; ".join(x for x in (note, f"impressions and CTR from Studio ({reach['note']})") if x)
+    return ("busy" if status == "busy" else "ok"), note
+
+
 # ---- the store and the report -------------------------------------------------------------------------------------------------------
 def make_record(job, rec, ctx, now, known=None):
     parsed = parse_reach(rec.get("text"))
@@ -469,14 +615,28 @@ def own_name(rec):
     return bool(t and n and (t in n or n in t))
 
 
+def waits(rec, part):
+    """this reading still waits for numbers of the API `part` ("analytics" or "reach"): its empty cells show "…", not "-\""""
+    return part in ((rec.get("pending") or {}).get("need") or [])
+
+
+def source_line(store):
+    if store.get("source") != "api":
+        return ("Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, \"since published\", read-only through `bin/studio_stats.py`. Each piece is read once, "
+                "24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both).")
+    return ("Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube APIs, read-only through `bin/api_stats.py`: views since published; retention, traffic sources and search terms "
+            "from the Analytics API, about 3 days late (\"…\" until a later refresh fills them in); stayed to watch = the Shorts feed's engaged views per view. Impressions and CTR of long videos come "
+            "from Studio's Reach tab while the YouTube Reporting API is not enabled. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days "
+            "(own table below; `bin/retro.py` writes daily/retros/ from both).")
+
+
 def render_report(store, now):
     recs = sorted(store["pieces"].values(), key=lambda r: r.get("published_utc") or "", reverse=True)
     good = [r for r in recs if r.get("ok")]
     last = store.get("last_run") or {}
     L = [f"# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read {now.astimezone(IST):%a %d %b %H:%M} IST)", "",
-         "Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, \"since published\", read-only through `bin/studio_stats.py`. Each piece is read once, "
-         "24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file "
-         "every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).", "", LESSON, "", "## Readings at 24-48 h (newest first)", ""]
+         source_line(store) + " The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).",
+         "", LESSON, "", "## Readings at 24-48 h (newest first)", ""]
     if not recs:
         L.append("No piece has been read yet (the first reading is 24 h after a piece goes public).")
     else:
@@ -489,9 +649,10 @@ def render_report(store, now):
                 L.append(f"| {when} | {piece} | {r.get('lane')} | {r.get('format')} | not read: {str(r.get('error'))[:70]} | | | | | | {r.get('age_h')} h | {str(r.get('title'))[:60]} |")
                 continue
             terms, src = r.get("search_terms") or [], r.get("sources") or []
-            L.append(f"| {when} | {piece} | {r.get('lane')} | {r.get('format')} | {fmt_num(r.get('impressions'))} | {fmt_pct(r.get('ctr'))} | {fmt_num(r.get('views'))} | "
-                     f"{fmt_pct(r.get('search_share'))} | {f'{terms[0][0]} ({terms[0][1]:g}%)' if terms else '-'} | {f'{src[0][0]} {src[0][1]:g}%' if src else '-'} | {r.get('age_h')} h | "
-                     f"{str(r.get('title'))[:60]} |")
+            gap, gap_reach = "…" if waits(r, "analytics") else "-", "…" if waits(r, "reach") else "-"
+            L.append(f"| {when} | {piece} | {r.get('lane')} | {r.get('format')} | {gap_reach if r.get('impressions') is None else fmt_num(r['impressions'])} | "
+                     f"{gap_reach if r.get('ctr') is None else fmt_pct(r['ctr'])} | {fmt_num(r.get('views'))} | {gap if r.get('search_share') is None else fmt_pct(r['search_share'])} | "
+                     f"{f'{terms[0][0]} ({terms[0][1]:g}%)' if terms else gap} | {f'{src[0][0]} {src[0][1]:g}%' if src else gap} | {r.get('age_h')} h | {str(r.get('title'))[:60]} |")
     vids = [r for r in good if r.get("kind") != "short"]
     shorts = [r for r in good if r.get("kind") == "short"]
     with7 = [r for r in recs if (r.get("d7") or {}).get("ok")]
@@ -510,8 +671,10 @@ def render_report(store, now):
             d7, pub = r["d7"], parse_iso(r.get("published_utc"))
             first = r.get("views") if r.get("ok") else None
             growth = f"x{d7['views'] / first:.1f}" if first and d7.get("views") is not None else "-"
+            gap, gap_reach = "…" if waits(d7, "analytics") else "-", "…" if waits(d7, "reach") else "-"
             L.append(f"| {pub.astimezone(IST).strftime('%a %d %b %H:%M') if pub else '?'} | {r.get('name')} {'Short' if r.get('kind') == 'short' else 'video'} | {fmt_num(first)} | {fmt_num(d7.get('views'))} | {growth} | "
-                     f"{fmt_num(d7.get('impressions'))} | {fmt_pct(d7.get('ctr'))} | {fmt_pct(d7.get('search_share'))} | {d7.get('avd') or '-'} | {fmt_num(d7.get('engaged_views'))} | {d7.get('age_h')} h |")
+                     f"{gap_reach if d7.get('impressions') is None else fmt_num(d7['impressions'])} | {gap_reach if d7.get('ctr') is None else fmt_pct(d7['ctr'])} | "
+                     f"{gap if d7.get('search_share') is None else fmt_pct(d7['search_share'])} | {d7.get('avd') or gap} | {fmt_num(d7.get('engaged_views'))} | {d7.get('age_h')} h |")
     L += ["", "## What the numbers say (small samples: read them as hints)", ""]
     if not good:
         L.append("- nothing to compare yet.")
@@ -529,8 +692,8 @@ def render_report(store, now):
         best = max(vids, key=lambda r: r.get("impressions") or 0)
         L.append(f"- most impressions: {best.get('name')} video, {fmt_num(best.get('impressions'))} (CTR {fmt_pct(best.get('ctr'))}, search share {fmt_pct(best.get('search_share'))}).")
     if shorts:
-        main = Counter((r.get("sources") or [["?", 0]])[0][0] for r in shorts)
-        L.append(f"- Shorts read: {len(shorts)}; median views {fmt_num(med([r.get('views') for r in shorts]))}; main source: " + ", ".join(f"{n} in {c}" for n, c in main.most_common()) + ".")
+        main = Counter(r["sources"][0][0] for r in shorts if r.get("sources"))
+        L.append(f"- Shorts read: {len(shorts)}; median views {fmt_num(med([r.get('views') for r in shorts]))}; main source: " + (", ".join(f"{n} in {c}" for n, c in main.most_common()) or "-") + ".")
         if kept:
             L.append(f"- Shorts with retention numbers: {len(kept)}; median stayed to watch {fmt_pct(med([r.get('stayed_to_watch') for r in kept]))}, "
                      f"median average percentage viewed {fmt_pct(med([r.get('avg_pct_viewed') for r in kept]))} (set the channel's own pass mark after 6).")
@@ -589,15 +752,51 @@ def main(argv=None):
     for j in due7:
         j["slot"] = "d7"
     due = due1 + due7  # the 24-48 h readings first, then the 7-day ones: every piece is read by its own studio_stats call anyway
+    api = api_mode()
+    waiting = pending_reads(store, ids) if api else []
     if a.dry_run:
         for j in due:
             d = describe(j, ctx)
             print(f"would read {j['vid']}  {d['name']} {d['kind']}  lane {d['lane']}  public {j['age_h']} h" + ("  (7-day reading)" if j["slot"] == "d7" else ""))
+        for w in waiting:
+            print(f"would fill {w['vid']} ({w['slot']}): waiting for the API numbers of {w['start']}..{w['end']}")
         for vid in purged:
             print(f"would drop the stored reading of {vid}: its page title is another piece's")
         return emit(a, {"ok": True, "status": "dry_run", "due": len(due)}, 0)
     status, note, ok_vids, failed_vids = "nothing_due", "", set(), set()
-    if due:
+
+    def keep(j, rec):
+        """merge one reading into the store: a 7-day reading goes into the `d7` part of the piece's record and never touches the 24-48 h numbers; a good reading (of either kind)
+        is never replaced by a failed one. True when the Studio page it was read from was another piece's"""
+        old = store["pieces"].get(j["vid"])
+        seven = j.get("slot") == "d7"
+        replaced = (old or {}).get("d7") if seven else old
+        stale = False
+        if rec["ok"]:
+            ok_vids.add(j["vid"])
+            failed_vids.discard(j["vid"])
+        else:
+            failed_vids.add(j["vid"])
+            stale = "stale page" in str(rec.get("error"))
+            if replaced and replaced.get("ok"):  # a good reading is never replaced by a failed one
+                return stale
+        if seven:
+            piece = old if old is not None else d7_only_shell(rec)
+            piece["d7"] = reading_part(rec)
+            store["pieces"][j["vid"]] = piece
+        else:
+            if old and old.get("d7"):
+                rec["d7"] = old["d7"]
+            # a later read keeps what was read before where it could not read it now: the Engagement tab did not load, or the API numbers are not there yet
+            for k in ANALYTICS_FIELDS if rec.get("via") == "api" else ("stayed_to_watch", "avg_pct_viewed"):
+                if rec.get(k) is None and (old or {}).get(k) is not None:
+                    rec[k] = old[k]
+            store["pieces"][j["vid"]] = rec
+        return stale
+
+    if api and (due or waiting):
+        status, note = api_run(store, due, waiting, ctx, known, now, keep, a.timeout)
+    elif due and not api:
         status, results, note = read_studio([j["vid"] for j in due], a.timeout)
         if status == "busy" and not results:
             return emit(a, {"ok": False, "status": "busy", "due": len(due), "note": note}, 3)
@@ -609,36 +808,13 @@ def main(argv=None):
             return emit(a, {"ok": False, "status": "needs_login", "due": len(due), "note": "YouTube is signed out"}, 4)
 
         def ingest(batch, got):
-            """turn readings into records; returns the jobs whose page was stale (another piece's). A 7-day reading goes into the `d7` part of the piece's record and never touches
-            the 24-48 h numbers; a good reading (of either kind) is never replaced by a failed one"""
+            """turn Studio readings into records; returns the jobs whose page was stale (another piece's)"""
             stale = []
             for j in batch:
                 if j["vid"] not in got:  # the robot got busy before this one: it stays due, nothing is recorded for it
                     continue
-                rec = make_record(j, got[j["vid"]], ctx, now, known)
-                old = store["pieces"].get(j["vid"])
-                seven = j.get("slot") == "d7"
-                replaced = (old or {}).get("d7") if seven else old
-                if rec["ok"]:
-                    ok_vids.add(j["vid"])
-                    failed_vids.discard(j["vid"])
-                else:
-                    failed_vids.add(j["vid"])
-                    if str(rec.get("error")).startswith("stale page"):
-                        stale.append(j)
-                    if replaced and replaced.get("ok"):  # a good reading is never replaced by a failed one
-                        continue
-                if seven:
-                    piece = old if old is not None else d7_only_shell(rec)
-                    piece["d7"] = reading_part(rec)
-                    store["pieces"][j["vid"]] = piece
-                else:
-                    if old and old.get("d7"):
-                        rec["d7"] = old["d7"]
-                    for k in ("stayed_to_watch", "avg_pct_viewed"):  # a later read whose Engagement tab did not load keeps what was read before
-                        if rec.get(k) is None and (old or {}).get(k) is not None:
-                            rec[k] = old[k]
-                    store["pieces"][j["vid"]] = rec
+                if keep(j, make_record(j, got[j["vid"]], ctx, now, known)):
+                    stale.append(j)
             return stale
 
         stale = ingest(due, results)
@@ -647,20 +823,21 @@ def main(argv=None):
             ingest(stale, again)
             if again_status == "busy":
                 status = "busy"
-        if status == "busy":
-            status, note = "partial", f"{len(ok_vids) + len(failed_vids)} of {len(due)} read, then the robot was busy"  # what was read is kept; exit 3 so that the supervisor tries again
-        else:
-            status = "ok" if ok_vids or not failed_vids else "failed"
+    if status == "busy":
+        status, note = "partial", f"{len(ok_vids) + len(failed_vids)} of {len(due)} read, then the robot was busy"  # what was read is kept; exit 3 so that the supervisor tries again
+    elif status == "ok":
+        status = "ok" if ok_vids or not failed_vids else "failed"
     measured, failed = len(ok_vids), len(failed_vids)
     if purged:
         note = (note + "; " if note else "") + f"dropped {len(purged)} stored reading(s) that showed another piece's page"
     cutoff = (now - timedelta(days=KEEP_DAYS)).isoformat()
     store["pieces"] = {k: v for k, v in store["pieces"].items() if (v.get("published_utc") or "9") >= cutoff}
     store["updated"] = now.isoformat(timespec="seconds")
+    store["source"] = "api" if api else "studio"
     store["last_run"] = {"at": now.isoformat(timespec="seconds"), "status": status, "due": len(due), "measured": measured, "failed": failed, "note": note}
     write_atomic(STORE, json.dumps(store, indent=1, ensure_ascii=False))
     write_atomic(REPORT, render_report(store, now))
-    code = 3 if status == "partial" else (0 if status in ("ok", "nothing_due") or measured > 0 else 2)
+    code = {"partial": 3, "needs_login": 4}.get(status, 0 if status in ("ok", "nothing_due") or measured > 0 else 2)
     return emit(a, {"ok": status in ("ok", "nothing_due") or measured > 0, "status": status, "due": len(due), "due7": len(due7), "measured": measured, "failed": failed, "pieces": len(store["pieces"]),
                     "elapsed_s": round(time.time() - t0, 1), "note": note}, code)
 

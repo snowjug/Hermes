@@ -21,7 +21,7 @@ import re
 import subprocess
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 from pathlib import Path
 from typing import Callable, Iterable
@@ -44,6 +44,7 @@ SCAN_PAGES = 4  # pages of the 50 newest uploads searched for a title, so nothin
 SHORT_MAX_S = 180
 PROCESSING_WAIT_S = 900
 PROCESSING_POLL_S = 20
+READ_LAG_S = (2, 4, 8, 16, 30)  # waits for videos.list to show what videos.update changed
 TAGS_MAX_CHARS = 500
 TRANSIENT_STATUS = {429, 500, 502, 503, 504}
 RATE_REASONS = {"rateLimitExceeded", "userRateLimitExceeded"}
@@ -68,6 +69,7 @@ class ChannelSettings:
     channel_id: str
     category_id: str | None
     policy_hold: Path | None  # while this file exists, no replacement uploads
+    create_playlists: bool = True  # False: an upload naming a playlist the channel lacks warns instead of creating it
 
 
 def channel_settings(cfg: Config, name: str) -> ChannelSettings:
@@ -76,7 +78,7 @@ def channel_settings(cfg: Config, name: str) -> ChannelSettings:
         raise uploader.UploadError(f"api.channels.{name}.channel_id is not set in config.yaml")
     category, hold = raw.get("category_id"), raw.get("policy_hold")
     return ChannelSettings(str(raw["channel_id"]), str(category) if category else None,
-                           Path(str(hold)).expanduser() if hold else None)
+                           Path(str(hold)).expanduser() if hold else None, raw.get("create_playlists", True) is not False)
 
 
 def pipeline_channel(cfg: Config) -> str:
@@ -439,6 +441,16 @@ class Api:
         items = self.videos([video_id], "snippet,status,contentDetails,processingDetails,paidProductPlacementDetails")
         return self.info(items[0]) if items else {"found": False, "via": "api", "video_id": video_id}
 
+    def read_back_when(self, video_id: str, ready: Callable[[dict], bool]) -> dict:
+        """read_back until ready(info), for up to a minute: videos.list can lag a few seconds behind a videos.update."""
+        info = self.read_back(video_id)
+        for delay in READ_LAG_S:
+            if ready(info):
+                break
+            self.sleep(delay)
+            info = self.read_back(video_id)
+        return info
+
     # ---- upload ----------------------------------------------------------------------------
 
     def upload(self, video: Path, meta: dict, *, visibility: str = "public", publish_at: datetime | None = None,
@@ -684,6 +696,8 @@ class Api:
         return bool(playlist_id) and self._in_playlist(playlist_id, video_id)
 
     def add_to_playlist(self, video_id: str, title: str, description: str = "") -> str:
+        if not self.channel.create_playlists and studio.norm_title(title) not in self.playlists():
+            raise uploader.UploadError(f"no playlist {title!r}: {self.name}'s playlists are not created here")
         playlist_id, _ = self.ensure_playlist(title, description)
         if self._in_playlist(playlist_id, video_id):
             return "already there"
@@ -707,9 +721,31 @@ class Api:
     def set_visibility(self, video_id: str, visibility: str, *, altered_content: bool = True) -> str:
         """Make an uploaded video public, unlisted or private now (a schedule is dropped)."""
         new = self._set_status(video_id, {"privacyStatus": visibility}, altered_content)
-        if new.get("privacyStatus") != visibility:
-            raise uploader.UploadError(f"YouTube still says {new.get('privacyStatus')!r} for {video_id}")
+        if new.get("privacyStatus") != visibility or new.get("publishAt"):
+            left = f" with its schedule ({new['publishAt']})" if new.get("publishAt") else ""
+            raise uploader.UploadError(f"YouTube still says {new.get('privacyStatus')!r}{left} for {video_id}")
         return visibility.capitalize()
+
+    def move_schedule(self, video_id: str, when: datetime, *, expect: str = "Scheduled", altered_content: bool = True,
+                      dry_run: bool = False, min_lead: timedelta = timedelta(minutes=60)) -> dict:
+        """Give an uploaded video a new publish time, after checking that it reads as `expect` (Scheduled, or Private to
+        schedule a retired one again) and that its own publish time is not about to pass. A dry run only reads."""
+        before = self.read_back(video_id)
+        if not before["found"]:
+            raise uploader.UploadError(f"no video {video_id} on the channel")
+        if before["state"] != expect:
+            raise uploader.UploadError(f"YouTube shows {before['state']}, not {expect}: not touching it")
+        current = before.get("publish_at")
+        if current and datetime.strptime(current, "%Y-%m-%d %H:%M").replace(tzinfo=self.tz) <= self.now() + min_lead:
+            raise uploader.UploadError(f"it publishes at {current}, less than "
+                                       f"{int(min_lead.total_seconds() // 60)} minutes away: not touching it")
+        out = {"state_before": before["state"], "publish_at_before": current}
+        if not dry_run:
+            self.set_schedule(video_id, when, altered_content=altered_content)
+            want = f"{when.astimezone(self.tz):%Y-%m-%d %H:%M}"
+            after = self.read_back_when(video_id, lambda i: i.get("publish_at") == want)
+            out.update(state_after=after.get("state"), publish_at=after.get("publish_at"))
+        return out
 
     def set_schedule(self, video_id: str, when: datetime, *, altered_content: bool = True) -> str:
         """Private until `when`, then public (only for a video that has never been public)."""

@@ -35,6 +35,9 @@ Environment: DAILY_HOME (default ~/hermes-run) relocates daily/ and the journal;
 (and is refused, exit 2, unless DAILY_HOME points to a scratch directory, so a RETIRE_FAKE left in some shell can never touch the real state file);
 RETIRE_DRIVER_VERSION overrides DRIVER_VERSION (tests).
 
+API MODE (upload_method: api in ytauto's config.yaml, since 28 Dec): ApiDriver reads with videos.list and retires with videos.update (status Private, no publishAt, altered content kept) instead of
+Studio. Same journal, kill switch, refusals, breaker and output; its DRIVER_VERSION is "api-1", so a real run still needs a --dry-run of it first. A refused token or another channel's is exit 4.
+
 REAL DIALOG, as the first --dry-run saw it (Cloud Lab Short khzRvFIZsLo, Scheduled for Dec 23, 2026 10:00 PM, 21 Dec 2026, driver 1; 33 s under a load of 78):
   The card is ytcp-video-metadata-visibility; its text is "Visibility Scheduled". Clicking it opens tp-yt-paper-dialog#dialog with two accordion sections:
   "Save or publish" (div#first-container, COLLAPSED for a Scheduled video; its expander is ytcp-icon-button#first-container-expand-button) and "Schedule" (div#second-container, open: ytcp-text-dropdown-trigger#datepicker-trigger
@@ -71,7 +74,20 @@ KILL_FILE = DAILY / "NO-REPLACE"
 ALERT = HOME / "ALERT-retire.md"
 UTC = timezone.utc
 
-DRIVER_VERSION = os.environ.get("RETIRE_DRIVER_VERSION") or "2"  # bump when StudioDriver changes: a new successful --dry-run is needed before real runs (2: the save path after the dry-run's first proof: the page Save is waited for and the Save button must grey out)
+
+def api_mode():
+    """Tool Man's upload_method (config.yaml, read by ytauto/upload_switch.py) is api"""
+    try:
+        sys.path.append(str(Path.home() / "hermes-run/Hermes/yt-automation"))
+        from ytauto import upload_switch  # noqa: PLC0415
+
+        return upload_switch.read(YT / "config.yaml", "toolman") == "api"
+    except Exception:  # noqa: BLE001 - no ytauto or no readable config: the Studio way, as before
+        return False
+
+
+API = api_mode()
+DRIVER_VERSION = os.environ.get("RETIRE_DRIVER_VERSION") or ("api-1" if API else "2")  # bump when a driver changes: a new successful --dry-run is needed before real runs (2: the save path after the dry-run's first proof: the page Save is waited for and the Save button must grey out)
 MIN_LEAD_MIN = 30  # a slot closer than this (or past) is never touched: the video could go public while we work
 BREAKER_FAILS = 2  # failed real runs in a row that stop the tool until --reset
 RETIRABLE = ("scheduled_new", "retired_old")  # journal states in which the OLD upload of a piece may be retired
@@ -769,9 +785,111 @@ class StudioDriver:
         return last["text"]
 
 
+def altered_flag(cfg, vid):
+    """the altered-content answer of the upload: videos.list never returns it and an update that leaves it out resets it (a video ytauto does not know: Yes, as every factory piece)"""
+    from ytauto.db import Store  # noqa: PLC0415
+
+    store = Store(cfg.db_path)
+    try:
+        return next((bool(job.hints.get("altered_content")) for job in store.list() if job.video_url and vid in job.video_url), True)
+    finally:
+        store.close()
+
+
+class ApiDriver:
+    """upload_method: api. videos.list and videos.update instead of Studio, behind the same journal, kill switch, refusals, gate and breaker; a dry-run only reads"""
+
+    login_hint = "ytauto api-login --channel toolman"
+    opening, choosing, saving = "reading (API)", "nothing to choose: the API sets Private directly", "videos.update: Private"
+    dry_note = "dry-run: read twice through the API, nothing sent: state, date and time are unchanged"
+    shows, readback = "YouTube still reads", "set and read back through the API"
+
+    def __init__(self, api=None, altered=None):
+        self.api, self.altered = api, altered or (lambda _vid: True)
+        self.lock = self.vid = self.info = None
+        self.saved = False
+
+    def __enter__(self):
+        if self.api is not None:
+            return self
+        from ytauto import youtube_api  # noqa: PLC0415
+        from ytauto.config import load_config  # noqa: PLC0415
+        from ytauto.pipeline import AlreadyRunning, lock_path, single_instance  # noqa: PLC0415
+
+        cfg = load_config(os.environ.get("YTAUTO_CONFIG") or YT / "config.yaml")
+        try:
+            lock = single_instance(lock_path(cfg))
+            lock.__enter__()
+        except AlreadyRunning:
+            raise Busy("the robot (tick, verifier or another tool) is running") from None
+        self.lock = lock
+        try:
+            self.api = youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg))
+            self.call(self.api.service)  # the channel check
+        except BaseException:
+            self.release()
+            raise
+        self.altered = lambda vid: altered_flag(cfg, vid)
+        return self
+
+    def __exit__(self, *exc):
+        self.release()
+        return False
+
+    def release(self):
+        if self.lock is not None:
+            self.lock.__exit__(None, None, None)
+            self.lock = None
+
+    def call(self, fn, *args, **kwargs):
+        """one API call; a refused token (or another channel's) ends the run like a signed-out browser, exit 4"""
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            if type(exc).__name__ in ("NeedsLogin", "WrongChannel"):
+                raise SignedOut(str(exc)) from None
+            raise
+
+    def shot(self, vid, name):
+        pass
+
+    def reload(self):
+        if self.saved:  # videos.list can lag behind the update
+            self.info = self.call(self.api.read_back_when, self.vid, lambda i: i.get("state") == "Private")
+        else:
+            self.info = self.call(self.api.read_back, self.vid)
+
+    def open_edit(self, vid):
+        self.vid = vid
+        self.reload()
+        if not self.info.get("found"):
+            raise RetireError(f"no video {vid} on the channel")
+
+    def read_card(self):
+        date = time_text = None
+        if self.info.get("publish_at"):  # "2026-12-23 22:00" in the factory's zone, given here in Studio's words for parse_slot
+            when = datetime.strptime(self.info["publish_at"], "%Y-%m-%d %H:%M")
+            date = f"{when:%b} {when.day}, {when.year}"
+            time_text = f"{when.hour % 12 or 12}:{when.minute:02d} {'AM' if when.hour < 12 else 'PM'}"
+        return {"text": f"Visibility {self.info.get('state')}", "date": date, "time": time_text}
+
+    def select_private(self, vid):
+        return {"checked": True, "button": "Save"}  # no dialog: nothing is chosen before save_private
+
+    def discard(self):
+        return "api"
+
+    def save_private(self, vid):
+        self.call(self.api.set_visibility, vid, "private", altered_content=self.altered(vid))
+        self.saved = True
+        return "Visibility Private"
+
+
 def make_driver():
     fake = os.environ.get("RETIRE_FAKE")
-    return FakeDriver(fake) if fake else StudioDriver()
+    if fake:
+        return FakeDriver(fake)
+    return ApiDriver() if API else StudioDriver()
 
 
 # ---- one run -------------------------------------------------------------------------------------------------------------------------
@@ -829,7 +947,8 @@ def changed_video(vid, out, diff):
 
 def flow(drv, args, vid, clock, out, ctx):
     dry = args.dry_run
-    log(f"{out['mode']}: opening Studio's edit page of {vid}")
+    opening = getattr(drv, "opening", "opening Studio's edit page of")
+    log(f"{out['mode']}: {opening} {vid}")
     drv.open_edit(vid)
     drv.shot(vid, "open")
     card = drv.read_card()
@@ -848,7 +967,7 @@ def flow(drv, args, vid, clock, out, ctx):
         when = "is in the past" if lead <= timedelta(0) else f"is only {int(lead.total_seconds() // 60)} minutes away"
         return refuse(out, f"the slot ({before['date']} {before['time']}) {when}: it could publish while we work (at least {MIN_LEAD_MIN} minutes are needed); nothing was touched")
 
-    log("opening the Visibility dialog and choosing Private")
+    log(getattr(drv, "choosing", "opening the Visibility dialog and choosing Private"))
     ctx["selected"] = True
     picked = drv.select_private(vid)
     out["dialog_button"] = picked.get("button")
@@ -867,22 +986,24 @@ def flow(drv, args, vid, clock, out, ctx):
         if diff:
             ctx["changed"] = True
             return changed_video(vid, out, diff)
-        out.update(ok=True, note=f"dry-run: Private was selected (button {picked.get('button')!r}), the dialog was closed without saving ({out['closed_by']}), the page was reloaded: state, date and time are unchanged")
+        out.update(ok=True, note=getattr(drv, "dry_note", None) or f"dry-run: Private was selected (button {picked.get('button')!r}), the dialog was closed without saving ({out['closed_by']}), the page was reloaded: state, date and time are unchanged")
         return 0
 
     if switched_off():
         drv.discard()
         return refuse(out, "switched off while it was running (daily/NO-REPLACE): the dialog was closed without saving", 3)
     ctx["saved"] = out["clicked_save"] = True  # from here on the video may change
-    log("pressing Save")
+    log(getattr(drv, "saving", "pressing Save"))
     drv.save_private(vid)
     drv.shot(vid, "saved")
     drv.reload()
     after = out["after"] = view_of(drv.read_card())
     drv.shot(vid, "after")
     if after["state"] != "Private":
-        raise RetireError(f"after a fresh page load Studio's card reads {after['state']!r}, not Private")
-    out.update(ok=True, note=("rolled back: the replacement upload is Private" if out["which"] == "new" else "retired: the old upload is Private") + ", saved and read back after a fresh page load")
+        shows = getattr(drv, "shows", "after a fresh page load Studio's card reads")
+        raise RetireError(f"{shows} {after['state']!r}, not Private")
+    read = getattr(drv, "readback", "saved and read back after a fresh page load")
+    out.update(ok=True, note=("rolled back: the replacement upload is Private" if out["which"] == "new" else "retired: the old upload is Private") + f", {read}")
     return 0
 
 
@@ -901,7 +1022,7 @@ def execute(drv, args, vid, clock, out):
     try:
         code = flow(drv, args, vid, clock, out, ctx)
     except SignedOut as exc:
-        out["note"] = f"STOP: signed out, or a captcha / verification prompt ({exc}). Nothing was changed by this tool; the owner runs `ytauto login`"
+        out["note"] = f"STOP: signed out, or a captcha / verification prompt ({exc}). Nothing was changed by this tool; the owner runs `{getattr(drv, 'login_hint', 'ytauto login')}`"
         code = 4
     except Exception as exc:  # noqa: BLE001 - Studio's pages change: any failure is a record, not a traceback
         first = (str(exc).splitlines() or [""])[0][:300]
@@ -943,8 +1064,10 @@ def cmd_run(args):
             return emit(out, refuse(out, f"the breaker is open: {st['breaker']['fails_in_a_row']} real runs failed in a row; fix the cause, then run --reset", 3))
         if not dry_gate_open(st):
             return emit(out, refuse(out, f"no successful --dry-run of driver {DRIVER_VERSION} yet: run it with --dry-run on a Scheduled upload first", 3))
+    driver = None
     try:
-        with make_driver() as drv:
+        driver = make_driver()
+        with driver as drv:
             code, changed = execute(drv, args, vid, clock, out)
             try:
                 record_run(vid, mode, code, out, changed, clock())
@@ -954,7 +1077,7 @@ def cmd_run(args):
         out["note"] = f"the robot is busy ({exc}): try again in a minute"
         return emit(out, 75)
     except SignedOut as exc:  # the channel check of the driver found no session
-        out["note"] = f"STOP: signed out, or a captcha / verification prompt ({exc}). Nothing was changed by this tool; the owner runs `ytauto login`"
+        out["note"] = f"STOP: signed out, or a captcha / verification prompt ({exc}). Nothing was changed by this tool; the owner runs `{getattr(driver, 'login_hint', 'ytauto login')}`"
         return emit(out, 4)
     except Exception as exc:  # noqa: BLE001 - no browser session could be started (wrong python, a missing module, a browser that will not start)
         out["note"] = f"could not run: {type(exc).__name__}: {(str(exc).splitlines() or [''])[0][:300]}"

@@ -494,3 +494,8 @@
   spellings, plus the tag "Kousalya Supraja Rama meaning". Title unchanged.
 - Judge in Studio at 7 days (about 9 Jan): a kausalya/kousalya phrase among the search terms: SUPPORTED. 100 or more
   views and none: the words did not help. Under 100 views: no conclusion.
+
+## 28 Dec: hero hooks are LS1 (growth engine, ~/growth/DECISIONS.md; judged 14 Jan)
+- Line 1 a how/why question the viewer cannot answer yet, never a claim or quote that tells the deed; line 2 what
+  happens next. Experiment 1b stays, except its "name in line 2" option: the name goes in line 1 or on screen only.
+  24 Omble and 09 Sanjay Kumar already count. Stories unchanged.
