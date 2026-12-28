@@ -28,6 +28,10 @@ Do not edit RUNBOOK.md, queue.json, schedule.json or the kit.
 - Which Shorts: public for under 8 days, plus a last reading at 28 days.
 - Read: views, engaged views, "Stayed to watch" (viewed against swiped away), average percentage viewed, average view
   duration, traffic sources (Shorts feed, search, other), likes, comments, shares, subscribers gained.
+- To stay under 10 minutes (28 Dec took 13): take views, average viewed, likes, shares and subs of every Short from the
+  channel table in one load (Insights > Advanced mode, breakdown by Content). Open per-video pages (about 20 s each, by
+  page.goto) only for what the table lacks, first for Shorts 1-3 days old and those a running experiment needs; leave a
+  cell blank in history.csv rather than run over.
 - Also open https://studio.youtube.com/channel/UCyzb39Rocm-lAsRtm55f62A/analytics/tab-build_audience/period-default:
   if "When your viewers are on YouTube" has data, save it. It is our own best timing evidence.
 
@@ -98,12 +102,3 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
   rendered yet, send it to the builder: tmux send-keys -t epics "<one line with the numbers>" Enter.
   Under 100 views: record the row and draw no conclusion.
 - Judge: Ep 2's viewers left at 0:30 against Ep 1's at about the same age.
-
-## 10. 28 Dec only (foreman): why did betaal-05 get no reach? Same Studio session, before quit.py
-- Public count: 26 views at 9 h (~/foreman/reach.csv). For scale: birbal-03 had 1,300 at 6 h, and the earlier 21:00
-  Betaal Shorts 1,400-1,700 when first counted at 2-4 days. It replaced an earlier upload of 05 on 26 Dec (voice), as
-  Ekka and birbal-03 did, and those two did normally. It is public on oEmbed; only Studio can say if it is limited.
-- Look (read only): the Restrictions and Visibility columns of the Shorts list, and
-  https://studio.youtube.com/video/aRI5NVAgTRA/analytics/tab-reach_viewers ("Shown in feed", traffic sources).
-- Put what you saw in today's review in two lines. A new warning, strike or restriction: add it under its own heading in
-  ~/foreman/NEEDS-OWNER.md and change nothing else (no appeal, no edit, no re-upload).

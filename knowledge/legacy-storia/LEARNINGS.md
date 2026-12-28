@@ -433,7 +433,7 @@
 - The story check counts text after camera zoom: a "?" drawn at 130 px with zoom failed "nothing above 100 px".
 
 ## Review 27 Dec: fourteen public Shorts at 13-110 h
-- HYPOTHESIS (n=3, none clean): reach may have fallen after the 26 Dec restriction. 07, birbal-02, betaal-04 had 272, 235, 92
+- WEAKENED 28 Dec (see below); was HYPOTHESIS (n=3, none clean): reach may have fallen after the 26 Dec restriction. 07, birbal-02, betaal-04 had 272, 235, 92
   views at 13-22 h (ten earlier at that age: median 1,240). betaal-04 stayed 71% and got 92 (betaal 1-3: 1,166-1,434) but
   also switched to the cb Betaal voice. Do not rewrite hooks or style over views from 26 Dec on; judge by stayed.
 - HYPOTHESIS (n=7 heroes): a small face on frame 0 and a setup line 2 lose viewers. 07 (wide shot; line 2 "सुनिए, 71 की
@@ -461,3 +461,33 @@
   description, plus one line giving the idiom's meaning that uses "मुहावरे का अर्थ".
 - Judge at 48 h: search share 14% or more (middle of the Birbal and Tenali readings 26, 14, 12%) and the idiom among the
   search terms: SUPPORTED. Under 5% (where heroes and Betaal sit): the words did not help. One Short, so only a hint.
+
+## Review 28 Dec: seventeen public Shorts at 13-134 h
+- Reach did not stay down after the restriction: 27 Dec 12:00 and 18:00 got 1,394 (22 h) and 1,480 (16 h); the three of
+  26 Dec stayed at 233-449 at about 2 days.
+- HYPOTHESIS (n=2: betaal-05, birbal-01): a Short can stall in the feed despite a good opening: betaal-05 26 views, 81%
+  stayed on about 21 feed showings; birbal-01 170 views, 71% stayed. No limit shown. Do not change a build over it.
+- Experiment 1 result: MIXED (0:12 / 0:04: followers 06 0.33, 07 0.52; breakers 05 0.51, 12 0.45 at 22 h). Keep the rule;
+  judge the next two, 24 (Omble) and 09 (Sanjay), at 24-48 h against the breakers.
+- Hero frame 0 predictions: 07 stayed 49% as predicted (under 62%), 12 64% (predicted under 62%): 1 of 2; 24 to come.
+- HYPOTHESIS (n=4 against 2): question-hook heroes stayed 59-66%, quote 53-55%, fact 49-59%.
+- HYPOTHESIS (n=1): dated 12 got 1,394 views at 22 h (undated heroes at 22 h: 134-1,470) with 3% search: no
+  anniversary search seen.
+- HYPOTHESIS (n=1): birbal-03 (close face under a "?" of crows, exact count 95,463 in the title) stayed 78.5%.
+- SUPPORTED (n=4): Birbal and Tenali bring search: 12-24% of views (birbal-01, 02, 03, tenali-01); heroes and Betaal 0-7%.
+- Pace and effects still move with series (2.57 words/s or less: 71% stayed, 62% viewed against 60% and 42%, but 8 of 9
+  slow ones are stories); music level shows no pattern. Their effects cannot be told apart: no style change.
+- Ramayan long-form: Ep 1 v3 at 15 h had 8 impressions and 2 views (reviews/long.csv): under 100, no conclusion.
+- HYPOTHESIS (28 Dec, n=1, niche): a Birbal title where Birbal first seems beaten, then turns it (-Yq0tRf5r_Q "चुनौती
+  में हार गया... फिर पलट दिया", 734K, 25× its channel). Only when the tale truly has that turn.
+- Next reviews: Studio's channel table (Insights > Advanced mode, breakdown by Content) gives views, average viewed,
+  likes, shares and subs of every Short in one load; a per-video page takes about 20 s, and in-app URL changes do not
+  navigate.
+
+## Ramayan Ep 3: the verse people type (foreman, 28 Dec; YouTube autocomplete, hi/IN)
+- "kausalya supraja rama" completes to the verse itself and to "... suprabhatam"; the "meaning" searches use the
+  spelling "kousalya supraja rama meaning" (also "... purva sandhya pravartate meaning").
+- For Ep 3 (sent to `epics`, before the 31 Dec upload): both verse lines and their meaning in the description under both
+  spellings, plus the tag "Kousalya Supraja Rama meaning". Title unchanged.
+- Judge in Studio at 7 days (about 9 Jan): a kausalya/kousalya phrase among the search terms: SUPPORTED. 100 or more
+  views and none: the words did not help. Under 100 views: no conclusion.

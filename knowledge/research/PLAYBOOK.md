@@ -31,6 +31,9 @@ Search results favour big videos, so these show what winners do, not proof that 
 | L11 | Do not cut a tale to 60 s; keep heroes at or under 60 s | winner medians: Betaal 59 s, Birbal 89 s (many 150-180 s: RnwUtR4BNxE 164 s 1.6M), heroes 42 s | Low (length is not cause) |
 | L12 | Never copy what carries many winners: real or interview footage, film and TV clips, circled real faces, "fought with no head" legends | V0FQJQ8C9GE, zkvvfO37jL4, FlNDrjG1AcY, oZ41nC-mlUI | Rule |
 
+HYPOTHESIS (28 Dec, n=1): a Birbal title where Birbal first seems beaten, then turns it ("चुनौती में हार गया... फिर
+पलट दिया", -Yq0tRf5r_Q, 734K, 25× its channel). Use only when the tale truly has that turn.
+
 ## Tool Man (12 rules)
 | # | rule | evidence | confidence |
 |--|--|--|--|

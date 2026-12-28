@@ -307,6 +307,11 @@ and raises a flag.
   the public view count of every Short (in each tile's accessibility text, rounded above 999), with no sign-in and no
   Studio session. The foreman logs both channels once per shift, so counts can be compared at the same age. Reading the
   videos' own pages one by one is heavier, and this machine is already asked to sign in on them.
+- **Keep the Studio session short.** One page per Short takes about 20 s, and the review ran 13 minutes against a
+  10-minute limit. The channel's comparison table (Advanced mode, broken down by content) loads views, average viewed,
+  likes, shares and subscribers for every Short at once; open single pages only for what it lacks.
+- **Check that builders read the whole rules file.** Ours is now 50 KB and newest-last, and an agent's file viewer cuts
+  long files. The session logs show builders paging through it in line ranges (four reads), so nothing is lost yet.
 - **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.
   Since 26 December it also reads one long episode a day (`REVIEW.md`, section 9) and passes findings to the episode
   builder before the next render.
@@ -419,7 +424,12 @@ the old commit as a parent without changing any file. Read the publisher's resul
   beside a second voice job with its Chatterbox worker (about 6 GB). The 12 GB of zram filled to 10.4 GB, and because
   model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
   but it was close. A memory gate checked only when a build starts does not see a heavy job that begins a minute later:
-  have the lower-priority job wait while the other one's voice script is running.
+  have the lower-priority job wait while the other one's voice script is running. It happened again the next day with a
+  different script: two voice jobs, each loading its own model worker of about 3 GB. A written rule only covers the
+  scripts it names, so put the limit in the shared worker (a file lock taken before the model loads). We have not yet.
+- **The feed can stop offering a good Short.** One folk tale got 26 views with 81 % stayed to watch, shown about 21
+  times in the feed, where its neighbours got 1,300-1,700. Studio showed no restriction or warning, and the cause is
+  unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case.
 - **A restored file can block a later step.** A builder tried a new voice take, then copied the old one back. The bytes
   were the same, the timestamp was not, and the Instagram step, which treats an input newer than the video as a rebuild
   in progress, would have skipped that Short's reel 12 h after its slot. Only its status file said so. Keep times when
