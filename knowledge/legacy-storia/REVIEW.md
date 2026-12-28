@@ -98,3 +98,11 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
   rendered yet, send it to the builder: tmux send-keys -t epics "<one line with the numbers>" Enter.
   Under 100 views: record the row and draw no conclusion.
 - Judge: Ep 2's viewers left at 0:30 against Ep 1's at about the same age.
+
+## 10. 28 Dec only (foreman): why did betaal-05 get no reach? Same Studio session, before quit.py
+- Public count: 26 views at 9 h, against 1,400-1,700 for the earlier 21:00 Betaal Shorts (~/foreman/reach.csv). It is
+  public on oEmbed; only Studio can say whether it is limited or just not being shown.
+- Look (read only): the Restrictions and Visibility columns of the Shorts list, and
+  https://studio.youtube.com/video/aRI5NVAgTRA/analytics/tab-reach_viewers ("Shown in feed", traffic sources).
+- Put what you saw in today's review in two lines. A new warning, strike or restriction: add it under its own heading in
+  ~/foreman/NEEDS-OWNER.md and change nothing else (no appeal, no edit, no re-upload).

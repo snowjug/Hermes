@@ -71,6 +71,11 @@ foreman shift. The long-form agent's status line still showed its 4 scheduled pr
 commands were gone: it sat idle at its prompt in the middle of a job. So after a reboot, read every agent's screen,
 check that files written at that moment are whole, and send each interrupted agent one message.
 
+**Check that a promised action is really scheduled.** An upload that waits on an agent's timed prompt fails silently if
+the prompt is gone. Without interrupting the agent, replay the `session.schedule_created` and
+`session.schedule_cancelled` events in its session log (`~/.copilot/session-state/<id>/events.jsonl`): what is left has
+the time, the zone and the whole prompt. Then check that the files the prompt names exist.
+
 ## 5. The supervisors
 
 **Tool Man** (`factory/bin/daily_supervisor.py`), on every pass:
@@ -314,7 +319,9 @@ and raises a flag.
 - **Check the words people type before an upload.** YouTube autocomplete
   (`suggestqueries.google.com`, `client=firefox`, `ds=yt`) suggested nothing for the Sanskrit name ऋष्यशृंग, which our
   second episode used, and many queries for the popular Hindi form श्रृंगी ऋषि. Put the popular name beside the correct
-  one in the description and tags.
+  one in the description and tags. It also shows the spelling people type: for a Birbal tale it completes "dadhi", not
+  the "daadhi" our queue had, and offers the idiom's meaning (मुहावरे का अर्थ), which students search for. Both went
+  into the builders' notes as a title test before that Short was built.
 - **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, tries to
   turn one finding into a change, and publishes. Its brief is in `autonomy/`.
 

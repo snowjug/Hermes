@@ -453,3 +453,11 @@
 - Restoring an earlier take: keep its old time (`cp -p`, or `touch -m -r timeline.json vo.wav` if it is the take that was
   built). A `vo.wav` newer than `final.mp4` reads as "a rebuild is in progress" to the Instagram robot, which then skips
   the reel 12 h after its slot (09 would have lost its 30 Dec reel after a byte-identical restore; foreman, 28 Dec).
+
+## Birbal 04: title it with the words people type (foreman, 28 Dec; YouTube autocomplete, hi/IN)
+- "akbar birbal chor" completes to "akbar birbal chor ki dadhi mein tinka" (dadhi, one a, not the queue's "daadhi");
+  "चोर की दाढ़ी में तिनका" also completes to "... मुहावरे का अर्थ" (students want the idiom's meaning).
+- For birbal-04: start the title with "Chor Ki Dadhi Mein Tinka" and keep "Akbar Birbal" in it; put that phrase in the
+  description, plus one line giving the idiom's meaning that uses "मुहावरे का अर्थ".
+- Judge at 48 h: search share 14% or more (middle of the Birbal and Tenali readings 26, 14, 12%) and the idiom among the
+  search terms: SUPPORTED. Under 5% (where heroes and Betaal sit): the words did not help. One Short, so only a hint.
