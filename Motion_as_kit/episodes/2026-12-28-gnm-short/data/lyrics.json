@@ -1,0 +1,513 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Google gave away a human head you can reshape.",
+   "start": 0.12,
+   "end": 2.46,
+   "words": [
+    {
+     "w": "Google",
+     "start": 0.12,
+     "end": 0.46
+    },
+    {
+     "w": "gave",
+     "start": 0.46,
+     "end": 0.64
+    },
+    {
+     "w": "away",
+     "start": 0.64,
+     "end": 0.82
+    },
+    {
+     "w": "a",
+     "start": 0.82,
+     "end": 0.94
+    },
+    {
+     "w": "human",
+     "start": 0.94,
+     "end": 1.28
+    },
+    {
+     "w": "head",
+     "start": 1.28,
+     "end": 1.58
+    },
+    {
+     "w": "you",
+     "start": 1.58,
+     "end": 1.82
+    },
+    {
+     "w": "can",
+     "start": 1.82,
+     "end": 2.02
+    },
+    {
+     "w": "reshape.",
+     "start": 2.02,
+     "end": 2.46
+    }
+   ]
+  },
+  {
+   "text": "It's GNM Head: one 3D model, all these faces.",
+   "start": 2.9,
+   "end": 5.57,
+   "words": [
+    {
+     "w": "It's",
+     "start": 2.9,
+     "end": 3.18
+    },
+    {
+     "w": "GNM",
+     "start": 3.18,
+     "end": 3.54
+    },
+    {
+     "w": "Head:",
+     "start": 3.54,
+     "end": 3.74
+    },
+    {
+     "w": "one",
+     "start": 3.93,
+     "end": 4.14
+    },
+    {
+     "w": "3D",
+     "start": 4.14,
+     "end": 4.46,
+     "syl": [
+      [
+       4.14,
+       4.32
+      ],
+      [
+       4.32,
+       4.46
+      ]
+     ]
+    },
+    {
+     "w": "model,",
+     "start": 4.46,
+     "end": 4.81
+    },
+    {
+     "w": "all",
+     "start": 4.81,
+     "end": 4.96
+    },
+    {
+     "w": "these",
+     "start": 4.96,
+     "end": 5.14
+    },
+    {
+     "w": "faces.",
+     "start": 5.14,
+     "end": 5.57
+    }
+   ]
+  },
+  {
+   "text": "253 controls change who it is.",
+   "start": 6.23,
+   "end": 8.34,
+   "words": [
+    {
+     "w": "253",
+     "start": 6.23,
+     "end": 7.12,
+     "syl": [
+      [
+       6.23,
+       6.42
+      ],
+      [
+       6.42,
+       6.66
+      ],
+      [
+       6.66,
+       6.92
+      ],
+      [
+       6.92,
+       7.12
+      ]
+     ]
+    },
+    {
+     "w": "controls",
+     "start": 7.12,
+     "end": 7.58
+    },
+    {
+     "w": "change",
+     "start": 7.58,
+     "end": 8.04
+    },
+    {
+     "w": "who",
+     "start": 8.04,
+     "end": 8.22
+    },
+    {
+     "w": "it",
+     "start": 8.22,
+     "end": 8.28
+    },
+    {
+     "w": "is.",
+     "start": 8.28,
+     "end": 8.34
+    }
+   ]
+  },
+  {
+   "text": "383 more change what it's doing. Smile. Wink. Pucker.",
+   "start": 9.0,
+   "end": 13.48,
+   "words": [
+    {
+     "w": "383",
+     "start": 9.0,
+     "end": 10.14,
+     "syl": [
+      [
+       9.0,
+       9.26
+      ],
+      [
+       9.26,
+       9.62
+      ],
+      [
+       9.62,
+       9.84
+      ],
+      [
+       9.84,
+       10.14
+      ]
+     ]
+    },
+    {
+     "w": "more",
+     "start": 10.14,
+     "end": 10.54
+    },
+    {
+     "w": "change",
+     "start": 10.54,
+     "end": 10.84
+    },
+    {
+     "w": "what",
+     "start": 10.84,
+     "end": 11.0
+    },
+    {
+     "w": "it's",
+     "start": 11.0,
+     "end": 11.14
+    },
+    {
+     "w": "doing.",
+     "start": 11.14,
+     "end": 11.57
+    },
+    {
+     "w": "Smile.",
+     "start": 11.9,
+     "end": 12.34
+    },
+    {
+     "w": "Wink.",
+     "start": 12.56,
+     "end": 12.8
+    },
+    {
+     "w": "Pucker.",
+     "start": 13.12,
+     "end": 13.48
+    }
+   ]
+  },
+  {
+   "text": "And it's no hollow mask: eyeballs, teeth, even a tongue.",
+   "start": 14.01,
+   "end": 17.36,
+   "words": [
+    {
+     "w": "And",
+     "start": 14.01,
+     "end": 14.2
+    },
+    {
+     "w": "it's",
+     "start": 14.2,
+     "end": 14.37
+    },
+    {
+     "w": "no",
+     "start": 14.37,
+     "end": 14.72
+    },
+    {
+     "w": "hollow",
+     "start": 14.72,
+     "end": 15.08
+    },
+    {
+     "w": "mask:",
+     "start": 15.08,
+     "end": 15.38
+    },
+    {
+     "w": "eyeballs,",
+     "start": 15.54,
+     "end": 16.12
+    },
+    {
+     "w": "teeth,",
+     "start": 16.12,
+     "end": 16.4
+    },
+    {
+     "w": "even",
+     "start": 16.53,
+     "end": 16.86
+    },
+    {
+     "w": "a",
+     "start": 16.86,
+     "end": 16.92
+    },
+    {
+     "w": "tongue.",
+     "start": 16.92,
+     "end": 17.36
+    }
+   ]
+  },
+  {
+   "text": "It's free under Apache 2.0, even for commercial work.",
+   "start": 17.9,
+   "end": 20.57,
+   "words": [
+    {
+     "w": "It's",
+     "start": 17.9,
+     "end": 18.1
+    },
+    {
+     "w": "free",
+     "start": 18.1,
+     "end": 18.32
+    },
+    {
+     "w": "under",
+     "start": 18.32,
+     "end": 18.52
+    },
+    {
+     "w": "Apache",
+     "start": 18.52,
+     "end": 18.9
+    },
+    {
+     "w": "2.0,",
+     "start": 18.9,
+     "end": 19.6,
+     "syl": [
+      [
+       18.9,
+       19.04
+      ],
+      [
+       19.04,
+       19.3
+      ],
+      [
+       19.3,
+       19.6
+      ]
+     ]
+    },
+    {
+     "w": "even",
+     "start": 19.6,
+     "end": 19.84
+    },
+    {
+     "w": "for",
+     "start": 19.84,
+     "end": 20.0
+    },
+    {
+     "w": "commercial",
+     "start": 20.0,
+     "end": 20.4
+    },
+    {
+     "w": "work.",
+     "start": 20.4,
+     "end": 20.57
+    }
+   ]
+  },
+  {
+   "text": "The catch: it's shape only. No skin colour, no hair.",
+   "start": 21.23,
+   "end": 24.61,
+   "words": [
+    {
+     "w": "The",
+     "start": 21.23,
+     "end": 21.4
+    },
+    {
+     "w": "catch:",
+     "start": 21.4,
+     "end": 21.76
+    },
+    {
+     "w": "it's",
+     "start": 21.87,
+     "end": 22.12
+    },
+    {
+     "w": "shape",
+     "start": 22.12,
+     "end": 22.42
+    },
+    {
+     "w": "only.",
+     "start": 22.42,
+     "end": 22.82
+    },
+    {
+     "w": "No",
+     "start": 23.18,
+     "end": 23.36
+    },
+    {
+     "w": "skin",
+     "start": 23.36,
+     "end": 23.6
+    },
+    {
+     "w": "colour,",
+     "start": 23.6,
+     "end": 23.94
+    },
+    {
+     "w": "no",
+     "start": 24.08,
+     "end": 24.3
+    },
+    {
+     "w": "hair.",
+     "start": 24.3,
+     "end": 24.61
+    }
+   ]
+  },
+  {
+   "text": "Drag its sliders yourself, in your browser.",
+   "start": 25.2,
+   "end": 27.61,
+   "words": [
+    {
+     "w": "Drag",
+     "start": 25.2,
+     "end": 25.54
+    },
+    {
+     "w": "its",
+     "start": 25.54,
+     "end": 25.7
+    },
+    {
+     "w": "sliders",
+     "start": 25.7,
+     "end": 26.14
+    },
+    {
+     "w": "yourself,",
+     "start": 26.14,
+     "end": 26.66
+    },
+    {
+     "w": "in",
+     "start": 26.84,
+     "end": 26.96
+    },
+    {
+     "w": "your",
+     "start": 26.96,
+     "end": 27.1
+    },
+    {
+     "w": "browser.",
+     "start": 27.1,
+     "end": 27.61
+    }
+   ]
+  },
+  {
+   "text": "Which face would you make first, now that",
+   "start": 27.9,
+   "end": 29.99,
+   "words": [
+    {
+     "w": "Which",
+     "start": 27.9,
+     "end": 28.2
+    },
+    {
+     "w": "face",
+     "start": 28.2,
+     "end": 28.44
+    },
+    {
+     "w": "would",
+     "start": 28.44,
+     "end": 28.6
+    },
+    {
+     "w": "you",
+     "start": 28.6,
+     "end": 28.7
+    },
+    {
+     "w": "make",
+     "start": 28.7,
+     "end": 28.9
+    },
+    {
+     "w": "first,",
+     "start": 28.9,
+     "end": 29.24
+    },
+    {
+     "w": "now",
+     "start": 29.39,
+     "end": 29.72
+    },
+    {
+     "w": "that",
+     "start": 29.72,
+     "end": 29.99
+    }
+   ]
+  }
+ ]
+}

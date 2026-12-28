@@ -1,0 +1,8 @@
+Which face would you make first: a big grin, a wink, or someone completely new?
+
+What you are looking at is GNM Head, Google's parametric 3D model of the human head: 253 identity controls, 383 expression controls, eyeballs, teeth and tongue, Apache-2.0.
+Try the demo's sliders in your browser: https://google.github.io/GNM/head/index.html
+Code: https://github.com/google/GNM
+Model weights: https://huggingface.co/google/gnm-v4
+The catch: it is shape only, so skin colour, textures and hair are yours to add.
+(As of 28 Dec 2026: 10k+ GitHub stars.)

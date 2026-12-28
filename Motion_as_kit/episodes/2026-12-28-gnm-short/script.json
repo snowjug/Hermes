@@ -1,0 +1,17 @@
+{
+  "title": "Google GNM Head: Free 3D Head Model You Can Reshape",
+  "notes": "Short-only, stands alone, loops. Facts: daily/runs/r20261228-0000-1/FACTS.md (checked 28 Dec 2026). L1 F1 F3 (Apache-2.0: given away free; reshape = F4 F5); L2 F2 (the say text uses the README's pronunciation) F6; L3 F4; L4 F5 F10; L5 F6; L6 F3; L7 F12; L8 F11; L9 question that runs into L1 (loop). The head is the real GNM mesh computed by Google's gnm_numpy from gnm_head.npz v4.0; porcelain colours are ours. Not affiliated with Google.",
+  "lines": [
+    {"text": "Google gave away a human head you can reshape.", "say": ["Google gave away a human head you can reshape."], "closes": [], "opens": ["try", "name"], "pause_after": 0.2},
+    {"text": "It's GNM Head: one 3D model, all these faces.", "say": ["It's genome Head: one three D model, all these faces."], "closes": ["name"], "opens": ["who"]},
+    {"text": "253 controls change who it is.", "say": ["Two hundred fifty three controls change who it is."], "closes": ["who"], "opens": ["do"]},
+    {"text": "383 more change what it's doing. Smile. Wink. Pucker.", "say": ["Three hundred eighty three more change what it's doing.", "Smile. Wink. Pucker."], "closes": ["do"], "opens": ["inside"]},
+    {"text": "And it's no hollow mask: eyeballs, teeth, even a tongue.", "say": ["And it's no hollow mask: eyeballs, teeth, even a tongue."], "closes": ["inside"], "opens": ["free"]},
+    {"text": "It's free under Apache 2.0, even for commercial work.", "say": ["It's free under Apache two point oh, even for commercial work."], "closes": ["free"], "opens": ["catch"]},
+    {"text": "The catch: it's shape only. No skin colour, no hair.", "say": ["The catch: it's shape only.", "No skin colour, no hair."], "closes": ["catch"], "opens": ["how"]},
+    {"text": "Drag its sliders yourself, in your browser.", "say": ["Drag its sliders yourself, in your browser."], "closes": ["how", "try"], "opens": []},
+    {"text": "Which face would you make first, now that", "say": ["Which face would you make first, now that..."], "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {"GNM": ["GENOME"], "3D": ["THREE", "D"], "253": ["TWO", "HUNDRED", "FIFTY", "THREE"], "383": ["THREE", "HUNDRED", "EIGHTY", "THREE"], "2.0,": ["TWO", "POINT", "OH"]},
+  "fix": {}
+}

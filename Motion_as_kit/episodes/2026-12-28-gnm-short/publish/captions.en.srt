@@ -1,0 +1,61 @@
+1
+00:00:00,120 --> 00:00:02,710
+Google gave away a human head
+you can reshape.
+
+2
+00:00:02,900 --> 00:00:03,910
+It's GNM Head:
+
+3
+00:00:03,930 --> 00:00:05,820
+one 3D model, all these faces.
+
+4
+00:00:06,230 --> 00:00:08,590
+253 controls change who it is.
+
+5
+00:00:09,000 --> 00:00:11,820
+383 more change what it's doing.
+
+6
+00:00:11,900 --> 00:00:13,730
+Smile. Wink. Pucker.
+
+7
+00:00:14,010 --> 00:00:15,520
+And it's no hollow mask:
+
+8
+00:00:15,540 --> 00:00:17,610
+eyeballs, teeth, even a tongue.
+
+9
+00:00:17,900 --> 00:00:19,580
+It's free under Apache 2.0,
+
+10
+00:00:19,600 --> 00:00:20,820
+even for commercial work.
+
+11
+00:00:21,230 --> 00:00:23,070
+The catch: it's shape only.
+
+12
+00:00:23,180 --> 00:00:24,860
+No skin colour, no hair.
+
+13
+00:00:25,200 --> 00:00:26,820
+Drag its sliders yourself,
+
+14
+00:00:26,840 --> 00:00:27,860
+in your browser.
+
+15
+00:00:27,900 --> 00:00:30,240
+Which face would you make first,
+now that

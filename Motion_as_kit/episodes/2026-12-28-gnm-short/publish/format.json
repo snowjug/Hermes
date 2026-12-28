@@ -1,0 +1,67 @@
+{
+ "format": "walkthrough",
+ "input": "one head mesh, Google's GNM Head v4.0, computed by its own gnm_numpy code",
+ "short_craft": {
+  "hook": {
+   "kind": "moving_number",
+   "at": 0.2,
+   "text": "live slider values as a cursor drags them; GOOGLE GAVE AWAY A HUMAN HEAD / FREE 3D MODEL, then YOU CAN RESHAPE IT"
+  },
+  "proof": {
+   "at": 18.6,
+   "licence": "Apache-2.0",
+   "stars": "10.5k"
+  },
+  "intuition": {
+   "at": 14.9,
+   "what": "an x-ray front sweeps down the porcelain head and leaves the wireframe mesh with eyeballs, teeth and tongue inside"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "Which face would you make first, now that"
+  },
+  "measured": {
+   "checked_utc": "2026-12-28T01:53:11Z",
+   "file": "out/final.mp4",
+   "size_bytes": 30076184,
+   "duration_s": 30.33,
+   "cuts": 15,
+   "cut_times": [
+    2.85,
+    4.75,
+    6.2,
+    8.85,
+    11.85,
+    12.45,
+    13.05,
+    14.0,
+    17.0,
+    17.85,
+    19.95,
+    21.05,
+    23.2,
+    25.05,
+    27.8
+   ],
+   "max_gap_s": 2.8,
+   "longest_gap": [
+    8.95,
+    11.75
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

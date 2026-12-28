@@ -1,0 +1,42 @@
+{
+  "fmt": "short",
+  "theme": "atelier",
+  "title": "Google GNM Head: Free 3D Head Model You Can Reshape",
+  "standalone": true,
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.3,
+    "sentence_gap": 0.2,
+    "tail": 0.15,
+    "tempo": 0.93,
+    "master": {"ceiling_dbtp": -7.0},
+    "snap": {"mode": "beat", "min_gap": 0.2, "max_gap": 0.8, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "glitch-idm",
+    "bpm": 108,
+    "key": "E phrygian",
+    "seed": 12281,
+    "downbeat_offset": 0.12,
+    "tail": 0.4,
+    "duration": 32,
+    "form": [
+      {"name": "drop", "bars": 2, "intensity": 0.8},
+      {"name": "build", "bars": 2, "intensity": [0.55, 0.9]},
+      {"name": "drop", "bars": 2, "intensity": 1.0},
+      {"name": "break", "bars": 1, "intensity": 0.55},
+      {"name": "drop2", "bars": 2, "intensity": 1.0},
+      {"name": "break", "bars": 1, "intensity": 0.5},
+      {"name": "drop", "bars": 2, "intensity": 0.9},
+      {"name": "drop", "bars": "rest", "intensity": 0.8}
+    ],
+    "file": "music_loop.wav",
+    "db": -13,
+    "fade_in": 0.0,
+    "fade_out": 0.0,
+    "voice_dip": 1.0
+  }
+}
