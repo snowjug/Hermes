@@ -142,6 +142,8 @@ if title in out and not (a.replace_of and same_title and set(same_title) == {a.r
 
 cmd = [CLI, "add", str(final), "--metadata", str(use), "--altered-content", "--visibility", "public", "--at", a.at]
 if not short: cmd += ["--thumbnail", str(thumb)]
+if (ep / "publish/captions.en.srt").is_file(): cmd += ["--captions", str(ep / "publish/captions.en.srt")]  # API uploads add them
+if a.replace_of: cmd += ["--replaces", a.replace_of]
 if a.hold: cmd += ["--hold"]
 print("ADD:", " ".join(cmd))
 if a.dry_run: sys.exit(0)

@@ -8,7 +8,7 @@ every call takes `flock ~/hermes-run/.git.lock`, nothing is ever pushed, the bra
   gitlock status | diff | log | show | ls-files | rev-parse | check-ignore | blame | grep | cat-file | branch (list only)   read-only passthrough
 Anything else (push, checkout, switch, reset, clean, stash, rebase, merge, restore, rm, remote, config ...) is refused.
 """
-import fcntl, os, subprocess, sys, tempfile
+import fcntl, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
@@ -19,6 +19,7 @@ READ_ONLY = {"status", "diff", "log", "show", "ls-files", "rev-parse", "check-ig
 MEDIA = {".mp4", ".mov", ".wav", ".mp3", ".flac", ".onnx", ".safetensors", ".bin", ".zip", ".gz", ".npy", ".gif", ".mkv", ".webm"}
 MAX_BYTES = 3 * 1024 * 1024
 TRAILER = "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+TRAILER_LINE = re.compile(r"^[A-Za-z][A-Za-z-]*: \S")
 
 
 def git(*args, check=False, capture=True):
@@ -60,6 +61,18 @@ def check_paths(paths):
     return clean
 
 
+def with_trailers(message, trailers):
+    """The message with one trailer block: what the message already carries is not added again (MISTAKES M243: a builder's -m held both
+    trailers and gitlock appended them once more). Its own Run-Id or Copilot-Session wins over the one gitlock would add."""
+    paragraphs = message.rstrip().split("\n\n")
+    own = []
+    if len(paragraphs) > 1 and all(TRAILER_LINE.match(line) for line in paragraphs[-1].splitlines()):
+        own = paragraphs.pop().splitlines()
+    single = {line.split(":", 1)[0] for line in own} & {"Run-Id", "Copilot-Session"}
+    added = [t for t in trailers if t.strip() and t not in own and t.split(":", 1)[0] not in single]
+    return "\n\n".join(paragraphs) + "\n\n" + "\n".join(own + added) + "\n"
+
+
 def commit(argv):
     if "-m" not in argv or "--" not in argv:
         refuse('usage: gitlock commit -m "message" -- path [path ...]')
@@ -76,17 +89,12 @@ def commit(argv):
     if not staged:
         print("gitlock: nothing to commit for those paths")
         return 0
-    body = msg.rstrip() + "\n\n"
     run = os.environ.get("PAIR_RUNID")
-    if run:
-        body += f"Run-Id: {run}\n"
     extra = os.environ.get("GITLOCK_TRAILERS", "").strip()  # more trailer lines for the same block (the producer's "Copilot-Session: <id>")
     session = os.environ.get("COPILOT_AGENT_SESSION_ID", "").strip()  # an agent's own session, when the caller gave none (MISTAKES M71)
     if session and "Copilot-Session:" not in extra:
         extra = f"{extra}\nCopilot-Session: {session}".strip()
-    if extra:
-        body += extra + "\n"
-    body += TRAILER + "\n"
+    body = with_trailers(msg, ([f"Run-Id: {run}"] if run else []) + extra.splitlines() + [TRAILER])
     with tempfile.NamedTemporaryFile("w", suffix=".msg", delete=False) as f:
         f.write(body)
         name = f.name

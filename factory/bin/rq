@@ -25,7 +25,7 @@ render-node.mjs): the parts that are rendering finish, no new part starts, the r
 If the urgent job disappears meanwhile (cancelled, held, re-prioritised) the drain is withdrawn and the render carries on. A render started by an older render-node.mjs that
 does not know the flag simply runs into that timeout.
 """
-import argparse, json, os, re, signal, subprocess, sys, time
+import argparse, json, math, os, re, signal, subprocess, sys, time
 from pathlib import Path
 
 HOME = Path.home()
@@ -73,16 +73,36 @@ def typecheck(ep):
     if r.returncode == 1:
         sys.exit(f"rq add refused: the plate code has names that do not exist or syntax errors (fix them, or pass --no-typecheck):\n{r.stdout.strip()[:2000]}")
 
+def samples_map_note(spec, part_sec):
+    """--samples-map raises every part a range touches, whole, not the listed seconds (MISTAKES M227: 11 short wipes put a 30 s Short at 16 samples)"""
+    try:
+        ranges = [tuple(float(v) for v in entry.split(":")[0].split("-")) for entry in (spec or "").split(",") if entry]
+        parts = {n for a, b in ranges for n in range(int(a // part_sec), math.ceil(b / part_sec))}
+        listed = sum(b - a for a, b in ranges)
+    except (ValueError, ZeroDivisionError):
+        return None  # render-node refuses a bad map itself
+    if part_sec <= 1 or len(parts) < 3 or len(parts) * part_sec < 3 * listed:
+        return None
+    return (f"WARNING: --samples-map lists {listed:g} s but raises {len(parts)} whole parts of {part_sec:g} s ({len(parts) * part_sec:g} s at the higher "
+            "samples): for short windows add --part-sec 1 (RUNBOOK 19 P40)")
+
+def standalone(ep):
+    try:
+        return bool(json.loads((KIT / "episodes" / ep / "episode.json").read_text(encoding="utf-8")).get("standalone"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
 def critics_first(ep):
-    """a builder's first render of a video waits for the round-1 fact check (MISTAKES M107, M138: queued early, cancelled at 27 of 47 parts)"""
+    """a builder's first render of a video, or of a Short of its own, waits for the round-1 fact check (MISTAKES M107, M138: queued early, cancelled at 27 of 47 parts; M229)"""
     run = os.environ.get("PAIR_RUNID")
     out = KIT / "episodes" / ep / "out"
-    if not run or is_short(ep) or (out / "picture.mp4").exists() or (out / "picture_parts").exists():
+    kind = "short" if is_short(ep) else "video"
+    if not run or (kind == "short" and not standalone(ep)) or (out / "picture.mp4").exists() or (out / "picture_parts").exists():
         return
-    slug = re.sub(r"^\d{4}-\d\d-\d\d-", "", ep)
-    report = "reviews/r1-video-fact_checker.md"
+    slug = re.sub(r"^\d{4}-\d\d-\d\d-|-short$", "", ep)
+    report = f"reviews/r1-{kind}-fact_checker.md"
     if not any((HOME / "hermes-run" / d / report).exists() for d in (f"batch/{slug}", f"daily/runs/{run}")):
-        sys.exit(f"rq add refused: no round-1 fact check of this video yet (batch/{slug}/{report}). Queue after the critics report (RUNBOOK 19 P18), or pass --no-critics-check.")
+        sys.exit(f"rq add refused: no round-1 fact check of this {kind} yet (batch/{slug}/{report}). Queue after the critics report (RUNBOOK 19 P18), or pass --no-critics-check.")
 
 def cmd_add(a):
     JOBS.mkdir(parents=True, exist_ok=True)
@@ -102,6 +122,9 @@ def cmd_add(a):
          "label": a.label or "", "note": ""}
     save(j)
     print(f"queued {ep} prio {j['prio']} args {j['args']}")
+    note = samples_map_note(a.samples_map, float(a.part_sec or cfg()["part_sec"]))
+    if note:
+        print(note)
 
 def fmt_job(j):
     p = j.get("progress", {})

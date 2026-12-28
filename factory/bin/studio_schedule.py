@@ -4,6 +4,7 @@
 READ-ONLY check of a scheduled video in YouTube Studio (gate 7): opens the video's edit page with the robot's
 signed-in profile (same lock as the tick and the verifier), opens the Visibility card, reads the state, the date,
 the time and the time-zone label, saves a screenshot, and closes WITHOUT saving anything.
+With ytauto's `upload_method: api` it asks the YouTube Data API instead (same JSON and exit codes; no browser).
 
 Run it as:  xvfb-run -a python3 ~/hermes-run/bin/studio_schedule.py WF1TVUDHgpE --expect "2026-12-19 20:00"
 Prints one JSON line. Exit 0 when the state is Scheduled/Public and (with --expect) the date and time match.
@@ -31,6 +32,18 @@ a = ap.parse_args(dash_ids(sys.argv[1:], ap))
 
 vid = re.search(r"([A-Za-z0-9_-]{11})(?:[/?&#].*)?$", a.video.strip()).group(1)
 cfg = load_config(YT / "config.yaml")
+
+if getattr(cfg, "raw", None):  # upload_method: api (ytauto/youtube_api.py): read back with videos.list, not Studio
+    from ytauto import youtube_api  # noqa: E402
+
+    if youtube_api.method(cfg) == "api":
+        try:
+            out = youtube_api.schedule_readback(cfg, vid, a.expect)
+        except (uploader.UploadError, uploader.NeedsLogin, uploader.WrongChannel) as exc:
+            sys.exit(str(exc))
+        print(json.dumps(out))
+        sys.exit(0 if out["ok"] else 1)
+
 shots = YT / "logs"
 shots.mkdir(exist_ok=True)
 out = {"video": vid, "state": None, "date": None, "time": None, "tz": None, "ok": False}

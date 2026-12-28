@@ -177,6 +177,20 @@ The Content list selectors (`SEL` and `ROW_JS` in `ytauto/uploader.py`):
 | Draft page | `#review-and-publish` opens the wizard: `#next-button` three times, `tp-yt-paper-radio-button[name="PUBLIC"]`, then `#done-button` (labelled Publish, Schedule or Save) |
 | Confirmation | `ytcp-video-share-dialog` ("Video published"), closed with its own `#close-button` |
 
+## Upload through the YouTube Data API
+
+`upload_method: api` in `config.yaml` (default `browser`) uploads through the official API instead of Studio, for Tool Man, Legacy Storia (`~/legacystoria-run/kit/publish.py`) and the Ramayan series (`~/epics/pipeline/studio.py`); `api.channels.<name>.upload_method` switches one channel only. All three use `ytauto/youtube_api.py`.
+
+Set up once:
+
+1. In a Google Cloud project, enable **YouTube Data API v3**, publish the OAuth consent screen **In production** (in "Testing", tokens expire after 7 days) and create an OAuth client of type **Desktop app**. Save its JSON as `~/hermes-run/secrets/youtube-client.json` (mode 600).
+2. On your own computer run `ssh -L 8765:localhost:8765 <vm>`. On the VM run `.venv/bin/ytauto api-login --channel toolman` (then `--channel legacy`), open the printed link, choose that channel and allow every permission. The token is saved (`youtube-token-<channel>.json`, mode 600) only if the approved channel is `api.channels.<name>.channel_id`.
+3. Set `upload_method: api`.
+
+An API upload is `videos.insert` (resumable): private with `publishAt`, the altered-content and audience answers, no paid promotion, the channel's `category_id`; then the thumbnail, the captions (`ytauto add --captions captions.en.srt`) and the playlist (`playlist` in the metadata). `ytauto verify` and `bin/studio_schedule.py` read back with `videos.list`; it never returns the altered-content flag, so the upload's own response is checked for it. `ytauto api-check VIDEO_URL` shows a read-back.
+
+The API has no end screens, and the factory's reschedule, retire, statistics and comment tools still use Studio.
+
 ## Fix a broken upload step
 
 YouTube Studio changes its page layout now and then. Every selector lives in `SEL` at the top of `ytauto/uploader.py`, with fallbacks. A failed step saves a screenshot named after the step, like `work\job_id\failed-title.png`. Set `YTAUTO_DEBUG_SHOTS=1` to save one after every step (`step-<time>-<name>.png`), then unset it. Fix the selector, then run `ytauto retry job_id`; if the job says it may already be in Studio, run `ytauto verify --job job_id` first, or finish the draft with `ytauto upload job_id --resume-draft`. Instagram's selectors live in `ytauto/instagram.py` (screenshots `failed-ig-*.png`); check a fix with `ytauto instagram job_id --dry-run`.
@@ -191,8 +205,8 @@ Set `YTAUTO_BROWSER_TESTS=1` to also drive the uploader, `ytauto verify` and the
 
 ## Limits and risks
 
-- **Terms of Service**: YouTube's terms restrict automated access. Many creators automate their own channel this way, but Google can still challenge or flag the account. The sanctioned route is the YouTube Data API, where videos from unaudited API projects stay private until Google audits the project.
-- **Subtitles**: ytauto saves `captions.srt` for every video but doesn't upload it. YouTube makes its own captions; upload the SRT in Studio when you want exact ones.
+- **Terms of Service**: YouTube's terms restrict automated access. Many creators automate their own channel this way, but Google can still challenge or flag the account. The sanctioned route is the YouTube Data API (`upload_method: api`, above); since 2 November 2026 its uploads from unverified projects are no longer locked private.
+- **Subtitles**: ytauto saves `captions.srt` for every video, but Studio uploads don't add it. YouTube makes its own captions; upload the SRT in Studio when you want exact ones, or use API uploads with `--captions`.
 - **Visible browser**: uploads run in a Chrome window on your desktop. Don't close it mid-upload.
 - **Instagram**: Instagram's terms also restrict automated access, and it may ask the account for a security check, which pauses Reels until you complete it in `ytauto ig-login`. The sanctioned route is the Instagram API, which needs a professional account linked through a Meta app. One Reel a day from your own signed-in browser is low volume, but the risk is not zero.
 - **Verify is a second session**: `ytauto verify` opens the Content list in the same signed-in profile, but only when a job has not verified fine yet, so most cron runs open no browser at all. The look after a video's slot uses the public oEmbed, not Studio.

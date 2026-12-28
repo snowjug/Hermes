@@ -62,6 +62,17 @@ class TypecheckGateTests(unittest.TestCase):
         (self.kit / "episodes/2026-12-30-gizmo/out/picture_parts").mkdir(parents=True)  # a re-render after fixes
         self.assertEqual(self.rq("add", "2026-12-30-gizmo", "--adopt", run="r1").returncode, 0)
 
+    def test_a_short_of_its_own_waits_for_its_fact_check_too(self):
+        ep = self.kit / "episodes/2026-12-31-doodad-short"
+        ep.mkdir(parents=True)
+        (ep / "episode.json").write_text('{"standalone": true}', encoding="utf-8")
+        r = self.rq("add", ep.name, run="r1")
+        self.assertIn("no round-1 fact check of this short", r.stderr)
+        report = self.home / "hermes-run/batch/doodad/reviews/r1-short-fact_checker.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("ok\n", encoding="utf-8")
+        self.assertEqual(self.rq("add", ep.name, run="r1").returncode, 0)
+
     def test_a_clean_plate_is_queued(self):
         r = self.rq("add", "ep-good")
         self.assertEqual(r.returncode, 0, r.stderr)

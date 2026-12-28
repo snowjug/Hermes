@@ -11,6 +11,11 @@ dependencies = [
   "playwright>=1.47",
   "pyyaml>=6.0",
   "tzdata>=2024.1",
+  # upload_method: api (the YouTube Data API)
+  "google-api-python-client>=2.170",
+  "google-auth>=2.40",
+  "google-auth-httplib2>=0.2",
+  "google-auth-oauthlib>=1.2",
 ]
 
 [project.optional-dependencies]

@@ -12,7 +12,7 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from . import instagram, scheduling, uploader, verify as verify_mod
+from . import instagram, scheduling, uploader, verify as verify_mod, youtube_api
 from .config import PROJECT_ROOT, Config, load_config
 from .db import Store
 from .pipeline import (VERIFY_KEY, AlreadyRunning, Pipeline, lock_path, possibly_uploaded, single_instance,
@@ -72,6 +72,36 @@ def cmd_ig_login(cfg: Config, args) -> int:
     return 1
 
 
+def cmd_api_login(cfg: Config, args) -> int:
+    """Authorize the YouTube Data API for one channel; the owner opens the printed link through an SSH tunnel."""
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure:
+        reconfigure(line_buffering=True)  # the link must show before the wait, also through a pipe
+    try:
+        title = youtube_api.login(cfg, args.channel, port=args.port)
+    except (uploader.UploadError, uploader.WrongChannel) as exc:
+        print(exc)
+        return 1
+    p = _pipeline(cfg)
+    if p.uses_api and args.channel == youtube_api.pipeline_channel(cfg):
+        p.clear_needs_login()
+    print(f"API token saved for {args.channel} ({title}): {youtube_api.token_file(cfg, args.channel)}")
+    return 0
+
+
+def cmd_api_check(cfg: Config, args) -> int:
+    """Read a video back through the YouTube Data API (videos.list)."""
+    video = args.video
+    vid = uploader.video_id(video) if "/" in video or "?" in video else video
+    try:
+        info = youtube_api.Api(cfg, args.channel or youtube_api.pipeline_channel(cfg)).read_back(vid)
+    except (uploader.UploadError, uploader.WrongChannel, uploader.NeedsLogin) as exc:
+        print(exc)
+        return 1
+    print(json.dumps(info, ensure_ascii=False, indent=1))
+    return 0 if info["found"] else 1
+
+
 def cmd_add(cfg: Config, args) -> int:
     p = _pipeline(cfg)
     hints = {}
@@ -82,11 +112,15 @@ def cmd_add(cfg: Config, args) -> int:
         hints["tags"] = [t.strip() for t in args.tags.split(",") if t.strip()]
     if args.altered_content:
         hints["altered_content"] = True
+    if args.replaces:
+        old = p.store.get(args.replaces)
+        if old.video_url:  # without one there is nothing on the channel to replace
+            hints["replaces"] = uploader.video_id(old.video_url)
     when = scheduling.parse_when(args.at, cfg.tz) if args.at else None
     metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8")) if args.metadata else None
     job = p.add(Path(args.video), publish_at=when, hints=hints, move=args.move, metadata=metadata,
                 thumbnail=Path(args.thumbnail) if args.thumbnail else None, hold=args.hold,
-                instagram=args.instagram)
+                instagram=args.instagram, captions=[Path(c) for c in args.captions])
     print(f"{job.id}: {job.source_name} publishes {p.fmt(job.publish_at)}"
           + (" (and as an Instagram Reel)" if args.instagram else ""))
     return 0
@@ -108,7 +142,7 @@ def cmd_status(cfg: Config, args) -> int:
     p = _pipeline(cfg)
     jobs = p.store.list(None if args.all else ("queued", "transcribed", "ready", "uploading", "failed"))
     if p.needs_login_flag.exists():
-        print("! uploads paused: run `ytauto login`\n")
+        print(f"! uploads paused: run `{p.login_command}`\n")
     if p.needs_ig_login_flag.exists():
         print("! Reels paused: run `ytauto ig-login`\n")
     for job in p.store.list(("done",)):
@@ -224,7 +258,11 @@ def cmd_upload(cfg: Config, args) -> int:
             if job.status != "ready":
                 print(f"job is {job.status}: {job.last_error or ''}")
                 return 1
-            job = p.upload_job(job, draft=args.draft, resume_draft=args.resume_draft)
+            resume = args.resume_draft
+            if resume and p.uses_api:
+                print("the API has no Studio drafts: uploading normally (the upload journal prevents a second copy)")
+                resume = False
+            job = p.upload_job(job, draft=args.draft, resume_draft=resume)
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
@@ -241,9 +279,14 @@ def cmd_publish(cfg: Config, args) -> int:
         return 1
     try:
         with single_instance(lock_path(cfg)):
-            shown = uploader.set_visibility(job.video_url, "public", cfg=cfg.uploader,
-                                            profile_dir=cfg.path("browser_profile"), tz=cfg.tz,
-                                            shots_dir=job.work_dir)
+            if p.uses_api:
+                shown = youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg)).set_visibility(
+                    uploader.video_id(job.video_url), "public",
+                    altered_content=bool(job.hints.get("altered_content")))
+            else:
+                shown = uploader.set_visibility(job.video_url, "public", cfg=cfg.uploader,
+                                                profile_dir=cfg.path("browser_profile"), tz=cfg.tz,
+                                                shots_dir=job.work_dir)
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
@@ -270,15 +313,19 @@ def cmd_update_details(cfg: Config, args) -> int:
     meta = json.loads((job.work_dir / "metadata.json").read_text(encoding="utf-8"))
     try:
         with single_instance(lock_path(cfg)):
-            uploader.set_details(job.video_url, meta["title"], meta["description"], cfg=cfg.uploader,
-                                 profile_dir=cfg.path("browser_profile"), tz=cfg.tz, shots_dir=job.work_dir)
+            if p.uses_api:
+                youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg)).update_details(
+                    uploader.video_id(job.video_url), title=meta["title"], description=meta["description"])
+            else:
+                uploader.set_details(job.video_url, meta["title"], meta["description"], cfg=cfg.uploader,
+                                     profile_dir=cfg.path("browser_profile"), tz=cfg.tz, shots_dir=job.work_dir)
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
     except uploader.WrongChannel as exc:
         print(exc)
         return 1
-    p.store.update(job.id, log="title and description updated in Studio")
+    p.store.update(job.id, log=f"title and description updated {'through the API' if p.uses_api else 'in Studio'}")
     print(f"{job.id}: details updated {job.video_url}")
     return 0
 
@@ -296,8 +343,12 @@ def cmd_set_thumbnail(cfg: Config, args) -> int:
         return 1
     try:
         with single_instance(lock_path(cfg)):
-            uploader.set_thumbnail(job.video_url, image, cfg=cfg.uploader, profile_dir=cfg.path("browser_profile"),
-                                   tz=cfg.tz, shots_dir=job.work_dir)
+            if p.uses_api:
+                youtube_api.Api(cfg, youtube_api.pipeline_channel(cfg)).set_thumbnail(
+                    uploader.video_id(job.video_url), image)
+            else:
+                uploader.set_thumbnail(job.video_url, image, cfg=cfg.uploader,
+                                       profile_dir=cfg.path("browser_profile"), tz=cfg.tz, shots_dir=job.work_dir)
     except AlreadyRunning:
         print("a tick is running; try again in a minute")
         return 1
@@ -454,6 +505,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="create folders and the database").set_defaults(fn=cmd_init)
     sub.add_parser("login", help="sign in to YouTube in the automation browser profile").set_defaults(fn=cmd_login)
+    al = sub.add_parser("api-login", help="authorize the YouTube Data API for a channel (approve via an SSH tunnel)")
+    al.add_argument("--channel", required=True, choices=["toolman", "legacy"])
+    al.add_argument("--port", type=int, help="localhost port (default: api.login_port, 8765)")
+    al.set_defaults(fn=cmd_api_login)
+    ac = sub.add_parser("api-check", help="read a video back through the YouTube Data API")
+    ac.add_argument("video", help="video id or URL")
+    ac.add_argument("--channel", choices=["toolman", "legacy"])
+    ac.set_defaults(fn=cmd_api_check)
     sub.add_parser("ig-login", help="sign in to Instagram in the automation browser profile").set_defaults(
         fn=cmd_ig_login)
 
@@ -473,6 +532,10 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--hold", action="store_true", help="wait for `ytauto approve` before uploading")
     a.add_argument("--instagram", action="store_true",
                    help="also post the video as an Instagram Reel at the publish time")
+    a.add_argument("--captions", action="append", default=[], metavar="SRT",
+                   help="timed subtitle file (captions.<lang>.srt) that API uploads add; repeatable")
+    a.add_argument("--replaces", metavar="JOB", help="the job whose video this one replaces (API uploads then allow "
+                                                     "the same title)")
     a.set_defaults(fn=cmd_add)
 
     sub.add_parser("tick", help="run one pipeline pass (what the scheduler calls)").set_defaults(fn=cmd_tick)

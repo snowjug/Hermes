@@ -78,6 +78,8 @@ Python is the narration/upload virtualenv of the Shorts factory (it has Playwrig
   of each cut, and move the crop to whoever is being addressed. Put lines that follow each other in one segment (two
   segments there repeat a beat of the score), and start a segment at `[line, 0]` to trim the lead before its first word.
   `r2Card` hides itself in Shorts but `bigWords` and panels do not (the crop cuts them): guard them with `HIDE_REF`.
+  Pan with `[anchor, cx, cw, cx2, cw2]`, keep `cx` within 62+cw/2 .. 1858-cw/2 (beyond it the folio border shows),
+  and keep flying figures below y≈150, which a crop narrower than 1100 cuts off.
 - Say which edition a claim comes from, and label later tradition as later tradition.
 - Description: one Hindi line near the top with the terms people type (YouTube autocomplete, hi/IN), and the same as
   tags; claims stay as the sources say (e.g. Shanta as Rama's sister is the Bhagavata Purana's). `meta.py` refuses

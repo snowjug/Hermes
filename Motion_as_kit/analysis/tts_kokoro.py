@@ -144,6 +144,15 @@ def dropped_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
     return out
 
 
+def added_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
+    """Words whisper heard that the script does not say: Chatterbox put a separate 'Ooh' before a line and the take still matched 0.96 (M224).
+    Only pure insertions count (a misheard word replaces one, it is not added); 'and' and articles are ignored."""
+    skip = ("and", "a", "an", "the")
+    a, b = ([w for w in norm_text(t, extra).split() if w not in skip] for t in (text, heard))
+    return [" ".join(b[j1:j2]) for tag, _, _, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes()
+            if tag == "insert" and len("".join(b[j1:j2])) >= 2]
+
+
 def trim(a: np.ndarray, sr: int) -> np.ndarray:
     hop = sr // 100
     n = len(a) // hop
@@ -625,12 +634,14 @@ def main() -> int:
                 expect = len(words(text)) / (WPS * sp0)
                 long = dur > expect * 1.7 + 0.8
                 drop = dropped_words(text, heard, extra)
-                score = ratio - (0.3 if long else 0) - (0.1 if drop else 0)
+                add = added_words(text, heard, extra)
+                score = ratio - (0.3 if long else 0) - (0.1 if drop else 0) - (0.1 if add else 0)
                 print(f"line {li + 1}.{si + 1} try {k + 1} (speed {sp:.2f}): {dur:.2f}s (expect ~{expect:.1f}) match {ratio:.2f}"
-                      f"{' TOO LONG' if long else ''}{' DROPPED ' + repr(', '.join(drop)) if drop else ''}  [{time.time() - t0:.0f}s]  heard: {heard}", flush=True)
+                      f"{' TOO LONG' if long else ''}{' DROPPED ' + repr(', '.join(drop)) if drop else ''}{' ADDED ' + repr(', '.join(add)) if add else ''}"
+                      f"  [{time.time() - t0:.0f}s]  heard: {heard}", flush=True)
                 if best is None or score > best[0]:
                     best = (score, a, ratio, heard, sp)
-                if ratio >= 0.93 and not long and not drop:
+                if ratio >= 0.93 and not long and not drop and not add:
                     break
             sf.write(str(f), best[1], sr)
             f.with_suffix(".json").write_text(json.dumps({"text": text, "match": round(best[2], 4), "heard": best[3], "speed": round(best[4], 3)}), encoding="utf-8")
@@ -652,14 +663,15 @@ def main() -> int:
         try:
             info = json.loads(f.with_suffix(".json").read_text(encoding="utf-8"))
             match = info.get("match")
-            drop = []
+            drop, add = [], []
             if info.get("heard") is not None:  # scored against today's "fix" list, not the one of the day the take was made
                 match = round(similarity(text, info["heard"], extra), 4)
                 drop = dropped_words(text, info["heard"], extra)
+                add = added_words(text, info["heard"], extra)
         except (OSError, ValueError):
-            match, drop = None, []
+            match, drop, add = None, [], []
         after = spec["lines"][jobs[idx - 1][0]].get("pause_after") if idx and jobs[idx - 1][0] != li else None  # the pause the line before asks for
-        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match, "drop": drop,
+        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match, "drop": drop, "add": add,
                       "last": idx + 1 == len(jobs) or jobs[idx + 1][0] != li, "pause_before": None if after is None else float(after),
                       "gap_before": line_gap if after is None else float(after)})
     pre, _ = plan_gaps(takes, sr, lead, sent_gap, None, None)
@@ -677,6 +689,7 @@ def main() -> int:
     # what came out: where every line's first word really starts in the file, against the grid
     ref = ref_level(audio, sr)
     line_match, dropped = {}, {tk["li"] for tk in takes if tk["drop"]}
+    added = {tk["li"] for tk in takes if tk["add"]}
     for tk in takes:
         if tk["match"] is not None:
             line_match[tk["li"]] = min(line_match.get(tk["li"], 1.0), tk["match"])
@@ -691,7 +704,8 @@ def main() -> int:
             g, bi = (inf["grid"], inf["beat"]) if inf else (grid.nearest(onset) if grid else (None, None))
             row = {"line": tk["li"] + 1, "start": t0, "onset": onset, "gap": None if prev_end is None else onset - prev_end,
                    "grid": None if g is None else Grid.label(bi) + ("*" if inf and snap and inf["mode"] != snap["mode"] else ""), "err": None if g is None else (onset - g) * 1000, "match": line_match.get(tk["li"]),
-                   "flag": " ".join(x for x in (inf.get("flag", ""), "LOW" if line_match.get(tk["li"], 1) < 0.93 else "", "DROP" if tk["li"] in dropped else "") if x), "text": tk["text"]}
+                   "flag": " ".join(x for x in (inf.get("flag", ""), "LOW" if line_match.get(tk["li"], 1) < 0.93 else "", "DROP" if tk["li"] in dropped else "",
+                                                "ADDED" if tk["li"] in added else "") if x), "text": tk["text"]}
             rows.append(row)
             m["onset"] = round(onset, 3)
             if g is not None:

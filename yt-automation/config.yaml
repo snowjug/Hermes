@@ -8,6 +8,22 @@ paths:
 
 timezone: Asia/Kolkata
 
+# How videos go up. browser: the Studio robot below. api: the official YouTube Data API (ytauto/youtube_api.py), which
+# needs `ytauto api-login --channel toolman|legacy` first. Applies to Tool Man, Legacy Storia and the Ramayan series.
+upload_method: browser
+api:
+  secrets_dir: ~/hermes-run/secrets   # youtube-client.json and youtube-token-<channel>.json, mode 600, never in git
+  login_port: 8765                    # api-login waits here; approve through `ssh -L 8765:localhost:8765 <vm>`
+  channels:                           # add upload_method: api to one channel to switch only that one
+    toolman:
+      channel_id: UCh_KvZVzNiyRjwrlBFp-PEA
+      category_id: "28"               # Science & Technology
+      policy_hold: ~/hermes-run/daily/POLICY-HOLD
+    legacy:                           # Legacy Storia Shorts and the Ramayan series
+      channel_id: UCyzb39Rocm-lAsRtm55f62A
+      category_id: "24"               # Entertainment
+      policy_hold: ~/legacystoria-run/factory/POLICY-HOLD
+
 publish:
   # youtube_schedule: upload ahead of time and let YouTube publish at the slot.
   #                   Your PC does not need to be on at the publish time.

@@ -40,6 +40,16 @@ class ShowTests(unittest.TestCase):
         self.assertIsNone(json.loads(self.rq("show", "--json", "ep-none").stdout))
         self.assertIn("no job", self.rq("show", "ep-none").stdout)
 
+    def test_add_warns_when_the_samples_map_raises_far_more_than_it_lists(self):
+        ep = self.home / "hermes-run/Hermes/Motion_as_kit/episodes/ep-short"
+        ep.mkdir(parents=True)
+        (ep / "episode.json").write_text("{}", encoding="utf-8")
+        wipes = ",".join(f"{t}-{t + 0.3}:16" for t in (2, 7, 12, 17, 22))
+        add = ["add", "ep-short", "--no-typecheck", "--no-critics-check"]
+        self.assertIn("raises 5 whole parts of 5 s", self.rq(*add, "--samples-map", wipes).stdout)
+        self.assertNotIn("WARNING", self.rq(*add, "--samples-map", wipes, "--part-sec", "1").stdout)
+        self.assertNotIn("WARNING", self.rq(*add, "--samples-map", "6-30:8").stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

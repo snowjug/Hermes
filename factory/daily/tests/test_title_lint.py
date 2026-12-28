@@ -98,6 +98,10 @@ class TitleLintTests(unittest.TestCase):
         r, s = self.lint(self.episode("Gizmo: " + "a free tool that does a surprising number of things for you " * 2), "--name", "Gizmo")
         self.assertTrue(self.fails(s, "title:"))
 
+    def test_a_hashtag_that_starts_with_a_digit_fails_the_hashtag_line(self):
+        r, s = self.lint(self.episode("Gizmo: a free tool", desc="A free tool.\nSource: https://github.com/o/r\n#a #3Dmodeling #c"), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "hashtags"), s)
+
     def test_a_description_over_4900_bytes_fails(self):
         body = "Gizmo is a free tool.\nSource: https://github.com/o/gizmo\n"
         long_ok = body + "x" * (4890 - len(body.encode())) + "\n#a #b #c"

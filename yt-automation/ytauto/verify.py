@@ -9,7 +9,8 @@ judged on the row that carries it). It never uploads and never deletes. The one 
 open Studio: YouTube's public oEmbed endpoint answers it.
 
 The decisions (`judge`, `plan_finish`, `intent_for`) are plain functions; the browser sits behind `Session`,
-so most of this is tested without Chrome.
+so most of this is tested without Chrome. With `upload_method: api` the rows come from the YouTube Data API
+(youtube_api.VerifySession) instead of Studio.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from urllib.parse import quote
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
-from . import scheduling, studio, uploader as uploader_mod
+from . import scheduling, studio, uploader as uploader_mod, youtube_api
 from .config import Config
 from .db import Job, from_iso, to_iso
 from .notify import notify
@@ -435,6 +436,9 @@ def _check_studio(pipeline: Pipeline, session: Session, checks: list[Check], st:
                   report: Report, deadline: float) -> None:
     scan = session.scan()
     report.gaps = scan.gaps
+    if getattr(session, "name", "") == "api":
+        for c in checks:
+            c.via = "api"
     _judge_all(pipeline, checks, scan, st)
     for c in checks:
         if not c.verdict.finishable:
@@ -472,12 +476,13 @@ def _message(c: Check) -> str:
         return "public after its slot (oEmbed), as intended"
     seen = f" {v.seen}" if v.seen else ""
     note = f" ({v.note})" if v.note else ""
+    where = "on the API" if c.via == "api" else "in Studio"
     if c.result == "fixed":
         return f"{c.action}; Studio now shows {v.state}{seen}{note}"
     if c.result == "adopted":
-        return f"found in Studio as {v.state}{seen}{note}; the job is marked done"
+        return f"found {where} as {v.state}{seen}{note}; the job is marked done"
     if c.result == "ok":
-        return f"checked in Studio: {v.state}{seen}, as intended{note}"
+        return f"checked {where}: {v.state}{seen}, as intended{note}"
     extra = f"; {c.action}" if c.action != "none" else ""
     return f"needs a human: {v.problem}{extra}"
 
@@ -623,7 +628,7 @@ def run(pipeline: Pipeline, *, job_id: str | None = None, dry_run: bool = False,
 
     if pipeline.needs_login_flag.exists():
         report.signed_out = True
-        report.error = "YouTube is signed out (NEEDS_LOGIN is set): run `ytauto login`"
+        report.error = f"YouTube is signed out (NEEDS_LOGIN is set): run `{pipeline.login_command}`"
         log.warning("verify skipped: %s", report.error)
         return finish()
 
@@ -633,7 +638,12 @@ def run(pipeline: Pipeline, *, job_id: str | None = None, dry_run: bool = False,
         return finish()
 
     deadline = time.monotonic() + st.budget.total_seconds()
-    factory = session_factory or (lambda p: BrowserSession(p, deadline))
+    if session_factory:
+        factory = session_factory
+    elif pipeline.uses_api:
+        factory = youtube_api.VerifySession
+    else:
+        factory = lambda p: BrowserSession(p, deadline)  # noqa: E731
     try:
         with factory(pipeline) as session:
             _check_studio(pipeline, session, report.checks, st, dry_run, report, deadline)

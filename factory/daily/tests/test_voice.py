@@ -73,7 +73,15 @@ class ChatterboxVoiceTests(unittest.TestCase):
 
 @unittest.skipUnless(VENV_PY.exists(), "tts_kokoro.py needs scipy (venv-media)")
 class TakeCheckTests(unittest.TestCase):
-    """The take check of tts_kokoro.py: whole-number spellings (M182) and words whisper never heard (M192)."""
+    """The take check of tts_kokoro.py: whole-number spellings (M182), words whisper never heard (M192) and words it heard that nobody wrote (M224)."""
+
+    def test_an_added_filler_is_reported_and_a_misheard_word_is_not(self):
+        code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
+                "print(json.dumps([T.added_words(a, b) for a, b in (('Google gave away a head.', 'Ew.  Google gave away a head.'),"
+                " ('It is G N M Head.', \"It's G&M Head.\"), ('Two hundred fifty three controls', '253 controls'), ('up to a lot', 'up to lot'))]))")
+        r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), [["ew"], [], [], []])
 
     def test_digit_spellings_match_whole_numbers_and_lost_words_are_reported(self):
         code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"

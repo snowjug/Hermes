@@ -16,16 +16,18 @@ import shutil
 import signal
 import sys
 import threading
-from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from contextlib import contextmanager, suppress
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterator
+from zoneinfo import ZoneInfo
 
 import yaml
 
 from . import instagram as instagram_mod
 from . import metadata as metadata_mod
 from . import scheduling, transcribe as transcribe_mod, uploader as uploader_mod
+from . import youtube_api as api_mod
 from .config import VIDEO_EXTENSIONS, Config
 from .db import Job, Reel, Store, to_iso, utcnow
 from .notify import notify
@@ -133,6 +135,7 @@ class Pipeline:
         transcriber: Callable = transcribe_mod.transcribe,
         writer: Callable = metadata_mod.generate,
         uploader: Callable = uploader_mod.upload,
+        api_uploader: Callable = api_mod.upload_for_pipeline,
         reel_poster: Callable = instagram_mod.post_reel,
     ):
         self.cfg = cfg
@@ -141,9 +144,18 @@ class Pipeline:
         self.transcriber = transcriber
         self.writer = writer
         self.uploader = uploader
+        self.api_uploader = api_uploader
         self.reel_poster = reel_poster
 
     # ---- flags -----------------------------------------------------------------------------
+
+    @property
+    def uses_api(self) -> bool:
+        return api_mod.method(self.cfg) == "api"
+
+    @property
+    def login_command(self) -> str:
+        return api_mod.login_command(api_mod.pipeline_channel(self.cfg)) if self.uses_api else "ytauto login"
 
     @property
     def needs_login_flag(self) -> Path:
@@ -153,7 +165,7 @@ class Pipeline:
         first = not self.needs_login_flag.exists()
         self.needs_login_flag.write_text(reason, encoding="utf-8")
         if first:
-            notify(self.cfg.notify, "YouTube needs you", f"{reason}\nUploads are paused. Run: ytauto login")
+            notify(self.cfg.notify, "YouTube needs you", f"{reason}\nUploads are paused. Run: {self.login_command}")
 
     def clear_needs_login(self) -> None:
         self.needs_login_flag.unlink(missing_ok=True)
@@ -175,7 +187,7 @@ class Pipeline:
 
     def add(self, video: Path, *, publish_at: datetime | None = None, hints: dict | None = None,
             move: bool = False, metadata: dict | None = None, thumbnail: Path | None = None,
-            hold: bool = False, instagram: bool = False) -> Job:
+            hold: bool = False, instagram: bool = False, captions: list[Path] | None = None) -> Job:
         """Queue a video. With `metadata` (already written elsewhere, e.g. by tech-daily) the job skips
         transcription and describing and is ready to upload at its slot."""
         video = Path(video).resolve()
@@ -205,6 +217,10 @@ class Pipeline:
             thumb = Path(thumbnail)
             shutil.copy2(str(thumb), str(job_dir / f"thumbnail{thumb.suffix.lower()}"))
             hints["thumbnail"] = f"thumbnail{thumb.suffix.lower()}"
+        for srt in captions or []:  # uploaded with the video by API uploads
+            shutil.copy2(str(srt), str(job_dir / Path(srt).name))
+            hints.setdefault("captions", []).append(
+                {"file": Path(srt).name, "language": api_mod.caption_language(Path(srt))})
         if metadata is not None:
             meta = metadata_mod.fit_limits(metadata)
             (job_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -315,16 +331,19 @@ class Pipeline:
         thumb = job.hints.get("thumbnail")
         warnings: list[str] = []
         try:
-            url = self.uploader(
-                Path(job.video_path), meta,
-                cfg=self.cfg.uploader, profile_dir=self.cfg.path("browser_profile"), tz=self.cfg.tz,
-                visibility=visibility, made_for_kids=made_for_kids, schedule_at=schedule_at,
-                shots_dir=job.work_dir,
-                thumbnail=(job.work_dir / thumb) if thumb else None,
-                altered_content=bool(job.hints.get("altered_content")),
-                warnings=warnings,
-                **({"draft_title": meta["title"]} if resume_draft else {}),
-            )
+            if self.uses_api:
+                url = self._api_upload(job, meta, visibility, made_for_kids, schedule_at, warnings)
+            else:
+                url = self.uploader(
+                    Path(job.video_path), meta,
+                    cfg=self.cfg.uploader, profile_dir=self.cfg.path("browser_profile"), tz=self.cfg.tz,
+                    visibility=visibility, made_for_kids=made_for_kids, schedule_at=schedule_at,
+                    shots_dir=job.work_dir,
+                    thumbnail=(job.work_dir / thumb) if thumb else None,
+                    altered_content=bool(job.hints.get("altered_content")),
+                    warnings=warnings,
+                    **({"draft_title": meta["title"]} if resume_draft else {}),
+                )
         except uploader_mod.NeedsLogin as exc:
             self.set_needs_login(str(exc))
             return self.store.update(job.id, status="ready", log=f"upload paused: {exc}")
@@ -332,6 +351,8 @@ class Pipeline:
             return self._await_channel(job, exc)
         except uploader_mod.UploadUnconfirmed as exc:
             return self._unconfirmed(job, exc)
+        except api_mod.LimitReached as exc:
+            return self._await_limit(job, exc)
         except Exception as exc:  # noqa: BLE001
             job = self.store.update(job.id, status="ready")
             return self._retry_or_fail(job, "upload", exc)
@@ -344,6 +365,37 @@ class Pipeline:
             self.store.log(job.id, "done", f"warning: {warning}")
         notify(self.cfg.notify, "YouTube upload done", "\n".join(
             [meta["title"], when, url] + [f"Check in Studio: {w}" for w in warnings]))
+        return job
+
+    def _api_upload(self, job: Job, meta: dict, visibility: str, made_for_kids: bool,
+                    schedule_at: datetime | None, warnings: list[str]) -> str:
+        """The same upload through the YouTube Data API (upload_method: api), captions included."""
+        thumb = job.hints.get("thumbnail")
+        retired = set()  # a cancelled job's video may share the title: it was replaced
+        for other in self.store.list(("cancelled",)):
+            if other.video_url:
+                with suppress(ValueError):
+                    retired.add(uploader_mod.video_id(other.video_url))
+        return self.api_uploader(
+            Path(job.video_path), meta, cfg=self.cfg, visibility=visibility, made_for_kids=made_for_kids,
+            schedule_at=schedule_at, thumbnail=(job.work_dir / thumb) if thumb else None,
+            altered_content=bool(job.hints.get("altered_content")),
+            captions=[(job.work_dir / c["file"], c["language"]) for c in job.hints.get("captions") or []],
+            journal=job.work_dir / "api-upload.json", ignore=retired, replaces=job.hints.get("replaces"),
+            warnings=warnings)
+
+    def _await_limit(self, job: Job, exc: Exception) -> Job:
+        """The daily upload limit or the day's API quota: try again after it resets at midnight Pacific. No attempt is
+        used up, the job is not at fault."""
+        pacific = self.now().astimezone(ZoneInfo("America/Los_Angeles"))
+        retry = datetime.combine(pacific.date() + timedelta(days=1), time(0, 5), pacific.tzinfo)
+        first = not str(job.last_error or "").startswith("upload limit")
+        msg = f"upload limit, trying again {self.fmt(retry)}: {exc}"
+        log.warning("job %s: %s", job.id, msg)
+        job = self.store.update(job.id, status="ready", next_attempt_at=retry.astimezone(timezone.utc),
+                                last_error=msg, log=msg)
+        if first:
+            notify(self.cfg.notify, "YouTube upload limit", f"{job.source_name}\n{msg}")
         return job
 
     def _await_channel(self, job: Job, exc: Exception) -> Job:
@@ -359,19 +411,21 @@ class Pipeline:
         return job
 
     def _unconfirmed(self, job: Job, exc: Exception) -> Job:
-        """The final click was made but Studio never confirmed it. The video may already be in Studio (as a
-        complete draft, scheduled or live), so the job is not retried on its own: `ytauto verify` finishes or
-        adopts it."""
-        msg = (f"upload not confirmed by Studio: {exc}. The video may already be in Studio (a draft, scheduled "
+        """The final click was made (or the API upload's last part went out) but nothing confirmed it. The video may
+        already be on the channel (as a complete draft, scheduled or live), so the job is not retried on its own:
+        `ytauto verify` finishes or adopts it."""
+        where = "the API" if self.uses_api else "Studio"
+        msg = (f"upload not confirmed by {where}: {exc}. The video may already be in Studio (a draft, scheduled "
                f"or live): run `ytauto verify --job {job.id}`, which finishes a draft or marks the job done. "
                f"Do not run `ytauto retry` before that: it would upload the video twice.")
         job = self.store.update(job.id, status="failed", attempts=job.attempts + 1, last_error=msg,
                                 next_attempt_at=None, hints=with_upload_info(job, possibly_uploaded="unconfirmed"),
                                 log=msg)
         log.error("job %s: %s", job.id, msg)
+        happened = ("The API did not confirm the upload. The video may be on the channel." if self.uses_api else
+                    "Studio did not confirm the final click. It may be a draft in Studio.")
         notify(self.cfg.notify, "YouTube upload not confirmed",
-               f"{job.source_name}\nStudio did not confirm the final click. It may be a draft in Studio.\n"
-               f"Check with: ytauto verify --job {job.id}")
+               f"{job.source_name}\n{happened}\nCheck with: ytauto verify --job {job.id}")
         return job
 
     def _upload_eligible(self, job: Job) -> bool:
@@ -491,7 +545,7 @@ class Pipeline:
             summary.append(f"{job.status}: {job.source_name} [{job.id}]")
 
         if self.needs_login_flag.exists():
-            summary.append("uploads paused: run `ytauto login`")
+            summary.append(f"uploads paused: run `{self.login_command}`")
         else:
             for job in self.store.list(("ready",)):
                 job = self._reslot_if_missed(job)

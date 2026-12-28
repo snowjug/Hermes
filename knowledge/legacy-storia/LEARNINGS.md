@@ -316,6 +316,9 @@
   (डेढ़ → डेड़, ठहरे → थहरे, चढ़ा → चड़ा, विघ्न → विगन, महर्षि → मारशी, तभी → तबी), तप → तब, क्रोध → ग्रोध, राघव →
   रागो, टूट → तूट; reword early. अगस्त्य needs the respelling अगस्तिय. 16 GB VM: one model job at a time
   (voice-lab/round3/wait_mem.sh).
+- Ep 4 takes (28 Dec): also ओर मुँह → "और मूँ", बादल → बादर, पहाड़ → पहार, समेत → समेच, पग ज़मीन → पक, उन्हीं → उनी,
+  आज्ञा → आज्या (use तरफ़, पर्वत, और, आदेश); राक्षस and शिखरी came out right spelt राक्शस, शिक्खरी. Per episode:
+  voice-lab/round3/ep_takes.sh <ep> (rerun-safe), margins.py to tell real slips from Whisper's spelling.
 
 ## Ramayan long-form and its Shorts: words people search (foreman, 25 Dec; YouTube autocomplete, hi/IN)
 - "रामायण का पहला श्लोक", "रामायण किसने लिखी थी", "रामायण कैसे लिखी गई", "वाल्मीकि रामायण भाग 1", "वाल्मीकि डाकू की

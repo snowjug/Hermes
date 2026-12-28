@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from .upload_switch import method_for
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 DEFAULTS: dict[str, Any] = {
@@ -21,6 +23,13 @@ DEFAULTS: dict[str, Any] = {
         "browser_profile": "browser-profile",
     },
     "timezone": "UTC",
+    "upload_method": "browser",  # browser: the Studio robot; api: the YouTube Data API (youtube_api.py)
+    "api": {
+        "secrets_dir": "~/hermes-run/secrets",  # youtube-client.json and youtube-token-<channel>.json (mode 600)
+        "login_port": 8765,  # `ytauto api-login` waits here; approve through `ssh -L 8765:localhost:8765`
+        # name -> {channel_id, category_id, policy_hold, upload_method (overrides the line above)}
+        "channels": {},
+    },
     "publish": {
         "mode": "youtube_schedule",
         "slots": ["18:00"],
@@ -157,5 +166,7 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
         raise ValueError(f"publish.mode must be one of {sorted(VALID_MODES)}, got {mode!r}")
     if raw["publish"]["visibility"] not in VALID_VISIBILITY:
         raise ValueError(f"publish.visibility must be one of {sorted(VALID_VISIBILITY)}")
+    for name in (raw["api"].get("channels") or {}) or [""]:
+        method_for(raw, name)  # fails on a typo in upload_method
     ZoneInfo(raw["timezone"])  # fail fast on a bad zone name
     return Config(raw=raw, root=cfg_path.parent)
