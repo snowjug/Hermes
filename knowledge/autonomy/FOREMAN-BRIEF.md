@@ -42,8 +42,7 @@ Since 28 Dec uploads and their read-backs on both channels use the official YouT
 `upload_method: api` in `~/hermes-run/Hermes/yt-automation/config.yaml`; tokens in `~/hermes-run/secrets/`, never read them):
 no Studio session for uploads, no end screens (the API has none). Refused token: the owner runs `ytauto api-login --channel
 toolman|legacy`. To put one channel back on Studio, set its `upload_method: browser`. Reschedule, retire and Tool Man's
-daily read use the API too; the daily read opens Studio only for a long video's impressions and CTR, until the owner
-enables the YouTube Reporting API (see `~/hermes-run/api/SWITCHED`).
+daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the daily read needs no Studio session.
 1. Health: cron lines present; both supervisors logged recently; tmux sessions alive; agents not stuck on an error or a
    prompt; next 48 h of slots filled on both channels; failed or stale claimed jobs. Fix what you can; restart a dead
    agent with its own launcher, or brief a fresh one. Growth engine: `~/growth/NOW.md` under 30 minutes old (else check
@@ -65,9 +64,13 @@ enables the YouTube Reporting API (see `~/hermes-run/api/SWITCHED`).
   1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
 - `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
   Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
-- tmux `horror` (`~/horror/BRIEF.md`, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
+- tmux `horror` (`~/horror/BRIEF.md` = v4, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
   `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"`.
-- Close `mytho` or `horror` once its work is done and handed over. Scheduled factory slots come first if memory is short.
+- tmux `narrator` (29 Dec; `~/narrator/BRIEF.md`): better narration for the mythology Shorts; RECIPE.md by 30 Dec 10:00,
+  then `mytho` applies it (Short 1 swap only if clearly better, by 30 Dec 20:00). Restart:
+  `tmux new-session -d -s narrator -c ~/narrator "bash ~/narrator/start-narrator.sh"`.
+- Close `mytho`, `horror` or `narrator` once its work is done and handed over. Scheduled factory slots come first if
+  memory is short.
 
 ## Alternatives that are allowed
 - vidIQ out of credits: YouTube autocomplete (suggestqueries.google.com, client=firefox, ds=yt), search result view

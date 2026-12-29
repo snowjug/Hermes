@@ -512,3 +512,11 @@
 - Experiment 1 on API curves (0:12 / 0:04: 06 .34, 07 .52; 05 .52, 12 .46): still mixed; 24 and 09 decide.
 - Words/s, effects and music level show no stable link within heroes or within stories: no style change.
 - Ramayan long-form: Ep 1 v3 at 39 h had 4 views, 10 impressions, CTR 10% (reviews/long.csv): under 100, no conclusion.
+
+## Birbal 04 build (chor ki dadhi mein tinka, builder, 29 Dec; scheduled 1 Jan 18:00)
+- Critic: a thief in a navy turban, long beard and cross-strap read as a Sikh/Nihang. Draw villains with no religious
+  markers (head-cloth and eye mask); give suspects Mughal pagris. A glowing straw read as a wand, a twisting cloth as a snake.
+- Text stamps popped on a line's last word flash 0.4 s before the cut: show them from the scene start or drop them.
+- An effect on a word blurs it in the final mix even when the take is clean ("अंगूठी", "हुज़ूर", "सीख"): put cues in
+  pauses with a short "dur" and check final.mp4 line by line with Whisper.
+- earlyoom killed the voice step when a preview render ran beside it and another agent's render: record voice alone.

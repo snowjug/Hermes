@@ -2,8 +2,6 @@
 
 from datetime import date
 
-import pytest
-
 from test_youtube_api import FakeYouTube, Request, api, home, http_error, make_cfg  # noqa: F401 (home is autouse)
 from ytauto import youtube_stats
 
@@ -79,14 +77,15 @@ def test_a_short_gets_the_feed_numbers_and_named_sources(tmp_path):
     assert (stats["stayed_to_watch"], stats["avg_pct_viewed"], stats["avd"]) == (50.0, 51.0, "1:15")
 
 
-@pytest.mark.parametrize("scale", [1, 100])  # CTR as a percentage (the documentation) or a fraction
-def test_reach_is_summed_only_for_days_the_reports_cover(tmp_path, scale):
+def test_reach_is_summed_only_for_days_the_reports_cover(tmp_path):
     reporting = FakeReporting(days=["2026-12-24", "2026-12-25"])
-    files = {"2026-12-24": csv_of([("20261224", "VID", 100, 5.0 / scale), ("20261224", "OTHER", 10, 50 / scale)]),
-             "2026-12-25": csv_of([("20261225", "VID", 300, 3.0 / scale)])}
-    wanted = {"a": ("VID", date(2026, 12, 24), date(2026, 12, 25)), "b": ("VID", date(2026, 12, 25), date(2026, 12, 26))}
+    files = {"2026-12-24": csv_of([("20261224", "VID", 100, 0.05), ("20261224", "OTHER", 1, 2.0)]),  # 2 clicks on 1
+             "2026-12-25": csv_of([("20261225", "VID", 300, 0.03)])}
+    wanted = {"a": ("VID", date(2026, 12, 24), date(2026, 12, 25)), "b": ("VID", date(2026, 12, 25), date(2026, 12, 26)),
+              "c": ("OTHER", date(2026, 12, 24), date(2026, 12, 24))}
     found = youtube_stats.reach(api(make_cfg(tmp_path), FakeYouTube()), reporting, wanted, lambda _, url: files[url])
-    assert found["working"] and found["pieces"] == {"a": {"impressions": 400, "ctr": 3.5}}
+    assert found["working"]
+    assert found["pieces"] == {"a": {"impressions": 400, "ctr": 3.5}, "c": {"impressions": 1, "ctr": 200.0}}
 
 
 def test_reach_creates_the_job_once_the_api_is_enabled_and_says_why_not_before(tmp_path):

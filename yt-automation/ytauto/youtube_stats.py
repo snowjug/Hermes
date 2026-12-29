@@ -163,13 +163,12 @@ def reach(api, reporting, wanted: dict[str, tuple[str, date, date]], fetch: Call
         out.update(working=False, note="the YouTube Reporting API is not enabled in the Google Cloud project"
                    if disabled else f"{type(exc).__name__}: {text[:300]}")
         return out
-    values = [float(r["video_thumbnail_impressions_ctr"] or 0) for day in rows.values() for r in day]
-    scale = 1.0 if values and max(values) <= 1 else 0.01  # fractions, or percentages as the documentation says
     for key, (vid, start, end) in covered.items():
         mine = [r for d in _days(start, end) for r in rows[d] if r["video_id"] == vid]
         shown = sum(int(float(r["video_thumbnail_impressions"] or 0)) for r in mine)
+        # the reports give CTR as a fraction (the documentation says percentage); a row can exceed 1 (2 clicks on 1 impression)
         clicks = sum(float(r["video_thumbnail_impressions"] or 0) * float(r["video_thumbnail_impressions_ctr"] or 0)
-                     * scale for r in mine)
+                     for r in mine)
         out["pieces"][key] = {"impressions": shown, "ctr": _share(clicks, shown) if shown else None}
     return out
 
