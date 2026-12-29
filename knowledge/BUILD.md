@@ -225,6 +225,18 @@ Hinglish), the voice is credited, the video is a 9:16 Short of at most 180 s, lo
 the captions fit the video. It checks the evening before, records each upload before reading it back (so nothing goes
 up twice), and a late Short takes the next free morning. Its slot is extra, so the daily queue is untouched.
 
+The first cuts of this series failed on sound and script, not art (29 December). The music bed, set near the studied
+channel's level (about 11 dB under the voice), was too loud: it now sits about 21 dB under while speaking and 12 dB in
+pauses, with effects only between words. Hooks that listed facts were weak: line 1 is now a claim that snaps back
+("X could not fly... wait"), then the stakes, then a question answered at the end. One flat narrator voice was
+replaced by a set of emotion reference clips, one per mood (AI4Bharat Rasa, CC BY 4.0, credited; the original download
+asks you to accept its terms), and flat takes are retaken. When the agent replaces a finished file it removes `READY`
+first, so the uploader never takes a half-written one; the older cut stays as the fallback until then.
+
+A horror-style pilot (never uploaded) was not scary for a measurable reason: it sat at -10 to -11 LUFS almost
+throughout, so no moment could be louder than the rest. The viral shorts studied stay quiet (momentary -25 to -50 LUFS),
+go near silent just before a scare, then hit 30-40 dB louder.
+
 ## 8. Safety gates
 
 **Before upload** nothing goes out unless these pass:
@@ -280,8 +292,8 @@ fallback.
 - The API has no end screens. It did accept a custom thumbnail on a channel where our robot had been told that
   thumbnails were not available.
 - Numbers: views at once; retention, traffic sources and search terms from the Analytics API about 3 days late;
-  thumbnail impressions and click-through from the Reporting API's daily reach reports (create the job once; the first
-  reports, with 30 days of history, are due within about 2 days; we have not checked them against Studio yet). Shorts'
+  thumbnail impressions and click-through from the Reporting API's daily reach reports (create the job once; ours sent
+  the first days within a day and they matched Studio, with 30 days of history filling in after). Shorts'
   "stayed to watch" is close to Shorts-feed engaged views divided by views (0-4 points from Studio on 8 of 9 Shorts,
   9 on one).
 
@@ -335,14 +347,20 @@ and raises a flag.
     introduction in the voice before 0:10 (viewers at 0:10 over viewers at 0:03: median 0.52 over 13; win at 0.62 over
     the next 6; judged 12 January). Legacy hero hooks are a "how" or "why" question and then what happens next (win: 2
     of the next 3 reach 0.65; judged 14 January).
-- **Tool Man:** Studio numbers are read at 24-48 h and again at 7-12 days (`daily/ANALYTICS.md`). Reviews turn them into
-  `PLAYBOOK.md` rules marked HYPOTHESIS (under 3 pieces), SUPPORTED or RETIRED. Every mistake gets a row in
-  `MISTAKES.md` and a guard: a test, a lint or a runbook line.
-- **Legacy Storia:** a daily 10:00 review records stayed-to-watch, views and traffic in `reviews/`, and writes
-  `LEARNINGS.md`, which every builder reads. Current finding under test (6 hero Shorts): viewers leave when the second
-  line stops the hook's moment to set the scene (date, place, unit, who said it). Heroes kept 32-62 % of their 0:04
-  viewers at 0:12; folk tales, whose second line stays in the scene, kept 66-77 %. New rule: line 2 is what happens
-  next; the date and place go on screen. It is judged on the first two heroes built that way.
+  - Since 29 December `DECISIONS.md` also has a script checklist for both channels: a first line that turns (and the
+    turn is true), stakes in the first two lines, one open loop after another with the main answer late and a new turn
+    by the middle, plain words; on screen something moves every 1-3 s, with a progress object that hides later steps;
+    no "comment for X" ending. It changes scripts while both experiments run, so a win cannot be credited to an
+    experiment alone. The log says so.
+- **Tool Man:** numbers are read at 24-48 h and again at 7-12 days (`daily/ANALYTICS.md`), since 28 December from the
+  API. Reviews turn them into `PLAYBOOK.md` rules marked HYPOTHESIS (under 3 pieces), SUPPORTED or RETIRED. Every
+  mistake gets a row in `MISTAKES.md` and a guard: a test, a lint or a runbook line.
+- **Legacy Storia:** a daily 10:00 review records views, traffic and retention in `reviews/`, and writes
+  `LEARNINGS.md`, which every builder reads. Since 29 December it uses only the official API, which has no "stayed to
+  watch"; the pending tests were restated on the API's feed engaged-view share. Do not compare the two. First finding
+  (6 hero Shorts): viewers leave when the second line stops the hook's moment to set the scene (date, place, unit, who
+  said it). Heroes kept 32-62 % of their 0:04 viewers at 0:12; folk tales, whose second line stays in the scene, kept
+  66-77 %. Rule: line 2 is what happens next; the date and place go on screen.
 - **Look at frame 0 next to the numbers.** A sheet of our own first frames, sorted by "stayed to watch", showed that
   Shorts opening on a large face or eyes looking out kept 65-75 % (mostly folk tales), heroes opening on a small figure
   or no face 53-59 %, and two in between 66 %. The research rule "open on a close-up face" had been written down, but
@@ -359,13 +377,13 @@ and raises a flag.
   at frame 0 of every cut-down as if it were a separate piece, and give it its own opening picture. Listen to its first
   five seconds too: the same teaser had its question on screen at 0:00 and spoke it only at about 12 s, after the setup
   lines it shares with the episode. A cut that may start and end on single words can open on the question's own line.
-- **Watch reach between reviews from the channel's Shorts page.** One request to `youtube.com/@handle/shorts` returns
-  the public view count of every Short (in each tile's accessibility text, rounded above 999), with no sign-in and no
-  Studio session. The foreman logs both channels once per shift, so counts can be compared at the same age. Reading the
-  videos' own pages one by one is heavier, and this machine is already asked to sign in on them.
-- **Keep the Studio session short.** One page per Short takes about 20 s, and the review ran 13 minutes against a
-  10-minute limit. The channel's comparison table (Advanced mode, broken down by content) loads views, average viewed,
-  likes, shares and subscribers for every Short at once; open single pages only for what it lacks.
+- **Watch reach between reviews without Studio.** Before the API, one request to `youtube.com/@handle/shorts` gave the
+  public view count of every Short (in each tile's accessibility text, rounded above 999) with no sign-in; the foreman
+  logged it each shift. Since 28 December the growth collector reads exact counts from the official API every 15
+  minutes. Either way, compare pieces at the same age.
+- **Keep a Studio session short** (before the API). One page per Short took about 20 s, and the review ran 13 minutes
+  against a 10-minute limit. The channel's comparison table (Advanced mode, broken down by content) loads views, average
+  viewed, likes, shares and subscribers for every Short at once; open single pages only for what it lacks.
 - **Check that builders read the whole rules file.** Ours is now 50 KB and newest-last, and an agent's file viewer cuts
   long files. The session logs show builders paging through it in line ranges (four reads), so nothing is lost yet.
 - **Give every format a reader.** That review read only Shorts, so no job was due to read the long episodes' retention.

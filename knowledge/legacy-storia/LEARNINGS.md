@@ -411,7 +411,7 @@
   66-77% (n=3). Try in every new hero: line 2 = what happens next in that moment; names, war, date, place on screen only.
 - Experiment 1 interim: follower 06 obeyed the rule (no biography) and still fell hardest, 0.32 (0:06→0:12: 0.46) at
   "Ye kaha Yogendra Yadav ne... Kargil ki jang... 3 July ki raat"; breaker 05 0.51 (0.69). 07 and 12 next.
-- WEAKENED 27 Dec (07 passed the loop check and stayed 45%, the lowest yet). Was SUPPORTED (n=5 against 6): loopcheck: PASS builds stayed 66.4-74.7%, the others 53.3-66.0% (betaal 75 and 71 against
+- NOT SUPPORTED 29 Dec (see Review 29 Dec). WEAKENED 27 Dec (07 passed the loop check and stayed 45%, the lowest yet). Was SUPPORTED (n=5 against 6): loopcheck: PASS builds stayed 66.4-74.7%, the others 53.3-66.0% (betaal 75 and 71 against
   65; hero 06 highest of the heroes). New voice and captions came at the same time: the loop chain's own share is unknown.
 - HYPOTHESIS (n=1): a good hook does not carry a slow middle: 06 had the best hero stayed (66%) and the lowest average
   viewed (29%).
@@ -499,3 +499,16 @@
 - Line 1 a how/why question the viewer cannot answer yet, never a claim or quote that tells the deed; line 2 what
   happens next. Experiment 1b stays, except its "name in line 2" option: the name goes in line 1 or on screen only.
   24 Omble and 09 Sanjay Kumar already count. Stories unchanged.
+
+## Review 29 Dec: nineteen public Shorts (official API only; Analytics through 26 Dec)
+- Studio's "stayed to watch" is no longer read. Judge openings by 0:10 / 0:03 and feed engaged/views. Restated at the
+  same ranks (hero median now 56%, best hero 06 64%): hero frame 0 = both 64% or more SUPPORTED, both under 56% drop;
+  Experiment 1b's 66% bar is 64%; Omble's "heroes 01-05" bar (was 59% stayed) is 55% feed engaged.
+- SUPPORTED (n=7 stories, 8 heroes): stories hold the opening better: 0:10 / 0:03 .71 against .54, feed engaged 62%
+  against 56%. Every hero's steepest fall starts at 4-5 s (16-32 points), mostly on a setup line 2 (06 "Ye kaha...",
+  07 "Suniye, 71 ki jung", 12 birthday and age); stories lose 7-19 (worst birbal-02, "Suno, lok katha hai").
+- Loop chain: NOT SUPPORTED. Heroes with loopcheck PASS kept .41/.51/.56 (06, 12, 07), without it .44-.68 (01-05).
+  The earlier gap was stories against heroes. Keep the check for the script; do not expect it to hold viewers.
+- Experiment 1 on API curves (0:12 / 0:04: 06 .34, 07 .52; 05 .52, 12 .46): still mixed; 24 and 09 decide.
+- Words/s, effects and music level show no stable link within heroes or within stories: no style change.
+- Ramayan long-form: Ep 1 v3 at 39 h had 4 views, 10 impressions, CTR 10% (reviews/long.csv): under 100, no conclusion.
