@@ -1,0 +1,67 @@
+{
+ "format": "walkthrough",
+ "input": "one photo on an iPhone, sent to a Windows PC on the same Wi-Fi with LocalSend",
+ "short_craft": {
+  "hook": {
+   "kind": "both",
+   "at": 0.05,
+   "text": "iPHONE -> PC with NO EMAIL on frame 0; an email to yourself slams in, is crossed out and drops its photos back into the iPhone; the photo folds into a paper plane that flies to the Windows PC while the sending percentage rolls"
+  },
+  "proof": {
+   "at": 17.5,
+   "licence": "Apache-2.0",
+   "stars": "106k"
+  },
+  "intuition": {
+   "at": 21.3,
+   "what": "two devices say hello inside a dashed Wi-Fi circle, then the lights go out and the paper plane goes phone to router to PC inside the circle while the internet cloud outside is crossed out"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "What else do you email yourself? Now you can"
+  },
+  "measured": {
+   "checked_utc": "2026-12-29T08:47:50Z",
+   "file": "out/final.mp4",
+   "size_bytes": 22924797,
+   "duration_s": 30.0,
+   "cuts": 15,
+   "cut_times": [
+    0.55,
+    2.05,
+    4.9,
+    6.6,
+    8.3,
+    9.45,
+    12.75,
+    14.7,
+    17.35,
+    17.75,
+    19.75,
+    22.6,
+    24.6,
+    27.15,
+    29.55
+   ],
+   "max_gap_s": 3.0,
+   "longest_gap": [
+    9.55,
+    12.55
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

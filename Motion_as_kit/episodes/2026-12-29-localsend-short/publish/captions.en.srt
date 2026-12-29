@@ -1,0 +1,63 @@
+1
+00:00:00,120 --> 00:00:01,920
+Stop emailing yourself photos.
+
+2
+00:00:01,980 --> 00:00:03,100
+Your iPhone can send them
+
+3
+00:00:03,120 --> 00:00:04,730
+straight to a Windows PC.
+
+4
+00:00:05,260 --> 00:00:06,950
+Pick a photo, tap the PC,
+
+5
+00:00:06,970 --> 00:00:09,420
+hit Accept, and it's in your Downloads.
+
+6
+00:00:09,550 --> 00:00:11,350
+No cable, no cloud,
+
+7
+00:00:11,400 --> 00:00:12,230
+and no account.
+
+8
+00:00:12,550 --> 00:00:14,590
+Android, Macs and Linux work too.
+
+9
+00:00:14,690 --> 00:00:16,610
+It's LocalSend, a free app:
+
+10
+00:00:16,690 --> 00:00:19,770
+open source, over 100,000 GitHub stars.
+
+11
+00:00:19,830 --> 00:00:21,790
+The trick: your devices find each other
+
+12
+00:00:21,820 --> 00:00:23,990
+on your Wi-Fi, so files never leave it.
+
+13
+00:00:24,540 --> 00:00:25,620
+The catch: both have to be
+
+14
+00:00:25,660 --> 00:00:26,760
+on the same Wi-Fi.
+
+15
+00:00:27,120 --> 00:00:28,730
+What else do you email yourself?
+
+16
+00:00:28,850 --> 00:00:29,950
+Now you can

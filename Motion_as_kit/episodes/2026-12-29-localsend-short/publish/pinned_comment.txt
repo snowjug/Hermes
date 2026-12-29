@@ -1,0 +1,9 @@
+What else do you email yourself?
+
+LocalSend sends files between iPhone, Android, Windows, Mac and Linux over your own Wi-Fi: free, open source (Apache-2.0), no account.
+How: install and open it on both (on iPhone, allow Local Network access), tap Media, pick the photo, tap your PC, press Accept on the PC. It lands in Downloads.
+Good to know: same network only, not over the internet. Keep the app open on the iPhone until it finishes. iPhone camera photos are often HEIC, and Windows may need extra codecs to open them. No app on the other device? "Share via link" works in its browser.
+Not showing up? Set the Windows network to Private, check the firewall (port 53317), any VPN, and the router's AP isolation (common on guest Wi-Fi).
+Download: https://localsend.org
+Code: https://github.com/localsend/localsend
+(As of 29 Dec 2026: 106k+ GitHub stars.)

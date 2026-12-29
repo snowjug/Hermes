@@ -1,0 +1,25 @@
+{
+  "title": "LocalSend: Send iPhone Photos to a Windows PC, No Cable (Free)",
+  "notes": "Short-only, stands alone, loops (L7 'Now you can' runs into L0 'Stop emailing yourself photos'). Facts: daily/runs/r20261229-0000-1/FACTS.md (checked 29 Dec 2026). L0 F1 F7 (local network, no third-party server) F6; L1 F18 F19 F20 (Nearby devices, Accept prompt for a new sender, Windows saves to Downloads); L2 F7 F10 (no internet needed, no account, no servers); L3 F6; L4 F1 F3 F4; L5 F9 F12 (devices find each other on the local network; data never leaves it); L6 F12 F13 (same Wi-Fi, not over the internet); L7 question. UI on screen is a recreation from the app's source, tagged ILLUSTRATION. Not affiliated with LocalSend or Apple. v2 after round 1 (script_hook, fact_checker).",
+  "lines": [
+    {"text": "Stop emailing yourself photos. Your iPhone can send them straight to a Windows PC.", "say": ["Stop emailing yourself photos.", "Your iPhone can send them straight to a Windows PC."], "closes": [], "opens": ["how", "steps"], "pause_after": 0.72},
+    {"text": "Pick a photo, tap the PC, hit Accept, and it's in your Downloads.", "say": ["Pick a photo, tap the PC, hit Accept, and it's in your Downloads."], "closes": ["steps"], "opens": ["cable"]},
+    {"text": "No cable, no cloud, and no account.", "say": ["No cable, no cloud, and no account."], "closes": ["cable"], "opens": ["others"]},
+    {"text": "Android, Macs and Linux work too.", "say": ["Android, Macs and Linux work too."], "closes": ["others"], "opens": ["name"]},
+    {"text": "It's LocalSend, a free app: open source, over 100,000 GitHub stars.", "say": ["It's Local Send, a free app.", "Open source, over a hundred thousand GitHub stars."], "closes": ["name"], "opens": ["private"]},
+    {"text": "The trick: your devices find each other on your Wi-Fi, so files never leave it.", "say": ["The trick: your devices find each other on your Wi-Fi, so files never leave it."], "closes": ["private", "how"], "opens": ["catch"]},
+    {"text": "The catch: both have to be on the same Wi-Fi.", "say": ["The catch: both have to be on the same Wi-Fi."], "closes": ["catch"], "opens": [], "pause_after": 0.25},
+    {"text": "What else do you email yourself? Now you can", "say": ["What else do you email yourself?", "Now you can..."], "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {
+    "Wi-Fi": ["WIFI"],
+    "Wi-Fi,": ["WIFI"],
+    "Wi-Fi.": ["WIFI"],
+    "LocalSend,": ["LOCAL", "SEND"],
+    "100,000": ["A", "HUNDRED", "THOUSAND"],
+    "GitHub": ["GIT", "HUB"],
+    "PC.": ["P", "C"],
+    "PC,": ["P", "C"]
+  },
+  "fix": {"local send": "localsend", "wi fi": "wifi", "p c": "pc"}
+}

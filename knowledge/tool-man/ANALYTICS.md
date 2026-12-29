@@ -1,6 +1,6 @@
-# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Mon 28 Dec 14:30 IST)
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Tue 29 Dec 14:30 IST)
 
-Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio, Reach tab, "since published", read-only through `bin/studio_stats.py`. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
+Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube APIs, read-only through `bin/api_stats.py`: views since published; retention, traffic sources and search terms from the Analytics API, about 3 days late ("…" until a later refresh fills them in); stayed to watch = the Shorts feed's engaged views per view. Impressions and CTR of long videos come from Studio's Reach tab while the YouTube Reporting API is not enabled. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
 
 **What the first numbers taught (owner, Mon 21 Dec 2026):** a video's reach is decided by how many people search the tool's name right now. So a tool that is trending THIS WEEK beats an evergreen one, the title starts with the exact tool name people type into search, and a trend loses value every day it waits. Studio shows no impressions for a Short: judge it by its views and by where they came from (Shorts feed or search).
 
@@ -8,6 +8,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
 |--|--|--|--|--|--|--|--|--|--|--|--|
+| Mon 28 Dec 14:00 | TECHO5 video | evergreen | transformation | … | … | 140 | … | … | … | 24.5 h | Echo Show Ads? TECHO5 Rips Out Amazon's Whole System (Free) |
+| Sun 27 Dec 22:00 | Immich Short | evergreen | walkthrough | - | - | 87 | … | … | … | 40.5 h | Immich: Free Google Photos Alternative, Just Describe It |
+| Sun 27 Dec 20:00 | Immich video | evergreen | walkthrough | … | … | 21 | … | … | … | 42.5 h | Immich 4.0: Free Google Photos Alternative With Local AI Sea |
+| Sun 27 Dec 16:00 | SolidCraft Short | evergreen | walkthrough | - | - | 1.6K | … | … | … | 46.5 h | SolidCraft: Free CAD, Change One Number and It Rebuilds |
 | Sun 27 Dec 14:00 | SolidCraft video | evergreen | walkthrough | 1.0K | 0.8% | 74 | 32.4% | - | Browse features 52.7% | 24.5 h | SolidCraft: Free Open-Source CAD, One Number Rebuilds the Wh |
 | Sat 26 Dec 22:00 | scrcpy Short | evergreen | walkthrough | - | - | 243 | 32.5% | scrcpy (11.4%) | Shorts feed 61.7% | 40.5 h | scrcpy: Answer Android Texts Without Touching Your Phone (Fr |
 | Sat 26 Dec 20:00 | scrcpy video | evergreen | walkthrough | 678 | 3.7% | 80 | 72.5% | how to use scrcpy (3.8%) | YouTube search 72.5% | 42.5 h | scrcpy: Control Your Android Phone From PC or Mac (Free, No  |
@@ -60,6 +64,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 | published (IST) | piece | views at 24-48 h | views at 7 d | growth | impressions | CTR | search share | avg view duration | engaged views | age at reading |
 |--|--|--|--|--|--|--|--|--|--|--|
+| Tue 22 Dec 14:00 | Meshtastic video | 44 | 197 | x4.5 | … | … | … | … | - | 168.5 h |
+| Mon 21 Dec 22:00 | Magnitude Short | 943 | 1.0K | x1.1 | - | - | … | … | - | 184.5 h |
+| Mon 21 Dec 20:00 | Magnitude video | 123 | 481 | x3.9 | … | … | … | … | - | 186.5 h |
+| Mon 21 Dec 16:00 | Rattle (Anthropic) Short | 533 | 548 | x1.0 | - | - | … | … | - | 190.5 h |
 | Mon 21 Dec 14:00 | Rattle (Anthropic) video | 29 | 58 | x2.0 | 1.4K | 0.6% | 27.6% | 0:30 | 8 | 168.5 h |
 | Sun 20 Dec 22:00 | Argus Short | 180 | 214 | x1.2 | - | - | 15.4% | - | - | 184.5 h |
 | Sun 20 Dec 20:00 | Argus video | 72 | 212 | x2.9 | 767 | 4.4% | 82.5% | 0:39 | 31 | 186.5 h |
@@ -71,13 +79,13 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: YouTube Studio,
 
 ## What the numbers say (small samples: read them as hints)
 
-- videos read: 16; median impressions 481, median CTR 2.4%, median views 42, median search share 50.3%.
+- videos read: 18; median impressions 481, median CTR 2.4%, median views 42, median search share 50.3%.
   - lane breaking (6): median impressions 746, CTR 3.3%, views 82, search share 62.9%
-  - lane evergreen (6): median impressions 343, CTR 1.7%, views 37, search share 28.7%
+  - lane evergreen (8): median impressions 343, CTR 1.7%, views 37, search share 28.7%
   - lane batch (4): median impressions 305, CTR 2.4%, views 42, search share 75.9%
 - the top YouTube search term is the tool's own name in 6 of 6 videos that have search terms.
 - most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
-- Shorts read: 16; median views 474; main source: Shorts feed in 16.
+- Shorts read: 18; median views 474; main source: Shorts feed in 16.
 - Shorts with retention numbers: 10; median stayed to watch 47.5%, median average percentage viewed 47.5% (set the channel's own pass mark after 6).
 
 Last run: ok, 8 read, 0 failed.

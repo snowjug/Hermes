@@ -1,0 +1,42 @@
+{
+  "fmt": "short",
+  "theme": "airmail",
+  "title": "LocalSend: Send iPhone Photos to a Windows PC, No Cable (Free)",
+  "standalone": true,
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.3,
+    "sentence_gap": 0.2,
+    "tail": 0.135,
+    "tempo": 0.93,
+    "master": {"ceiling_dbtp": -7.0},
+    "snap": {"mode": "beat", "min_gap": 0.28, "max_gap": 0.95, "fallback": "finer"}
+  },
+  "music": {
+    "mood": "chiptune-arcade",
+    "bpm": 140,
+    "key": "A major",
+    "seed": 29120,
+    "downbeat_offset": 0.12,
+    "tail": 0.4,
+    "duration": 36,
+    "form": [
+      {"name": "drop", "bars": 2, "intensity": 0.75},
+      {"name": "build", "bars": 2, "intensity": [0.55, 0.85]},
+      {"name": "drop", "bars": 3, "intensity": 0.95},
+      {"name": "break", "bars": 2, "intensity": 0.6},
+      {"name": "drop2", "bars": 4, "intensity": 0.95},
+      {"name": "break", "bars": 2, "intensity": 0.55},
+      {"name": "drop", "bars": "rest", "intensity": 0.8}
+    ],
+    "file": "music_loop.wav",
+    "db": -13,
+    "fade_in": 0.0,
+    "fade_out": 0.0,
+    "voice_dip": 3,
+    "carve": 4
+  }
+}
