@@ -66,7 +66,9 @@ tmux sessions: `hermes` (Tool Man: main agent, one `pair-<run>` window per build
 `legacy` (lead agent, one `ep-<id>` window per builder, review, series and Instagram windows), `research`, `foreman`,
 `growth` (section 10; its 09:00 and 21:00 IST passes are prompts scheduled inside the session, not cron lines),
 and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild). Sessions may die at any time;
-cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman.
+cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman. A one-off
+agent (a private style pilot, say) is closed once its work is handed over, by typing `/exit` into it: the foreman is
+denied `tmux kill-session`, and the conversation can still be resumed later.
 
 **A resume brings back the conversation, not the running work.** After a reboot on 27 December the tmux sessions were
 back within two minutes, each agent resumed (`copilot --resume=<session id>`), and cron ran the supervisors and a
@@ -523,4 +525,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Package caches next. Finished videos, voice takes of the current cuts and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |
