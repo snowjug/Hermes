@@ -235,7 +235,9 @@ first, so the uploader never takes a half-written one; the older cut stays as th
 
 A horror-style pilot (never uploaded) was not scary for a measurable reason: it sat at -10 to -11 LUFS almost
 throughout, so no moment could be louder than the rest. The viral shorts studied stay quiet (momentary -25 to -50 LUFS),
-go near silent just before a scare, then hit 30-40 dB louder.
+go near silent just before a scare, then hit 30-40 dB louder. A later version meant to get its moving shots from a free
+anonymous GPU quota (Hugging Face ZeroGPU): the quota ran out after one still, and hours of retries returned only quota
+errors, so all its motion is our own compositing. Do not plan a piece around a free GPU quota.
 
 ## 8. Safety gates
 
@@ -543,4 +545,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |
