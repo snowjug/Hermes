@@ -128,8 +128,22 @@ def spent_today(u):
     return int((u.get("days", {}).get(today()) or {}).get("spent", 0))
 
 
+def period_start(balance):
+    """First day of the monthly credit period that ends at the balance's reset date, or None."""
+    try:
+        end = date.fromisoformat((balance or {}).get("reset"))
+    except (TypeError, ValueError):
+        return None
+    prev = end.replace(day=1) - timedelta(days=1)
+    return prev.replace(day=min(end.day, prev.day))
+
+
 def spent_last_days(u, n=7):
-    cutoff = datetime.now(IST).date() - timedelta(days=n - 1)
+    now_day = datetime.now(IST).date()
+    cutoff = now_day - timedelta(days=n - 1)
+    start = period_start(u.get("balance"))
+    if start and start <= now_day:
+        cutoff = max(cutoff, start)  # spending before the last reset came out of the previous month's credits
     total = 0
     for k, v in u.get("days", {}).items():
         try:

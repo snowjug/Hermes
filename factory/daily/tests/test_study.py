@@ -1,5 +1,5 @@
 """The study of 23 Dec in the pipeline: voice_chain.sh keeps the loop chain of new Shorts, recent_looks.py counts kinetic Shorts, yt_suggest.py reads YouTube's suggestions."""
-import importlib.util, json, os, shutil, subprocess, sys, tempfile, unittest
+import fcntl, importlib.util, json, os, shutil, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 HOME = Path.home() / "hermes-run"
@@ -63,13 +63,42 @@ class LoopGateTests(unittest.TestCase):
         env = {**os.environ, "HOME": str(self.home), "PATH": f"{fakebin}:{os.environ['PATH']}", "VOICE_MIN_GB": "9999"}
         r = subprocess.run(["bash", str(VOICE_CHAIN), "2026-12-24-c"], capture_output=True, text=True, env=env, timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(r.stdout.count("waiting for 9999 GB"), 12)  # 120 minutes, a line every 10
+        self.assertEqual(r.stdout.count("waiting for 9999 GB"), 4)  # 20 minutes under the lock, a line every 5
         self.assertLess(r.stdout.index("waiting for"), r.stdout.index("fake analysis/tts_kokoro.py"))
 
     def test_a_carried_chain_that_breaks_is_refused_even_without_a_run(self):
         self.episode("x-short", [CHAIN[0], {"text": "Nothing happens here at all."}, CHAIN[-1]])
         r = self.chain("x-short", "")
         self.assertEqual(r.returncode, 1, r.stdout)
+
+    def test_a_long_voice_is_sliced_under_the_shared_lock_and_a_killed_one_is_tried_again(self):
+        self.episode("2026-12-24-d", [{"text": "Hi."}])
+        codes = self.home / "codes"
+        codes.write_text("75\n143\n")  # a slice is done, then the next run is killed for memory, then it finishes
+        py = self.home / "hermes-run/venv-media/bin/python"
+        py.write_text(f'#!/bin/sh\necho "fake $1"\ncase "$1" in *tts_kokoro.py) c=$(head -n 1 "{codes}"); sed -i 1d "{codes}"; exit ${{c:-0}};; esac\n')
+        fakebin = self.home / "fakebin"
+        fakebin.mkdir()
+        (fakebin / "sleep").write_text("#!/bin/sh\n")
+        (fakebin / "sleep").chmod(0o755)
+        env = {**os.environ, "HOME": str(self.home), "PATH": f"{fakebin}:{os.environ['PATH']}"}
+        r = subprocess.run(["bash", str(VOICE_CHAIN), "2026-12-24-d"], capture_output=True, text=True, env=env, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.count("fake analysis/tts_kokoro.py"), 3)
+        self.assertEqual(r.stdout.count("fake analysis/audio_vo.py"), 1)  # only the finished voice is mastered
+        self.assertTrue((self.home / ".voice.lock").exists())
+
+    def test_a_voice_job_waits_its_turn_for_the_shared_lock(self):
+        self.episode("2026-12-24-e", [{"text": "Hi."}])
+        lock = self.home / ".voice.lock"
+        with open(lock, "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            p = subprocess.Popen(["bash", str(VOICE_CHAIN), "2026-12-24-e"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "HOME": str(self.home)})
+            time.sleep(2)
+            self.assertIsNone(p.poll(), "it must wait while another job holds the lock")
+        out, _ = p.communicate(timeout=60)  # released: it runs (and leaves no process holding the pipe)
+        self.assertEqual(p.returncode, 0, out)
+        self.assertIn("fake analysis/tts_kokoro.py", out)
 
 
 class RecentLooksTests(unittest.TestCase):

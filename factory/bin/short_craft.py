@@ -14,14 +14,20 @@ What is DECLARED in publish/format.json under "short_craft" (checked for shape a
   "cta":       {"kind": "question|comment_word", "text": "...", "word": "LOCAL"}  (a comment word needs publish/pinned_comment.txt naming it and an OWNER ACTION line)  (g)
   "measured":  written by `lint_format.py <short> --record`: cuts, longest gap, longest silence, hook motion, thresholds
 Strict (FAIL) for every Short whose publish/format.json carries a short_craft block, whose run was claimed after RULES_SINCE or that belongs to a breaking-lane run; advisory (WARN) for the older runs that never opted in.
+NEW FORMAT (daily/NEW-FORMAT.md, owner 29 Dec; new_format() below): Shorts for people who are not developers need no (d) licence/stars beat or (e) mechanism animation, and the CTA may also be
+{"kind": "channel", "text": "the full list is on the channel"}.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
 from pathlib import Path
 
+NEW_FORMAT_RUN = "r20261229-2100"  # the owner's order of 29 Dec ~21:00 IST: runs started from then on,
+NEW_FORMAT_DATE = "2026-12-30"     # episode folders dated from the next day, and every episode.json with "fmt": "long"
+LONG_S, LONG_TITLE_MAX = (510.0, 660.0), 60  # the new video is 8.5-11 min; titles (Shorts too) under 60 characters
 HOOK_WINDOW_S = 2.0
 GAP_MAX_S = 3.5
 SILENCE_MAX_S = 0.4
@@ -119,6 +125,44 @@ def num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def new_format(ep: Path, run: str | None = None) -> bool:
+    """is this piece made under daily/NEW-FORMAT.md? (episode.json "fmt": "long", a folder dated NEW_FORMAT_DATE or later, or a run started after the order)"""
+    try:
+        if json.loads((ep / "episode.json").read_text(encoding="utf-8")).get("fmt") == "long":
+            return True
+    except (OSError, ValueError, AttributeError):
+        pass
+    if re.match(r"\d{4}-\d{2}-\d{2}", ep.name) and ep.name[:10] >= NEW_FORMAT_DATE:
+        return True
+    run = run or os.environ.get("PAIR_RUNID") or ""
+    return bool(re.match(r"r\d{8}-\d{4}", run)) and run >= NEW_FORMAT_RUN
+
+
+def check_proof_and_intuition(r, ep: Path, craft: dict, total: float | None, bad) -> None:
+    """(d) and (e): the developer-tool Short's licence/stars beat and its mechanism animation"""
+    proof = craft.get("proof")
+    if not isinstance(proof, dict) or not num(proof.get("at")) or not str(proof.get("licence") or "").strip():
+        bad("short_craft (d) proof beat", 'record {"at": s, "licence": "...", "stars": "..."}: one beat that shows the licence and the stars')
+    elif not str(proof.get("stars") or "").strip() and not str(proof.get("stars_na") or "").strip():
+        bad("short_craft (d) proof beat", 'stars is empty: show the star count, or say why there is none in "stars_na"')
+    elif total and proof["at"] > total:
+        bad("short_craft (d) proof beat", f"at={proof['at']} s is after the end ({total} s)")
+    else:
+        r.ok("short_craft (d) proof beat", f"licence {proof['licence']}, stars {proof.get('stars') or proof.get('stars_na')} at {proof['at']} s")
+        tokens = re.findall(r"[A-Za-z]{3,}", str(proof["licence"]))[:1]
+        sources = [f for f in list((ep / "scenes").glob("**/*.ts")) + list(ep.glob("*.ts"))]
+        if tokens and sources and not any(re.search(re.escape(tokens[0]), f.read_text(encoding="utf-8", errors="replace"), re.I) for f in sources):
+            r.warn("short_craft (d) proof beat", f'no scene source mentions "{tokens[0]}": is the licence really on screen?')
+
+    inu = craft.get("intuition")
+    if not isinstance(inu, dict) or not num(inu.get("at")) or len(str(inu.get("what") or "").strip()) < 8:
+        bad("short_craft (e) intuition animation", 'record {"at": s, "what": "<the mechanism in one sentence>"}: one 3 s animation that shows the idea')
+    elif total and inu["at"] > total:
+        bad("short_craft (e) intuition animation", f"at={inu['at']} s is after the end ({total} s)")
+    else:
+        r.ok("short_craft (e) intuition animation", f"at {inu['at']} s: {str(inu['what'])[:60]}")
+
+
 def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, run: str | None = None, desc: str = "", spoken: str = "") -> None:
     """report (a)-(g) on r (ok / warn / fail); `strict` = a failed check is a FAIL, else a WARN (a run that predates the rule)"""
     bad = r.fail if strict else r.warn
@@ -162,27 +206,11 @@ def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, 
     else:
         r.ok("short_craft (a) hook", f"{hook['kind']} at {hook['at']} s: {str(hook['text'])[:60]}")
 
-    proof = craft.get("proof")
-    if not isinstance(proof, dict) or not num(proof.get("at")) or not str(proof.get("licence") or "").strip():
-        bad("short_craft (d) proof beat", 'record {"at": s, "licence": "...", "stars": "..."}: one beat that shows the licence and the stars')
-    elif not str(proof.get("stars") or "").strip() and not str(proof.get("stars_na") or "").strip():
-        bad("short_craft (d) proof beat", 'stars is empty: show the star count, or say why there is none in "stars_na"')
-    elif total and proof["at"] > total:
-        bad("short_craft (d) proof beat", f"at={proof['at']} s is after the end ({total} s)")
+    new = new_format(ep, run)
+    if new:
+        r.ok("short_craft (d)/(e)", "no licence/stars beat or mechanism animation needed (daily/NEW-FORMAT.md)")
     else:
-        r.ok("short_craft (d) proof beat", f"licence {proof['licence']}, stars {proof.get('stars') or proof.get('stars_na')} at {proof['at']} s")
-        tokens = re.findall(r"[A-Za-z]{3,}", str(proof["licence"]))[:1]
-        sources = [f for f in list((ep / "scenes").glob("**/*.ts")) + list(ep.glob("*.ts"))]
-        if tokens and sources and not any(re.search(re.escape(tokens[0]), f.read_text(encoding="utf-8", errors="replace"), re.I) for f in sources):
-            r.warn("short_craft (d) proof beat", f'no scene source mentions "{tokens[0]}": is the licence really on screen?')
-
-    inu = craft.get("intuition")
-    if not isinstance(inu, dict) or not num(inu.get("at")) or len(str(inu.get("what") or "").strip()) < 8:
-        bad("short_craft (e) intuition animation", 'record {"at": s, "what": "<the mechanism in one sentence>"}: one 3 s animation that shows the idea')
-    elif total and inu["at"] > total:
-        bad("short_craft (e) intuition animation", f"at={inu['at']} s is after the end ({total} s)")
-    else:
-        r.ok("short_craft (e) intuition animation", f"at {inu['at']} s: {str(inu['what'])[:60]}")
+        check_proof_and_intuition(r, ep, craft, total, bad)
 
     caps = craft.get("captions")
     if isinstance(caps, dict) and caps.get("keyword_pills") is True:
@@ -191,8 +219,9 @@ def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, 
         bad("short_craft (f) captions", 'record {"keyword_pills": true}: big word-by-word captions (1-3 words) with the keyword of each chunk on a coloured pill')
 
     cta = craft.get("cta")
-    if not isinstance(cta, dict) or cta.get("kind") not in CTA_KINDS or not str(cta.get("text") or "").strip():
-        bad("short_craft (g) CTA", 'record {"kind": "question|comment_word", "text": "..."}: end with a question, or a one-word comment prompt')
+    kinds = CTA_KINDS + (("channel",) if new else ())
+    if not isinstance(cta, dict) or cta.get("kind") not in kinds or not str(cta.get("text") or "").strip():
+        bad("short_craft (g) CTA", f'record {{"kind": "{"|".join(kinds)}", "text": "..."}}: end with a question, or a one-word comment prompt')
     elif cta["kind"] == "comment_word":
         word = str(cta.get("word") or "").strip()
         pinned = ep / "publish" / "pinned_comment.txt"
@@ -215,7 +244,7 @@ def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, 
         else:
             r.ok("short_craft (g) CTA", f"comment prompt {word}")
     else:
-        r.ok("short_craft (g) CTA", f"question: {str(cta['text'])[:60]}")
+        r.ok("short_craft (g) CTA", f"{cta['kind']}: {str(cta['text'])[:60]}")
     promised = [src for src, text in (("the script", spoken), ("the description", desc), ("the CTA", str((cta or {}).get("text") or ""))) if DM_PROMISE.search(text or "")]
     if promised:
         bad("short_craft (g) CTA", f"never promise a DM or a link we do not deliver: found in {', '.join(promised)}")

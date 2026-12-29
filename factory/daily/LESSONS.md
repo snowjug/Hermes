@@ -146,3 +146,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Anything that changes colour in front of the backdrop (plinth, floor, props) must use the same wipe mask and uniforms as the backdrop shader, or it flips several frames before the sweep arrives (motion critic P2).
 - Chatterbox can add a filler 'Ooh' that passes the 0.93 take match: transcribe the finished voiceover.wav word by word (medium, low-probability extra words), cut it from the cached take in work/vo_kokoro, delete its .json and _t wav, then VOICE_MIN_GB=0 bin/voice_chain.sh (no synthesis needed).
 - A round-2 verification by a fresh agent that reads the old review and prepends an updated JSON header keeps gate.py honest after a fix (scores re-judged on the new render) without a third round; about 8 minutes per role.
+- Stacked cards over a loop: whatever sits under the last card must leave with the loop push; compare the last 0.5 s with frame 0 before queueing.
+- Card shadows must be pre-blurred; offset hard copies read as grey bars on a phone and art critics fail them (check frame 0 at 100%).
+- Caption rows: lay out word positions from the whole line; re-centring per revealed word slides the row and motion blur smears it.
+- A sparse-profile signature sound needs a transition or accent role; a micro one (paper_fold) is demoted 10 dB and inaudible: check the stems.
+- Plan one hero moment (an object that travels across the screens) and depth (soft shadows, parallax) in the first plate; flat card stacks fail ambition and depth.

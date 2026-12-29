@@ -9,6 +9,8 @@ The FILE and METADATA gates of BRIEF2 section 8 (gates 5 and 6) for one finished
 
 FILE (out/final.mp4, via ffprobe)   exists; h264 video + aac audio; 30 fps (constant); 1920x1080 = video (70-110 s) or 1080x1920 = Short (25-40 s);
     audio and video durations within 0.1 s; size < 500 MB; yuv420p; colour tags bt709 (primaries, transfer, matrix) and tv range (WARN).
+NEW FORMAT (short_craft.new_format: episode.json "fmt": "long", a folder dated 30 Dec or later, or a run started after 29 Dec ~21:00; daily/NEW-FORMAT.md): a video is 510-660 s and < 1000 MB,
+    every title <= 60 chars, no tool-name-first rule, and "screen recordings" / "screenshots" count as the illustration disclosure.
 METADATA (publish/metadata.json)    title <= 70 chars, not "POV:", the TOOL'S NAME within the first 4 words (FAIL when a claim or --name says what the name is: --name N (repeatable, akas too),
     --run RUNID or $PAIR_RUNID reads the claim in daily/topics.jsonl; only a WARN when the name is merely guessed from the folder), no < or > in the title or the description (FAIL: ytauto deletes them
     silently), no ALL CAPS (WARN), a "Tool: ..." title for videos (WARN); description <= 5000 chars and <= 4,900 UTF-8 bytes;
@@ -33,10 +35,13 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+sys.path.append(str(Path.home() / "hermes-run/bin"))  # short_craft.py sits next to this script (a test copy elsewhere finds the live one)
+import short_craft  # noqa: E402
+
 HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
 KIT = Path.home() / "hermes-run" / "Hermes" / "Motion_as_kit"
 LIMITS = {"video": (70.0, 110.0), "short": (25.0, 40.0)}
-MAX_MB = 500.0
+MAX_MB, MAX_MB_LONG = 500.0, 1000.0
 TITLE_MAX, DESC_MAX, TAGS_MAX = 70, 5000, 500
 DESC_BYTES_MAX = 4900  # ytauto.metadata.DESCRIPTION_MAX_BYTES: `ytauto add` silently cuts a longer description (the DeskDive video lost its closing line and hashtags that way)
 CLAIMS = re.compile(r"\b(best|fastest|safest|greatest|ultimate|unbeatable|most secure|number one|no\.\s?1|#1)\b", re.I)
@@ -113,7 +118,7 @@ def standalone(ep: Path) -> bool:
 
 
 # ------------------------------------------------------------------ the file
-def check_file(r: Report, ep: Path) -> dict:
+def check_file(r: Report, ep: Path, new: bool = False) -> dict:
     f = ep / "out" / "final.mp4"
     facts: dict = dict(kind=None, duration_v=None, duration_a=None, size_mb=None, width=None, height=None)
     if not f.is_file():
@@ -129,7 +134,8 @@ def check_file(r: Report, ep: Path) -> dict:
     streams, fmt = info.get("streams", []), info.get("format", {})
     v = next((s for s in streams if s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")), None)
     a = next((s for s in streams if s.get("codec_type") == "audio"), None)
-    r.check(size < MAX_MB * 1e6, "size", f"{size / 1e6:.1f} MB (limit {MAX_MB:g} MB)", f"{size / 1e6:.1f} MB is not under {MAX_MB:g} MB")
+    limit = MAX_MB_LONG if new else MAX_MB
+    r.check(size < limit * 1e6, "size", f"{size / 1e6:.1f} MB (limit {limit:g} MB)", f"{size / 1e6:.1f} MB is not under {limit:g} MB")
     if not v or not a:
         r.say("FAIL", "streams", f"needs one video and one audio stream, found video={bool(v)} audio={bool(a)}")
         return facts
@@ -157,7 +163,7 @@ def check_file(r: Report, ep: Path) -> dict:
 
     dv, da = seconds(v), seconds(a)
     facts.update(duration_v=round(dv, 3), duration_a=round(da, 3))
-    lo, hi = LIMITS[facts["kind"]]
+    lo, hi = short_craft.LONG_S if new and facts["kind"] == "video" else LIMITS[facts["kind"]]
     r.check(lo <= dv <= hi, "duration", f"{dv:.2f} s ({facts['kind']}: {lo:g}-{hi:g} s)", f"{dv:.2f} s is outside {lo:g}-{hi:g} s for a {facts['kind']}")
     r.check(abs(dv - da) <= 0.1, "av sync", f"video {dv:.3f} s, audio {da:.3f} s (difference {abs(dv - da):.3f} s)",
             f"video {dv:.3f} s vs audio {da:.3f} s differ by {abs(dv - da):.3f} s (limit 0.1 s); mux without -shortest and trim both to one length")
@@ -224,7 +230,7 @@ def expected_names(ep: Path, given: list[str], run: str | None) -> tuple[list[st
     return ([slug] if slug else []), "folder"
 
 
-def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> None:
+def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None, new: bool = False) -> None:
     mf = ep / "publish" / "metadata.json"
     if not mf.is_file():
         r.say("FAIL", "metadata.json", f"missing: {mf}")
@@ -259,7 +265,8 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> 
 
     # title
     if title:
-        r.check(len(title) <= TITLE_MAX, "title", f"{len(title)} chars: {title}", f"{len(title)} chars (limit {TITLE_MAX}): {title}")
+        title_max = short_craft.LONG_TITLE_MAX if new else TITLE_MAX
+        r.check(len(title) <= title_max, "title", f"{len(title)} chars: {title}", f"{len(title)} chars (limit {title_max}): {title}")
         pov = re.match(r"\s*pov\b\s*[:\-\u2013\u2014]?", title, re.I)
         if pov and ":" in title[:6]:
             r.say("FAIL", "title POV", "starts with \"POV:\" (every POV Short flopped)")
@@ -270,10 +277,11 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> 
         letters = [c for c in title if c.isalpha()]
         if len(letters) >= 8 and sum(c.isupper() for c in letters) / len(letters) > 0.6:
             r.warn("title caps", "mostly upper case")
-        if kind == "video" and ":" not in title:
+        # NEW-FORMAT titles say the benefit in plain words, so the two name-first rules below are only for the older developer-tool pieces
+        if kind == "video" and ":" not in title and not new:
             r.warn("title shape", "a video title is '<Tool>: <payoff>' (search phrase first)")
         # the tool's name within the first 4 words (people type the name: PLAYBOOK TIT-2, MISTAKES M4); a claim or --name makes it a FAIL, a guess from the folder name only a WARN
-        if names and names[0]:
+        if names and names[0] and not new:
             first4 = title.split()[:4]
             joined, words = norm(" ".join(first4)), {norm(w) for w in first4}
             if any((n in joined) if len(n) >= 3 else (n in words) for n in names[0]):
@@ -376,7 +384,8 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None) -> 
         need = {
             "AI voice": r"\bAI[\s-]*(?:generated[\s-]*)?(?:voice|narration|voice-?over)\b|\b(?:voice|narration)\b[^.\n]{0,30}\bAI\b",
             "AI music": r"\bAI[\s-]*(?:generated[\s-]*)?music\b|\bmusic\b[^.\n]{0,25}\bAI[\s-]*generated\b",
-            "illustration / animated in code": r"illustrat|animated in code",
+            # NEW-FORMAT pieces show real screen recordings and screenshots: saying so is the disclosure
+            "illustration / animated in code": r"illustrat|animated in code" + (r"|screen[\s-]?record|screenshot" if new else ""),
             "Not affiliated": r"not\s+affiliated",
         }
         missing = [k for k, pat in need.items() if not re.search(pat, desc, re.I)]
@@ -561,9 +570,10 @@ def main() -> int:
         print(f"lint_publish: no such episode folder: {args.episode}", file=sys.stderr)
         return 2
     r = Report()
-    print(f"lint_publish {ep}")
-    facts = check_file(r, ep)
-    check_meta(r, ep, facts, expected_names(ep, args.name, args.run))
+    new = short_craft.new_format(ep, args.run)
+    print(f"lint_publish {ep}" + ("  (NEW FORMAT limits)" if new else ""))
+    facts = check_file(r, ep, new)
+    check_meta(r, ep, facts, expected_names(ep, args.name, args.run), new)
     check_thumb(r, ep, facts["kind"] or guess_kind(ep))
     check_learning_record(r, ep, facts["kind"] or guess_kind(ep))
     check_dated_words(r, ep)

@@ -200,6 +200,14 @@ class VidiqTests(unittest.TestCase):
             ok += 1
         self.assertEqual(ok, 4)  # 4 five-credit calls in the first week = about 13 % of the plan; then it waits for the week to roll
 
+    def test_spending_before_the_last_reset_does_not_count_against_the_new_month(self):
+        self.srv.state.update(credits=150, days_to_reset=28)  # this month's credits arrived 0 to 3 days ago
+        usage = self.home / "daily/vidiq/usage.json"
+        usage.parent.mkdir(parents=True)
+        usage.write_text(json.dumps({"days": {(IST_TODAY() - timedelta(days=5)).isoformat(): {"spent": 90}}}))
+        r = self.run_cli("call", "keyword_research", "--args", "{}")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_two_read_only_searches_the_word_list_would_block_are_allowed(self):
         r = self.run_cli("tools")
         self.assertIn("vidiq_x_trending_post_search | paid (est 5)", r.stdout)

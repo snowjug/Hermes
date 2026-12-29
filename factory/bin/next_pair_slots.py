@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """next_pair_slots.py: the daily factory's slot allocator (stdlib only).
 
-The pace (lead, 26 Dec; IST = Asia/Kolkata, the ytauto time zone), from PACE_FROM on:
-    every 3rd day is a VIDEO DAY: VIDEO 20:00 + its SHORT 22:00 (pair "B"); every other day has ONE Short of its own at 22:00 (pair "S", no video).
-Nothing new is claimed before PACE_FROM. Claims made before PACE_SET (the moment of the change) follow the old calendar of two pairs a day
+The calendar (IST = Asia/Kolkata, the ytauto time zone):
+  from FORMAT_FROM (owner 29 Dec, daily/NEW-FORMAT.md): a LONG-VIDEO DAY (Tue, Fri, 2 Jan itself, and Sun while daily/SUNDAY-LONG exists) has the long VIDEO at 20:00
+  and the Short cut from it at 22:00 (pair "B"), plus one Short of its own at 16:00 (pair "S"); every other day has ONE Short of its own at 22:00 (pair "S").
+  from PACE_FROM to FORMAT_FROM (lead, 26 Dec): every 3rd day a VIDEO DAY (pair "B"), every other day one Short (pair "S").
+Nothing new is claimed before PACE_FROM. Claims made before PACE_SET (the moment of that change) follow the older calendar of two pairs a day
 (pair A: VIDEO 14:00, SHORT 16:00; pair B: VIDEO 20:00, SHORT 22:00).
 A slot unit is TAKEN when a ytauto job (status not failed/cancelled) has a publish_at within 59 minutes of its video slot or of its
 Short slot, or when an unexpired reservation (4 h) holds it.  The earliest free unit whose first slot is >= now + min-lead wins.
 
-  next_pair_slots.py [--short] [--now "YYYY-MM-DD HH:MM"] [--min-lead-min 150]   print the earliest free pair (--short: Short-only day), no side effects
+  next_pair_slots.py [--short] [--now "YYYY-MM-DD HH:MM"] [--min-lead-min 150]   print the earliest free pair (--short: a Short of its own), no side effects
   next_pair_slots.py --claim RUNID [...]                                   same, and reserve it for RUNID (atomic, flock); asking again with the
                                                                            same RUNID returns the same reservation while it is still usable.
-                                                                           A run whose meta.json has lane "short" gets a Short-only day.
+                                                                           A run whose meta.json has lane "short" gets a Short of its own.
   next_pair_slots.py --release RUNID                                       drop RUNID's reservation
-  next_pair_slots.py --runway [--runway-days 3] [--now ...]                {"taken_pairs_ahead": N, "taken_shorts_ahead": M, "open": [free units due
-                                                                           within the runway days], "first_free": {...}, "first_free_short": {...}}
+  next_pair_slots.py --runway [--runway-days 3] [--long-days 5] [--now ...]
+                                                                           {"taken_pairs_ahead": N, "taken_shorts_ahead": M, "open": [free units due
+                                                                           within the runway days; long videos within --long-days, marked "long"], ...}
   next_pair_slots.py --table [DAYS]                                        a human readable table of the next DAYS days (default 6)
 
 --now is in IST.  State: <home>/Hermes/yt-automation/state.db (read only) and <home>/daily/slot_reservations.json (flock <home>/daily/.slots.lock).
-<home> is ~/hermes-run unless $DAILY_HOME is set (tests).  $YTAUTO_DB overrides the database path, $DAILY_PACE_SET / $DAILY_PACE_FROM the pace dates.
+<home> is ~/hermes-run unless $DAILY_HOME is set (tests).  $YTAUTO_DB overrides the database path, $DAILY_PACE_SET / $DAILY_PACE_FROM / $DAILY_FORMAT_FROM the dates.
 """
 import argparse, fcntl, json, os, sqlite3, sys, tempfile, time
 from datetime import date, datetime, timedelta, timezone
@@ -31,8 +34,13 @@ PAIRS = {"A": ("14:00", "16:00"), "B": ("20:00", "22:00")}
 PACE_SET = "2026-12-26 20:30"
 PACE_FROM = "2026-12-30"
 VIDEO_EVERY = 3
+FORMAT_FROM = "2027-01-02"  # daily/NEW-FORMAT.md: the first long video
+LONG_WEEKDAYS = (1, 4)  # Tue, Fri (Mon = 0)
+LONG_EXTRA_DAYS = ("2027-01-02",)
 SHORT_ONLY_AT = "22:00"
+LONG_DAY_SHORT_AT = "16:00"  # the second Short of a long-video day
 RUNWAY_DAYS = 3
+LONG_RUNWAY_DAYS = 5  # a long video takes a day or two to build
 RESERVATION_TTL = timedelta(hours=4)
 NEAR = timedelta(minutes=59)
 HORIZON_DAYS = 120
@@ -163,14 +171,29 @@ def pace_from() -> date:
     return date.fromisoformat(os.environ.get("DAILY_PACE_FROM") or PACE_FROM)
 
 
+def format_from() -> date:
+    return date.fromisoformat(os.environ.get("DAILY_FORMAT_FROM") or FORMAT_FROM)
+
+
+def long_day(day) -> bool:
+    return (day.weekday() in LONG_WEEKDAYS or day.isoformat() in LONG_EXTRA_DAYS
+            or (day.weekday() == 6 and (home() / "daily/SUNDAY-LONG").exists()))
+
+
 def iter_units(now: datetime, days=HORIZON_DAYS):
-    """Every slot unit from today on, in chronological order: (day, pair, video_at, short_at); a Short-only day is pair "S" with video_at None."""
+    """Every slot unit from today on, in chronological order: (day, pair, video_at, short_at); a Short of its own is pair "S" with video_at None."""
     start = now.astimezone(IST).date()
     old = now < pace_set()
-    first_new = pace_from()
+    first_new, first_long = pace_from(), format_from()
     for d in range(days):
         day = start + timedelta(days=d)
-        if old:
+        if day >= first_long:
+            if long_day(day):
+                yield day, "S", None, slot_dt(day, LONG_DAY_SHORT_AT)
+                yield (day, "B", *pair_slots(day, "B"))
+            else:
+                yield day, "S", None, slot_dt(day, SHORT_ONLY_AT)
+        elif old:
             for p in sorted(PAIRS, key=lambda k: PAIRS[k][0]):
                 yield (day, p, *pair_slots(day, p))
         elif day >= first_new:
@@ -199,9 +222,9 @@ def first_free(now: datetime, min_lead: timedelta, jobs, reservations, ignore_ru
     return None
 
 
-def runway(now: datetime, min_lead: timedelta, jobs, reservations, ahead=RUNWAY_DAYS):
-    """Taken units ahead, and the free ones due within `ahead` days (what the supervisor builds next, in date order)."""
-    last = now.astimezone(IST).date() + timedelta(days=ahead)
+def runway(now: datetime, min_lead: timedelta, jobs, reservations, ahead=RUNWAY_DAYS, long_ahead=LONG_RUNWAY_DAYS):
+    """Taken units ahead, and the free ones due within `ahead` days (long videos within `long_ahead`, marked "long"): what the supervisor builds next, in date order."""
+    today = now.astimezone(IST).date()
     taken = {"pair": 0, "short": 0}
     open_units = []
     for day, p, v, s in iter_units(now, days=30):
@@ -209,10 +232,11 @@ def runway(now: datetime, min_lead: timedelta, jobs, reservations, ahead=RUNWAY_
         if first <= now:
             continue
         kind = "short" if v is None else "pair"
+        long = kind == "pair" and day >= format_from()
         if holder(v, s, jobs, reservations) is not None:
             taken[kind] += 1
-        elif day <= last and first >= now + min_lead:
-            open_units.append(dict(unit_dict(day, p, v, s), kind=kind))
+        elif day <= today + timedelta(days=long_ahead if long else ahead) and first >= now + min_lead:
+            open_units.append(dict(unit_dict(day, p, v, s), kind=kind, **({"long": True} if long else {})))
     return {"taken_pairs_ahead": taken["pair"], "taken_shorts_ahead": taken["short"], "open": open_units,
             "first_free": first_free(now, min_lead, jobs, reservations), "first_free_short": first_free(now, min_lead, jobs, reservations, short=True)}
 
@@ -222,7 +246,8 @@ def table(now: datetime, days: int, jobs, reservations):
     for day, p, v, s in iter_units(now, days=days):
         h = holder(v, s, jobs, reservations)
         past = "  (past)" if s < now else ""
-        what = f"pair {p}  video {v:%H:%M}  short {s:%H:%M}" if v else f"Short only          short {s:%H:%M}"
+        label = "long  " if day >= format_from() else f"pair {p}"
+        what = f"{label}  video {v:%H:%M}  short {s:%H:%M}" if v else f"Short only          short {s:%H:%M}"
         lines.append(f"{s:%a %d %b} {what}  {'FREE' if h is None else h}{past}")
     return "\n".join(lines)
 
@@ -275,6 +300,7 @@ def main(argv=None):
     ap.add_argument("--short", action="store_true", default=None, help="a Short-only day (--claim: default from the run's meta.json)")
     ap.add_argument("--runway", action="store_true")
     ap.add_argument("--runway-days", type=int, default=RUNWAY_DAYS)
+    ap.add_argument("--long-days", type=int, default=LONG_RUNWAY_DAYS)
     ap.add_argument("--table", nargs="?", const=6, type=int)
     a = ap.parse_args(argv)
     now = now_from_args(a.now)
@@ -293,7 +319,7 @@ def main(argv=None):
         print(table(now, a.table, jobs, reservations))
         return 0
     if a.runway:
-        print(json.dumps(runway(now, lead, jobs, reservations, a.runway_days), separators=(",", ":")))
+        print(json.dumps(runway(now, lead, jobs, reservations, a.runway_days, a.long_days), separators=(",", ":")))
         return 0
     got = first_free(now, lead, jobs, reservations, short=bool(a.short))
     print(json.dumps(got if got else {"error": "no free slot within the horizon"}, separators=(",", ":")))

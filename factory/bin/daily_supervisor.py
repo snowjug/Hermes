@@ -6,11 +6,12 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
   b. services: tmux session `hermes`; the render-queue daemon (window `rq`); the live dashboard window `factory` (bin/factory_view.sh); the ytauto tick + verify cron lines (re-added if missing, nothing else is ever removed).
   c. guards: MemAvailable, disk free, load; yt-automation/NEEDS_LOGIN -> ALERT.md and no new builder.
   d. builders = tmux windows pair-<RUNID> with run folders daily/runs/<RUNID>/ {meta.json, STATUS.json, LOG.md, DONE | FAILED + REASON.txt}: a builder whose copilot process is
-     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; time-box 30 h for a pair, 20 h for a Short-only run -> FAILED (+10 h once the run reached stage render or has a render queued);
+     gone without DONE/FAILED is restarted (attempt+1, max 3; the count starts again if the dead session had been alive for 2 h or more); stuck (alive, 3 h without a write and no render queued) -> nudge, 60 min later restart; time-box 30 h for a pair, 48 h for a long video (lane "long"), 20 h for a Short-only run -> FAILED (+10 h once the run reached stage render or has a render queued);
      breaking lane: 30 h, 40 h in a late stage or with a render queued, +2 h while uploading, hard cap 42 h (box_limit_h); box guard: a normal run with less than 8 h of box left gets rq priority 29 on its queued/running render jobs (ahead of the breaking lane, logged box_guard).
   e. DONE/FAILED: close the window; 2 FAILED runs in 24 h -> no more launches + ALERT.md.
-  f. launch: for each slot due within the next RUNWAY_DAYS(3) days that is free and no running builder will fill (calendar: bin/next_pair_slots.py; a video day needs a pair, any other
-     day a Short of its own = a run with lane "short"), while fewer than MAX_PARALLEL(1) builders of any lane run, guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
+  f. launch: for each open slot (bin/next_pair_slots.py --runway: Shorts due within RUNWAY_DAYS(3) days, long videos within 5) that no running builder will fill (a video day needs a pair:
+     lane "long" from 2 Jan, daily/NEW-FORMAT.md; any other day a Short of its own = a run with lane "short"), at most one long-video and one Short builder at a time and fewer than
+     MAX_PARALLEL(2) builders of any lane, guards ok, no PAUSE/ALERT block  ->  new run r<YYYYMMDD>-<HHMM>-<n>.
   g. housekeeping of old episodes and ytauto work copies (disk-pressure tiers: free < 25 GB = A: transcripts of finished runs after 6 h, scratch* of DONE runs, pieces public for 6 h; < 15 GB = B: also pieces
      that are verified Scheduled, /tmp junk older than 6 h, daily/cache older than 1 day; < 12 GB = C: ALERT.md with the top 10 space users; logged as disk_pressure).
   h. analytics: once a day from 14:30 IST, when no run is uploading and the robot is signed in, bin/stats_digest.py reads the Studio Reach numbers of the pieces that are 24-48 h public and
@@ -27,11 +28,11 @@ Run from cron  */10 * * * *  and  @reboot (after sleep 90), under  flock -n ~/he
 Flags: --dry-run (print the decisions, change nothing)  --once (the default; one pass)  --force-launch N (launch N builders now, guards and PAUSE still apply)  --no-housekeeping
 Tests/sandbox: DAILY_HOME, DAILY_TMUX ("tmux -L name"), DAILY_TMUX_SESSION, DAILY_START_CMD ("... {runid} ..."), DAILY_RUNWAY_DAYS, DAILY_MAX_PARALLEL, DAILY_TIMEBOX_H, DAILY_STUCK_H,
 DAILY_NUDGE_GRACE_MIN, DAILY_MIN_MEM_GB, DAILY_MIN_DISK_GB, DAILY_NO_CRON=1, DAILY_NO_RQ=1, DAILY_COPILOT_STATE, DAILY_TMP, DAILY_SESSION_KEEP_DAYS, DAILY_USER_HOME,
-DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
+DAILY_DISK_TIER_A_GB / _B_GB / _C_GB, DAILY_PRESSURE_KEEP_H, DAILY_LONG_TIMEBOX_H, DAILY_RENDER_QUEUE_MIN_DISK_GB, DAILY_NO_ANALYTICS=1, DAILY_ANALYTICS_AT ("HH:MM" IST), DAILY_ANALYTICS_RETRY_MIN,
 DAILY_ANALYTICS_MAX_TRIES, DAILY_ANALYTICS_TIMEOUT_S, DAILY_NO_REVIEW=1, DAILY_REVIEW_AT ("HH:MM" IST), DAILY_REVIEW_WINDOW, DAILY_NO_VIDIQ=1, DAILY_VIDIQ_AT, DAILY_NO_CHORES=1, DAILY_CHORES_CMD,
 DAILY_CHORES_TIMEOUT_S, DAILY_FAKE_NOW (an ISO time that replaces the clock: tests only).
 """
-import argparse, fcntl, json, os, re, shlex, shutil, signal, subprocess, sys, time, traceback
+import argparse, fcntl, filecmp, json, os, re, shlex, shutil, signal, subprocess, sys, time, traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -51,12 +52,13 @@ TMP = Path(os.environ.get("DAILY_TMP", "/tmp"))
 SESSION_KEEP_DAYS = float(os.environ.get("DAILY_SESSION_KEEP_DAYS", 2))
 BUILDER_PROMPT = re.compile(rb"You are pair builder (r\d{8}-\d{4}-\d+) for the Tool Man")
 RUNWAY_DAYS = int(os.environ.get("DAILY_RUNWAY_DAYS", 3))  # slots this many days ahead are built (lead: keep only a 3-day buffer)
-MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 1))  # one builder is plenty for one Short a day and a video every 3rd day (lead, 26 Dec)
+MAX_PARALLEL = int(os.environ.get("DAILY_MAX_PARALLEL", 2))  # NEW FORMAT: one long-video builder and one Short builder (launch_plan keeps one of each)
 MIN_MEM_GB = float(os.environ.get("DAILY_MIN_MEM_GB", 4))  # 4 vCPU / 16 GB since 27 Dec; the heavy voice step waits for its own memory (voice_chain.sh)
 MIN_DISK_GB = float(os.environ.get("DAILY_MIN_DISK_GB", 10))
 STUCK_H = float(os.environ.get("DAILY_STUCK_H", 3))
 NUDGE_GRACE_MIN = float(os.environ.get("DAILY_NUDGE_GRACE_MIN", 60))
 TIMEBOX_H = float(os.environ.get("DAILY_TIMEBOX_H", 30))  # a pair; on 4 vCPU a video renders in 3-6 h (27 Dec)
+LONG_TIMEBOX_H = float(os.environ.get("DAILY_LONG_TIMEBOX_H", 48))  # an 8.5-11 min video: ~5 h of voice alone, in turns with other agents under ~/.voice.lock
 SHORT_TIMEBOX_H = float(os.environ.get("DAILY_SHORT_TIMEBOX_H", 20))  # a Short-only run
 MAX_ATTEMPTS = 3
 LATE_EXTRA_H = float(os.environ.get("DAILY_LATE_EXTRA_H", 10))  # a run that already reached the render stage may exceed the time-box by this much (cap 40 h, Short-only 30 h): failing it would throw its work away, and mid-upload would leave half-uploaded pieces
@@ -570,7 +572,8 @@ def box_limit_h(run):
     late = stage in LATE_STAGES or render_active(run)
     if run_lane(run) == "breaking":
         return min(BREAKING_TIMEBOX_H + (BREAKING_LATE_EXTRA_H if late else 0) + (BREAKING_UPLOAD_GRACE_H if stage in UPLOAD_STAGES else 0), BREAKING_HARD_CAP_H)
-    return (SHORT_TIMEBOX_H if run_lane(run) == "short" else TIMEBOX_H) + (LATE_EXTRA_H if late else 0)
+    base = {"short": SHORT_TIMEBOX_H, "long": LONG_TIMEBOX_H}.get(run_lane(run), TIMEBOX_H)
+    return base + (LATE_EXTRA_H if late else 0)
 
 
 @guarded("box_guard")
@@ -803,7 +806,7 @@ def runway():
 
 
 def uncovered(open_units, active):
-    """The kinds ("pair" / "short"), in date order, of the open slots that no running builder will fill. A breaking run builds a pair."""
+    """The kinds ("long" / "pair" / "short"), in date order, of the open slots that no running builder will fill. A breaking or long-video run builds a pair."""
     cover = {"pair": 0, "short": 0}
     for r in active:
         cover["short" if run_lane(r) == "short" else "pair"] += 1
@@ -812,7 +815,7 @@ def uncovered(open_units, active):
         if cover[u["kind"]]:
             cover[u["kind"]] -= 1
         else:
-            need.append(u["kind"])
+            need.append("long" if u.get("long") else u["kind"])
     return need
 
 
@@ -830,16 +833,20 @@ def launch_plan(g, active, alerts, force=0):
     need += ["pair"] * max(0, force - len(need))
     running = len(active)  # every lane counts
     mem = g["mem_gb"]
+    busy = {run_lane(r) for r in active}
     kinds = []
     for kind in need:
+        if kind in ("long", "short") and (kind in busy or kind in kinds):  # NEW FORMAT: one long-video builder and one Short builder at a time (RUNBOOK section 0)
+            continue
         if running + len(kinds) >= MAX_PARALLEL or mem - 3.0 * len(kinds) < MIN_MEM_GB:
             break
         kinds.append(kind)
     if not kinds:
-        why = (f"runway full (no slot in the next {RUNWAY_DAYS} days needs a builder)" if not need else
+        why = ("runway full (no open slot needs a builder)" if not need else
+               f"one long-video and one Short builder at a time (waiting: {', '.join(need)})" if all(k in busy for k in need) else
                f"{running} builders running (max {MAX_PARALLEL})" if running >= MAX_PARALLEL else f"MemAvailable {mem} GB < {MIN_MEM_GB:g}")
         return 0, why, []
-    return len(kinds), f"open in the next {RUNWAY_DAYS} days: {', '.join(need)}", kinds
+    return len(kinds), f"open slots: {', '.join(need)}", kinds
 
 
 @guarded("launch")
@@ -856,14 +863,15 @@ def launch_new(kinds, g):
             k += 1
         existing.add(runid)
         d = RUNS / runid
-        lane = {"lane": "short"} if kind == "short" else {}
+        lane = {"lane": kind} if kind in ("short", "long") else {}
         meta = {"runid": runid, "created_utc": iso(now_utc()), "attempt": 0, "history": [], **lane}
         if DRY:
             log_event("would_launch_run", run=runid, kind=kind)
             continue
         d.mkdir(parents=True, exist_ok=True)
         write_json(d / "meta.json", meta)
-        (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created{': one Short of its own, no video' if lane else ''}\n")
+        what = {"short": ": one Short of its own, no video", "long": ": a long video and its cut Short (daily/NEW-FORMAT.md, RUNBOOK section 21)"}.get(kind, "")
+        (d / "LOG.md").write_text(f"# {runid}\n\n- {iso(now_utc())} (supervisor) run created{what}\n")
         write_json(d / "STATUS.json", {"runid": runid, "stage": "launching", "updated": iso(now_utc()), "episodes": [], **lane})
         run = {"id": runid, "dir": d, "meta": meta, "status": {}, "done": False, "failed": False}
         start_builder(run, 1, "new run")
@@ -1107,7 +1115,8 @@ def housekeeping():
     """Routine cleanup (pieces public for 36 h, ytauto copies, stale logs and caches, transcripts of finished runs after 2 days) plus the DISK-PRESSURE tiers, decided by the free
     space of the disk: A below DISK_TIER_A_GB (transcripts of finished runs after PRESSURE_KEEP_H hours, scratch* of DONE runs, pieces public for PRESSURE_KEEP_H hours), B when it is
     still below DISK_TIER_B_GB after A (also the leftovers of pieces that are verified Scheduled but not public yet, /tmp junk, a day-old research cache), C when it is still below
-    DISK_TIER_C_GB after B (the top 10 space users go to disk-top.json and ALERT.md). Never touched: finals (out/final.mp4 and the ytauto copy), source, models, ~/.npm, a live run, and
+    DISK_TIER_C_GB after B (the top 10 space users go to disk-top.json and ALERT.md). Never touched: finals (out/final.mp4; the ytauto copy goes only in tier A, when the piece is public
+    for 36 h and the copy is identical to its out/final.mp4), source, models, ~/.npm, a live run, and
     anything outside ~/hermes-run except the Copilot transcripts of FINISHED builder runs and the TMP_JUNK names in /tmp. Every tier is logged as disk_pressure with the MB freed per item."""
     import sqlite3
     freed, pressure_bytes = 0, 0  # bytes gone (a dry run: that would go); the part of it that the pressure tiers took
@@ -1236,6 +1245,13 @@ def housekeeping():
             if r["done"] and not render_active(r):
                 for p in sorted(r["dir"].glob("scratch*")):
                     drop(p, "A", f"scratch of the DONE run {r['id']}")
+        for ep in episodes:  # the upload copy of a piece public for 36 h is a second copy of its out/final.mp4, which stays
+            job = piece_job(ep) if ep.name not in active_eps and not rendering(ep.name) else None
+            if not job or job[1] != "done" or not job[2] or now - job[2] < timedelta(hours=36) or verified_state(job[3]) != "Public":
+                continue
+            mine, theirs = ep / "out/final.mp4", YT / "work" / job[0] / "final.mp4"
+            if mine.is_file() and theirs.is_file() and filecmp.cmp(mine, theirs, shallow=False):
+                drop(theirs, "A", f"upload copy of {ep.name}, public for {(now - job[2]).total_seconds() / 3600:.0f} h; its out/final.mp4 stays")
     disk_top = None
     if tier_a and free_now() < DISK_TIER_B_GB:  # TIER B: the leftovers of pieces that are verified Scheduled (out/final.mp4 and the ytauto copy stay), /tmp junk, the research cache after a day
         tiers.append("B")
@@ -1369,7 +1385,8 @@ REVIEW_HOW = """How to do the review (daily/DAILY-ADDENDUM-learning.md section 3
    direction, RETIRED when contradicted twice) and date. Add a rule only for something new that the numbers show. The retros' hypotheses are candidates, not findings.
 3. For anything the numbers show went wrong, add a row with `python3 ~/hermes-run/bin/mistakes.py add ...` and give it a guard (a test, a lint, a supervisor rule or a RUNBOOK line).
 4. Write every change into the CHANGELOG at the bottom of daily/PLAYBOOK.md with the date and time (IST). Then run `python3 ~/hermes-run/bin/mistakes.py check` and DELETE this file:
-   that tells the supervisor these readings were reviewed. On Mondays daily/WEEKLY.md (written by the supervisor at 09:00 from the numbers) may get a short paragraph of your own reading. No reply needed."""
+   that tells the supervisor these readings were reviewed. On Mondays daily/WEEKLY.md (written by the supervisor at 09:00 from the numbers) may get a short paragraph of your own reading. No reply needed.
+5. daily/NEW-FORMAT.md (long videos): create daily/SUNDAY-LONG (an empty file; adds a Sunday long-video slot) only when the last two long videos were ready a day or more early; delete it when builds run late."""
 
 
 def review_text(pending, since):
@@ -1863,9 +1880,9 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
               f"Launch decision this pass: {plan[0]} new builder(s): {plan[1]}", ""]
     if todo:
         lines += [f"Owner to-do: {todo} open item(s), see ~/hermes-run/daily/OWNER-TODO.md", ""]
-    open_units = ", ".join(f"{u['kind']} {u['day']}" for u in (rw or {}).get("open", [])) or "none"
-    lines += ["## Runway (slots are IST; from Wed 30 Dec a video day every 3rd day: video 20:00 + its Short 22:00; one Short of its own at 22:00 on the other days)",
-              f"taken ahead: {rw.get('taken_pairs_ahead') if rw else '?'} video days, {rw.get('taken_shorts_ahead') if rw else '?'} Shorts   open within {RUNWAY_DAYS} days: {open_units}",
+    open_units = ", ".join(f"{'long video' if u.get('long') else u['kind']} {u['day']}" for u in (rw or {}).get("open", [])) or "none"
+    lines += ["## Runway (slots are IST; NEW FORMAT from Sat 2 Jan: Tue and Fri (and 2 Jan; Sun while daily/SUNDAY-LONG exists) a long video 20:00 + its Short 22:00 + a Short 16:00; other days a Short 22:00)",
+              f"taken ahead: {rw.get('taken_pairs_ahead') if rw else '?'} video days, {rw.get('taken_shorts_ahead') if rw else '?'} Shorts   open (long videos within 5 days, Shorts within {RUNWAY_DAYS}): {open_units}",
               "```", table.strip(), "```", ""]
     lines += ["## Builders"]
     shown = False

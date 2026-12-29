@@ -28,6 +28,7 @@ class SlotTests(unittest.TestCase):
         (root / "daily").mkdir()
         (root / "Hermes/yt-automation").mkdir(parents=True)
         os.environ["DAILY_HOME"] = str(root)
+        os.environ["DAILY_FORMAT_FROM"] = "2099-01-01"  # the older calendars; the new-format tests drop it
         os.environ.pop("YTAUTO_DB", None)
         self.db = root / "Hermes/yt-automation/state.db"
         con = sqlite3.connect(self.db)
@@ -39,6 +40,7 @@ class SlotTests(unittest.TestCase):
 
     def tearDown(self):
         os.environ.pop("DAILY_HOME", None)
+        os.environ.pop("DAILY_FORMAT_FROM", None)
         self.tmp.cleanup()
 
     def add_job(self, jid, utc_iso, status="queued"):
@@ -135,6 +137,20 @@ class SlotTests(unittest.TestCase):
         rw = self.m.runway(self.m.parse_ist("2026-12-29 09:00"), timedelta(minutes=150), self.m.job_times(), [])
         self.assertEqual([(u["kind"], u["day"]) for u in rw["open"]], [("short", "2026-12-31"), ("short", "2027-01-01")])
         self.assertEqual(rw["taken_pairs_ahead"], 1)
+
+    # NEW FORMAT (owner, 29 Dec; from 2 Jan): a long video Tue and Fri (and 2 Jan) at 20:00 + its cut Short 22:00 + a second Short 16:00; one Short at 22:00 on the other days
+    def test_new_format_long_days_carry_two_shorts(self):
+        os.environ.pop("DAILY_FORMAT_FROM")
+        now, lead = self.m.parse_ist("2027-01-01 09:00"), timedelta(minutes=150)
+        units = lambda: [(d.day, p, v.strftime("%H:%M") if v else None, s.strftime("%H:%M")) for d, p, v, s in self.m.iter_units(now, days=5)]
+        self.assertEqual(units(), [(1, "S", None, "22:00"), (2, "S", None, "16:00"), (2, "B", "20:00", "22:00"), (3, "S", None, "22:00"), (4, "S", None, "22:00"),
+                                   (5, "S", None, "16:00"), (5, "B", "20:00", "22:00")])
+        rw = self.m.runway(now, lead, self.m.job_times(), [])  # Shorts within 3 days, long videos within 5
+        self.assertEqual([(u["day"][8:], u["kind"], u.get("long", False)) for u in rw["open"]],
+                         [("01", "short", False), ("02", "short", False), ("02", "pair", True), ("03", "short", False), ("04", "short", False), ("05", "pair", True)])
+        self.assertEqual(self.m.claim("long-1", now, lead)["video_at"], "2027-01-02 20:00")
+        (self.m.home() / "daily/SUNDAY-LONG").write_text("")
+        self.assertIn((3, "B", "20:00", "22:00"), units())
 
     def test_cli_prints_the_documented_json(self):
         import subprocess

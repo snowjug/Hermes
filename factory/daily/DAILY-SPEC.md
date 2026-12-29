@@ -10,9 +10,11 @@ Owner order, Sat 19 Dec 2026 ~23:00 IST. THE OWNER IS GOING TO SLEEP: nobody ans
   max reasoning effort, long_context (1M) (same flags as ~/hermes-run/bin/start-agent2.sh).
 
 ## 2. Cadence and slots (IST = Asia/Kolkata, the ytauto config time zone)
-NEW PACE (lead, Sat 26 Dec; replaces the cadence of this section and 2b): the pairs already scheduled publish as booked; from Wed 30 Dec one Short a day and a video every 3rd day with its Short:
-a video day (30 Dec, 2 Jan, 5 Jan, ...) has the video at 20:00 and its Short at 22:00, every other day one Short of its own at 22:00 (RUNBOOK section 20). The supervisor builds the slots of the
-next 3 days with one builder at a time (a breaking pair takes a video day and waits its turn; 4 vCPU / 16 GB since 27 Dec). The calendar lives in bin/next_pair_slots.py.
+NEW FORMAT AND PACE (owner, 29 Dec; daily/NEW-FORMAT.md, overrides everything below that conflicts): long videos of 8.5-11 min on Tue and Fri at 20:00 (the first on Sat 2 Jan), each with a Short cut from it at
+22:00; one Short a day of its own at 22:00, and on long-video days one at 16:00 too; Sunday becomes a long-video day only while daily/SUNDAY-LONG exists (the daily review creates it when the last two long
+videos were finished at least a day before their slot, and removes it otherwise). Developer tools are out; quality over volume. The calendar lives in bin/next_pair_slots.py; long videos are built 5 days ahead,
+Shorts 3; one long-video builder and at most one Short builder at a time (RUNBOOK sections 20 and 21).
+(History: from Wed 30 Dec one Short a day and a video every 3rd day, lead 26 Dec; before that 2 videos + 2 Shorts a day.)
 Every day, forever (until the owner pauses it): 2 videos + 2 Shorts about 2 DIFFERENT "misc" topics (section 5), each topic = one PAIR (video + its Short).
   Pair A: VIDEO 14:00, SHORT 16:00        Pair B: VIDEO 20:00, SHORT 22:00        (Short = video + 120 min; the video always goes first.)
 Rules kept from the batch (batch/schedule.md): video first (its URL goes into the Short's "Full breakdown:" line), no slot closer than 60 min to another,

@@ -2,7 +2,7 @@
 characters, no < or > in the title / description / tags, the 4,900 byte description limit. They run the real script on a throw-away episode folder that holds only publish/metadata.json
 (the FILE gate fails on the missing final.mp4 as it should; the assertions look at the one line each rule prints, or at the summary JSON).
   python3 -m unittest discover -s ~/hermes-run/daily/tests -v"""
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 BIN = Path(__file__).resolve().parents[2] / "bin"
@@ -91,6 +91,33 @@ class TitleLintTests(unittest.TestCase):
         self.assertTrue([w for w in s["warns"] if w.startswith("title name") and "guessed from the folder" in w])
         r, s = self.lint(self.episode("Gizmo: A Free Tool That Does Things", slug="2026-12-20-gizmo"))
         self.assertIn("PASS    title name", r.stdout)  # the folder slug names the tool and the title starts with it
+
+    def test_new_format_titles_are_plain_words_up_to_60_characters(self):
+        """daily/NEW-FORMAT.md (29 Dec): pieces dated 30 Dec or later take a benefit title (no name-first rule), at most 60 characters"""
+        r, s = self.lint(self.episode("How to Remove Ads From Google TV Home Screen (Free)", slug="2027-01-02-tv-ads"), "--name", "Free My TV")
+        self.assertEqual([x for x in s["fails"] + s["warns"] if x.startswith("title")], [])
+        long = "How to Remove Every Advert From Your Google TV Home Screen Free"  # 63 characters
+        r, s = self.lint(self.episode(long, slug="2027-01-02-tv-ads"))
+        self.assertTrue(self.fails(s, "title:"))
+        r, s = self.lint(self.episode(long, slug="2026-12-21-tv-ads"))  # an older piece keeps the 70 limit
+        self.assertEqual(self.fails(s, "title:"), [])
+
+    def test_new_format_accepts_screen_recordings_as_the_disclosure(self):
+        desc = "Real screen recordings. AI voice and AI music. Not affiliated.\nSources:\nhttps://example.org/\n#a #b #c"
+        r, s = self.lint(self.episode("Free Tools You Should Know", desc=desc, slug="2027-01-02-free"))
+        self.assertEqual(self.fails(s, "disclosure"), [])
+        r, s = self.lint(self.episode("Free: Tools You Should Know", desc=desc, slug="2026-12-21-free"), "--name", "Free")
+        self.assertIn("illustration", self.fails(s, "disclosure")[0])
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_the_duration_limits_follow_the_format(self):
+        ep = self.episode("Gizmo: A Free Tool", slug="2026-12-21-gizmo")
+        (ep / "out").mkdir()
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=1920x1080:r=30:d=1", "-f", "lavfi", "-i", "sine=d=1",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(ep / "out/final.mp4")], check=True, timeout=120)
+        self.assertIn("outside 70-110 s", " ".join(self.lint(ep)[1]["fails"]))
+        (ep / "episode.json").write_text('{"fmt": "long"}')
+        self.assertIn("outside 510-660 s", " ".join(self.lint(ep)[1]["fails"]))
 
     def test_pov_and_a_long_title_fail_whatever_the_name(self):
         r, s = self.lint(self.episode("POV: Gizmo changes everything"), "--name", "Gizmo")

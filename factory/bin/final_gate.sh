@@ -5,7 +5,7 @@
 # id under ~/hermes-run/Hermes/Motion_as_kit/episodes/. It looks at <episode>/out/final.mp4 and <episode>/publish/ and changes nothing but its own outputs:
 #
 #   out/gates.json        {lufs, true_peak, lra, whisper, silence_max, freeze_windows[], duration_v, duration_a, size_mb, lint:{pass,fails[],warns[],to_fill[]}, pass, ...}
-#   out/qa_sheet.jpg      a labelled frame every 1.5 s (Short: 10 columns of 108 px cells; video: 6 columns of 320 px); frozen frames are marked
+#   out/qa_sheet.jpg      a labelled frame every 1.5 s (every 5 s above 200 s; Short: 10 columns of 108 px cells; video: 6 columns of 320 px); frozen frames are marked
 #   out/gate_logs/        lint.txt/json, qa_audio.txt, check_video.txt, freeze.json (every freeze and near-static window with its time), gate.log
 #
 # What runs (one after another, `nice -n 10 taskset -c 4-6`, and only ONE gate run at a time machine-wide: it waits for `flock ~/hermes-run/.gate.lock`):

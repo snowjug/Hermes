@@ -34,13 +34,14 @@ class SupervisorTests(unittest.TestCase):
         self.session = "dtest"
         subprocess.run(["tmux", "-L", self.sock, "new-session", "-d", "-s", self.session, "-n", "main"], check=True)
         self.env = {**os.environ, "DAILY_HOME": str(self.home), "DAILY_TMUX": f"tmux -L {self.sock}", "DAILY_TMUX_SESSION": self.session,
-                    "DAILY_NO_CRON": "1", "DAILY_NO_RQ": "1", "DAILY_NO_TREND": "1", "DAILY_LAUNCH_GRACE_S": "0", "DAILY_DEAD_CONFIRM_S": "0", "DAILY_MIN_MEM_GB": "0", "DAILY_MIN_DISK_GB": "0",
+                    "DAILY_NO_CRON": "1", "DAILY_NO_RQ": "1", "DAILY_NO_TREND": "1", "DAILY_LAUNCH_GRACE_S": "0", "DAILY_DEAD_CONFIRM_S": "0", "DAILY_MIN_MEM_GB": "0", "DAILY_BREAKING_MIN_MEM_GB": "0", "DAILY_MIN_DISK_GB": "0",
                     "DAILY_DISK_TIER_A_GB": "0", "DAILY_DISK_TIER_B_GB": "0", "DAILY_DISK_TIER_C_GB": "0", "DAILY_RENDER_QUEUE_MIN_DISK_GB": "0",  # the real disk must not decide a test; the pressure tests raise these
                     "DAILY_NO_ANALYTICS": "1",  # the analytics digest (Studio) is off unless a test turns it on with a fake studio_stats
                     "DAILY_NO_REVIEW": "1",  # the daily review trigger and the Monday report (they would type into a tmux window named `agent`) are off unless a test turns them on
                     "DAILY_NO_VIDIQ": "1",  # the weekly vidIQ radar (it spends credits) is off unless a test turns it on with a fake client
                     "DAILY_NO_CHORES": "1",  # the Studio chores (a real browser session on YouTube) are off unless a test turns them on with a fake tool
                     "DAILY_PACE_SET": "2099-01-01 00:00",  # the old two-pairs-a-day calendar, so these tests do not depend on today's date; the slower-pace tests set their own
+                    "DAILY_FORMAT_FROM": "2099-01-01",  # likewise for the NEW FORMAT calendar (from 2 Jan 2027); its test sets its own
                     "DAILY_TIMEBOX_H": "20", "DAILY_LATE_EXTRA_H": "10", "DAILY_BREAKING_TIMEBOX_H": "14", "DAILY_BREAKING_LATE_EXTRA_H": "6", "DAILY_BREAKING_HARD_CAP_H": "22",  # the time-box tests' own hours, whatever the machine's
                     "DAILY_COPILOT_STATE": str(self.home / "no-sessions"), "DAILY_TMP": str(self.home / "no-tmp"), "DAILY_USER_HOME": str(self.home / "no-user-home"),  # never look at the real ones
                     "DAILY_START_CMD": "bash -c 'exec -a \"fake pair builder {runid}\" sleep 900'"}
@@ -125,7 +126,7 @@ class SupervisorTests(unittest.TestCase):
         return {"DAILY_PACE_SET": "2020-01-01 00:00", "DAILY_PACE_FROM": first.isoformat()}
 
     def test_slower_pace_builds_one_pair_for_the_next_video_day(self):
-        env = self.slow_pace()
+        env = dict(self.slow_pace(), DAILY_MAX_PARALLEL=1)
         self.sup(**env)
         (run,) = self.runs()  # one builder, not two
         self.assertNotIn("lane", self.meta(run))
@@ -138,6 +139,16 @@ class SupervisorTests(unittest.TestCase):
         (run,) = self.runs()
         self.assertEqual(self.meta(run)["lane"], "short")
         self.assertEqual(json.loads((self.home / "daily/runs" / run / "STATUS.json").read_text())["lane"], "short")
+
+    def test_new_format_builds_one_long_video_and_one_short_at_a_time(self):
+        first = datetime.now(IST).date() + timedelta(days=1)  # within 5 days of it there is always a Tue or a Fri
+        env = {"DAILY_PACE_SET": "2020-01-01 00:00", "DAILY_PACE_FROM": first.isoformat(), "DAILY_FORMAT_FROM": first.isoformat()}
+        self.sup(**env)
+        self.sup(**env)
+        runs = self.runs()
+        self.assertEqual(sorted(self.meta(r).get("lane") for r in runs), ["long", "short"])
+        self.sup(**env, DAILY_MAX_PARALLEL=5)  # more room still gives no second long or Short builder
+        self.assertEqual(self.runs(), runs)
 
     def test_runway_full_blocks_launch(self):
         self.sup(**self.slow_pace(1, 2, 3))
@@ -517,6 +528,17 @@ class SupervisorTests(unittest.TestCase):
         self.age_run(run, 21, "plates")
         self.sup(DAILY_MAX_PARALLEL=0, DAILY_TIMEBOX_H=30)  # a pair would still have 9 h
         self.assertIn("time-box of 20 h", (self.home / "daily/runs" / run / "REASON.txt").read_text())
+
+    def test_a_long_video_run_has_the_longer_box(self):
+        self.sup(DAILY_MAX_PARALLEL=1)
+        (run,) = self.runs()
+        (self.home / "daily/runs" / run / "meta.json").write_text(json.dumps(dict(self.meta(run), lane="long")))
+        self.age_run(run, 40, "voice")
+        self.sup(DAILY_MAX_PARALLEL=0)  # DAILY_TIMEBOX_H is 20 here: a pair would have failed long ago
+        self.assertFalse((self.home / "daily/runs" / run / "FAILED").exists())
+        self.age_run(run, 49, "voice")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("time-box of 48 h", (self.home / "daily/runs" / run / "REASON.txt").read_text())
 
     def test_a_failed_breaking_run_gives_its_entry_back_once_then_it_is_skipped(self):
         self.priority_file(("P1", "OPEN", "Alpha"))
@@ -1008,6 +1030,29 @@ class SupervisorTests(unittest.TestCase):
         self.assertTrue(any("ep-sched-nocopy" in s for s in ev["skipped"]))  # no ytauto copy of the upload: left alone, and said so
         self.sup_hk(**env, **self.TIERS_AB)
         self.assertEqual(len(self.pressure_events()), 2)  # nothing left to take: no new event every ten minutes
+
+    def test_under_pressure_the_upload_copy_of_a_long_public_piece_goes_and_its_final_stays(self):
+        env = self.pressure_world()
+        h = self.home
+        con = sqlite3.connect(self.db)
+        for ep, job, copy in (("ep-old", "j-old", b"x"), ("ep-differs", "j-differs", b"y")):  # public 40 h; the second copy is not its final
+            e = h / "Hermes/Motion_as_kit/episodes" / ep
+            (e / "publish").mkdir(parents=True)
+            (e / "publish/metadata.json").write_text(json.dumps({"title": f"Title of {ep}"}))
+            (e / "out").mkdir()
+            (e / "out/final.mp4").write_bytes(b"x" * 2_000_000)
+            wd = h / "Hermes/yt-automation/work" / job
+            wd.mkdir(parents=True)
+            (wd / "metadata.json").write_text(json.dumps({"title": f"Title of {ep}"}))
+            (wd / "final.mp4").write_bytes(copy * 2_000_000)
+            at = datetime.now(timezone.utc) - timedelta(hours=40)
+            con.execute("INSERT INTO jobs (id, status, publish_at, hints_json) VALUES (?,?,?,?)", (job, "done", at.isoformat(), json.dumps({"_verify": {"state": "Public"}})))
+        con.commit()
+        con.close()
+        self.sup_hk(**env, **self.TIERS_A)
+        W = lambda j, f: h / "Hermes/yt-automation/work" / j / f
+        self.assertGone(W("j-old", "final.mp4"))
+        self.assertKept(h / "Hermes/Motion_as_kit/episodes/ep-old/out/final.mp4", W("j-old", "metadata.json"), W("j-differs", "final.mp4"), W("j-pub8", "final.mp4"))  # 8 h public: kept
 
     def test_tier_c_puts_the_top_10_space_users_into_alert_md_and_it_clears_again(self):
         env = self.pressure_world()

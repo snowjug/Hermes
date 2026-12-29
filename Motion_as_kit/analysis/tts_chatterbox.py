@@ -82,6 +82,9 @@ def main() -> int:
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--only", default="", help="comma-separated line numbers (1-based) to re-make")
     args = ap.parse_args()
+    import voicelock
+
+    voicelock.acquire()  # one voice job at a time on this machine (~/.voice.lock)
     spec = json.loads(SCRIPT.read_text(encoding="utf-8"))
     WORK.mkdir(parents=True, exist_ok=True)
     only = {int(x) for x in args.only.split(",") if x.strip()}

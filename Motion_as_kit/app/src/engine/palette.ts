@@ -357,6 +357,11 @@ const THEMES = {
     ink: '#14213D', ink2: '#233456', graphite: '#5C677D', ash: '#8D97A8', bone: '#F4ECDC',
     signal: '#D7263D', ember: '#F29E4C', blood: '#9E1B32', acid: '#0F8B8D', halation: [1.0, 0.7, 0.4],
   },
+  // lockbox: password alarm: bright paper-yellow, coral alarm, mint all-clear (Have I Been Pwned Short, 30 Dec)
+  lockbox: {
+    ink: '#0E1A2B', ink2: '#16263D', graphite: '#4E5F78', ash: '#93A3B8', bone: '#FFF6E3',
+    signal: '#FFCB2E', ember: '#FF6B57', blood: '#C8102E', acid: '#35D08F', halation: [1.0, 0.8, 0.18],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

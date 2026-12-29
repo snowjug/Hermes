@@ -9,13 +9,20 @@ someone who wants to build their own. The channels are days old, so every number
 | | Tool Man (@tooladay) | Legacy Storia (@legacystoria) |
 |---|---|---|
 | Output until 26 December | 2 videos (about 90 s) and 2 Shorts (about 30 s) a day | 3 Shorts a day |
-| Output since | one Short a day; a video with its own Short every third day | one Short a day; a long episode every third day, with one Short |
+| Output since | one Short a day; a video with its own Short every third day (from 2 January: see below) | one Short a day; a long episode every third day, with one Short |
 | Subjects | Trending or searched-for free tools | Param Vir Chakra heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales |
 | Slots now (IST) | video 20:00, Short 22:00 | Short 18:00, episode 19:00 |
 | Code | `factory/`, `Motion_as_kit/`, `yt-automation/` | `legacystoria/` (part) |
 
 The pace was cut on 26 December, after a policy warning on one channel (section 15). What was already scheduled stayed
-as booked, and nothing is now built more than 3 days ahead.
+as booked, and nothing is now built more than 3 days ahead (a long video: 5).
+
+**Tool Man's format changed on 29 December** because its videos were not performing: the topics were niche and full of
+jargon, the "long" videos ran 80-125 s, and thumbnails were crowded. From 2 January: 8.5-11 minute videos on Tuesdays
+and Fridays (Sunday when a build finishes a day early; mid-roll ads start at 8 minutes) and one Short a day, two on
+long-video days. Topics must be understood and wanted by someone who is not a developer; pictures are real screen
+recordings and screenshots; a thumbnail has one real object, at most five words and a bright background. A weak piece
+is skipped, not shipped to fill a date. No viewer data for the new format yet.
 
 Two smaller lines were added on 24 December: an 8-12 minute Hindi Ramayana episode (1920x1080) for Legacy Storia, built
 by its own agent (section 7), and Instagram Reels cut from the Legacy Shorts (section 9). Their code is not in this
@@ -86,11 +93,12 @@ the time, the zone and the whole prompt. Then check that the files the prompt na
 **Tool Man** (`factory/bin/daily_supervisor.py`), on every pass:
 
 - keeps the render queue, the dashboard and the upload cron lines alive;
-- builds only the slots of the next 3 days, with 1 builder at a time: a video day needs a pair (a video and its Short),
-  every other day a Short of its own. A trending tool may take a video day inside those 3 days, so it never adds an
-  upload; since 27 December it waits its turn for the one builder (until 26 December: 6 pairs ahead and 2 builders);
+- builds only near slots (Shorts 3 days ahead, long videos 5), with at most one long-video builder and one Short builder
+  at a time (since 29 December; one builder from 27 December, and 6 pairs ahead with 2 builders before that). A slot
+  taken by a trending tool is one of the planned slots, so a trend never adds an upload;
 - restarts a builder that died (up to 3 attempts), nudges one that has written nothing for 3 h while no render is
-  queued, and enforces a time box (30 h for a pair or a breaking trend, 20 h for a Short alone, longer once rendering);
+  queued, and enforces a time box (48 h for a long video, 30 h for a pair or a breaking trend, 20 h for a Short alone,
+  longer once rendering);
 - stops launching after 2 failed runs in 24 h and writes `ALERT.md`; needs 4 GB free memory and 10-12 GB free disk;
 - cleans its own leftovers in tiers as free disk drops below 25, 15 and 12 GB;
 - scans for trends every 3 h, reads analytics once a day, asks the main agent for a review, writes a weekly report, and
@@ -508,6 +516,12 @@ the old commit as a parent without changing any file. Read the publisher's resul
   time, under a file lock, and only when 5 GB of memory is available (after 45 minutes it loads anyway). It lets go of
   the lock once loaded: one pipeline keeps its model while it waits for another voice job, so a lock held for the
   worker's whole life would have deadlocked the two.
+- **One agent's gate does not see another agent's scripts.** On 29 December, with several agents recording voice (two
+  factories, a side series, research labs), the out-of-memory killer (`earlyoom`) stopped three jobs in one evening. The
+  fix is one lock file that every agent's voice job takes (`flock ~/.voice.lock <command>`), so one model is in memory at
+  a time. After a kill, check that the job was run again (the killer logs the process id; the owner's session log or
+  status file shows what it was). A lock has no priority: a lab queued several jobs ahead of a factory's voice step.
+  Where slots are days away that is harmless; otherwise have lab jobs yield.
 - **The feed can stop offering a good Short.** One folk tale got 26 views with 81 % stayed to watch, shown about 21
   times in the feed, where its neighbours got 1,300-1,700. Studio showed no restriction or warning, and the cause is
   unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case.
@@ -545,4 +559,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |

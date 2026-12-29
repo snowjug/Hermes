@@ -425,7 +425,7 @@ def main() -> int:
     ap.add_argument("--fresh", action="store_true", help="ignore cached results")
     ap.add_argument("--cached-only", action="store_true", help="read nothing new: rank the cached reads again (after a change of weights; needs no lock)")
     ap.add_argument("--no-lock", action="store_true", help="do not wrap in flock / nice / taskset")
-    ap.add_argument("--lock-wait", type=float, default=7200, help="seconds to wait for the TTS lock")
+    ap.add_argument("--lock-wait", type=float, default=21600, help="seconds to wait for the voice lock")
     ap.add_argument("--list-pool", action="store_true", help="print the default candidates and exit")
     ap.add_argument("--dry-run", action="store_true", help="print the sample and the plan and exit")
     args = ap.parse_args()

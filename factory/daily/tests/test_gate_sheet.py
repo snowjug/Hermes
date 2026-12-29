@@ -11,6 +11,15 @@ FINAL_GATE = Path(os.environ.get("DAILY_TEST_FINAL_GATE") or HOME / "bin/final_g
 
 @unittest.skipUnless(VENV_PY.exists() and shutil.which("ffmpeg"), "gate_report.py needs the venv-media packages and ffmpeg")
 class SheetTimeTests(unittest.TestCase):
+    def test_a_long_video_gets_a_frame_every_5_seconds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            film, sheet = Path(tmp) / "film.mp4", Path(tmp) / "sheet.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=320x180:r=30:d=201", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(film)],
+                           check=True, timeout=300)
+            r = subprocess.run([str(VENV_PY), str(GATE_REPORT), "sheet", str(film), str(sheet)], capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("41 frames", r.stdout)  # 0, 5, ... 200 s
+
     def test_each_cell_is_the_frame_at_its_label(self):
         with tempfile.TemporaryDirectory() as tmp:
             film, sheet = Path(tmp) / "film.mp4", Path(tmp) / "sheet.jpg"

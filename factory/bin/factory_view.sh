@@ -4,7 +4,7 @@
 export TZ=Asia/Kolkata
 D="$HOME/hermes-run/daily"
 echo "TOOL MAN DAILY FACTORY   $(date '+%a %d %b %H:%M:%S IST')"
-echo "goal: 2 videos + 2 Shorts every day   |   pair A: video 14:00 + Short 16:00   |   pair B: video 20:00 + Short 22:00"
+echo "goal (daily/NEW-FORMAT.md, from 2 Jan): a long video Tue + Fri 20:00 with its Short 22:00 and a Short 16:00; one Short 22:00 on the other days"
 if [ -f "$D/heartbeat.json" ]; then
   age=$(( ($(date +%s) - $(stat -c %Y "$D/heartbeat.json")) / 60 ))
   if [ "$age" -le 15 ]; then echo "supervisor: alive, last pass $age min ago (cron, every 10 min)"; else echo "supervisor: STALE, last pass $age min ago (check cron)"; fi
@@ -17,7 +17,7 @@ fi
 [ -f "$D/NO-TREND-AUTO" ] && echo "kill switch NO-TREND-AUTO is set: the trend scan may not add priority entries by itself (rm $D/NO-TREND-AUTO to allow)"
 if [ -f "$D/ALERT.md" ]; then echo "*** ALERT ***"; head -n 6 "$D/ALERT.md" | cut -c1-180; fi
 echo
-echo "PRIORITY ENTRIES AND THE BREAKING LANE (one breaking builder at a time, outside the 2+2 cadence)"
+echo "PRIORITY ENTRIES AND THE BREAKING LANE (one breaking builder at a time, outside the normal cadence)"
 python3 "$HOME/hermes-run/bin/priority.py" list 2>/dev/null | cut -c1-150
 grep -E '^- (breaking run|breaking lane waiting)' "$D/STATUS.md" 2>/dev/null | cut -c1-170
 bump=$(grep -E '"event": "bump_' "$D/supervisor.log" 2>/dev/null | tail -n 1 | cut -c1-170)

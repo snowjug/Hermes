@@ -47,6 +47,7 @@ SCORES = ROOT / "analysis" / "voices_scores.json"  # measured by voices_catalog.
 WPS = 2.9  # expected words per second at speed 1.0, for the length check
 SR = 24000  # Kokoro's sample rate
 MING_VOICES = ("US_Emma", "UK_George", "UK_Charlotte")
+SLICE_EXIT = 75  # EX_TEMPFAIL: a slice of takes is made and cached; run again to go on (see VOICE_SLICE_S in main)
 
 
 def episode():
@@ -337,6 +338,18 @@ class Ming:
         self.voice, self.threads, self.proc = voice, threads, None
         self.key, self.label = f"ming:{voice}", f"Ming {voice}"
 
+    def close(self) -> None:
+        """End the worker, so that its model leaves memory before the voice lock is given up."""
+        if self.proc is None:
+            return
+        self.proc.stdin.close()
+        try:
+            self.proc.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait()
+        self.proc = None
+
     def seed(self, li: int, si: int, k: int) -> int:
         return k + 1
 
@@ -566,7 +579,7 @@ def main() -> int:
     if not args.list or args.measure:
         import voicelock
 
-        voicelock.acquire()  # one voice job at a time on this machine (a no-op under voice_chain.sh or `flock ~/hermes-run/.tts.lock`)
+        voicelock.acquire()  # one voice job at a time on this machine (a no-op under voice_chain.sh or `flock ~/.voice.lock`)
     if args.list:
         return list_voices(args)
     EP, CONFIG = episode()
@@ -615,7 +628,15 @@ def main() -> int:
     sr = SR
     if todo or unscored:
         wm = load_whisper(threads)
-        for li, si, text, f, sp0 in todo:
+        # voice_chain.sh sets VOICE_SLICE_S: after that long, stop with SLICE_EXIT (the takes so far are cached) so that other agents get the voice lock.
+        slice_s = 0.0 if only else float(os.environ.get("VOICE_SLICE_S") or 0)  # (--only deletes its takes at every run: never sliced)
+        started = time.time()
+        for n, (li, si, text, f, sp0) in enumerate(todo):
+            if slice_s and n and time.time() - started >= slice_s:
+                if own:
+                    own.close()
+                print(f"voice slice done: {len(todo) - n} of {len(todo)} takes left; run again to finish (voice_chain.sh does, after other jobs get the voice lock)", flush=True)
+                return SLICE_EXIT
             best = None
             for k in range(args.tries):
                 t0 = time.time()

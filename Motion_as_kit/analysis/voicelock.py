@@ -1,11 +1,12 @@
-"""The machine-wide voice lock, ~/hermes-run/.tts.lock: one TTS / alignment / bake-off job at a time on this shared VM.
+"""The machine-wide voice lock, ~/.voice.lock: one TTS / alignment / bake-off job at a time on this shared VM, for every agent (lead, 29 Dec, after
+earlyoom killed voice jobs when two models ran at once).
 
     import voicelock
     voicelock.acquire()        # blocks until the lock is ours (a line a minute says who has it); held until the process exits
 
-tts_kokoro.py, align_vo.py and bakeoff.py call it. A process that already runs under the lock does not take it again (that would wait for
-itself for ever): it has the lock file open on the description that holds the flock (/proc/self/fdinfo says so) when it was started by
-`flock ~/hermes-run/.tts.lock <command>`, by voice_chain.sh or by another job of this kind, so wrapping any of them in flock is harmless.
+tts_kokoro.py, align_vo.py, bakeoff.py and tts_chatterbox.py call it. A process that already runs under the lock does not take it again (that would wait
+for itself for ever): it has the lock file open on the description that holds the flock (/proc/self/fdinfo says so) when it was started by
+`flock ~/.voice.lock <command>`, by voice_chain.sh or by another job of this kind, so wrapping any of them in flock is harmless.
 VOICE_LOCK=0 turns the lock off; $TTS_LOCK moves the file. acquire() also raises the process's niceness to 10 (never lowers it); pin("4-6")
 restricts the process to those cores.
 """
@@ -17,7 +18,7 @@ try:
 except ImportError:  # Windows: no flock, so no lock (the helper does nothing there)
     fcntl = None
 
-LOCK = Path(os.environ.get("TTS_LOCK", "~/hermes-run/.tts.lock")).expanduser()
+LOCK = Path(os.environ.get("TTS_LOCK", "~/.voice.lock")).expanduser()
 _fd = None
 
 
@@ -68,7 +69,7 @@ class _Timeout(Exception):
     pass
 
 
-def acquire(wait: float = 7200.0, log=_say, lock: Path = LOCK) -> bool:
+def acquire(wait: float = 21600.0, log=_say, lock: Path = LOCK) -> bool:
     """Take the lock; True if it was taken now, False when it is not needed (off, already ours, or an ancestor holds it). Always at nice >= 10."""
     global _fd
     try:

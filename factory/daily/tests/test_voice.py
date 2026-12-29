@@ -61,6 +61,14 @@ class ChatterboxVoiceTests(unittest.TestCase):
         self.log.unlink(missing_ok=True)
         return sent
 
+    def test_a_voice_slice_keeps_its_takes_and_asks_to_be_run_again(self):
+        (self.ep / "episode.json").write_text(json.dumps({"voice": {"engine": "chatterbox"}}))
+        env = {**os.environ, "EPISODE": str(self.ep), "CHATTERBOX_DIR": str(self.tmp / "cb"), "VOICE_LOCK": "0", "VOICE_SLICE_S": "0.001"}
+        codes = [subprocess.run([str(VENV_PY), "-c", DRIVER, str(ANALYSIS)], capture_output=True, text=True, env=env, timeout=120).returncode for _ in range(3)]
+        self.assertEqual(codes, [75, 75, 0])  # one take each time, the finished file the third time
+        self.assertEqual(len(self.log.read_text().splitlines()), 3)  # no take read twice
+        self.assertTrue((self.ep / "audio/voiceover.wav").exists())
+
     def test_the_worker_reads_with_the_october_settings_and_takes_are_cached_by_them(self):
         sent = self.voice()
         self.assertEqual([(j["exaggeration"], j["cfg"], j["temperature"], j["seed"]) for j in sent],

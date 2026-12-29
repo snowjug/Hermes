@@ -140,6 +140,18 @@ class DeclaredTests(unittest.TestCase):
         (runs / "LOG.md").write_text("- 2026-12-21T10:00:00+00:00 (metadata) OWNER ACTION: pin the comment from publish/pinned_comment.txt on the Short\n")
         self.assertEqual(self.run_check(craft, run="r1").fails, [])
 
+    def test_new_format_shorts_need_no_licence_beat_or_mechanism_animation(self):
+        craft = {"hook": GOOD_CRAFT["hook"], "captions": {"keyword_pills": True}, "cta": {"kind": "channel", "text": "The full list is on the channel"}}
+        r = self.run_check(craft, run="r20261230-0900-1")
+        self.assertEqual(r.fails, [])
+        self.assertIn("short_craft (d)/(e)", r.oks)
+        old = self.run_check(craft, run="r20261229-0000-1")  # the run of the old-format Short built that morning keeps them
+        self.assertTrue(any("(d) proof beat" in f for f in old.fails), old.fails)
+        self.assertTrue(any("(g) CTA" in f for f in old.fails), old.fails)
+        self.assertTrue(SC.new_format(self.ep.with_name("2027-01-02-x-short")))  # and by the folder date
+        (self.ep / "episode.json").write_text('{"fmt": "long"}')
+        self.assertTrue(SC.new_format(self.ep, "r20261229-0000-1"))
+
     def test_never_promise_a_dm(self):
         r = self.run_check(GOOD_CRAFT, desc="Comment and I will DM you the link", spoken="")
         self.assertTrue(any("never promise a DM" in f and "description" in f for f in r.fails), r.fails)

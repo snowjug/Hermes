@@ -82,7 +82,7 @@ def cmd_sheet(a) -> int:
     short = info["h"] > info["w"]
     cols, cw = (10, 108) if short else (6, 320)
     ch = int(round(cw * info["h"] / info["w"]))
-    step = 1.5
+    step = 5.0 if info["dur"] > 200 else 1.5  # a long video at 1.5 s a frame would make a 12,000 px sheet nobody can read
     # the first frame AT each label time (fps=1/step keeps the last frame of each slot: a cell showed a frame about 0.75 s later than its label)
     cmd = ["ffmpeg", "-v", "error", "-i", a.file, "-an", "-vf", f"select='gte(t\\,selected_n*{step}-0.001)',scale={cw}:{ch}:flags=area", "-fps_mode", "passthrough",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]

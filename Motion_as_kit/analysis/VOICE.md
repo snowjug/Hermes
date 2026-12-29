@@ -1,6 +1,6 @@
 VOICE.md - voice picking, mastering, the beat grid, cue sheets and the audio gate  (Motion_as_kit/analysis)
 
-RUN THIS  (from Motion_as_kit/, PY=~/hermes-run/venv-media/bin/python; every voice job takes ~/hermes-run/.tts.lock itself, runs nice 10: expect to queue)
+RUN THIS  (from Motion_as_kit/, PY=~/hermes-run/venv-media/bin/python; every voice job takes ~/.voice.lock itself (one voice / TTS model job at a time for every agent on this VM), runs nice 10: expect to queue)
   1 (Kokoro only: new episodes read with CHATTERBOX below, one voice, so no bake-off.) Pick the voice by numbers on your own script (measured on DeskDive under load 20-30: 9.3 min of reading, 16.7 min with the lock waits; ~4 min quiet):
       $PY analysis/bakeoff.py episodes/<id>/script.json --lines 0-4 --out ~/hermes-run/batch/voices/<pair> [--target 105] [--exclude af_heart,bm_fable]
     Short: the same on its script with --lines all. Own list: --candidates "af_kore@1.08,am_michael:0.5+am_onyx:0.5@1.03" (NAME[:W][+..][@SPEED]).
@@ -15,8 +15,10 @@ RUN THIS  (from Motion_as_kit/, PY=~/hermes-run/venv-media/bin/python; every voi
   2 Make the voice (TTS, alignment, mastering, audio data), episodes one after the other:
       ~/hermes-run/bin/voice_chain.sh <id> [<id> ...]
     = per episode under the lock: EPISODE=<id> $PY analysis/tts_kokoro.py ; $PY analysis/align_vo.py ; $PY analysis/audio_vo.py (masters the voice first).
+    A long script is voiced in slices of 30 min ($VOICE_SLICE_S): between them the lock is free for other jobs; run voice_chain.sh plainly (wrapped in flock it keeps the lock to the end).
     The three by hand are safe too: tts_kokoro.py and align_vo.py take the lock themselves (voicelock.py). Wrapping any of these in `flock
-    ~/hermes-run/.tts.lock` is harmless (a process that inherited the lock does not take it again); VOICE_LOCK=0 turns the lock off.
+    ~/.voice.lock` is harmless (a process that inherited the lock does not take it again); VOICE_LOCK=0 turns the lock off (never for a real voice job).
+    Any other voice / TTS model command of your own: `flock ~/.voice.lock <command>`.
   3 Check the finished piece:  $PY analysis/qa_audio.py out/final.mp4   (AUDIO GATE below)
 
 CHATTERBOX (Resemble AI, MIT; ~/hermes-run/chatterbox; the house voice of new Tool Man episodes since 25 Dec, owner order)

@@ -33,7 +33,9 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
 
 ## Shift checklist
 
-**Owner's pace (26 Dec 20:30): YouTube uploads are on.** Scheduled videos stay as they are. After them, per channel: one
+**Owner's pace (26 Dec 20:30; Tool Man changed 29 Dec): YouTube uploads are on.** Scheduled videos stay as they are.
+**Tool Man** follows `~/hermes-run/daily/NEW-FORMAT.md`: long videos of 8.5-11 min Tue and Fri 20:00 IST (Sun when
+builds allow), 1 Short a day (2 on long days), quality over volume (skip a slot rather than ship weak). Legacy: one
 Short a day (Legacy at 18:00 IST; Instagram mirrors it) and one long video every third day with its Short (Ramayan Ep 2
 on 30 Dec 19:00, then 2 Jan, 5 Jan...). Keep only a 3-day buffer. Guardrails: no replacement re-uploads, no automated
 comments, no appeal or verification attempts, no extra Studio sessions beyond planned uploads and one daily read; stop
@@ -71,6 +73,8 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   `tmux new-session -d -s narrator -c ~/narrator "bash ~/narrator/start-narrator.sh"`.
 - Close `mytho`, `horror` or `narrator` once its work is done and handed over. Scheduled factory slots come first if
   memory is short.
+- Voice/TTS models: one at a time across all agents (`flock ~/.voice.lock <command>`); two at once got killed by
+  earlyoom on 29 Dec. If `journalctl -u earlyoom` shows kills, make sure the killed job was re-run.
 
 ## Alternatives that are allowed
 - vidIQ out of credits: YouTube autocomplete (suggestqueries.google.com, client=firefox, ds=yt), search result view

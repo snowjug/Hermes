@@ -13,7 +13,10 @@ PROMPT="You are pair builder $RUNID for the Tool Man channel (attempt $PAIR_ATTE
 # What follows is appended AFTER the sentence above on purpose: the supervisor finds builders by "You are pair builder <RUNID> for the Tool Man" (MISTAKES M10: never change the strings a monitor matches on).
 PROMPT="$PROMPT Before the topic, title and thumbnail stages read ~/hermes-run/daily/PLAYBOOK.md (rules with evidence; deviating from a SUPPORTED rule needs a one-line reason in LOG.md), and at the end of your run record every mistake you made or met with ~/hermes-run/bin/mistakes.py (RUNBOOK section 12)."
 if [ "$PAIR_LANE" = "short" ]; then
-  PROMPT="$PROMPT LANE: short. Build ONE Short of its own and NO video (the lead's slower pace): RUNBOOK section 20 lists what differs."
+  PROMPT="$PROMPT LANE: short. Build ONE Short of its own and NO video, under ~/hermes-run/daily/NEW-FORMAT.md (the owner's order of 29 Dec, wins over everything else): RUNBOOK section 20 lists what differs."
+fi
+if [ "$PAIR_LANE" = "long" ]; then
+  PROMPT="$PROMPT LANE: long. NEW FORMAT (~/hermes-run/daily/NEW-FORMAT.md, the owner's order of 29 Dec, wins over everything else): build ONE 8.5-11 minute video for people who are not developers and ONE Short cut from it, following RUNBOOK section 21. Quality over volume."
 fi
 if [ "$PAIR_LANE" = "breaking" ]; then
   PROMPT="$PROMPT LANE: breaking. Your topic is priority entry $PAIR_PRIORITY_ENTRY in ~/hermes-run/daily/PRIORITY-TOPICS.md: read it and ~/hermes-run/daily/DAILY-ADDENDUM-trend-formats.md (sections 5-7), claim it, build it. RUNBOOK section 15 lists what differs for the breaking lane."
