@@ -1,0 +1,1043 @@
+1
+00:00:00,330 --> 00:00:02,260
+Watch these surfers disappear.
+
+2
+00:00:04,300 --> 00:00:05,680
+A few swipes of a brush,
+
+3
+00:00:05,800 --> 00:00:07,300
+and the sea is empty.
+
+4
+00:00:07,960 --> 00:00:09,180
+You'd think that takes Photoshop on a
+
+5
+00:00:09,200 --> 00:00:11,070
+computer, at about twenty dollars a month.
+
+6
+00:00:11,340 --> 00:00:12,610
+It takes a free website.
+
+7
+00:00:13,280 --> 00:00:14,940
+Here are seven free websites that do the
+
+8
+00:00:14,960 --> 00:00:16,520
+work of apps people pay for.
+
+9
+00:00:16,760 --> 00:00:18,200
+Nothing to install, and you don't need an
+
+10
+00:00:18,220 --> 00:00:18,970
+account to start.
+
+11
+00:00:19,770 --> 00:00:21,450
+And if you've ever had to sign a PDF,
+
+12
+00:00:21,470 --> 00:00:22,830
+don't miss number seven.
+
+13
+00:00:23,690 --> 00:00:25,470
+Number one: editing photos.
+
+14
+00:00:26,380 --> 00:00:28,020
+This is Photopea.
+
+15
+00:00:28,280 --> 00:00:29,600
+It looks a lot like Photoshop,
+
+16
+00:00:29,620 --> 00:00:31,300
+but it runs inside your web browser.
+
+17
+00:00:32,820 --> 00:00:34,060
+So it works on Windows,
+
+18
+00:00:34,080 --> 00:00:35,770
+on a Mac, or on a Chromebook.
+
+19
+00:00:36,940 --> 00:00:38,120
+Go to Photopea dot com,
+
+20
+00:00:38,140 --> 00:00:39,420
+press Start using Photopea,
+
+21
+00:00:39,440 --> 00:00:40,630
+then Open From Computer,
+
+22
+00:00:40,650 --> 00:00:41,600
+and choose a photo.
+
+23
+00:00:44,440 --> 00:00:45,700
+For brush edits like this,
+
+24
+00:00:45,720 --> 00:00:47,280
+the site says your photo never leaves your
+
+25
+00:00:47,300 --> 00:00:47,820
+device.
+
+26
+00:00:49,490 --> 00:00:51,110
+Now find the healing brush.
+
+27
+00:00:51,360 --> 00:00:53,170
+It's the little bandage icon on the left.
+
+28
+00:00:54,240 --> 00:00:55,620
+Make the brush bigger than the thing you
+
+29
+00:00:55,640 --> 00:00:57,720
+want gone: tap the right bracket key,
+
+30
+00:00:57,740 --> 00:00:58,640
+then paint over it.
+
+31
+00:01:01,980 --> 00:01:04,160
+Let go, and it fills the gap using what's
+
+32
+00:01:04,180 --> 00:01:06,380
+around it. Open water like this is the
+
+33
+00:01:06,400 --> 00:01:07,240
+easy case.
+
+34
+00:01:09,720 --> 00:01:11,380
+Here come our surfers.
+
+35
+00:01:11,760 --> 00:01:13,160
+One, two, three.
+
+36
+00:01:13,410 --> 00:01:15,870
+Keep painting, until the water is clean.
+
+37
+00:01:18,240 --> 00:01:19,520
+If a little bit is left behind,
+
+38
+00:01:19,540 --> 00:01:20,820
+just paint over it again.
+
+39
+00:01:22,290 --> 00:01:23,080
+Made a mistake?
+
+40
+00:01:23,360 --> 00:01:24,560
+Press Control and Z,
+
+41
+00:01:24,580 --> 00:01:26,100
+or Command and Z on a Mac,
+
+42
+00:01:26,120 --> 00:01:27,160
+and it's back.
+
+43
+00:01:28,460 --> 00:01:29,810
+It can also fix colours,
+
+44
+00:01:29,830 --> 00:01:31,610
+add text, cut things out,
+
+45
+00:01:31,630 --> 00:01:33,290
+and open real Photoshop files.
+
+46
+00:01:35,540 --> 00:01:37,600
+When you're happy, export it as a normal
+
+47
+00:01:37,620 --> 00:01:38,770
+JPG picture.
+
+48
+00:01:40,460 --> 00:01:42,080
+Your original photo stays as it was,
+
+49
+00:01:42,100 --> 00:01:43,950
+because what you download is a new copy.
+
+50
+00:01:45,210 --> 00:01:47,120
+The catch: there's a bar of ads down the
+
+51
+00:01:47,140 --> 00:01:48,730
+side, and paying removes it.
+
+52
+00:01:49,060 --> 00:01:50,040
+With this many buttons,
+
+53
+00:01:50,060 --> 00:01:51,880
+it's also easier on a laptop than on a
+
+54
+00:01:51,900 --> 00:01:52,510
+phone.
+
+55
+00:01:53,570 --> 00:01:55,060
+Number two: your résumé.
+
+56
+00:01:55,950 --> 00:01:58,020
+Some popular résumé websites let you type
+
+57
+00:01:58,040 --> 00:01:59,820
+everything for free, then ask you to pay
+
+58
+00:01:59,840 --> 00:02:01,480
+when you want the finished PDF.
+
+59
+00:02:02,230 --> 00:02:04,820
+OpenResume doesn't. It says free forever,
+
+60
+00:02:04,840 --> 00:02:05,840
+with no sign up.
+
+61
+00:02:06,900 --> 00:02:08,640
+Press create resume, choose create from
+
+62
+00:02:08,660 --> 00:02:09,670
+scratch, and type:
+
+63
+00:02:09,690 --> 00:02:10,740
+your name, your job,
+
+64
+00:02:10,760 --> 00:02:12,240
+your school, your skills.
+
+65
+00:02:15,510 --> 00:02:16,990
+Already have an old résumé?
+
+66
+00:02:17,230 --> 00:02:18,590
+Add it as a PDF.
+
+67
+00:02:18,830 --> 00:02:20,770
+Simple one-column ones import best,
+
+68
+00:02:20,790 --> 00:02:22,090
+so check every field.
+
+69
+00:02:23,370 --> 00:02:24,180
+On the right side,
+
+70
+00:02:24,200 --> 00:02:25,660
+the finished page builds itself while you
+
+71
+00:02:25,680 --> 00:02:27,310
+type, so you always see what you'll get.
+
+72
+00:02:29,500 --> 00:02:31,180
+For each job, write short lines about what
+
+73
+00:02:31,200 --> 00:02:32,820
+you did, starting with words like served,
+
+74
+00:02:32,840 --> 00:02:33,770
+trained, or solved.
+
+75
+00:02:35,100 --> 00:02:36,880
+You can change the colour and the font,
+
+76
+00:02:36,900 --> 00:02:38,700
+and hide the sections you don't need.
+
+77
+00:02:40,140 --> 00:02:41,520
+Keep it to one page if you can,
+
+78
+00:02:41,540 --> 00:02:43,200
+and put your newest job at the top.
+
+79
+00:02:43,880 --> 00:02:44,760
+Happy with it?
+
+80
+00:02:45,000 --> 00:02:47,200
+Press download, and you get a clean PDF,
+
+81
+00:02:47,220 --> 00:02:48,150
+ready to send.
+
+82
+00:02:50,010 --> 00:02:51,000
+Want to check it?
+
+83
+00:02:51,260 --> 00:02:53,410
+Drop the PDF into the site's Parser page,
+
+84
+00:02:53,430 --> 00:02:55,180
+and it shows which details a computer can
+
+85
+00:02:55,200 --> 00:02:55,800
+read.
+
+86
+00:02:58,860 --> 00:02:59,750
+It read our name,
+
+87
+00:02:59,770 --> 00:03:01,640
+email and school, but missed the job
+
+88
+00:03:01,660 --> 00:03:03,720
+title, so check yours before you apply.
+
+89
+00:03:05,200 --> 00:03:07,020
+The site says what you type stays in your
+
+90
+00:03:07,040 --> 00:03:09,010
+own browser, so only you can see it.
+
+91
+00:03:09,720 --> 00:03:11,360
+The catch: it only does one simple,
+
+92
+00:03:11,380 --> 00:03:13,060
+single column design, made for American
+
+93
+00:03:13,080 --> 00:03:14,910
+job applications, with no photo.
+
+94
+00:03:15,990 --> 00:03:18,230
+Number three: sending a huge file.
+
+95
+00:03:19,100 --> 00:03:20,100
+You film a long video,
+
+96
+00:03:20,120 --> 00:03:20,840
+try to email it,
+
+97
+00:03:20,860 --> 00:03:21,760
+and it's too big.
+
+98
+00:03:22,000 --> 00:03:23,720
+Gmail attaches up to twenty-five
+
+99
+00:03:23,740 --> 00:03:26,080
+megabytes. Bigger files go to Google Drive
+
+100
+00:03:26,100 --> 00:03:27,320
+and use up your space.
+
+101
+00:03:28,420 --> 00:03:30,740
+WeTransfer's free plan has a cap as well:
+
+102
+00:03:30,760 --> 00:03:31,930
+three gigabytes a month.
+
+103
+00:03:32,690 --> 00:03:33,980
+Wormhole lets you send up to ten
+
+104
+00:03:34,000 --> 00:03:35,260
+gigabytes, free.
+
+105
+00:03:35,940 --> 00:03:37,260
+Open wormhole dot app,
+
+106
+00:03:37,280 --> 00:03:38,840
+and drop your file onto the page.
+
+107
+00:03:42,100 --> 00:03:43,350
+In a moment you get a link.
+
+108
+00:03:43,680 --> 00:03:45,460
+Copy it, and send it in a message or an
+
+109
+00:03:45,480 --> 00:03:46,080
+email.
+
+110
+00:03:47,740 --> 00:03:49,220
+The other person opens the link and
+
+111
+00:03:49,240 --> 00:03:51,380
+presses download. Neither of you needs an
+
+112
+00:03:51,400 --> 00:03:52,130
+account.
+
+113
+00:03:54,600 --> 00:03:55,800
+Sending it to your own phone?
+
+114
+00:03:56,020 --> 00:03:57,200
+Press Show QR code,
+
+115
+00:03:57,220 --> 00:03:58,680
+and point your phone's camera at it.
+
+116
+00:04:00,260 --> 00:04:01,720
+The site says your file is locked on your
+
+117
+00:04:01,740 --> 00:04:02,890
+computer before it's sent,
+
+118
+00:04:02,910 --> 00:04:04,690
+so even Wormhole can't look inside.
+
+119
+00:04:05,340 --> 00:04:06,660
+Anyone with the link can download it,
+
+120
+00:04:06,680 --> 00:04:08,080
+though, so only send it to people you
+
+121
+00:04:08,100 --> 00:04:08,700
+trust.
+
+122
+00:04:09,440 --> 00:04:11,080
+The catch: the files are deleted after
+
+123
+00:04:11,100 --> 00:04:13,700
+twenty-four hours. And anything over five
+
+124
+00:04:13,720 --> 00:04:15,380
+gigabytes only sends while you keep the
+
+125
+00:04:15,400 --> 00:04:16,010
+page open.
+
+126
+00:04:17,240 --> 00:04:19,360
+Number four: photos that are too big.
+
+127
+00:04:20,220 --> 00:04:21,920
+A job form says your photo must be under
+
+128
+00:04:21,940 --> 00:04:23,690
+one megabyte, and yours is seven.
+
+129
+00:04:24,360 --> 00:04:26,180
+Open Squoosh, a free tool made by Google's
+
+130
+00:04:26,200 --> 00:04:28,110
+Chrome team, and drop the photo in.
+
+131
+00:04:29,220 --> 00:04:30,780
+The screen splits in two.
+
+132
+00:04:31,040 --> 00:04:32,300
+Your original is on the left,
+
+133
+00:04:32,320 --> 00:04:33,910
+and the smaller copy is on the right.
+
+134
+00:04:35,050 --> 00:04:35,900
+Drag the line across,
+
+135
+00:04:35,920 --> 00:04:37,510
+and look closely for any difference.
+
+136
+00:04:39,980 --> 00:04:41,800
+Our seven megabyte tree photo drops to
+
+137
+00:04:41,820 --> 00:04:43,200
+about one point three megabytes,
+
+138
+00:04:43,220 --> 00:04:44,550
+and the branches still look sharp.
+
+139
+00:04:45,710 --> 00:04:47,070
+Still too big for the form?
+
+140
+00:04:47,340 --> 00:04:48,750
+Slide the quality down to fifty,
+
+141
+00:04:48,770 --> 00:04:50,610
+and now it's under one megabyte.
+
+142
+00:04:52,890 --> 00:04:54,590
+If the form asks for a JPG,
+
+143
+00:04:54,610 --> 00:04:56,020
+leave the format menu alone.
+
+144
+00:04:56,260 --> 00:04:58,520
+The usual setting already saves a JPG.
+
+145
+00:04:59,950 --> 00:05:01,460
+You can also change the size itself,
+
+146
+00:05:01,480 --> 00:05:02,970
+say to fit a profile picture.
+
+147
+00:05:04,240 --> 00:05:05,590
+Then press the download button,
+
+148
+00:05:05,610 --> 00:05:07,270
+and the small copy is yours.
+
+149
+00:05:08,950 --> 00:05:10,230
+Your photo isn't uploaded.
+
+150
+00:05:10,480 --> 00:05:12,280
+The site says your images never leave your
+
+151
+00:05:12,300 --> 00:05:12,980
+device.
+
+152
+00:05:13,660 --> 00:05:15,400
+The catch: it works on one photo at a
+
+153
+00:05:15,420 --> 00:05:17,080
+time, so it's not for a whole holiday
+
+154
+00:05:17,100 --> 00:05:17,710
+album.
+
+155
+00:05:18,790 --> 00:05:20,600
+Number five: cutting a video.
+
+156
+00:05:21,500 --> 00:05:23,300
+Sometimes you only want the best bit of a
+
+157
+00:05:23,320 --> 00:05:25,580
+long clip. Like the moment this dog starts
+
+158
+00:05:25,600 --> 00:05:26,250
+to sing.
+
+159
+00:05:29,100 --> 00:05:30,830
+Go to online video cutter dot com,
+
+160
+00:05:30,850 --> 00:05:31,990
+and choose your video.
+
+161
+00:05:32,680 --> 00:05:34,510
+It takes almost any video file,
+
+162
+00:05:34,530 --> 00:05:35,900
+including the ones straight from your
+
+163
+00:05:35,920 --> 00:05:36,530
+phone.
+
+164
+00:05:37,200 --> 00:05:39,200
+A timeline appears with two handles.
+
+165
+00:05:39,440 --> 00:05:41,040
+Drag one to where it should start,
+
+166
+00:05:41,060 --> 00:05:42,790
+and the other to where it should end.
+
+167
+00:05:46,220 --> 00:05:47,860
+Press save, then download your new,
+
+168
+00:05:47,880 --> 00:05:49,710
+shorter clip. No signing in,
+
+169
+00:05:49,730 --> 00:05:50,850
+just cut and save.
+
+170
+00:05:54,000 --> 00:05:55,400
+It can also crop the picture to fit a
+
+171
+00:05:55,420 --> 00:05:57,420
+phone screen, or turn a sideways video the
+
+172
+00:05:57,440 --> 00:05:58,130
+right way up.
+
+173
+00:05:59,620 --> 00:06:00,360
+On our test clip,
+
+174
+00:06:00,380 --> 00:06:02,790
+it put no logo or watermark on the video.
+
+175
+00:06:04,240 --> 00:06:05,920
+The site says your files are deleted from
+
+176
+00:06:05,940 --> 00:06:08,130
+its servers a few hours after you finish.
+
+177
+00:06:08,800 --> 00:06:11,160
+The catch: the free version shows ads.
+
+178
+00:06:11,400 --> 00:06:12,470
+To join several clips,
+
+179
+00:06:12,490 --> 00:06:14,240
+use the same site's separate Merge Videos
+
+180
+00:06:14,260 --> 00:06:14,830
+tool.
+
+181
+00:06:15,890 --> 00:06:18,600
+Number six: fixing a sound recording.
+
+182
+00:06:19,460 --> 00:06:21,340
+Maybe your voice memo has a long silence
+
+183
+00:06:21,360 --> 00:06:22,960
+in the middle, or it's so quiet you can
+
+184
+00:06:22,980 --> 00:06:23,890
+barely hear it.
+
+185
+00:06:24,640 --> 00:06:26,460
+AudioMass is a free sound editor that
+
+186
+00:06:26,480 --> 00:06:27,610
+works in your browser.
+
+187
+00:06:28,360 --> 00:06:29,620
+It can record, too.
+
+188
+00:06:29,870 --> 00:06:30,920
+Press the record button,
+
+189
+00:06:30,940 --> 00:06:31,890
+or the R key,
+
+190
+00:06:31,910 --> 00:06:32,990
+and start talking.
+
+191
+00:06:34,450 --> 00:06:36,240
+Click File, then Load from Computer,
+
+192
+00:06:36,260 --> 00:06:37,950
+and you see your recording as a picture.
+
+193
+00:06:38,190 --> 00:06:39,550
+Tall waves are loud.
+
+194
+00:06:39,820 --> 00:06:41,090
+Flat lines are quiet.
+
+195
+00:06:42,660 --> 00:06:44,060
+Drag across the silent part,
+
+196
+00:06:44,080 --> 00:06:45,670
+press delete, and it's gone.
+
+197
+00:06:48,760 --> 00:06:50,700
+Then choose Normalize, and a quiet voice
+
+198
+00:06:50,720 --> 00:06:52,360
+comes up to full volume.
+
+199
+00:06:54,240 --> 00:06:55,480
+Listen to the difference.
+
+200
+00:07:00,800 --> 00:07:02,460
+Press play at any time to listen,
+
+201
+00:07:02,480 --> 00:07:04,460
+and press undo if you cut too much.
+
+202
+00:07:05,840 --> 00:07:07,260
+There's even a noise reduction tool,
+
+203
+00:07:07,280 --> 00:07:08,770
+for the hiss on voice recordings.
+
+204
+00:07:09,420 --> 00:07:10,350
+When it sounds right,
+
+205
+00:07:10,370 --> 00:07:12,170
+export it as an MP3,
+
+206
+00:07:12,190 --> 00:07:13,920
+a kind of file almost any phone or
+
+207
+00:07:13,940 --> 00:07:15,100
+computer can play.
+
+208
+00:07:16,560 --> 00:07:18,060
+The maker says it runs entirely in your
+
+209
+00:07:18,080 --> 00:07:19,720
+browser, so your recording is handled on
+
+210
+00:07:19,740 --> 00:07:20,790
+your own computer.
+
+211
+00:07:21,450 --> 00:07:23,320
+The catch: the maker says it isn't very
+
+212
+00:07:23,340 --> 00:07:24,340
+good on phones yet,
+
+213
+00:07:24,360 --> 00:07:25,690
+so start on a computer.
+
+214
+00:07:26,760 --> 00:07:28,760
+Number seven: PDFs.
+
+215
+00:07:29,620 --> 00:07:31,660
+Adobe's Acrobat for computers costs about
+
+216
+00:07:31,680 --> 00:07:32,940
+fifteen dollars a month.
+
+217
+00:07:33,980 --> 00:07:36,780
+PDF24 does the everyday jobs for free:
+
+218
+00:07:36,800 --> 00:07:37,980
+join files, shrink them,
+
+219
+00:07:38,000 --> 00:07:39,310
+sign them, and edit them.
+
+220
+00:07:40,390 --> 00:07:42,260
+Say you have three pages that must go as
+
+221
+00:07:42,280 --> 00:07:44,320
+one file. Open Merge PDF,
+
+222
+00:07:44,340 --> 00:07:45,240
+drop all three in,
+
+223
+00:07:45,260 --> 00:07:46,640
+and download a single PDF.
+
+224
+00:07:50,420 --> 00:07:51,910
+A form needs your signature?
+
+225
+00:07:52,200 --> 00:07:54,300
+Open Sign PDF, draw your name,
+
+226
+00:07:54,320 --> 00:07:55,200
+place it on the line,
+
+227
+00:07:55,220 --> 00:07:56,030
+and save.
+
+228
+00:07:59,710 --> 00:08:01,470
+A form says your file is too big?
+
+229
+00:08:01,760 --> 00:08:03,700
+Compress PDF makes it smaller.
+
+230
+00:08:05,940 --> 00:08:07,060
+There are more tools too,
+
+231
+00:08:07,080 --> 00:08:09,040
+like turning a PDF into a Word file,
+
+232
+00:08:09,060 --> 00:08:10,170
+or putting a password on it.
+
+233
+00:08:11,560 --> 00:08:13,460
+And Split PDF pulls out just the pages you
+
+234
+00:08:13,480 --> 00:08:13,930
+need.
+
+235
+00:08:14,700 --> 00:08:16,560
+Photographed a few pages with your phone?
+
+236
+00:08:16,800 --> 00:08:19,160
+Images to PDF turns them into one file.
+
+237
+00:08:20,230 --> 00:08:21,690
+Need the words as text?
+
+238
+00:08:22,020 --> 00:08:23,920
+PDF OCR reads the page,
+
+239
+00:08:23,940 --> 00:08:25,040
+so you can copy them.
+
+240
+00:08:25,720 --> 00:08:27,110
+The site says there are no limits,
+
+241
+00:08:27,130 --> 00:08:28,540
+and the ads pay for it all.
+
+242
+00:08:29,200 --> 00:08:30,800
+The catch: unlike Photopea,
+
+243
+00:08:30,820 --> 00:08:33,260
+your files are sent to PDF24's servers in
+
+244
+00:08:33,280 --> 00:08:35,100
+Europe. They say they delete them within
+
+245
+00:08:35,120 --> 00:08:35,820
+an hour.
+
+246
+00:08:36,860 --> 00:08:38,070
+For very private papers,
+
+247
+00:08:38,090 --> 00:08:39,720
+use their free Windows app instead,
+
+248
+00:08:39,740 --> 00:08:41,000
+which keeps the files on your own
+
+249
+00:08:41,020 --> 00:08:41,750
+computer.
+
+250
+00:08:42,790 --> 00:08:44,920
+Photo editing, résumés, big files,
+
+251
+00:08:44,940 --> 00:08:46,380
+photo shrinking, video cuts,
+
+252
+00:08:46,400 --> 00:08:47,540
+sound, or PDFs:
+
+253
+00:08:47,560 --> 00:08:49,310
+a free website can do the basics.
+
+254
+00:08:50,770 --> 00:08:51,870
+For the odd job,
+
+255
+00:08:51,890 --> 00:08:53,140
+try one of these first.
+
+256
+00:08:54,100 --> 00:08:55,630
+All seven links are in the description,
+
+257
+00:08:55,650 --> 00:08:57,630
+so you don't land on a copycat site.
+
+258
+00:08:58,100 --> 00:08:59,440
+Tell us in the comments which paid app
+
+259
+00:08:59,460 --> 00:09:00,700
+you'd love to drop next.
+
+260
+00:09:01,460 --> 00:09:03,080
+And subscribe for more free tools like
+
+261
+00:09:03,100 --> 00:09:03,730
+these.

@@ -1,0 +1,18 @@
+{
+  "format": "walkthrough",
+  "input": "the example password P@ssw0rd checked on Have I Been Pwned's password page",
+  "short_craft": {
+    "hook": {
+      "kind": "moving_number",
+      "at": 0.1,
+      "text": "THIS PASSWORD LEAKED 6,421,554 TIMES: the real red result pushes in and a ring draws round the count"
+    },
+    "captions": {
+      "keyword_pills": true
+    },
+    "cta": {
+      "kind": "question",
+      "text": "So, would yours pass?"
+    }
+  }
+}

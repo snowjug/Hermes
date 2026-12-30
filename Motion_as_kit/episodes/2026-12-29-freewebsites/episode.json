@@ -1,0 +1,28 @@
+{
+ "fmt": "long",
+ "theme": "sunroom",
+ "title": "7 Free Websites That Replace Apps You Pay For",
+ "voice": {
+  "engine": "chatterbox",
+  "exaggeration": 0.65,
+  "cfg": 0.4,
+  "lead": 0.3,
+  "line_gap": 0.8,
+  "sentence_gap": 0.38,
+  "tail": 3.0,
+  "snap": false,
+  "master": {"ceiling_dbtp": -5.0}
+ },
+ "music": {
+  "mood": "lofi-warm",
+  "bpm": 82,
+  "key": "Eb major",
+  "seed": 4127,
+  "bed_seeds": [4127, 5209, 6173],
+  "file": "music_raw.wav",
+  "db": -14,
+  "fade_in": 0.05,
+  "fade_out": 1.2,
+  "tail": 0.6
+ }
+}

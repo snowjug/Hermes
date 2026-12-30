@@ -1,0 +1,17 @@
+{
+ "format": "walkthrough",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.0,
+   "text": "REMOVE PEOPLE FOR FREE"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "channel",
+   "text": "the full list is on the channel"
+  }
+ }
+}

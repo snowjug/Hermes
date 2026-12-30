@@ -1,0 +1,25 @@
+{
+ "title": "Remove a Person From a Photo for Free (No Install)",
+ "notes": "The Short cut from 2026-12-29-freewebsites (RUNBOOK 21.13): one item (Photopea), result in the first second, ends on the channel. Facts: daily/runs/r20261229-2150-1/FACTS.md F10-F14. Footage: the real Photopea recording of the long video (captures/cap_photopea.py), re-cropped to 9:16. Loop chain: L1 opens 'how' (answered at the end), L2-L4 the brush, L5-L6 which tool, L7 privacy, L8 the rest of the list.",
+ "lines": [
+  {"text": "Watch these surfers disappear.", "say": ["Watch these surfers disappear."], "closes": [], "opens": ["how"]},
+  {"text": "Paint over a person, and they're gone.", "say": ["Paint over a person, and they're gone."], "closes": ["how~"], "opens": ["brush"]},
+  {"text": "Pick the healing brush, make it a bit bigger than them, paint, and let go.", "say": ["Pick the healing brush, make it a bit bigger than them, paint, and let go."], "closes": ["brush"], "opens": ["more"]},
+  {"text": "One swipe at a time, the water clears. Miss a bit? Just paint it again.", "say": ["One swipe at a time, the water clears.", "Miss a bit? Just paint it again."], "closes": ["more"], "opens": ["app"]},
+  {"text": "This isn't Photoshop, and you don't pay a thing.", "say": ["This isn't Photoshop, and you don't pay a thing."], "closes": ["app~"], "opens": ["name"]},
+  {"text": "It's Photopea, a free website: nothing to install, no account. It's easiest on a laptop.", "say": ["It's Photo Pea, a free website.", "Nothing to install, no account.", "It's easiest on a laptop."], "closes": ["name", "app"], "opens": ["private"]},
+  {"text": "The site says your photo never leaves your computer.", "say": ["The site says your photo never leaves your computer."], "closes": ["private"], "opens": ["seven"]},
+  {"text": "Six more free websites like this: the full list is on the channel.", "say": ["Six more free websites like this.", "The full list is on the channel."], "closes": ["seven", "how"], "opens": []}
+ ],
+ "spoken": {
+  "Photopea,": ["PHOTO", "PEA"],
+  "Photopea": ["PHOTO", "PEA"]
+ },
+ "fix": {
+  "photo pea": "photopea",
+  "photo p": "photopea",
+  "photop ": "photopea ",
+  "photop,": "photopea,",
+  "photop.": "photopea."
+ }
+}

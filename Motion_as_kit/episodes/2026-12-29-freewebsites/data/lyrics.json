@@ -1,0 +1,8402 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Watch these surfers disappear.",
+   "start": 0.33,
+   "end": 2.01,
+   "words": [
+    {
+     "w": "Watch",
+     "start": 0.33,
+     "end": 0.68
+    },
+    {
+     "w": "these",
+     "start": 0.68,
+     "end": 0.92
+    },
+    {
+     "w": "surfers",
+     "start": 0.92,
+     "end": 1.38
+    },
+    {
+     "w": "disappear.",
+     "start": 1.38,
+     "end": 2.01
+    }
+   ]
+  },
+  {
+   "text": "A few swipes of a brush, and the sea is empty.",
+   "start": 4.3,
+   "end": 7.05,
+   "words": [
+    {
+     "w": "A",
+     "start": 4.3,
+     "end": 4.34
+    },
+    {
+     "w": "few",
+     "start": 4.34,
+     "end": 4.58
+    },
+    {
+     "w": "swipes",
+     "start": 4.58,
+     "end": 4.88
+    },
+    {
+     "w": "of",
+     "start": 4.88,
+     "end": 4.98
+    },
+    {
+     "w": "a",
+     "start": 4.98,
+     "end": 5.06
+    },
+    {
+     "w": "brush,",
+     "start": 5.06,
+     "end": 5.43
+    },
+    {
+     "w": "and",
+     "start": 5.8,
+     "end": 6.06
+    },
+    {
+     "w": "the",
+     "start": 6.06,
+     "end": 6.2
+    },
+    {
+     "w": "sea",
+     "start": 6.2,
+     "end": 6.56
+    },
+    {
+     "w": "is",
+     "start": 6.56,
+     "end": 6.72
+    },
+    {
+     "w": "empty.",
+     "start": 6.72,
+     "end": 7.05
+    }
+   ]
+  },
+  {
+   "text": "You'd think that takes Photoshop on a computer, at about twenty dollars a month. It takes a free website.",
+   "start": 7.96,
+   "end": 12.36,
+   "words": [
+    {
+     "w": "You'd",
+     "start": 7.96,
+     "end": 8.1
+    },
+    {
+     "w": "think",
+     "start": 8.1,
+     "end": 8.28
+    },
+    {
+     "w": "that",
+     "start": 8.28,
+     "end": 8.42
+    },
+    {
+     "w": "takes",
+     "start": 8.42,
+     "end": 8.62
+    },
+    {
+     "w": "Photoshop",
+     "start": 8.62,
+     "end": 9.06
+    },
+    {
+     "w": "on",
+     "start": 9.06,
+     "end": 9.14
+    },
+    {
+     "w": "a",
+     "start": 9.14,
+     "end": 9.2
+    },
+    {
+     "w": "computer,",
+     "start": 9.2,
+     "end": 9.64
+    },
+    {
+     "w": "at",
+     "start": 9.79,
+     "end": 9.9
+    },
+    {
+     "w": "about",
+     "start": 9.9,
+     "end": 10.1
+    },
+    {
+     "w": "twenty",
+     "start": 10.1,
+     "end": 10.32
+    },
+    {
+     "w": "dollars",
+     "start": 10.32,
+     "end": 10.56
+    },
+    {
+     "w": "a",
+     "start": 10.56,
+     "end": 10.64
+    },
+    {
+     "w": "month.",
+     "start": 10.64,
+     "end": 10.82
+    },
+    {
+     "w": "It",
+     "start": 11.34,
+     "end": 11.44
+    },
+    {
+     "w": "takes",
+     "start": 11.44,
+     "end": 11.64
+    },
+    {
+     "w": "a",
+     "start": 11.64,
+     "end": 11.68
+    },
+    {
+     "w": "free",
+     "start": 11.68,
+     "end": 11.84
+    },
+    {
+     "w": "website.",
+     "start": 11.84,
+     "end": 12.36
+    }
+   ]
+  },
+  {
+   "text": "Here are seven free websites that do the work of apps people pay for. Nothing to install, and you don't need an account to start.",
+   "start": 13.28,
+   "end": 18.72,
+   "words": [
+    {
+     "w": "Here",
+     "start": 13.28,
+     "end": 13.48
+    },
+    {
+     "w": "are",
+     "start": 13.48,
+     "end": 13.64
+    },
+    {
+     "w": "seven",
+     "start": 13.64,
+     "end": 13.92
+    },
+    {
+     "w": "free",
+     "start": 13.92,
+     "end": 14.12
+    },
+    {
+     "w": "websites",
+     "start": 14.12,
+     "end": 14.56
+    },
+    {
+     "w": "that",
+     "start": 14.56,
+     "end": 14.7
+    },
+    {
+     "w": "do",
+     "start": 14.7,
+     "end": 14.86
+    },
+    {
+     "w": "the",
+     "start": 14.86,
+     "end": 14.96
+    },
+    {
+     "w": "work",
+     "start": 14.96,
+     "end": 15.16
+    },
+    {
+     "w": "of",
+     "start": 15.16,
+     "end": 15.3
+    },
+    {
+     "w": "apps",
+     "start": 15.3,
+     "end": 15.48
+    },
+    {
+     "w": "people",
+     "start": 15.48,
+     "end": 15.8
+    },
+    {
+     "w": "pay",
+     "start": 15.8,
+     "end": 15.96
+    },
+    {
+     "w": "for.",
+     "start": 15.96,
+     "end": 16.27
+    },
+    {
+     "w": "Nothing",
+     "start": 16.76,
+     "end": 17.06
+    },
+    {
+     "w": "to",
+     "start": 17.06,
+     "end": 17.18
+    },
+    {
+     "w": "install,",
+     "start": 17.18,
+     "end": 17.6
+    },
+    {
+     "w": "and",
+     "start": 17.6,
+     "end": 17.7
+    },
+    {
+     "w": "you",
+     "start": 17.7,
+     "end": 17.84
+    },
+    {
+     "w": "don't",
+     "start": 17.84,
+     "end": 18.0
+    },
+    {
+     "w": "need",
+     "start": 18.0,
+     "end": 18.14
+    },
+    {
+     "w": "an",
+     "start": 18.14,
+     "end": 18.22
+    },
+    {
+     "w": "account",
+     "start": 18.22,
+     "end": 18.44
+    },
+    {
+     "w": "to",
+     "start": 18.44,
+     "end": 18.54
+    },
+    {
+     "w": "start.",
+     "start": 18.54,
+     "end": 18.72
+    }
+   ]
+  },
+  {
+   "text": "And if you've ever had to sign a PDF, don't miss number seven.",
+   "start": 19.77,
+   "end": 22.58,
+   "words": [
+    {
+     "w": "And",
+     "start": 19.77,
+     "end": 19.88
+    },
+    {
+     "w": "if",
+     "start": 19.88,
+     "end": 19.96
+    },
+    {
+     "w": "you've",
+     "start": 19.96,
+     "end": 20.12
+    },
+    {
+     "w": "ever",
+     "start": 20.12,
+     "end": 20.26
+    },
+    {
+     "w": "had",
+     "start": 20.26,
+     "end": 20.4
+    },
+    {
+     "w": "to",
+     "start": 20.4,
+     "end": 20.48
+    },
+    {
+     "w": "sign",
+     "start": 20.48,
+     "end": 20.7
+    },
+    {
+     "w": "a",
+     "start": 20.7,
+     "end": 20.76
+    },
+    {
+     "w": "PDF,",
+     "start": 20.76,
+     "end": 21.26,
+     "syl": [
+      [
+       20.76,
+       20.88
+      ],
+      [
+       20.88,
+       21.12
+      ],
+      [
+       21.12,
+       21.26
+      ]
+     ]
+    },
+    {
+     "w": "don't",
+     "start": 21.47,
+     "end": 21.74
+    },
+    {
+     "w": "miss",
+     "start": 21.74,
+     "end": 21.98
+    },
+    {
+     "w": "number",
+     "start": 21.98,
+     "end": 22.2
+    },
+    {
+     "w": "seven.",
+     "start": 22.2,
+     "end": 22.58
+    }
+   ]
+  },
+  {
+   "text": "Number one: editing photos.",
+   "start": 23.69,
+   "end": 25.22,
+   "words": [
+    {
+     "w": "Number",
+     "start": 23.69,
+     "end": 24.02
+    },
+    {
+     "w": "one:",
+     "start": 24.02,
+     "end": 24.18
+    },
+    {
+     "w": "editing",
+     "start": 24.4,
+     "end": 24.76
+    },
+    {
+     "w": "photos.",
+     "start": 24.76,
+     "end": 25.22
+    }
+   ]
+  },
+  {
+   "text": "This is Photopea. It looks a lot like Photoshop, but it runs inside your web browser.",
+   "start": 26.38,
+   "end": 31.05,
+   "words": [
+    {
+     "w": "This",
+     "start": 26.38,
+     "end": 26.74
+    },
+    {
+     "w": "is",
+     "start": 26.74,
+     "end": 27.0
+    },
+    {
+     "w": "Photopea.",
+     "start": 27.0,
+     "end": 27.77,
+     "syl": [
+      [
+       27.0,
+       27.38
+      ],
+      [
+       27.38,
+       27.77
+      ]
+     ]
+    },
+    {
+     "w": "It",
+     "start": 28.28,
+     "end": 28.34
+    },
+    {
+     "w": "looks",
+     "start": 28.34,
+     "end": 28.54
+    },
+    {
+     "w": "a",
+     "start": 28.54,
+     "end": 28.66
+    },
+    {
+     "w": "lot",
+     "start": 28.66,
+     "end": 28.86
+    },
+    {
+     "w": "like",
+     "start": 28.86,
+     "end": 29.0
+    },
+    {
+     "w": "Photoshop,",
+     "start": 29.0,
+     "end": 29.48
+    },
+    {
+     "w": "but",
+     "start": 29.62,
+     "end": 29.76
+    },
+    {
+     "w": "it",
+     "start": 29.76,
+     "end": 29.84
+    },
+    {
+     "w": "runs",
+     "start": 29.84,
+     "end": 30.04
+    },
+    {
+     "w": "inside",
+     "start": 30.04,
+     "end": 30.32
+    },
+    {
+     "w": "your",
+     "start": 30.32,
+     "end": 30.42
+    },
+    {
+     "w": "web",
+     "start": 30.42,
+     "end": 30.58
+    },
+    {
+     "w": "browser.",
+     "start": 30.58,
+     "end": 31.05
+    }
+   ]
+  },
+  {
+   "text": "So it works on Windows, on a Mac, or on a Chromebook.",
+   "start": 32.82,
+   "end": 35.52,
+   "words": [
+    {
+     "w": "So",
+     "start": 32.82,
+     "end": 32.98
+    },
+    {
+     "w": "it",
+     "start": 32.98,
+     "end": 33.06
+    },
+    {
+     "w": "works",
+     "start": 33.06,
+     "end": 33.32
+    },
+    {
+     "w": "on",
+     "start": 33.32,
+     "end": 33.46
+    },
+    {
+     "w": "Windows,",
+     "start": 33.46,
+     "end": 33.97
+    },
+    {
+     "w": "on",
+     "start": 34.08,
+     "end": 34.24
+    },
+    {
+     "w": "a",
+     "start": 34.24,
+     "end": 34.3
+    },
+    {
+     "w": "Mac,",
+     "start": 34.3,
+     "end": 34.52
+    },
+    {
+     "w": "or",
+     "start": 34.69,
+     "end": 35.02
+    },
+    {
+     "w": "on",
+     "start": 35.02,
+     "end": 35.12
+    },
+    {
+     "w": "a",
+     "start": 35.12,
+     "end": 35.18
+    },
+    {
+     "w": "Chromebook.",
+     "start": 35.18,
+     "end": 35.52
+    }
+   ]
+  },
+  {
+   "text": "Go to Photopea dot com, press Start using Photopea, then Open From Computer, and choose a photo.",
+   "start": 36.94,
+   "end": 41.35,
+   "words": [
+    {
+     "w": "Go",
+     "start": 36.94,
+     "end": 37.12
+    },
+    {
+     "w": "to",
+     "start": 37.12,
+     "end": 37.2
+    },
+    {
+     "w": "Photopea",
+     "start": 37.2,
+     "end": 37.58,
+     "syl": [
+      [
+       37.2,
+       37.46
+      ],
+      [
+       37.46,
+       37.58
+      ]
+     ]
+    },
+    {
+     "w": "dot",
+     "start": 37.58,
+     "end": 37.75
+    },
+    {
+     "w": "com,",
+     "start": 37.75,
+     "end": 38.05
+    },
+    {
+     "w": "press",
+     "start": 38.14,
+     "end": 38.38
+    },
+    {
+     "w": "Start",
+     "start": 38.38,
+     "end": 38.64
+    },
+    {
+     "w": "using",
+     "start": 38.64,
+     "end": 38.86
+    },
+    {
+     "w": "Photopea,",
+     "start": 38.86,
+     "end": 39.44,
+     "syl": [
+      [
+       38.86,
+       39.12
+      ],
+      [
+       39.12,
+       39.44
+      ]
+     ]
+    },
+    {
+     "w": "then",
+     "start": 39.44,
+     "end": 39.72
+    },
+    {
+     "w": "Open",
+     "start": 39.72,
+     "end": 39.94
+    },
+    {
+     "w": "From",
+     "start": 39.94,
+     "end": 40.08
+    },
+    {
+     "w": "Computer,",
+     "start": 40.08,
+     "end": 40.65
+    },
+    {
+     "w": "and",
+     "start": 40.65,
+     "end": 40.76
+    },
+    {
+     "w": "choose",
+     "start": 40.76,
+     "end": 40.98
+    },
+    {
+     "w": "a",
+     "start": 40.98,
+     "end": 41.02
+    },
+    {
+     "w": "photo.",
+     "start": 41.02,
+     "end": 41.35
+    }
+   ]
+  },
+  {
+   "text": "For brush edits like this, the site says your photo never leaves your device.",
+   "start": 44.44,
+   "end": 47.57,
+   "words": [
+    {
+     "w": "For",
+     "start": 44.44,
+     "end": 44.54
+    },
+    {
+     "w": "brush",
+     "start": 44.54,
+     "end": 44.78
+    },
+    {
+     "w": "edits",
+     "start": 44.78,
+     "end": 45.0
+    },
+    {
+     "w": "like",
+     "start": 45.0,
+     "end": 45.17
+    },
+    {
+     "w": "this,",
+     "start": 45.17,
+     "end": 45.5
+    },
+    {
+     "w": "the",
+     "start": 45.72,
+     "end": 45.82
+    },
+    {
+     "w": "site",
+     "start": 45.82,
+     "end": 46.06
+    },
+    {
+     "w": "says",
+     "start": 46.06,
+     "end": 46.28
+    },
+    {
+     "w": "your",
+     "start": 46.28,
+     "end": 46.48
+    },
+    {
+     "w": "photo",
+     "start": 46.48,
+     "end": 46.78
+    },
+    {
+     "w": "never",
+     "start": 46.78,
+     "end": 47.0
+    },
+    {
+     "w": "leaves",
+     "start": 47.0,
+     "end": 47.2
+    },
+    {
+     "w": "your",
+     "start": 47.2,
+     "end": 47.3
+    },
+    {
+     "w": "device.",
+     "start": 47.3,
+     "end": 47.57
+    }
+   ]
+  },
+  {
+   "text": "Now find the healing brush. It's the little bandage icon on the left.",
+   "start": 49.49,
+   "end": 52.92,
+   "words": [
+    {
+     "w": "Now",
+     "start": 49.49,
+     "end": 49.85
+    },
+    {
+     "w": "find",
+     "start": 49.85,
+     "end": 50.12
+    },
+    {
+     "w": "the",
+     "start": 50.12,
+     "end": 50.24
+    },
+    {
+     "w": "healing",
+     "start": 50.24,
+     "end": 50.5
+    },
+    {
+     "w": "brush.",
+     "start": 50.5,
+     "end": 50.86
+    },
+    {
+     "w": "It's",
+     "start": 51.36,
+     "end": 51.54
+    },
+    {
+     "w": "the",
+     "start": 51.54,
+     "end": 51.64
+    },
+    {
+     "w": "little",
+     "start": 51.64,
+     "end": 51.9
+    },
+    {
+     "w": "bandage",
+     "start": 51.9,
+     "end": 52.3
+    },
+    {
+     "w": "icon",
+     "start": 52.3,
+     "end": 52.6
+    },
+    {
+     "w": "on",
+     "start": 52.6,
+     "end": 52.66
+    },
+    {
+     "w": "the",
+     "start": 52.66,
+     "end": 52.78
+    },
+    {
+     "w": "left.",
+     "start": 52.78,
+     "end": 52.92
+    }
+   ]
+  },
+  {
+   "text": "Make the brush bigger than the thing you want gone: tap the right bracket key, then paint over it.",
+   "start": 54.24,
+   "end": 58.39,
+   "words": [
+    {
+     "w": "Make",
+     "start": 54.24,
+     "end": 54.46
+    },
+    {
+     "w": "the",
+     "start": 54.46,
+     "end": 54.56
+    },
+    {
+     "w": "brush",
+     "start": 54.56,
+     "end": 54.82
+    },
+    {
+     "w": "bigger",
+     "start": 54.82,
+     "end": 55.12
+    },
+    {
+     "w": "than",
+     "start": 55.12,
+     "end": 55.26
+    },
+    {
+     "w": "the",
+     "start": 55.26,
+     "end": 55.36
+    },
+    {
+     "w": "thing",
+     "start": 55.36,
+     "end": 55.5
+    },
+    {
+     "w": "you",
+     "start": 55.5,
+     "end": 55.64
+    },
+    {
+     "w": "want",
+     "start": 55.64,
+     "end": 55.87
+    },
+    {
+     "w": "gone:",
+     "start": 55.98,
+     "end": 56.3
+    },
+    {
+     "w": "tap",
+     "start": 56.62,
+     "end": 56.82
+    },
+    {
+     "w": "the",
+     "start": 56.82,
+     "end": 56.94
+    },
+    {
+     "w": "right",
+     "start": 56.94,
+     "end": 57.1
+    },
+    {
+     "w": "bracket",
+     "start": 57.1,
+     "end": 57.42
+    },
+    {
+     "w": "key,",
+     "start": 57.42,
+     "end": 57.74
+    },
+    {
+     "w": "then",
+     "start": 57.74,
+     "end": 57.9
+    },
+    {
+     "w": "paint",
+     "start": 57.9,
+     "end": 58.12
+    },
+    {
+     "w": "over",
+     "start": 58.12,
+     "end": 58.3
+    },
+    {
+     "w": "it.",
+     "start": 58.3,
+     "end": 58.39
+    }
+   ]
+  },
+  {
+   "text": "Let go, and it fills the gap using what's around it. Open water like this is the easy case.",
+   "start": 61.98,
+   "end": 66.99,
+   "words": [
+    {
+     "w": "Let",
+     "start": 61.98,
+     "end": 62.28
+    },
+    {
+     "w": "go,",
+     "start": 62.28,
+     "end": 62.7
+    },
+    {
+     "w": "and",
+     "start": 62.7,
+     "end": 62.8
+    },
+    {
+     "w": "it",
+     "start": 62.8,
+     "end": 62.92
+    },
+    {
+     "w": "fills",
+     "start": 62.92,
+     "end": 63.22
+    },
+    {
+     "w": "the",
+     "start": 63.22,
+     "end": 63.32
+    },
+    {
+     "w": "gap",
+     "start": 63.32,
+     "end": 63.62
+    },
+    {
+     "w": "using",
+     "start": 63.62,
+     "end": 63.98
+    },
+    {
+     "w": "what's",
+     "start": 63.98,
+     "end": 64.18
+    },
+    {
+     "w": "around",
+     "start": 64.18,
+     "end": 64.54
+    },
+    {
+     "w": "it.",
+     "start": 64.54,
+     "end": 64.61
+    },
+    {
+     "w": "Open",
+     "start": 65.22,
+     "end": 65.46
+    },
+    {
+     "w": "water",
+     "start": 65.46,
+     "end": 65.68
+    },
+    {
+     "w": "like",
+     "start": 65.68,
+     "end": 65.84
+    },
+    {
+     "w": "this",
+     "start": 65.84,
+     "end": 66.11
+    },
+    {
+     "w": "is",
+     "start": 66.11,
+     "end": 66.26
+    },
+    {
+     "w": "the",
+     "start": 66.26,
+     "end": 66.4
+    },
+    {
+     "w": "easy",
+     "start": 66.4,
+     "end": 66.6
+    },
+    {
+     "w": "case.",
+     "start": 66.6,
+     "end": 66.99
+    }
+   ]
+  },
+  {
+   "text": "Here come our surfers. One, two, three. Keep painting, until the water is clean.",
+   "start": 69.72,
+   "end": 75.62,
+   "words": [
+    {
+     "w": "Here",
+     "start": 69.72,
+     "end": 69.98
+    },
+    {
+     "w": "come",
+     "start": 69.98,
+     "end": 70.27
+    },
+    {
+     "w": "our",
+     "start": 70.27,
+     "end": 70.62
+    },
+    {
+     "w": "surfers.",
+     "start": 70.62,
+     "end": 71.13
+    },
+    {
+     "w": "One,",
+     "start": 71.76,
+     "end": 71.97
+    },
+    {
+     "w": "two,",
+     "start": 72.17,
+     "end": 72.53
+    },
+    {
+     "w": "three.",
+     "start": 72.62,
+     "end": 72.91
+    },
+    {
+     "w": "Keep",
+     "start": 73.41,
+     "end": 73.64
+    },
+    {
+     "w": "painting,",
+     "start": 73.64,
+     "end": 74.07
+    },
+    {
+     "w": "until",
+     "start": 74.26,
+     "end": 74.62
+    },
+    {
+     "w": "the",
+     "start": 74.62,
+     "end": 74.74
+    },
+    {
+     "w": "water",
+     "start": 74.74,
+     "end": 75.08
+    },
+    {
+     "w": "is",
+     "start": 75.08,
+     "end": 75.18
+    },
+    {
+     "w": "clean.",
+     "start": 75.18,
+     "end": 75.62
+    }
+   ]
+  },
+  {
+   "text": "If a little bit is left behind, just paint over it again.",
+   "start": 78.24,
+   "end": 80.57,
+   "words": [
+    {
+     "w": "If",
+     "start": 78.24,
+     "end": 78.38
+    },
+    {
+     "w": "a",
+     "start": 78.38,
+     "end": 78.44
+    },
+    {
+     "w": "little",
+     "start": 78.44,
+     "end": 78.64
+    },
+    {
+     "w": "bit",
+     "start": 78.64,
+     "end": 78.78
+    },
+    {
+     "w": "is",
+     "start": 78.78,
+     "end": 78.88
+    },
+    {
+     "w": "left",
+     "start": 78.88,
+     "end": 79.06
+    },
+    {
+     "w": "behind,",
+     "start": 79.06,
+     "end": 79.54
+    },
+    {
+     "w": "just",
+     "start": 79.54,
+     "end": 79.73
+    },
+    {
+     "w": "paint",
+     "start": 79.73,
+     "end": 79.98
+    },
+    {
+     "w": "over",
+     "start": 79.98,
+     "end": 80.2
+    },
+    {
+     "w": "it",
+     "start": 80.2,
+     "end": 80.28
+    },
+    {
+     "w": "again.",
+     "start": 80.28,
+     "end": 80.57
+    }
+   ]
+  },
+  {
+   "text": "Made a mistake? Press Control and Z, or Command and Z on a Mac, and it's back.",
+   "start": 82.29,
+   "end": 86.91,
+   "words": [
+    {
+     "w": "Made",
+     "start": 82.29,
+     "end": 82.44
+    },
+    {
+     "w": "a",
+     "start": 82.44,
+     "end": 82.5
+    },
+    {
+     "w": "mistake?",
+     "start": 82.5,
+     "end": 82.83
+    },
+    {
+     "w": "Press",
+     "start": 83.36,
+     "end": 83.6
+    },
+    {
+     "w": "Control",
+     "start": 83.6,
+     "end": 83.96
+    },
+    {
+     "w": "and",
+     "start": 83.96,
+     "end": 84.06
+    },
+    {
+     "w": "Z,",
+     "start": 84.06,
+     "end": 84.31
+    },
+    {
+     "w": "or",
+     "start": 84.58,
+     "end": 84.78
+    },
+    {
+     "w": "Command",
+     "start": 84.78,
+     "end": 85.16
+    },
+    {
+     "w": "and",
+     "start": 85.16,
+     "end": 85.26
+    },
+    {
+     "w": "Z",
+     "start": 85.26,
+     "end": 85.54
+    },
+    {
+     "w": "on",
+     "start": 85.54,
+     "end": 85.64
+    },
+    {
+     "w": "a",
+     "start": 85.64,
+     "end": 85.72
+    },
+    {
+     "w": "Mac,",
+     "start": 85.72,
+     "end": 86.02
+    },
+    {
+     "w": "and",
+     "start": 86.12,
+     "end": 86.5
+    },
+    {
+     "w": "it's",
+     "start": 86.5,
+     "end": 86.74
+    },
+    {
+     "w": "back.",
+     "start": 86.74,
+     "end": 86.91
+    }
+   ]
+  },
+  {
+   "text": "It can also fix colours, add text, cut things out, and open real Photoshop files.",
+   "start": 88.46,
+   "end": 93.04,
+   "words": [
+    {
+     "w": "It",
+     "start": 88.46,
+     "end": 88.53
+    },
+    {
+     "w": "can",
+     "start": 88.53,
+     "end": 88.7
+    },
+    {
+     "w": "also",
+     "start": 88.7,
+     "end": 88.98
+    },
+    {
+     "w": "fix",
+     "start": 88.98,
+     "end": 89.2
+    },
+    {
+     "w": "colours,",
+     "start": 89.2,
+     "end": 89.66
+    },
+    {
+     "w": "add",
+     "start": 89.83,
+     "end": 90.05
+    },
+    {
+     "w": "text,",
+     "start": 90.05,
+     "end": 90.38
+    },
+    {
+     "w": "cut",
+     "start": 90.7,
+     "end": 90.84
+    },
+    {
+     "w": "things",
+     "start": 90.84,
+     "end": 91.16
+    },
+    {
+     "w": "out,",
+     "start": 91.16,
+     "end": 91.41
+    },
+    {
+     "w": "and",
+     "start": 91.63,
+     "end": 91.76
+    },
+    {
+     "w": "open",
+     "start": 91.76,
+     "end": 92.0
+    },
+    {
+     "w": "real",
+     "start": 92.0,
+     "end": 92.22
+    },
+    {
+     "w": "Photoshop",
+     "start": 92.22,
+     "end": 92.63
+    },
+    {
+     "w": "files.",
+     "start": 92.63,
+     "end": 93.04
+    }
+   ]
+  },
+  {
+   "text": "When you're happy, export it as a normal JPG picture.",
+   "start": 95.54,
+   "end": 98.52,
+   "words": [
+    {
+     "w": "When",
+     "start": 95.54,
+     "end": 95.66
+    },
+    {
+     "w": "you're",
+     "start": 95.66,
+     "end": 95.9
+    },
+    {
+     "w": "happy,",
+     "start": 95.9,
+     "end": 96.48
+    },
+    {
+     "w": "export",
+     "start": 96.48,
+     "end": 96.9
+    },
+    {
+     "w": "it",
+     "start": 96.9,
+     "end": 97.04
+    },
+    {
+     "w": "as",
+     "start": 97.04,
+     "end": 97.16
+    },
+    {
+     "w": "a",
+     "start": 97.16,
+     "end": 97.26
+    },
+    {
+     "w": "normal",
+     "start": 97.26,
+     "end": 97.62
+    },
+    {
+     "w": "JPG",
+     "start": 97.62,
+     "end": 98.04,
+     "syl": [
+      [
+       97.62,
+       97.82
+      ],
+      [
+       97.82,
+       98.04
+      ]
+     ]
+    },
+    {
+     "w": "picture.",
+     "start": 98.04,
+     "end": 98.52
+    }
+   ]
+  },
+  {
+   "text": "Your original photo stays as it was, because what you download is a new copy.",
+   "start": 100.46,
+   "end": 103.7,
+   "words": [
+    {
+     "w": "Your",
+     "start": 100.46,
+     "end": 100.6
+    },
+    {
+     "w": "original",
+     "start": 100.6,
+     "end": 100.94
+    },
+    {
+     "w": "photo",
+     "start": 100.94,
+     "end": 101.18
+    },
+    {
+     "w": "stays",
+     "start": 101.18,
+     "end": 101.46
+    },
+    {
+     "w": "as",
+     "start": 101.46,
+     "end": 101.58
+    },
+    {
+     "w": "it",
+     "start": 101.58,
+     "end": 101.68
+    },
+    {
+     "w": "was,",
+     "start": 101.68,
+     "end": 102.0
+    },
+    {
+     "w": "because",
+     "start": 102.1,
+     "end": 102.32
+    },
+    {
+     "w": "what",
+     "start": 102.32,
+     "end": 102.44
+    },
+    {
+     "w": "you",
+     "start": 102.44,
+     "end": 102.54
+    },
+    {
+     "w": "download",
+     "start": 102.54,
+     "end": 102.98
+    },
+    {
+     "w": "is",
+     "start": 102.98,
+     "end": 103.08
+    },
+    {
+     "w": "a",
+     "start": 103.08,
+     "end": 103.16
+    },
+    {
+     "w": "new",
+     "start": 103.16,
+     "end": 103.3
+    },
+    {
+     "w": "copy.",
+     "start": 103.3,
+     "end": 103.7
+    }
+   ]
+  },
+  {
+   "text": "The catch: there's a bar of ads down the side, and paying removes it. With this many buttons, it's also easier on a laptop than on a phone.",
+   "start": 105.21,
+   "end": 112.26,
+   "words": [
+    {
+     "w": "The",
+     "start": 105.21,
+     "end": 105.32
+    },
+    {
+     "w": "catch:",
+     "start": 105.32,
+     "end": 105.69
+    },
+    {
+     "w": "there's",
+     "start": 105.92,
+     "end": 106.16
+    },
+    {
+     "w": "a",
+     "start": 106.16,
+     "end": 106.2
+    },
+    {
+     "w": "bar",
+     "start": 106.2,
+     "end": 106.4
+    },
+    {
+     "w": "of",
+     "start": 106.4,
+     "end": 106.6
+    },
+    {
+     "w": "ads",
+     "start": 106.6,
+     "end": 106.82
+    },
+    {
+     "w": "down",
+     "start": 106.82,
+     "end": 107.02
+    },
+    {
+     "w": "the",
+     "start": 107.02,
+     "end": 107.14
+    },
+    {
+     "w": "side,",
+     "start": 107.14,
+     "end": 107.5
+    },
+    {
+     "w": "and",
+     "start": 107.5,
+     "end": 107.68
+    },
+    {
+     "w": "paying",
+     "start": 107.68,
+     "end": 108.06
+    },
+    {
+     "w": "removes",
+     "start": 108.06,
+     "end": 108.42
+    },
+    {
+     "w": "it.",
+     "start": 108.42,
+     "end": 108.48
+    },
+    {
+     "w": "With",
+     "start": 109.06,
+     "end": 109.22
+    },
+    {
+     "w": "this",
+     "start": 109.22,
+     "end": 109.42
+    },
+    {
+     "w": "many",
+     "start": 109.42,
+     "end": 109.62
+    },
+    {
+     "w": "buttons,",
+     "start": 109.62,
+     "end": 110.06
+    },
+    {
+     "w": "it's",
+     "start": 110.06,
+     "end": 110.22
+    },
+    {
+     "w": "also",
+     "start": 110.22,
+     "end": 110.52
+    },
+    {
+     "w": "easier",
+     "start": 110.52,
+     "end": 110.84
+    },
+    {
+     "w": "on",
+     "start": 110.84,
+     "end": 110.94
+    },
+    {
+     "w": "a",
+     "start": 110.94,
+     "end": 111.02
+    },
+    {
+     "w": "laptop",
+     "start": 111.02,
+     "end": 111.54
+    },
+    {
+     "w": "than",
+     "start": 111.54,
+     "end": 111.72
+    },
+    {
+     "w": "on",
+     "start": 111.72,
+     "end": 111.82
+    },
+    {
+     "w": "a",
+     "start": 111.82,
+     "end": 111.9
+    },
+    {
+     "w": "phone.",
+     "start": 111.9,
+     "end": 112.26
+    }
+   ]
+  },
+  {
+   "text": "Number two: your résumé.",
+   "start": 113.57,
+   "end": 114.81,
+   "words": [
+    {
+     "w": "Number",
+     "start": 113.57,
+     "end": 113.86
+    },
+    {
+     "w": "two:",
+     "start": 113.86,
+     "end": 114.11
+    },
+    {
+     "w": "your",
+     "start": 114.22,
+     "end": 114.42
+    },
+    {
+     "w": "résumé.",
+     "start": 114.42,
+     "end": 114.81
+    }
+   ]
+  },
+  {
+   "text": "Some popular résumé websites let you type everything for free, then ask you to pay when you want the finished PDF.",
+   "start": 115.95,
+   "end": 121.23,
+   "words": [
+    {
+     "w": "Some",
+     "start": 115.95,
+     "end": 116.26
+    },
+    {
+     "w": "popular",
+     "start": 116.26,
+     "end": 116.7
+    },
+    {
+     "w": "résumé",
+     "start": 116.7,
+     "end": 117.04
+    },
+    {
+     "w": "websites",
+     "start": 117.04,
+     "end": 117.52
+    },
+    {
+     "w": "let",
+     "start": 117.52,
+     "end": 117.66
+    },
+    {
+     "w": "you",
+     "start": 117.66,
+     "end": 117.77
+    },
+    {
+     "w": "type",
+     "start": 117.77,
+     "end": 118.04
+    },
+    {
+     "w": "everything",
+     "start": 118.04,
+     "end": 118.42
+    },
+    {
+     "w": "for",
+     "start": 118.42,
+     "end": 118.56
+    },
+    {
+     "w": "free,",
+     "start": 118.56,
+     "end": 118.9
+    },
+    {
+     "w": "then",
+     "start": 119.0,
+     "end": 119.2
+    },
+    {
+     "w": "ask",
+     "start": 119.2,
+     "end": 119.36
+    },
+    {
+     "w": "you",
+     "start": 119.36,
+     "end": 119.48
+    },
+    {
+     "w": "to",
+     "start": 119.48,
+     "end": 119.58
+    },
+    {
+     "w": "pay",
+     "start": 119.58,
+     "end": 119.84
+    },
+    {
+     "w": "when",
+     "start": 119.84,
+     "end": 119.96
+    },
+    {
+     "w": "you",
+     "start": 119.96,
+     "end": 120.08
+    },
+    {
+     "w": "want",
+     "start": 120.08,
+     "end": 120.24
+    },
+    {
+     "w": "the",
+     "start": 120.24,
+     "end": 120.34
+    },
+    {
+     "w": "finished",
+     "start": 120.34,
+     "end": 120.68
+    },
+    {
+     "w": "PDF.",
+     "start": 120.68,
+     "end": 121.23,
+     "syl": [
+      [
+       120.68,
+       120.8
+      ],
+      [
+       120.8,
+       121.08
+      ],
+      [
+       121.08,
+       121.23
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "OpenResume doesn't. It says free forever, with no sign up.",
+   "start": 122.23,
+   "end": 125.59,
+   "words": [
+    {
+     "w": "OpenResume",
+     "start": 122.23,
+     "end": 122.94,
+     "syl": [
+      [
+       122.23,
+       122.56
+      ],
+      [
+       122.56,
+       122.94
+      ]
+     ]
+    },
+    {
+     "w": "doesn't.",
+     "start": 122.94,
+     "end": 123.29
+    },
+    {
+     "w": "It",
+     "start": 123.8,
+     "end": 123.94
+    },
+    {
+     "w": "says",
+     "start": 123.94,
+     "end": 124.18
+    },
+    {
+     "w": "free",
+     "start": 124.18,
+     "end": 124.38
+    },
+    {
+     "w": "forever,",
+     "start": 124.38,
+     "end": 124.84
+    },
+    {
+     "w": "with",
+     "start": 124.84,
+     "end": 125.0
+    },
+    {
+     "w": "no",
+     "start": 125.0,
+     "end": 125.24
+    },
+    {
+     "w": "sign",
+     "start": 125.24,
+     "end": 125.52
+    },
+    {
+     "w": "up.",
+     "start": 125.52,
+     "end": 125.59
+    }
+   ]
+  },
+  {
+   "text": "Press create resume, choose create from scratch, and type: your name, your job, your school, your skills.",
+   "start": 126.9,
+   "end": 131.99,
+   "words": [
+    {
+     "w": "Press",
+     "start": 126.9,
+     "end": 127.08
+    },
+    {
+     "w": "create",
+     "start": 127.08,
+     "end": 127.32
+    },
+    {
+     "w": "resume,",
+     "start": 127.32,
+     "end": 127.85
+    },
+    {
+     "w": "choose",
+     "start": 127.97,
+     "end": 128.26
+    },
+    {
+     "w": "create",
+     "start": 128.26,
+     "end": 128.5
+    },
+    {
+     "w": "from",
+     "start": 128.5,
+     "end": 128.66
+    },
+    {
+     "w": "scratch,",
+     "start": 128.66,
+     "end": 129.14
+    },
+    {
+     "w": "and",
+     "start": 129.14,
+     "end": 129.3
+    },
+    {
+     "w": "type:",
+     "start": 129.3,
+     "end": 129.53
+    },
+    {
+     "w": "your",
+     "start": 129.69,
+     "end": 129.86
+    },
+    {
+     "w": "name,",
+     "start": 129.86,
+     "end": 130.22
+    },
+    {
+     "w": "your",
+     "start": 130.22,
+     "end": 130.38
+    },
+    {
+     "w": "job,",
+     "start": 130.38,
+     "end": 130.64
+    },
+    {
+     "w": "your",
+     "start": 130.76,
+     "end": 130.92
+    },
+    {
+     "w": "school,",
+     "start": 130.92,
+     "end": 131.36
+    },
+    {
+     "w": "your",
+     "start": 131.36,
+     "end": 131.52
+    },
+    {
+     "w": "skills.",
+     "start": 131.52,
+     "end": 131.99
+    }
+   ]
+  },
+  {
+   "text": "Already have an old résumé? Add it as a PDF. Simple one-column ones import best, so check every field.",
+   "start": 135.51,
+   "end": 141.84,
+   "words": [
+    {
+     "w": "Already",
+     "start": 135.51,
+     "end": 135.88
+    },
+    {
+     "w": "have",
+     "start": 135.88,
+     "end": 136.04
+    },
+    {
+     "w": "an",
+     "start": 136.04,
+     "end": 136.12
+    },
+    {
+     "w": "old",
+     "start": 136.12,
+     "end": 136.26
+    },
+    {
+     "w": "résumé?",
+     "start": 136.26,
+     "end": 136.74
+    },
+    {
+     "w": "Add",
+     "start": 137.23,
+     "end": 137.46
+    },
+    {
+     "w": "it",
+     "start": 137.46,
+     "end": 137.61
+    },
+    {
+     "w": "as",
+     "start": 137.61,
+     "end": 137.78
+    },
+    {
+     "w": "a",
+     "start": 137.78,
+     "end": 137.86
+    },
+    {
+     "w": "PDF.",
+     "start": 137.86,
+     "end": 138.34,
+     "syl": [
+      [
+       137.86,
+       138.0
+      ],
+      [
+       138.0,
+       138.28
+      ],
+      [
+       138.28,
+       138.34
+      ]
+     ]
+    },
+    {
+     "w": "Simple",
+     "start": 138.83,
+     "end": 139.26
+    },
+    {
+     "w": "one-column",
+     "start": 139.26,
+     "end": 139.82
+    },
+    {
+     "w": "ones",
+     "start": 139.82,
+     "end": 140.01
+    },
+    {
+     "w": "import",
+     "start": 140.01,
+     "end": 140.36
+    },
+    {
+     "w": "best,",
+     "start": 140.36,
+     "end": 140.63
+    },
+    {
+     "w": "so",
+     "start": 140.79,
+     "end": 140.98
+    },
+    {
+     "w": "check",
+     "start": 140.98,
+     "end": 141.21
+    },
+    {
+     "w": "every",
+     "start": 141.21,
+     "end": 141.5
+    },
+    {
+     "w": "field.",
+     "start": 141.5,
+     "end": 141.84
+    }
+   ]
+  },
+  {
+   "text": "On the right side, the finished page builds itself while you type, so you always see what you'll get.",
+   "start": 143.37,
+   "end": 147.06,
+   "words": [
+    {
+     "w": "On",
+     "start": 143.37,
+     "end": 143.44
+    },
+    {
+     "w": "the",
+     "start": 143.44,
+     "end": 143.54
+    },
+    {
+     "w": "right",
+     "start": 143.54,
+     "end": 143.72
+    },
+    {
+     "w": "side,",
+     "start": 143.72,
+     "end": 144.03
+    },
+    {
+     "w": "the",
+     "start": 144.2,
+     "end": 144.28
+    },
+    {
+     "w": "finished",
+     "start": 144.28,
+     "end": 144.54
+    },
+    {
+     "w": "page",
+     "start": 144.54,
+     "end": 144.86
+    },
+    {
+     "w": "builds",
+     "start": 144.86,
+     "end": 145.12
+    },
+    {
+     "w": "itself",
+     "start": 145.12,
+     "end": 145.44
+    },
+    {
+     "w": "while",
+     "start": 145.44,
+     "end": 145.6
+    },
+    {
+     "w": "you",
+     "start": 145.6,
+     "end": 145.68
+    },
+    {
+     "w": "type,",
+     "start": 145.68,
+     "end": 145.94
+    },
+    {
+     "w": "so",
+     "start": 146.06,
+     "end": 146.16
+    },
+    {
+     "w": "you",
+     "start": 146.16,
+     "end": 146.34
+    },
+    {
+     "w": "always",
+     "start": 146.34,
+     "end": 146.58
+    },
+    {
+     "w": "see",
+     "start": 146.58,
+     "end": 146.7
+    },
+    {
+     "w": "what",
+     "start": 146.7,
+     "end": 146.8
+    },
+    {
+     "w": "you'll",
+     "start": 146.8,
+     "end": 146.96
+    },
+    {
+     "w": "get.",
+     "start": 146.96,
+     "end": 147.06
+    }
+   ]
+  },
+  {
+   "text": "For each job, write short lines about what you did, starting with words like served, trained, or solved.",
+   "start": 149.5,
+   "end": 153.52,
+   "words": [
+    {
+     "w": "For",
+     "start": 149.5,
+     "end": 149.66
+    },
+    {
+     "w": "each",
+     "start": 149.66,
+     "end": 149.82
+    },
+    {
+     "w": "job,",
+     "start": 149.82,
+     "end": 150.09
+    },
+    {
+     "w": "write",
+     "start": 150.26,
+     "end": 150.5
+    },
+    {
+     "w": "short",
+     "start": 150.5,
+     "end": 150.72
+    },
+    {
+     "w": "lines",
+     "start": 150.72,
+     "end": 150.92
+    },
+    {
+     "w": "about",
+     "start": 150.92,
+     "end": 151.08
+    },
+    {
+     "w": "what",
+     "start": 151.08,
+     "end": 151.2
+    },
+    {
+     "w": "you",
+     "start": 151.2,
+     "end": 151.32
+    },
+    {
+     "w": "did,",
+     "start": 151.32,
+     "end": 151.58
+    },
+    {
+     "w": "starting",
+     "start": 151.58,
+     "end": 151.86
+    },
+    {
+     "w": "with",
+     "start": 151.86,
+     "end": 152.0
+    },
+    {
+     "w": "words",
+     "start": 152.0,
+     "end": 152.22
+    },
+    {
+     "w": "like",
+     "start": 152.22,
+     "end": 152.42
+    },
+    {
+     "w": "served,",
+     "start": 152.42,
+     "end": 152.84
+    },
+    {
+     "w": "trained,",
+     "start": 152.84,
+     "end": 153.12
+    },
+    {
+     "w": "or",
+     "start": 153.12,
+     "end": 153.26
+    },
+    {
+     "w": "solved.",
+     "start": 153.26,
+     "end": 153.52
+    }
+   ]
+  },
+  {
+   "text": "You can change the colour and the font, and hide the sections you don't need.",
+   "start": 155.1,
+   "end": 158.45,
+   "words": [
+    {
+     "w": "You",
+     "start": 155.1,
+     "end": 155.24
+    },
+    {
+     "w": "can",
+     "start": 155.24,
+     "end": 155.38
+    },
+    {
+     "w": "change",
+     "start": 155.38,
+     "end": 155.64
+    },
+    {
+     "w": "the",
+     "start": 155.64,
+     "end": 155.76
+    },
+    {
+     "w": "colour",
+     "start": 155.76,
+     "end": 156.09
+    },
+    {
+     "w": "and",
+     "start": 156.09,
+     "end": 156.34
+    },
+    {
+     "w": "the",
+     "start": 156.34,
+     "end": 156.46
+    },
+    {
+     "w": "font,",
+     "start": 156.46,
+     "end": 156.7
+    },
+    {
+     "w": "and",
+     "start": 156.9,
+     "end": 157.12
+    },
+    {
+     "w": "hide",
+     "start": 157.12,
+     "end": 157.34
+    },
+    {
+     "w": "the",
+     "start": 157.34,
+     "end": 157.44
+    },
+    {
+     "w": "sections",
+     "start": 157.44,
+     "end": 157.76
+    },
+    {
+     "w": "you",
+     "start": 157.76,
+     "end": 157.9
+    },
+    {
+     "w": "don't",
+     "start": 157.9,
+     "end": 158.1
+    },
+    {
+     "w": "need.",
+     "start": 158.1,
+     "end": 158.45
+    }
+   ]
+  },
+  {
+   "text": "Keep it to one page if you can, and put your newest job at the top.",
+   "start": 160.14,
+   "end": 162.95,
+   "words": [
+    {
+     "w": "Keep",
+     "start": 160.14,
+     "end": 160.36
+    },
+    {
+     "w": "it",
+     "start": 160.36,
+     "end": 160.42
+    },
+    {
+     "w": "to",
+     "start": 160.42,
+     "end": 160.6
+    },
+    {
+     "w": "one",
+     "start": 160.6,
+     "end": 160.74
+    },
+    {
+     "w": "page",
+     "start": 160.74,
+     "end": 160.98
+    },
+    {
+     "w": "if",
+     "start": 160.98,
+     "end": 161.06
+    },
+    {
+     "w": "you",
+     "start": 161.06,
+     "end": 161.2
+    },
+    {
+     "w": "can,",
+     "start": 161.2,
+     "end": 161.54
+    },
+    {
+     "w": "and",
+     "start": 161.54,
+     "end": 161.66
+    },
+    {
+     "w": "put",
+     "start": 161.66,
+     "end": 161.82
+    },
+    {
+     "w": "your",
+     "start": 161.82,
+     "end": 162.02
+    },
+    {
+     "w": "newest",
+     "start": 162.02,
+     "end": 162.34
+    },
+    {
+     "w": "job",
+     "start": 162.34,
+     "end": 162.54
+    },
+    {
+     "w": "at",
+     "start": 162.54,
+     "end": 162.64
+    },
+    {
+     "w": "the",
+     "start": 162.64,
+     "end": 162.74
+    },
+    {
+     "w": "top.",
+     "start": 162.74,
+     "end": 162.95
+    }
+   ]
+  },
+  {
+   "text": "Happy with it? Press download, and you get a clean PDF, ready to send.",
+   "start": 163.88,
+   "end": 167.9,
+   "words": [
+    {
+     "w": "Happy",
+     "start": 163.88,
+     "end": 164.16
+    },
+    {
+     "w": "with",
+     "start": 164.16,
+     "end": 164.32
+    },
+    {
+     "w": "it?",
+     "start": 164.32,
+     "end": 164.51
+    },
+    {
+     "w": "Press",
+     "start": 165.0,
+     "end": 165.22
+    },
+    {
+     "w": "download,",
+     "start": 165.22,
+     "end": 165.67
+    },
+    {
+     "w": "and",
+     "start": 165.86,
+     "end": 165.94
+    },
+    {
+     "w": "you",
+     "start": 165.94,
+     "end": 166.08
+    },
+    {
+     "w": "get",
+     "start": 166.08,
+     "end": 166.2
+    },
+    {
+     "w": "a",
+     "start": 166.2,
+     "end": 166.26
+    },
+    {
+     "w": "clean",
+     "start": 166.26,
+     "end": 166.56
+    },
+    {
+     "w": "PDF,",
+     "start": 166.56,
+     "end": 167.06,
+     "syl": [
+      [
+       166.56,
+       166.72
+      ],
+      [
+       166.72,
+       166.94
+      ],
+      [
+       166.94,
+       167.06
+      ]
+     ]
+    },
+    {
+     "w": "ready",
+     "start": 167.22,
+     "end": 167.48
+    },
+    {
+     "w": "to",
+     "start": 167.48,
+     "end": 167.58
+    },
+    {
+     "w": "send.",
+     "start": 167.58,
+     "end": 167.9
+    }
+   ]
+  },
+  {
+   "text": "Want to check it? Drop the PDF into the site's Parser page, and it shows which details a computer can read.",
+   "start": 170.01,
+   "end": 175.55,
+   "words": [
+    {
+     "w": "Want",
+     "start": 170.01,
+     "end": 170.22
+    },
+    {
+     "w": "to",
+     "start": 170.22,
+     "end": 170.34
+    },
+    {
+     "w": "check",
+     "start": 170.34,
+     "end": 170.58
+    },
+    {
+     "w": "it?",
+     "start": 170.58,
+     "end": 170.75
+    },
+    {
+     "w": "Drop",
+     "start": 171.26,
+     "end": 171.5
+    },
+    {
+     "w": "the",
+     "start": 171.5,
+     "end": 171.61
+    },
+    {
+     "w": "PDF",
+     "start": 171.61,
+     "end": 172.0,
+     "syl": [
+      [
+       171.61,
+       171.72
+      ],
+      [
+       171.72,
+       171.94
+      ],
+      [
+       171.94,
+       172.0
+      ]
+     ]
+    },
+    {
+     "w": "into",
+     "start": 172.0,
+     "end": 172.18
+    },
+    {
+     "w": "the",
+     "start": 172.18,
+     "end": 172.26
+    },
+    {
+     "w": "site's",
+     "start": 172.26,
+     "end": 172.54
+    },
+    {
+     "w": "Parser",
+     "start": 172.54,
+     "end": 172.88
+    },
+    {
+     "w": "page,",
+     "start": 172.88,
+     "end": 173.21
+    },
+    {
+     "w": "and",
+     "start": 173.43,
+     "end": 173.56
+    },
+    {
+     "w": "it",
+     "start": 173.56,
+     "end": 173.66
+    },
+    {
+     "w": "shows",
+     "start": 173.66,
+     "end": 173.92
+    },
+    {
+     "w": "which",
+     "start": 173.92,
+     "end": 174.16
+    },
+    {
+     "w": "details",
+     "start": 174.16,
+     "end": 174.64
+    },
+    {
+     "w": "a",
+     "start": 174.64,
+     "end": 174.7
+    },
+    {
+     "w": "computer",
+     "start": 174.7,
+     "end": 175.04
+    },
+    {
+     "w": "can",
+     "start": 175.04,
+     "end": 175.2
+    },
+    {
+     "w": "read.",
+     "start": 175.2,
+     "end": 175.55
+    }
+   ]
+  },
+  {
+   "text": "It read our name, email and school, but missed the job title, so check yours before you apply.",
+   "start": 178.86,
+   "end": 183.47,
+   "words": [
+    {
+     "w": "It",
+     "start": 178.86,
+     "end": 178.98
+    },
+    {
+     "w": "read",
+     "start": 178.98,
+     "end": 179.16
+    },
+    {
+     "w": "our",
+     "start": 179.16,
+     "end": 179.28
+    },
+    {
+     "w": "name,",
+     "start": 179.28,
+     "end": 179.64
+    },
+    {
+     "w": "email",
+     "start": 179.77,
+     "end": 180.2
+    },
+    {
+     "w": "and",
+     "start": 180.2,
+     "end": 180.38
+    },
+    {
+     "w": "school,",
+     "start": 180.38,
+     "end": 180.98
+    },
+    {
+     "w": "but",
+     "start": 180.98,
+     "end": 181.12
+    },
+    {
+     "w": "missed",
+     "start": 181.12,
+     "end": 181.32
+    },
+    {
+     "w": "the",
+     "start": 181.32,
+     "end": 181.42
+    },
+    {
+     "w": "job",
+     "start": 181.42,
+     "end": 181.66
+    },
+    {
+     "w": "title,",
+     "start": 181.66,
+     "end": 182.03
+    },
+    {
+     "w": "so",
+     "start": 182.03,
+     "end": 182.18
+    },
+    {
+     "w": "check",
+     "start": 182.18,
+     "end": 182.4
+    },
+    {
+     "w": "yours",
+     "start": 182.4,
+     "end": 182.68
+    },
+    {
+     "w": "before",
+     "start": 182.68,
+     "end": 182.92
+    },
+    {
+     "w": "you",
+     "start": 182.92,
+     "end": 183.06
+    },
+    {
+     "w": "apply.",
+     "start": 183.06,
+     "end": 183.47
+    }
+   ]
+  },
+  {
+   "text": "The site says what you type stays in your own browser, so only you can see it.",
+   "start": 185.2,
+   "end": 188.76,
+   "words": [
+    {
+     "w": "The",
+     "start": 185.2,
+     "end": 185.3
+    },
+    {
+     "w": "site",
+     "start": 185.3,
+     "end": 185.51
+    },
+    {
+     "w": "says",
+     "start": 185.51,
+     "end": 185.82
+    },
+    {
+     "w": "what",
+     "start": 185.82,
+     "end": 185.98
+    },
+    {
+     "w": "you",
+     "start": 185.98,
+     "end": 186.2
+    },
+    {
+     "w": "type",
+     "start": 186.2,
+     "end": 186.44
+    },
+    {
+     "w": "stays",
+     "start": 186.44,
+     "end": 186.78
+    },
+    {
+     "w": "in",
+     "start": 186.78,
+     "end": 186.86
+    },
+    {
+     "w": "your",
+     "start": 186.86,
+     "end": 187.04
+    },
+    {
+     "w": "own",
+     "start": 187.04,
+     "end": 187.2
+    },
+    {
+     "w": "browser,",
+     "start": 187.2,
+     "end": 187.66
+    },
+    {
+     "w": "so",
+     "start": 187.66,
+     "end": 187.9
+    },
+    {
+     "w": "only",
+     "start": 187.9,
+     "end": 188.14
+    },
+    {
+     "w": "you",
+     "start": 188.14,
+     "end": 188.34
+    },
+    {
+     "w": "can",
+     "start": 188.34,
+     "end": 188.52
+    },
+    {
+     "w": "see",
+     "start": 188.52,
+     "end": 188.68
+    },
+    {
+     "w": "it.",
+     "start": 188.68,
+     "end": 188.76
+    }
+   ]
+  },
+  {
+   "text": "The catch: it only does one simple, single column design, made for American job applications, with no photo.",
+   "start": 189.72,
+   "end": 194.66,
+   "words": [
+    {
+     "w": "The",
+     "start": 189.72,
+     "end": 189.82
+    },
+    {
+     "w": "catch:",
+     "start": 189.82,
+     "end": 190.2
+    },
+    {
+     "w": "it",
+     "start": 190.29,
+     "end": 190.42
+    },
+    {
+     "w": "only",
+     "start": 190.42,
+     "end": 190.6
+    },
+    {
+     "w": "does",
+     "start": 190.6,
+     "end": 190.86
+    },
+    {
+     "w": "one",
+     "start": 190.86,
+     "end": 191.02
+    },
+    {
+     "w": "simple,",
+     "start": 191.02,
+     "end": 191.38
+    },
+    {
+     "w": "single",
+     "start": 191.38,
+     "end": 191.66
+    },
+    {
+     "w": "column",
+     "start": 191.66,
+     "end": 191.94
+    },
+    {
+     "w": "design,",
+     "start": 191.94,
+     "end": 192.42
+    },
+    {
+     "w": "made",
+     "start": 192.42,
+     "end": 192.6
+    },
+    {
+     "w": "for",
+     "start": 192.6,
+     "end": 192.76
+    },
+    {
+     "w": "American",
+     "start": 192.76,
+     "end": 193.08
+    },
+    {
+     "w": "job",
+     "start": 193.08,
+     "end": 193.32
+    },
+    {
+     "w": "applications,",
+     "start": 193.32,
+     "end": 194.02
+    },
+    {
+     "w": "with",
+     "start": 194.02,
+     "end": 194.18
+    },
+    {
+     "w": "no",
+     "start": 194.18,
+     "end": 194.32
+    },
+    {
+     "w": "photo.",
+     "start": 194.32,
+     "end": 194.66
+    }
+   ]
+  },
+  {
+   "text": "Number three: sending a huge file.",
+   "start": 195.99,
+   "end": 197.98,
+   "words": [
+    {
+     "w": "Number",
+     "start": 195.99,
+     "end": 196.38
+    },
+    {
+     "w": "three:",
+     "start": 196.38,
+     "end": 196.66
+    },
+    {
+     "w": "sending",
+     "start": 196.85,
+     "end": 197.2
+    },
+    {
+     "w": "a",
+     "start": 197.2,
+     "end": 197.3
+    },
+    {
+     "w": "huge",
+     "start": 197.3,
+     "end": 197.6
+    },
+    {
+     "w": "file.",
+     "start": 197.6,
+     "end": 197.98
+    }
+   ]
+  },
+  {
+   "text": "You film a long video, try to email it, and it's too big. Gmail attaches up to twenty-five megabytes. Bigger files go to Google Drive and use up your space.",
+   "start": 199.1,
+   "end": 207.07,
+   "words": [
+    {
+     "w": "You",
+     "start": 199.1,
+     "end": 199.22
+    },
+    {
+     "w": "film",
+     "start": 199.22,
+     "end": 199.42
+    },
+    {
+     "w": "a",
+     "start": 199.42,
+     "end": 199.48
+    },
+    {
+     "w": "long",
+     "start": 199.48,
+     "end": 199.68
+    },
+    {
+     "w": "video,",
+     "start": 199.68,
+     "end": 200.12
+    },
+    {
+     "w": "try",
+     "start": 200.12,
+     "end": 200.28
+    },
+    {
+     "w": "to",
+     "start": 200.28,
+     "end": 200.42
+    },
+    {
+     "w": "email",
+     "start": 200.42,
+     "end": 200.72
+    },
+    {
+     "w": "it,",
+     "start": 200.72,
+     "end": 200.86
+    },
+    {
+     "w": "and",
+     "start": 200.86,
+     "end": 200.96
+    },
+    {
+     "w": "it's",
+     "start": 200.96,
+     "end": 201.1
+    },
+    {
+     "w": "too",
+     "start": 201.1,
+     "end": 201.28
+    },
+    {
+     "w": "big.",
+     "start": 201.28,
+     "end": 201.51
+    },
+    {
+     "w": "Gmail",
+     "start": 202.0,
+     "end": 202.46
+    },
+    {
+     "w": "attaches",
+     "start": 202.46,
+     "end": 202.9
+    },
+    {
+     "w": "up",
+     "start": 202.9,
+     "end": 203.0
+    },
+    {
+     "w": "to",
+     "start": 203.0,
+     "end": 203.14
+    },
+    {
+     "w": "twenty-five",
+     "start": 203.14,
+     "end": 203.74
+    },
+    {
+     "w": "megabytes.",
+     "start": 203.74,
+     "end": 204.3
+    },
+    {
+     "w": "Bigger",
+     "start": 204.78,
+     "end": 205.0
+    },
+    {
+     "w": "files",
+     "start": 205.0,
+     "end": 205.26
+    },
+    {
+     "w": "go",
+     "start": 205.26,
+     "end": 205.4
+    },
+    {
+     "w": "to",
+     "start": 205.4,
+     "end": 205.48
+    },
+    {
+     "w": "Google",
+     "start": 205.48,
+     "end": 205.74
+    },
+    {
+     "w": "Drive",
+     "start": 205.74,
+     "end": 206.1
+    },
+    {
+     "w": "and",
+     "start": 206.1,
+     "end": 206.28
+    },
+    {
+     "w": "use",
+     "start": 206.28,
+     "end": 206.42
+    },
+    {
+     "w": "up",
+     "start": 206.42,
+     "end": 206.5
+    },
+    {
+     "w": "your",
+     "start": 206.5,
+     "end": 206.62
+    },
+    {
+     "w": "space.",
+     "start": 206.62,
+     "end": 207.07
+    }
+   ]
+  },
+  {
+   "text": "WeTransfer's free plan has a cap as well: three gigabytes a month.",
+   "start": 208.42,
+   "end": 211.68,
+   "words": [
+    {
+     "w": "WeTransfer's",
+     "start": 208.42,
+     "end": 209.08,
+     "syl": [
+      [
+       208.42,
+       208.58
+      ],
+      [
+       208.58,
+       209.08
+      ]
+     ]
+    },
+    {
+     "w": "free",
+     "start": 209.08,
+     "end": 209.32
+    },
+    {
+     "w": "plan",
+     "start": 209.32,
+     "end": 209.64
+    },
+    {
+     "w": "has",
+     "start": 209.64,
+     "end": 209.8
+    },
+    {
+     "w": "a",
+     "start": 209.8,
+     "end": 209.86
+    },
+    {
+     "w": "cap",
+     "start": 209.86,
+     "end": 210.07
+    },
+    {
+     "w": "as",
+     "start": 210.07,
+     "end": 210.22
+    },
+    {
+     "w": "well:",
+     "start": 210.22,
+     "end": 210.54
+    },
+    {
+     "w": "three",
+     "start": 210.76,
+     "end": 210.96
+    },
+    {
+     "w": "gigabytes",
+     "start": 210.96,
+     "end": 211.4
+    },
+    {
+     "w": "a",
+     "start": 211.4,
+     "end": 211.46
+    },
+    {
+     "w": "month.",
+     "start": 211.46,
+     "end": 211.68
+    }
+   ]
+  },
+  {
+   "text": "Wormhole lets you send up to ten gigabytes, free.",
+   "start": 212.69,
+   "end": 215.01,
+   "words": [
+    {
+     "w": "Wormhole",
+     "start": 212.69,
+     "end": 213.08
+    },
+    {
+     "w": "lets",
+     "start": 213.08,
+     "end": 213.24
+    },
+    {
+     "w": "you",
+     "start": 213.24,
+     "end": 213.38
+    },
+    {
+     "w": "send",
+     "start": 213.38,
+     "end": 213.58
+    },
+    {
+     "w": "up",
+     "start": 213.58,
+     "end": 213.68
+    },
+    {
+     "w": "to",
+     "start": 213.68,
+     "end": 213.78
+    },
+    {
+     "w": "ten",
+     "start": 213.78,
+     "end": 214.0
+    },
+    {
+     "w": "gigabytes,",
+     "start": 214.0,
+     "end": 214.58
+    },
+    {
+     "w": "free.",
+     "start": 214.74,
+     "end": 215.01
+    }
+   ]
+  },
+  {
+   "text": "Open wormhole dot app, and drop your file onto the page.",
+   "start": 215.94,
+   "end": 218.59,
+   "words": [
+    {
+     "w": "Open",
+     "start": 215.94,
+     "end": 216.24
+    },
+    {
+     "w": "wormhole",
+     "start": 216.24,
+     "end": 216.7
+    },
+    {
+     "w": "dot",
+     "start": 216.7,
+     "end": 216.87
+    },
+    {
+     "w": "app,",
+     "start": 216.87,
+     "end": 217.05
+    },
+    {
+     "w": "and",
+     "start": 217.28,
+     "end": 217.38
+    },
+    {
+     "w": "drop",
+     "start": 217.38,
+     "end": 217.58
+    },
+    {
+     "w": "your",
+     "start": 217.58,
+     "end": 217.7
+    },
+    {
+     "w": "file",
+     "start": 217.7,
+     "end": 217.98
+    },
+    {
+     "w": "onto",
+     "start": 217.98,
+     "end": 218.14
+    },
+    {
+     "w": "the",
+     "start": 218.14,
+     "end": 218.24
+    },
+    {
+     "w": "page.",
+     "start": 218.24,
+     "end": 218.59
+    }
+   ]
+  },
+  {
+   "text": "In a moment you get a link. Copy it, and send it in a message or an email.",
+   "start": 222.1,
+   "end": 225.83,
+   "words": [
+    {
+     "w": "In",
+     "start": 222.1,
+     "end": 222.22
+    },
+    {
+     "w": "a",
+     "start": 222.22,
+     "end": 222.26
+    },
+    {
+     "w": "moment",
+     "start": 222.26,
+     "end": 222.58
+    },
+    {
+     "w": "you",
+     "start": 222.58,
+     "end": 222.72
+    },
+    {
+     "w": "get",
+     "start": 222.72,
+     "end": 222.86
+    },
+    {
+     "w": "a",
+     "start": 222.86,
+     "end": 222.92
+    },
+    {
+     "w": "link.",
+     "start": 222.92,
+     "end": 223.1
+    },
+    {
+     "w": "Copy",
+     "start": 223.68,
+     "end": 224.0
+    },
+    {
+     "w": "it,",
+     "start": 224.0,
+     "end": 224.08
+    },
+    {
+     "w": "and",
+     "start": 224.18,
+     "end": 224.36
+    },
+    {
+     "w": "send",
+     "start": 224.36,
+     "end": 224.56
+    },
+    {
+     "w": "it",
+     "start": 224.56,
+     "end": 224.66
+    },
+    {
+     "w": "in",
+     "start": 224.66,
+     "end": 224.74
+    },
+    {
+     "w": "a",
+     "start": 224.74,
+     "end": 224.8
+    },
+    {
+     "w": "message",
+     "start": 224.8,
+     "end": 225.18
+    },
+    {
+     "w": "or",
+     "start": 225.18,
+     "end": 225.34
+    },
+    {
+     "w": "an",
+     "start": 225.34,
+     "end": 225.48
+    },
+    {
+     "w": "email.",
+     "start": 225.48,
+     "end": 225.83
+    }
+   ]
+  },
+  {
+   "text": "The other person opens the link and presses download. Neither of you needs an account.",
+   "start": 227.74,
+   "end": 231.88,
+   "words": [
+    {
+     "w": "The",
+     "start": 227.74,
+     "end": 227.88
+    },
+    {
+     "w": "other",
+     "start": 227.88,
+     "end": 228.08
+    },
+    {
+     "w": "person",
+     "start": 228.08,
+     "end": 228.48
+    },
+    {
+     "w": "opens",
+     "start": 228.48,
+     "end": 228.76
+    },
+    {
+     "w": "the",
+     "start": 228.76,
+     "end": 228.88
+    },
+    {
+     "w": "link",
+     "start": 228.88,
+     "end": 229.11
+    },
+    {
+     "w": "and",
+     "start": 229.11,
+     "end": 229.24
+    },
+    {
+     "w": "presses",
+     "start": 229.24,
+     "end": 229.58
+    },
+    {
+     "w": "download.",
+     "start": 229.58,
+     "end": 229.98
+    },
+    {
+     "w": "Neither",
+     "start": 230.54,
+     "end": 230.9
+    },
+    {
+     "w": "of",
+     "start": 230.9,
+     "end": 231.0
+    },
+    {
+     "w": "you",
+     "start": 231.0,
+     "end": 231.12
+    },
+    {
+     "w": "needs",
+     "start": 231.12,
+     "end": 231.32
+    },
+    {
+     "w": "an",
+     "start": 231.32,
+     "end": 231.4
+    },
+    {
+     "w": "account.",
+     "start": 231.4,
+     "end": 231.88
+    }
+   ]
+  },
+  {
+   "text": "Sending it to your own phone? Press Show QR code, and point your phone's camera at it.",
+   "start": 234.6,
+   "end": 238.43,
+   "words": [
+    {
+     "w": "Sending",
+     "start": 234.6,
+     "end": 234.92
+    },
+    {
+     "w": "it",
+     "start": 234.92,
+     "end": 234.98
+    },
+    {
+     "w": "to",
+     "start": 234.98,
+     "end": 235.04
+    },
+    {
+     "w": "your",
+     "start": 235.04,
+     "end": 235.18
+    },
+    {
+     "w": "own",
+     "start": 235.18,
+     "end": 235.28
+    },
+    {
+     "w": "phone?",
+     "start": 235.28,
+     "end": 235.55
+    },
+    {
+     "w": "Press",
+     "start": 236.02,
+     "end": 236.24
+    },
+    {
+     "w": "Show",
+     "start": 236.24,
+     "end": 236.42
+    },
+    {
+     "w": "QR",
+     "start": 236.42,
+     "end": 236.82,
+     "syl": [
+      [
+       236.42,
+       236.72
+      ],
+      [
+       236.72,
+       236.82
+      ]
+     ]
+    },
+    {
+     "w": "code,",
+     "start": 236.82,
+     "end": 237.22
+    },
+    {
+     "w": "and",
+     "start": 237.22,
+     "end": 237.34
+    },
+    {
+     "w": "point",
+     "start": 237.34,
+     "end": 237.54
+    },
+    {
+     "w": "your",
+     "start": 237.54,
+     "end": 237.64
+    },
+    {
+     "w": "phone's",
+     "start": 237.64,
+     "end": 237.88
+    },
+    {
+     "w": "camera",
+     "start": 237.88,
+     "end": 238.24
+    },
+    {
+     "w": "at",
+     "start": 238.24,
+     "end": 238.36
+    },
+    {
+     "w": "it.",
+     "start": 238.36,
+     "end": 238.43
+    }
+   ]
+  },
+  {
+   "text": "The site says your file is locked on your computer before it's sent, so even Wormhole can't look inside.",
+   "start": 240.26,
+   "end": 244.44,
+   "words": [
+    {
+     "w": "The",
+     "start": 240.26,
+     "end": 240.38
+    },
+    {
+     "w": "site",
+     "start": 240.38,
+     "end": 240.58
+    },
+    {
+     "w": "says",
+     "start": 240.58,
+     "end": 240.78
+    },
+    {
+     "w": "your",
+     "start": 240.78,
+     "end": 240.9
+    },
+    {
+     "w": "file",
+     "start": 240.9,
+     "end": 241.2
+    },
+    {
+     "w": "is",
+     "start": 241.2,
+     "end": 241.32
+    },
+    {
+     "w": "locked",
+     "start": 241.32,
+     "end": 241.56
+    },
+    {
+     "w": "on",
+     "start": 241.56,
+     "end": 241.62
+    },
+    {
+     "w": "your",
+     "start": 241.62,
+     "end": 241.74
+    },
+    {
+     "w": "computer",
+     "start": 241.74,
+     "end": 242.1
+    },
+    {
+     "w": "before",
+     "start": 242.1,
+     "end": 242.34
+    },
+    {
+     "w": "it's",
+     "start": 242.34,
+     "end": 242.46
+    },
+    {
+     "w": "sent,",
+     "start": 242.46,
+     "end": 242.74
+    },
+    {
+     "w": "so",
+     "start": 242.91,
+     "end": 243.1
+    },
+    {
+     "w": "even",
+     "start": 243.1,
+     "end": 243.28
+    },
+    {
+     "w": "Wormhole",
+     "start": 243.28,
+     "end": 243.66
+    },
+    {
+     "w": "can't",
+     "start": 243.66,
+     "end": 243.82
+    },
+    {
+     "w": "look",
+     "start": 243.82,
+     "end": 244.0
+    },
+    {
+     "w": "inside.",
+     "start": 244.0,
+     "end": 244.44
+    }
+   ]
+  },
+  {
+   "text": "Anyone with the link can download it, though, so only send it to people you trust.",
+   "start": 245.34,
+   "end": 248.45,
+   "words": [
+    {
+     "w": "Anyone",
+     "start": 245.34,
+     "end": 245.66
+    },
+    {
+     "w": "with",
+     "start": 245.66,
+     "end": 245.8
+    },
+    {
+     "w": "the",
+     "start": 245.8,
+     "end": 245.9
+    },
+    {
+     "w": "link",
+     "start": 245.9,
+     "end": 246.08
+    },
+    {
+     "w": "can",
+     "start": 246.08,
+     "end": 246.24
+    },
+    {
+     "w": "download",
+     "start": 246.24,
+     "end": 246.6
+    },
+    {
+     "w": "it,",
+     "start": 246.6,
+     "end": 246.68
+    },
+    {
+     "w": "though,",
+     "start": 246.68,
+     "end": 246.96
+    },
+    {
+     "w": "so",
+     "start": 246.96,
+     "end": 247.16
+    },
+    {
+     "w": "only",
+     "start": 247.16,
+     "end": 247.36
+    },
+    {
+     "w": "send",
+     "start": 247.36,
+     "end": 247.54
+    },
+    {
+     "w": "it",
+     "start": 247.54,
+     "end": 247.61
+    },
+    {
+     "w": "to",
+     "start": 247.61,
+     "end": 247.72
+    },
+    {
+     "w": "people",
+     "start": 247.72,
+     "end": 247.96
+    },
+    {
+     "w": "you",
+     "start": 247.96,
+     "end": 248.1
+    },
+    {
+     "w": "trust.",
+     "start": 248.1,
+     "end": 248.45
+    }
+   ]
+  },
+  {
+   "text": "The catch: the files are deleted after twenty-four hours. And anything over five gigabytes only sends while you keep the page open.",
+   "start": 249.44,
+   "end": 255.76,
+   "words": [
+    {
+     "w": "The",
+     "start": 249.44,
+     "end": 249.54
+    },
+    {
+     "w": "catch:",
+     "start": 249.54,
+     "end": 249.96
+    },
+    {
+     "w": "the",
+     "start": 250.1,
+     "end": 250.18
+    },
+    {
+     "w": "files",
+     "start": 250.18,
+     "end": 250.46
+    },
+    {
+     "w": "are",
+     "start": 250.46,
+     "end": 250.56
+    },
+    {
+     "w": "deleted",
+     "start": 250.56,
+     "end": 250.9
+    },
+    {
+     "w": "after",
+     "start": 250.9,
+     "end": 251.1
+    },
+    {
+     "w": "twenty-four",
+     "start": 251.1,
+     "end": 251.48
+    },
+    {
+     "w": "hours.",
+     "start": 251.48,
+     "end": 251.9
+    },
+    {
+     "w": "And",
+     "start": 252.42,
+     "end": 252.78
+    },
+    {
+     "w": "anything",
+     "start": 252.78,
+     "end": 253.26
+    },
+    {
+     "w": "over",
+     "start": 253.26,
+     "end": 253.46
+    },
+    {
+     "w": "five",
+     "start": 253.46,
+     "end": 253.72
+    },
+    {
+     "w": "gigabytes",
+     "start": 253.72,
+     "end": 254.21
+    },
+    {
+     "w": "only",
+     "start": 254.21,
+     "end": 254.48
+    },
+    {
+     "w": "sends",
+     "start": 254.48,
+     "end": 254.9
+    },
+    {
+     "w": "while",
+     "start": 254.9,
+     "end": 255.04
+    },
+    {
+     "w": "you",
+     "start": 255.04,
+     "end": 255.14
+    },
+    {
+     "w": "keep",
+     "start": 255.14,
+     "end": 255.3
+    },
+    {
+     "w": "the",
+     "start": 255.3,
+     "end": 255.4
+    },
+    {
+     "w": "page",
+     "start": 255.4,
+     "end": 255.66
+    },
+    {
+     "w": "open.",
+     "start": 255.66,
+     "end": 255.76
+    }
+   ]
+  },
+  {
+   "text": "Number four: photos that are too big.",
+   "start": 257.24,
+   "end": 259.11,
+   "words": [
+    {
+     "w": "Number",
+     "start": 257.24,
+     "end": 257.54
+    },
+    {
+     "w": "four:",
+     "start": 257.54,
+     "end": 257.86
+    },
+    {
+     "w": "photos",
+     "start": 258.08,
+     "end": 258.38
+    },
+    {
+     "w": "that",
+     "start": 258.38,
+     "end": 258.52
+    },
+    {
+     "w": "are",
+     "start": 258.52,
+     "end": 258.62
+    },
+    {
+     "w": "too",
+     "start": 258.62,
+     "end": 258.78
+    },
+    {
+     "w": "big.",
+     "start": 258.78,
+     "end": 259.11
+    }
+   ]
+  },
+  {
+   "text": "A job form says your photo must be under one megabyte, and yours is seven.",
+   "start": 260.22,
+   "end": 263.44,
+   "words": [
+    {
+     "w": "A",
+     "start": 260.22,
+     "end": 260.32
+    },
+    {
+     "w": "job",
+     "start": 260.32,
+     "end": 260.56
+    },
+    {
+     "w": "form",
+     "start": 260.56,
+     "end": 260.82
+    },
+    {
+     "w": "says",
+     "start": 260.82,
+     "end": 260.96
+    },
+    {
+     "w": "your",
+     "start": 260.96,
+     "end": 261.12
+    },
+    {
+     "w": "photo",
+     "start": 261.12,
+     "end": 261.4
+    },
+    {
+     "w": "must",
+     "start": 261.4,
+     "end": 261.56
+    },
+    {
+     "w": "be",
+     "start": 261.56,
+     "end": 261.68
+    },
+    {
+     "w": "under",
+     "start": 261.68,
+     "end": 261.94
+    },
+    {
+     "w": "one",
+     "start": 261.94,
+     "end": 262.08
+    },
+    {
+     "w": "megabyte,",
+     "start": 262.08,
+     "end": 262.6
+    },
+    {
+     "w": "and",
+     "start": 262.6,
+     "end": 262.7
+    },
+    {
+     "w": "yours",
+     "start": 262.7,
+     "end": 262.98
+    },
+    {
+     "w": "is",
+     "start": 262.98,
+     "end": 263.06
+    },
+    {
+     "w": "seven.",
+     "start": 263.06,
+     "end": 263.44
+    }
+   ]
+  },
+  {
+   "text": "Open Squoosh, a free tool made by Google's Chrome team, and drop the photo in.",
+   "start": 264.36,
+   "end": 267.86,
+   "words": [
+    {
+     "w": "Open",
+     "start": 264.36,
+     "end": 264.62
+    },
+    {
+     "w": "Squoosh,",
+     "start": 264.62,
+     "end": 264.96
+    },
+    {
+     "w": "a",
+     "start": 264.96,
+     "end": 265.0
+    },
+    {
+     "w": "free",
+     "start": 265.11,
+     "end": 265.36
+    },
+    {
+     "w": "tool",
+     "start": 265.36,
+     "end": 265.6
+    },
+    {
+     "w": "made",
+     "start": 265.6,
+     "end": 265.76
+    },
+    {
+     "w": "by",
+     "start": 265.76,
+     "end": 265.86
+    },
+    {
+     "w": "Google's",
+     "start": 265.86,
+     "end": 266.2
+    },
+    {
+     "w": "Chrome",
+     "start": 266.2,
+     "end": 266.42
+    },
+    {
+     "w": "team,",
+     "start": 266.42,
+     "end": 266.76
+    },
+    {
+     "w": "and",
+     "start": 267.02,
+     "end": 267.12
+    },
+    {
+     "w": "drop",
+     "start": 267.12,
+     "end": 267.29
+    },
+    {
+     "w": "the",
+     "start": 267.29,
+     "end": 267.38
+    },
+    {
+     "w": "photo",
+     "start": 267.38,
+     "end": 267.68
+    },
+    {
+     "w": "in.",
+     "start": 267.68,
+     "end": 267.86
+    }
+   ]
+  },
+  {
+   "text": "The screen splits in two. Your original is on the left, and the smaller copy is on the right.",
+   "start": 269.22,
+   "end": 273.66,
+   "words": [
+    {
+     "w": "The",
+     "start": 269.22,
+     "end": 269.34
+    },
+    {
+     "w": "screen",
+     "start": 269.34,
+     "end": 269.74
+    },
+    {
+     "w": "splits",
+     "start": 269.74,
+     "end": 270.06
+    },
+    {
+     "w": "in",
+     "start": 270.06,
+     "end": 270.18
+    },
+    {
+     "w": "two.",
+     "start": 270.18,
+     "end": 270.53
+    },
+    {
+     "w": "Your",
+     "start": 271.04,
+     "end": 271.22
+    },
+    {
+     "w": "original",
+     "start": 271.22,
+     "end": 271.64
+    },
+    {
+     "w": "is",
+     "start": 271.64,
+     "end": 271.76
+    },
+    {
+     "w": "on",
+     "start": 271.76,
+     "end": 271.86
+    },
+    {
+     "w": "the",
+     "start": 271.86,
+     "end": 271.96
+    },
+    {
+     "w": "left,",
+     "start": 271.96,
+     "end": 272.19
+    },
+    {
+     "w": "and",
+     "start": 272.32,
+     "end": 272.44
+    },
+    {
+     "w": "the",
+     "start": 272.44,
+     "end": 272.54
+    },
+    {
+     "w": "smaller",
+     "start": 272.54,
+     "end": 272.82
+    },
+    {
+     "w": "copy",
+     "start": 272.82,
+     "end": 273.14
+    },
+    {
+     "w": "is",
+     "start": 273.14,
+     "end": 273.26
+    },
+    {
+     "w": "on",
+     "start": 273.26,
+     "end": 273.38
+    },
+    {
+     "w": "the",
+     "start": 273.38,
+     "end": 273.48
+    },
+    {
+     "w": "right.",
+     "start": 273.48,
+     "end": 273.66
+    }
+   ]
+  },
+  {
+   "text": "Drag the line across, and look closely for any difference.",
+   "start": 275.05,
+   "end": 277.26,
+   "words": [
+    {
+     "w": "Drag",
+     "start": 275.05,
+     "end": 275.23
+    },
+    {
+     "w": "the",
+     "start": 275.23,
+     "end": 275.32
+    },
+    {
+     "w": "line",
+     "start": 275.32,
+     "end": 275.48
+    },
+    {
+     "w": "across,",
+     "start": 275.48,
+     "end": 275.92
+    },
+    {
+     "w": "and",
+     "start": 275.92,
+     "end": 276.0
+    },
+    {
+     "w": "look",
+     "start": 276.0,
+     "end": 276.16
+    },
+    {
+     "w": "closely",
+     "start": 276.16,
+     "end": 276.5
+    },
+    {
+     "w": "for",
+     "start": 276.5,
+     "end": 276.66
+    },
+    {
+     "w": "any",
+     "start": 276.66,
+     "end": 276.82
+    },
+    {
+     "w": "difference.",
+     "start": 276.82,
+     "end": 277.26
+    }
+   ]
+  },
+  {
+   "text": "Our seven megabyte tree photo drops to about one point three megabytes, and the branches still look sharp.",
+   "start": 279.98,
+   "end": 284.3,
+   "words": [
+    {
+     "w": "Our",
+     "start": 279.98,
+     "end": 280.18
+    },
+    {
+     "w": "seven",
+     "start": 280.18,
+     "end": 280.46
+    },
+    {
+     "w": "megabyte",
+     "start": 280.46,
+     "end": 280.84
+    },
+    {
+     "w": "tree",
+     "start": 280.84,
+     "end": 281.08
+    },
+    {
+     "w": "photo",
+     "start": 281.08,
+     "end": 281.42
+    },
+    {
+     "w": "drops",
+     "start": 281.42,
+     "end": 281.68
+    },
+    {
+     "w": "to",
+     "start": 281.68,
+     "end": 281.82
+    },
+    {
+     "w": "about",
+     "start": 281.82,
+     "end": 282.04
+    },
+    {
+     "w": "one",
+     "start": 282.04,
+     "end": 282.26
+    },
+    {
+     "w": "point",
+     "start": 282.26,
+     "end": 282.44
+    },
+    {
+     "w": "three",
+     "start": 282.44,
+     "end": 282.64
+    },
+    {
+     "w": "megabytes,",
+     "start": 282.64,
+     "end": 283.22
+    },
+    {
+     "w": "and",
+     "start": 283.22,
+     "end": 283.32
+    },
+    {
+     "w": "the",
+     "start": 283.32,
+     "end": 283.42
+    },
+    {
+     "w": "branches",
+     "start": 283.42,
+     "end": 283.74
+    },
+    {
+     "w": "still",
+     "start": 283.74,
+     "end": 283.94
+    },
+    {
+     "w": "look",
+     "start": 283.94,
+     "end": 284.07
+    },
+    {
+     "w": "sharp.",
+     "start": 284.07,
+     "end": 284.3
+    }
+   ]
+  },
+  {
+   "text": "Still too big for the form? Slide the quality down to fifty, and now it's under one megabyte.",
+   "start": 285.71,
+   "end": 290.36,
+   "words": [
+    {
+     "w": "Still",
+     "start": 285.71,
+     "end": 285.94
+    },
+    {
+     "w": "too",
+     "start": 285.94,
+     "end": 286.1
+    },
+    {
+     "w": "big",
+     "start": 286.1,
+     "end": 286.26
+    },
+    {
+     "w": "for",
+     "start": 286.26,
+     "end": 286.38
+    },
+    {
+     "w": "the",
+     "start": 286.38,
+     "end": 286.48
+    },
+    {
+     "w": "form?",
+     "start": 286.48,
+     "end": 286.82
+    },
+    {
+     "w": "Slide",
+     "start": 287.34,
+     "end": 287.6
+    },
+    {
+     "w": "the",
+     "start": 287.6,
+     "end": 287.7
+    },
+    {
+     "w": "quality",
+     "start": 287.7,
+     "end": 288.02
+    },
+    {
+     "w": "down",
+     "start": 288.02,
+     "end": 288.16
+    },
+    {
+     "w": "to",
+     "start": 288.16,
+     "end": 288.28
+    },
+    {
+     "w": "fifty,",
+     "start": 288.28,
+     "end": 288.77
+    },
+    {
+     "w": "and",
+     "start": 288.77,
+     "end": 288.94
+    },
+    {
+     "w": "now",
+     "start": 288.94,
+     "end": 289.21
+    },
+    {
+     "w": "it's",
+     "start": 289.21,
+     "end": 289.4
+    },
+    {
+     "w": "under",
+     "start": 289.4,
+     "end": 289.74
+    },
+    {
+     "w": "one",
+     "start": 289.74,
+     "end": 289.98
+    },
+    {
+     "w": "megabyte.",
+     "start": 289.98,
+     "end": 290.36
+    }
+   ]
+  },
+  {
+   "text": "If the form asks for a JPG, leave the format menu alone. The usual setting already saves a JPG.",
+   "start": 292.89,
+   "end": 298.27,
+   "words": [
+    {
+     "w": "If",
+     "start": 292.89,
+     "end": 293.01
+    },
+    {
+     "w": "the",
+     "start": 293.01,
+     "end": 293.12
+    },
+    {
+     "w": "form",
+     "start": 293.12,
+     "end": 293.42
+    },
+    {
+     "w": "asks",
+     "start": 293.42,
+     "end": 293.7
+    },
+    {
+     "w": "for",
+     "start": 293.7,
+     "end": 293.82
+    },
+    {
+     "w": "a",
+     "start": 293.82,
+     "end": 293.9
+    },
+    {
+     "w": "JPG,",
+     "start": 293.9,
+     "end": 294.38,
+     "syl": [
+      [
+       293.9,
+       294.08
+      ],
+      [
+       294.08,
+       294.38
+      ]
+     ]
+    },
+    {
+     "w": "leave",
+     "start": 294.61,
+     "end": 294.82
+    },
+    {
+     "w": "the",
+     "start": 294.82,
+     "end": 294.9
+    },
+    {
+     "w": "format",
+     "start": 294.9,
+     "end": 295.22
+    },
+    {
+     "w": "menu",
+     "start": 295.22,
+     "end": 295.48
+    },
+    {
+     "w": "alone.",
+     "start": 295.48,
+     "end": 295.77
+    },
+    {
+     "w": "The",
+     "start": 296.26,
+     "end": 296.44
+    },
+    {
+     "w": "usual",
+     "start": 296.44,
+     "end": 296.74
+    },
+    {
+     "w": "setting",
+     "start": 296.74,
+     "end": 297.1
+    },
+    {
+     "w": "already",
+     "start": 297.1,
+     "end": 297.48
+    },
+    {
+     "w": "saves",
+     "start": 297.48,
+     "end": 297.72
+    },
+    {
+     "w": "a",
+     "start": 297.72,
+     "end": 297.78
+    },
+    {
+     "w": "JPG.",
+     "start": 297.78,
+     "end": 298.27,
+     "syl": [
+      [
+       297.78,
+       297.98
+      ],
+      [
+       297.98,
+       298.27
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "You can also change the size itself, say to fit a profile picture.",
+   "start": 299.95,
+   "end": 302.72,
+   "words": [
+    {
+     "w": "You",
+     "start": 299.95,
+     "end": 300.06
+    },
+    {
+     "w": "can",
+     "start": 300.06,
+     "end": 300.2
+    },
+    {
+     "w": "also",
+     "start": 300.2,
+     "end": 300.44
+    },
+    {
+     "w": "change",
+     "start": 300.44,
+     "end": 300.68
+    },
+    {
+     "w": "the",
+     "start": 300.68,
+     "end": 300.8
+    },
+    {
+     "w": "size",
+     "start": 300.8,
+     "end": 301.02
+    },
+    {
+     "w": "itself,",
+     "start": 301.02,
+     "end": 301.39
+    },
+    {
+     "w": "say",
+     "start": 301.48,
+     "end": 301.68
+    },
+    {
+     "w": "to",
+     "start": 301.68,
+     "end": 301.76
+    },
+    {
+     "w": "fit",
+     "start": 301.76,
+     "end": 301.88
+    },
+    {
+     "w": "a",
+     "start": 301.88,
+     "end": 301.95
+    },
+    {
+     "w": "profile",
+     "start": 301.95,
+     "end": 302.32
+    },
+    {
+     "w": "picture.",
+     "start": 302.32,
+     "end": 302.72
+    }
+   ]
+  },
+  {
+   "text": "Then press the download button, and the small copy is yours.",
+   "start": 304.24,
+   "end": 307.02,
+   "words": [
+    {
+     "w": "Then",
+     "start": 304.24,
+     "end": 304.56
+    },
+    {
+     "w": "press",
+     "start": 304.56,
+     "end": 304.75
+    },
+    {
+     "w": "the",
+     "start": 304.75,
+     "end": 304.86
+    },
+    {
+     "w": "download",
+     "start": 304.86,
+     "end": 305.22
+    },
+    {
+     "w": "button,",
+     "start": 305.22,
+     "end": 305.52
+    },
+    {
+     "w": "and",
+     "start": 305.61,
+     "end": 305.74
+    },
+    {
+     "w": "the",
+     "start": 305.74,
+     "end": 305.84
+    },
+    {
+     "w": "small",
+     "start": 305.84,
+     "end": 306.12
+    },
+    {
+     "w": "copy",
+     "start": 306.12,
+     "end": 306.48
+    },
+    {
+     "w": "is",
+     "start": 306.48,
+     "end": 306.6
+    },
+    {
+     "w": "yours.",
+     "start": 306.6,
+     "end": 307.02
+    }
+   ]
+  },
+  {
+   "text": "Your photo isn't uploaded. The site says your images never leave your device.",
+   "start": 308.95,
+   "end": 312.73,
+   "words": [
+    {
+     "w": "Your",
+     "start": 308.95,
+     "end": 309.1
+    },
+    {
+     "w": "photo",
+     "start": 309.1,
+     "end": 309.4
+    },
+    {
+     "w": "isn't",
+     "start": 309.4,
+     "end": 309.58
+    },
+    {
+     "w": "uploaded.",
+     "start": 309.58,
+     "end": 309.98
+    },
+    {
+     "w": "The",
+     "start": 310.48,
+     "end": 310.58
+    },
+    {
+     "w": "site",
+     "start": 310.58,
+     "end": 310.84
+    },
+    {
+     "w": "says",
+     "start": 310.84,
+     "end": 311.13
+    },
+    {
+     "w": "your",
+     "start": 311.24,
+     "end": 311.44
+    },
+    {
+     "w": "images",
+     "start": 311.44,
+     "end": 311.78
+    },
+    {
+     "w": "never",
+     "start": 311.78,
+     "end": 312.0
+    },
+    {
+     "w": "leave",
+     "start": 312.0,
+     "end": 312.18
+    },
+    {
+     "w": "your",
+     "start": 312.18,
+     "end": 312.3
+    },
+    {
+     "w": "device.",
+     "start": 312.3,
+     "end": 312.73
+    }
+   ]
+  },
+  {
+   "text": "The catch: it works on one photo at a time, so it's not for a whole holiday album.",
+   "start": 313.66,
+   "end": 317.46,
+   "words": [
+    {
+     "w": "The",
+     "start": 313.66,
+     "end": 313.76
+    },
+    {
+     "w": "catch:",
+     "start": 313.76,
+     "end": 314.17
+    },
+    {
+     "w": "it",
+     "start": 314.43,
+     "end": 314.54
+    },
+    {
+     "w": "works",
+     "start": 314.54,
+     "end": 314.78
+    },
+    {
+     "w": "on",
+     "start": 314.78,
+     "end": 314.92
+    },
+    {
+     "w": "one",
+     "start": 314.92,
+     "end": 315.02
+    },
+    {
+     "w": "photo",
+     "start": 315.02,
+     "end": 315.26
+    },
+    {
+     "w": "at",
+     "start": 315.26,
+     "end": 315.34
+    },
+    {
+     "w": "a",
+     "start": 315.34,
+     "end": 315.42
+    },
+    {
+     "w": "time,",
+     "start": 315.42,
+     "end": 315.78
+    },
+    {
+     "w": "so",
+     "start": 315.78,
+     "end": 315.96
+    },
+    {
+     "w": "it's",
+     "start": 315.96,
+     "end": 316.12
+    },
+    {
+     "w": "not",
+     "start": 316.12,
+     "end": 316.28
+    },
+    {
+     "w": "for",
+     "start": 316.28,
+     "end": 316.42
+    },
+    {
+     "w": "a",
+     "start": 316.42,
+     "end": 316.48
+    },
+    {
+     "w": "whole",
+     "start": 316.48,
+     "end": 316.66
+    },
+    {
+     "w": "holiday",
+     "start": 316.66,
+     "end": 317.1
+    },
+    {
+     "w": "album.",
+     "start": 317.1,
+     "end": 317.46
+    }
+   ]
+  },
+  {
+   "text": "Number five: cutting a video.",
+   "start": 318.79,
+   "end": 320.35,
+   "words": [
+    {
+     "w": "Number",
+     "start": 318.79,
+     "end": 319.06
+    },
+    {
+     "w": "five:",
+     "start": 319.06,
+     "end": 319.4
+    },
+    {
+     "w": "cutting",
+     "start": 319.67,
+     "end": 319.94
+    },
+    {
+     "w": "a",
+     "start": 319.94,
+     "end": 320.0
+    },
+    {
+     "w": "video.",
+     "start": 320.0,
+     "end": 320.35
+    }
+   ]
+  },
+  {
+   "text": "Sometimes you only want the best bit of a long clip. Like the moment this dog starts to sing.",
+   "start": 321.5,
+   "end": 326.0,
+   "words": [
+    {
+     "w": "Sometimes",
+     "start": 321.5,
+     "end": 322.08
+    },
+    {
+     "w": "you",
+     "start": 322.08,
+     "end": 322.24
+    },
+    {
+     "w": "only",
+     "start": 322.24,
+     "end": 322.46
+    },
+    {
+     "w": "want",
+     "start": 322.46,
+     "end": 322.62
+    },
+    {
+     "w": "the",
+     "start": 322.62,
+     "end": 322.78
+    },
+    {
+     "w": "best",
+     "start": 322.78,
+     "end": 323.04
+    },
+    {
+     "w": "bit",
+     "start": 323.04,
+     "end": 323.16
+    },
+    {
+     "w": "of",
+     "start": 323.16,
+     "end": 323.26
+    },
+    {
+     "w": "a",
+     "start": 323.26,
+     "end": 323.32
+    },
+    {
+     "w": "long",
+     "start": 323.32,
+     "end": 323.54
+    },
+    {
+     "w": "clip.",
+     "start": 323.54,
+     "end": 323.75
+    },
+    {
+     "w": "Like",
+     "start": 324.36,
+     "end": 324.51
+    },
+    {
+     "w": "the",
+     "start": 324.51,
+     "end": 324.62
+    },
+    {
+     "w": "moment",
+     "start": 324.62,
+     "end": 324.86
+    },
+    {
+     "w": "this",
+     "start": 324.86,
+     "end": 325.04
+    },
+    {
+     "w": "dog",
+     "start": 325.04,
+     "end": 325.3
+    },
+    {
+     "w": "starts",
+     "start": 325.3,
+     "end": 325.6
+    },
+    {
+     "w": "to",
+     "start": 325.6,
+     "end": 325.72
+    },
+    {
+     "w": "sing.",
+     "start": 325.72,
+     "end": 326.0
+    }
+   ]
+  },
+  {
+   "text": "Go to online video cutter dot com, and choose your video.",
+   "start": 329.1,
+   "end": 331.74,
+   "words": [
+    {
+     "w": "Go",
+     "start": 329.1,
+     "end": 329.24
+    },
+    {
+     "w": "to",
+     "start": 329.24,
+     "end": 329.32
+    },
+    {
+     "w": "online",
+     "start": 329.32,
+     "end": 329.68
+    },
+    {
+     "w": "video",
+     "start": 329.68,
+     "end": 329.98
+    },
+    {
+     "w": "cutter",
+     "start": 329.98,
+     "end": 330.24
+    },
+    {
+     "w": "dot",
+     "start": 330.24,
+     "end": 330.45
+    },
+    {
+     "w": "com,",
+     "start": 330.45,
+     "end": 330.85
+    },
+    {
+     "w": "and",
+     "start": 330.85,
+     "end": 330.98
+    },
+    {
+     "w": "choose",
+     "start": 330.98,
+     "end": 331.2
+    },
+    {
+     "w": "your",
+     "start": 331.2,
+     "end": 331.34
+    },
+    {
+     "w": "video.",
+     "start": 331.34,
+     "end": 331.74
+    }
+   ]
+  },
+  {
+   "text": "It takes almost any video file, including the ones straight from your phone.",
+   "start": 332.68,
+   "end": 336.28,
+   "words": [
+    {
+     "w": "It",
+     "start": 332.68,
+     "end": 332.8
+    },
+    {
+     "w": "takes",
+     "start": 332.8,
+     "end": 333.06
+    },
+    {
+     "w": "almost",
+     "start": 333.06,
+     "end": 333.3
+    },
+    {
+     "w": "any",
+     "start": 333.42,
+     "end": 333.68
+    },
+    {
+     "w": "video",
+     "start": 333.68,
+     "end": 334.0
+    },
+    {
+     "w": "file,",
+     "start": 334.0,
+     "end": 334.32
+    },
+    {
+     "w": "including",
+     "start": 334.53,
+     "end": 334.98
+    },
+    {
+     "w": "the",
+     "start": 334.98,
+     "end": 335.14
+    },
+    {
+     "w": "ones",
+     "start": 335.14,
+     "end": 335.36
+    },
+    {
+     "w": "straight",
+     "start": 335.36,
+     "end": 335.64
+    },
+    {
+     "w": "from",
+     "start": 335.64,
+     "end": 335.78
+    },
+    {
+     "w": "your",
+     "start": 335.78,
+     "end": 335.92
+    },
+    {
+     "w": "phone.",
+     "start": 335.92,
+     "end": 336.28
+    }
+   ]
+  },
+  {
+   "text": "A timeline appears with two handles. Drag one to where it should start, and the other to where it should end.",
+   "start": 337.2,
+   "end": 342.54,
+   "words": [
+    {
+     "w": "A",
+     "start": 337.2,
+     "end": 337.32
+    },
+    {
+     "w": "timeline",
+     "start": 337.32,
+     "end": 337.76
+    },
+    {
+     "w": "appears",
+     "start": 337.76,
+     "end": 338.12
+    },
+    {
+     "w": "with",
+     "start": 338.12,
+     "end": 338.28
+    },
+    {
+     "w": "two",
+     "start": 338.28,
+     "end": 338.48
+    },
+    {
+     "w": "handles.",
+     "start": 338.48,
+     "end": 338.95
+    },
+    {
+     "w": "Drag",
+     "start": 339.44,
+     "end": 339.84
+    },
+    {
+     "w": "one",
+     "start": 339.84,
+     "end": 339.98
+    },
+    {
+     "w": "to",
+     "start": 339.98,
+     "end": 340.08
+    },
+    {
+     "w": "where",
+     "start": 340.08,
+     "end": 340.26
+    },
+    {
+     "w": "it",
+     "start": 340.26,
+     "end": 340.32
+    },
+    {
+     "w": "should",
+     "start": 340.32,
+     "end": 340.54
+    },
+    {
+     "w": "start,",
+     "start": 340.54,
+     "end": 340.96
+    },
+    {
+     "w": "and",
+     "start": 341.06,
+     "end": 341.18
+    },
+    {
+     "w": "the",
+     "start": 341.18,
+     "end": 341.36
+    },
+    {
+     "w": "other",
+     "start": 341.36,
+     "end": 341.6
+    },
+    {
+     "w": "to",
+     "start": 341.6,
+     "end": 341.72
+    },
+    {
+     "w": "where",
+     "start": 341.72,
+     "end": 341.92
+    },
+    {
+     "w": "it",
+     "start": 341.92,
+     "end": 342.0
+    },
+    {
+     "w": "should",
+     "start": 342.0,
+     "end": 342.28
+    },
+    {
+     "w": "end.",
+     "start": 342.28,
+     "end": 342.54
+    }
+   ]
+  },
+  {
+   "text": "Press save, then download your new, shorter clip. No signing in, just cut and save.",
+   "start": 346.22,
+   "end": 350.6,
+   "words": [
+    {
+     "w": "Press",
+     "start": 346.22,
+     "end": 346.48
+    },
+    {
+     "w": "save,",
+     "start": 346.48,
+     "end": 346.83
+    },
+    {
+     "w": "then",
+     "start": 346.94,
+     "end": 347.12
+    },
+    {
+     "w": "download",
+     "start": 347.12,
+     "end": 347.44
+    },
+    {
+     "w": "your",
+     "start": 347.44,
+     "end": 347.58
+    },
+    {
+     "w": "new,",
+     "start": 347.58,
+     "end": 347.88
+    },
+    {
+     "w": "shorter",
+     "start": 347.88,
+     "end": 348.16
+    },
+    {
+     "w": "clip.",
+     "start": 348.16,
+     "end": 348.37
+    },
+    {
+     "w": "No",
+     "start": 348.89,
+     "end": 349.06
+    },
+    {
+     "w": "signing",
+     "start": 349.06,
+     "end": 349.42
+    },
+    {
+     "w": "in,",
+     "start": 349.42,
+     "end": 349.73
+    },
+    {
+     "w": "just",
+     "start": 349.73,
+     "end": 350.04
+    },
+    {
+     "w": "cut",
+     "start": 350.04,
+     "end": 350.22
+    },
+    {
+     "w": "and",
+     "start": 350.22,
+     "end": 350.32
+    },
+    {
+     "w": "save.",
+     "start": 350.32,
+     "end": 350.6
+    }
+   ]
+  },
+  {
+   "text": "It can also crop the picture to fit a phone screen, or turn a sideways video the right way up.",
+   "start": 354.0,
+   "end": 357.88,
+   "words": [
+    {
+     "w": "It",
+     "start": 354.0,
+     "end": 354.1
+    },
+    {
+     "w": "can",
+     "start": 354.1,
+     "end": 354.26
+    },
+    {
+     "w": "also",
+     "start": 354.26,
+     "end": 354.52
+    },
+    {
+     "w": "crop",
+     "start": 354.52,
+     "end": 354.7
+    },
+    {
+     "w": "the",
+     "start": 354.7,
+     "end": 354.8
+    },
+    {
+     "w": "picture",
+     "start": 354.8,
+     "end": 355.12
+    },
+    {
+     "w": "to",
+     "start": 355.12,
+     "end": 355.22
+    },
+    {
+     "w": "fit",
+     "start": 355.22,
+     "end": 355.38
+    },
+    {
+     "w": "a",
+     "start": 355.38,
+     "end": 355.42
+    },
+    {
+     "w": "phone",
+     "start": 355.42,
+     "end": 355.64
+    },
+    {
+     "w": "screen,",
+     "start": 355.64,
+     "end": 355.96
+    },
+    {
+     "w": "or",
+     "start": 356.11,
+     "end": 356.4
+    },
+    {
+     "w": "turn",
+     "start": 356.4,
+     "end": 356.58
+    },
+    {
+     "w": "a",
+     "start": 356.58,
+     "end": 356.64
+    },
+    {
+     "w": "sideways",
+     "start": 356.64,
+     "end": 357.04
+    },
+    {
+     "w": "video",
+     "start": 357.04,
+     "end": 357.34
+    },
+    {
+     "w": "the",
+     "start": 357.34,
+     "end": 357.44
+    },
+    {
+     "w": "right",
+     "start": 357.44,
+     "end": 357.62
+    },
+    {
+     "w": "way",
+     "start": 357.62,
+     "end": 357.8
+    },
+    {
+     "w": "up.",
+     "start": 357.8,
+     "end": 357.88
+    }
+   ]
+  },
+  {
+   "text": "On our test clip, it put no logo or watermark on the video.",
+   "start": 359.62,
+   "end": 362.54,
+   "words": [
+    {
+     "w": "On",
+     "start": 359.62,
+     "end": 359.74
+    },
+    {
+     "w": "our",
+     "start": 359.74,
+     "end": 359.84
+    },
+    {
+     "w": "test",
+     "start": 359.84,
+     "end": 360.06
+    },
+    {
+     "w": "clip,",
+     "start": 360.06,
+     "end": 360.38
+    },
+    {
+     "w": "it",
+     "start": 360.38,
+     "end": 360.52
+    },
+    {
+     "w": "put",
+     "start": 360.52,
+     "end": 360.72
+    },
+    {
+     "w": "no",
+     "start": 360.72,
+     "end": 360.92
+    },
+    {
+     "w": "logo",
+     "start": 360.92,
+     "end": 361.3
+    },
+    {
+     "w": "or",
+     "start": 361.3,
+     "end": 361.54
+    },
+    {
+     "w": "watermark",
+     "start": 361.54,
+     "end": 362.0
+    },
+    {
+     "w": "on",
+     "start": 362.0,
+     "end": 362.08
+    },
+    {
+     "w": "the",
+     "start": 362.08,
+     "end": 362.16
+    },
+    {
+     "w": "video.",
+     "start": 362.16,
+     "end": 362.54
+    }
+   ]
+  },
+  {
+   "text": "The site says your files are deleted from its servers a few hours after you finish.",
+   "start": 364.24,
+   "end": 367.88,
+   "words": [
+    {
+     "w": "The",
+     "start": 364.24,
+     "end": 364.38
+    },
+    {
+     "w": "site",
+     "start": 364.38,
+     "end": 364.6
+    },
+    {
+     "w": "says",
+     "start": 364.6,
+     "end": 364.9
+    },
+    {
+     "w": "your",
+     "start": 364.9,
+     "end": 365.06
+    },
+    {
+     "w": "files",
+     "start": 365.06,
+     "end": 365.34
+    },
+    {
+     "w": "are",
+     "start": 365.34,
+     "end": 365.45
+    },
+    {
+     "w": "deleted",
+     "start": 365.45,
+     "end": 365.78
+    },
+    {
+     "w": "from",
+     "start": 365.78,
+     "end": 365.94
+    },
+    {
+     "w": "its",
+     "start": 365.94,
+     "end": 366.04
+    },
+    {
+     "w": "servers",
+     "start": 366.04,
+     "end": 366.44
+    },
+    {
+     "w": "a",
+     "start": 366.44,
+     "end": 366.53
+    },
+    {
+     "w": "few",
+     "start": 366.53,
+     "end": 366.76
+    },
+    {
+     "w": "hours",
+     "start": 366.76,
+     "end": 367.08
+    },
+    {
+     "w": "after",
+     "start": 367.08,
+     "end": 367.34
+    },
+    {
+     "w": "you",
+     "start": 367.34,
+     "end": 367.5
+    },
+    {
+     "w": "finish.",
+     "start": 367.5,
+     "end": 367.88
+    }
+   ]
+  },
+  {
+   "text": "The catch: the free version shows ads. To join several clips, use the same site's separate Merge Videos tool.",
+   "start": 368.8,
+   "end": 374.58,
+   "words": [
+    {
+     "w": "The",
+     "start": 368.8,
+     "end": 368.92
+    },
+    {
+     "w": "catch:",
+     "start": 368.92,
+     "end": 369.37
+    },
+    {
+     "w": "the",
+     "start": 369.52,
+     "end": 369.64
+    },
+    {
+     "w": "free",
+     "start": 369.64,
+     "end": 369.84
+    },
+    {
+     "w": "version",
+     "start": 369.84,
+     "end": 370.18
+    },
+    {
+     "w": "shows",
+     "start": 370.18,
+     "end": 370.44
+    },
+    {
+     "w": "ads.",
+     "start": 370.6,
+     "end": 370.91
+    },
+    {
+     "w": "To",
+     "start": 371.4,
+     "end": 371.54
+    },
+    {
+     "w": "join",
+     "start": 371.54,
+     "end": 371.78
+    },
+    {
+     "w": "several",
+     "start": 371.78,
+     "end": 372.08
+    },
+    {
+     "w": "clips,",
+     "start": 372.08,
+     "end": 372.39
+    },
+    {
+     "w": "use",
+     "start": 372.49,
+     "end": 372.72
+    },
+    {
+     "w": "the",
+     "start": 372.72,
+     "end": 372.82
+    },
+    {
+     "w": "same",
+     "start": 372.82,
+     "end": 373.08
+    },
+    {
+     "w": "site's",
+     "start": 373.08,
+     "end": 373.38
+    },
+    {
+     "w": "separate",
+     "start": 373.38,
+     "end": 373.7
+    },
+    {
+     "w": "Merge",
+     "start": 373.7,
+     "end": 373.92
+    },
+    {
+     "w": "Videos",
+     "start": 373.92,
+     "end": 374.26
+    },
+    {
+     "w": "tool.",
+     "start": 374.26,
+     "end": 374.58
+    }
+   ]
+  },
+  {
+   "text": "Number six: fixing a sound recording.",
+   "start": 375.89,
+   "end": 378.35,
+   "words": [
+    {
+     "w": "Number",
+     "start": 375.89,
+     "end": 376.24
+    },
+    {
+     "w": "six:",
+     "start": 376.24,
+     "end": 376.4
+    },
+    {
+     "w": "fixing",
+     "start": 376.88,
+     "end": 377.38
+    },
+    {
+     "w": "a",
+     "start": 377.38,
+     "end": 377.46
+    },
+    {
+     "w": "sound",
+     "start": 377.46,
+     "end": 377.8
+    },
+    {
+     "w": "recording.",
+     "start": 377.8,
+     "end": 378.35
+    }
+   ]
+  },
+  {
+   "text": "Maybe your voice memo has a long silence in the middle, or it's so quiet you can barely hear it.",
+   "start": 379.46,
+   "end": 383.64,
+   "words": [
+    {
+     "w": "Maybe",
+     "start": 379.46,
+     "end": 379.72
+    },
+    {
+     "w": "your",
+     "start": 379.72,
+     "end": 379.88
+    },
+    {
+     "w": "voice",
+     "start": 379.88,
+     "end": 380.14
+    },
+    {
+     "w": "memo",
+     "start": 380.14,
+     "end": 380.42
+    },
+    {
+     "w": "has",
+     "start": 380.42,
+     "end": 380.56
+    },
+    {
+     "w": "a",
+     "start": 380.56,
+     "end": 380.62
+    },
+    {
+     "w": "long",
+     "start": 380.62,
+     "end": 380.96
+    },
+    {
+     "w": "silence",
+     "start": 380.96,
+     "end": 381.36
+    },
+    {
+     "w": "in",
+     "start": 381.36,
+     "end": 381.42
+    },
+    {
+     "w": "the",
+     "start": 381.42,
+     "end": 381.52
+    },
+    {
+     "w": "middle,",
+     "start": 381.52,
+     "end": 381.84
+    },
+    {
+     "w": "or",
+     "start": 381.84,
+     "end": 381.98
+    },
+    {
+     "w": "it's",
+     "start": 381.98,
+     "end": 382.14
+    },
+    {
+     "w": "so",
+     "start": 382.14,
+     "end": 382.42
+    },
+    {
+     "w": "quiet",
+     "start": 382.42,
+     "end": 382.72
+    },
+    {
+     "w": "you",
+     "start": 382.72,
+     "end": 382.84
+    },
+    {
+     "w": "can",
+     "start": 382.84,
+     "end": 382.98
+    },
+    {
+     "w": "barely",
+     "start": 382.98,
+     "end": 383.32
+    },
+    {
+     "w": "hear",
+     "start": 383.32,
+     "end": 383.56
+    },
+    {
+     "w": "it.",
+     "start": 383.56,
+     "end": 383.64
+    }
+   ]
+  },
+  {
+   "text": "AudioMass is a free sound editor that works in your browser.",
+   "start": 384.64,
+   "end": 387.36,
+   "words": [
+    {
+     "w": "AudioMass",
+     "start": 384.64,
+     "end": 385.24,
+     "syl": [
+      [
+       384.64,
+       385.0
+      ],
+      [
+       385.0,
+       385.24
+      ]
+     ]
+    },
+    {
+     "w": "is",
+     "start": 385.24,
+     "end": 385.4
+    },
+    {
+     "w": "a",
+     "start": 385.4,
+     "end": 385.48
+    },
+    {
+     "w": "free",
+     "start": 385.48,
+     "end": 385.72
+    },
+    {
+     "w": "sound",
+     "start": 385.72,
+     "end": 386.02
+    },
+    {
+     "w": "editor",
+     "start": 386.02,
+     "end": 386.32
+    },
+    {
+     "w": "that",
+     "start": 386.32,
+     "end": 386.48
+    },
+    {
+     "w": "works",
+     "start": 386.48,
+     "end": 386.76
+    },
+    {
+     "w": "in",
+     "start": 386.76,
+     "end": 386.84
+    },
+    {
+     "w": "your",
+     "start": 386.84,
+     "end": 387.0
+    },
+    {
+     "w": "browser.",
+     "start": 387.0,
+     "end": 387.36
+    }
+   ]
+  },
+  {
+   "text": "It can record, too. Press the record button, or the R key, and start talking.",
+   "start": 388.36,
+   "end": 392.74,
+   "words": [
+    {
+     "w": "It",
+     "start": 388.36,
+     "end": 388.49
+    },
+    {
+     "w": "can",
+     "start": 388.49,
+     "end": 388.68
+    },
+    {
+     "w": "record,",
+     "start": 388.68,
+     "end": 389.03
+    },
+    {
+     "w": "too.",
+     "start": 389.03,
+     "end": 389.37
+    },
+    {
+     "w": "Press",
+     "start": 389.87,
+     "end": 390.03
+    },
+    {
+     "w": "the",
+     "start": 390.03,
+     "end": 390.16
+    },
+    {
+     "w": "record",
+     "start": 390.16,
+     "end": 390.46
+    },
+    {
+     "w": "button,",
+     "start": 390.46,
+     "end": 390.82
+    },
+    {
+     "w": "or",
+     "start": 390.94,
+     "end": 391.14
+    },
+    {
+     "w": "the",
+     "start": 391.14,
+     "end": 391.34
+    },
+    {
+     "w": "R",
+     "start": 391.34,
+     "end": 391.44
+    },
+    {
+     "w": "key,",
+     "start": 391.44,
+     "end": 391.74
+    },
+    {
+     "w": "and",
+     "start": 391.91,
+     "end": 392.02
+    },
+    {
+     "w": "start",
+     "start": 392.02,
+     "end": 392.26
+    },
+    {
+     "w": "talking.",
+     "start": 392.26,
+     "end": 392.74
+    }
+   ]
+  },
+  {
+   "text": "Click File, then Load from Computer, and you see your recording as a picture. Tall waves are loud. Flat lines are quiet.",
+   "start": 394.45,
+   "end": 400.84,
+   "words": [
+    {
+     "w": "Click",
+     "start": 394.45,
+     "end": 394.68
+    },
+    {
+     "w": "File,",
+     "start": 394.68,
+     "end": 395.01
+    },
+    {
+     "w": "then",
+     "start": 395.12,
+     "end": 395.34
+    },
+    {
+     "w": "Load",
+     "start": 395.34,
+     "end": 395.52
+    },
+    {
+     "w": "from",
+     "start": 395.52,
+     "end": 395.7
+    },
+    {
+     "w": "Computer,",
+     "start": 395.7,
+     "end": 396.14
+    },
+    {
+     "w": "and",
+     "start": 396.26,
+     "end": 396.38
+    },
+    {
+     "w": "you",
+     "start": 396.38,
+     "end": 396.52
+    },
+    {
+     "w": "see",
+     "start": 396.52,
+     "end": 396.64
+    },
+    {
+     "w": "your",
+     "start": 396.64,
+     "end": 396.78
+    },
+    {
+     "w": "recording",
+     "start": 396.78,
+     "end": 397.16
+    },
+    {
+     "w": "as",
+     "start": 397.16,
+     "end": 397.26
+    },
+    {
+     "w": "a",
+     "start": 397.26,
+     "end": 397.34
+    },
+    {
+     "w": "picture.",
+     "start": 397.34,
+     "end": 397.7
+    },
+    {
+     "w": "Tall",
+     "start": 398.19,
+     "end": 398.46
+    },
+    {
+     "w": "waves",
+     "start": 398.46,
+     "end": 398.82
+    },
+    {
+     "w": "are",
+     "start": 398.82,
+     "end": 398.98
+    },
+    {
+     "w": "loud.",
+     "start": 398.98,
+     "end": 399.3
+    },
+    {
+     "w": "Flat",
+     "start": 399.82,
+     "end": 400.01
+    },
+    {
+     "w": "lines",
+     "start": 400.01,
+     "end": 400.44
+    },
+    {
+     "w": "are",
+     "start": 400.44,
+     "end": 400.6
+    },
+    {
+     "w": "quiet.",
+     "start": 400.6,
+     "end": 400.84
+    }
+   ]
+  },
+  {
+   "text": "Drag across the silent part, press delete, and it's gone.",
+   "start": 402.66,
+   "end": 405.42,
+   "words": [
+    {
+     "w": "Drag",
+     "start": 402.66,
+     "end": 402.9
+    },
+    {
+     "w": "across",
+     "start": 402.9,
+     "end": 403.18
+    },
+    {
+     "w": "the",
+     "start": 403.18,
+     "end": 403.28
+    },
+    {
+     "w": "silent",
+     "start": 403.28,
+     "end": 403.6
+    },
+    {
+     "w": "part,",
+     "start": 403.6,
+     "end": 403.87
+    },
+    {
+     "w": "press",
+     "start": 404.08,
+     "end": 404.26
+    },
+    {
+     "w": "delete,",
+     "start": 404.26,
+     "end": 404.58
+    },
+    {
+     "w": "and",
+     "start": 404.8,
+     "end": 404.94
+    },
+    {
+     "w": "it's",
+     "start": 404.94,
+     "end": 405.09
+    },
+    {
+     "w": "gone.",
+     "start": 405.09,
+     "end": 405.42
+    }
+   ]
+  },
+  {
+   "text": "Then choose Normalize, and a quiet voice comes up to full volume.",
+   "start": 408.76,
+   "end": 412.11,
+   "words": [
+    {
+     "w": "Then",
+     "start": 408.76,
+     "end": 408.92
+    },
+    {
+     "w": "choose",
+     "start": 408.92,
+     "end": 409.18
+    },
+    {
+     "w": "Normalize,",
+     "start": 409.18,
+     "end": 409.78
+    },
+    {
+     "w": "and",
+     "start": 409.99,
+     "end": 410.1
+    },
+    {
+     "w": "a",
+     "start": 410.1,
+     "end": 410.18
+    },
+    {
+     "w": "quiet",
+     "start": 410.18,
+     "end": 410.46
+    },
+    {
+     "w": "voice",
+     "start": 410.46,
+     "end": 410.72
+    },
+    {
+     "w": "comes",
+     "start": 410.72,
+     "end": 410.98
+    },
+    {
+     "w": "up",
+     "start": 410.98,
+     "end": 411.1
+    },
+    {
+     "w": "to",
+     "start": 411.1,
+     "end": 411.32
+    },
+    {
+     "w": "full",
+     "start": 411.32,
+     "end": 411.62
+    },
+    {
+     "w": "volume.",
+     "start": 411.62,
+     "end": 412.11
+    }
+   ]
+  },
+  {
+   "text": "Listen to the difference.",
+   "start": 414.24,
+   "end": 415.23,
+   "words": [
+    {
+     "w": "Listen",
+     "start": 414.24,
+     "end": 414.54
+    },
+    {
+     "w": "to",
+     "start": 414.54,
+     "end": 414.62
+    },
+    {
+     "w": "the",
+     "start": 414.62,
+     "end": 414.72
+    },
+    {
+     "w": "difference.",
+     "start": 414.72,
+     "end": 415.23
+    }
+   ]
+  },
+  {
+   "text": "Press play at any time to listen, and press undo if you cut too much.",
+   "start": 420.8,
+   "end": 424.21,
+   "words": [
+    {
+     "w": "Press",
+     "start": 420.8,
+     "end": 421.08
+    },
+    {
+     "w": "play",
+     "start": 421.08,
+     "end": 421.32
+    },
+    {
+     "w": "at",
+     "start": 421.32,
+     "end": 421.41
+    },
+    {
+     "w": "any",
+     "start": 421.41,
+     "end": 421.62
+    },
+    {
+     "w": "time",
+     "start": 421.62,
+     "end": 421.8
+    },
+    {
+     "w": "to",
+     "start": 421.8,
+     "end": 421.92
+    },
+    {
+     "w": "listen,",
+     "start": 421.92,
+     "end": 422.3
+    },
+    {
+     "w": "and",
+     "start": 422.48,
+     "end": 422.82
+    },
+    {
+     "w": "press",
+     "start": 422.82,
+     "end": 423.14
+    },
+    {
+     "w": "undo",
+     "start": 423.14,
+     "end": 423.44
+    },
+    {
+     "w": "if",
+     "start": 423.44,
+     "end": 423.52
+    },
+    {
+     "w": "you",
+     "start": 423.52,
+     "end": 423.64
+    },
+    {
+     "w": "cut",
+     "start": 423.64,
+     "end": 423.78
+    },
+    {
+     "w": "too",
+     "start": 423.78,
+     "end": 423.92
+    },
+    {
+     "w": "much.",
+     "start": 423.92,
+     "end": 424.21
+    }
+   ]
+  },
+  {
+   "text": "There's even a noise reduction tool, for the hiss on voice recordings.",
+   "start": 425.84,
+   "end": 428.52,
+   "words": [
+    {
+     "w": "There's",
+     "start": 425.84,
+     "end": 426.1
+    },
+    {
+     "w": "even",
+     "start": 426.1,
+     "end": 426.3
+    },
+    {
+     "w": "a",
+     "start": 426.3,
+     "end": 426.38
+    },
+    {
+     "w": "noise",
+     "start": 426.38,
+     "end": 426.58
+    },
+    {
+     "w": "reduction",
+     "start": 426.58,
+     "end": 426.94
+    },
+    {
+     "w": "tool,",
+     "start": 426.94,
+     "end": 427.28
+    },
+    {
+     "w": "for",
+     "start": 427.28,
+     "end": 427.4
+    },
+    {
+     "w": "the",
+     "start": 427.4,
+     "end": 427.52
+    },
+    {
+     "w": "hiss",
+     "start": 427.52,
+     "end": 427.7
+    },
+    {
+     "w": "on",
+     "start": 427.7,
+     "end": 427.82
+    },
+    {
+     "w": "voice",
+     "start": 427.82,
+     "end": 428.02
+    },
+    {
+     "w": "recordings.",
+     "start": 428.02,
+     "end": 428.52
+    }
+   ]
+  },
+  {
+   "text": "When it sounds right, export it as an MP3, a kind of file almost any phone or computer can play.",
+   "start": 429.42,
+   "end": 434.85,
+   "words": [
+    {
+     "w": "When",
+     "start": 429.42,
+     "end": 429.56
+    },
+    {
+     "w": "it",
+     "start": 429.56,
+     "end": 429.66
+    },
+    {
+     "w": "sounds",
+     "start": 429.66,
+     "end": 429.92
+    },
+    {
+     "w": "right,",
+     "start": 429.92,
+     "end": 430.19
+    },
+    {
+     "w": "export",
+     "start": 430.37,
+     "end": 430.76
+    },
+    {
+     "w": "it",
+     "start": 430.76,
+     "end": 430.92
+    },
+    {
+     "w": "as",
+     "start": 430.92,
+     "end": 431.04
+    },
+    {
+     "w": "an",
+     "start": 431.04,
+     "end": 431.18
+    },
+    {
+     "w": "MP3,",
+     "start": 431.18,
+     "end": 431.95,
+     "syl": [
+      [
+       431.18,
+       431.32
+      ],
+      [
+       431.32,
+       431.58
+      ],
+      [
+       431.58,
+       431.95
+      ]
+     ]
+    },
+    {
+     "w": "a",
+     "start": 432.19,
+     "end": 432.28
+    },
+    {
+     "w": "kind",
+     "start": 432.28,
+     "end": 432.48
+    },
+    {
+     "w": "of",
+     "start": 432.48,
+     "end": 432.6
+    },
+    {
+     "w": "file",
+     "start": 432.6,
+     "end": 432.97
+    },
+    {
+     "w": "almost",
+     "start": 432.97,
+     "end": 433.24
+    },
+    {
+     "w": "any",
+     "start": 433.24,
+     "end": 433.54
+    },
+    {
+     "w": "phone",
+     "start": 433.54,
+     "end": 433.82
+    },
+    {
+     "w": "or",
+     "start": 433.82,
+     "end": 433.94
+    },
+    {
+     "w": "computer",
+     "start": 433.94,
+     "end": 434.32
+    },
+    {
+     "w": "can",
+     "start": 434.32,
+     "end": 434.5
+    },
+    {
+     "w": "play.",
+     "start": 434.5,
+     "end": 434.85
+    }
+   ]
+  },
+  {
+   "text": "The maker says it runs entirely in your browser, so your recording is handled on your own computer.",
+   "start": 436.56,
+   "end": 440.54,
+   "words": [
+    {
+     "w": "The",
+     "start": 436.56,
+     "end": 436.66
+    },
+    {
+     "w": "maker",
+     "start": 436.66,
+     "end": 436.92
+    },
+    {
+     "w": "says",
+     "start": 436.92,
+     "end": 437.1
+    },
+    {
+     "w": "it",
+     "start": 437.1,
+     "end": 437.18
+    },
+    {
+     "w": "runs",
+     "start": 437.18,
+     "end": 437.4
+    },
+    {
+     "w": "entirely",
+     "start": 437.4,
+     "end": 437.86
+    },
+    {
+     "w": "in",
+     "start": 437.86,
+     "end": 437.94
+    },
+    {
+     "w": "your",
+     "start": 437.94,
+     "end": 438.08
+    },
+    {
+     "w": "browser,",
+     "start": 438.08,
+     "end": 438.57
+    },
+    {
+     "w": "so",
+     "start": 438.57,
+     "end": 438.74
+    },
+    {
+     "w": "your",
+     "start": 438.74,
+     "end": 438.9
+    },
+    {
+     "w": "recording",
+     "start": 438.9,
+     "end": 439.28
+    },
+    {
+     "w": "is",
+     "start": 439.28,
+     "end": 439.38
+    },
+    {
+     "w": "handled",
+     "start": 439.38,
+     "end": 439.66
+    },
+    {
+     "w": "on",
+     "start": 439.66,
+     "end": 439.74
+    },
+    {
+     "w": "your",
+     "start": 439.74,
+     "end": 439.92
+    },
+    {
+     "w": "own",
+     "start": 439.92,
+     "end": 440.08
+    },
+    {
+     "w": "computer.",
+     "start": 440.08,
+     "end": 440.54
+    }
+   ]
+  },
+  {
+   "text": "The catch: the maker says it isn't very good on phones yet, so start on a computer.",
+   "start": 441.45,
+   "end": 445.44,
+   "words": [
+    {
+     "w": "The",
+     "start": 441.45,
+     "end": 441.58
+    },
+    {
+     "w": "catch:",
+     "start": 441.58,
+     "end": 441.95
+    },
+    {
+     "w": "the",
+     "start": 442.22,
+     "end": 442.32
+    },
+    {
+     "w": "maker",
+     "start": 442.32,
+     "end": 442.58
+    },
+    {
+     "w": "says",
+     "start": 442.58,
+     "end": 442.86
+    },
+    {
+     "w": "it",
+     "start": 442.86,
+     "end": 442.96
+    },
+    {
+     "w": "isn't",
+     "start": 442.96,
+     "end": 443.14
+    },
+    {
+     "w": "very",
+     "start": 443.14,
+     "end": 443.34
+    },
+    {
+     "w": "good",
+     "start": 443.34,
+     "end": 443.52
+    },
+    {
+     "w": "on",
+     "start": 443.52,
+     "end": 443.66
+    },
+    {
+     "w": "phones",
+     "start": 443.66,
+     "end": 443.92
+    },
+    {
+     "w": "yet,",
+     "start": 443.92,
+     "end": 444.14
+    },
+    {
+     "w": "so",
+     "start": 444.36,
+     "end": 444.54
+    },
+    {
+     "w": "start",
+     "start": 444.54,
+     "end": 444.82
+    },
+    {
+     "w": "on",
+     "start": 444.82,
+     "end": 444.9
+    },
+    {
+     "w": "a",
+     "start": 444.9,
+     "end": 444.98
+    },
+    {
+     "w": "computer.",
+     "start": 444.98,
+     "end": 445.44
+    }
+   ]
+  },
+  {
+   "text": "Number seven: PDFs.",
+   "start": 446.76,
+   "end": 448.51,
+   "words": [
+    {
+     "w": "Number",
+     "start": 446.76,
+     "end": 447.06
+    },
+    {
+     "w": "seven:",
+     "start": 447.06,
+     "end": 447.36
+    },
+    {
+     "w": "PDFs.",
+     "start": 447.54,
+     "end": 448.51,
+     "syl": [
+      [
+       447.54,
+       447.9
+      ],
+      [
+       447.9,
+       448.09
+      ],
+      [
+       448.28,
+       448.51
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Adobe's Acrobat for computers costs about fifteen dollars a month.",
+   "start": 449.62,
+   "end": 452.69,
+   "words": [
+    {
+     "w": "Adobe's",
+     "start": 449.62,
+     "end": 450.07
+    },
+    {
+     "w": "Acrobat",
+     "start": 450.07,
+     "end": 450.56
+    },
+    {
+     "w": "for",
+     "start": 450.56,
+     "end": 450.68
+    },
+    {
+     "w": "computers",
+     "start": 450.68,
+     "end": 451.16
+    },
+    {
+     "w": "costs",
+     "start": 451.16,
+     "end": 451.42
+    },
+    {
+     "w": "about",
+     "start": 451.42,
+     "end": 451.68
+    },
+    {
+     "w": "fifteen",
+     "start": 451.68,
+     "end": 452.04
+    },
+    {
+     "w": "dollars",
+     "start": 452.04,
+     "end": 452.42
+    },
+    {
+     "w": "a",
+     "start": 452.42,
+     "end": 452.5
+    },
+    {
+     "w": "month.",
+     "start": 452.5,
+     "end": 452.69
+    }
+   ]
+  },
+  {
+   "text": "PDF24 does the everyday jobs for free: join files, shrink them, sign them, and edit them.",
+   "start": 453.98,
+   "end": 459.06,
+   "words": [
+    {
+     "w": "PDF24",
+     "start": 453.98,
+     "end": 455.14,
+     "syl": [
+      [
+       453.98,
+       454.16
+      ],
+      [
+       454.16,
+       454.42
+      ],
+      [
+       454.42,
+       454.55
+      ],
+      [
+       454.55,
+       454.84
+      ],
+      [
+       454.84,
+       455.14
+      ]
+     ]
+    },
+    {
+     "w": "does",
+     "start": 455.14,
+     "end": 455.3
+    },
+    {
+     "w": "the",
+     "start": 455.3,
+     "end": 455.46
+    },
+    {
+     "w": "everyday",
+     "start": 455.46,
+     "end": 455.82
+    },
+    {
+     "w": "jobs",
+     "start": 455.82,
+     "end": 456.12
+    },
+    {
+     "w": "for",
+     "start": 456.12,
+     "end": 456.3
+    },
+    {
+     "w": "free:",
+     "start": 456.3,
+     "end": 456.58
+    },
+    {
+     "w": "join",
+     "start": 456.8,
+     "end": 457.04
+    },
+    {
+     "w": "files,",
+     "start": 457.04,
+     "end": 457.42
+    },
+    {
+     "w": "shrink",
+     "start": 457.42,
+     "end": 457.71
+    },
+    {
+     "w": "them,",
+     "start": 457.71,
+     "end": 458.0
+    },
+    {
+     "w": "sign",
+     "start": 458.0,
+     "end": 458.24
+    },
+    {
+     "w": "them,",
+     "start": 458.24,
+     "end": 458.48
+    },
+    {
+     "w": "and",
+     "start": 458.48,
+     "end": 458.64
+    },
+    {
+     "w": "edit",
+     "start": 458.64,
+     "end": 458.8
+    },
+    {
+     "w": "them.",
+     "start": 458.8,
+     "end": 459.06
+    }
+   ]
+  },
+  {
+   "text": "Say you have three pages that must go as one file. Open Merge PDF, drop all three in, and download a single PDF.",
+   "start": 460.39,
+   "end": 466.39,
+   "words": [
+    {
+     "w": "Say",
+     "start": 460.39,
+     "end": 460.6
+    },
+    {
+     "w": "you",
+     "start": 460.6,
+     "end": 460.74
+    },
+    {
+     "w": "have",
+     "start": 460.74,
+     "end": 460.9
+    },
+    {
+     "w": "three",
+     "start": 460.9,
+     "end": 461.14
+    },
+    {
+     "w": "pages",
+     "start": 461.14,
+     "end": 461.5
+    },
+    {
+     "w": "that",
+     "start": 461.5,
+     "end": 461.68
+    },
+    {
+     "w": "must",
+     "start": 461.68,
+     "end": 461.94
+    },
+    {
+     "w": "go",
+     "start": 461.94,
+     "end": 462.1
+    },
+    {
+     "w": "as",
+     "start": 462.1,
+     "end": 462.28
+    },
+    {
+     "w": "one",
+     "start": 462.28,
+     "end": 462.44
+    },
+    {
+     "w": "file.",
+     "start": 462.44,
+     "end": 462.78
+    },
+    {
+     "w": "Open",
+     "start": 463.27,
+     "end": 463.5
+    },
+    {
+     "w": "Merge",
+     "start": 463.5,
+     "end": 463.74
+    },
+    {
+     "w": "PDF,",
+     "start": 463.74,
+     "end": 464.14,
+     "syl": [
+      [
+       463.74,
+       463.84
+      ],
+      [
+       463.84,
+       464.08
+      ],
+      [
+       464.08,
+       464.14
+      ]
+     ]
+    },
+    {
+     "w": "drop",
+     "start": 464.34,
+     "end": 464.54
+    },
+    {
+     "w": "all",
+     "start": 464.54,
+     "end": 464.74
+    },
+    {
+     "w": "three",
+     "start": 464.74,
+     "end": 465.02
+    },
+    {
+     "w": "in,",
+     "start": 465.02,
+     "end": 465.26
+    },
+    {
+     "w": "and",
+     "start": 465.26,
+     "end": 465.38
+    },
+    {
+     "w": "download",
+     "start": 465.38,
+     "end": 465.68
+    },
+    {
+     "w": "a",
+     "start": 465.68,
+     "end": 465.74
+    },
+    {
+     "w": "single",
+     "start": 465.74,
+     "end": 466.0
+    },
+    {
+     "w": "PDF.",
+     "start": 466.0,
+     "end": 466.39,
+     "syl": [
+      [
+       466.0,
+       466.12
+      ],
+      [
+       466.12,
+       466.36
+      ],
+      [
+       466.36,
+       466.39
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A form needs your signature? Open Sign PDF, draw your name, place it on the line, and save.",
+   "start": 470.42,
+   "end": 475.78,
+   "words": [
+    {
+     "w": "A",
+     "start": 470.42,
+     "end": 470.54
+    },
+    {
+     "w": "form",
+     "start": 470.54,
+     "end": 470.84
+    },
+    {
+     "w": "needs",
+     "start": 470.84,
+     "end": 471.06
+    },
+    {
+     "w": "your",
+     "start": 471.06,
+     "end": 471.2
+    },
+    {
+     "w": "signature?",
+     "start": 471.2,
+     "end": 471.66
+    },
+    {
+     "w": "Open",
+     "start": 472.2,
+     "end": 472.48
+    },
+    {
+     "w": "Sign",
+     "start": 472.48,
+     "end": 472.72
+    },
+    {
+     "w": "PDF,",
+     "start": 472.72,
+     "end": 473.29,
+     "syl": [
+      [
+       472.72,
+       472.84
+      ],
+      [
+       472.84,
+       473.14
+      ],
+      [
+       473.14,
+       473.29
+      ]
+     ]
+    },
+    {
+     "w": "draw",
+     "start": 473.53,
+     "end": 473.76
+    },
+    {
+     "w": "your",
+     "start": 473.76,
+     "end": 473.9
+    },
+    {
+     "w": "name,",
+     "start": 473.9,
+     "end": 474.32
+    },
+    {
+     "w": "place",
+     "start": 474.32,
+     "end": 474.58
+    },
+    {
+     "w": "it",
+     "start": 474.58,
+     "end": 474.66
+    },
+    {
+     "w": "on",
+     "start": 474.66,
+     "end": 474.76
+    },
+    {
+     "w": "the",
+     "start": 474.76,
+     "end": 474.86
+    },
+    {
+     "w": "line,",
+     "start": 474.86,
+     "end": 475.22
+    },
+    {
+     "w": "and",
+     "start": 475.22,
+     "end": 475.38
+    },
+    {
+     "w": "save.",
+     "start": 475.38,
+     "end": 475.78
+    }
+   ]
+  },
+  {
+   "text": "A form says your file is too big? Compress PDF makes it smaller.",
+   "start": 479.71,
+   "end": 483.45,
+   "words": [
+    {
+     "w": "A",
+     "start": 479.71,
+     "end": 479.8
+    },
+    {
+     "w": "form",
+     "start": 479.8,
+     "end": 480.08
+    },
+    {
+     "w": "says",
+     "start": 480.08,
+     "end": 480.24
+    },
+    {
+     "w": "your",
+     "start": 480.24,
+     "end": 480.38
+    },
+    {
+     "w": "file",
+     "start": 480.38,
+     "end": 480.72
+    },
+    {
+     "w": "is",
+     "start": 480.72,
+     "end": 480.86
+    },
+    {
+     "w": "too",
+     "start": 480.86,
+     "end": 481.04
+    },
+    {
+     "w": "big?",
+     "start": 481.04,
+     "end": 481.22
+    },
+    {
+     "w": "Compress",
+     "start": 481.76,
+     "end": 482.16
+    },
+    {
+     "w": "PDF",
+     "start": 482.16,
+     "end": 482.7,
+     "syl": [
+      [
+       482.16,
+       482.3
+      ],
+      [
+       482.3,
+       482.58
+      ],
+      [
+       482.58,
+       482.7
+      ]
+     ]
+    },
+    {
+     "w": "makes",
+     "start": 482.7,
+     "end": 482.92
+    },
+    {
+     "w": "it",
+     "start": 482.92,
+     "end": 483.04
+    },
+    {
+     "w": "smaller.",
+     "start": 483.04,
+     "end": 483.45
+    }
+   ]
+  },
+  {
+   "text": "There are more tools too, like turning a PDF into a Word file, or putting a password on it.",
+   "start": 485.94,
+   "end": 489.92,
+   "words": [
+    {
+     "w": "There",
+     "start": 485.94,
+     "end": 486.06
+    },
+    {
+     "w": "are",
+     "start": 486.06,
+     "end": 486.16
+    },
+    {
+     "w": "more",
+     "start": 486.16,
+     "end": 486.3
+    },
+    {
+     "w": "tools",
+     "start": 486.3,
+     "end": 486.66
+    },
+    {
+     "w": "too,",
+     "start": 486.66,
+     "end": 487.08
+    },
+    {
+     "w": "like",
+     "start": 487.08,
+     "end": 487.24
+    },
+    {
+     "w": "turning",
+     "start": 487.24,
+     "end": 487.48
+    },
+    {
+     "w": "a",
+     "start": 487.48,
+     "end": 487.56
+    },
+    {
+     "w": "PDF",
+     "start": 487.56,
+     "end": 488.11,
+     "syl": [
+      [
+       487.56,
+       487.68
+      ],
+      [
+       487.68,
+       487.96
+      ],
+      [
+       487.96,
+       488.11
+      ]
+     ]
+    },
+    {
+     "w": "into",
+     "start": 488.11,
+     "end": 488.32
+    },
+    {
+     "w": "a",
+     "start": 488.32,
+     "end": 488.4
+    },
+    {
+     "w": "Word",
+     "start": 488.4,
+     "end": 488.6
+    },
+    {
+     "w": "file,",
+     "start": 488.6,
+     "end": 488.94
+    },
+    {
+     "w": "or",
+     "start": 489.06,
+     "end": 489.14
+    },
+    {
+     "w": "putting",
+     "start": 489.14,
+     "end": 489.32
+    },
+    {
+     "w": "a",
+     "start": 489.32,
+     "end": 489.38
+    },
+    {
+     "w": "password",
+     "start": 489.38,
+     "end": 489.74
+    },
+    {
+     "w": "on",
+     "start": 489.74,
+     "end": 489.86
+    },
+    {
+     "w": "it.",
+     "start": 489.86,
+     "end": 489.92
+    }
+   ]
+  },
+  {
+   "text": "And Split PDF pulls out just the pages you need.",
+   "start": 491.56,
+   "end": 493.68,
+   "words": [
+    {
+     "w": "And",
+     "start": 491.56,
+     "end": 491.68
+    },
+    {
+     "w": "Split",
+     "start": 491.68,
+     "end": 491.92
+    },
+    {
+     "w": "PDF",
+     "start": 491.92,
+     "end": 492.38,
+     "syl": [
+      [
+       491.92,
+       492.04
+      ],
+      [
+       492.04,
+       492.3
+      ],
+      [
+       492.3,
+       492.38
+      ]
+     ]
+    },
+    {
+     "w": "pulls",
+     "start": 492.38,
+     "end": 492.62
+    },
+    {
+     "w": "out",
+     "start": 492.62,
+     "end": 492.76
+    },
+    {
+     "w": "just",
+     "start": 492.76,
+     "end": 492.96
+    },
+    {
+     "w": "the",
+     "start": 492.96,
+     "end": 493.06
+    },
+    {
+     "w": "pages",
+     "start": 493.06,
+     "end": 493.36
+    },
+    {
+     "w": "you",
+     "start": 493.36,
+     "end": 493.48
+    },
+    {
+     "w": "need.",
+     "start": 493.48,
+     "end": 493.68
+    }
+   ]
+  },
+  {
+   "text": "Photographed a few pages with your phone? Images to PDF turns them into one file.",
+   "start": 494.7,
+   "end": 498.91,
+   "words": [
+    {
+     "w": "Photographed",
+     "start": 494.7,
+     "end": 495.16
+    },
+    {
+     "w": "a",
+     "start": 495.16,
+     "end": 495.24
+    },
+    {
+     "w": "few",
+     "start": 495.24,
+     "end": 495.39
+    },
+    {
+     "w": "pages",
+     "start": 495.39,
+     "end": 495.68
+    },
+    {
+     "w": "with",
+     "start": 495.68,
+     "end": 495.8
+    },
+    {
+     "w": "your",
+     "start": 495.8,
+     "end": 495.94
+    },
+    {
+     "w": "phone?",
+     "start": 495.94,
+     "end": 496.31
+    },
+    {
+     "w": "Images",
+     "start": 496.8,
+     "end": 497.16
+    },
+    {
+     "w": "to",
+     "start": 497.16,
+     "end": 497.28
+    },
+    {
+     "w": "PDF",
+     "start": 497.28,
+     "end": 497.8,
+     "syl": [
+      [
+       497.28,
+       497.4
+      ],
+      [
+       497.4,
+       497.68
+      ],
+      [
+       497.68,
+       497.8
+      ]
+     ]
+    },
+    {
+     "w": "turns",
+     "start": 497.8,
+     "end": 498.02
+    },
+    {
+     "w": "them",
+     "start": 498.02,
+     "end": 498.14
+    },
+    {
+     "w": "into",
+     "start": 498.14,
+     "end": 498.38
+    },
+    {
+     "w": "one",
+     "start": 498.38,
+     "end": 498.52
+    },
+    {
+     "w": "file.",
+     "start": 498.52,
+     "end": 498.91
+    }
+   ]
+  },
+  {
+   "text": "Need the words as text? PDF OCR reads the page, so you can copy them.",
+   "start": 500.23,
+   "end": 504.79,
+   "words": [
+    {
+     "w": "Need",
+     "start": 500.23,
+     "end": 500.46
+    },
+    {
+     "w": "the",
+     "start": 500.46,
+     "end": 500.58
+    },
+    {
+     "w": "words",
+     "start": 500.58,
+     "end": 500.92
+    },
+    {
+     "w": "as",
+     "start": 500.92,
+     "end": 501.05
+    },
+    {
+     "w": "text?",
+     "start": 501.05,
+     "end": 501.44
+    },
+    {
+     "w": "PDF",
+     "start": 502.02,
+     "end": 502.55,
+     "syl": [
+      [
+       502.02,
+       502.14
+      ],
+      [
+       502.14,
+       502.4
+      ],
+      [
+       502.4,
+       502.55
+      ]
+     ]
+    },
+    {
+     "w": "OCR",
+     "start": 502.55,
+     "end": 503.14,
+     "syl": [
+      [
+       502.55,
+       502.7
+      ],
+      [
+       502.7,
+       503.02
+      ],
+      [
+       503.02,
+       503.14
+      ]
+     ]
+    },
+    {
+     "w": "reads",
+     "start": 503.14,
+     "end": 503.37
+    },
+    {
+     "w": "the",
+     "start": 503.37,
+     "end": 503.48
+    },
+    {
+     "w": "page,",
+     "start": 503.48,
+     "end": 503.82
+    },
+    {
+     "w": "so",
+     "start": 503.94,
+     "end": 504.08
+    },
+    {
+     "w": "you",
+     "start": 504.08,
+     "end": 504.18
+    },
+    {
+     "w": "can",
+     "start": 504.18,
+     "end": 504.3
+    },
+    {
+     "w": "copy",
+     "start": 504.3,
+     "end": 504.54
+    },
+    {
+     "w": "them.",
+     "start": 504.54,
+     "end": 504.79
+    }
+   ]
+  },
+  {
+   "text": "The site says there are no limits, and the ads pay for it all.",
+   "start": 505.72,
+   "end": 508.29,
+   "words": [
+    {
+     "w": "The",
+     "start": 505.72,
+     "end": 505.84
+    },
+    {
+     "w": "site",
+     "start": 505.84,
+     "end": 506.05
+    },
+    {
+     "w": "says",
+     "start": 506.05,
+     "end": 506.32
+    },
+    {
+     "w": "there",
+     "start": 506.32,
+     "end": 506.5
+    },
+    {
+     "w": "are",
+     "start": 506.5,
+     "end": 506.62
+    },
+    {
+     "w": "no",
+     "start": 506.62,
+     "end": 506.76
+    },
+    {
+     "w": "limits,",
+     "start": 506.76,
+     "end": 507.13
+    },
+    {
+     "w": "and",
+     "start": 507.13,
+     "end": 507.24
+    },
+    {
+     "w": "the",
+     "start": 507.24,
+     "end": 507.4
+    },
+    {
+     "w": "ads",
+     "start": 507.4,
+     "end": 507.64
+    },
+    {
+     "w": "pay",
+     "start": 507.64,
+     "end": 507.78
+    },
+    {
+     "w": "for",
+     "start": 507.78,
+     "end": 507.96
+    },
+    {
+     "w": "it",
+     "start": 507.96,
+     "end": 508.08
+    },
+    {
+     "w": "all.",
+     "start": 508.08,
+     "end": 508.29
+    }
+   ]
+  },
+  {
+   "text": "The catch: unlike Photopea, your files are sent to PDF24's servers in Europe. They say they delete them within an hour.",
+   "start": 509.2,
+   "end": 515.57,
+   "words": [
+    {
+     "w": "The",
+     "start": 509.2,
+     "end": 509.32
+    },
+    {
+     "w": "catch:",
+     "start": 509.32,
+     "end": 509.72
+    },
+    {
+     "w": "unlike",
+     "start": 509.84,
+     "end": 510.14
+    },
+    {
+     "w": "Photopea,",
+     "start": 510.14,
+     "end": 510.82,
+     "syl": [
+      [
+       510.14,
+       510.46
+      ],
+      [
+       510.46,
+       510.82
+      ]
+     ]
+    },
+    {
+     "w": "your",
+     "start": 510.82,
+     "end": 510.96
+    },
+    {
+     "w": "files",
+     "start": 510.96,
+     "end": 511.26
+    },
+    {
+     "w": "are",
+     "start": 511.26,
+     "end": 511.38
+    },
+    {
+     "w": "sent",
+     "start": 511.38,
+     "end": 511.64
+    },
+    {
+     "w": "to",
+     "start": 511.64,
+     "end": 511.78
+    },
+    {
+     "w": "PDF24's",
+     "start": 511.78,
+     "end": 512.74,
+     "syl": [
+      [
+       511.78,
+       511.9
+      ],
+      [
+       511.9,
+       512.1
+      ],
+      [
+       512.1,
+       512.18
+      ],
+      [
+       512.18,
+       512.46
+      ],
+      [
+       512.46,
+       512.74
+      ]
+     ]
+    },
+    {
+     "w": "servers",
+     "start": 512.74,
+     "end": 513.14
+    },
+    {
+     "w": "in",
+     "start": 513.14,
+     "end": 513.28
+    },
+    {
+     "w": "Europe.",
+     "start": 513.28,
+     "end": 513.5
+    },
+    {
+     "w": "They",
+     "start": 514.04,
+     "end": 514.2
+    },
+    {
+     "w": "say",
+     "start": 514.2,
+     "end": 514.36
+    },
+    {
+     "w": "they",
+     "start": 514.36,
+     "end": 514.52
+    },
+    {
+     "w": "delete",
+     "start": 514.52,
+     "end": 514.78
+    },
+    {
+     "w": "them",
+     "start": 514.78,
+     "end": 514.9
+    },
+    {
+     "w": "within",
+     "start": 514.9,
+     "end": 515.12
+    },
+    {
+     "w": "an",
+     "start": 515.12,
+     "end": 515.24
+    },
+    {
+     "w": "hour.",
+     "start": 515.24,
+     "end": 515.57
+    }
+   ]
+  },
+  {
+   "text": "For very private papers, use their free Windows app instead, which keeps the files on your own computer.",
+   "start": 516.86,
+   "end": 521.5,
+   "words": [
+    {
+     "w": "For",
+     "start": 516.86,
+     "end": 517.06
+    },
+    {
+     "w": "very",
+     "start": 517.06,
+     "end": 517.32
+    },
+    {
+     "w": "private",
+     "start": 517.32,
+     "end": 517.58
+    },
+    {
+     "w": "papers,",
+     "start": 517.58,
+     "end": 517.98
+    },
+    {
+     "w": "use",
+     "start": 518.09,
+     "end": 518.26
+    },
+    {
+     "w": "their",
+     "start": 518.26,
+     "end": 518.42
+    },
+    {
+     "w": "free",
+     "start": 518.42,
+     "end": 518.66
+    },
+    {
+     "w": "Windows",
+     "start": 518.66,
+     "end": 518.96
+    },
+    {
+     "w": "app",
+     "start": 518.96,
+     "end": 519.09
+    },
+    {
+     "w": "instead,",
+     "start": 519.09,
+     "end": 519.5
+    },
+    {
+     "w": "which",
+     "start": 519.74,
+     "end": 519.91
+    },
+    {
+     "w": "keeps",
+     "start": 519.91,
+     "end": 520.12
+    },
+    {
+     "w": "the",
+     "start": 520.12,
+     "end": 520.23
+    },
+    {
+     "w": "files",
+     "start": 520.23,
+     "end": 520.6
+    },
+    {
+     "w": "on",
+     "start": 520.6,
+     "end": 520.68
+    },
+    {
+     "w": "your",
+     "start": 520.68,
+     "end": 520.86
+    },
+    {
+     "w": "own",
+     "start": 520.86,
+     "end": 521.02
+    },
+    {
+     "w": "computer.",
+     "start": 521.02,
+     "end": 521.5
+    }
+   ]
+  },
+  {
+   "text": "Photo editing, résumés, big files, photo shrinking, video cuts, sound, or PDFs: a free website can do the basics.",
+   "start": 522.79,
+   "end": 529.06,
+   "words": [
+    {
+     "w": "Photo",
+     "start": 522.79,
+     "end": 523.08
+    },
+    {
+     "w": "editing,",
+     "start": 523.08,
+     "end": 523.61
+    },
+    {
+     "w": "résumés,",
+     "start": 523.61,
+     "end": 524.18
+    },
+    {
+     "w": "big",
+     "start": 524.28,
+     "end": 524.44
+    },
+    {
+     "w": "files,",
+     "start": 524.44,
+     "end": 524.94
+    },
+    {
+     "w": "photo",
+     "start": 524.94,
+     "end": 525.2
+    },
+    {
+     "w": "shrinking,",
+     "start": 525.2,
+     "end": 525.7
+    },
+    {
+     "w": "video",
+     "start": 525.7,
+     "end": 526.02
+    },
+    {
+     "w": "cuts,",
+     "start": 526.02,
+     "end": 526.4
+    },
+    {
+     "w": "sound,",
+     "start": 526.4,
+     "end": 526.85
+    },
+    {
+     "w": "or",
+     "start": 526.85,
+     "end": 526.98
+    },
+    {
+     "w": "PDFs:",
+     "start": 526.98,
+     "end": 527.56
+    },
+    {
+     "w": "a",
+     "start": 527.56,
+     "end": 527.64
+    },
+    {
+     "w": "free",
+     "start": 527.64,
+     "end": 527.82
+    },
+    {
+     "w": "website",
+     "start": 527.82,
+     "end": 528.2
+    },
+    {
+     "w": "can",
+     "start": 528.2,
+     "end": 528.34
+    },
+    {
+     "w": "do",
+     "start": 528.34,
+     "end": 528.44
+    },
+    {
+     "w": "the",
+     "start": 528.44,
+     "end": 528.52
+    },
+    {
+     "w": "basics.",
+     "start": 528.52,
+     "end": 529.06
+    }
+   ]
+  },
+  {
+   "text": "For the odd job, try one of these first.",
+   "start": 530.77,
+   "end": 532.89,
+   "words": [
+    {
+     "w": "For",
+     "start": 530.77,
+     "end": 531.04
+    },
+    {
+     "w": "the",
+     "start": 531.04,
+     "end": 531.32
+    },
+    {
+     "w": "odd",
+     "start": 531.32,
+     "end": 531.48
+    },
+    {
+     "w": "job,",
+     "start": 531.48,
+     "end": 531.79
+    },
+    {
+     "w": "try",
+     "start": 531.89,
+     "end": 532.14
+    },
+    {
+     "w": "one",
+     "start": 532.14,
+     "end": 532.26
+    },
+    {
+     "w": "of",
+     "start": 532.26,
+     "end": 532.34
+    },
+    {
+     "w": "these",
+     "start": 532.34,
+     "end": 532.58
+    },
+    {
+     "w": "first.",
+     "start": 532.58,
+     "end": 532.89
+    }
+   ]
+  },
+  {
+   "text": "All seven links are in the description, so you don't land on a copycat site. Tell us in the comments which paid app you'd love to drop next.",
+   "start": 534.1,
+   "end": 540.45,
+   "words": [
+    {
+     "w": "All",
+     "start": 534.1,
+     "end": 534.32
+    },
+    {
+     "w": "seven",
+     "start": 534.32,
+     "end": 534.58
+    },
+    {
+     "w": "links",
+     "start": 534.58,
+     "end": 534.8
+    },
+    {
+     "w": "are",
+     "start": 534.8,
+     "end": 534.92
+    },
+    {
+     "w": "in",
+     "start": 534.92,
+     "end": 534.98
+    },
+    {
+     "w": "the",
+     "start": 534.98,
+     "end": 535.06
+    },
+    {
+     "w": "description,",
+     "start": 535.06,
+     "end": 535.53
+    },
+    {
+     "w": "so",
+     "start": 535.65,
+     "end": 535.9
+    },
+    {
+     "w": "you",
+     "start": 535.9,
+     "end": 536.04
+    },
+    {
+     "w": "don't",
+     "start": 536.04,
+     "end": 536.21
+    },
+    {
+     "w": "land",
+     "start": 536.21,
+     "end": 536.6
+    },
+    {
+     "w": "on",
+     "start": 536.6,
+     "end": 536.68
+    },
+    {
+     "w": "a",
+     "start": 536.68,
+     "end": 536.74
+    },
+    {
+     "w": "copycat",
+     "start": 536.74,
+     "end": 537.15
+    },
+    {
+     "w": "site.",
+     "start": 537.15,
+     "end": 537.38
+    },
+    {
+     "w": "Tell",
+     "start": 538.1,
+     "end": 538.28
+    },
+    {
+     "w": "us",
+     "start": 538.28,
+     "end": 538.38
+    },
+    {
+     "w": "in",
+     "start": 538.38,
+     "end": 538.46
+    },
+    {
+     "w": "the",
+     "start": 538.46,
+     "end": 538.56
+    },
+    {
+     "w": "comments",
+     "start": 538.56,
+     "end": 538.86
+    },
+    {
+     "w": "which",
+     "start": 538.86,
+     "end": 539.05
+    },
+    {
+     "w": "paid",
+     "start": 539.05,
+     "end": 539.32
+    },
+    {
+     "w": "app",
+     "start": 539.32,
+     "end": 539.46
+    },
+    {
+     "w": "you'd",
+     "start": 539.46,
+     "end": 539.68
+    },
+    {
+     "w": "love",
+     "start": 539.68,
+     "end": 539.88
+    },
+    {
+     "w": "to",
+     "start": 539.88,
+     "end": 539.96
+    },
+    {
+     "w": "drop",
+     "start": 539.96,
+     "end": 540.18
+    },
+    {
+     "w": "next.",
+     "start": 540.18,
+     "end": 540.45
+    }
+   ]
+  },
+  {
+   "text": "And subscribe for more free tools like these.",
+   "start": 541.46,
+   "end": 543.48,
+   "words": [
+    {
+     "w": "And",
+     "start": 541.46,
+     "end": 541.6
+    },
+    {
+     "w": "subscribe",
+     "start": 541.6,
+     "end": 542.04
+    },
+    {
+     "w": "for",
+     "start": 542.04,
+     "end": 542.22
+    },
+    {
+     "w": "more",
+     "start": 542.22,
+     "end": 542.4
+    },
+    {
+     "w": "free",
+     "start": 542.4,
+     "end": 542.62
+    },
+    {
+     "w": "tools",
+     "start": 542.62,
+     "end": 542.92
+    },
+    {
+     "w": "like",
+     "start": 542.92,
+     "end": 543.1
+    },
+    {
+     "w": "these.",
+     "start": 543.1,
+     "end": 543.48
+    }
+   ]
+  }
+ ]
+}

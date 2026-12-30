@@ -1,0 +1,3 @@
+Would yours pass?
+
+Check at haveibeenpwned.com/Passwords (type the address yourself). A red result means: change it everywhere you used it, with a different password for every site. Turn on 2-step verification too; a password manager makes different passwords easy. Google Password Manager can also warn you about saved passwords that were in a breach. Never post a password in the comments.

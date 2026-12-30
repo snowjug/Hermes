@@ -151,3 +151,12 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Caption rows: lay out word positions from the whole line; re-centring per revealed word slides the row and motion blur smears it.
 - A sparse-profile signature sound needs a transition or accent role; a micro one (paper_fold) is demoted 10 dB and inaudible: check the stems.
 - Plan one hero moment (an object that travels across the screens) and depth (soft shadows, parallax) in the first plate; flat card stacks fail ambition and depth.
+- master_vo.py re-masters only when audio/voiceover.wav changes: after trimming voiceover.raw.wav, copy it over voiceover.wav, then run audio_vo.py, or the old take ships silently.
+- A looping Short should be a whole number of bars (124 bpm: 16 bars = 30.97 s); otherwise the seam can double a kick and leave over 1 s without voice.
+- Anchor a red reveal and its buzz to the END of the spoken instruction ('tap Check'), and never put a success bell on a line that says green is not proof.
+- sfx_mix.py trims ALL effects to keep the voice-over-SFX 10th percentile: after raising one hit, read 'effects trimmed by' (a louder hook buzz took 0.8 dB off every other hit).
+- Password-leak check: the box is at haveibeenpwned.com/Passwords (the home page box is the EMAIL search); re-check a count with api.pwnedpasswords.com/range/<first 5 of SHA-1>.
+- Long videos: Chatterbox 0.65/0.4 speaks ~3.9 words/s; 1468 words reached 546 s only with 0.8 s line gaps, 0.38 s sentence gaps and demo pauses (r20261229-2150-1).
+- A 9 minute bed gets make_music.py OOM-killed (~14 MB RAM per second): use Motion_as_kit/longform/make_bed.py (parts spliced on bar lines, intro and end card lifted).
+- Before rendering a long video, view longform/compose.py --every-shot (one still per shot): it found 9 cut-off names and buttons that two critic rounds had missed.
+- Before the long final gate, run qa_audio.py on out/mix.wav with --no-whisper (30 s): a quiet bed intro/outro fails voice>music and end card only there.

@@ -1,0 +1,21 @@
+{
+  "title": "Was Your Password Leaked? Check Free, No Sign-Up",
+  "notes": "Short-only, stands alone, loops (L8 'would yours pass?' runs back into L0). Facts: daily/runs/r20261230-0000-1/FACTS.md (checked 30 Dec 2026 IST). L0 F2; L1 F1; L2 F4; L3 F7; L4 F5; L5 F3; L6 F6; L7 F7 F8; L8 question. Screens are real screenshots of haveibeenpwned.com (credited). P@ssw0rd is a well-known example, never anyone's own password. Not affiliated with Have I Been Pwned.",
+  "lines": [
+    {"text": "This password leaked six million times.", "say": ["This password leaked six million times."], "closes": [], "opens": ["yours", "weak"], "pause_after": 0.3},
+    {"text": "Yet it has a capital, a symbol and a number.", "say": ["Yet it has a capital, a symbol and a number."], "closes": ["weak"], "opens": ["risk"], "pause_after": 0.42},
+    {"text": "Attackers can try leaked passwords on your other accounts.", "say": ["Attackers can try leaked passwords on your other accounts."], "closes": ["risk"], "opens": ["check"]},
+    {"text": "To check yours, open this page, type it and tap Check.", "say": ["To check yours, open this page, type it and tap check."], "closes": ["check"], "opens": ["safe"], "pause_after": 0.55},
+    {"text": "The site says your password never leaves your device. Only a tiny scrambled piece is sent.", "say": ["The site says your password never leaves your device.", "Only a tiny scrambled piece is sent."], "closes": ["safe"], "opens": ["red"]},
+    {"text": "Red? Change it everywhere. Use a different password for every site.", "say": ["Red?", "Change it everywhere.", "Use a different password for every site."], "closes": ["red"], "opens": ["green"]},
+    {"text": "Green doesn't prove it's strong. It just isn't on their list.", "say": ["Green doesn't prove it's strong.", "It just isn't on their list."], "closes": ["green"], "opens": ["name"]},
+    {"text": "It's called Have I Been Pwned, and it's free. It checks your email too.", "say": ["It's called Have I Been Poned, and it's free.", "It checks your email too."], "closes": ["name", "yours"], "opens": []},
+    {"text": "So, would yours pass?", "say": ["So, would yours pass?"], "closes": [], "opens": ["cta"]}
+  ],
+  "spoken": {
+    "Pwned,": ["PONED"],
+    "Pwned.": ["PONED"],
+    "Pwned": ["PONED"]
+  },
+  "fix": {"poned": "pwned", "pawned": "pwned", "poned.": "pwned"}
+}

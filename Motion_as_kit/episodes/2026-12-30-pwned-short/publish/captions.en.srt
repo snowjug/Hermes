@@ -1,0 +1,71 @@
+1
+00:00:00,300 --> 00:00:02,770
+This password leaked six million times.
+
+2
+00:00:03,080 --> 00:00:04,280
+Yet it has a capital,
+
+3
+00:00:04,300 --> 00:00:05,690
+a symbol and a number.
+
+4
+00:00:05,980 --> 00:00:07,580
+Attackers can try leaked passwords on your
+
+5
+00:00:07,600 --> 00:00:08,490
+other accounts.
+
+6
+00:00:08,620 --> 00:00:10,100
+To check yours, open this page,
+
+7
+00:00:10,120 --> 00:00:11,630
+type it and tap Check.
+
+8
+00:00:12,140 --> 00:00:13,980
+The site says your password never leaves
+
+9
+00:00:14,000 --> 00:00:16,200
+your device. Only a tiny scrambled piece
+
+10
+00:00:16,220 --> 00:00:16,750
+is sent.
+
+11
+00:00:17,020 --> 00:00:18,920
+Red? Change it everywhere.
+
+12
+00:00:19,100 --> 00:00:21,310
+Use a different password for every site.
+
+13
+00:00:21,620 --> 00:00:23,180
+Green doesn't prove it's strong.
+
+14
+00:00:23,210 --> 00:00:24,870
+It just isn't on their list.
+
+15
+00:00:25,110 --> 00:00:26,870
+It's called Have I Been Pwned,
+
+16
+00:00:26,890 --> 00:00:27,770
+and it's free.
+
+17
+00:00:27,820 --> 00:00:29,180
+It checks your email too.
+
+18
+00:00:29,340 --> 00:00:30,840
+So, would yours pass?

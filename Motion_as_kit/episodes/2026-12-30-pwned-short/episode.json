@@ -1,0 +1,39 @@
+{
+  "fmt": "short",
+  "theme": "lockbox",
+  "title": "Was Your Password Leaked? Check Free, No Sign-Up",
+  "standalone": true,
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.28,
+    "sentence_gap": 0.18,
+    "tail": 0.38,
+    "snap": false,
+    "master": {"ceiling_dbtp": -5.0}
+  },
+  "music": {
+    "mood": "corporate-tech",
+    "bpm": 124,
+    "key": "E major",
+    "seed": 30121,
+    "downbeat_offset": 0.12,
+    "tail": 0.4,
+    "duration": 38,
+    "form": [
+      {"name": "drop", "bars": 3, "intensity": 0.8},
+      {"name": "build", "bars": 3, "intensity": [0.55, 0.85]},
+      {"name": "drop2", "bars": 5, "intensity": 0.95},
+      {"name": "break", "bars": 2, "intensity": 0.45, "elements": {"arp": false}},
+      {"name": "drop", "bars": "rest", "intensity": 0.9}
+    ],
+    "file": "music_loop.wav",
+    "db": -13,
+    "fade_in": 0.0,
+    "fade_out": 0.0,
+    "voice_dip": 3,
+    "carve": 4
+  }
+}

@@ -421,6 +421,10 @@ and raises a flag.
 only. It refuses to push if it finds a key, an e-mail address, a public IP address, a media or model file, a private
 file name or a file over 1.5 MB, and it drops private lines from the notes.
 
+The address rule does not know a placeholder from a real address: one `example.com` string, typed into a demo form by
+an episode's capture script, stopped every publish until the script was changed. Tell builders up front: no
+address-shaped text in committed scripts, and no large generated data (audio envelopes) in git.
+
 It follows one branch of the factory's repository and remembers the last commit it took. **Never amend or rebase a
 commit the publisher has already taken.** An agent did (to reword a note), and every later run said "code not synced"
 while the notes kept publishing, so it was easy to miss. The repair kept history: a merge with `-s ours` that records
@@ -522,6 +526,11 @@ the old commit as a parent without changing any file. Read the publisher's resul
   a time. After a kill, check that the job was run again (the killer logs the process id; the owner's session log or
   status file shows what it was). A lock has no priority: a lab queued several jobs ahead of a factory's voice step.
   Where slots are days away that is harmless; otherwise have lab jobs yield.
+- **Not only voice models run out of memory.** On 30 December the music bed of a 9-minute video (about 14 MB of memory
+  per second, so about 7.7 GB) was killed twice while another agent's voice model was loaded. The first kill went
+  unnoticed for a minute because the command was piped into `tail`, which hid the exit code. The builder now renders
+  long beds in 200 s parts spliced on bar lines (`longform/make_bed.py`; 3.4 GB at the peak). Render long audio in
+  pieces, and check the exit code of the step itself (`set -o pipefail`).
 - **The feed can stop offering a good Short.** One folk tale got 26 views with 81 % stayed to watch, shown about 21
   times in the feed, where its neighbours got 1,300-1,700. Studio showed no restriction or warning, and the cause is
   unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case.
@@ -559,4 +568,4 @@ the old commit as a parent without changing any file. Read the publisher's resul
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next. Finished videos, takes of anything not yet public and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next, and downloaded model weights of a finished side project when a script fetches them again (2.5 GB here). Finished videos, takes of anything not yet public and models in use stay |

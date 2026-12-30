@@ -1,0 +1,506 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "Watch these surfers disappear.",
+   "start": 0.15,
+   "end": 1.83,
+   "words": [
+    {
+     "w": "Watch",
+     "start": 0.15,
+     "end": 0.5
+    },
+    {
+     "w": "these",
+     "start": 0.5,
+     "end": 0.74
+    },
+    {
+     "w": "surfers",
+     "start": 0.74,
+     "end": 1.2
+    },
+    {
+     "w": "disappear.",
+     "start": 1.2,
+     "end": 1.83
+    }
+   ]
+  },
+  {
+   "text": "Paint over a person, and they're gone.",
+   "start": 2.23,
+   "end": 3.82,
+   "words": [
+    {
+     "w": "Paint",
+     "start": 2.23,
+     "end": 2.46
+    },
+    {
+     "w": "over",
+     "start": 2.46,
+     "end": 2.64
+    },
+    {
+     "w": "a",
+     "start": 2.64,
+     "end": 2.72
+    },
+    {
+     "w": "person,",
+     "start": 2.72,
+     "end": 3.21
+    },
+    {
+     "w": "and",
+     "start": 3.21,
+     "end": 3.34
+    },
+    {
+     "w": "they're",
+     "start": 3.34,
+     "end": 3.54
+    },
+    {
+     "w": "gone.",
+     "start": 3.54,
+     "end": 3.82
+    }
+   ]
+  },
+  {
+   "text": "Pick the healing brush, make it a bit bigger than them, paint, and let go.",
+   "start": 4.22,
+   "end": 7.23,
+   "words": [
+    {
+     "w": "Pick",
+     "start": 4.22,
+     "end": 4.37
+    },
+    {
+     "w": "the",
+     "start": 4.37,
+     "end": 4.48
+    },
+    {
+     "w": "healing",
+     "start": 4.48,
+     "end": 4.74
+    },
+    {
+     "w": "brush,",
+     "start": 4.74,
+     "end": 5.13
+    },
+    {
+     "w": "make",
+     "start": 5.23,
+     "end": 5.4
+    },
+    {
+     "w": "it",
+     "start": 5.4,
+     "end": 5.46
+    },
+    {
+     "w": "a",
+     "start": 5.46,
+     "end": 5.5
+    },
+    {
+     "w": "bit",
+     "start": 5.5,
+     "end": 5.64
+    },
+    {
+     "w": "bigger",
+     "start": 5.64,
+     "end": 5.86
+    },
+    {
+     "w": "than",
+     "start": 5.86,
+     "end": 6.0
+    },
+    {
+     "w": "them,",
+     "start": 6.0,
+     "end": 6.3
+    },
+    {
+     "w": "paint,",
+     "start": 6.3,
+     "end": 6.73
+    },
+    {
+     "w": "and",
+     "start": 6.73,
+     "end": 6.86
+    },
+    {
+     "w": "let",
+     "start": 6.86,
+     "end": 7.02
+    },
+    {
+     "w": "go.",
+     "start": 7.02,
+     "end": 7.23
+    }
+   ]
+  },
+  {
+   "text": "One swipe at a time, the water clears. Miss a bit? Just paint it again.",
+   "start": 7.71,
+   "end": 11.8,
+   "words": [
+    {
+     "w": "One",
+     "start": 7.71,
+     "end": 7.92
+    },
+    {
+     "w": "swipe",
+     "start": 7.92,
+     "end": 8.14
+    },
+    {
+     "w": "at",
+     "start": 8.14,
+     "end": 8.24
+    },
+    {
+     "w": "a",
+     "start": 8.24,
+     "end": 8.32
+    },
+    {
+     "w": "time,",
+     "start": 8.32,
+     "end": 8.67
+    },
+    {
+     "w": "the",
+     "start": 8.77,
+     "end": 8.92
+    },
+    {
+     "w": "water",
+     "start": 8.92,
+     "end": 9.21
+    },
+    {
+     "w": "clears.",
+     "start": 9.21,
+     "end": 9.68
+    },
+    {
+     "w": "Miss",
+     "start": 9.99,
+     "end": 10.24
+    },
+    {
+     "w": "a",
+     "start": 10.24,
+     "end": 10.3
+    },
+    {
+     "w": "bit?",
+     "start": 10.3,
+     "end": 10.55
+    },
+    {
+     "w": "Just",
+     "start": 10.8,
+     "end": 11.04
+    },
+    {
+     "w": "paint",
+     "start": 11.04,
+     "end": 11.28
+    },
+    {
+     "w": "it",
+     "start": 11.28,
+     "end": 11.38
+    },
+    {
+     "w": "again.",
+     "start": 11.38,
+     "end": 11.8
+    }
+   ]
+  },
+  {
+   "text": "This isn't Photoshop, and you don't pay a thing.",
+   "start": 12.2,
+   "end": 14.27,
+   "words": [
+    {
+     "w": "This",
+     "start": 12.2,
+     "end": 12.49
+    },
+    {
+     "w": "isn't",
+     "start": 12.49,
+     "end": 12.76
+    },
+    {
+     "w": "Photoshop,",
+     "start": 12.76,
+     "end": 13.29
+    },
+    {
+     "w": "and",
+     "start": 13.29,
+     "end": 13.42
+    },
+    {
+     "w": "you",
+     "start": 13.42,
+     "end": 13.54
+    },
+    {
+     "w": "don't",
+     "start": 13.54,
+     "end": 13.7
+    },
+    {
+     "w": "pay",
+     "start": 13.7,
+     "end": 13.86
+    },
+    {
+     "w": "a",
+     "start": 13.86,
+     "end": 13.94
+    },
+    {
+     "w": "thing.",
+     "start": 13.94,
+     "end": 14.27
+    }
+   ]
+  },
+  {
+   "text": "It's Photopea, a free website: nothing to install, no account. It's easiest on a laptop.",
+   "start": 14.66,
+   "end": 19.68,
+   "words": [
+    {
+     "w": "It's",
+     "start": 14.66,
+     "end": 14.88
+    },
+    {
+     "w": "Photopea,",
+     "start": 14.88,
+     "end": 15.49,
+     "syl": [
+      [
+       14.88,
+       15.16
+      ],
+      [
+       15.16,
+       15.49
+      ]
+     ]
+    },
+    {
+     "w": "a",
+     "start": 15.49,
+     "end": 15.6
+    },
+    {
+     "w": "free",
+     "start": 15.6,
+     "end": 15.8
+    },
+    {
+     "w": "website:",
+     "start": 15.8,
+     "end": 16.17
+    },
+    {
+     "w": "nothing",
+     "start": 16.57,
+     "end": 16.86
+    },
+    {
+     "w": "to",
+     "start": 16.86,
+     "end": 16.98
+    },
+    {
+     "w": "install,",
+     "start": 16.98,
+     "end": 17.5
+    },
+    {
+     "w": "no",
+     "start": 17.5,
+     "end": 17.7
+    },
+    {
+     "w": "account.",
+     "start": 17.7,
+     "end": 17.96
+    },
+    {
+     "w": "It's",
+     "start": 18.44,
+     "end": 18.61
+    },
+    {
+     "w": "easiest",
+     "start": 18.61,
+     "end": 19.01
+    },
+    {
+     "w": "on",
+     "start": 19.01,
+     "end": 19.18
+    },
+    {
+     "w": "a",
+     "start": 19.18,
+     "end": 19.24
+    },
+    {
+     "w": "laptop.",
+     "start": 19.24,
+     "end": 19.68
+    }
+   ]
+  },
+  {
+   "text": "The site says your photo never leaves your computer.",
+   "start": 20.11,
+   "end": 22.6,
+   "words": [
+    {
+     "w": "The",
+     "start": 20.11,
+     "end": 20.34
+    },
+    {
+     "w": "site",
+     "start": 20.34,
+     "end": 20.61
+    },
+    {
+     "w": "says",
+     "start": 20.61,
+     "end": 20.98
+    },
+    {
+     "w": "your",
+     "start": 20.98,
+     "end": 21.16
+    },
+    {
+     "w": "photo",
+     "start": 21.16,
+     "end": 21.48
+    },
+    {
+     "w": "never",
+     "start": 21.48,
+     "end": 21.72
+    },
+    {
+     "w": "leaves",
+     "start": 21.72,
+     "end": 21.92
+    },
+    {
+     "w": "your",
+     "start": 21.92,
+     "end": 22.04
+    },
+    {
+     "w": "computer.",
+     "start": 22.04,
+     "end": 22.6
+    }
+   ]
+  },
+  {
+   "text": "Six more free websites like this: the full list is on the channel.",
+   "start": 22.99,
+   "end": 26.14,
+   "words": [
+    {
+     "w": "Six",
+     "start": 22.99,
+     "end": 23.29
+    },
+    {
+     "w": "more",
+     "start": 23.29,
+     "end": 23.52
+    },
+    {
+     "w": "free",
+     "start": 23.52,
+     "end": 23.72
+    },
+    {
+     "w": "websites",
+     "start": 23.72,
+     "end": 24.18
+    },
+    {
+     "w": "like",
+     "start": 24.18,
+     "end": 24.36
+    },
+    {
+     "w": "this:",
+     "start": 24.36,
+     "end": 24.7
+    },
+    {
+     "w": "the",
+     "start": 25.0,
+     "end": 25.1
+    },
+    {
+     "w": "full",
+     "start": 25.1,
+     "end": 25.28
+    },
+    {
+     "w": "list",
+     "start": 25.28,
+     "end": 25.48
+    },
+    {
+     "w": "is",
+     "start": 25.48,
+     "end": 25.64
+    },
+    {
+     "w": "on",
+     "start": 25.64,
+     "end": 25.72
+    },
+    {
+     "w": "the",
+     "start": 25.72,
+     "end": 25.8
+    },
+    {
+     "w": "channel.",
+     "start": 25.8,
+     "end": 26.14
+    }
+   ]
+  }
+ ]
+}
