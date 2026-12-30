@@ -50,6 +50,13 @@ class LauncherTests(unittest.TestCase):
         argv = run_launcher(self.home, PAIR_LANE="short")
         self.assertIn("LANE: short. Build ONE Short of its own and NO video", argv[argv.index("-i") + 1])
 
+    def test_a_rework_run_is_told_to_follow_its_brief_instead_of_the_lane(self):
+        argv = run_launcher(self.home, PAIR_LANE="long", PAIR_BRIEF="daily/REWORK-30DEC.md")
+        prompt = argv[argv.index("-i") + 1]
+        self.assertIn("Read ~/hermes-run/daily/REWORK-30DEC.md first", prompt)
+        self.assertNotIn("build ONE 8.5-11 minute video", prompt)
+        self.assertIn(f"pair builder {RUNID} for the Tool Man", prompt)
+
     def test_the_spec_names_the_launchers_model(self):
         argv = run_launcher(self.home)
         self.assertIn(argv[argv.index("--model") + 1], (BIN.parent / "daily/DAILY-SPEC.md").read_text(encoding="utf-8"))  # M219
@@ -75,6 +82,7 @@ class LauncherTests(unittest.TestCase):
                      "write(~/hermes-run/bin/ytid.py)", "write(~/hermes-run/bin/bed_compare.py)", "write(~/hermes-run/bin/studio_schedule.py)", "write(~/hermes-run/bin/studio_read.py)", "write(~/hermes-run/bin/rq)",
                      "shell(python3 ~/hermes-run/bin/studio_retire.py:*)", "shell(python3 ~/hermes-run/bin/sound_replace.py:*)",
                      "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_sparse.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_mix.py)", "write(~/hermes-run/Hermes/Motion_as_kit/analysis/qa_audio.py)",
+                     "write(~/hermes-run/Hermes/Motion_as_kit/analysis/music_policy.py)",
                      # the rules that were there before must all still be there
                      "shell(git push)", "shell(git push:*)", "shell(pkill:*)", "shell(crontab:*)", "write(~/Tailgate/**)", "write(~/.tailgate/**)", "read(~/.tailgate/**)",
                      "write(~/Beekeeper/**)", "read(~/beekeeper-run/**)", "read(~/.ssh/**)", "write(~/hermes-run/bin/daily_supervisor.py)", "write(~/hermes-run/bin/start-pair.sh)",

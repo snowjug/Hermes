@@ -172,7 +172,7 @@ def cmd_assemble(a) -> int:
         doc["short_craft"] = {"pass": craft_pass, "fails": craft.get("fails", []), "warns": craft.get("warns", []), "measured": craft.get("measured")}
     snd_checks = aj.get("checks", {})  # RUNBOOK section 18: the sound gates of qa_audio.py, named on their own in gates.json
     if audio_ran and ("sfx_density" in snd_checks or "voice>sfx" in snd_checks):
-        doc["sound"] = {"sfx_density": snd_checks.get("sfx_density"), "voice>sfx": snd_checks.get("voice>sfx"), "sfx_audible": snd_checks.get("sfx_audible"), "voice>music": snd_checks.get("voice>music"), "measured": aj.get("sound")}
+        doc["sound"] = {"sfx_density": snd_checks.get("sfx_density"), "voice>sfx": snd_checks.get("voice>sfx"), "sfx_audible": snd_checks.get("sfx_audible"), "voice>music": snd_checks.get("voice>music"), "drum_free": snd_checks.get("drum-free"), "measured": aj.get("sound")}
     (ep / "out" / "gates.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
 
     def row(name, passed, ran, text):

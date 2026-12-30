@@ -7,7 +7,7 @@ RUNID="${1:?usage: start-pair.sh RUNID}"
 cd "$HOME/hermes-run/Hermes" || exit 1
 mkdir -p "$HOME/hermes-run/copilot-logs" "$HOME/hermes-run/daily/runs/$RUNID"
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
-export PAIR_RUNID="$RUNID" PAIR_ATTEMPT="${PAIR_ATTEMPT:-1}" PAIR_LANE="${PAIR_LANE:-}" PAIR_PRIORITY_ENTRY="${PAIR_PRIORITY_ENTRY:-}"
+export PAIR_RUNID="$RUNID" PAIR_ATTEMPT="${PAIR_ATTEMPT:-1}" PAIR_LANE="${PAIR_LANE:-}" PAIR_PRIORITY_ENTRY="${PAIR_PRIORITY_ENTRY:-}" PAIR_BRIEF="${PAIR_BRIEF:-}"
 echo "- $(date -u +%Y-%m-%dT%H:%M:%S+00:00) launcher: starting copilot for $RUNID, attempt $PAIR_ATTEMPT${PAIR_LANE:+, lane $PAIR_LANE $PAIR_PRIORITY_ENTRY}" >> "$HOME/hermes-run/daily/runs/$RUNID/SUPERVISOR.log"
 PROMPT="You are pair builder $RUNID for the Tool Man channel (attempt $PAIR_ATTEMPT). Read ~/hermes-run/daily/DAILY-SPEC.md and ~/hermes-run/daily/RUNBOOK.md and follow the runbook. Your run folder is ~/hermes-run/daily/runs/$RUNID. Continue from whatever is on disk. Never ask questions."
 # What follows is appended AFTER the sentence above on purpose: the supervisor finds builders by "You are pair builder <RUNID> for the Tool Man" (MISTAKES M10: never change the strings a monitor matches on).
@@ -15,7 +15,9 @@ PROMPT="$PROMPT Before the topic, title and thumbnail stages read ~/hermes-run/d
 if [ "$PAIR_LANE" = "short" ]; then
   PROMPT="$PROMPT LANE: short. Build ONE Short of its own and NO video, under ~/hermes-run/daily/NEW-FORMAT.md (the owner's order of 29 Dec, wins over everything else): RUNBOOK section 20 lists what differs."
 fi
-if [ "$PAIR_LANE" = "long" ]; then
+if [ -n "$PAIR_BRIEF" ]; then
+  PROMPT="$PROMPT LANE: long, a REWORK run. Read ~/hermes-run/$PAIR_BRIEF first and do exactly that; it wins over the lane text, DAILY-SPEC, the runbook and NEW-FORMAT where they differ."
+elif [ "$PAIR_LANE" = "long" ]; then
   PROMPT="$PROMPT LANE: long. NEW FORMAT (~/hermes-run/daily/NEW-FORMAT.md, the owner's order of 29 Dec, wins over everything else): build ONE 8.5-11 minute video for people who are not developers and ONE Short cut from it, following RUNBOOK section 21. Quality over volume."
 fi
 if [ "$PAIR_LANE" = "breaking" ]; then
@@ -59,4 +61,5 @@ exec copilot --autopilot --yolo --no-ask-user \
   --deny-tool='shell(python3 ~/hermes-run/bin/studio_retire.py:*)' --deny-tool='shell(~/hermes-run/bin/studio_retire.py:*)' --deny-tool='shell(python3 ~/hermes-run/bin/sound_replace.py:*)' --deny-tool='shell(~/hermes-run/bin/sound_replace.py:*)' \
   --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_sparse.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_mix.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/qa_audio.py)' \
   --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/cues_lib.py)' --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/sfx_catalog.json)' \
+  --deny-tool='write(~/hermes-run/Hermes/Motion_as_kit/analysis/music_policy.py)' \
   -i "$PROMPT"

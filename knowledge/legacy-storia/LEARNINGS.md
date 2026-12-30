@@ -520,3 +520,23 @@
 - An effect on a word blurs it in the final mix even when the take is clean ("अंगूठी", "हुज़ूर", "सीख"): put cues in
   pauses with a short "dur" and check final.mp4 line by line with Whisper.
 - earlyoom killed the voice step when a preview render ran beside it and another agent's render: record voice alone.
+
+## Review 30 Dec: twenty public Shorts (official API only; Analytics through 27 Dec)
+- SUPPORTED (n=9 stories, 9 heroes): stories hold the opening better: 0:10 / 0:03 .70 against .57, feed engaged 64%
+  against 57%, average viewed 55% against 46%.
+- HYPOTHESIS (n=3): birbal-02, 03 and betaal-05 fall steepest on the line that says "lok katha", but their 0:12 / 0:04
+  (.61-.70) is no worse than that of stories without it (.61-.77): not shown to be the cause. DECISIONS L2 still holds.
+- HYPOTHESIS (n=1, preliminary: first hours only, 116 engaged): 24 Omble kept 0.59 (0:10 / 0:03) and 0.55
+  (0:12 / 0:04), 58% engaged; lines 2-3 still said a place ("Chowpatty") and a time ("raat saadhe baarah"). Under 1b
+  those go on screen only. LS1, 1b and frame 0 are judged with 09 (public 30 Dec 18:00).
+- Experiment 1 still mixed (0:12 / 0:04: followers 06 .34, 07 .55; breakers 05 .52, 12 .46).
+- Omble demand judged (46 h): 1,094 views, 1% from search; above the 01-05 median (924) but under the 1,800 bar: no case
+  for ordering the queue by search demand.
+- HYPOTHESIS (n=2): reach is settled by 48 h: 01 went 922 -> 924 and 02 491 -> 495 by day 7.
+- Pace, effects and music still cannot be told apart from series (within stories the faster half is a little higher):
+  no style change.
+- Ramayan long-form: Ep 1 v3 at 63 h had 5 views, 10 impressions (all search), CTR 10%, 54 s average view (9%): under
+  100, no conclusion.
+- HYPOTHESIS (30 Dec, n=1, niche): an animated hero Short can open on the injury itself: l29O_8b5_50 (Somnath Sharma,
+  572K in 3 days) has his plaster-cast hand huge on frame 0 under 5 words, title "... kaise bachaya?". Our big-face rule
+  stays until tested. 08-somnath-sharma (25 Jan): make our own opening; never copy its words, frame or title.

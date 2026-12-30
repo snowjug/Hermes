@@ -13,8 +13,10 @@ Limits (the gate): hits per minute video <= 30 (<= 45 in any 90 s), Short <= 40 
 never the same micro sound twice within 0.9 s; one sound name at most 6 a minute (rounded to a whole number for the piece: 3 in a 30 s Short, 9 in a 90 s video) except ONE signature sound; bursts (a counter, typing, a list) are ONE hit at their start.
 The profile aims at 70 % of the count limits (about 21 hits a minute in a video, 28 in a Short) so that the gate passes with room to spare. When something has to go, it keeps in this order (S4): a transition at a scene change,
 an impact on a reveal / stamp / key number, a riser into a reveal, the hook hit (first 2 s), the end-card sound, everything else; micro sounds go first.
+Episodes from music_policy.QUIET_SINCE (owner, 30 Dec, daily/FEEDBACK-30DEC.md: "annoying") use the soft kinds: only a few soft effects tied to something on screen (at most 3 a
+minute in a video, 8 in a Short; a mouse click may be most of them) and nothing drum-like (hits, impacts, risers, ticks, stamps, crackle ...), which is dropped and fails the gate.
 
-    python analysis/sfx_sparse.py check <episode-id | episode-dir | sfx_cues.json> [--kind video|short] [--duration S]   measure (exit 1 on a violation)
+    python analysis/sfx_sparse.py check <episode-id | episode-dir | sfx_cues.json> [--kind video|short|video-soft|short-soft] [--duration S]   measure (exit 1 on a violation)
     python analysis/sfx_sparse.py plan  <episode-id | ...>                                                            what the profile would keep and drop (writes nothing)
 Pure Python (numpy only for voice_over_sfx). SFX_PROFILE=dense in the environment switches the profile off in sfx_mix.py (tests and diffs, never for an upload).
 """
@@ -28,6 +30,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from music_policy import quiet
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 CATALOG_FILE = HERE / "sfx_catalog.json"
@@ -36,7 +40,11 @@ ROLES = ("transition", "accent", "micro", "texture")
 LIMITS = {
     "video": {"per_min": 30.0, "window_s": 90.0, "window_hits": 45},
     "short": {"per_min": 40.0, "window_s": 30.0, "window_hits": 20},
+    "video-soft": {"per_min": 3.0, "window_s": 90.0, "window_hits": 5},
+    "short-soft": {"per_min": 8.0, "window_s": 30.0, "window_hits": 5},
 }
+DRUM_CATEGORIES = {"hit", "impact", "riser", "downlifter", "zap", "glitch", "electric", "power", "arcade", "body", "clock", "mechanical", "tape", "splitflap", "counter"}
+DRUM_NAMES = re.compile(r"(kick|snare|drum|clap|rim|thump|stamp|knock|boom|hit|impact|tick|crackle|hiss)", re.I)
 TEXTURES_PER_MIN = 6.0
 MICRO_SHARE = 0.25
 MICRO_RUN_N, MICRO_RUN_S = 3, 1.5
@@ -94,7 +102,13 @@ def role_of(name: str, cat: dict | None = None) -> str:
 
 
 def kind_of(episode_name: str) -> str:
-    return "short" if str(episode_name).rstrip("/").endswith("-short") else "video"
+    name = str(episode_name).rstrip("/")
+    kind = "short" if name.endswith("-short") else "video"
+    return f"{kind}-soft" if quiet(name) else kind
+
+
+def drum_like(name: str, category) -> bool:
+    return category in DRUM_CATEGORIES or bool(DRUM_NAMES.search(name))
 
 
 def eff_dur(c: dict, cat: dict) -> float:
@@ -138,9 +152,10 @@ def _by_role(items) -> dict:
 
 
 def measure(cues, dur: float, kind: str, cat: dict | None = None, signature: str | None = None) -> dict:
-    """The numbers of S1-S3 for a cue list and the list of violations. kind: 'video' or 'short'."""
+    """The numbers of S1-S3 for a cue list and the list of violations. kind: a key of LIMITS."""
     cat = cat or load_catalog()
     lim = LIMITS[kind]
+    soft = kind.endswith("-soft")
     items = [describe(i, c, cat) for i, c in enumerate(cues)]
     effects = sorted((it for it in items if not it["bed"]), key=lambda it: (it["t"], it["i"]))
     hits = [it for it in effects if not it["texture"]]
@@ -161,8 +176,11 @@ def measure(cues, dur: float, kind: str, cat: dict | None = None, signature: str
         v.append(f"S1 {out['max_in_window']} hits within {lim['window_s']:.0f} s (limit {lim['window_hits']})")
     if len(textures) > per_minute_limit(TEXTURES_PER_MIN, dur):
         v.append(f"S1 {len(textures)} sustained textures = {len(textures) / minutes:.1f} a minute (limit {TEXTURES_PER_MIN:.0f}, {per_minute_limit(TEXTURES_PER_MIN, dur)} in this piece)")
-    if len(hits) >= 4 and len(micro) / len(hits) > MICRO_SHARE + 1e-9:
+    if len(hits) >= 4 and not soft and len(micro) / len(hits) > MICRO_SHARE + 1e-9:
         v.append(f"S2 micro sounds are {100 * len(micro) / len(hits):.0f} % of the hits (limit {100 * MICRO_SHARE:.0f} %)")
+    drums = Counter(it["name"] for it in items if soft and drum_like(it["name"], it["category"]))
+    if drums:
+        v.append("drum-like sounds (FEEDBACK-30DEC B): " + ", ".join(f"{nm} {n}" for nm, n in drums.most_common(5)))
     runs = sum(1 for k in range(len(micro) - MICRO_RUN_N + 1) if micro[k + MICRO_RUN_N - 1]["t"] - micro[k]["t"] < MICRO_RUN_S)
     if runs:
         v.append(f"S2 {runs} stretch(es) with {MICRO_RUN_N} micro sounds within {MICRO_RUN_S:g} s")
@@ -215,6 +233,7 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
     """The sparse profile. cues: dicts with t, name, db, mode (as sfx_mix.py builds them or as out/sfx_cues.json lists them). Returns (kept cues, report)."""
     cat = cat or load_catalog()
     lim = LIMITS[kind]
+    soft = kind.endswith("-soft")
     items = [describe(i, c, cat) for i, c in enumerate(cues)]
     effects = sorted((it for it in items if not it["bed"]), key=lambda it: (it["t"], it["i"]))
     beats = sorted(float(b) for b in (beats or []))
@@ -232,7 +251,10 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
     end_i = ends[-1]["i"] if ends else None
 
     def keep_key(it):  # larger = keep longer
-        return (_rank(it, hook_i, end_i), it["db"], -round(beat_dist(it), 3), -it["t"], -it["i"])
+        rank = _rank(it, hook_i, end_i)
+        if soft and "click" in it["name"]:  # FEEDBACK-30DEC B: first of all a click on a real click
+            rank = 110
+        return (rank, it["db"], -round(beat_dist(it), 3), -it["t"], -it["i"])
 
     def drop(it, reason):
         it["alive"] = False
@@ -241,9 +263,13 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
     def alive(pred=lambda it: True):
         return [it for it in effects if it["alive"] and pred(it)]
 
+    if soft:  # nothing drum-like, beds (crackle, hiss) included
+        for it in items:
+            if drum_like(it["name"], it["category"]):
+                drop(it, "drum-like (FEEDBACK-30DEC B)")
     # A. bursts: ONE hit at the start of a burst (a counter, typing, a list); every micro sound joins the same chain
     last: dict = {}
-    for it in effects:
+    for it in alive():
         k = "micro" if it["role"] == "micro" else it["name"]
         if k in last and it["t"] - last[k] <= BURST_GAP_S:
             drop(it, "burst: one hit at the start")
@@ -304,8 +330,8 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
         if bad is None:
             break
         drop(min(bad, key=keep_key), "over the hit budget of a %d s window (S1/S4)" % lim["window_s"])
-    # G. micro sounds are at most a quarter of the hits
-    while True:
+    # G. micro sounds are at most a quarter of the hits (not in the soft kinds, where the clicks on screen are what is left)
+    while not soft:
         micro = alive(lambda it: it["role"] == "micro" and not it["texture"])
         others = alive(lambda it: it["role"] != "micro" and not it["texture"])
         if not micro or len(micro) <= len(others) // 3:
@@ -316,7 +342,7 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
     acc = sorted(it["db"] for it in alive(lambda it: it["role"] in ("transition", "accent") and not it["texture"]))
     ref = (acc[len(acc) // 2] if len(acc) % 2 else (acc[len(acc) // 2 - 1] + acc[len(acc) // 2]) / 2) if acc else None
     for it in items:
-        if not it["bed"] and not it["alive"]:
+        if not it["alive"]:
             continue
         c = dict(it["cue"])
         if ref is not None and it["role"] == "micro" and not it["bed"] and it["db"] > ref - MICRO_UNDER_ACCENT_DB + 1e-9:
@@ -384,7 +410,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["check", "plan"])
     ap.add_argument("target")
-    ap.add_argument("--kind", choices=["video", "short"])
+    ap.add_argument("--kind", choices=list(LIMITS))
     ap.add_argument("--duration", type=float)
     a = ap.parse_args(argv)
     ep, cues_file = _resolve(a.target)

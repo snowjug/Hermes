@@ -1,13 +1,14 @@
 # Thumbnail rules (daily/NEW-FORMAT.md)
 
-`thumbnail.jpg` (picked by a fresh youtube-strategist on 29 Dec; its two changes applied: bigger surfers, arrow across the divider; then a
-sky-blue background for contrast and a crop below the pier):
-1. One real picture 45 %+: the before/after of three surfers, cropped from our own Photopea recording (about 49 % of the frame).
-2. At most 5 words in one block: "STOP PAYING" (2), no other text.
-3. Cap height 12 %+: about 16 % (170 px Archivo).
-4. A benefit a stranger gets: stop paying, and people vanish from the photo for free (the title says "7 free websites").
-5. At most 3 elements: hero, words, one arrow.
-6. Bright background, readable at 320 px.
+`thumbnail.jpg` since 30 Dec (owner: the first one was boring; daily/FEEDBACK-30DEC A). Built by `thumbs_30dec.py`; three
+variants, a fresh youtube-strategist picked this one (8/10) and asked for no badge, the words 80 px higher and a clean horizon:
+1. One huge focal thing: the man, full height, with a dashed outline; on the right the same photo with him gone.
+2. At most 5 words in one block: "ERASE PEOPLE" (2), no other text, no badge.
+3. Cap height about 21 % (150 px), ending above the corner where YouTube prints the length.
+4. Curiosity: how did he vanish? The title says it is free.
+5. Real photo, removed for real in photopea.com (Content-Aware Fill, `captures/heal_person.py`); no AI art, no fake UI.
+6. Readable at 320 px and 168 px.
 
-`thumbnail_alt.jpg` (B): "7 FREE SITES" + the whole free editor screen + one arrow. Rules 1, 3, 5, 6 hold; its menu text is small (rule 2
-weak), so it was not picked.
+Photo (CC0, by Arnaud Mesureur on Unsplash, via Commons): https://commons.wikimedia.org/wiki/File:Man_standing_beach_silhouette_(Unsplash).jpg
+
+`thumbnail_alt.jpg`: the 29 Dec alternative ("7 FREE SITES"), not used.

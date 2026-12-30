@@ -34,6 +34,10 @@ Search results favour big videos, so these show what winners do, not proof that 
 HYPOTHESIS (28 Dec, n=1): a Birbal title where Birbal first seems beaten, then turns it ("चुनौती में हार गया... फिर
 पलट दिया", -Yq0tRf5r_Q, 734K, 25× its channel). Use only when the tale truly has that turn.
 
+HYPOTHESIS (30 Dec, n=1): an animated hero Short can win with frame 0 on the injury instead of the face (adds to L1):
+l29O_8b5_50, Somnath Sharma's plaster-cast hand huge in frame plus 5 words, "how" title (L3), 572K in 3 days. Patterns
+only: never copy its words, frame or title.
+
 ## Tool Man (12 rules)
 | # | rule | evidence | confidence |
 |--|--|--|--|

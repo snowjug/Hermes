@@ -216,6 +216,15 @@ class SparsifyTests(unittest.TestCase):
         self.assertIn("room_tone", [c["name"] for c in kept])
         self.assertLess(len(kept), len(cues) // 10)
 
+    def test_new_episodes_keep_a_few_soft_effects_and_nothing_drum_like(self):
+        self.assertEqual((S.kind_of("2026-12-29-x-short"), S.kind_of("2026-12-30-x-short"), S.kind_of("episodes/2026-12-30-x")), ("short", "short-soft", "video-soft"))
+        cues = [cue(1.0, "impact_small"), cue(3.0, "whoosh_soft"), cue(5.0, "ui_tick"), cue(8.0, "mouse_click"), cue(11.0, "success_ding"),
+                cue(14.0, "stamp"), cue(20.0, "mouse_click"), cue(30.0, "mouse_click"), cue(40.0, "whoosh_soft"), cue(50.0, "mouse_click"), cue(0.0, "vinyl_crackle", mode="bed")]
+        kept, rep = S.sparsify(cues, 60.0, "video-soft")
+        self.assertEqual([c["name"] for c in kept], ["mouse_click", "mouse_click"])  # 70 % of 3 a minute, the clicks on screen first
+        self.assertTrue(rep["after"]["ok"], rep["after"])
+        self.assertTrue(any("drum-like" in v for v in S.measure(cues, 60.0, "video-soft")["violations"]))
+
     def test_the_profile_is_deterministic_and_idempotent(self):
         cues, dur, beats = fixture("2026-12-21-magnitude-short")
         a, rep = self.sp(cues, dur, beats=beats)
@@ -392,9 +401,42 @@ class MusicPolicyTests(unittest.TestCase):
         self.assertGreater(m["opening"], 20)
         self.assertFalse(M.ok(m), m)
 
+    def test_new_episodes_get_a_bed_felt_more_than_heard_with_no_jump_in_the_pauses(self):
+        M = load_music_policy()  # owner, 30 Dec (FEEDBACK-30DEC B)
+        self.assertFalse(M.quiet("2026-12-29-freewebsites-short"))
+        P = M.profile("2026-12-30-freewebsites-v2")
+        voice, bed, _ = self.signals(0.1)
+        out, _ = M.apply(voice, bed, self.SR, P)
+        m = M.measure(voice, out, self.SR)
+        self.assertTrue(M.ok(m, P) and m["median"] >= 22 and m["pause"] >= 21, m)
+        self.assertFalse(M.ok({"median": 15.0, "p10": 14.0, "pause": 23.0}, P))  # the old level is too loud now
+
 
 @unittest.skipUnless(VENV_PY.exists(), "the synth needs scipy (venv-media)")
 class MusicLeadTests(unittest.TestCase):
+    def test_the_bed_is_drum_free_unless_percussion_is_asked_for(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([str(VENV_PY), str(MAKE_MUSIC), "--out", d, "--seconds", "12", "--mood", "lofi-warm"], capture_output=True, text=True, timeout=600)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            meta = json.loads((Path(d) / "music_meta.json").read_text(encoding="utf-8"))
+            events = json.loads((Path(d) / "music_events.json").read_text(encoding="utf-8"))
+        self.assertEqual((meta["percussion"], meta["mood"], meta["requested_mood"]), (False, "warm-pad", "lofi-warm"))
+        self.assertEqual(events["kicks"] + events["snares"], [])
+        script = f"""
+import importlib.util, sys
+import numpy as np
+sys.path.insert(0, {str(ANALYSIS)!r})
+spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+r = M.render("soft-keys", 12.0, seed=5)
+print(r["meta"]["mood"], float(np.abs(r["stems"]["drums"]).max() + np.abs(r["stems"]["fx"]).max()), float(np.abs(r["audio"]).max()))
+"""
+        r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        mood, drums, peak = r.stdout.split()[-3:]
+        self.assertEqual((mood, float(drums)), ("soft-keys", 0.0))
+        self.assertGreater(float(peak), 0.05)
+
     def test_the_lead_is_silent_under_the_voice(self):
         script = f"""
 import importlib.util, sys
@@ -402,8 +444,8 @@ import numpy as np
 sys.path.insert(0, {str(ANALYSIS)!r})
 spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE_MUSIC)!r})
 M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
-plain = M.render("chiptune-arcade", 12.0, seed=5)["stems"]["lead"]  # this lead plays from 5.0 s to 9.6 s
-muted = M.render("chiptune-arcade", 12.0, voice_windows=[(6.0, 7.5)], voice_dip_db=0, seed=5)["stems"]["lead"]
+plain = M.render("chiptune-arcade", 12.0, seed=5, percussion=True)["stems"]["lead"]  # this lead plays from 5.0 s to 9.6 s
+muted = M.render("chiptune-arcade", 12.0, voice_windows=[(6.0, 7.5)], voice_dip_db=0, seed=5, percussion=True)["stems"]["lead"]
 sr = 48000
 rms = lambda x, a, b: float(np.sqrt((x[:, int(a * sr):int(b * sr)] ** 2).mean()))
 print(rms(plain, 6.0, 7.6), rms(muted, 6.0, 7.6), rms(muted, 5.0, 5.7) / rms(plain, 5.0, 5.7), rms(muted, 8.4, 9.6) / rms(plain, 8.4, 9.6))
@@ -424,7 +466,7 @@ spec = importlib.util.spec_from_file_location("make_music_under_test", {str(MAKE
 M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
 masks = []
 M.SP.voice_dip = lambda mix, mask, depth: (masks.append(mask), mix)[1]
-M.render("chiptune-arcade", 8.0, voice_windows=[(1.0, 2.0), (2.4, 3.4)], voice_dip_db=3.0, seed=5)
+M.render("chiptune-arcade", 8.0, voice_windows=[(1.0, 2.0), (2.4, 3.4)], voice_dip_db=3.0, seed=5, percussion=True)
 print(float(masks[0][int(2.3 * 48000)]), float(masks[0][int(5.0 * 48000)]))
 """
         r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
@@ -444,7 +486,7 @@ def low(a):  # share of the energy below 90 Hz, mono
     s = np.abs(np.fft.rfft(a.mean(axis=0))) ** 2
     f = np.fft.rfftfreq(a.shape[1], 1 / 48000)
     return float(s[f < 90].sum() / s.sum())
-print(low(M.render("mission-control", 12.0, seed=5)["audio"]), low(M.render("mission-control", 12.0, voice_windows=[(1.0, 11.0)], seed=5)["audio"]))
+print(low(M.render("mission-control", 12.0, seed=5, percussion=True)["audio"]), low(M.render("mission-control", 12.0, voice_windows=[(1.0, 11.0)], seed=5, percussion=True)["audio"]))
 """
         r = subprocess.run([str(VENV_PY), "-c", script], capture_output=True, text=True, timeout=600)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
@@ -622,6 +664,22 @@ class MixEndToEndTests(unittest.TestCase):
                 f.writeframes(np.clip(frames * 10 ** (change / 20), -32767, 32767).astype("<i2").tobytes())
             rc, rows, out = self.qa(ep)
             self.assertEqual((rc, rows.get("voice>music")), (1, "FAIL"), (change, out))
+
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_a_new_episode_needs_a_drum_free_bed(self):
+        ep = self.make_episode("2026-12-30-quiet-test-short")
+        bed = np.random.default_rng(9).normal(0, 0.05, 12 * self.SR)
+        with wave.open(str(ep / "audio/bed.wav"), "wb") as f:
+            f.setnchannels(1); f.setsampwidth(2); f.setframerate(self.SR)
+            f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
+        (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav"}}), encoding="utf-8")
+        (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": True}), encoding="utf-8")
+        self.mix(ep)
+        rc, rows, out = self.qa(ep)
+        self.assertEqual((rc, rows.get("voice>music"), rows.get("drum-free")), (1, "PASS", "FAIL"), out)
+        (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": False}), encoding="utf-8")
+        rc, rows, out = self.qa(ep)
+        self.assertEqual(rows.get("drum-free"), "PASS", out)
 
     @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
     def test_qa_audio_turns_the_profile_into_two_gates(self):
@@ -802,10 +860,12 @@ class UploadSoundGateTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False, audible=None, music="PASS"):
+    def gates(self, sfx="PASS", level="PASS", report="sparse", sound=True, older=False, audible=None, music="PASS", drums=None):
         g = {"pass": True}
         if sound:
             g["sound"] = {"sfx_density": sfx, "voice>sfx": level}
+            if drums is not None:
+                g["sound"]["drum_free"] = drums
             if audible is not None:
                 g["sound"]["sfx_audible"] = audible
             if music is not None:
@@ -823,6 +883,7 @@ class UploadSoundGateTests(unittest.TestCase):
         cases = [("no gates.json", lambda: None, "gates.json is missing"),
                  ("gates of the old kit (no sound block)", lambda: self.gates(sound=False), "no `sound` block"),
                  ("density FAIL", lambda: self.gates(sfx="FAIL"), "sfx_density=FAIL"),
+                 ("a bed with percussion", lambda: self.gates(drums="FAIL"), "drum_free=FAIL"),
                  ("level SKIP", lambda: self.gates(level="SKIP"), "voice>sfx=SKIP"),
                  ("the dense profile", lambda: self.gates(report="dense"), "SFX_PROFILE=dense"),
                  ("gates older than the file they judge", lambda: self.gates(older=True), "older than out/final.mp4")]
@@ -834,6 +895,16 @@ class UploadSoundGateTests(unittest.TestCase):
             self.assertEqual(r.returncode, 8, (name, r.stdout, r.stderr))
             self.assertIn("SOUND GATE", r.stderr, name)
             self.assertIn(text, r.stderr, name)
+
+    def test_while_the_policy_hold_stands_only_an_owner_approved_job_is_replaced(self):
+        self.gates()
+        (self.home / "daily/POLICY-HOLD").write_text("hold", encoding="utf-8")
+        (self.home / "daily/OWNER-APPROVED-REPLACE").write_text("abcdefghijk 20261230-180bbb  # not 20261230-9d6889\n", encoding="utf-8")
+        r = self.upload("--replace-of", "20261230-9d6889")
+        self.assertEqual(r.returncode, 9, r.stdout + r.stderr)
+        self.assertIn("no replacement", r.stdout)
+        r = self.upload("--replace-of", "20261230-180bbb")
+        self.assertIn("unexpected: add", r.stdout + r.stderr)  # past the hold: it went on to `ytauto add` (the fake refuses it)
 
     def test_nothing_is_added_while_youtube_is_stopped(self):
         self.gates()

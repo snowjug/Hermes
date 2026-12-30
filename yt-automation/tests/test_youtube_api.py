@@ -295,6 +295,11 @@ def test_guards(tmp_path, home):
     fake = FakeYouTube()
     with pytest.raises(uploader.UploadError, match="no replacement"):
         api(cfg, fake).upload(video, META, publish_at=SLOT, replaces="OLD00000001")
+    (tmp_path / "OWNER-APPROVED-REPLACE").write_text("OLD00000002 20261230-180bbb  # OLD00000001 is not listed\n")
+    with pytest.raises(uploader.UploadError, match="no replacement"):
+        api(cfg, fake).upload(video, META, publish_at=SLOT, replaces="OLD00000001")
+    with pytest.raises(uploader.UploadError, match="not in the future"):  # past the hold: only the listed one
+        api(cfg, fake).upload(video, META, publish_at=NOW - timedelta(minutes=1), replaces="OLD00000002")
     with pytest.raises(uploader.UploadError, match="not in the future"):
         api(cfg, fake).upload(video, META, publish_at=NOW - timedelta(minutes=1))
     (home / "YOUTUBE-STOPPED").write_text("stop")

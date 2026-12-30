@@ -1,7 +1,7 @@
 # Build it from scratch: two YouTube channels run by AI agents on one machine
 
 This describes the factories behind **Tool Man** (free and open-source tools, English) and **Legacy Storia** (animated
-Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-28 December 2026. It is written for
+Hindi Shorts, and since 25 December long-form Ramayana episodes) as they ran on 24-30 December 2026. It is written for
 someone who wants to build their own. The channels are days old, so every number here is early evidence.
 
 ## 1. What it produces
@@ -66,13 +66,15 @@ Two ideas hold it together:
 | every 10 min | upload tick (`ytauto tick`) |
 | minutes 7 and 32 | upload verifier (`ytauto verify`) |
 | every 15 min | growth collector: both channels' numbers from the official API, read-only, under `flock` |
+| 02:00 | storytelling study (section 10): message its session, or start it |
 | 00:40, 06:40, 12:40, 18:40, and after a reboot | foreman shift |
 | 03:50, 09:50, 15:50, 21:50, and after each shift | publisher |
 
 tmux sessions: `hermes` (Tool Man: main agent, one `pair-<run>` window per builder, render queue, live dashboard),
 `legacy` (lead agent, one `ep-<id>` window per builder, review, series and Instagram windows), `research`, `foreman`,
 `growth` (section 10; its 09:00 and 21:00 IST passes are prompts scheduled inside the session, not cron lines),
-and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild). Sessions may die at any time;
+`storylab` (section 10), and short-lived project agents such as `epics` (long-form) and `voice2` (voice rebuild).
+Sessions may die at any time;
 cron recreates the factories' windows. A project agent that cron does not watch is checked by the foreman. A one-off
 agent (a private style pilot, say) is closed once its work is handed over, by typing `/exit` into it: the foreman is
 denied `tmux kill-session`, and the conversation can still be resumed later.
@@ -221,9 +223,25 @@ headless Chrome with motion blur and joined with ffmpeg. One render runs at a ti
 priorities and can resume. Legacy scenes are JavaScript canvas drawings on a shared kit, 1080x1920, at most 4 render
 workers; a Short renders in 5-10 minutes on a quiet machine.
 
-**Sound.** Tool Man music is synthesised by code; effects are capped at 30 a minute in videos and 40 in Shorts, 12 dB
-under the voice. Legacy uses its own composed score or YouTube Audio Library tracks, kept well under the narration.
-Target loudness is -14 LUFS with true peak at or below -1 dB.
+**Sound.** Tool Man music is synthesised by code. Since 30 December it has no percussion at all (no kick, snare, hat,
+clap or rim), stays at least 22 dB under the voice while it speaks and does not lift in the pauses, and effects are a few
+soft ones tied to something on screen: at most 3 a minute in a video and 8 in a Short (until then 30 and 40, 12 dB under
+the voice). Gates (`drum-free`, `voice>music`, `sfx_density`) enforce it, so it does not rest on an agent remembering.
+Legacy uses its own composed score or YouTube Audio Library tracks, kept well under the narration. Target loudness is
+-14 LUFS with true peak at or below -1 dB.
+
+**What a human ear changed (30 December).** The gates passed all of these; the owner did not.
+
+- The first 9-minute Tool Man video had a kick-and-snare bed (over 300 of each), one delivery for every line and a dull
+  thumbnail. Fixes: the sound rules above; delivery set line by line (livelier on the hook and reveals, calm on steps),
+  0.35-0.5 s between lines and a beat before a reveal; each listed item written as its own small story (problem,
+  question, head fake, result, hook into the next); and one bold idea on the thumbnail, set through the API without
+  re-uploading.
+- Hindi narration: the voices judged natural had pauses. Target about 18-24 a minute, at phrase and sentence ends only,
+  2.6-2.8 words a second, no pitch widening and a gentle EQ. Use one reference clip for every mood and vary pace, level
+  and exaggeration: switching clips by mood made the narrator's pitch jump between 116 and 214 Hz.
+- A horror sample: moving a cut-out person across a still room reads as paper cut-out. Every movement needs its own
+  drawn frame, and every sound a source in the room.
 
 **A side series.** A new line (since 28 December, mythology Shorts in a "felt puppet" style; none published yet when
 this was written) gets its own agent, folder and engine, so it cannot break the daily factory. The agent never uploads:
@@ -262,6 +280,11 @@ errors, so all its motion is our own compositing. Do not plan a piece around a f
 - Critics: fresh sub-agents look at contact sheets and re-check facts. A serious finding holds the release.
 
 Tool Man: `factory/bin/final_gate.sh`. Legacy: `legacystoria/kit/build.py` and `kit/stories/story_build.py`.
+
+**Replacing a piece** is the exception. A policy-hold file makes the uploader refuse every replacement; when the owner
+asks for one, an allow-list file names only the job being replaced, and any other is still refused. The new upload is
+read back as Scheduled before the old one goes Private (never deleted), and the owner gets a 720p preview and some hours
+to say no.
 
 **After upload** the uploader reads the video back (state, date, time, title, audience setting, AI use): through the
 API, or in YouTube Studio when the robot is in use. A verifier repeats this twice an hour until a video has verified
@@ -411,6 +434,16 @@ and raises a flag.
   one in the description and tags. It also shows the spelling people type: for a Birbal tale it completes "dadhi", not
   the "daadhi" our queue had, and offers the idiom's meaning (मुहावरे का अर्थ), which students search for. Both went
   into the builders' notes as a title test before that Short was built.
+- **A storytelling study** (since 30 December): one agent keeps a two-page playbook (not in this repository) in which
+  every rule is checkable and says its evidence (a reference reel, our data, or untested), and studies up to two strong
+  videos per niche a day. Its script critic is a fresh sub-agent told to swipe fast: it fails a script with no stakes by
+  0:03, no open question by 0:05 or a sign-off over 2.5 s. First counts from our own Shorts (small): a sign-off line
+  loses a median 26 % of those still watching per 1.5 s, against 4 % just before, so end on the payoff; Tool Man Shorts
+  with an "it's X, a free app" line between 0:03 and 0:10 kept 0.50 of their 0:03 viewers at 0:10 (13 Shorts), those
+  without 0.64 (6).
+- **Ears for agents:** a small local listening tool prints a timeline of loudness, events and level over the music bed,
+  so an agent can check a mix it cannot hear. It needs about 2 GB of memory and has its own lock. Trust its numbers, treat
+  its tags as hints.
 - **Foreman:** every 6 h one agent checks health, confirms that past slots are really public, watches disk, checks that
   the factories follow the growth agent's decisions (it runs no experiment of its own), and publishes. Its brief is in
   `autonomy/`.
@@ -497,6 +530,10 @@ the old commit as a parent without changing any file. Read the publisher's resul
 - A description over 4,900 bytes was cut silently by the upload tool.
 - Disk fell from 32 GB free to 18 GB in 15 hours with 3 builders. Other users of the same disk can still fill it:
   on 24 December it reached 6 GB, and the factory's own cleanup freed very little.
+- **One `pip install` nearly filled the disk.** On 30 December a `pip install torch` into a new tool environment pulled
+  PyPI's default CUDA build on a machine with no GPU, and free space fell to 1.3 GB while factories were building. On a
+  CPU-only box reuse an environment that already has torch (a `.pth` file is enough) or install from the CPU index, and
+  write that rule into every new agent's brief.
 - The 11th upload of a day was refused: queue the most important first.
 - Shared CPU: at load 40-60 a 3 s part of a heavy 1080p scene took 15-36 minutes to render. Voice takes for a later
   episode now run with `nice`, so the piece due first gets the cores.
@@ -553,7 +590,8 @@ the old commit as a parent without changing any file. Read the publisher's resul
   once per channel (and again if a token is refused).
 - Paying for Copilot; signing in `gh`; optional vidIQ and Instagram sign-ins.
 - Licence conditions that ask for an e-mail (for example a trademark notice).
-- Listening to the pieces, and policy choices: what not to cover, what may be public, what to spend.
+- Listening to the pieces, and policy choices: what not to cover, what may be public, what to spend. Make that cheap:
+  one folder of 720p previews that the owner's computer can list and fetch.
 
 ## 17. When something is blocked
 

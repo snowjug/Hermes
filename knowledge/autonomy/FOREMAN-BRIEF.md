@@ -60,13 +60,23 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
 
-## Owner requests in flight (28 Dec night, owner asleep): check each shift
+## Owner requests in flight (updated 30 Dec 10:00 IST): check each shift
+- Tool Man long video 8XhARhQhwoE (+Short GQEIpqbX43o), owner: boring thumbnail, annoying drum music, monotonous.
+  `hermes:agent` follows `daily/FEEDBACK-30DEC.md`: new thumbnail on the current video 30 Dec; drum-free music and
+  livelier narration; one replacement each, not before 30 Dec 20:00, by 1 Jan 20:00 (POLICY-HOLD stays for the rest).
+  Previews go to `~/deliver/`. If the owner said no to the swap, the lead will write `daily/NO-REPLACE`.
+- `mytho` also follows `~/mytho/OWNER-VOICE-30DEC.md` (natural voice with pauses; Short 1 swap by 30 Dec 20:00,
+  Short 2 by 31 Dec 20:00, Short 3 by 1 Jan 20:00).
+- `horror` BRIEF is now v5 (no cut-out motion, natural sound, ending unchanged); `DONE` means v5 is finished.
+- tmux `storylab` (owner: "keep learning"): storytelling study, `~/story/BRIEF.md` -> `PLAYBOOK.md`; cron `# storylab`
+  07:30 IST (`~/story/daily.sh` restarts it if gone). Keep it open. Audio analysis: `~/earshot/ears` (own venv reusing
+  chatterbox torch; never pip-install torch there: PyPI's CUDA build filled the disk on 30 Dec, since removed).
 - tmux `mytho` (brief `~/mytho/BRIEF.md`; restart: `tmux new-session -d -s mytho -c ~/mytho "bash ~/mytho/start-mytho.sh"`,
   then tell it to read `STATUS.md` first): 3 mythology Shorts, READY in `~/mytho/shorts/1..3` by 30 Dec, 31 Dec and
   1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
 - `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
   Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
-- tmux `horror` (`~/horror/BRIEF.md` = v4, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
+- tmux `horror` (`~/horror/BRIEF.md`, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
   `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"`.
 - tmux `narrator` (29 Dec; `~/narrator/BRIEF.md`): better narration for the mythology Shorts; RECIPE.md by 30 Dec 10:00,
   then `mytho` applies it (Short 1 swap only if clearly better, by 30 Dec 20:00). Restart:

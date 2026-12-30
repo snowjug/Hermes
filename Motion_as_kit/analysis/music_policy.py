@@ -4,7 +4,13 @@ While the voice speaks the music sits about 15 dB under it (median; 13-18 passes
 voice (7-12 passes). The ducking starts just before a sentence, holds through the gaps between words and sentences and opens slowly, so the bed never
 pumps. No sharp lead under the voice (analysis/make_music.py keeps the lead stem out from under it). apply() takes the bed as it would play without any
 duck and returns it levelled and ducked (raised if it is too quiet to be heard, lowered if it is too loud); measure() is what the voice>music gate of
-analysis/qa_audio.py checks."""
+analysis/qa_audio.py checks.
+
+QUIET profile (owner, 30 Dec, daily/FEEDBACK-30DEC.md: "annoying"): episodes dated QUIET_SINCE or later get a bed felt more than heard, at least 22 dB
+under the voice while it speaks and never lifted in the pauses; profile(episode folder name) picks it."""
+import re
+from types import SimpleNamespace
+
 import numpy as np
 
 SPEECH_TARGET_DB = 15.0
@@ -21,6 +27,27 @@ ATTACK_S, HOLD_S, RELEASE_S = 0.25, 0.15, 0.6
 BRIDGE_S = 0.8         # silences shorter than this inside the speech keep the music down
 MIN_DUCK_DB, MAX_DUCK_DB = 3.0, 12.0
 MAX_RAISE_DB = 18.0    # a bed this far below the target is silence or a mistake: it is not blown up further
+END_MAX_DB = 18.0      # the end card is at most this far under the voice's typical level (qa_audio.py)
+
+QUIET_SINCE = "2026-12-30"
+QUIET = dict(SPEECH_TARGET_DB=24.0, SPEECH_MIN_DB=22.0, SPEECH_MAX_DB=30.0, SPEECH_P10_MAX_MEDIAN_DB=28.0, SPEECH_P10_DB=14.0, OPENING_MAX_DB=32.0,
+             PAUSE_TARGET_DB=23.0, PAUSE_MIN_DB=21.0, PAUSE_MAX_DB=32.0, MIN_DUCK_DB=0.0, MAX_DUCK_DB=3.0, END_MAX_DB=32.0)
+_PARAMS = ("SPEECH_TARGET_DB", "SPEECH_MIN_DB", "SPEECH_MAX_DB", "SPEECH_P10_MAX_MEDIAN_DB", "SPEECH_P10_DB", "OPENING_MAX_DB", "PAUSE_TARGET_DB",
+           "PAUSE_MIN_DB", "PAUSE_MAX_DB", "MIN_DUCK_DB", "MAX_DUCK_DB", "MAX_RAISE_DB", "END_MAX_DB")
+
+
+def quiet(name) -> bool:
+    """is this episode (folder name or path) made under the QUIET profile?"""
+    n = str(name).rstrip("/").split("/")[-1]
+    return bool(re.match(r"\d{4}-\d{2}-\d{2}", n)) and n[:10] >= QUIET_SINCE
+
+
+def profile(name=None):
+    """the levels for an episode: the QUIET ones from QUIET_SINCE, else the older 15 dB / 9 dB ones"""
+    p = {k: globals()[k] for k in _PARAMS}
+    if name is not None and quiet(name):
+        p.update(QUIET)
+    return SimpleNamespace(**p)
 
 
 def window_db(x, sr):
@@ -70,10 +97,11 @@ def pause_windows(voice, sr, n):
     return ~near[:n] & body & (window_db(voice, sr)[:n] <= SPEAKING_DBFS)
 
 
-def ok(m):
-    return (SPEECH_MIN_DB <= m["median"] <= SPEECH_MAX_DB and m["p10"] >= SPEECH_P10_DB
-            and (m.get("opening") is None or m["opening"] <= OPENING_MAX_DB)
-            and (m["pause"] is None or PAUSE_MIN_DB <= m["pause"] <= PAUSE_MAX_DB))
+def ok(m, P=None):
+    P = P or profile()
+    return (P.SPEECH_MIN_DB <= m["median"] <= P.SPEECH_MAX_DB and m["p10"] >= P.SPEECH_P10_DB
+            and (m.get("opening") is None or m["opening"] <= P.OPENING_MAX_DB)
+            and (m["pause"] is None or P.PAUSE_MIN_DB <= m["pause"] <= P.PAUSE_MAX_DB))
 
 
 def merge(spans, bridge=BRIDGE_S):
@@ -110,8 +138,9 @@ def duck_curve(n, sr, spans):
     return s
 
 
-def tame_pauses(voice, music, sr, ref):
+def tame_pauses(voice, music, sr, ref, P=None):
     """a pause whose loud end is above the target (a drop that falls between two sentences) is turned down there, with soft edges; nothing is raised"""
+    P = P or profile()
     V, M = window_db(voice, sr), window_db(music, sr)
     n = min(len(V), len(M))
     free = pause_windows(voice, sr, n)
@@ -125,7 +154,7 @@ def tame_pauses(voice, music, sr, ref):
         j = i
         while j + 1 < n and free[j + 1]:
             j += 1
-        over = float(np.percentile(M[i:j + 1], 95)) - (ref - PAUSE_TARGET_DB)
+        over = float(np.percentile(M[i:j + 1], 95)) - (ref - P.PAUSE_TARGET_DB)
         if over > 1.0:
             a, b, edge = i * hop, min(total, j * hop + 4 * hop), int(0.3 * sr)
             i0, i1 = max(0, a - edge), min(total, b + edge)
@@ -136,8 +165,9 @@ def tame_pauses(voice, music, sr, ref):
     return music * (10 ** (-cut / 20)).astype(np.float32)[None, :]
 
 
-def apply(voice, music, sr):
-    """(music levelled and ducked so that the gate passes, info). music: (channels, samples), the bed without any duck."""
+def apply(voice, music, sr, P=None):
+    """(music levelled and ducked so that the gate passes, info). music: (channels, samples), the bed without any duck. P: profile() of the episode."""
+    P = P or profile()
     music = np.atleast_2d(music)
     before = measure(voice, music, sr)
     if before is None:
@@ -149,24 +179,24 @@ def apply(voice, music, sr):
     diff = V[speak] - M[speak]
     spread = float(np.median(diff) - np.percentile(diff, 10))
     # two levels (dB of gain on the bed): while the voice speaks and in the pauses; their difference is the duck
-    target = min(SPEECH_P10_MAX_MEDIAN_DB, max(SPEECH_TARGET_DB, SPEECH_P10_DB + 0.3 + spread))  # a very dynamic voice needs more room
+    target = min(P.SPEECH_P10_MAX_MEDIAN_DB, max(P.SPEECH_TARGET_DB, P.SPEECH_P10_DB + 0.3 + spread))  # a very dynamic voice needs more room
     speech_gain = float(np.median(diff)) - target
-    pause_gain = None if before["pause"] is None else before["pause"] - PAUSE_TARGET_DB
+    pause_gain = None if before["pause"] is None else before["pause"] - P.PAUSE_TARGET_DB
     spans = speech_spans(voice, sr)
     s = duck_curve(music.shape[1], sr, spans)
     for _ in range(8):
-        speech_gain = min(speech_gain, MAX_RAISE_DB)
-        duck = MIN_DUCK_DB if pause_gain is None else float(np.clip(min(pause_gain, MAX_RAISE_DB) - speech_gain, MIN_DUCK_DB, MAX_DUCK_DB))
+        speech_gain = min(speech_gain, P.MAX_RAISE_DB)
+        duck = P.MIN_DUCK_DB if pause_gain is None else float(np.clip(min(pause_gain, P.MAX_RAISE_DB) - speech_gain, P.MIN_DUCK_DB, P.MAX_DUCK_DB))
         applied = speech_gain  # the bed gets applied + duck in the pauses and applied while the voice speaks
-        out = tame_pauses(voice, music * (10 ** ((applied + duck * (1 - s)) / 20)).astype(np.float32)[None, :], sr, before["voice_db"])
+        out = tame_pauses(voice, music * (10 ** ((applied + duck * (1 - s)) / 20)).astype(np.float32)[None, :], sr, before["voice_db"], P)
         res = measure(voice, out, sr)
-        if abs(res["median"] - target) <= 0.5 and res["p10"] >= SPEECH_P10_DB and (res["pause"] is None or abs(res["pause"] - PAUSE_TARGET_DB) <= 1.5):
+        if abs(res["median"] - target) <= 0.5 and res["p10"] >= P.SPEECH_P10_DB and (res["pause"] is None or abs(res["pause"] - P.PAUSE_TARGET_DB) <= 1.5):
             break
-        if res["p10"] < SPEECH_P10_DB:
-            target = min(SPEECH_P10_MAX_MEDIAN_DB, target + SPEECH_P10_DB + 0.2 - res["p10"])
+        if res["p10"] < P.SPEECH_P10_DB:
+            target = min(P.SPEECH_P10_MAX_MEDIAN_DB, target + P.SPEECH_P10_DB + 0.2 - res["p10"])
         speech_gain += res["median"] - target
         if res["pause"] is not None:
-            pause_gain = applied + duck + res["pause"] - PAUSE_TARGET_DB
+            pause_gain = applied + duck + res["pause"] - P.PAUSE_TARGET_DB
     info = {"speech_gain_db": round(float(applied), 2), "duck_db": round(float(duck), 2), "spans": len(spans)}
     info.update({key: (round(v, 1) if isinstance(v, float) else v) for key, v in res.items()})
     return out, info

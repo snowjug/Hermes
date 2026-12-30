@@ -78,6 +78,18 @@ class ChatterboxVoiceTests(unittest.TestCase):
         self.assertEqual(self.voice(), [], "the same settings must reuse the takes")
         self.assertEqual({j["exaggeration"] for j in self.voice(exaggeration=0.7)}, {0.7}, "new settings must read every sentence again")
 
+    def test_a_line_may_carry_its_own_delivery_and_the_episode_a_reference_voice(self):
+        self.voice()
+        script = json.loads((self.ep / "script.json").read_text())
+        script["lines"][1]["delivery"] = {"exaggeration": 0.85, "cfg": 0.3}
+        (self.ep / "script.json").write_text(json.dumps(script))
+        sent = self.voice()  # only the line whose delivery changed is read again
+        self.assertEqual([(j["exaggeration"], j["cfg"], j["temperature"]) for j in sent], [(0.85, 0.3, 0.8)])
+        (self.ep / "ref.wav").write_bytes(b"a licensed clip")
+        sent = self.voice(ref="ref.wav")  # a new voice reads every sentence again, with it
+        self.assertEqual({j["ref"] for j in sent}, {str(self.ep / "ref.wav")})
+        self.assertEqual(len(sent), 3)
+
 
 @unittest.skipUnless(VENV_PY.exists(), "tts_kokoro.py needs scipy (venv-media)")
 class TakeCheckTests(unittest.TestCase):

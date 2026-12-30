@@ -353,10 +353,14 @@ class Ming:
     def seed(self, li: int, si: int, k: int) -> int:
         return k + 1
 
+    def key_for(self, delivery: dict) -> str:
+        """The cache key of a take; Ming has no per-line delivery."""
+        return self.key
+
     def request(self) -> dict:
         return {"voice": self.voice}
 
-    def say(self, text: str, seed: int, tmp: Path) -> np.ndarray:
+    def say(self, text: str, seed: int, tmp: Path, delivery: dict | None = None) -> np.ndarray:
         """One take of `text` at SR."""
         if self.proc is None:
             home = Path(os.environ.get(self.env_dir, Path.home() / "hermes-run" / self.home))
@@ -364,7 +368,7 @@ class Ming:
             env = dict(os.environ, **{self.env_threads: str(threads)})
             self.proc = subprocess.Popen([str(home / "venv" / "bin" / "python"), str(Path(__file__).with_name(self.worker))],
                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
-        self.proc.stdin.write(json.dumps({"text": text, **self.request(), "seed": seed, "out": str(tmp)}) + "\n")
+        self.proc.stdin.write(json.dumps({"text": text, **self.request(), **(delivery or {}), "seed": seed, "out": str(tmp)}) + "\n")
         self.proc.stdin.flush()
         reply = self.proc.stdout.readline()
         r = json.loads(reply) if reply else {"ok": False, "error": f"{self.worker} stopped"}
@@ -379,17 +383,41 @@ class Chatterbox(Ming):
     """Chatterbox with its default voice (chatterbox_worker.py): the house voice, the one of the October openGym and text-to-cad videos."""
     name, env_dir, home, worker, env_threads = "Chatterbox", "CHATTERBOX_DIR", "chatterbox", "chatterbox_worker.py", "CHATTERBOX_THREADS"
 
-    def __init__(self, cfg: dict, threads=None):
-        self.params = {k: float(cfg.get(k, d)) for k, d in (("exaggeration", 0.65), ("cfg", 0.4), ("temperature", 0.8))}
+    def __init__(self, cfg: dict, threads=None, ep: Path = Path(".")):
+        self.params = {k: float(cfg.get(k, d)) for k, d in DELIVERY}
         self.threads, self.proc = threads, None
-        self.key = "chatterbox:" + ":".join(f"{v:g}" for v in self.params.values())
-        self.label = "Chatterbox default voice (exaggeration {exaggeration:g}, cfg {cfg:g})".format(**self.params)
+        self.ref = None
+        if cfg.get("ref"):  # a licensed dataset clip (never a clip of a real person to imitate them): the voice of this episode
+            ref = Path(str(cfg["ref"])).expanduser()
+            self.ref = ref if ref.is_absolute() else Path(ep) / ref
+            if not self.ref.is_file():
+                raise SystemExit(f"voice.ref: no such clip: {self.ref}")
+        self.ref_key = f":ref={hashlib.sha1(self.ref.read_bytes()).hexdigest()[:10]}" if self.ref else ""
+        self.key = self.key_for({})
+        self.label = ("Chatterbox " + (f"voice of {self.ref.name}" if self.ref else "default voice")
+                      + " (exaggeration {exaggeration:g}, cfg {cfg:g})".format(**self.params))
 
     def seed(self, li: int, si: int, k: int) -> int:
         return 1000 * (li + 1) + 10 * si + k  # a seed per sentence, as the October videos
 
+    def key_for(self, delivery: dict) -> str:
+        p = {**self.params, **delivery}
+        return "chatterbox:" + ":".join(f"{p[k]:g}" for k, _ in DELIVERY) + self.ref_key
+
     def request(self) -> dict:
-        return self.params
+        return {**self.params, **({"ref": str(self.ref)} if self.ref else {})}
+
+
+DELIVERY = (("exaggeration", 0.65), ("cfg", 0.4), ("temperature", 0.8))
+
+
+def line_delivery(line: dict) -> dict:
+    """A script line's own "delivery" {exaggeration, cfg, temperature}: hook and reveals livelier, steps calm (FEEDBACK-30DEC C)."""
+    d = line.get("delivery") or {}
+    unknown = sorted(set(d) - {k for k, _ in DELIVERY})
+    if unknown:
+        raise SystemExit(f"script.json delivery: unknown {', '.join(unknown)}")
+    return {k: float(v) for k, v in d.items()}
 
 
 def audition(kokoro, wm, voice, lang: str, speed: float, text=TEST) -> dict:
@@ -604,7 +632,7 @@ def main() -> int:
     only = {int(x) for x in args.only.split(",") if x.strip()}
     threads = V.get("threads")
     engine = V.get("engine", "kokoro")
-    own = Ming(V.get("voice", "US_Emma"), threads) if engine == "ming" else Chatterbox(V, threads) if engine == "chatterbox" else None
+    own = Ming(V.get("voice", "US_Emma"), threads) if engine == "ming" else Chatterbox(V, threads, EP) if engine == "chatterbox" else None
     if own:
         kokoro, voice, vkey, label, lang = None, None, own.key, own.label, "en"
     else:
@@ -614,8 +642,9 @@ def main() -> int:
     jobs = []  # (line, sentence index, text, cache file, read speed)
     for li, line in enumerate(spec["lines"]):
         sp = float(line.get("speed", speed))  # a line may carry its own speed
+        lkey = own.key_for(line_delivery(line)) if own else vkey  # ... and its own delivery
         for si, text in enumerate(line.get("say") or [line["text"]]):
-            key = hashlib.sha1((f"{text}|{vkey}|{sp}" + ("" if lang == "en-us" else f"|{lang}")).encode()).hexdigest()[:12]
+            key = hashlib.sha1((f"{text}|{lkey}|{sp}" + ("" if lang == "en-us" else f"|{lang}")).encode()).hexdigest()[:12]
             f = work / f"l{li + 1:02d}_s{si + 1}_{key}.wav"
             if only and (li + 1) in only:
                 for stale in (f, f.with_suffix(".json"), *work.glob(f.stem + "_t*.wav")):
@@ -642,7 +671,7 @@ def main() -> int:
                 t0 = time.time()
                 if own:
                     sp, sr = sp0, SR
-                    samples = own.say(text, seed=own.seed(li, si, k), tmp=f.with_name(f.stem + "_raw.wav"))
+                    samples = own.say(text, seed=own.seed(li, si, k), tmp=f.with_name(f.stem + "_raw.wav"), delivery=line_delivery(spec["lines"][li]))
                     if abs(sp - 1.0) > 0.005:
                         samples = stretch(samples, sr, sp)
                 else:

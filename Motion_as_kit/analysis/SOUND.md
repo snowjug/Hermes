@@ -3,6 +3,13 @@ All audio is synthesised from scratch with numpy/scipy (no samples, no downloads
 the same episode.json gives the same file. Python: ~/hermes-run/venv-media/bin/python. Shared VM: run heavy jobs as  taskset -c 4-6 nice -n 10 <cmd>.
 Nobody has listened to it: it is verified with numbers (last section), taste calls (layer balance, busyness) were set by measurement only.
 
+DRUM-FREE IS THE DEFAULT (owner, 30 Dec, daily/FEEDBACK-30DEC.md: the old bed's snare was "annoying"). Whatever "mood" says, make_music renders one of
+the two soft beds below (warm-pad unless the mood is soft-keys) and music_meta.json says "percussion": false, which the audio gate `drum-free` requires
+for every episode dated 2026-12-30 or later. Those episodes also get the quiet levels of music_policy.py: at least 22 dB under the voice while it speaks
+and no lift in the pauses (sfx_mix.py does both). "percussion": true in episode.json brings the drum moods back (not for Tool Man uploads).
+  warm-pad    60-84 (70)  C major   slow warm pads over a soft low note; an even level from start to end (the default)
+  soft-keys   60-84 (72)  G major   the same with a sparse soft electric piano
+
 QUICK START (music)
   EPISODE=<id> python analysis/make_music.py [--seconds N] [--bpm B] [--mood M] [--key "A minor"] [--seed S] [--stems] [--plan] [--out DIR] [--list-moods]
   EPISODE=<id> python analysis/make_music.py --snap 7.3,14.2,22.8                  # the bar lines nearest to reveal times (seconds), with the error in ms

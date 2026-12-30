@@ -69,7 +69,7 @@ def render_part(i):
     _, mus, d0, _, _, _, parts = plan()
     p = parts[i]
     res = M.render(mus["mood"], p["length"], bpm=mus["bpm"], key=mus.get("key"), seed=p["seed"], d0=d0, tail=mus.get("tail", 2.4),
-                   voice_windows=p["windows"])
+                   voice_windows=p["windows"], percussion=bool(mus.get("percussion", False)))
     M.write_outputs(res, p["out"], "part.wav")
     m = res["meta"]
     print(f"part {i + 1}: {m['duration']:.1f}s {m['bpm']:g} bpm {m['key']} {m['bars']} bars {m['lufs']} LUFS", flush=True)

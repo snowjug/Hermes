@@ -2,7 +2,8 @@
 October openGym and text-to-cad videos (exaggeration 0.65, cfg 0.4). Runs in its own Python env ($CHATTERBOX_DIR, default
 ~/hermes-run/chatterbox: venv/ with chatterbox-tts 0.1.6); the weights are ResembleAI/chatterbox in the Hugging Face cache.
 
-Protocol (as ming_worker.py): one JSON request per stdin line, {"text", "exaggeration", "cfg", "temperature", "seed", "out"};
+Protocol (as ming_worker.py): one JSON request per stdin line, {"text", "exaggeration", "cfg", "temperature", "seed", "out"} and optionally "ref" (a
+licensed reference clip whose voice is used instead of the default one);
 one JSON reply per stdout line. The model is loaded once, at the first request; all logging goes to stderr."""
 import json
 import os
@@ -30,17 +31,25 @@ def load():
 
 
 def main() -> None:
-    torch = tts = None
+    torch = tts = default = ref = None
     for line in sys.stdin:
         job = json.loads(line)
         try:
             t = time.time()
             if tts is None:
                 torch, tts = load()
+                default = tts.conds  # the pinned default voice
             import soundfile as sf
 
             torch.manual_seed(int(job.get("seed", 1)))
-            wav = tts.generate(job["text"], exaggeration=float(job.get("exaggeration", 0.65)), cfg_weight=float(job.get("cfg", 0.4)),
+            exaggeration = float(job.get("exaggeration", 0.65))
+            if job.get("ref") != ref:
+                if job.get("ref"):
+                    tts.prepare_conditionals(job["ref"], exaggeration=exaggeration)
+                else:
+                    tts.conds = default
+                ref = job.get("ref")
+            wav = tts.generate(job["text"], exaggeration=exaggeration, cfg_weight=float(job.get("cfg", 0.4)),
                                temperature=float(job.get("temperature", 0.8))).squeeze(0).cpu().numpy()
             sf.write(job["out"], wav, tts.sr)
             REPLY.write(json.dumps({"ok": True, "seconds": round(len(wav) / tts.sr, 2), "took": round(time.time() - t, 1)}) + "\n")

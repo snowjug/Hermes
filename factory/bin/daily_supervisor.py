@@ -623,6 +623,8 @@ def start_builder(run, attempt, reason):
     if not DRY:
         tmux("kill-window", "-t", f"{SESSION}:{window}")  # leftover idle shell of the same name
     lane_env = f"PAIR_LANE={meta['lane']} PAIR_PRIORITY_ENTRY={meta.get('priority_entry', '')} " if meta.get("lane") else ""
+    if meta.get("brief"):  # a rework run: a brief (a path under ~/hermes-run) that replaces the lane's instructions
+        lane_env += f"PAIR_BRIEF={shlex.quote(meta['brief'])} "
     cmd = f"PAIR_ATTEMPT={attempt} {lane_env}" + START_CMD.format(runid=runid) + "; echo '[builder exited]'; exec bash"
     ok = new_window(window, cmd, HOME / "Hermes")
     now = now_utc()

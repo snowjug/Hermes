@@ -119,6 +119,15 @@ def _not_stopped() -> None:
         raise uploader.UploadError(f"{stop}: YouTube uploads are stopped; nothing was done. Do not retry or remove it.")
 
 
+def owner_approved(hold: Path) -> set[str]:
+    """Video ids the owner lets us replace while the policy hold stands: OWNER-APPROVED-REPLACE next to it ('#' starts
+    a comment)."""
+    path = hold.with_name("OWNER-APPROVED-REPLACE")
+    if not path.is_file():
+        return set()
+    return {word for line in path.read_text(encoding="utf-8").splitlines() for word in line.split("#", 1)[0].split()}
+
+
 def _write_private(path: Path, text: str) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
@@ -463,11 +472,12 @@ class Api:
 
         publish_at: private until then, when YouTube makes it public. Never twice: what an earlier attempt of this same
         upload left on the channel (the journal file) is adopted, and another video with this exact title (outside
-        `ignore`) stops it (AlreadyOnChannel). replaces: the video this one takes over from (refused on a POLICY-HOLD)."""
+        `ignore`) stops it (AlreadyOnChannel). replaces: the video this one takes over from (refused on a POLICY-HOLD,
+        unless the owner listed it in OWNER-APPROVED-REPLACE next to the hold)."""
         warnings = [] if warnings is None else warnings
         _not_stopped()
         hold = self.channel.policy_hold
-        if replaces and hold and hold.exists():
+        if replaces and hold and hold.exists() and replaces not in owner_approved(hold):
             raise uploader.UploadError(f"{hold}: no replacement uploads until the owner lifts it")
         if publish_at is not None and publish_at <= self.now():
             raise uploader.UploadError(f"the publish time {publish_at:%d %b %H:%M %Z} is not in the future")

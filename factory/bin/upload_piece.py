@@ -34,8 +34,10 @@ ap.add_argument("episode"); ap.add_argument("--at", required=True); ap.add_argum
 ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--hold", action="store_true")
 ap.add_argument("--replace-of", metavar="JOB", help="the ytauto job this upload REPLACES (the sound re-mix of a scheduled piece, bin/sound_replace.py): the one job allowed to carry the same title")
 a = ap.parse_args()
-if a.replace_of and not a.dry_run and (HOME / "daily/POLICY-HOLD").exists():
-    print("HOLD: daily/POLICY-HOLD: no replacement re-uploads until the owner lifts it")
+APPROVED = HOME / "daily/OWNER-APPROVED-REPLACE"  # the owner's exceptions to daily/POLICY-HOLD: old video ids and their job ids, '#' comments
+listed = {w for ln in (APPROVED.read_text(encoding="utf-8").splitlines() if APPROVED.is_file() else []) for w in ln.split("#", 1)[0].split()}
+if a.replace_of and not a.dry_run and (HOME / "daily/POLICY-HOLD").exists() and a.replace_of not in listed:
+    print("HOLD: daily/POLICY-HOLD: no replacement re-uploads until the owner lifts it (only the ids in daily/OWNER-APPROVED-REPLACE may be replaced)")
     sys.exit(9)
 
 # the SOUND hold (RUNBOOK section 18): a ytauto job that is not held is uploaded by the 10-minute tick, so the add itself must wait
@@ -78,6 +80,8 @@ def sound_gate_problem():
     music = s.get("voice>music")  # S9-S10 (RUNBOOK section 18): every new upload needs it; a replacement of an upload gated before the check is only refused when it says FAIL
     if music == "FAIL" or (not a.replace_of and music not in ("PASS", "SKIP")):
         bad.append(f"voice>music={music} (the music gate, RUNBOOK section 18: re-run bin/final_gate.sh; on a FAIL re-mix with analysis/sfx_mix.py, which levels and ducks the bed)")
+    if s.get("drum_free") == "FAIL":  # daily/FEEDBACK-30DEC.md B: a new piece's bed has no percussion
+        bad.append("drum_free=FAIL (the music must be drum-free: analysis/make_music.py makes it so by default)")
     if bad:
         return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
     if not rep.exists():

@@ -3,6 +3,9 @@ so no licence or Content ID question). Version 3: composed pieces. A form (secti
 decides the arrangement; the hook of the mood is played in full in the drops and teased in the intro and build; risers, reverse cymbals,
 impacts, drum fills and a breath land exactly on bar lines of the grid; the piece ends on a button with a ring-out, not a fade.
 
+DRUM-FREE by default (owner, 30 Dec, daily/FEEDBACK-30DEC.md): whatever mood is asked for, the bed is one of the soft, percussion-free moods of
+analysis/synth_soft.py (warm-pad unless soft-keys is asked for) and music_meta.json says "percussion": false, which the audio gate requires.
+
 Reads episode.json "music" (everything optional, see analysis/SOUND.md; the keys of version 1 and 2 still work):
   {"mood": "synthwave", "bpm": 104, "key": "A minor", "seed": 7, "downbeat_offset": 0.3,
    "form": [{"name": "intro", "bars": 4, "intensity": 0.25}, {"name": "build", "bars": 2, "intensity": [0.4, 0.9]}, {"name": "drop", "bars": 8}, ...],
@@ -34,9 +37,17 @@ import music_policy  # noqa: E402
 
 MOODS_V1 = dict(synth_moods.MOODS)  # the first generation of each mood (episode.json "engine": 1 renders with these)
 import synth_styles  # noqa: E402,F401  (the composed versions of eight moods replace their entries in synth_moods.MOODS)
+import synth_soft  # noqa: E402  (registers the drum-free moods)
 
 MOODS = synth_moods.MOODS
-DEFAULT_MOOD = "corporate-tech"  # closest to the old bed: bright, major, plucks, light drums
+DEFAULT_MOOD = "warm-pad"
+
+
+def drum_free(mood: str, percussion: bool) -> str:
+    """The mood that is rendered: without percussion only the soft moods of synth_soft qualify."""
+    return mood if percussion or mood in synth_soft.SOFT else DEFAULT_MOOD
+
+
 TP_LIMIT = -2.0  # dBTP
 BED_HP = 150.0  # Hz, the master high-pass of a bed under a voice
 
@@ -208,11 +219,13 @@ def mixdown(P: Piece, fx: dict, target: float = -14.0, carve=None, windows=None,
 
 
 def render(mood: str, T: float, bpm=None, key=None, seed=None, d0=0.2, drop_at=None, sections=None, breakdown="auto", tail=2.4, target=-14.0,
-           lock_drop=False, fit_end=False, swing=None, carve=None, verbose=False, form=None, engine=3, voice_windows=None, voice_dip_db=3.0, tp_limit=TP_LIMIT) -> dict:
-    """Render a piece; returns {"audio": (2, n) float64, "stems": {...}, "meta": {...}, "piece": Piece}."""
-    reg = MOODS_V1 if engine == 1 else MOODS
-    if mood not in reg:
+           lock_drop=False, fit_end=False, swing=None, carve=None, verbose=False, form=None, engine=3, voice_windows=None, voice_dip_db=3.0, tp_limit=TP_LIMIT,
+           percussion=False) -> dict:
+    """Render a piece; returns {"audio": (2, n) float64, "stems": {...}, "meta": {...}, "piece": Piece}. Drum-free unless percussion=True."""
+    if mood not in MOODS:
         raise SystemExit(f"unknown mood {mood!r}; choose from: {', '.join(MOODS)}")
+    requested, mood = mood, drum_free(mood, percussion)
+    reg = MOODS_V1 if engine == 1 and mood not in synth_soft.SOFT else MOODS
     if T < 8:
         raise SystemExit("a piece needs at least 8 s")
     spec = reg[mood]
@@ -235,6 +248,9 @@ def render(mood: str, T: float, bpm=None, key=None, seed=None, d0=0.2, drop_at=N
         raise RuntimeError("NaN in the render")
     meta = build_meta(P, audio)
     meta["engine"] = engine
+    meta["percussion"] = bool(percussion)
+    if requested != mood:
+        meta["requested_mood"] = requested
     meta["voice_dip_db"] = voice_dip_db if voice_windows else 0
     if verbose:
         print(f"  {mood}: arrange {t1 - t0:.1f}s, mix {time.time() - t1:.1f}s")
@@ -311,9 +327,15 @@ def main() -> int:
     voice = CONFIG.get("voice") or {}
     d0 = mus.get("downbeat_offset")
     d0 = float(d0 if d0 is not None else (voice.get("lead") if voice.get("lead") is not None else 0.2))
-    mood = args.mood or mus.get("mood") or DEFAULT_MOOD
+    asked = args.mood or mus.get("mood") or DEFAULT_MOOD
+    if asked not in MOODS:
+        raise SystemExit(f"unknown mood {asked!r}; choose from: {', '.join(MOODS)}")
+    percussion = bool(mus.get("percussion", False))
+    mood = drum_free(asked, percussion)
+    if mood != asked:
+        print(f"drum-free: {asked} has percussion, rendering {mood} (FEEDBACK-30DEC)")
     engine = int(mus.get("engine", 3))
-    spec = (MOODS_V1 if engine == 1 else MOODS)[mood]
+    spec = (MOODS_V1 if engine == 1 and mood not in synth_soft.SOFT else MOODS)[mood]
     bpm_use = float(args.bpm or mus.get("bpm") or spec["bpm"][2])
     tail = float(mus.get("tail", max(2.0, float(voice.get("tail", 2.4)))))
     if args.snap:
@@ -328,7 +350,8 @@ def main() -> int:
     seed = args.seed if args.seed is not None else mus.get("seed", zlib.crc32((EP.name if EP else mood).encode()) & 0xFFFF)
     kw = dict(bpm=args.bpm or mus.get("bpm"), key=args.key or mus.get("key"), seed=seed, d0=d0, drop_at=mus.get("drop_at"), sections=mus.get("sections"), form=mus.get("form"),
               breakdown=mus.get("breakdown", "auto"), tail=tail, target=float(mus.get("lufs", -14.0)), lock_drop=bool(mus.get("lock_drop", False)),
-              fit_end=bool(mus.get("fit_end", False)), swing=mus.get("swing"), carve=mus.get("carve"), engine=engine, tp_limit=float(mus.get("true_peak", TP_LIMIT)))
+              fit_end=bool(mus.get("fit_end", False)), swing=mus.get("swing"), carve=mus.get("carve"), engine=engine, tp_limit=float(mus.get("true_peak", TP_LIMIT)),
+              percussion=percussion)
     vd = mus.get("voice_dip", True)
     dip_db = float(vd.get("db", 3.0) if isinstance(vd, dict) else (3.0 if vd is True else (vd or 0)))
     windows = None
@@ -348,7 +371,7 @@ def main() -> int:
             print(f"{s['name']:<10} bars {s['bar0']:>3}-{s['bar0'] + s['bars'] - 1:<3} {d0 + s['bar0'] * bar:7.2f}s  ({s['bars']} bars, intensity {s['lv0']:.2f}->{s['lv1']:.2f})")
         return 0
     t0 = time.time()
-    res = render(mood, T, verbose=True, **kw)
+    res = render(asked, T, verbose=True, **kw)  # render swaps in the drum-free mood and records the one asked for
     folder = (Path(args.out) if args.out else EP / "audio")
     out = write_outputs(res, folder, mus.get("file", "music_raw.wav"), args.stems)
     m = res["meta"]

@@ -37,7 +37,6 @@ import sfx_sparse  # noqa: E402  (RUNBOOK section 18: the sfx_density and voice>
 import music_policy  # noqa: E402  (RUNBOOK section 18: the voice>music check)
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
-END_MAX_DB = 18.0  # the end card is at most this far under the voice's typical level (recent approved pieces sit at 5-12 dB)
 # BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
 K1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585])
 K2 = ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
@@ -290,22 +289,34 @@ def main() -> int:
             check("voice>music", "SKIP", "the voice stem has no speech")
         else:
             pause = "no pauses" if music["pause"] is None else f"{music['pause']:.1f} dB under it in the pauses"
-            check("voice>music", "PASS" if music_policy.ok(music) else "FAIL",
+            P = music_policy.profile(ep_dir.name if ep_dir else None)
+            check("voice>music", "PASS" if music_policy.ok(music, P) else "FAIL",
                   f"music is {music['median']:.1f} dB under the voice (median), {music['p10']:.1f} dB (10th percentile) over {music['windows']} speaking windows, "
                   f"{music['opening']:.1f} dB in the first {music_policy.OPENING_S:g} s, {pause} "
-                  f"(need {music_policy.SPEECH_MIN_DB:g}-{music_policy.SPEECH_MAX_DB:g} median, >= {music_policy.SPEECH_P10_DB:g} 10th percentile, "
-                  f"<= {music_policy.OPENING_MAX_DB:g} at the opening, "
-                  f"{music_policy.PAUSE_MIN_DB:g}-{music_policy.PAUSE_MAX_DB:g} in pauses; analysis/sfx_mix.py levels and ducks it)")
+                  f"(need {P.SPEECH_MIN_DB:g}-{P.SPEECH_MAX_DB:g} median, >= {P.SPEECH_P10_DB:g} 10th percentile, "
+                  f"<= {P.OPENING_MAX_DB:g} at the opening, "
+                  f"{P.PAUSE_MIN_DB:g}-{P.PAUSE_MAX_DB:g} in pauses; analysis/sfx_mix.py levels and ducks it)")
         tail = end_card_db(sv, x)
+        end_max = music_policy.profile(ep_dir.name if ep_dir else None).END_MAX_DB
         if tail is None:
             check("end card", "SKIP", "no stretch of 0.6 s or more after the last word")
         else:
-            check("end card", "PASS" if tail[0] <= END_MAX_DB else "FAIL", f"the {tail[1]:.1f} s after the last word sit {tail[0]:.1f} dB under the voice (at most {END_MAX_DB:g}: "
+            check("end card", "PASS" if tail[0] <= end_max else "FAIL", f"the {tail[1]:.1f} s after the last word sit {tail[0]:.1f} dB under the voice (at most {end_max:g}: "
                   "the music must carry the end card)")
     elif stems and (stems / "voice.wav").exists():
         check("voice>music", "SKIP", "no music stem: a voice-only mix")
     else:
         check("voice>music", "SKIP", "no stems (sfx_mix.py writes out/stems for a mix with a music bed, or pass --stems DIR)")
+
+    # FEEDBACK-30DEC B: no percussion at all in the bed of a new episode (make_music writes "percussion": false; a licensed track's meta must say so too)
+    meta_file = ep_dir / "audio" / "music_meta.json" if ep_dir else None
+    if meta_file and music_policy.quiet(ep_dir.name) and (ep_dir / "out" / "stems" / "music.wav").exists():
+        try:
+            percussion = json.loads(meta_file.read_text(encoding="utf-8")).get("percussion")
+        except (OSError, ValueError):
+            percussion = None
+        check("drum-free", "PASS" if percussion is False else "FAIL", "the music has no percussion (audio/music_meta.json)" if percussion is False
+              else f'audio/music_meta.json must say "percussion": false (it says {percussion!r}): make the bed with analysis/make_music.py (drum-free by default)')
 
     # S5 (RUNBOOK section 18): the effects stay under the voice (only the windows in which the voice speaks AND an effect is audible count)
     sfx_stem = next((stems / n for n in ("sfx_hits.wav", "sfx.wav") if stems and (stems / n).exists()), None)
