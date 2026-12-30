@@ -1961,6 +1961,12 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
                      + (f"; ends {ist(first + timedelta(hours=limit), '%a %H:%M')} IST" if first else ""))
     if breaking:
         lines.append(f"- breaking lane waiting: {breaking}")
+    try:  # hand-written one-liners (e.g. a channel change): STATUS.md is rewritten every pass, this file keeps them
+        notes = [ln for ln in (DAILY / "STATUS-NOTES.md").read_text(encoding="utf-8").splitlines() if ln.strip()]
+    except OSError:
+        notes = []
+    if notes:
+        lines += ["", "## Notes (daily/STATUS-NOTES.md, last 5)", *notes[-5:]]
     lines += ["", "## Last events", *[f"- {e}" for e in tail_events(10)], ""]
     lines += ["## Machine", f"MemAvailable {g['mem_gb']} GB (min {MIN_MEM_GB:g}), disk free {g['disk_gb']} GB (min {g['min_disk_gb']:g}{' while renders are queued' if g['min_disk_gb'] > MIN_DISK_GB else ''}), load {g['load1']}",
               f"services: {json.dumps(services)}; Tailgate :5173 {'up' if port_up(5173) else 'DOWN'}, :8000 {'up' if port_up(8000) else 'DOWN'}; "

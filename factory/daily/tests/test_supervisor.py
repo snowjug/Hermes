@@ -150,6 +150,12 @@ class SupervisorTests(unittest.TestCase):
         self.sup(**env, DAILY_MAX_PARALLEL=5)  # more room still gives no second long or Short builder
         self.assertEqual(self.runs(), runs)
 
+    def test_status_notes_survive_every_pass(self):
+        (self.home / "daily/STATUS-NOTES.md").write_text("- 30 Dec: channel description rewritten\n")
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.sup(DAILY_MAX_PARALLEL=0)
+        self.assertIn("- 30 Dec: channel description rewritten", (self.home / "daily/STATUS.md").read_text())
+
     def test_runway_full_blocks_launch(self):
         self.sup(**self.slow_pace(1, 2, 3))
         self.assertEqual(self.runs(), [])
