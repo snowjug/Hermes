@@ -1,0 +1,13 @@
+# New or changed storytelling rules (storylab), newest first
+
+## Wed 30 Dec 2026, 22:00 IST: owner order, reel 3 (outside the 3-a-day limit)
+- **Tool Man Shorts checklist TS1–TS6** (PLAYBOOK.md section 2), from the 3 Jan Short; on the 7-websites replacement
+  Short only if it cannot delay the swap. Also changed: Shorts at 3.2–3.5 words/s with nothing still over 1 s (long
+  videos unchanged); SL4 allows three examples proving line 1; SL6 lets Shorts give one limit and one action first.
+- Reel habits our gates would fail, so the checklist stays inside the limits: 0.3–0.7 s silences (gate 0.4 s), about 13
+  pops a minute (gate 8), numbers counting up (M158), swells and ticks (counted as drums).
+
+## Wed 30 Dec 2026
+- **SL6, new, both channels:** payoff last, then at most one sign-off line of 2.5 s or less over it (Legacy's closing
+  question, Tool Man's "full list on the channel"). Never "Subscribe for…"; a moral goes on screen. Why: sign-off lines
+  lose a median 26 % of the viewers still watching per 1.5 s, against 4 % just before (15 Shorts, Analytics to 27 Dec).

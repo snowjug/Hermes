@@ -1,0 +1,22 @@
+# storylab log, newest last
+
+## Wed 30 Dec 2026, first run
+- Wrote PLAYBOOK.md v1 from LESSONS-REEL2.md and ref/, the 29 Dec "story ladder" reel study, ~/growth (DECISIONS,
+  EXPERIMENTS, DEEP.md, deep.db), ~/research/PLAYBOOK.md, the factories' learnings and the horror briefs. No videos
+  downloaded: 11 GB disk free, under the 12 GB floor.
+- Own counts (Analytics to 27 Dec, read-only):
+  - Tool Man Shorts with an "It's X, a free app" line at 0:03-0:10 kept .50 (13), without .64 (6).
+  - Sign-off lines lose a median 26 % of remaining viewers per 1.5 s, against 4 % in the 6 s before (15 Shorts).
+- Checked: ears timeline, ebur128 loudness and the drum check (29 Dec long video: 324 kicks, 323 snares).
+- New against the factories' docs: SL6 (short sign-off) -> NEW-RULES.md.
+- Factories: sent hermes:agent one line about PLAYBOOK.md and SL6, queued with Ctrl+Q so it doesn't interrupt. Legacy's
+  RUNBOOK already reads PLAYBOOK.md before each script, so no message. mytho not told (Short 1 due today): tell it at
+  the next daily pass if it is writing new scripts.
+
+## Wed 30 Dec 2026, 22:00 IST: owner order, reel 3 (outside the 3-rules limit)
+- Merged LESSONS-REEL3.md into Tool Man: checklist TS1-TS6; TL1, TL3, TL5-7, SL4, SL6 and the critic adjusted to match;
+  wording tightened to keep two pages (v1.1).
+- Checked the factory gates first: craft gate silence 0.4 s; soft effects 8 a minute, 5 in 30 s; ticks and risers are
+  dropped as drums; M158/M209 (rolling counters showed false figures).
+- Queued one line to hermes:agent (this morning's SL6 note was still queued behind its long turn). 3 Jan Short not yet
+  built.

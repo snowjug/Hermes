@@ -1,0 +1,97 @@
+# Storytelling playbook (storylab) v1.1, 30 Dec 2026
+
+Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing.
+**[reel]** = the loop, story-ladder or speedy_devv reel (reel 3). **[our data n]** = our analytics to 27 Dec or owner
+reviews (under 6 = hint). **[untested]** = not yet seen on us. **Kept** = viewers at 0:10 ÷ viewers at 0:03.
+
+## 1. Shared loop: stakes → question → head fake → re-hook, again
+
+- **SL1** Stakes by 0:03: who, what they win or lose, why now. [reel] [our data 1: birbal-03 .76]
+- **SL2** By 0:05, a question the viewer can't answer; the next line doesn't answer it. [reel] [our data: TS1]
+- **SL3** One true head fake before the middle (lead to A, show B). [reel] [our data 1: NOCA .73, median .53]
+- **SL4** Every line answers or opens a loop; main answer after 60 % of the words; no feature or noun lists (three
+  examples proving line 1 are fine). [reel] [our data 2: lists .31–.45; loopcheck alone didn't help, n 8]
+- **SL5** Pay off every promise on screen. [reel: its "remember that card" never returns] [untested]
+- **SL6** Exit fast: one sign-off of 2.5 s or less (Legacy's closing question, Tool Man's "full list on the channel"),
+  after TS4's limit and action in Shorts. No "Subscribe for…"; morals go on screen. [our data 15: sign-offs lose a
+  median 26 % of viewers per 1.5 s, 4 % just before]
+- **SL7** Show progress, later steps hidden, answers never early. [reel] [untested]
+
+## 2. Tool Man (English)
+
+- **TL1** Frame 0: the broken or costly moment, a finished claim in big words, something big moving; result by 0:02.
+  [reel] [untested; our claim test NIC-1 is behind so far]
+- **TL2** No "It's X, a free app…" / "This free tool…" from 0:03 to 0:10; name and "free" on screen. [our data 19: with
+  such a line kept .50 (13), without .64 (6); TM1, judged 12 Jan]
+- **TL3** Line 2 is trouble growing, the obvious way failing, or proof (TS1), never the product's name. [reel] [our
+  data 3: "Argus remembers." .49]
+- **TL4** One loop per tool: problem → "can a free website really do that?" → head fake → result → re-hook. Long videos
+  tease a later item and show it. [reel] [untested]
+- **TL5–6** Long videos: a change every 2 s or sooner, "3 of 7"; 3.0–3.3 words/s, no gap over 0.5 s except 0.7–1.0 s
+  before a reveal, delivery varies. [reel] [our data 1: owner, "monotonous"]
+- **TL7** No drums; pops only when something happens; music 22 dB or more under speech, no lift in pauses. [reel]
+  [our data 1: owner, "snare drum… annoying"]
+- **TL8** Thumbnail words open the loop (question, before/after), within NEW-FORMAT. [our data 16: median click rate
+  3.7 % with a question, 1.3 % with a statement]
+
+### Shorts checklist (owner order, reel 3), from the 3 Jan Short; untested unless tagged
+
+- [ ] **TS1** Line 1 by 0:03: a claim with real proof or a real cost. Line 2 or 3 names things the viewer knows. The
+  name plus one benefit from 0:10.
+- [ ] **TS2** 3.2–3.5 words/s (reel 3.46; our Blood Short under 3). 10–13 new setups in 40 s, 3.5 s apart at most
+  (gate), joined by a carried element or zoom; nothing still over 1 s.
+- [ ] **TS3** Every number pictured (comparison, timer, count of things); a factual figure appears whole, never counting
+  up (M158). Screen recordings zoomed until readable on a phone.
+- [ ] **TS4** A re-hook near two thirds; the result on screen; one honest limit; one exact action and what it gives;
+  sign-off 1.5 s or none.
+- [ ] **TS5** Word-by-word captions in one zone, key words boxed. Soft pops (`ui_pop`) on numbers and contrasts only
+  (gate: 8 a minute, 5 in 30 s; ticks and risers count as drums). One short music drop before the result (silence 0.4 s
+  at most, gate).
+- [ ] **TS6** Only true claims, no invented popularity; topic gate unchanged (no developer-only tools).
+
+Also untested: a host character who acts out lines. Try it and the drop one at a time.
+
+## 3. Legacy Storia (Hindi heroes, stories, mythology, Ramayan)
+
+- **LG1** Frame 0: a face a third of the width or more, looking out, hook words above. [our data 11, weak (mixes
+  series): 65–75 % stayed against 53–59 %]
+- **LG2** Hero line 1 is a how/why question that doesn't tell the deed. [our data 6: 59–66 % stayed against 53–55 % for
+  quotes; LS1, judged 14 Jan]
+- **LG3** Line 2 is the next thing that happens: no age, birth, unit, place, date or "X ne kaha" spoken before 0:12.
+  [our data 15: heroes fall steepest at 4–5 s (16–32 points), mostly on such lines; stories 7–19]
+- **LG4** Stories: "lok katha" on screen from frame 0, spoken after 0:12 (DECISIONS L2). [our data, mixed]
+- **LG5** A head fake is a real turn in the source, never invented. [reel] [untested]
+- **LG6** Words/s: heroes 2.5–2.95, stories 2.1–2.6, mythology 2.6–2.8; pauses only at phrase or sentence ends. [our
+  data: owner rejected "choppy", "AI-ish", "boring, too slow"]
+- **LG7** A change every 2–3 s; a stitched path, a bead per beat; word-highlight captions lower-middle, never on a face,
+  hand or key prop. [reel] [our data: owner]
+- **LG8** Voice 18 dB over music at 0.8–4 kHz (p10 12), 8 dB in pauses; effects 8–12 dB under, on actions only;
+  −14 LUFS, peak −1 dB or lower; mythology bed 18 dB or more under. [our data: owner heard music over the voice]
+
+## 4. Horror samples (private)
+
+- **HR1** Second person, whispered, long holds; an early question, one head fake before the scare (v4: माँ phones while
+  her phone is at home). [reel] [our data 1: v4's ending rated 9/10]
+- **HR2** Every sound has a source; no drones, stings, booms or whooshes before the jumpscare. [our data 1: owner]
+- **HR3** Nobody moves as a flat cut-out layer. [our data 1: owner, "paper cut"]
+- **HR4** Silence of 0.4 s or more before the hit; beds under −30 LUFS, the hit 25 dB or more above; peak −1.5 dB or
+  lower. [our data 1: v4]
+
+## 5. Script critic (a fresh sub-agent, before voicing)
+
+> You swipe fast and don't know this channel. Read only the timed script (and frames, if given). 1) Table of loops:
+> time · stakes · question · head fake · answer (time) · re-hook. 2) FAIL on: no stakes by 0:03; no open question by
+> 0:05; line 2 answers line 1; a promise never paid off; a list (three proof examples are fine); two dead lines in a
+> row; a sign-off over 2.5 s. Tool Man: a product pitch at 0:03–0:10; Shorts: any unmet TS box. Legacy hero: age, birth,
+> unit, place, date or "X ne kaha" before 0:12; an unsupported head fake. 3) Name the second you'd swipe and why;
+> rewrite only those lines, inventing no facts. End with PASS or FIX.
+
+## 6. Audio checks (`free -g` first)
+
+```bash
+~/earshot/ears timeline FILE --from 0 --to 60 --detail low   # loudness, events, level over bed (tags are hints)
+ffmpeg -hide_banner -nostats -i FILE -af ebur128=peak=true -f null - 2>&1 | grep -E " I:|Peak:" | tail -2
+flock ~/.voice.lock ~/legacystoria-run/.venv/bin/python ~/mytho/voice_meter.py FILE   # Hindi: words/s, pitch, pauses
+python3 -c "import json;d=json.load(open('audio/music_events.json'));print(len(d['kicks']),len(d['snares']))"  # 0 0
+```
+Last line: in a Tool Man episode folder. Legacy: `work/<id>/check.json`, `kit/music_level.py work/<id>`.

@@ -1,0 +1,62 @@
+# EXPERIMENTS and actions (growth engine log, newest last)
+
+## Mon 28 Dec 2026, first pass
+Baselines (Analytics through 25 Dec):
+- Tool Man Shorts since 19 Dec (n=13): 0:10 / 0:03 median 0.52; stayed to watch about 48%; subs 0.0 per 1,000 engaged.
+- Tool Man long videos (n=18): 5.8 subs per 1,000 engaged; search 67% of views.
+- Legacy heroes (n=7): 0:10 / 0:03 median 0.53. Stories (n=5): 0.71. Legacy Shorts subs 2.3 per 1,000 engaged.
+
+Running:
+- TM1 (Tool Man Shorts, no product intro before 0:10): judge 12 Jan 2027, win = median 0.62+ over 6. Verdict: -
+- LS1 (Legacy hero hooks as how/why questions + action): judge 14 Jan 2027, win = 2 of 3 at 0.65+. Readings so far:
+  24-Omble (public 28 Dec, data about 31 Dec), 09-Sanjay (public 30 Dec). Verdict: -
+
+Actions (all logged in data/deep.db, table actions):
+- A1 retitle AAP9hg3zhZo "TableTop Beamer: Free App That Projects Fire onto Real Board Games" -> "TableTop Beamer: D&D
+  Projector Map With Fog of War and Fire (Free)". Before: 46 views in 5 days, CTR 1.3% on 234 impressions, search 31%.
+  Judge 14 Jan: CTR and impressions before against after (reach reports, DEEP.md) and search views. One video: a hint
+  at most. Verdict: -
+- A2 Tool Man had no playlists: made 5 (40 entries). Before: 38 views from playlists in all data. Judge 31 Jan on
+  playlist-source views. Verdict: -
+- A3 (lead, 28 Dec) reach report jobs made on both channels (channel_reach_basic_a1 and combined_a1), first data due
+  within about 2 days. The hermes daily read stops opening Studio by itself once a report exists (stats_digest.py).
+- Lead decision, 28 Dec: the "Related video" link stays off; no new robot Studio sessions.
+
+## Tue 29 Dec (Analytics through 26 Dec)
+- First reach reports (days 20 and 27 Dec). CTR comes as a fraction; SolidCraft long on 27 Dec: 1,022 impressions, 0.8%
+  (Studio: 1.0K, 0.8%).
+- TM1: first build with it is the LocalSend Short (product named at 14.7 s). Before the rule, not counted: scrcpy Short
+  named the tool at 4 s and kept 0.45 (0:10 / 0:03); NOCA Short, no product line, kept 0.74.
+- LS1: no readings yet (24-Omble about 31 Dec). Albert Ekka (built before): birthday as line 2, -32 pts at 4 s.
+- R1: Ramayan r2 and r4 teasers open on a question.
+- Lead, 29 Dec: Story Ladder script checklist (levels 2-5) added for both channels. Not an experiment, but it changes
+  scripts while TM1 and LS1 run, so a win there can't be credited to TM1/LS1 alone. Scripts built before it: LocalSend
+  (TM1), 24-Omble and 09-Sanjay (LS1).
+- SolidCraft long not retitled: its title already matches its spiking Short (1,517 views); most impressions are from
+  suggested videos (0.5% CTR), where the thumbnail matters more. Other retitles wait for the full reach history.
+- 21:00: full reach history (28 Nov to 27 Dec). Tool Man 28 days: 75,433 impressions, CTR 5.6% (search 7.8%, browse 4.2%,
+  suggested 1.3%). Today's 14:30 daily read used the API (no Studio). Hint rule T7 added (thumbnails show the result).
+- A1 baseline with full history: TableTop Beamer 412 impressions, CTR 2.9% before the retitle.
+- birbal-04 (1 Jan) follows L2 and the checklist ("lok katha" at 0:24).
+
+## Tue 29 Dec evening: owner's new Tool Man format (NEW-FORMAT.md), five old videos repackaged
+A4. New title and thumbnail (real screenshots, two variants, fresh critic) with a credit line, once each. Judge 12 Jan:
+CTR after against the 30 days before (reach reports; DEEP.md lists them). Hint only: single videos, small numbers.
+| video | 30-day impressions, CTR before | new title |
+|--|--|--|
+| dnict4SIaxg scrcpy | 678, 3.7% | Control Your Android Phone From Your Computer, Free |
+| G1uBAJOVQJs Ladybird | 839, 2.1% | A Free Browser Not Built on Chrome (Early, No Windows Yet) |
+| kpBlz_A8zZ8 Argus | 767, 4.3% | PC Keeps Freezing? This Free App Shows What Was Busy |
+| SjRKYAgnZDI Immich | 109, 2.8% | Free Google Photos Alternative on Your Own Computer |
+| hMaZttS8EHg Stellarium | 93, 2.2% | See the Night Sky on the Day You Were Born (Free) |
+God's Eye View left as it was (5.4% on 12,103 impressions; no official image shows planes clearly).
+Old thumbnails: data/thumbs/before/. Verdict: -
+
+## Wed 30 Dec (Analytics through 27 Dec)
+- TM1: before-rule evidence again: SolidCraft Short (6x usual, 1,684 views) lost 34 pts at 4.5 s on "That's SolidCraft:
+  open source... 22,000 GitHub stars".
+- Story checklist: birbal-03 puts stakes in line 2 ("or you're out of court"): 0:10 / 0:03 0.76, stayed 78%. One video.
+- The hermes factory fixed the CTR unit bug. "Free My TV" (20:00 today) got its new title and thumbnail.
+
+Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
+Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.

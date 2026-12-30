@@ -540,3 +540,10 @@
 - HYPOTHESIS (30 Dec, n=1, niche): an animated hero Short can open on the injury itself: l29O_8b5_50 (Somnath Sharma,
   572K in 3 days) has his plaster-cast hand huge on frame 0 under 5 words, title "... kaise bachaya?". Our big-face rule
   stays until tested. 08-somnath-sharma (25 Jan): make our own opening; never copy its words, frame or title.
+
+## Build betaal-07 (30 Dec)
+- Voice: earlyoom killed the worker again and again while other agents filled RAM and swap; a loop that waits for 6 GB
+  free and re-runs the voice step finishes it (cached takes are reused; pass --redo again on every retry of a retake).
+- Within the allowed error Whisper passed "लाजकुमार" for राजकुमार: also run voice-lab/round3/confuse.py on vo.wav.
+- A per-line Whisper pass on the finished mix found effects covering words: put cues in pauses, not on speech.
+- "लोक कथा" came out split by a pause (write लोककथा); a fresh video critic caught a king-as-prince misread on line 2.
