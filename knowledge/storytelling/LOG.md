@@ -20,3 +20,9 @@
   dropped as drums; M158/M209 (rolling counters showed false figures).
 - Queued one line to hermes:agent (this morning's SL6 note was still queued behind its long turn). 3 Jan Short not yet
   built.
+
+## Wed 30 Dec 2026, 22:55 IST: notes are now published
+- PLAYBOOK, RESOURCES, LESSONS, LOG and NEW-RULES go to the public repo every 6 h: no transcripts, media or private
+  details in them from now on.
+- Cut the horror notes back to general craft rules. RESOURCES.md lists every outside source used so far; add a row for
+  each new one.

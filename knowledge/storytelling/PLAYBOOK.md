@@ -68,14 +68,14 @@ Also untested: a host character who acts out lines. Try it and the drop one at a
 - **LG8** Voice 18 dB over music at 0.8–4 kHz (p10 12), 8 dB in pauses; effects 8–12 dB under, on actions only;
   −14 LUFS, peak −1 dB or lower; mythology bed 18 dB or more under. [our data: owner heard music over the voice]
 
-## 4. Horror samples (private)
+## 4. Horror
 
-- **HR1** Second person, whispered, long holds; an early question, one head fake before the scare (v4: माँ phones while
-  her phone is at home). [reel] [our data 1: v4's ending rated 9/10]
-- **HR2** Every sound has a source; no drones, stings, booms or whooshes before the jumpscare. [our data 1: owner]
-- **HR3** Nobody moves as a flat cut-out layer. [our data 1: owner, "paper cut"]
+- **HR1** Second person, whispered, long holds; an early question and one head fake before the scare. [reel]
+  [our data 1: owner review]
+- **HR2** Every sound has a source; no drones, stings, booms or whooshes before the jumpscare. [our data 1: owner review]
+- **HR3** Nobody moves as a flat cut-out layer. [our data 1: owner review]
 - **HR4** Silence of 0.4 s or more before the hit; beds under −30 LUFS, the hit 25 dB or more above; peak −1.5 dB or
-  lower. [our data 1: v4]
+  lower. [our data 1: owner review]
 
 ## 5. Script critic (a fresh sub-agent, before voicing)
 

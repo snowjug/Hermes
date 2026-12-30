@@ -7,15 +7,18 @@ in `episodes/<id>/episode.json`; working files in `work/<id>/` (not published).
 | # | Step | Command (from `~/epics`) | Output |
 |---|---|---|---|
 | 1 | Fetch the source texts, check every claim | `pipeline/fetch_sources.sh` | `src/` |
-| 2 | Narration (Maya 2, casting, character voices, flow and Whisper checks) | `bash pipeline/record.sh <id>` (records takes in parallel, checks them, then `voice.py`) | `vo.wav`, `vo.json` |
-| 2b | Listen back to the shaped narration (or the mix) | `python pipeline/asr_check.py <id> [wav]` | word error per line |
+| 2 | Narration (Maya 2, casting, character voices, flow and Whisper checks) | `flock ~/.voice.lock bash pipeline/record.sh <id>` (records takes in parallel, checks them, then `voice.py`) | `vo.wav`, `vo.json` |
+| 2b | Listen back to the shaped narration (or the mix) | `flock ~/.voice.lock python pipeline/asr_check.py <id> [wav]` | word error per line |
 | 3 | Look at stills (also writes the real timeline) | `python pipeline/render.py <id> --sheet t1,t2,...` | `sheet.jpg`, `timeline.json` |
 | 4 | Score, effects, mix | `python pipeline/audio.py <id>` | `mix.wav`, `mix_report.json` |
 | 5 | Picture | `python pipeline/render.py <id> --video --workers 4` | `video.mp4` |
 | 6 | Mux picture and mix | `ffmpeg -i video.mp4 -i mix.wav -c:v copy -c:a aac -b:a 320k -movflags +faststart final.mp4` | `final.mp4` |
 | 7 | Subtitles, description and chapters | `python pipeline/subs.py <id>` and `python pipeline/meta.py <id>` | `captions.*.srt`, `publish.json` |
 | 8 | Upload (private, scheduled) through the YouTube Data API, then playlist, subtitles and read-back; no end screen (the API has none) | `python pipeline/studio.py upload <id>`, `finish <id>`, `check <id>` | `upload.json` |
-| 9 | Shorts (vertical crops of the same painting, word-lit captions) | `python pipeline/shorts.py <id>`, then `studio.py shorts <id>` | `shorts/*.mp4` |
+| 9 | Shorts (vertical crops of the same painting, word-lit captions) | `flock ~/.voice.lock python pipeline/shorts.py <id>`, then `studio.py shorts <id>` | `shorts/*.mp4` |
+
+Every step that records or hears voice runs under the machine-wide lock, `flock ~/.voice.lock <command>` (retakes too;
+wrap a script like `record.sh` as a whole, not its inner processes): overlapping voice jobs get earlyoom-killed.
 
 Python is the narration/upload virtualenv of the Shorts factory (it has Playwright, Whisper, numpy, scipy).
 

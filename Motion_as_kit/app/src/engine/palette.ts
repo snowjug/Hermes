@@ -362,6 +362,11 @@ const THEMES = {
     ink: '#0E1A2B', ink2: '#16263D', graphite: '#4E5F78', ash: '#93A3B8', bone: '#FFF6E3',
     signal: '#FFCB2E', ember: '#FF6B57', blood: '#C8102E', acid: '#35D08F', halation: [1.0, 0.8, 0.18],
   },
+  // keycap: keycap: night desk, keycap cream and unlocked-letter lime (keybr typing Short, 31 Dec)
+  keycap: {
+    ink: '#1D1433', ink2: '#2C2148', graphite: '#5B4E7C', ash: '#A79FC2', bone: '#F7F1E3',
+    signal: '#C6F45A', ember: '#FF6FA8', blood: '#D2264F', acid: '#5ED3F3', halation: [0.72, 0.95, 0.35],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

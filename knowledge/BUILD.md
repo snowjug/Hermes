@@ -573,7 +573,14 @@ the old commit as a parent without changing any file. Read the publisher's resul
   the other jobs are sliced too: a sliced job next to unsliced ones gets 10 minutes and then waits hours again, and a
   lock wait with a time limit rejoins at the back when it expires. What worked that evening was a plain request from
   the lead to the other agent to stand aside until the urgent narration had finished. Letting a running step pick up an
-  urgent job file inside its own turn serves that agent's deadline, but makes the others wait longer.
+  urgent job file inside its own turn serves that agent's deadline, but makes the others wait longer. Say which job the
+  other agent is waiting for: one that stood aside by watching for the voice script's name to disappear went on waiting
+  through the next, unhurried run of the same script, until told to queue. Waiting on the lock itself avoids that.
+- **A shared lock only works if every pipeline takes it.** One factory kept its older lock, held only while its model
+  loaded, and its builders did not know the shared one. On 30 December its narration ran beside the other factory's,
+  and `earlyoom` stopped its voice worker 6 times in 45 minutes (cached takes and a retry loop saved the slot). Write
+  the lock into every runbook, on the command lines builders copy. Wrap the outermost command only: a script that runs
+  `flock` on the same file again inside it waits for itself.
 - **Not only voice models run out of memory.** On 30 December the music bed of a 9-minute video (about 14 MB of memory
   per second, so about 7.7 GB) was killed twice while another agent's voice model was loaded. The first kill went
   unnoticed for a minute because the command was piped into `tail`, which hid the exit code. The builder now renders
