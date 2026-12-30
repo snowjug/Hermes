@@ -70,6 +70,12 @@ class Vertical:
         for hl in shot.get("highlights", []):
             a, b = hl.get("in", 0.0), hl.get("out", 1.0)
             if a <= u <= b:
+                if "poly" in hl:  # a red dashed outline that draws itself, then marches (as compose.py)
+                    age = local - a * dur
+                    d = ImageDraw.Draw(content)
+                    for p0, p1 in c.dashes([c.to_out(p, view, (w, h)) for p in hl["poly"]], phase=age * 30, upto=age / 0.4):
+                        d.line([p0, p1], fill=(228, 24, 36), width=hl.get("width", 10))
+                    continue
                 p0, p1 = c.to_out(hl["box"][:2], view, (w, h)), c.to_out(hl["box"][2:], view, (w, h))
                 c.draw_ring(content, (*p0, *p1), local - a * dur, (255, 80, 20), 10)
         if shot.get("cursor") and src.events:
@@ -181,7 +187,7 @@ class Vertical:
         content = self.panel(shot, local, u)
         x, y, w, h = PANEL
         img = self.bg.copy()
-        if i and local < 0.18:  # a quick slide of the panel at each cut
+        if i and local < 0.18 and not shot.get("cut"):  # a quick slide of the panel at each cut ("cut": a hard cut, for a reveal)
             prev = self.shots[i - 1]
             old = self.panel(prev, prev["t1"] - prev["t0"], 1.0)
             e = c.smooth(local / 0.18)
@@ -197,6 +203,9 @@ class Vertical:
                 c.draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), local - a * dur, b * dur - local, tag.get("size", 46))
         self.badge(img, t)
         self.captions(img, t)
+        for t0 in self.spec.get("flashes", []):
+            if t0 <= t < t0 + 0.25:
+                img = Image.blend(img, Image.new("RGB", img.size, WHITE), 0.75 * (1 - (t - t0) / 0.25))
         return img
 
     def render(self, out, crf=18, preset="medium"):

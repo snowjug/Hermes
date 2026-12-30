@@ -421,6 +421,8 @@ def main():
         ramp = np.ones(n, np.float32); ramp[:fi] = np.linspace(0, 1, fi); ramp[n - fo:] = np.linspace(1, 0, fo)
         # RUNBOOK section 18 (S9-S12): music about 15 dB under the voice while it speaks, about 9 dB in pauses, one smooth duck per stretch of speech (analysis/music_policy.py; it replaces episode.json's "duck")
         music_stem, music_info = music_policy.apply(vo, m * (g * ramp)[None, :], SR, music_policy.profile(EP.name))
+        if mus.get("drop"):  # Shorts only: the one short silence just before the result
+            music_stem = music_stem * music_policy.drop_gain(n, SR, mus["drop"], EP.name)[None, :]
         mix = mix + music_stem
         print(f"music {mus['file']}: {m_db:.1f} dB RMS, gain {20*np.log10(g):.1f} dB; policy: {music_info}")
     peak = np.abs(mix).max()

@@ -576,7 +576,7 @@ The alignment model (`analysis/models/w2v2_base_960h_q.onnx`), the Kokoro model 
 
 | Date | Video | Short | Tool |
 |---|---|---|---|
-| 2 Jan 2027 | [7 Free Websites That Replace Apps You Pay For](https://youtu.be/8XhARhQhwoE) | [Remove a Person From a Photo for Free (No Install)](https://youtube.com/shorts/GQEIpqbX43o) | [Photopea and 6 more free websites](https://www.photopea.com) · [video episode](Motion_as_kit/episodes/2026-12-29-freewebsites/) · [Short episode](Motion_as_kit/episodes/2026-12-29-freewebsites-short/) |
+| 2 Jan 2027 | [7 Free Websites That Replace Apps You Pay For](https://youtu.be/rTdpq-bgihg) | [Remove a Person From a Photo for Free (No Install)](https://youtube.com/shorts/cDkIF0FjoHI) | [Photopea and 6 more free websites](https://www.photopea.com) · [video episode](Motion_as_kit/episodes/2026-12-30-freewebsites/) · [Short episode](Motion_as_kit/episodes/2026-12-30-freewebsites-short/) |
 | 2 Jan 2027 | — | [Was Your Password Leaked? Check Free, No Sign-Up](https://youtube.com/shorts/cdjP1uXUtCw) | [Have I Been Pwned](https://haveibeenpwned.com) · [Short episode](Motion_as_kit/episodes/2026-12-30-pwned-short/) |
 | 1 Jan 2027 | — | [LocalSend: Send iPhone Photos to a Windows PC, No Cable (Free)](https://youtube.com/shorts/x-lb50RGXAE) | [LocalSend](https://github.com/localsend/localsend) · [Short episode](Motion_as_kit/episodes/2026-12-29-localsend-short/) |
 | 31 Dec 2026 | — | [Google GNM Head: Free 3D Head Model You Can Reshape](https://youtube.com/shorts/eor5-Xp0MQY) | [GNM Head](https://github.com/google/GNM) · [Short episode](Motion_as_kit/episodes/2026-12-28-gnm-short/) |

@@ -12,6 +12,7 @@ class Camera(unittest.TestCase):
         mid = c.interp(keys, 0.4)
         self.assertAlmostEqual(mid[0], 5.0)
         self.assertLess(c.interp(keys, 0.25)[0], 10 * 0.125)  # eased: slow at the start
+        self.assertAlmostEqual(c.interp(keys, 0.6 - 5e-10)[0], 10.0)  # a frame time a hair before the last key
 
     def test_drift_never_holds_still_and_keeps_the_centre(self):
         view = (0.0, 0.0, 1440.0, 810.0)
@@ -39,6 +40,12 @@ class Camera(unittest.TestCase):
 
 
 class Frames(unittest.TestCase):
+    def test_a_click_ripple_plays_before_the_screen_it_leads_to(self):
+        events = [{"cursor": [20, 20]}, {"click": True, "cursor": [10, 10]}]  # flagged on the screen the click leads to
+        keys = [[0.0, 0], [0.1, 1]]  # the result 0.4 s into a 4 s shot
+        self.assertEqual([at for _, at in c.ripples(keys, events, 0.05, 0.2, 4.0)], [[10, 10]])
+        self.assertEqual(c.ripples(keys, events, 0.105, 0.42, 4.0), [])
+
     def test_key_at_picks_the_last_started_key(self):
         keys = [[0.0, 5], [0.5, 9]]
         self.assertEqual(c.key_at(keys, 0.49), 0)
@@ -56,7 +63,32 @@ class Frames(unittest.TestCase):
         self.assertIsNone(c.cursor_at(keys, events, 0.9))
 
 
+class Captions(unittest.TestCase):
+    def test_chunks_break_on_punctuation_pauses_and_length(self):
+        words = [("A", 0.0, 0.1), ("stranger", 0.12, 0.5), ("ruined", 0.55, 0.8), ("your", 0.82, 0.9), ("photo?", 0.92, 1.3),
+                 ("Watch", 2.6, 2.9), ("him", 2.92, 3.0), ("disappear.", 3.02, 3.5)]
+        chunks = c.chunk_words(words)
+        self.assertEqual([" ".join(w[0] for w in ch["words"]) for ch in chunks], ["A stranger ruined your", "photo?", "Watch him disappear."])
+        self.assertEqual(chunks[0]["t1"], round(chunks[1]["words"][0][1] - 0.06, 3))  # stays until the next chunk
+        self.assertAlmostEqual(chunks[1]["t1"], 2.3)  # leaves 1 s after its last word in a long pause
+        self.assertEqual(chunks[2]["t1"], 4.5)
+
+    def test_dashes_draw_on_and_stay_on_the_outline(self):
+        square = [(0, 0), (100, 0), (100, 100), (0, 100)]
+        half = c.dashes(square, dash=10, gap=10, upto=0.5)
+        full = c.dashes(square, dash=10, gap=10, upto=1.0)
+        self.assertEqual(len(full), 20)
+        self.assertEqual(len(half), 10)
+        self.assertTrue(all(0 <= x <= 100 and 0 <= y <= 100 for seg in full for x, y in seg))
+
+
 class Layout(unittest.TestCase):
+    def test_a_ring_around_a_tiny_thing_is_drawn(self):
+        img = c.Image.new("RGB", (200, 120), (0, 0, 0))
+        c.draw_ring(img, (80, 50, 127, 66), 1.0, (255, 80, 20), 10)  # 47x16: a smudge seen on a wide shot
+        self.assertEqual(img.getpixel((103, 48)), (255, 80, 20))
+        self.assertLess(img.getpixel((103, 58))[0], 40)  # the smudge in the middle stays visible
+
     def test_wrap_breaks_on_width(self):
         self.assertEqual(c.wrap("one two three four", len, 8), ["one two", "three", "four"])
 

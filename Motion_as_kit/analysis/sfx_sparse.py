@@ -15,6 +15,7 @@ The profile aims at 70 % of the count limits (about 21 hits a minute in a video,
 an impact on a reveal / stamp / key number, a riser into a reveal, the hook hit (first 2 s), the end-card sound, everything else; micro sounds go first.
 Episodes from music_policy.QUIET_SINCE (owner, 30 Dec, daily/FEEDBACK-30DEC.md: "annoying") use the soft kinds: only a few soft effects tied to something on screen (at most 3 a
 minute in a video, 8 in a Short; a mouse click may be most of them) and nothing drum-like (hits, impacts, risers, ticks, stamps, crackle ...), which is dropped and fails the gate.
+In a Short, soft pops on numbers and contrasts may run up to 13 a minute in all (owner, reel 3); everything that is not a pop stays at 8.
 
     python analysis/sfx_sparse.py check <episode-id | episode-dir | sfx_cues.json> [--kind video|short|video-soft|short-soft] [--duration S]   measure (exit 1 on a violation)
     python analysis/sfx_sparse.py plan  <episode-id | ...>                                                            what the profile would keep and drop (writes nothing)
@@ -41,8 +42,10 @@ LIMITS = {
     "video": {"per_min": 30.0, "window_s": 90.0, "window_hits": 45},
     "short": {"per_min": 40.0, "window_s": 30.0, "window_hits": 20},
     "video-soft": {"per_min": 3.0, "window_s": 90.0, "window_hits": 5},
-    "short-soft": {"per_min": 8.0, "window_s": 30.0, "window_hits": 5},
+    # Shorts (owner, reel 3): soft pops on numbers and contrasts up to 13 a minute (one name may be all of them); every other effect stays at 8
+    "short-soft": {"per_min": 13.0, "window_s": 30.0, "window_hits": 8, "other_per_min": 8.0, "pop_per_min": 13.0, "target": 1.0},
 }
+POP = re.compile(r"pop", re.I)
 DRUM_CATEGORIES = {"hit", "impact", "riser", "downlifter", "zap", "glitch", "electric", "power", "arcade", "body", "clock", "mechanical", "tape", "splitflap", "counter"}
 DRUM_NAMES = re.compile(r"(kick|snare|drum|clap|rim|thump|stamp|knock|boom|hit|impact|tick|crackle|hiss)", re.I)
 TEXTURES_PER_MIN = 6.0
@@ -143,8 +146,9 @@ def per_minute_limit(per_min: float, dur: float) -> int:
     return max(1, int(per_min * dur / 60.0 + 0.5))
 
 
-def name_limit(dur: float) -> int:
-    return per_minute_limit(NAME_PER_MIN, dur)
+def name_limit(dur: float, name: str = "", lim: dict | None = None) -> int:
+    per_min = (lim or {}).get("pop_per_min") if POP.search(name) else None
+    return per_minute_limit(per_min or NAME_PER_MIN, dur)
 
 
 def _by_role(items) -> dict:
@@ -172,6 +176,9 @@ def measure(cues, dur: float, kind: str, cat: dict | None = None, signature: str
     v = []
     if len(hits) / minutes > lim["per_min"] + 1e-9:
         v.append(f"S1 {len(hits)} hits in {dur:.0f} s = {len(hits) / minutes:.0f} a minute (limit {lim['per_min']:.0f})")
+    other = [it for it in hits if not POP.search(it["name"])]
+    if "other_per_min" in lim and len(other) / minutes > lim["other_per_min"] + 1e-9:
+        v.append(f"S1 {len(other)} effects that are not soft pops = {len(other) / minutes:.0f} a minute (limit {lim['other_per_min']:.0f})")
     if out["max_in_window"] > lim["window_hits"]:
         v.append(f"S1 {out['max_in_window']} hits within {lim['window_s']:.0f} s (limit {lim['window_hits']})")
     if len(textures) > per_minute_limit(TEXTURES_PER_MIN, dur):
@@ -203,9 +210,9 @@ def measure(cues, dur: float, kind: str, cat: dict | None = None, signature: str
                 bursts += 1
     if bursts:
         v.append(f"S2 {bursts} burst(s) of 3 or more of one sound (a burst is ONE hit at its start)")
-    over = [(nm, n) for nm, n in names.most_common() if n > allowed and nm != signature]
+    over = [(nm, n) for nm, n in names.most_common() if n > name_limit(dur, nm, lim) and nm != signature]
     if over:
-        v.append("S3 more than %d of one sound (6 a minute) besides the signature: %s" % (allowed, ", ".join(f"{nm} {n}" for nm, n in over[:5])))
+        v.append("S3 too many of one sound besides the signature (limit 6 a minute, soft pops in a Short 13): %s" % ", ".join(f"{nm} {n} (limit {name_limit(dur, nm, lim)})" for nm, n in over[:5]))
     out["violations"] = v
     out["ok"] = not v
     return out
@@ -252,7 +259,7 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
 
     def keep_key(it):  # larger = keep longer
         rank = _rank(it, hook_i, end_i)
-        if soft and "click" in it["name"]:  # FEEDBACK-30DEC B: first of all a click on a real click
+        if soft and ("click" in it["name"] or POP.search(it["name"])):  # FEEDBACK-30DEC B and reel 3: first the clicks and pops on screen
             rank = 110
         return (rank, it["db"], -round(beat_dist(it), 3), -it["t"], -it["i"])
 
@@ -309,11 +316,17 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
     for nm in sorted({it["name"] for it in alive()}):
         if nm == sig["name"]:
             continue
-        while len(alive(lambda it: it["name"] == nm)) > allowed:
+        while len(alive(lambda it: it["name"] == nm)) > name_limit(dur, nm, lim):
             drop(min(alive(lambda it: it["name"] == nm), key=keep_key), "one sound at most 6 a minute (S3)")
-    # F. the count limits, at 70 % of them: the whole piece, then every window; the lowest priority goes first (S4)
-    cap_total = max(1, int(lim["per_min"] * target * dur / 60.0))
-    cap_window = max(1, int(lim["window_hits"] * target))
+    # F. the count limits, at 70 % of them (all of them in a soft Short): the whole piece, then every window; the lowest priority goes first (S4)
+    if "other_per_min" in lim:  # soft pops may run higher in a Short; every other effect keeps the old soft budget
+        cap_other = max(1, int(lim["other_per_min"] * target * dur / 60.0))
+        other = lambda it: not it["texture"] and not POP.search(it["name"])
+        while len(alive(other)) > cap_other:
+            drop(min(alive(other), key=keep_key), "over the budget of effects that are not soft pops")
+    share = lim.get("target", target)
+    cap_total = max(1, int(lim["per_min"] * share * dur / 60.0))
+    cap_window = max(1, int(lim["window_hits"] * share))
     while True:
         hits = alive(lambda it: not it["texture"])
         if len(hits) > cap_total:
@@ -349,7 +362,7 @@ def sparsify(cues, dur: float, kind: str, cat: dict | None = None, beats=None, s
             changes.append({"t": round(it["t"], 3), "name": it["name"], "from": round(it["db"], 2), "to": round(ref - MICRO_UNDER_ACCENT_DB, 2), "why": "micro sounds sit 6 dB under the accents"})
             c["db"] = ref - MICRO_UNDER_ACCENT_DB
         out_cues.append(c)
-    report = {"profile": "sparse", "kind": kind, "duration_s": round(dur, 2), "targets": {"hits_total": cap_total, "hits_window": cap_window, "window_s": lim["window_s"], "share_of_limit": target},
+    report = {"profile": "sparse", "kind": kind, "duration_s": round(dur, 2), "targets": {"hits_total": cap_total, "hits_window": cap_window, "window_s": lim["window_s"], "share_of_limit": share},
               "signature": sig, "before": measure(cues, dur, kind, cat), "after": measure(out_cues, dur, kind, cat, sig["name"]), "dropped": dropped, "level_changes": changes,
               "by_sound": {"before": dict(Counter(it["name"] for it in effects)), "after": dict(Counter(c["name"] for c in out_cues if c.get("mode") != "bed"))}}
     return out_cues, report

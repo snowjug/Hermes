@@ -160,3 +160,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - A 9 minute bed gets make_music.py OOM-killed (~14 MB RAM per second): use Motion_as_kit/longform/make_bed.py (parts spliced on bar lines, intro and end card lifted).
 - Before rendering a long video, view longform/compose.py --every-shot (one still per shot): it found 9 cut-off names and buttons that two critic rounds had missed.
 - Before the long final gate, run qa_audio.py on out/mix.wav with --no-whisper (30 s): a quiet bed intro/outro fails voice>music and end card only there.
+- Voice length: with the new Chatterbox default, speech runs 3.1-3.8 words/s; predict the length from finished takes and cut lines before the render, not after it.
+- Voice takes are named by line number: before removing lines, copy unchanged takes to their new numbers (by line id), or voice_chain re-voices the whole script (copy 173 takes, voice 4).
+- Recordings flag the screen AFTER a click: draw the click ripple on the screen before it, or it looks like a click on the new page.
+- Automatic punch-ins crop video subjects, full-width pages and end cards: mark those shots steady and give them a camera move instead.
+- A second critic on the FINAL render found 8 framing defects the first pass and the shot stills missed (rings on the timer, cut words, a tag on a tag): budget one more render for it.

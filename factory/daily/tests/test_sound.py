@@ -225,6 +225,15 @@ class SparsifyTests(unittest.TestCase):
         self.assertTrue(rep["after"]["ok"], rep["after"])
         self.assertTrue(any("drum-like" in v for v in S.measure(cues, 60.0, "video-soft")["violations"]))
 
+    def test_a_short_may_pop_on_its_numbers_while_other_effects_stay_few(self):
+        pops = [cue(1.0 + 2.5 * k, "ui_pop") for k in range(12)]
+        kept, rep = S.sparsify(pops, 33.0, "short-soft")
+        self.assertEqual(len(kept), 7)  # 13 a minute (owner, reel 3: about 10-13 soft pops)
+        self.assertTrue(rep["after"]["ok"], rep["after"])
+        others = [cue(1.0 + 4.0 * k, "success_ding" if k % 2 else "mouse_click") for k in range(6)]
+        self.assertTrue(any("not soft pops" in v for v in S.measure(others, 33.0, "short-soft")["violations"]))
+        self.assertEqual(len(S.sparsify(others, 33.0, "short-soft")[0]), 3)  # the old soft budget
+
     def test_the_profile_is_deterministic_and_idempotent(self):
         cues, dur, beats = fixture("2026-12-21-magnitude-short")
         a, rep = self.sp(cues, dur, beats=beats)
@@ -400,6 +409,14 @@ class MusicPolicyTests(unittest.TestCase):
         self.assertTrue(13 <= m["median"] <= 18, m)
         self.assertGreater(m["opening"], 20)
         self.assertFalse(M.ok(m), m)
+
+    def test_a_short_may_drop_its_music_once_for_a_moment(self):
+        M = load_music_policy()
+        g = M.drop_gain(self.SR * 3, self.SR, [1.0, 1.5], "2027-01-03-x-short")
+        self.assertEqual([float(g[int(t * self.SR)]) for t in (0.99, 1.25, 1.51)], [1.0, 0.0, 1.0])
+        for drop, name in (([1.0, 2.0], "x-short"), ([1.0, 1.5], "2027-01-03-x")):  # too long; a long video
+            with self.assertRaises(SystemExit):
+                M.drop_gain(self.SR * 3, self.SR, drop, name)
 
     def test_new_episodes_get_a_bed_felt_more_than_heard_with_no_jump_in_the_pauses(self):
         M = load_music_policy()  # owner, 30 Dec (FEEDBACK-30DEC B)
@@ -672,9 +689,12 @@ class MixEndToEndTests(unittest.TestCase):
         with wave.open(str(ep / "audio/bed.wav"), "wb") as f:
             f.setnchannels(1); f.setsampwidth(2); f.setframerate(self.SR)
             f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
-        (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav"}}), encoding="utf-8")
+        (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav", "drop": [2.5, 3.0]}}), encoding="utf-8")
         (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": True}), encoding="utf-8")
         self.mix(ep)
+        with wave.open(str(ep / "out/stems/music.wav"), "rb") as f:
+            music = np.frombuffer(f.readframes(f.getnframes()), "<i2").reshape(-1, f.getnchannels())
+        self.assertEqual(int(np.abs(music[int(2.55 * self.SR):int(2.95 * self.SR)]).max()), 0)  # the Short's one drop
         rc, rows, out = self.qa(ep)
         self.assertEqual((rc, rows.get("voice>music"), rows.get("drum-free")), (1, "PASS", "FAIL"), out)
         (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": False}), encoding="utf-8")

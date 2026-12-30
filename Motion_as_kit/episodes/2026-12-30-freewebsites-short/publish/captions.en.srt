@@ -1,0 +1,71 @@
+1
+00:00:00,330 --> 00:00:01,460
+Watch him disappear.
+
+2
+00:00:01,730 --> 00:00:03,570
+No Photoshop, nothing to pay.
+
+3
+00:00:03,770 --> 00:00:04,910
+Just a free website.
+
+4
+00:00:05,240 --> 00:00:07,920
+It's Photopea. Pick the Polygonal Lasso
+
+5
+00:00:07,940 --> 00:00:09,170
+and click around him.
+
+6
+00:00:09,420 --> 00:00:11,050
+Close the loop, open Edit,
+
+7
+00:00:11,080 --> 00:00:13,190
+choose Fill, and pick Content-Aware.
+
+8
+00:00:13,460 --> 00:00:15,260
+Press OK, and the sea fills in where he
+
+9
+00:00:15,280 --> 00:00:15,830
+stood.
+
+10
+00:00:16,140 --> 00:00:18,740
+Smudges left? Deselect, loop them,
+
+11
+00:00:18,760 --> 00:00:19,810
+and fill again.
+
+12
+00:00:20,090 --> 00:00:21,820
+The site says your photo never leaves your
+
+13
+00:00:21,840 --> 00:00:22,590
+device.
+
+14
+00:00:22,850 --> 00:00:24,230
+Gone, and free.
+
+15
+00:00:24,410 --> 00:00:25,480
+It's easier on a laptop,
+
+16
+00:00:25,500 --> 00:00:26,470
+with a few ads.
+
+17
+00:00:26,740 --> 00:00:28,710
+Six more free websites like this:
+
+18
+00:00:28,880 --> 00:00:30,200
+the full list is on the channel.

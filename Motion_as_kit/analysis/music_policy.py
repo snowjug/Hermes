@@ -104,6 +104,21 @@ def ok(m, P=None):
             and (m["pause"] is None or P.PAUSE_MIN_DB <= m["pause"] <= P.PAUSE_MAX_DB))
 
 
+DROP_MIN_S, DROP_MAX_S, DROP_FADE_S = 0.3, 0.7, 0.03
+
+
+def drop_gain(n, sr, drop, name):
+    """Gain for episode.json "music": {"drop": [start, end]}: the bed goes silent for that moment, just before the result (owner, reel 3).
+    Shorts only, DROP_MIN_S to DROP_MAX_S long, with the fades inside the window."""
+    a, b = float(drop[0]), float(drop[1])
+    if not str(name).endswith("-short"):
+        raise SystemExit("music.drop is only for Shorts")
+    if not DROP_MIN_S - 1e-9 <= b - a <= DROP_MAX_S + 1e-9:
+        raise SystemExit(f"music.drop must last {DROP_MIN_S:g}-{DROP_MAX_S:g} s, not {b - a:.2f} s")
+    t = np.arange(n) / sr
+    return (1.0 - np.clip(np.minimum(t - a, b - t) / DROP_FADE_S, 0.0, 1.0)).astype(np.float32)
+
+
 def merge(spans, bridge=BRIDGE_S):
     out = []
     for a, b in sorted(spans):

@@ -152,6 +152,19 @@ class DeclaredTests(unittest.TestCase):
         (self.ep / "episode.json").write_text('{"fmt": "long"}')
         self.assertTrue(SC.new_format(self.ep, "r20261229-0000-1"))
 
+    def test_one_drop_before_the_result_is_allowed_in_a_new_format_short_only(self):
+        craft = dict(GOOD_CRAFT, result_at=12.8)
+
+        def silence_fails(silences, run="r20261230-0900-1"):
+            measured = dict(GOOD_MEASURED, max_silence_s=max(d for _, d in silences), silences=silences)
+            return [f for f in self.run_check(craft, measured, run=run).fails if "(c)" in f]
+
+        self.assertEqual(silence_fails([[12.1, 0.6]]), [])
+        self.assertTrue(silence_fails([[12.1, 0.6]], run="r20261229-0000-1"))  # not in the old format
+        self.assertTrue(silence_fails([[12.1, 0.6], [20.0, 0.5]]))  # only one
+        self.assertTrue(silence_fails([[12.0, 0.8]]))  # too long
+        self.assertTrue(silence_fails([[4.0, 0.6]]))  # not before the result
+
     def test_never_promise_a_dm(self):
         r = self.run_check(GOOD_CRAFT, desc="Comment and I will DM you the link", spoken="")
         self.assertTrue(any("never promise a DM" in f and "description" in f for f in r.fails), r.fails)

@@ -65,7 +65,7 @@ def interp(keys, u):
         return list(keys[0][1])
     if u >= keys[-1][0]:
         return list(keys[-1][1])
-    i = key_at(keys, u)
+    i = min(key_at(keys, u), len(keys) - 2)  # within key_at's 1e-9 slack of the last key: still the last segment
     (u0, a), (u1, b) = keys[i], keys[i + 1]
     k = smooth((u - u0) / max(1e-9, u1 - u0))
     return [x + (y - x) * k for x, y in zip(a, b)]
@@ -151,6 +151,52 @@ def timing_problems(shots, min_visible=0.8):
 
 def fold_word(s):
     return "".join(ch for ch in s.lower() if ch.isalnum())
+
+
+def chunk_words(words, max_words=4, max_chars=24, max_gap=0.35, hold=1.0):
+    """[(text, start, end)] -> caption chunks [{"t0", "t1", "words"}] for word-highlight captions: a new chunk after
+    punctuation, a pause, max_words or max_chars; a chunk stays until the next one starts, but at most `hold` s after its
+    last word"""
+    chunks, cur = [], []
+    for w in words:
+        if cur and (len(cur) >= max_words or len(" ".join(x[0] for x in cur + [w])) > max_chars or w[1] - cur[-1][2] > max_gap):
+            chunks.append(cur)
+            cur = []
+        cur.append(w)
+        if w[0].rstrip().endswith((".", "?", "!", ":", ",", ";")):
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    out = []
+    for k, chunk in enumerate(chunks):
+        t0 = max(0.0, chunk[0][1] - 0.06)
+        t1 = chunk[-1][2] + hold
+        if k + 1 < len(chunks):
+            t1 = min(t1, chunks[k + 1][0][1] - 0.06)
+        out.append({"t0": round(t0, 3), "t1": round(max(t1, t0 + 0.1), 3), "words": [list(w) for w in chunk]})
+    return out
+
+
+def dashes(points, dash=26.0, gap=18.0, phase=0.0, upto=1.0):
+    """the dash segments [((x0, y0), (x1, y1))] of a closed polygon, up to the fraction `upto` of its length"""
+    edges = list(zip(points, points[1:] + points[:1]))
+    total = sum(math.dist(a, b) for a, b in edges)
+    limit = total * clamp(upto)
+    out, walked, step = [], 0.0, dash + gap
+    for a, b in edges:
+        length = math.dist(a, b)
+        s = -((walked - phase) % step)
+        while s < length:
+            u0, u1 = max(0.0, s), min(length, s + dash, max(0.0, limit - walked))
+            if u1 > u0 + 0.5:
+                out.append((tuple(a[i] + (b[i] - a[i]) * u0 / length for i in (0, 1)),
+                            tuple(a[i] + (b[i] - a[i]) * u1 / length for i in (0, 1))))
+            s += step
+        walked += length
+        if walked >= limit:
+            break
+    return out
 
 
 def wrap(text, measure, max_w):
@@ -294,6 +340,17 @@ def draw_cursor(img, xy, zoom=1.0):
     img.paste(spr, (int(round(xy[0] - off)), int(round(xy[1] - off))), spr)
 
 
+def ripples(frames, events, u, local, dur, length=0.45):
+    """[(progress 0..1, cursor)] of the click ripple shown now.  A recording flags the screen a click leads to, so the ripple
+    plays on the screen before it, in its last `length` s: the click, then the result (never a ripple on the new page)"""
+    j = key_at(frames, u) + 1
+    if j >= len(frames):
+        return []
+    ku, idx = frames[j]
+    ev, k = events[idx], (local - ku * dur) / length + 1
+    return [(k, ev["cursor"])] if ev.get("click") and ev.get("cursor") and 0 <= k < 1 else []
+
+
 def draw_ripple(img, xy, k, colour):
     if not 0 <= k < 1:
         return
@@ -317,6 +374,7 @@ def draw_ring(img, box, k, colour, thickness=7):
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     w, h = (x1 - x0) * grow * pulse, (y1 - y0) * grow * pulse
     w, h = max(20, int(w / 2) * 2), max(20, int(h / 2) * 2)
+    thickness = min(thickness, max(3, (min(w, h) - 13) // 2))  # a tiny ring thins, so its halo keeps a hole
     a = smooth(k / 0.2)
     pos = (int(round(cx - w / 2)), int(round(cy - h / 2)))
     halo = ring_mask(w + 12, h + 12, 22, thickness + 12).point(lambda v: int(v * 0.55 * a))
@@ -353,12 +411,18 @@ def tag_sprite(label, style, size=38):
     return im
 
 
-def draw_tag(img, label, pos, style, k, left, size=38):
-    """a popping label; k = seconds since shown, left = seconds until hidden"""
+def draw_tag(img, label, pos, style, k, left, size=38, strike=None):
+    """a popping label; k = seconds since shown, left = seconds until hidden, strike = seconds since its price was struck"""
     if k < 0 or left < 0:
         return
     scale = 0.6 + 0.4 * ease_out_back(k / 0.28)
-    put(img, tag_sprite(label, style, size), pos[0], pos[1], alpha=min(smooth(k / 0.12), smooth(left / 0.15)), scale=scale)
+    sprite = tag_sprite(label, style, size)
+    if strike is not None and strike > 0:
+        sprite = sprite.copy()
+        w, h = sprite.size
+        x0, x1 = 30, 30 + (w - 60) * smooth(strike / 0.3)
+        ImageDraw.Draw(sprite).line([(x0, h / 2 + 6), (x1, h / 2 - 6)], fill=(228, 24, 36, 255), width=max(6, size // 6))
+    put(img, sprite, pos[0], pos[1], alpha=min(smooth(k / 0.12), smooth(left / 0.15)), scale=scale)
 
 
 # ------------------------------------------------------------------ sources
@@ -488,6 +552,13 @@ class Composer:
         for o in self.spec.get("overlays", []):
             if o["kind"] == "subscribe" and o["t0"] <= t < o["t1"] + 0.4:
                 subscribe_card(img, t - o["t0"], o["t1"] - o["t0"], o.get("xy", [960, 540]), o.get("scale", 1.0))
+            elif o["kind"] == "words":
+                k = bisect.bisect_right([ch["t0"] for ch in o["chunks"]], t) - 1
+                if k >= 0 and t < o["chunks"][k]["t1"]:
+                    over = shot.get("layout", "window") == "full" and shot["kind"] != "card"
+                    karaoke(img, o["chunks"][k], t, over)
+            elif o["kind"] == "flash" and o["t0"] <= t < o["t0"] + 0.25:
+                img = Image.blend(img, Image.new("RGB", img.size, WHITE), 0.75 * (1 - (t - o["t0"]) / 0.25))
         return img
 
     def render_shot(self, i, t):
@@ -510,7 +581,8 @@ class Composer:
         for tag in shot.get("tags", []):
             a, b = tag.get("in", 0.0), tag.get("out", 1.0)
             if a <= u <= b:
-                draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), local - a * dur, b * dur - local, tag.get("size", 38))
+                strike = local - tag["strike_at"] * dur if "strike_at" in tag else None
+                draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), local - a * dur, b * dur - local, tag.get("size", 38), strike)
         return img
 
     def source_view(self, shot, u, size, source):
@@ -539,6 +611,13 @@ class Composer:
         for hl in shot.get("highlights", []):
             a, b = hl.get("in", 0.0), hl.get("out", 1.0)
             if a <= u <= b:
+                if "poly" in hl:  # a red dashed outline that draws itself, then marches
+                    pts = [to_out(p, view, (w, h)) for p in hl["poly"]]
+                    age = local - a * dur
+                    d = ImageDraw.Draw(content)
+                    for p0, p1 in dashes(pts, phase=age * 30, upto=age / 0.6):
+                        d.line([p0, p1], fill=(228, 24, 36), width=hl.get("width", 10))
+                    continue
                 p0 = to_out(hl["box"][:2], view, (w, h))
                 p1 = to_out(hl["box"][2:], view, (w, h))
                 if hl.get("style") == "spot":
@@ -547,12 +626,8 @@ class Composer:
         if shot.get("cursor") and src.events:
             frames = shot["frames"]
             pos = cursor_at(frames, src.events, u)
-            for ku, idx in frames:
-                ev = src.events[idx]
-                if ev.get("click") and ev.get("cursor"):
-                    k = (local - ku * dur) / 0.45
-                    if 0 <= k < 1:
-                        draw_ripple(content, to_out(ev["cursor"], view, (w, h)), k, accent)
+            for k, at in ripples(frames, src.events, u, local, dur):
+                draw_ripple(content, to_out(at, view, (w, h)), k, accent)
             if pos is not None:
                 draw_cursor(content, to_out(pos, view, (w, h)), min(zoom, 1.45))
         if full:
@@ -626,6 +701,31 @@ def caption(img, label, k, over_video=False):
         text(img, label, 960, CAPTION_Y - 4 + dy, size, NAVY, alpha=a)
     else:
         text(img, label, 960, CAPTION_Y + dy, size, NAVY, alpha=a)
+
+
+def karaoke(img, chunk, t, over_video, size=62):
+    """one caption chunk, the word being said boxed; a white plate behind it over full-screen video"""
+    words = chunk["words"]
+    texts = [w[0] for w in words]
+    while True:
+        widths = [text_width(s, size) for s in texts]
+        space = size * 0.3
+        total = sum(widths) + space * (len(texts) - 1)
+        if total <= 1680 or size <= 40:
+            break
+        size -= 4
+    age = t - chunk["t0"]
+    y = CAPTION_Y + 12 * (1 - smooth(age / 0.14))
+    if over_video:
+        paste_rr(img, (960 - total / 2 - 40, y - 52), (total + 80, 96), WHITE, 48, shadow=10)
+        y -= 4
+    now = max(0, bisect.bisect_right([w[1] for w in words], t + 0.04) - 1)
+    x = 960 - total / 2
+    for i, (s, wd) in enumerate(zip(texts, widths)):
+        if i == now:
+            paste_rr(img, (x - 12, y - size * 0.66), (wd + 24, size * 1.3), YELLOW, 18)
+        text(img, s, x, y, size, NAVY, anchor="lm")
+        x += wd + space
 
 
 def flame_avatar(canvas, cx, cy, r):
@@ -884,7 +984,7 @@ def rows_card(comp, shot, local, u, accent):
     """rows of "what you do" with a FREE / PAY badge: shot["rows"] = [{"text", "badge", "colour": "green"|"red", "at"}]"""
     img = background(accent).copy()
     colours = {"green": GREEN, "red": (214, 60, 70), "accent": accent}
-    y = 330
+    y = shot.get("y0", 330)
     for r in shot["rows"]:
         k = local - r.get("at", 0.0)
         if k >= 0:
@@ -895,7 +995,7 @@ def rows_card(comp, shot, local, u, accent):
             w = int(text_width(r["badge"], 52)) + 90
             paste_rr(img, (x + 1400 - 60 - w, y - 52), (w, 104), colours[r.get("colour", "accent")], 52, alpha=a)
             text(img, r["badge"], x + 1400 - 60 - w / 2, y, 52, WHITE, alpha=a, scale=0.8 + 0.2 * ease_out_back(k / 0.35))
-        y += 230
+        y += shot.get("step", 230)
     if shot.get("source"):
         text(img, shot["source"], 960, 850, 28, mix(NAVY, WHITE, 0.35), 500)
     return slow_zoom(img, u, 0.035)
@@ -929,6 +1029,9 @@ def grid_card(comp, shot, local, u, accent):
         text(img, tile["title"], x + 195, y + 262, size, NAVY, 800, alpha=k, scale=0.85 + 0.15 * ease_out_back((local - tile.get("at", 0.0)) / 0.35))
         if tile.get("sub"):
             text(img, tile["sub"], x + 195, y + 310, 28, mix(NAVY, WHITE, 0.3), 700, alpha=k)
+        ring = tile.get("ring")  # [from, to] s: drawn round the tile while it is named
+        if ring and ring[0] <= local < ring[1]:
+            img.paste(col, (x - 10, y - 10), ring_mask(410, 360, 36, 10))
     return slow_zoom(img, u, 0.025)
 
 

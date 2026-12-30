@@ -1,0 +1,61 @@
+{
+ "format": "walkthrough",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.0,
+   "text": "ERASE HIM FOR FREE"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "channel",
+   "text": "the full list is on the channel"
+  },
+  "measured": {
+   "checked_utc": "2026-12-30T13:49:34Z",
+   "file": "out/final.mp4",
+   "size_bytes": 8539175,
+   "duration_s": 33.03,
+   "cuts": 19,
+   "cut_times": [
+    0.95,
+    1.65,
+    3.55,
+    5.15,
+    6.5,
+    8.1,
+    9.4,
+    10.4,
+    12.0,
+    13.4,
+    14.55,
+    17.05,
+    20.05,
+    22.8,
+    24.3,
+    26.65,
+    29.0,
+    30.2,
+    32.45
+   ],
+   "max_gap_s": 2.8,
+   "longest_gap": [
+    17.15,
+    19.95
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.0,
+   "silences": [],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

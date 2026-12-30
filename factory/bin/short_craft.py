@@ -5,8 +5,10 @@ What is MEASURED on out/final.mp4 (ffmpeg decodes a 48x84 grey copy at 10 frames
   (a) hook     the picture MOVES inside the first 2 s: in at least half of the 0.3 s windows a typed headline, a counter or anything else changes >= 4 pixels (a still card changes none)
   (b) pace     a new visual at least every 3.5 s, start and end included: "a new visual" = >= 25 % of the picture changes (a pixel counts when its grey level moves by more than 10)
                within 0.3 s, i.e. a cut, a panel swap or a big wipe; a moving hand, a rolling counter or a caption changing word does NOT count. The longest stretch between two of them must be <= 3.5 s
-  (c) no dead air  no silence over 0.4 s (silencedetect at -45 dB) anywhere in the mix
+  (c) no dead air  no silence over 0.4 s (silencedetect at -45 dB) anywhere in the mix, except, in a new-format Short, ONE of 0.7 s at most that ends just before the declared
+               "result_at" (owner, reel 3: a short music drop before the result)
 What is DECLARED in publish/format.json under "short_craft" (checked for shape and plausibility; recorded by the builder):
+  "result_at": s  (optional) when the result appears; only needed for the one longer silence of (c)
   "hook":      {"kind": "typed_headline|moving_number|both", "at": <= 2.0, "text": "..."}                                              (a)
   "proof":     {"at": s, "licence": "Apache-2.0", "stars": "23k"}  (or "stars_na": "why there is no star count")                         (d)
   "intuition": {"at": s, "what": "one 3 s animation of the mechanism"}                                                                  (e)
@@ -31,6 +33,7 @@ LONG_S, LONG_TITLE_MAX = (510.0, 660.0), 60  # the new video is 8.5-11 min; titl
 HOOK_WINDOW_S = 2.0
 GAP_MAX_S = 3.5
 SILENCE_MAX_S = 0.4
+SILENCE_DROP_MAX_S = 0.7  # the one drop before the result (new format)
 SILENCE_DB = -45
 W, H, FPS = 48, 84, 10  # the picture is measured on a 48x84 grey copy at 10 frames per second
 LAG = 3                 # frames (0.3 s) between the two pictures that are compared
@@ -125,6 +128,14 @@ def num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def result_drop(silences: list, craft: dict | None, new: bool):
+    """the one silence a new-format Short may have over SILENCE_MAX_S: SILENCE_DROP_MAX_S at most, ending just before the declared result_at"""
+    at = (craft or {}).get("result_at")
+    if not new or not num(at):
+        return None
+    return next((x for x in silences if x[1] <= SILENCE_DROP_MAX_S and at - 1.0 <= x[0] + x[1] <= at + 0.2), None)
+
+
 def new_format(ep: Path, run: str | None = None) -> bool:
     """is this piece made under daily/NEW-FORMAT.md? (episode.json "fmt": "long", a folder dated NEW_FORMAT_DATE or later, or a run started after the order)"""
     try:
@@ -183,11 +194,14 @@ def check(r, ep: Path, craft: dict | None, measured: dict | None, strict: bool, 
         else:
             a, b = m["longest_gap"]
             bad("short_craft (b) pace", f"{m['max_gap_s']} s without a new visual ({a}-{b} s, limit {GAP_MAX_S} s; {m['cuts']} cuts in {m['duration_s']} s): add a visual change in that stretch" + tag)
-        if m["max_silence_s"] <= SILENCE_MAX_S:
-            r.ok("short_craft (c) no dead air", f"longest silence {m['max_silence_s']} s")
+        drop = result_drop(m["silences"], craft, new_format(ep, run))
+        rest = [x for x in m["silences"] if x is not drop]
+        longest = max((d for _, d in rest), default=0.0) if drop else m["max_silence_s"]
+        if longest <= SILENCE_MAX_S:
+            r.ok("short_craft (c) no dead air", f"longest silence {longest} s" + (f", and a drop of {drop[1]} s before the result" if drop else ""))
         else:
-            worst = max(m["silences"], key=lambda x: x[1])
-            bad("short_craft (c) no dead air", f"a silence of {m['max_silence_s']} s at {worst[0]} s (limit {SILENCE_MAX_S} s, {SILENCE_DB} dB): let the music bed, room tone or the voice carry through it (never extra effects: RUNBOOK section 18, S6)" + tag)
+            worst = max(rest, key=lambda x: x[1])
+            bad("short_craft (c) no dead air", f"a silence of {longest} s at {worst[0]} s (limit {SILENCE_MAX_S} s, {SILENCE_DB} dB): let the music bed, room tone or the voice carry through it (never extra effects: RUNBOOK section 18, S6)" + tag)
 
     if craft is None:
         if strict:

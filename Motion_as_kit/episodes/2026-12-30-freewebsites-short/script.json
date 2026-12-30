@@ -1,0 +1,29 @@
+{
+ "title": "Remove a Person From a Photo for Free (No Install)",
+ "notes": "The Short cut from 2026-12-30-freewebsites (rework, daily/REWORK-30DEC.md): item 1 (Photopea), the man of the thumbnail gone within the first second, ends on the channel. Facts: daily/runs/r20261230-1107-1/FACTS.md (F11, F14, N1-N4). Footage: this run's recording (captures/cap_vanish.py), re-cropped to 9:16. Loop chain: L1 opens 'how' (closed late by the payoff), each later beat answers one question and opens the next.",
+ "lines": [
+  {"text": "Watch him disappear.", "say": ["Watch him disappear."], "delivery": {"exaggeration": 0.8, "cfg": 0.35}, "closes": [], "opens": ["how"]},
+  {"text": "No Photoshop, nothing to pay. Just a free website.", "say": ["No Photoshop, nothing to pay.", "Just a free website."], "delivery": {"exaggeration": 0.75, "cfg": 0.35}, "closes": ["how~"], "opens": ["which"]},
+  {"text": "It's Photopea. Pick the Polygonal Lasso and click around him.", "say": ["It's Photo Pea.", "Pick the Polygonal Lasso, and click around him."], "delivery": {"exaggeration": 0.6, "cfg": 0.45}, "closes": ["which"], "opens": ["then"]},
+  {"text": "Close the loop, open Edit, choose Fill, and pick Content-Aware.", "say": ["Close the loop, open Edit, choose Fill, and pick Content Aware."], "delivery": {"exaggeration": 0.55, "cfg": 0.45}, "closes": ["then"], "opens": ["ok"]},
+  {"text": "Press OK, and the sea fills in where he stood.", "say": ["Press OK, and the sea fills in where he stood."], "delivery": {"exaggeration": 0.8, "cfg": 0.35}, "closes": ["ok"], "opens": ["smudge"]},
+  {"text": "Smudges left? Deselect, loop them, and fill again.", "say": ["Smudges left?", "Deselect, loop them, and fill again."], "closes": ["smudge"], "opens": ["safe"]},
+  {"text": "The site says your photo never leaves your device.", "say": ["The site says your photo never leaves your device."], "delivery": {"exaggeration": 0.55, "cfg": 0.45}, "closes": ["safe"], "opens": ["catch"]},
+  {"text": "Gone, and free. It's easier on a laptop, with a few ads.", "say": ["Gone, and free.", "It's easier on a laptop, with a few ads."], "closes": ["catch", "how"], "opens": []},
+  {"text": "Six more free websites like this: the full list is on the channel.", "say": ["Six more free websites like this.", "The full list is on the channel."], "delivery": {"exaggeration": 0.75, "cfg": 0.4}, "closes": [], "opens": []}
+ ],
+ "spoken": {
+  "Photopea.": ["PHOTO", "PEA"],
+  "Photopea,": ["PHOTO", "PEA"],
+  "Photopea": ["PHOTO", "PEA"],
+  "OK,": ["O", "KAY"]
+ },
+ "fix": {
+  "photo pea": "photopea",
+  "photo p": "photopea",
+  "photop ": "photopea ",
+  "photop,": "photopea,",
+  "photop.": "photopea.",
+  "okay": "ok"
+ }
+}
