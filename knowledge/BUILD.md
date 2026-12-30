@@ -293,6 +293,10 @@ public oEmbed address instead (200 = public) and never opens Studio for that; an
 daily read (since 27 December; until then it reopened Studio after every slot). A replaced video is set to Private,
 never deleted.
 
+Match a read-back by video id, not by title. Ours finds a video by its exact title, so after the growth loop retitled
+some videos an on-demand report (`ytauto verify --dry-run`) called them `NotFound` or `Ambiguous`. Their own links
+were public: check the id before acting on such a line.
+
 **Content rules:** facts from official sources; legends labelled as legend; no copyrighted music, footage, scripts or
 thumbnails; no imitation of a real person's voice (see the note on licensed voice recordings in section 7); no gore; no
 comment bait; synthetic content declared.
@@ -563,6 +567,13 @@ the old commit as a parent without changing any file. Read the publisher's resul
   a time. After a kill, check that the job was run again (the killer logs the process id; the owner's session log or
   status file shows what it was). A lock has no priority: a lab queued several jobs ahead of a factory's voice step.
   Where slots are days away that is harmless; otherwise have lab jobs yield.
+- **Long turns on a shared lock make urgent work wait.** A narration run records, checks and retakes, so it can hold the
+  lock for hours: on 30 December one had held it for over three, with the other factory's narration waiting behind it.
+  Voicing a long script in slices that release the lock between them (10-30 minutes; takes are cached) only helps if
+  the other jobs are sliced too: a sliced job next to unsliced ones gets 10 minutes and then waits hours again, and a
+  lock wait with a time limit rejoins at the back when it expires. What worked that evening was a plain request from
+  the lead to the other agent to stand aside until the urgent narration had finished. Letting a running step pick up an
+  urgent job file inside its own turn serves that agent's deadline, but makes the others wait longer.
 - **Not only voice models run out of memory.** On 30 December the music bed of a 9-minute video (about 14 MB of memory
   per second, so about 7.7 GB) was killed twice while another agent's voice model was loaded. The first kill went
   unnoticed for a minute because the command was piped into `tail`, which hid the exit code. The builder now renders
