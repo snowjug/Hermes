@@ -26,3 +26,15 @@
   details in them from now on.
 - Cut the horror notes back to general craft rules. RESOURCES.md lists every outside source used so far; add a row for
   each new one.
+
+## Thu 31 Dec 2026, 07:30 IST: daily pass
+- One rule change: TS5 now matches the factory's new Short sound (made by the lead for the Tool Man factory).
+- Study: YouTube video pages asked for a sign-in, so no captions, video or audio; used listing view counts and public
+  thumbnails. A channel's search tab (flat, approximate_date) still gives views and rough dates. vidIQ had 1 credit
+  left (calls cost about 5). Downloads deleted.
+- Title pattern hunt on 31 uploads of the mythology reference channel (same-week groups): nothing held; labels such as
+  "Most Terrifying form of Hanuman" did as well as why-questions. Our mythology titles already open on an act or
+  paradox. No rule.
+- Free-app list winners show many real app icons on the thumbnail; our thumbnail rules are the owner's, so no change.
+- Compare: our retention data still runs to 27 Dec, so nothing new to judge.
+- mytho not told: its Shorts 2-3 and Ep 3 are voice rebuilds of finished scripts, and Short 2 is due today.

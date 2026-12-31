@@ -1,0 +1,494 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC) + tools/stretch_voice.py (lines 2 and 7 slowed)",
+ "lines": [
+  {
+   "text": "Looking down to type? You can't see your typos.",
+   "start": 0.15,
+   "end": 2.53,
+   "words": [
+    {
+     "w": "Looking",
+     "start": 0.15,
+     "end": 0.44
+    },
+    {
+     "w": "down",
+     "start": 0.44,
+     "end": 0.62
+    },
+    {
+     "w": "to",
+     "start": 0.62,
+     "end": 0.76
+    },
+    {
+     "w": "type?",
+     "start": 0.76,
+     "end": 1.02
+    },
+    {
+     "w": "You",
+     "start": 1.34,
+     "end": 1.47
+    },
+    {
+     "w": "can't",
+     "start": 1.47,
+     "end": 1.68
+    },
+    {
+     "w": "see",
+     "start": 1.68,
+     "end": 1.82
+    },
+    {
+     "w": "your",
+     "start": 1.82,
+     "end": 1.98
+    },
+    {
+     "w": "typos.",
+     "start": 1.98,
+     "end": 2.53
+    }
+   ]
+  },
+  {
+   "text": "Know why F and J have bumps?",
+   "start": 2.9,
+   "end": 4.336,
+   "words": [
+    {
+     "w": "Know",
+     "start": 2.9,
+     "end": 3.136
+    },
+    {
+     "w": "why",
+     "start": 3.136,
+     "end": 3.394
+    },
+    {
+     "w": "F",
+     "start": 3.394,
+     "end": 3.465
+    },
+    {
+     "w": "and",
+     "start": 3.465,
+     "end": 3.559
+    },
+    {
+     "w": "J",
+     "start": 3.559,
+     "end": 3.724
+    },
+    {
+     "w": "have",
+     "start": 3.724,
+     "end": 3.877
+    },
+    {
+     "w": "bumps?",
+     "start": 3.877,
+     "end": 4.336
+    }
+   ]
+  },
+  {
+   "text": "It's not about those two letters.",
+   "start": 4.932,
+   "end": 6.172,
+   "words": [
+    {
+     "w": "It's",
+     "start": 4.932,
+     "end": 5.092
+    },
+    {
+     "w": "not",
+     "start": 5.092,
+     "end": 5.272
+    },
+    {
+     "w": "about",
+     "start": 5.272,
+     "end": 5.452
+    },
+    {
+     "w": "those",
+     "start": 5.452,
+     "end": 5.652
+    },
+    {
+     "w": "two",
+     "start": 5.652,
+     "end": 5.832
+    },
+    {
+     "w": "letters.",
+     "start": 5.832,
+     "end": 6.172
+    }
+   ]
+  },
+  {
+   "text": "They park your whole hand, no peeking.",
+   "start": 6.512,
+   "end": 8.642,
+   "words": [
+    {
+     "w": "They",
+     "start": 6.512,
+     "end": 6.752
+    },
+    {
+     "w": "park",
+     "start": 6.752,
+     "end": 6.942
+    },
+    {
+     "w": "your",
+     "start": 6.942,
+     "end": 7.192
+    },
+    {
+     "w": "whole",
+     "start": 7.192,
+     "end": 7.432
+    },
+    {
+     "w": "hand,",
+     "start": 7.432,
+     "end": 7.912
+    },
+    {
+     "w": "no",
+     "start": 7.912,
+     "end": 8.212
+    },
+    {
+     "w": "peeking.",
+     "start": 8.212,
+     "end": 8.642
+    }
+   ]
+  },
+  {
+   "text": "But which letter is slowing you down?",
+   "start": 9.092,
+   "end": 10.582,
+   "words": [
+    {
+     "w": "But",
+     "start": 9.092,
+     "end": 9.222
+    },
+    {
+     "w": "which",
+     "start": 9.222,
+     "end": 9.432
+    },
+    {
+     "w": "letter",
+     "start": 9.432,
+     "end": 9.672
+    },
+    {
+     "w": "is",
+     "start": 9.672,
+     "end": 9.772
+    },
+    {
+     "w": "slowing",
+     "start": 9.772,
+     "end": 10.032
+    },
+    {
+     "w": "you",
+     "start": 10.032,
+     "end": 10.172
+    },
+    {
+     "w": "down?",
+     "start": 10.172,
+     "end": 10.582
+    }
+   ]
+  },
+  {
+   "text": "keybr dot com times each one, starting with a few.",
+   "start": 10.912,
+   "end": 13.672,
+   "words": [
+    {
+     "w": "keybr",
+     "start": 10.912,
+     "end": 11.452,
+     "syl": [
+      [
+       10.66,
+       10.84
+      ],
+      [
+       10.84,
+       11.08
+      ],
+      [
+       11.08,
+       11.2
+      ]
+     ]
+    },
+    {
+     "w": "dot",
+     "start": 11.452,
+     "end": 11.642
+    },
+    {
+     "w": "com",
+     "start": 11.642,
+     "end": 12.102
+    },
+    {
+     "w": "times",
+     "start": 12.102,
+     "end": 12.432
+    },
+    {
+     "w": "each",
+     "start": 12.432,
+     "end": 12.692
+    },
+    {
+     "w": "one,",
+     "start": 12.692,
+     "end": 12.942
+    },
+    {
+     "w": "starting",
+     "start": 12.942,
+     "end": 13.252
+    },
+    {
+     "w": "with",
+     "start": 13.252,
+     "end": 13.392
+    },
+    {
+     "w": "a",
+     "start": 13.392,
+     "end": 13.452
+    },
+    {
+     "w": "few.",
+     "start": 13.452,
+     "end": 13.672
+    }
+   ]
+  },
+  {
+   "text": "The letter holding you back goes into every word.",
+   "start": 14.381,
+   "end": 16.672,
+   "words": [
+    {
+     "w": "The",
+     "start": 14.381,
+     "end": 14.555
+    },
+    {
+     "w": "letter",
+     "start": 14.555,
+     "end": 14.835
+    },
+    {
+     "w": "holding",
+     "start": 14.835,
+     "end": 15.09
+    },
+    {
+     "w": "you",
+     "start": 15.09,
+     "end": 15.253
+    },
+    {
+     "w": "back",
+     "start": 15.253,
+     "end": 15.486
+    },
+    {
+     "w": "goes",
+     "start": 15.486,
+     "end": 15.718
+    },
+    {
+     "w": "into",
+     "start": 15.718,
+     "end": 16.021
+    },
+    {
+     "w": "every",
+     "start": 16.021,
+     "end": 16.276
+    },
+    {
+     "w": "word.",
+     "start": 16.276,
+     "end": 16.672
+    }
+   ]
+  },
+  {
+   "text": "Think you're done? Get faster, and it adds more letters.",
+   "start": 17.156,
+   "end": 20.056,
+   "words": [
+    {
+     "w": "Think",
+     "start": 17.156,
+     "end": 17.326
+    },
+    {
+     "w": "you're",
+     "start": 17.326,
+     "end": 17.486
+    },
+    {
+     "w": "done?",
+     "start": 17.486,
+     "end": 17.706
+    },
+    {
+     "w": "Get",
+     "start": 18.006,
+     "end": 18.206
+    },
+    {
+     "w": "faster,",
+     "start": 18.206,
+     "end": 18.656
+    },
+    {
+     "w": "and",
+     "start": 18.796,
+     "end": 18.946
+    },
+    {
+     "w": "it",
+     "start": 18.946,
+     "end": 19.036
+    },
+    {
+     "w": "adds",
+     "start": 19.036,
+     "end": 19.366
+    },
+    {
+     "w": "more",
+     "start": 19.366,
+     "end": 19.666
+    },
+    {
+     "w": "letters.",
+     "start": 19.666,
+     "end": 20.056
+    }
+   ]
+  },
+  {
+   "text": "Free, with ads. You need a real keyboard.",
+   "start": 20.396,
+   "end": 22.956,
+   "words": [
+    {
+     "w": "Free,",
+     "start": 20.396,
+     "end": 20.806
+    },
+    {
+     "w": "with",
+     "start": 20.936,
+     "end": 21.266
+    },
+    {
+     "w": "ads.",
+     "start": 21.266,
+     "end": 21.596
+    },
+    {
+     "w": "You",
+     "start": 21.886,
+     "end": 22.006
+    },
+    {
+     "w": "need",
+     "start": 22.006,
+     "end": 22.166
+    },
+    {
+     "w": "a",
+     "start": 22.166,
+     "end": 22.266
+    },
+    {
+     "w": "real",
+     "start": 22.266,
+     "end": 22.506
+    },
+    {
+     "w": "keyboard.",
+     "start": 22.506,
+     "end": 22.956
+    }
+   ]
+  },
+  {
+   "text": "Type one lesson. Which letter does it pick?",
+   "start": 23.346,
+   "end": 25.316,
+   "words": [
+    {
+     "w": "Type",
+     "start": 23.346,
+     "end": 23.576
+    },
+    {
+     "w": "one",
+     "start": 23.576,
+     "end": 23.746
+    },
+    {
+     "w": "lesson.",
+     "start": 23.746,
+     "end": 24.096
+    },
+    {
+     "w": "Which",
+     "start": 24.386,
+     "end": 24.646
+    },
+    {
+     "w": "letter",
+     "start": 24.646,
+     "end": 24.886
+    },
+    {
+     "w": "does",
+     "start": 24.886,
+     "end": 25.046
+    },
+    {
+     "w": "it",
+     "start": 25.046,
+     "end": 25.136
+    },
+    {
+     "w": "pick?",
+     "start": 25.136,
+     "end": 25.316
+    }
+   ]
+  }
+ ]
+}

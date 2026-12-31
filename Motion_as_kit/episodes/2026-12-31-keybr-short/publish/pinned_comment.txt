@@ -1,0 +1,3 @@
+Which letter is your slowest? Practise for a minute on keybr and see which one it picks for you.
+
+Facts as of 31 Dec 2026: keybr.com is free with ads, needs no sign-up (then your progress stays in that browser) and needs a physical keyboard. Free and open code: https://github.com/aradzie/keybr.com

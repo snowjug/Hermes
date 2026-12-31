@@ -1,0 +1,20 @@
+{
+  "title": "Why Do F and J Have Bumps? Type Without Looking",
+  "notes": "Short-only, stands alone, loops. v4: after storylab's section 5 script critic on v3 (a real cost in line 1, the bump question left open, a new question at about 10 s, no dead lines). Facts: daily/runs/r20261231-0000-1/FACTS.md (checked 31 Dec 2026 IST). L0 F15; L1 question; L2 F6; L3 F6; L4 question; L5 F3 F4; L6 F5; L7 F4; L8 F8 F9; L9 F5. The weak letter comes before the unlocks (FACTS F5). Screens are real screenshots of keybr.com from separate practice sessions; the typing in them was entered by our script. Not affiliated with keybr.",
+  "lines": [
+    {"text": "Looking down to type? You can't see your typos.", "say": ["Looking down to type?", "You can't see your typos."], "closes": [], "opens": ["stop"], "delivery": {"exaggeration": 0.75, "cfg": 0.3}},
+    {"text": "Know why F and J have bumps?", "say": ["Know why F and J have bumps?"], "closes": ["stop~"], "opens": ["why"], "pause_after": 0.45, "delivery": {"exaggeration": 0.7, "cfg": 0.3}},
+    {"text": "It's not about those two letters.", "say": ["It's not about those two letters."], "closes": ["why~"], "opens": ["what"], "delivery": {"exaggeration": 0.65, "cfg": 0.35}},
+    {"text": "They park your whole hand, no peeking.", "say": ["They park your whole hand, no peeking."], "closes": ["why", "what"], "opens": ["practise"], "pause_after": 0.35, "delivery": {"exaggeration": 0.6, "cfg": 0.4}},
+    {"text": "But which letter is slowing you down?", "say": ["But which letter is slowing you down?"], "closes": ["practise~"], "opens": ["which"], "delivery": {"exaggeration": 0.75, "cfg": 0.32}},
+    {"text": "keybr dot com times each one, starting with a few.", "say": ["key bee arr dot com times each one, starting with a few."], "closes": ["practise"], "opens": ["how"], "pause_after": 0.55, "delivery": {"exaggeration": 0.65, "cfg": 0.38}},
+    {"text": "The letter holding you back goes into every word.", "say": ["The letter holding you back goes into every word."], "closes": ["which", "how"], "opens": ["grow"], "pause_after": 0.4, "delivery": {"exaggeration": 0.8, "cfg": 0.32}},
+    {"text": "Think you're done? Get faster, and it adds more letters.", "say": ["Think you're done?", "Get faster, and it adds more letters."], "closes": ["grow"], "opens": ["catch"], "delivery": {"exaggeration": 0.75, "cfg": 0.3}},
+    {"text": "Free, with ads. You need a real keyboard.", "say": ["Free, with ads.", "You need a real keyboard."], "closes": ["catch", "stop"], "opens": ["yours"], "delivery": {"exaggeration": 0.6, "cfg": 0.42}},
+    {"text": "Type one lesson. Which letter does it pick?", "say": ["Type one lesson.", "Which letter does it pick?"], "closes": ["yours"], "opens": ["cta"], "delivery": {"exaggeration": 0.8, "cfg": 0.34}}
+  ],
+  "spoken": {
+    "keybr": ["KEY", "BEE", "ARR"]
+  },
+  "fix": {"keybr.com": "key bee arr dot com", "kbr.com": "key bee arr dot com"}
+}

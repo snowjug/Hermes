@@ -1,5 +1,9 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Thu 31 Dec 2026
+- **TS5 updated** to the lead's new Short sound (30 Dec night): soft pops on numbers and contrasts, 10–13 a minute
+  (gate 13, 8 in 30 s, 0.9 s apart); one 0.3–0.7 s silence just before the result, any other at most 0.4 s.
+
 ## Wed 30 Dec 2026, 22:00 IST: owner order, reel 3 (outside the 3-a-day limit)
 - **Tool Man Shorts checklist TS1–TS6** (PLAYBOOK.md section 2), from the 3 Jan Short; on the 7-websites replacement
   Short only if it cannot delay the swap. Also changed: Shorts at 3.2–3.5 words/s with nothing still over 1 s (long

@@ -1,5 +1,5 @@
-# DECISIONS (growth engine). Factory leads: read before each build. Updated Tue 29 Dec 2026.
-Numbers: YouTube Analytics through 26 Dec (samples are small; "hint" = fewer than 6 videos). Detail: DEEP.md.
+# DECISIONS (growth engine). Factory leads: read before each build. Updated Thu 31 Dec 2026.
+Numbers: YouTube Analytics through 28 Dec (samples are small; "hint" = fewer than 6 videos). Detail: DEEP.md.
 
 ## Script checklist, both channels (lead, 29 Dec: Story Ladder levels 2-5). Every new script; TM1 and LS1 still apply.
 [ ] Snap-back hook: line 1 points one way, then turns, and the turn is true (LS1: inside the how/why question).
@@ -24,7 +24,7 @@ T5. Playlists are kept by the engine (data/playlists.json). Do not create or ren
 ## Tool Man experiment TM1: Shorts, seconds 3 to 10 (for Shorts built from now)
 From second 3 to second 10 keep the hook's result happening on screen. No product introduction ("It's X, a free app...")
 in the voice before 0:10; the name and "free" go on screen. Say the next thing that happens.
-Why: a product line at 4 s lost 27 points (scrcpy) and 34 (SolidCraft, even as it went 6x).
+Why: a product line at 4 s lost 21-34 points in all four Shorts measured (scrcpy, SolidCraft, TECHO5, WLED).
 Metric: viewers at 0:10 / viewers at 0:03 (Analytics). Baseline: median 0.52 (13 Shorts since 19 Dec).
 Win: median of the next 6 built this way is 0.62 or more. Judge: Tue 12 Jan 2027.
 

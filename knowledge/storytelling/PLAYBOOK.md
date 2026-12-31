@@ -1,4 +1,4 @@
-# Storytelling playbook (storylab) v1.1, 30 Dec 2026
+# Storytelling playbook (storylab) v1.2, 31 Dec 2026
 
 Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing.
 **[reel]** = the loop, story-ladder or speedy_devv reel (reel 3). **[our data n]** = our analytics to 27 Dec or owner
@@ -44,9 +44,9 @@ reviews (under 6 = hint). **[untested]** = not yet seen on us. **Kept** = viewer
   up (M158). Screen recordings zoomed until readable on a phone.
 - [ ] **TS4** A re-hook near two thirds; the result on screen; one honest limit; one exact action and what it gives;
   sign-off 1.5 s or none.
-- [ ] **TS5** Word-by-word captions in one zone, key words boxed. Soft pops (`ui_pop`) on numbers and contrasts only
-  (gate: 8 a minute, 5 in 30 s; ticks and risers count as drums). One short music drop before the result (silence 0.4 s
-  at most, gate).
+- [ ] **TS5** Word-by-word captions in one zone, key words boxed. Soft pops (`ui_pop`) on numbers and contrasts, 10–13 a
+  minute, 0.9 s apart (gate: 13 a minute, 8 in 30 s); no ticks or risers. One 0.3–0.7 s silence just before the result
+  (voice paused, music dropped); any other silence 0.4 s at most.
 - [ ] **TS6** Only true claims, no invented popularity; topic gate unchanged (no developer-only tools).
 
 Also untested: a host character who acts out lines. Try it and the drop one at a time.

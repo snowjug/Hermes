@@ -1,0 +1,18 @@
+{
+ "title": "Copy Text From a Photo in Chrome (Free)",
+ "notes": "Cut Short of 2026-12-31-chrometricks, item 9. Facts: daily/runs/r20261231-0250-1/FACTS.md F15-F17. Real captures (captures/cap_lens.py).",
+ "spoken": {},
+ "fix": {"google lenses": "google lens", "crome": "chrome"},
+ "lines": [
+  {"id": "s1", "text": "This sign just turned into text you can paste.", "say": ["This sign just turned into text you can paste."], "delivery": {"exaggeration": 0.9, "cfg": 0.3}, "opens": ["how"]},
+  {"id": "s2", "text": "No typing all seven days by hand.", "say": ["No typing all seven days by hand."], "delivery": {"exaggeration": 0.75, "cfg": 0.35}, "closes": ["how~"], "opens": ["where"]},
+  {"id": "s3", "text": "Open the photo in Chrome on your computer,", "say": ["Open the photo in Chrome on your computer."], "delivery": {"exaggeration": 0.6, "cfg": 0.4}, "closes": ["where"], "opens": ["then"]},
+  {"id": "s4", "text": "if you search with Google, right-click it and choose Search this image with Google Lens.", "say": ["If you search with Google, right-click it, and choose, Search this image with Google Lens."], "delivery": {"exaggeration": 0.55, "cfg": 0.45}, "closes": ["then"], "opens": ["box"]},
+  {"id": "s5", "text": "Drag a box around the hours, then click Copy text.", "say": ["Drag a box around the hours, then click, Copy text."], "delivery": {"exaggeration": 0.65, "cfg": 0.4}, "closes": ["box"], "opens": ["paste"], "pause_after": 0.7},
+  {"id": "s6", "text": "Paste it, and done.", "say": ["Paste it, and done."], "delivery": {"exaggeration": 0.85, "cfg": 0.3}, "closes": ["paste"], "opens": ["writing"]},
+  {"id": "s7", "text": "It even read the handwriting.", "say": ["It even read the handwriting."], "delivery": {"exaggeration": 0.85, "cfg": 0.3}, "closes": ["writing"], "opens": ["more"]},
+  {"id": "s7b", "text": "Try it on a menu, or a receipt.", "say": ["Try it on a menu, or a receipt."], "delivery": {"exaggeration": 0.65, "cfg": 0.4}, "closes": ["more"], "opens": ["catch"]},
+  {"id": "s8", "text": "The catch: Google sees that page, so skip private papers.", "say": ["The catch.", "Google sees that page, so skip private papers."], "delivery": {"exaggeration": 0.55, "cfg": 0.45}, "closes": ["catch", "how"]},
+  {"id": "s9", "text": "Full list on the channel.", "say": ["Full list on the channel."], "delivery": {"exaggeration": 0.7, "cfg": 0.4}}
+ ]
+}

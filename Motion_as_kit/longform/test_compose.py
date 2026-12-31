@@ -1,4 +1,6 @@
 """python test_compose.py: the pure parts of compose.py (camera, keys, cursor, wrapping, shot coverage)."""
+import pathlib
+import tempfile
 import unittest
 
 import compose as c
@@ -115,6 +117,18 @@ class Layout(unittest.TestCase):
                "tags": [{"text": "Press ]", "in": 0.1, "out": 0.2}]}
         self.assertEqual(c.timing_problems([ok]), [])
         self.assertEqual(len(c.timing_problems([bad])), 3)
+
+    def test_a_first_shot_tag_is_already_up_on_frame_0(self):
+        with tempfile.TemporaryDirectory() as d:
+            still = pathlib.Path(d) / "s.png"
+            c.Image.new("RGB", (c.W, c.H)).save(still)
+            shot = {"t0": 0, "t1": 2, "kind": "screen", "source": "s", "layout": "full", "cursor": False,
+                    "camera": [[0, [c.W / 2, c.H / 2, c.W]]], "tags": [{"text": "Copy it.", "pos": [960, 540], "style": "yellow"}]}
+            comp = c.Composer({"duration": 2, "sources": {"s": str(still)}, "shots": [shot]})
+            first, later = comp.frame(0.0), comp.frame(1.0)
+        box = (860, 500, 1060, 580)
+        self.assertGreater(len(set(first.crop(box).getdata())), 1)
+        self.assertEqual(first.crop(box).getextrema(), later.crop(box).getextrema())
 
     def test_check_shots_rejects_gaps_overlaps_and_short_end(self):
         ok = [{"t0": 0, "t1": 2}, {"t0": 2, "t1": 5}]

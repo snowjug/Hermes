@@ -5,6 +5,11 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 31 Dec 2026 | [@AlmostRelevant7 view counts](https://www.youtube.com/@AlmostRelevant7) | No title form beat the others among same-week uploads | Kept as is: no new rule |
+| 31 Dec 2026 | [Ghadi Baba Studios](https://www.youtube.com/@GhadiBabaStudios) | A hero "how, with a broken hand?" title ran well above most of its recent videos | Supports [PLAYBOOK.md](PLAYBOOK.md) LG2 |
+| 31 Dec 2026 | [Productive Tech: free-app lists](https://www.youtube.com/channel/UCOkdlXutTNbE68ASFdUcKog) | Big-count lists ran 3-11x its median; thumbnails show many real app icons | Noted; thumbnail rules unchanged |
+| 31 Dec 2026 | [Trakin Tech: 7 free Android TV apps](https://www.youtube.com/watch?v=5qkpyilGMGQ) | 1.7x its median in the first week; familiar shows on the TV in the thumbnail | Noted |
+| 31 Dec 2026 | [ClatterBox: "Just bought a Mac?" 7 free apps](https://www.youtube.com/watch?v=eEq_GwRaMLo) | A "just bought X?" title was only 1.2x its median | No rule |
 | 30 Dec 2026 | [speedy_devv reel: a coding-language explainer](https://www.instagram.com/reel/DhirUI5ocrv/) | Proof-led hook, everyday comparisons, "the craziest part" re-hook, a new setup every 2-3 s, pops on numbers | [LESSONS-REEL3.md](LESSONS-REEL3.md), Tool Man Shorts checklist |
 | 30 Dec 2026 | [Many: the dopamine loop](https://www.instagram.com/reel/Dgh0T2_KxNa/) | Stakes, big question, head fake, re-hook, chained | [LESSONS-REEL2.md](LESSONS-REEL2.md), [PLAYBOOK.md](PLAYBOOK.md) |
 | 29 Dec 2026 | [Kallaway: the story ladder](https://www.instagram.com/reel/DhgohyRPec2/) | Snap-back hook, stakes, open loops, a visible progress object | [Growth decisions](../growth/DECISIONS.md), [PLAYBOOK.md](PLAYBOOK.md) |

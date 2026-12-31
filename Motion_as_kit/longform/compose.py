@@ -632,7 +632,8 @@ class Composer:
             a, b = tag.get("in", 0.0), tag.get("out", 1.0)
             if a <= u <= b:
                 strike = local - tag["strike_at"] * dur if "strike_at" in tag else None
-                draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), local - a * dur, b * dur - local, tag.get("size", 38), strike)
+                k = local - a * dur + (1.0 if i == 0 and a <= 0 else 0.0)  # frame 0 already holds the claim
+                draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), k, b * dur - local, tag.get("size", 38), strike)
         for keys in shot.get("keys", []):
             a, b = keys.get("in", 0.0), keys.get("out", 1.0)
             if a <= u <= b:

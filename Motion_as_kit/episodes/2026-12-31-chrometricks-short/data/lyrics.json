@@ -1,0 +1,383 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC)",
+ "lines": [
+  {
+   "text": "This sign just turned into text you can paste.",
+   "start": 0.33,
+   "end": 2.9,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.33,
+     "end": 0.6
+    },
+    {
+     "w": "sign",
+     "start": 0.6,
+     "end": 0.96
+    },
+    {
+     "w": "just",
+     "start": 0.96,
+     "end": 1.18
+    },
+    {
+     "w": "turned",
+     "start": 1.18,
+     "end": 1.4
+    },
+    {
+     "w": "into",
+     "start": 1.4,
+     "end": 1.56
+    },
+    {
+     "w": "text",
+     "start": 1.56,
+     "end": 1.85
+    },
+    {
+     "w": "you",
+     "start": 2.08,
+     "end": 2.42
+    },
+    {
+     "w": "can",
+     "start": 2.42,
+     "end": 2.62
+    },
+    {
+     "w": "paste.",
+     "start": 2.62,
+     "end": 2.9
+    }
+   ]
+  },
+  {
+   "text": "No typing all seven days by hand.",
+   "start": 3.45,
+   "end": 5.4,
+   "words": [
+    {
+     "w": "No",
+     "start": 3.45,
+     "end": 3.66
+    },
+    {
+     "w": "typing",
+     "start": 3.66,
+     "end": 4.1
+    },
+    {
+     "w": "all",
+     "start": 4.1,
+     "end": 4.28
+    },
+    {
+     "w": "seven",
+     "start": 4.28,
+     "end": 4.56
+    },
+    {
+     "w": "days",
+     "start": 4.56,
+     "end": 4.84
+    },
+    {
+     "w": "by",
+     "start": 4.84,
+     "end": 5.06
+    },
+    {
+     "w": "hand.",
+     "start": 5.06,
+     "end": 5.4
+    }
+   ]
+  },
+  {
+   "text": "In Chrome on your computer, open the photo,",
+   "start": 5.87,
+   "end": 7.89,
+   "words": [
+    {
+     "w": "In",
+     "start": 5.87,
+     "end": 6.04
+    },
+    {
+     "w": "Chrome",
+     "start": 6.04,
+     "end": 6.32
+    },
+    {
+     "w": "on",
+     "start": 6.32,
+     "end": 6.4
+    },
+    {
+     "w": "your",
+     "start": 6.4,
+     "end": 6.54
+    },
+    {
+     "w": "computer,",
+     "start": 6.54,
+     "end": 7.0
+    },
+    {
+     "w": "open",
+     "start": 7.17,
+     "end": 7.42
+    },
+    {
+     "w": "the",
+     "start": 7.42,
+     "end": 7.52
+    },
+    {
+     "w": "photo,",
+     "start": 7.52,
+     "end": 7.89
+    }
+   ]
+  },
+  {
+   "text": "right-click it, and choose Search this image.",
+   "start": 8.36,
+   "end": 10.51,
+   "words": [
+    {
+     "w": "right-click",
+     "start": 8.36,
+     "end": 8.8
+    },
+    {
+     "w": "it,",
+     "start": 8.8,
+     "end": 8.97
+    },
+    {
+     "w": "and",
+     "start": 8.97,
+     "end": 9.12
+    },
+    {
+     "w": "choose",
+     "start": 9.12,
+     "end": 9.48
+    },
+    {
+     "w": "Search",
+     "start": 9.62,
+     "end": 9.94
+    },
+    {
+     "w": "this",
+     "start": 9.94,
+     "end": 10.14
+    },
+    {
+     "w": "image.",
+     "start": 10.14,
+     "end": 10.51
+    }
+   ]
+  },
+  {
+   "text": "Drag a box around the hours, then click Copy text.",
+   "start": 10.98,
+   "end": 13.72,
+   "words": [
+    {
+     "w": "Drag",
+     "start": 10.98,
+     "end": 11.24
+    },
+    {
+     "w": "a",
+     "start": 11.24,
+     "end": 11.32
+    },
+    {
+     "w": "box",
+     "start": 11.32,
+     "end": 11.57
+    },
+    {
+     "w": "around",
+     "start": 11.57,
+     "end": 11.84
+    },
+    {
+     "w": "the",
+     "start": 11.84,
+     "end": 11.96
+    },
+    {
+     "w": "hours,",
+     "start": 11.96,
+     "end": 12.44
+    },
+    {
+     "w": "then",
+     "start": 12.44,
+     "end": 12.66
+    },
+    {
+     "w": "click",
+     "start": 12.66,
+     "end": 12.93
+    },
+    {
+     "w": "Copy",
+     "start": 13.12,
+     "end": 13.44
+    },
+    {
+     "w": "text.",
+     "start": 13.44,
+     "end": 13.72
+    }
+   ]
+  },
+  {
+   "text": "Paste. Done.",
+   "start": 14.62,
+   "end": 15.86,
+   "words": [
+    {
+     "w": "Paste.",
+     "start": 14.62,
+     "end": 15.12
+    },
+    {
+     "w": "Done.",
+     "start": 15.48,
+     "end": 15.86
+    }
+   ]
+  },
+  {
+   "text": "It even read the handwriting.",
+   "start": 16.34,
+   "end": 17.48,
+   "words": [
+    {
+     "w": "It",
+     "start": 16.34,
+     "end": 16.62
+    },
+    {
+     "w": "even",
+     "start": 16.62,
+     "end": 16.8
+    },
+    {
+     "w": "read",
+     "start": 16.8,
+     "end": 16.9
+    },
+    {
+     "w": "the",
+     "start": 16.9,
+     "end": 17.0
+    },
+    {
+     "w": "handwriting.",
+     "start": 17.0,
+     "end": 17.48
+    }
+   ]
+  },
+  {
+   "text": "The catch: Google sees that page, so skip private papers.",
+   "start": 18.19,
+   "end": 21.48,
+   "words": [
+    {
+     "w": "The",
+     "start": 18.19,
+     "end": 18.34
+    },
+    {
+     "w": "catch:",
+     "start": 18.34,
+     "end": 18.75
+    },
+    {
+     "w": "Google",
+     "start": 19.1,
+     "end": 19.4
+    },
+    {
+     "w": "sees",
+     "start": 19.4,
+     "end": 19.62
+    },
+    {
+     "w": "that",
+     "start": 19.62,
+     "end": 19.8
+    },
+    {
+     "w": "page,",
+     "start": 19.8,
+     "end": 20.23
+    },
+    {
+     "w": "so",
+     "start": 20.23,
+     "end": 20.52
+    },
+    {
+     "w": "skip",
+     "start": 20.52,
+     "end": 20.75
+    },
+    {
+     "w": "private",
+     "start": 20.75,
+     "end": 21.02
+    },
+    {
+     "w": "papers.",
+     "start": 21.02,
+     "end": 21.48
+    }
+   ]
+  },
+  {
+   "text": "Full list on the channel.",
+   "start": 21.98,
+   "end": 22.94,
+   "words": [
+    {
+     "w": "Full",
+     "start": 21.98,
+     "end": 22.18
+    },
+    {
+     "w": "list",
+     "start": 22.18,
+     "end": 22.37
+    },
+    {
+     "w": "on",
+     "start": 22.37,
+     "end": 22.5
+    },
+    {
+     "w": "the",
+     "start": 22.5,
+     "end": 22.6
+    },
+    {
+     "w": "channel.",
+     "start": 22.6,
+     "end": 22.94
+    }
+   ]
+  }
+ ]
+}

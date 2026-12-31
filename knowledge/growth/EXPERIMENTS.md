@@ -58,5 +58,14 @@ Old thumbnails: data/thumbs/before/. Verdict: -
 - Story checklist: birbal-03 puts stakes in line 2 ("or you're out of court"): 0:10 / 0:03 0.76, stayed 78%. One video.
 - The hermes factory fixed the CTR unit bug. "Free My TV" (20:00 today) got its new title and thumbnail.
 
+## Thu 31 Dec (Analytics through 28 Dec)
+- LS1 reading 1 of 3: 24-Omble 0.60 (616 engaged; target 0.65), above the hero median 0.53. Line 2 was action but still
+  lost 26 pts at 5 s; it cuts to a new scene at 4.2 s (idea for a later test: no cut at line 2). Re-read at 7 days.
+- TM1, before-rule evidence: TECHO5 Short lost 21 pts on "One free project replaces Amazon's whole system" (0.51), WLED
+  23 pts on "...It's free and open source" (0.56). Product lines at 4 s have now lost 21-34 pts in 4 of 4 Shorts.
+- A1: TableTop after the retitle: 14 impressions, too few. A4: no after-data yet.
+- Owner's mythology series adds 08:00 Legacy Shorts (31 Dec, 1-2 Jan): a first look at morning against 18:00, different
+  series, so a hint only.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.

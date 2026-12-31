@@ -1,0 +1,61 @@
+{
+ "format": "walkthrough",
+ "input": "practising on keybr.com: the F and J home keys, typing with its on-screen keyboard, one slow letter (R), then new letters",
+ "short_craft": {
+  "result_at": 14.43,
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.3,
+   "text": "LOOKING DOWN TO TYPE? over keybr's real practice text with mistyped letters marked red and the F and J keys ringed, then typed word by word: YOU CAN'T SEE YOUR TYPOS."
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "Type one lesson. Which letter does it pick?"
+  },
+  "measured": {
+   "checked_utc": "2026-12-31T01:06:46Z",
+   "file": "out/final.mp4",
+   "size_bytes": 5132987,
+   "duration_s": 26.11,
+   "cuts": 12,
+   "cut_times": [
+    2.7,
+    4.85,
+    6.35,
+    8.9,
+    10.75,
+    13.65,
+    15.85,
+    17.85,
+    20.2,
+    21.45,
+    23.15,
+    25.75
+   ],
+   "max_gap_s": 2.7,
+   "longest_gap": [
+    10.85,
+    13.55
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.59,
+   "silences": [
+    [
+     13.74,
+     0.59
+    ]
+   ],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

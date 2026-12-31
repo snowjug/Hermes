@@ -1,0 +1,17 @@
+{
+ "format": "walkthrough",
+ "short_craft": {
+  "hook": {
+   "kind": "typed_headline",
+   "at": 0.0,
+   "text": "PHOTO TO TEXT, NO TYPING"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "channel",
+   "text": "full list on the channel"
+  }
+ }
+}
