@@ -573,6 +573,9 @@ next fetch brought 180 KB.
 - **Agent history fills the disk too.** By 31 December the Copilot CLI session folders of this user held 13 GB, 5.5 GB
   of it from these factories, and the event log of the long-running Tool Man lead alone was 1.7 GB. It cannot be
   rebuilt, so no cleanup touches it: budget disk for it from the start.
+- **The upload queue stores every video twice.** Where the queue's copy was byte-identical to the render's `final.mp4`,
+  a hard link kept both paths and stored the file once (672 MiB back from seven videos). Do this only where nothing
+  rewrites either file in place, or a re-render changes both.
 - **Compressed swap is not spare memory.** The first evening on the smaller VM, a Short's voice step (about 6 GB) ran
   beside a second voice job with its Chatterbox worker (about 6 GB). The 12 GB of zram filled to 10.4 GB, and because
   model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
