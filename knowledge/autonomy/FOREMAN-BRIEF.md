@@ -59,15 +59,21 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    Check the factories follow its decisions.
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
+6. Deep audit, every shift (owner, 31 Dec: "Always do a deep audit"). In `yt-automation`:
+   `.venv/bin/python ~/audit/youtube_audit.py` (live status of every video, zero views, missed schedules, days with no
+   Short) and `~/audit/youtube_checks.py` (dead description links, held comments). Also: every voice model runs under
+   `~/.voice.lock` (compare `pgrep -af cb_worker` with `fuser ~/.voice.lock`); memory, swap and disk; factory passes
+   skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
+   the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 30 Dec 10:00 IST): check each shift
-- Tool Man long video 8XhARhQhwoE (+Short GQEIpqbX43o), owner: boring thumbnail, annoying drum music, monotonous.
-  `hermes:agent` follows `daily/FEEDBACK-30DEC.md`: new thumbnail on the current video 30 Dec; drum-free music and
-  livelier narration; one replacement each, not before 30 Dec 20:00, by 1 Jan 20:00 (POLICY-HOLD stays for the rest).
-  Previews go to `~/deliver/`. If the owner said no to the swap, the lead will write `daily/NO-REPLACE`.
-- `mytho` also follows `~/mytho/OWNER-VOICE-30DEC.md` (natural voice with pauses; Short 1 swap by 30 Dec 20:00,
-  Short 2 by 31 Dec 20:00, Short 3 by 1 Jan 20:00).
-- `horror` BRIEF is now v5 (no cut-out motion, natural sound, ending unchanged); `DONE` means v5 is finished.
+## Owner requests in flight (updated 31 Dec 14:00 IST): check each shift
+- Audit 31 Dec: `voice2` ran a voice model without `~/.voice.lock` (7 GB with swap), leaving under 5 GB free. Fixed:
+  it now locks every voice job. Legacy builds only 3 days ahead (HORIZON_DAYS), so empty days beyond that are normal
+  (the audit's "NO SHORT SCHEDULED" past today+2 is expected). Check 4 Jan is built by 3 Jan.
+- Tool Man "Free My TV" (TmYevWaC7Cw): 0 views although public, unrestricted and found by title search. Check views and,
+  once reach reports cover 30 Dec, its impressions.
+- Tool Man's 2 Jan pair was replaced (owner feedback) on 31 Dec 02:50: rTdpq-bgihg and cDkIF0FjoHI. Done.
+- `mytho` follows `~/mytho/OWNER-VOICE-30DEC.md` (natural voice with pauses; Short 3 swap by 1 Jan 20:00).
 - tmux `storylab` (owner: "keep learning"): storytelling study, `~/story/BRIEF.md` -> `PLAYBOOK.md`; cron `# storylab`
   07:30 IST (`~/story/daily.sh` restarts it if gone). Keep it open. Audio analysis: `~/earshot/ears` (own venv reusing
   chatterbox torch; never pip-install torch there: PyPI's CUDA build filled the disk on 30 Dec, since removed).
@@ -76,13 +82,8 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
 - `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
   Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
-- tmux `horror` (`~/horror/BRIEF.md`, `~/horror/DONE`): a private sample for the owner; never upload it. Restart:
-  `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"`.
-- tmux `narrator` (29 Dec; `~/narrator/BRIEF.md`): better narration for the mythology Shorts; RECIPE.md by 30 Dec 10:00,
-  then `mytho` applies it (Short 1 swap only if clearly better, by 30 Dec 20:00). Restart:
-  `tmux new-session -d -s narrator -c ~/narrator "bash ~/narrator/start-narrator.sh"`.
-- Close `mytho`, `horror` or `narrator` once its work is done and handed over. Scheduled factory slots come first if
-  memory is short.
+- `horror` v5 and `narrator` are finished and closed; don't restart them.
+- Close `mytho` once its work is done and handed over. Scheduled factory slots come first if memory is short.
 - Voice/TTS models: one at a time across all agents (`flock ~/.voice.lock <command>`); two at once got killed by
   earlyoom on 29 Dec. If `journalctl -u earlyoom` shows kills, make sure the killed job was re-run.
 
