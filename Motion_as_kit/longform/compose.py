@@ -161,6 +161,8 @@ def timing_problems(shots, min_visible=0.8):
                 out.append(f"{at}: {key} keys out of order or outside the shot {[round(u, 2) for u in us]}")
         for kind in ("highlights", "tags"):
             for item in s.get(kind) or []:
+                if item.get("exact"):
+                    continue
                 seen = (min(item.get("out", 1.0), 1.0) - max(item.get("in", 0.0), 0.0)) * dur
                 if seen < min_visible:
                     out.append(f"{at}: {kind[:-1]} {item.get('text') or item.get('box')} seen for {seen:.2f}s")

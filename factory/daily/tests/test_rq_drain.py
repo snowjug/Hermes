@@ -45,6 +45,7 @@ class DrainTests(unittest.TestCase):
         (self.kit / "app/scripts").mkdir(parents=True)
         (self.kit / "app/scripts/render-node.mjs").write_text(FAKE_RENDER)
         (self.home / "hermes-run/queue").mkdir(parents=True)
+        self.config()
         self.env = dict({k: v for k, v in os.environ.items() if k not in ("PAIR_RUNID", "PAIR_LANE")}, HOME=str(self.home), RQ_POLL_S="0.3")
         self.daemon_log = self.home / "daemon.log"
         self.daemon = None
@@ -56,6 +57,9 @@ class DrainTests(unittest.TestCase):
             self.daemon_fh.close()
         time.sleep(0.3)
         self.tmp.cleanup()
+
+    def config(self, **c):  # no memory wait unless a test asks for it: the machine's free memory is not under test
+        (self.home / "hermes-run/queue/config.json").write_text(json.dumps({"min_start_gb": 0, **c}))
 
     def episode(self, ep, parts=3, ms=2000, ignore_drain=False, crash_early=False):
         d = self.kit / "episodes" / ep
@@ -135,8 +139,18 @@ class DrainTests(unittest.TestCase):
         self.assertIn("(2 done already)", low_log)  # it resumed from its finished parts
         self.assertLess(self.log().index("START ep-high"), self.log().rindex("START ep-low"))  # the urgent job really went first
 
+    def test_a_render_waits_while_memory_is_short(self):
+        self.config(min_start_gb=100000)
+        self.episode("ep-low", parts=1, ms=100)
+        self.start_daemon()
+        self.rq("add", "ep-low")
+        self.wait("the daemon to say it waits", lambda: "WAIT ep-low" in self.log(), 20)
+        self.assertEqual(self.job("ep-low")["status"], "queued")
+        self.config()
+        self.wait("ep-low done", lambda: self.job("ep-low")["status"] == "done", 30)
+
     def test_a_render_that_ignores_the_request_is_killed_after_the_timeout(self):
-        (self.home / "hermes-run/queue/config.json").write_text(json.dumps({"drain_max_min": 0.05}))  # 3 s
+        self.config(drain_max_min=0.05)  # 3 s
         self.episode("ep-low", parts=30, ms=1000, ignore_drain=True)
         self.episode("ep-high", parts=1, ms=500)
         self.start_daemon()

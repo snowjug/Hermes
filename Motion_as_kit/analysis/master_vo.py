@@ -243,7 +243,8 @@ def master_episode(ep_dir: Path, opts=True, force: bool = False, log=print):
     cur = sha1(wav)
     m = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
     if m and m.get("out_sha1") == cur:  # voiceover.wav is our own output
-        if m.get("opts") == o and not force:
+        edited = raw.exists() and m.get("src_sha1") not in (None, sha1(raw))  # the raw take was trimmed or edited: master it again (M284)
+        if m.get("opts") == o and not force and not edited:
             if not mp3.exists() or mp3.stat().st_mtime < wav.stat().st_mtime:
                 encode_mp3(wav, mp3)
             log(f"master_vo: voiceover.wav is already mastered ({m['stats']['before']['rms_db']} -> {m['stats']['after']['rms_db']} dB speech level), nothing changed")

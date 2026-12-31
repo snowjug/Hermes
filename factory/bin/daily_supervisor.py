@@ -273,6 +273,14 @@ def tmux(*args, timeout=20):
     return sh(TMUX + list(args), timeout=timeout)
 
 
+def type_line(target, text):
+    """type one line into a window and send it: (ok, output). The pause matters: an Enter right behind the text is taken as part of the paste and the line stays unsent (31 Dec)"""
+    rc1, out1 = tmux("send-keys", "-t", target, "-l", text)
+    time.sleep(1.0)
+    rc2, out2 = tmux("send-keys", "-t", target, "Enter")
+    return rc1 == 0 and rc2 == 0, out1 + out2
+
+
 def tmux_windows():
     rc, out = tmux("list-windows", "-t", SESSION, "-F", "#{window_name}\t#{window_id}\t#{pane_pid}\t#{window_activity}\t#{pane_current_command}")
     res = {}
@@ -710,8 +718,7 @@ def handle_runs(g, windows, procs):
                     if DRY:
                         log_event("would_nudge", run=runid, quiet_h=round(quiet_h, 1))
                     else:
-                        tmux("send-keys", "-t", f"{SESSION}:{window}", "-l", text)
-                        tmux("send-keys", "-t", f"{SESSION}:{window}", "Enter")
+                        type_line(f"{SESSION}:{window}", text)
                         meta["nudged_at_utc"] = iso(now)
                         write_json(d / "meta.json", meta)
                         append_run_log(runid, f"nudged after {quiet_h:.1f} h without writes")
@@ -1405,10 +1412,8 @@ def send_review_line():
     """type the one review line into the main agent's tmux window; (True, '') or (False, why). Never touches any other window"""
     if REVIEW_WINDOW not in tmux_windows():
         return False, f"no tmux window {REVIEW_WINDOW!r} in session {SESSION!r}"
-    target = f"{SESSION}:{REVIEW_WINDOW}"
-    rc1, out1 = tmux("send-keys", "-t", target, "-l", REVIEW_LINE)
-    rc2, out2 = tmux("send-keys", "-t", target, "Enter")
-    return (rc1 == 0 and rc2 == 0), (out1 + out2).strip()[:120]
+    ok, out = type_line(f"{SESSION}:{REVIEW_WINDOW}", REVIEW_LINE)
+    return ok, out.strip()[:120]
 
 
 def review_switched_off():

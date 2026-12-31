@@ -7,6 +7,7 @@ writes episodes/<id>/publish/captions.en.srt
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -50,3 +51,6 @@ for i, ws in enumerate(out):
 dst = EP / "publish" / "captions.en.srt"
 dst.write_text("\n".join(srt), encoding="utf-8")
 print(f"{dst.relative_to(ROOT)}: {len(srt)} cues")
+spoken = re.findall(r"\b[\w-]+ dot (?:com|org|net|io|app|dev|tv|ai)\b", " ".join(w["w"] for ws in out for w in ws), re.I)
+if spoken:  # captions show the written name (M324)
+    print(f'WARNING: spoken spellings in the captions ({", ".join(spoken[:3])}): map the written word in script.json "spoken" and align again')

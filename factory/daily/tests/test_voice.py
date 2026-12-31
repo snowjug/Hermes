@@ -103,13 +103,48 @@ class TakeCheckTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), [["ew"], [], [], []])
 
+    def test_a_swapped_pronoun_or_negation_is_reported_and_a_contraction_is_not(self):
+        code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
+                "print(json.dumps([T.swapped_words(a, b) for a, b in (('crop him out', 'crop it out'), ('it is not free', \"it's not free\"),"
+                " ('it is not free', \"it isn't free\"), ('you can never undo it', 'you can ever undo it'))]))")
+        r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), [["him"], [], [], ["never"]])
+
     def test_digit_spellings_match_whole_numbers_and_lost_words_are_reported(self):
         code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
-                "print(json.dumps([T.norm_text(s) for s in ('75000 users', 'up to 45%', '7500 lines')] + [T.dropped_words(a, b) for a, b in ("
+                "print(json.dumps([T.norm_text(s) for s in ('75000 users', 'up to 45%', '7500 lines')] + [T.norm_text('built with r, 32gb', (('r', 'arr'), ('gb', ' gigabyte')))] + [T.dropped_words(a, b) for a, b in ("
                 "('and it asks your phone', 'and ask your phone'), ('It is on GitHub.', 'It is on git hub.'), ('a hundred and twenty thousand stars', '120,000 stars'))]))")
         r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(json.loads(r.stdout), ["seventy five thousand users", "up to forty five percent", "seven thousand five hundred lines", ["it asks"], [], []])
+        self.assertEqual(json.loads(r.stdout), ["seventy five thousand users", "up to forty five percent", "seven thousand five hundred lines", "built with arr thirty two gigabyte",
+                                                ["it asks"], [], []])
+
+
+@unittest.skipUnless(VENV_PY.exists(), "master_vo.py needs numpy (venv-media)")
+class MasterTests(unittest.TestCase):
+    def test_a_trimmed_raw_take_is_mastered_again(self):
+        """MISTAKES M284: trimming voiceover.raw.wav changed nothing, the mastered file was kept."""
+        code = textwrap.dedent("""
+            import sys, wave, numpy as np
+            from pathlib import Path
+            sys.path.insert(0, sys.argv[1]); import master_vo as M
+            ep = Path(sys.argv[2]); (ep / "audio").mkdir()
+            def write(name, s):
+                with wave.open(str(ep / "audio" / name), "wb") as w:
+                    w.setparams((1, 2, 24000, 0, "NONE", ""))
+                    w.writeframes((0.3 * np.sin(2 * np.pi * 220 * np.arange(int(24000 * s)) / 24000) * 32767).astype("<i2").tobytes())
+            write("voiceover.wav", 2.0)
+            M.master_episode(ep, log=lambda *a: None)
+            write("voiceover.raw.wav", 1.0)
+            M.master_episode(ep, log=lambda *a: None)
+            with wave.open(str(ep / "audio/voiceover.wav")) as w:
+                print(round(w.getnframes() / w.getframerate(), 2))
+        """)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS), tmp], capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(float(r.stdout.strip().splitlines()[-1]), 1.0)
 
 
 class AlignSpokenTests(unittest.TestCase):

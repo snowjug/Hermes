@@ -79,5 +79,20 @@ class ChangedDuringGateTests(unittest.TestCase):
                 self.assertEqual(json.loads((ep / "out/gates.json").read_text())["pass"], not edit, r.stdout)
 
 
+class CriticGroupingTests(unittest.TestCase):
+    def test_a_note_in_brackets_is_not_another_piece(self):
+        """MISTAKES M264: a sound review with notes in its "piece" field was listed as a piece of its own and could be missed."""
+        with tempfile.TemporaryDirectory() as tmp:
+            reviews = Path(tmp) / "hermes-run/batch/x/reviews"
+            reviews.mkdir(parents=True)
+            for role, piece, defects in (("art_director", "x-short", [{"id": "A1", "sev": "P2"}]), ("sound_engineer", "x-short (verified on out/mix.wav)", [])):
+                head = {"role": role, "piece": piece, "scores": {"a": 9}, "defects": defects, "pass": True}
+                (reviews / f"r1-{role}.md").write_text(f"```json\n{json.dumps(head)}\n```\n")
+            (reviews / "closed.json").write_text(json.dumps({"x-short-art_director-A1": "fixed"}))
+            r = subprocess.run([sys.executable, str(HOME / "bin/gate.py"), "x"], capture_output=True, text=True, env=dict(os.environ, HOME=tmp), timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual((r.stdout.count("=== round 1"), r.stdout.count("SHIP-READY")), (1, 1), r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

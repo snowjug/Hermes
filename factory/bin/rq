@@ -37,7 +37,7 @@ KIT = HOME / "hermes-run/Hermes/Motion_as_kit"
 APP = KIT / "app"
 CFG = Q / "config.json"
 DEFAULT_CFG = {"samples": {}, "default_samples": 4, "short_samples": 4, "min_samples": 2, "workers": max(1, min(3, (os.cpu_count() or 8) // 2)), "crf": "18", "preset": "veryfast", "tune": "none",
-               "part_sec": 5, "reserve_cores": 1, "allow_map": True, "drain_max_min": 45}
+               "part_sec": 5, "reserve_cores": 1, "allow_map": True, "drain_max_min": 45, "min_start_gb": 3}
 PRIO = {"deskdive": 10, "argus": 20, "liquidglass": 30, "cloudlab": 40}
 
 def now(): return time.strftime("%Y-%m-%dT%H:%M:%S%z")
@@ -265,7 +265,7 @@ def requeue(j):
 
 def cmd_daemon(_):
     JOBS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True)
-    cur = None; proc = None; logf = None; last_health = 0; logpos = 0; drain_since = None
+    cur = None; proc = None; logf = None; last_health = 0; logpos = 0; drain_since = None; short_of_memory = False
     print(f"[{now()}] rq daemon up; nproc {os.cpu_count()}", flush=True)
     for j in all_jobs():                                   # a render that outlived an earlier daemon: adopt it, or requeue it
         if j["status"] == "running":
@@ -353,7 +353,13 @@ def cmd_daemon(_):
                 save(j); proc = None; cur = None
         if proc is None and not (Q / "PAUSE").exists():
             queued = sorted([x for x in all_jobs() if x["status"] == "queued"], key=lambda x: (x["prio"], x["added"]))
-            if queued:
+            ma = mem_avail_gb()
+            if queued and 0 <= ma < float(c["min_start_gb"]):  # M262: a render started while memory is short is killed by earlyoom, retries and all
+                if not short_of_memory:
+                    print(f"[{now()}] WAIT {queued[0]['episode']}: {ma:.1f} GB available, a render starts at {c['min_start_gb']} GB", flush=True)
+                short_of_memory = True
+            elif queued:
+                short_of_memory = False
                 j = queued[0]; cur = j["episode"]
                 cmd, s, w = build_cmd(j, c, cores)
                 lg = LOGS / f"{cur}.log"

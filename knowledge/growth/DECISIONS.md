@@ -9,6 +9,11 @@ Numbers: YouTube Analytics through 28 Dec (samples are small; "hint" = fewer tha
 Picture: something moves or appears every 1-3 s (scene cuts keep the channel's lengths); show a progress object (steps,
 cards, meter) with later steps hidden, never giving the answer away. End: no "comment for X".
 
+## Month test, both factories (owner, 1-30 Jan; ~/growth/MONTH-TEST.md)
+Every Short shows the result or the twist in the first second (LS1: the twist is in the question). No "POV:" openings.
+No spoken sign-off (O1; 10 of 18 Legacy Shorts plunge there): end on the payoff; moral, teaser, question and "Jai Hind"
+go on screen and in the description. Tool Man may still say "full list on the channel" (2.5 s or less).
+
 ## Tool Man: the owner's new format (29 Dec). ~/hermes-run/daily/NEW-FORMAT.md wins over anything here.
 N1. Long videos 8.5-11 min, Tue and Fri 20:00 IST (Sun only with a day to spare). Shorts 1 a day, 2 on long-video days.
 N2. Topics: a non-developer with a phone or laptop gets it and wants it; no developer tools or niche hardware; real
@@ -33,7 +38,6 @@ L1. Story Shorts hold better than heroes (0:10 / 0:03: 0.71 against 0.53) and Be
     Keep the series rotation and lengths.
 L2. The factory's rules stay: Experiment 1 and 1b (no biography before 0:12), big face on frame 0. Story Shorts too: line
     2 is the next thing that happens; say "lok katha" after 0:12 (screen from frame 0). Hint: 1 Birbal lost 19 pts on it.
-L3. Keep the closing question to viewers on heroes (comments). Never "comment for X".
 
 ## Legacy experiment LS1: hero hooks
 Line 1 is a "how" or "why" question the viewer cannot answer yet, never a claim or a quote that tells the deed.

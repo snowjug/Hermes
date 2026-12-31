@@ -92,7 +92,7 @@ def short_description():
         "",
         f"AI voice ({engine()}), AI music. A real screen recording. Not affiliated with Google.",
         "",
-        "#Chrome #TechTips #Shorts",
+        "#Chrome #TechTips #ChromeTips #Shorts",
     ])
 
 
@@ -107,7 +107,7 @@ def write_short():
                       "chrome features"]}
     write(SHORT / "publish/metadata.json", json.dumps(short, ensure_ascii=False, indent=1))
     write(SHORT / "publish/pinned_comment.txt",
-          "What would you copy out of a photo first: a menu, a receipt or a whiteboard?\n\nOpen the photo in Chrome, "
+          "What would you copy out of a photo first: a menu, a poster or a whiteboard?\n\nOpen the photo in Chrome, "
           "right-click it, then Search this image with Google Lens.")
     write(SHORT / "publish/date_hook.txt", "none")
     craft = {"hook": {"kind": "typed_headline", "at": 0.0, "text": "PHOTO TO TEXT, NO TYPING"},

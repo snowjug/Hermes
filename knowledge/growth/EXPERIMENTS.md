@@ -67,5 +67,31 @@ Old thumbnails: data/thumbs/before/. Verdict: -
 - Owner's mythology series adds 08:00 Legacy Shorts (31 Dec, 1-2 Jan): a first look at morning against 18:00, different
   series, so a hint only.
 
+## Thu 31 Dec 21:00 (Analytics still through 28 Dec)
+O1. No spoken sign-off, both factories (owner's reel 4; a month-test rule). Already in NEW-FORMAT.md and Legacy's
+PLAN.md. Before: the fall at the end is these lines ("Seekh:" moral, "Agli baar:" teaser, "Comment mein likhiye, Jai
+Hind": mostly 5-14 pts each); retention_shapes.py: END-PLUNGE 10 of 18 Legacy, 3 of 23 Tool Man; median still watching
+at the end 19% and 15%.
+Judge 14 Jan with `python3 ~/audit/retention_shapes.py` (venv python), only Shorts published from 1 Jan whose script has
+no spoken sign-off: win if END-PLUNGE is in at most 1 Short in 10 and the median at the end rises. L3 (spoken closing
+question on heroes) is dropped.
+- Mythology Short 1 (08:00, 2:52): 25 views at 13 h. Asked for Shorts 2 and 3 at 12:00: time or format?
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
+
+## Owner's one-month test, 1-30 Jan 2027 (~/growth/MONTH-TEST.md). Halfway 14 Jan, verdict 30 Jan.
+Pass marks (31 Dec -> 30 Jan): Tool Man views/day ~2,000 -> 3,000+, subs 148 -> 250+, new long videos' median 160 ->
+500+ views and 3+ min watched, Shorts stayed 41% -> 55%+; Legacy views/day ~800 -> 2,000+, subs 48 -> 150+, Shorts
+stayed 61% -> 70%+.
+Test rules: result or twist in the first second; no "POV:" openings; no spoken sign-off; Legacy long videos from 11 Jan
+stand alone (no episode numbers, a question or secret as title); keep the pace.
+Verdict rules: most marks hit, keep going; Tool Man misses, move topics to what got most views; Legacy misses, keep only
+its best 1-2 series.
+How I measure (31 Dec value by the same method):
+- views/day: Analytics, mean of the last 7 days available. Tool Man 2,368, Legacy 2,661 (to 28 Dec). The table's Legacy
+  "about 800" can't be reproduced; by this count Legacy already passes 2,000.
+- subscribers: channel counter (148, 48).
+- Tool Man long videos published 1-30 Jan: median views, median average view duration (Dec median views 134).
+- stayed: Shorts-feed engaged views / views (the API has no "stayed to watch"), median of Shorts published in the test.
+  Today: Tool Man 50% (Shorts since 19 Dec; 42% over all Shorts, like the table's 41%), Legacy 61%.

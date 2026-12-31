@@ -67,7 +67,9 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 31 Dec 17:15 IST): check each shift
+## Owner requests in flight (updated 31 Dec 19:30 IST): check each shift
+- One-month test (owner, 31 Dec): `~/growth/MONTH-TEST.md`. On 14 and 30 Jan (or the first shift after) put the
+  scorecard, now against each pass mark, at the top of NEEDS-OWNER.md, with the verdict rule that applies.
 - New Legacy plan (`factory/PLAN.md`): check by 1 Jan 19:00 that `~/horror/publish/READY` is uploaded to 22:00 (else
   the slot is filled by another series); by 2 Jan that the pair rotation is in place and tested, `~/research/TOPICS.md`
   and `~/horror/SERIES-horror.md` exist; by 4 Jan `~/mytho/SERIES-katha.md`; by 8 Jan the 11 Jan long video is being

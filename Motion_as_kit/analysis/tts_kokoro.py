@@ -108,7 +108,10 @@ def spell_numbers(s: str) -> str:
 
 
 def _respell(s: str, a: str, b: str) -> str:
-    """Spelling a -> b. One that starts or ends with a digit matches a whole number only: '7,500' is not inside '75,000' (M182), '5%' not inside '45%'."""
+    """Spelling a -> b. One that starts or ends with a digit matches a whole number only: '7,500' is not inside '75,000' (M182), '5%' not inside '45%'.
+    One of 1-2 letters matches a whole word only ('gb' in '32gb' too): "r" -> "arr" rewrote every r (M308)."""
+    if len(a) < 3 and a.isalpha():
+        return re.sub(f"(?<![a-z]){re.escape(a)}(?![a-z])", lambda _: b, s)
     if not (a[:1].isdigit() or a[-1:].isdigit()):
         return s.replace(a, b)
     before = r"(?<![\d.,])" if a[:1].isdigit() else ""
@@ -143,6 +146,21 @@ def dropped_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
         if tag != "equal" and len("".join(a[i1:i2])) - len("".join(b[j1:j2])) >= 2:
             out.append(" ".join(a[i1:i2]))
     return out
+
+
+MEANING = frozenset("he she it they him her them his their not no never".split())
+PACE_MAX_WPS = 4.5  # a line read faster than this is hard to follow (M319)
+SHORT_PACE_WPS = 3.2  # storylab TS2: a Short runs at 3.2-3.5 words a second (M331)
+
+
+def swapped_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
+    """Pronouns and negations that whisper heard as something else: "crop it out" for "crop him out" still matches 0.93 (M301)."""
+    def plain(s):  # contractions apart, so "it's" / "it is" and "isn't" / "is not" compare equal
+        s = norm_text(s, extra).replace("can't", "can not").replace("won't", "will not").replace("cannot", "can not")
+        return re.sub(r"'(s|re|ll|ve|d|m)\b", r" \1", re.sub(r"n't\b", " not", s)).split()
+    a, b = plain(text), plain(heard)
+    return [w for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes() if tag == "replace"
+            for w in a[i1:i2] if w in MEANING and w not in b[j1:j2]]
 
 
 def added_words(text: str, heard: str, extra: tuple = ()) -> list[str]:
@@ -654,6 +672,9 @@ def main() -> int:
     todo = [j for j in jobs if not j[3].exists()]
     unscored = [] if args.no_check else [j for j in jobs if j[3].exists() and not j[3].with_suffix(".json").exists()]
     print(f"{len(jobs)} sentences, {len(todo)} to make", flush=True)
+    tiny = [j[2] for j in todo if len(words(j[2])) < 3]
+    if tiny and engine == "chatterbox":
+        print(f"WARNING: Chatterbox often garbles a sentence of 1-2 words (M326), prefer a short full sentence: {tiny[:5]}", flush=True)
     sr = SR
     if todo or unscored:
         wm = load_whisper(threads)
@@ -685,13 +706,14 @@ def main() -> int:
                 long = dur > expect * 1.7 + 0.8
                 drop = dropped_words(text, heard, extra)
                 add = added_words(text, heard, extra)
-                score = ratio - (0.3 if long else 0) - (0.1 if drop else 0) - (0.1 if add else 0)
+                swap = swapped_words(text, heard, extra)
+                score = ratio - (0.3 if long else 0) - (0.1 if drop else 0) - (0.1 if add else 0) - (0.1 if swap else 0)
                 print(f"line {li + 1}.{si + 1} try {k + 1} (speed {sp:.2f}): {dur:.2f}s (expect ~{expect:.1f}) match {ratio:.2f}"
-                      f"{' TOO LONG' if long else ''}{' DROPPED ' + repr(', '.join(drop)) if drop else ''}{' ADDED ' + repr(', '.join(add)) if add else ''}"
+                      f"{' TOO LONG' if long else ''}{' DROPPED ' + repr(', '.join(drop)) if drop else ''}{' ADDED ' + repr(', '.join(add)) if add else ''}{' SWAPPED ' + repr(', '.join(swap)) if swap else ''}"
                       f"  [{time.time() - t0:.0f}s]  heard: {heard}", flush=True)
                 if best is None or score > best[0]:
                     best = (score, a, ratio, heard, sp)
-                if ratio >= 0.93 and not long and not drop and not add:
+                if ratio >= 0.93 and not long and not drop and not add and not swap:
                     break
             sf.write(str(f), best[1], sr)
             f.with_suffix(".json").write_text(json.dumps({"text": text, "match": round(best[2], 4), "heard": best[3], "speed": round(best[4], 3)}), encoding="utf-8")
@@ -713,15 +735,16 @@ def main() -> int:
         try:
             info = json.loads(f.with_suffix(".json").read_text(encoding="utf-8"))
             match = info.get("match")
-            drop, add = [], []
+            drop, add, swap = [], [], []
             if info.get("heard") is not None:  # scored against today's "fix" list, not the one of the day the take was made
                 match = round(similarity(text, info["heard"], extra), 4)
                 drop = dropped_words(text, info["heard"], extra)
                 add = added_words(text, info["heard"], extra)
+                swap = swapped_words(text, info["heard"], extra)
         except (OSError, ValueError):
-            match, drop, add = None, [], []
+            match, drop, add, swap = None, [], [], []
         after = spec["lines"][jobs[idx - 1][0]].get("pause_after") if idx and jobs[idx - 1][0] != li else None  # the pause the line before asks for
-        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match, "drop": drop, "add": add,
+        takes.append({"li": li, "si": si, "text": text, "a": a, "on": 0.0, "off": len(a) / sr, "match": match, "drop": drop, "add": add, "swap": swap,
                       "last": idx + 1 == len(jobs) or jobs[idx + 1][0] != li, "pause_before": None if after is None else float(after),
                       "gap_before": line_gap if after is None else float(after)})
     pre, _ = plan_gaps(takes, sr, lead, sent_gap, None, None)
@@ -740,6 +763,12 @@ def main() -> int:
     ref = ref_level(audio, sr)
     line_match, dropped = {}, {tk["li"] for tk in takes if tk["drop"]}
     added = {tk["li"] for tk in takes if tk["add"]}
+    swapped = {tk["li"] for tk in takes if tk["swap"]}
+    said = {}  # line -> (words, seconds of speech)
+    for tk in takes:
+        n, s = said.get(tk["li"], (0, 0.0))
+        said[tk["li"]] = (n + len(words(tk["text"])), s + tk["off"] - tk["on"])
+    fast = {li for li, (n, s) in said.items() if n >= 4 and s > 0 and n / s > PACE_MAX_WPS}
     for tk in takes:
         if tk["match"] is not None:
             line_match[tk["li"]] = min(line_match.get(tk["li"], 1.0), tk["match"])
@@ -755,7 +784,7 @@ def main() -> int:
             row = {"line": tk["li"] + 1, "start": t0, "onset": onset, "gap": None if prev_end is None else onset - prev_end,
                    "grid": None if g is None else Grid.label(bi) + ("*" if inf and snap and inf["mode"] != snap["mode"] else ""), "err": None if g is None else (onset - g) * 1000, "match": line_match.get(tk["li"]),
                    "flag": " ".join(x for x in (inf.get("flag", ""), "LOW" if line_match.get(tk["li"], 1) < 0.93 else "", "DROP" if tk["li"] in dropped else "",
-                                                "ADDED" if tk["li"] in added else "") if x), "text": tk["text"]}
+                                                "ADDED" if tk["li"] in added else "", "SWAP" if tk["li"] in swapped else "", "FAST" if tk["li"] in fast else "") if x), "text": tk["text"]}
             rows.append(row)
             m["onset"] = round(onset, 3)
             if g is not None:
@@ -779,6 +808,9 @@ def main() -> int:
     print(f"total {len(audio) / sr:.2f}s = {speech:.2f}s of voice + {len(audio) / sr - speech:.2f}s of silence" +
           (f"; onset-to-grid error mean {np.mean(errs):.1f} ms, max {np.max(errs):.1f} ms" if errs else "") +
           (f"; flagged: {', '.join(str(r['line']) for r in rows if r['flag'])}" if any(r["flag"] for r in rows) else ""), flush=True)
+    pace = sum(n for n, _ in said.values()) / max(takes[-1]["start"] / sr + takes[-1]["off"] - takes[0]["start"] / sr, 1e-6)
+    print(f"pace {pace:.1f} words a second" + (f": a Short wants {SHORT_PACE_WPS}-3.5 (storylab TS2): tighten line_gap / sentence_gap, the takes are cached"
+                                              if EP.name.endswith("-short") and pace < SHORT_PACE_WPS else ""), flush=True)
     print(f"wrote {out} ({len(audio) / sr:.2f}s)", flush=True)
     return 0
 

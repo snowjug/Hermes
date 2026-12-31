@@ -179,8 +179,9 @@ def screen(t0, src, frames, camera, item=0, cursor=True, highlights=(), tags=(),
         tags=list(tags), keys=list(keys), **extra)
 
 
-def hl(b, a=0.0, z=1.0, style="ring"):
-    return {"box": [float(v) for v in b], "in": a, "out": z, "style": style}
+def hl(b, a=0.0, z=1.0, style="ring", exact=False):
+    """exact: keep these times (hold() does not stretch it, so it leaves with the click)"""
+    return {"box": [float(v) for v in b], "in": a, "out": z, "style": style, **({"exact": True} if exact else {})}
 
 
 def tag(text, x, y, a=0.0, z=1.0, style="yellow", size=48):
@@ -267,8 +268,9 @@ READ_MENU = [1556, 838, 1906, 872]
 PLAY = [1646, 102, 1688, 140]
 CHIP = [128, 46, 222, 80]
 NAV_PRIVACY = [20, 232, 262, 270]
+NAV_PERF = [20, 272, 262, 310]
 SITE_ROW = [620, 838, 1292, 888]
-NOTIF_ROW = [620, 628, 1292, 676]
+NOTIF_ROW = [620, 618, 1292, 676]
 ALLOWED_HEAD = [616, 776, 862, 808]
 ALLOWED_ROW = [640, 818, 1274, 860]
 MENU_BLOCK = [1142, 828, 1266, 868]
@@ -280,7 +282,7 @@ QUIET = [622, 494, 950, 534]
 COPY_LINK = [540, 553, 1094, 584]
 SENTENCE = [476, 505, 1416, 555]
 PASTED = [168, 46, 1860, 78]
-MARKED = [458, 590, 1436, 672]
+MARKED = [458, 590, 1436, 662]
 ANSWER = [142, 128, 620, 160]
 TAB_1 = [10, 4, 270, 40]
 MENU_SPLIT = [166, 54, 424, 86]
@@ -326,7 +328,7 @@ def hook():
     screen(a, "closed", steps("closed", a, b, (a, "form:typed"), (closing - 0.55, "form:close:target"), (closing + 0.1, "form:closed")),
            cam((0.0, box(AREA_TYPED, 1.45)), (frac(closing - 0.9, a, b), box(AREA_TYPED, 1.45)), (frac(closing - 0.45, a, b), box(TAB_CLOSE, 1.0, 380)),
                (frac(closing + 0.3, a, b), box(TAB_CLOSE, 1.0, 380)), (frac(closing + 0.55, a, b), FULL), (1.0, FULL)),
-           cursor=True, layout="full", highlights=[hl([486, 8, 512, 34], frac(closing - 0.45, a, b), frac(closing + 0.1, a, b))],
+           cursor=True, layout="full", highlights=[hl([486, 8, 512, 34], frac(closing - 0.9, a, b), frac(closing + 0.08, a, b))],
            tags=[tag("Tab closed", 960, 800, frac(closing + 0.1, a, b), frac(closing + 0.5, a, b), "dark", 64),
                  tag("Gone?", 960, 560, frac(closing + 0.5, a, b), 1.0, "red", 130)])
     a, b = L("h4"), L("h5")
@@ -505,7 +507,7 @@ def item3():
            cam((0.0, [1660, 210, 600]), (frac(dots + 0.8, a, b), [1660, 210, 600]), (frac(st - 0.3, a, b), [1500, 560, 900]),
                (frac(st + 0.35, a, b), [1500, 560, 900]), (frac(st + 0.75, a, b), [640, 400, 1300]), (frac(priv + 0.55, a, b), [640, 400, 1300]),
                (frac(site - 0.2, a, b), [960, 680, 1200]), (frac(notif + 0.6, a, b), [960, 500, 1300]), (1.0, [960, 500, 1300])), item=n,
-           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.9, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
+           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.9, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.3, a, b), frac(st + 0.38, a, b), exact=True),
                        hl(NAV_PRIVACY, frac(priv - 0.15, a, b), frac(priv + 0.55, a, b)), hl(SITE_ROW, frac(site - 0.15, a, b), frac(site + 0.55, a, b)),
                        hl(NOTIF_ROW, frac(notif - 0.15, a, b), frac(notif + 0.45, a, b))],
            tags=[tag("Menu > Settings > Privacy and security > Site settings > Notifications", 960, 940, frac(st + 0.5, a, b), 1.0, "dark", 36)])
@@ -724,9 +726,9 @@ def item6():
 # ------------------------------------------------------------------ 7 tab search
 def item7():
     n = 7
-    chapter(n, "g1", "Search your tabs", "", THUMBS[n])
+    chapter(n, "g1", "Search your tabs", "", thumb("search", "tabs", [0, 0, 400, 225]))  # not the search panel: it names the keys
     a, b = after_card("g1", W("g1", "Your")), L("g2")
-    screen(a, "search", still("search", "tabs"), cam([960, 200, 1500], box([0, 0, 760, 220], 1.0)), item=n, cursor=False,
+    screen(a, "search", still("search", "tabs"), cam([960, 200, 1500], box([0, 0, 620, 80], 1.0, 420)), item=n, cursor=False,
            highlights=[hl(STRIP, 0.1, 1.0)])
     a, b = L("g2"), L("g3")
     screen(a, "search", still("search", "tabs"), cam(box([150, 0, 470, 60], 1.0, 360), box([330, 0, 650, 60], 1.0, 360)), item=n, cursor=False,
@@ -797,8 +799,8 @@ def item8():
                (frac(st + 0.25, a, b), [1500, 560, 900]), (frac(perf - 0.1, a, b), [640, 420, 1300]), (frac(perf + 0.35, a, b), [640, 420, 1300]),
                (frac(on - 0.1, a, b), box([612, 598, 1292, 701], 1.4)), (frac(on + 0.6, a, b), box([612, 598, 1292, 858], 1.2)),
                (1.0, box([612, 598, 1292, 858], 1.15))), item=n,
-           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.6, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
-                       hl(TOGGLE, frac(on - 0.1, a, b), frac(on + 1.0, a, b))])
+           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.6, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.25, a, b), frac(st + 0.33, a, b), exact=True),
+                       hl(NAV_PERF, frac(perf - 0.15, a, b), frac(perf + 0.35, a, b)), hl(TOGGLE, frac(on - 0.1, a, b), frac(on + 1.0, a, b))])
     a, b = L("i5"), L("i6")
     screen(a, "saver", still("saver", "saver:balanced"), cam(box([612, 700, 1292, 858], 1.5), box([612, 700, 1292, 858], 1.2)), item=n, cursor=False,
            highlights=[hl([626, 750, 1190, 800], frac(W("i5", "Balanced"), a, b), 1.0)], tags=[tag("Recommended", 1650, 560, frac(W("i5", "recommends"), a, b), 1.0, "green")])
@@ -1005,6 +1007,8 @@ def hold(shot, least=0.95):
     dur = shot["t1"] - shot["t0"]
     frames = [k[0] for k in shot.get("frames", [])]
     for item in shot.get("highlights", []) + shot.get("tags", []) + shot.get("keys", []):
+        if item.get("exact"):
+            continue
         a, b = max(0.0, item.get("in", 0.0)), min(1.0, item.get("out", 1.0))
         need = min(1.0, least / dur)
         if b - a < need:
@@ -1015,7 +1019,7 @@ def hold(shot, least=0.95):
 
 
 PARKED = {(1885, 640), (1885, 700), (1885, 1000)}  # where the capture scripts park the mouse between actions
-PROBLEM = {1: "Closed by mistake?", 2: "Too much clutter?", 3: "Annoying pop-ups?", 4: "Send one sentence?", 5: "A quick sum?",
+PROBLEM = {1: "Closed by mistake?", 2: "Too much clutter?", 3: "Annoying alerts?", 4: "Send one sentence?", 5: "A quick sum?",
            6: "Two at once?", 7: "Too many tabs?", 8: "Slow computer?", 9: "Text in a photo?"}
 
 

@@ -31,7 +31,7 @@ for f in sorted(root.glob("r*-*.md")):
     except Exception as e:
         print(f"!! bad JSON in {f.name}: {e}")
         continue
-    piece = d.get("piece", "?")
+    piece = re.sub(r"\s*\(.*", "", str(d.get("piece", "?"))).strip()  # a note in brackets is not another piece (M264)
     role = d.get("role", "?")
     rows.setdefault((m.group(1), piece), []).append((role, d, f.name))
 
@@ -41,7 +41,8 @@ for (r, piece), items in sorted(rows.items()):
     for role, d, fn in items:
         sc = d.get("scores", {})
         low = {k: v for k, v in sc.items() if isinstance(v, (int, float)) and v < 8}
-        open_def = [x for x in d.get("defects", []) if x.get("sev") in ("P1", "P2") and f"{piece}-{role}-{x.get('id')}" not in closed]
+        open_def = [x for x in d.get("defects", []) if x.get("sev") in ("P1", "P2")
+                    and not {f"{p}-{role}-{x.get('id')}" for p in (piece, str(d.get("piece")))} & set(closed)]
         ok = not low and not open_def
         ship &= ok
         mean = sum(sc.values()) / len(sc) if sc else 0
