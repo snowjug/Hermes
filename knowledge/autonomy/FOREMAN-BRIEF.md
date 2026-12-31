@@ -35,9 +35,10 @@ Finish within about 90 minutes. Do not start long waits; leave them for the next
 
 **Owner's pace (26 Dec 20:30; Tool Man changed 29 Dec): YouTube uploads are on.** Scheduled videos stay as they are.
 **Tool Man** follows `~/hermes-run/daily/NEW-FORMAT.md`: long videos of 8.5-11 min Tue and Fri 20:00 IST (Sun when
-builds allow), 1 Short a day (2 on long days), quality over volume (skip a slot rather than ship weak). Legacy: one
-Short a day (Legacy at 18:00 IST; Instagram mirrors it) and one long video every third day with its Short (Ramayan Ep 2
-on 30 Dec 19:00, then 2 Jan, 5 Jan...). Keep only a 3-day buffer. Guardrails: no replacement re-uploads, no automated
+builds allow), 1 Short a day (2 on long days), quality over volume (skip a slot rather than ship weak). **Legacy**
+(owner, 31 Dec) follows `~/legacystoria-run/factory/PLAN.md`: 2 Shorts a day (18:00 and 22:00) in rotating series
+pairs, teasers at 12:00, a long animated video every third day at 19:00 (2, 5, 8 Jan Ramayan, then a rotating mix),
+every upload in its series playlist, Instagram mirrors Shorts. Keep only a 3-day buffer. Guardrails: no replacement re-uploads, no automated
 comments, no appeal or verification attempts, no extra Studio sessions beyond planned uploads and one daily read; stop
 and record any new warning or strike in NEEDS-OWNER.md.
 Since 28 Dec uploads and their read-backs on both channels use the official YouTube Data API (owner approved;
@@ -66,7 +67,11 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 31 Dec 14:00 IST): check each shift
+## Owner requests in flight (updated 31 Dec 17:15 IST): check each shift
+- New Legacy plan (`factory/PLAN.md`): check by 1 Jan 19:00 that `~/horror/publish/READY` is uploaded to 22:00 (else
+  the slot is filled by another series); by 2 Jan that the pair rotation is in place and tested, `~/research/TOPICS.md`
+  and `~/horror/SERIES-horror.md` exist; by 4 Jan `~/mytho/SERIES-katha.md`; by 8 Jan the 11 Jan long video is being
+  built. Keep tmux `legacy`, `epics`, `research`, `horror`, `mytho` alive until their part is handed over.
 - Audit 31 Dec: `voice2` ran a voice model without `~/.voice.lock` (7 GB with swap), leaving under 5 GB free. Fixed:
   it now locks every voice job. Legacy builds only 3 days ahead (HORIZON_DAYS), so empty days beyond that are normal
   (the audit's "NO SHORT SCHEDULED" past today+2 is expected). Check 4 Jan is built by 3 Jan.
@@ -82,7 +87,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
 - `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
   Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
-- `horror` v5 and `narrator` are finished and closed; don't restart them.
+- `narrator` is finished and closed; don't restart it. `horror` is active again (brief v6); it never uploads.
 - Close `mytho` once its work is done and handed over. Scheduled factory slots come first if memory is short.
 - Voice/TTS models: one at a time across all agents (`flock ~/.voice.lock <command>`); two at once got killed by
   earlyoom on 29 Dec. If `journalctl -u earlyoom` shows kills, make sure the killed job was re-run.

@@ -214,8 +214,8 @@ def quote(t0, words, item=0, accent=0, sub=None, sub_at=1.0, **extra):
         **extra)
 
 
-def rows(t0, items, item, **extra):
-    add(t0, kind="card", card="rows", rows=items, item=item, title=ITEMS[item][0], site=ITEMS[item][1], y0=330, step=220, **extra)
+def rows(t0, items, item, y0=330, step=220, **extra):
+    add(t0, kind="card", card="rows", rows=items, item=item, title=ITEMS[item][0], site=ITEMS[item][1], y0=y0, step=step, **extra)
 
 
 def thumb(cap, tag_, crop, nth=0):
@@ -239,11 +239,11 @@ TILE = {1: "Reopen tabs", 2: "Reading mode", 3: "Stop alerts", 4: "Link to a lin
         6: "Side by side", 7: "Tab search", 8: "Memory Saver", 9: "Photo to text"}
 
 
-def tiles(reveal=None):
-    """nine tiles; reveal = {n: time offset} shows thumbnails, the rest stay numbered"""
+def tiles(reveal=None, subs=None):
+    """nine tiles; reveal = {n: time offset} shows thumbnails, the rest stay numbered; subs overrides a tile's method line"""
     out = []
     for n in range(1, 10):
-        t = {"title": TILE[n], "sub": SUBS[n], "thumb": THUMBS[n]}
+        t = {"title": TILE[n], "sub": (subs or {}).get(n, SUBS[n]), "thumb": THUMBS[n]}
         t["at"] = 0.0 if reveal is None else reveal.get(n, 9999.0)
         out.append(t)
     return out
@@ -262,7 +262,7 @@ AD_TOP = [586, 308, 1318, 402]
 AD_SIDE = [1150, 514, 1450, 768]
 JUMP = [920, 560, 1062, 596]
 ADS_JUMPED = ([588, 226, 1316, 316], [1150, 330, 1450, 546], [1150, 812, 1450, 1062])
-CUPS_LINE = [452, 966, 724, 1004]
+CUPS_LINE = [452, 966, 736, 1004]
 READ_MENU = [1556, 838, 1906, 872]
 PLAY = [1646, 102, 1688, 140]
 CHIP = [128, 46, 222, 80]
@@ -280,7 +280,7 @@ QUIET = [622, 494, 950, 534]
 COPY_LINK = [540, 553, 1094, 584]
 SENTENCE = [476, 505, 1416, 555]
 PASTED = [168, 46, 1860, 78]
-MARKED = [474, 606, 1418, 656]
+MARKED = [458, 590, 1436, 672]
 ANSWER = [142, 128, 620, 160]
 TAB_1 = [10, 4, 270, 40]
 MENU_SPLIT = [166, 54, 424, 86]
@@ -297,6 +297,7 @@ TOAST_BOX = [1550, 976, 1912, 1072]
 DOTS = [1868, 40, 1916, 86]
 TOGGLE = [1232, 634, 1286, 664]
 PHOTO_HOURS = [780, 600, 1200, 925]
+TAB_CLOSE = [240, 0, 620, 70]
 LENS_MENU = [990, 672, 1256, 706]
 CONSENT_SENT = [752, 326, 1166, 372]
 HOURS_BOX = [1040, 594, 1372, 842]
@@ -323,8 +324,11 @@ def hook():
     a, b = L("h3"), L("h4")
     closing = W("h3", "close")
     screen(a, "closed", steps("closed", a, b, (a, "form:typed"), (closing - 0.55, "form:close:target"), (closing + 0.1, "form:closed")),
-           cam((0.0, box(AREA_TYPED, 1.45)), (frac(closing - 0.9, a, b), box(AREA_TYPED, 1.45)), (frac(closing - 0.3, a, b), FULL), (1.0, FULL)),
-           cursor=True, layout="full", tags=[tag("Gone?", 960, 560, frac(closing + 0.45, a, b), 1.0, "red", 130)])
+           cam((0.0, box(AREA_TYPED, 1.45)), (frac(closing - 0.9, a, b), box(AREA_TYPED, 1.45)), (frac(closing - 0.45, a, b), box(TAB_CLOSE, 1.0, 380)),
+               (frac(closing + 0.3, a, b), box(TAB_CLOSE, 1.0, 380)), (frac(closing + 0.55, a, b), FULL), (1.0, FULL)),
+           cursor=True, layout="full", highlights=[hl([486, 8, 512, 34], frac(closing - 0.45, a, b), frac(closing + 0.1, a, b))],
+           tags=[tag("Tab closed", 960, 800, frac(closing + 0.1, a, b), frac(closing + 0.5, a, b), "dark", 64),
+                 tag("Gone?", 960, 560, frac(closing + 0.5, a, b), 1.0, "red", 130)])
     a, b = L("h4"), L("h5")
     back = W("h4", "bring")
     screen(a, "closed", still("closed", "restore1:done"), cam((0.0, box(AREA_BACK, 2.3)), (1.0, box(AREA_BACK, 1.7))), cursor=False,
@@ -334,8 +338,8 @@ def hook():
     flash(back)
     a = L("h5")
     two = W("h5", "two")
-    add(a, kind="card", card="grid", heading="That was 2. There are 9.", heading_size=72, tiles=tiles({1: two - a, 9: two - a + 0.35}), item=0,
-        transition="push")
+    add(a, kind="card", card="grid", heading="That was 2. There are 9.", heading_size=72, item=0, transition="push",
+        tiles=tiles({1: two - a, 9: two - a + 0.35}, subs={1: "Three keys"}))  # the keys are named in item 1
 
 
 # ------------------------------------------------------------------ 1 closed tab
@@ -345,7 +349,7 @@ def item1():
     a = after_card("a1", L("a1") + 0.1)
     screen(a, "closed", still("closed", "form:closed"), cam(FULL, box([0, 0, 1000, 500], 1.0)), item=n, cursor=False,
            tags=[tag("The form is gone", 960, 900, 0.05, 1.0, "red", 56)])
-    a, b = L("a2"), L("a3")
+    a, b = max(L("a2"), a + 1.2), L("a3")  # a1 is short, so its chapter card leaves this shot too little time
     again = W("a2", "opening")
     screen(a, "closed", still("closed", "form:closed"), cam(box([0, 0, 900, 420], 1.0), box([0, 0, 760, 360], 1.0)), item=n, cursor=False,
            highlights=[hl(BACK_BTN, frac(W("a2", "Back"), a, again), 1.0)], tags=[tag("Back? No help.", 1300, 420, 0.3, 1.0, "red")])
@@ -374,7 +378,8 @@ def item1():
     screen(a, "closed", steps("closed", a, b, (a, "window:open"), (gone, "window:closed"), (back + 0.15, "window:back")),
            cam(FULL, box([0, 0, 1300, 700], 1.0)), item=n, cursor=False,
            keys=[keys(["Ctrl", "Shift", "T"], frac(back - 0.5, a, b), frac(back + 1.6, a, b), 960, 860, 0.5, 64)],
-           tags=[tag("Window closed!", 960, 420, frac(gone, a, b), frac(back, a, b), "red", 64), tag("All 3 tabs back", 1500, 130, frac(back + 0.4, a, b), 1.0, "green")])
+           tags=[tag("Window closed!", 960, 420, frac(gone, a, b), frac(back, a, b), "red", 64), tag("All 3 tabs back", 1500, 130, frac(back + 0.4, a, b), 1.0, "green"),
+                 tag("Private = Incognito", 420, 950, frac(W("a8", "private") - 0.2, a, b), 1.0, "dark", 48)])
     a, b = L("a9"), L("a10")
     menu = W("a9", "Right-click")
     screen(a, "closed", steps("closed", a, b, (a, "strip:target"), (menu + 0.35, "strip:menu")), cam(FULL, box(REOPEN, 3.2)), item=n,
@@ -390,7 +395,7 @@ def item1():
 # ------------------------------------------------------------------ 2 reading mode
 def item2():
     n = 2
-    chapter(n, "b1", "Read without the clutter", "Right-click > Open in reading mode", THUMBS[n])
+    chapter(n, "b1", "Read without the clutter", "", THUMBS[n])
     a = after_card("b1", W("b1", "You"))
     screen(a, "reading", still("reading", "page:early"), cam(FULL, [960, 520, 1700]), item=n, cursor=False,
            tags=[tag("Just want the recipe", 960, 900, 0.1, 1.0)])
@@ -418,7 +423,7 @@ def item2():
         title=ITEMS[n][0], site=ITEMS[n][1], camera=cam(FULL), divider=[[0.0, [0.02]], [min(0.9, 1.1 / (b - a)), [1.0]]],
         labels=["AFTER", "BEFORE"], source="reading")
     a, b = L("b8"), L("b9")
-    screen(a, "reading", still("reading", "read:view"), cam([1080, 470, 1450], [1100, 480, 1500]), item=n, cursor=False,
+    screen(a, "reading", still("reading", "read:view"), cam([1080, 470, 1450], [1100, 480, 1500]), item=n, cursor=False, steady=True,
            tags=[tag("Just the words", 1620, 320, frac(W("b8", "words"), a, b), 1.0, "green"), tag("Big, clear text", 1620, 440, frac(W("b8", "big"), a, b), 1.0, "green")])
     a, b = L("b9"), L("b9b")
     screen(a, "reading", run_of("reading", "read:scroll", "read:recipe"), cam([960, 600, 1400]), item=n, cursor=False)
@@ -443,7 +448,9 @@ def item2():
     screen(a, "reading", still("reading", "read:play"), cam(FULL, box(PLAY, 12)), item=n,
            highlights=[hl(PLAY, frac(W("b11", "play"), a, b), 1.0)], tags=[tag("Listen while you cook", 960, 900, frac(W("b11", "aloud"), a, b), 1.0, "green")])
     a, b = L("b12"), L("b13")
-    screen(a, "reading", steps("reading", a, b, (a, "read:close:target"), (W("b12", "cross") + 0.3, "read:close:after")),
+    keys_b12 = steps("reading", a, b, (a, "read:close:target"), (W("b12", "cross") + 0.3, "read:close:after"))
+    keys_b12[-1].append(None)  # the cross is gone once reading mode closes
+    screen(a, "reading", keys_b12,
            cam((0.0, [1500, 320, 900]), (frac(W("b12", "cross") + 0.3, a, b), [1500, 320, 900]), (1.0, FULL)), item=n,
            highlights=[hl([1866, 102, 1904, 140], frac(W("b12", "cross") - 0.2, a, b), frac(W("b12", "cross") + 0.3, a, b))])
     a, b = L("b13"), L("b14")
@@ -463,14 +470,15 @@ def item2():
 # ------------------------------------------------------------------ 3 website alerts
 def item3():
     n = 3
-    chapter(n, "c1", "Stop website alerts", "Site settings > Notifications", THUMBS[n])
+    chapter(n, "c1", "Stop website alerts", "", THUMBS[n])
     slide = W("c1", "slide")
     a, b = after_card("c1", slide - 0.4), L("c2")
     screen(a, "toast", steps("toast", a, b, (a, "before"), (max(a + 0.2, slide), "alert", 2), (max(a + 0.6, slide + 0.5), "alert:settled")),
-           cam(FULL, box(TOAST_BOX, 2.0, 1100)), item=n, cursor=False, highlights=[hl(TOAST_BOX, frac(max(a + 0.5, slide + 0.4), a, b), 1.0)])
+           cam(FULL, box(TOAST_BOX, 2.0, 1100)), item=n, cursor=False, highlights=[hl(TOAST_BOX, frac(max(a + 0.5, slide + 0.4), a, b), 1.0)],
+           tags=[tag("Test alert", 1560, 930, frac(slide + 0.6, a, b), 1.0, "dark", 44)])
     a, b = L("c2"), L("c2b")
     screen(a, "toast", still("toast", "alert:settled"), cam(box(TOAST_BOX, 2.0, 1000), box(TOAST_BOX, 1.6, 900)), item=n, cursor=False,
-           tags=[tag("Pushy", 500, 420, frac(W("c2", "pushy"), a, b), 1.0, "red", 64),
+           tags=[tag("Test alert", 1560, 930, 0.0, 1.0, "dark", 44), tag("Pushy", 500, 420, frac(W("c2", "pushy"), a, b), 1.0, "red", 64),
                  tag("Misleading", 500, 560, frac(W("c2", "misleading"), a, b), 1.0, "red", 64),
                  tag("A virus?", 500, 700, frac(W("c2", "virus"), a, b), 1.0, "dark", 64)])
     quote(L("c2b"), "Don't click it.", item=n, accent=n)
@@ -482,7 +490,8 @@ def item3():
     screen(a, "alerts", steps("alerts", a, other, (a, "ask:prompt"), (allow - 0.4, "ask:allow:target"), (allow + 0.25, "ask:allowed")),
            cam(box(PROMPT, 2.8), box(PROMPT, 1.9)), item=n, highlights=[hl(ALLOW, frac(allow - 0.6, a, other), frac(allow + 0.25, a, other))])
     screen(other, "toast", steps("toast", other, b, (other, "before"), (other + 0.3, "alert", 2), (other + 0.8, "alert:settled")),
-           cam(FULL, box(TOAST_BOX, 2.2, 1200)), item=n, cursor=False, tags=[tag("Even on other pages", 700, 900, 0.1, 1.0, "red", 56)])
+           cam([1300, 760, 1240], box(TOAST_BOX, 2.2, 1200)), item=n, cursor=False,
+           tags=[tag("Even on other pages", 700, 900, 0.1, 1.0, "red", 56), tag("Test alert", 1560, 930, 0.25, 1.0, "dark", 44)])
     a, b = L("c5"), L("c6")
     screen(a, "alerts", still("alerts", "ask:allowed"), cam(box(CHIP, 5.5), box(CHIP, 4.5)), item=n, cursor=False,
            highlights=[hl(CHIP, frac(W("c5", "click"), a, b), 1.0)], tags=[tag("Still allowed?", 1350, 650, frac(W("c5", "box"), a, b), 1.0, "red", 56)])
@@ -494,12 +503,12 @@ def item3():
                               (site - 0.2, "settings:site:target"), (site + 0.6, "settings:site-page"), (notif - 0.2, "settings:notif:target"),
                               (notif + 0.5, "notif:top")),
            cam((0.0, [1660, 210, 600]), (frac(dots + 0.8, a, b), [1660, 210, 600]), (frac(st - 0.3, a, b), [1500, 560, 900]),
-               (frac(st + 0.45, a, b), [640, 400, 1300]), (frac(site - 0.2, a, b), [960, 680, 1200]), (frac(notif + 0.6, a, b), [960, 500, 1300]),
-               (1.0, [960, 500, 1300])), item=n,
-           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.9, a, b)), hl([1680, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
+               (frac(st + 0.35, a, b), [1500, 560, 900]), (frac(st + 0.75, a, b), [640, 400, 1300]), (frac(priv + 0.55, a, b), [640, 400, 1300]),
+               (frac(site - 0.2, a, b), [960, 680, 1200]), (frac(notif + 0.6, a, b), [960, 500, 1300]), (1.0, [960, 500, 1300])), item=n,
+           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.9, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
                        hl(NAV_PRIVACY, frac(priv - 0.15, a, b), frac(priv + 0.55, a, b)), hl(SITE_ROW, frac(site - 0.15, a, b), frac(site + 0.55, a, b)),
                        hl(NOTIF_ROW, frac(notif - 0.15, a, b), frac(notif + 0.45, a, b))],
-           tags=[tag("Menu > Settings > Privacy and security > Site settings > Notifications", 960, 940, frac(st, a, b), 1.0, "dark", 36)])
+           tags=[tag("Menu > Settings > Privacy and security > Site settings > Notifications", 960, 940, frac(st + 0.5, a, b), 1.0, "dark", 36)])
     a, b = L("c8"), L("c9")
     screen(a, "alerts", steps("alerts", a, b, (a, "notif:top"), (W("c8", "down") + 0.2, "notif:list")), cam([960, 600, 1300], box(ALLOWED_HEAD, 3.0)),
            item=n, cursor=False, highlights=[hl(ALLOWED_HEAD, frac(W("c8", "Allowed"), a, b), 1.0)])
@@ -531,7 +540,7 @@ def item3():
            highlights=[hl([625, 578, 1280, 620], frac(W("c13", "add"), a, b), 1.0)], tags=[tag("Add the good ones", 960, 920, frac(W("c13", "add"), a, b), 1.0, "green")])
     a, b = L("c14"), L("c15")
     screen(a, "alerts", still("alerts", "notif:top"), cam([960, 520, 1300], [960, 620, 1200]), item=n, cursor=False,
-           tags=[tag("Chrome blocks abusive ones itself", 960, 920, frac(W("c14", "blocks"), a, b), 1.0, "dark")])
+           tags=[tag("Chrome blocks some abusive ones", 960, 920, frac(W("c14", "blocks"), a, b), 1.0, "dark")])
     a, b = L("c15"), L("d1")
     screen(a, "link", still("link", "highlight"), cam(FULL, box(MARKED, 1.4)), item=n, cursor=False,
            highlights=[hl(MARKED, 0.3, 1.0)], tags=[tag("Next: the exact line", 1500, 900, 0.1, 1.0, "dark")])
@@ -540,7 +549,7 @@ def item3():
 # ------------------------------------------------------------------ 4 link to a sentence
 def item4():
     n = 4
-    chapter(n, "d1", "Link to one sentence", "Right-click > Copy link to highlight", THUMBS[n])
+    chapter(n, "d1", "Link to one sentence", "", THUMBS[n])
     a = after_card("d1", W("d1", "send"))
     screen(a, "link", still("link", "top"), cam(FULL, [860, 420, 1300]), item=n, cursor=False,
            tags=[tag("\"It's somewhere in there\"", 960, 900, frac(W("d1", "somewhere"), a, END("d1")), 1.0, "dark")])
@@ -601,7 +610,7 @@ def item4():
 # ------------------------------------------------------------------ 5 address bar
 def item5():
     n = 5
-    chapter(n, "e1", "Answers as you type", "Type in the address bar", thumb("math", "cups:type", [100, 0, 860, 428], nth=5))
+    chapter(n, "e1", "Answers as you type", "", thumb("math", "cups:type", [100, 0, 860, 428], nth=5))
     a, b = after_card("e1", W("e1", "recipe")), L("e2")
     screen(a, "reading", still("reading", "jump:settled"), cam(box(CUPS_LINE, 4.5), box(CUPS_LINE, 3.0)), item=n, cursor=False,
            highlights=[hl(CUPS_LINE, frac(W("e1", "cups"), a, b), 1.0)], tags=[tag("= how many ml?", 1400, 900, frac(W("e1", "milliliters"), a, b), 1.0, "red", 64)])
@@ -620,7 +629,8 @@ def item5():
            item=n, cursor=False, highlights=[hl(ANSWER, frac(W("e6", "177") - 0.2, a, b), 1.0)],
            tags=[tag("350 F = about 177 C", 960, 780, frac(W("e6", "177"), a, b), 1.0, "green", 80)])
     a, b = L("e9b"), L("e9c")
-    screen(a, "math", run_of("math", "bill:empty", "bill:type", "bill:answer", u0=0.0, u1=0.6), cam(box([60, 30, 900, 320], 1.0, 860), box(ANSWER, 1.8, 720)),
+    screen(a, "math", steps("math", a, b, (a, "bill:empty"), (W("e9b", "Type") + 0.2, "bill:answer")),  # the typing frames show local suggestions
+           cam(box([60, 30, 900, 320], 1.0, 860), box(ANSWER, 1.8, 720)),
            item=n, cursor=False, highlights=[hl(ANSWER, frac(W("e9b", "21.50") - 0.2, a, b), 1.0)],
            tags=[tag("$21.50 each", 960, 780, frac(W("e9b", "21.50"), a, b), 1.0, "green", 90)])
     a, b = L("e9c"), L("e10")
@@ -635,7 +645,8 @@ def item5():
     a, b = L("e11"), L("e12")
     rows(a, [{"text": "Google as your search", "badge": "Needed", "colour": "accent", "at": 0.1},
              {"text": "An internet connection", "badge": "Needed", "colour": "accent", "at": max(0.4, W("e11", "internet") - a)},
-             {"text": "A private window", "badge": "No answers", "colour": "red", "at": max(0.8, W("e11", "private") - a)}], n)
+             {"text": "Search suggestions on", "badge": "Needed", "colour": "accent", "at": max(0.6, W("e11", "internet") - a + 0.35)},
+             {"text": "A private window", "badge": "No answers", "colour": "red", "at": max(0.8, W("e11", "won't") - a)}], n, y0=210, step=185)
     a, b = L("e12"), L("e13")
     screen(a, "math", still("math", "bill:answer"), cam(box(ANSWER, 1.7, 720), box(ANSWER, 1.35, 600)), item=n, cursor=False,
            highlights=[hl(ANSWER, 0.1, 1.0)], tags=[tag("Money? Check twice.", 960, 780, frac(W("e12", "money"), a, b), 1.0, "dark", 64)])
@@ -647,7 +658,7 @@ def item5():
 # ------------------------------------------------------------------ 6 split view
 def item6():
     n = 6
-    chapter(n, "f1", "Two pages side by side", "Right-click a tab > split view", THUMBS[n])
+    chapter(n, "f1", "Two pages side by side", "", THUMBS[n])
     a, b = L("f2"), L("f3")
     how = W("f2", "How")
     flick = ["flick:golden:after", "flick:lab:after", "flick:golden2:after", "lab"]
@@ -701,8 +712,10 @@ def item6():
     screen(a, "formsplit", steps("formsplit", a, b, (a, "side"), (W("f11", "form") + 0.4, "side:scrolled")), cam(FULL, box([0, 90, 1920, 900], 1.0)),
            item=n, cursor=False, tags=[tag("Form", 480, 950, frac(W("f11", "form"), a, b), 1.0, "dark"), tag("Help page", 1440, 950, frac(W("f11", "instructions"), a, b), 1.0, "dark")])
     a, b = L("f12"), L("f13")
-    screen(a, "split", still("split", "side"), cam(FULL, box([900, 130, 1020, 210], 1.0, 640)), item=n, cursor=False,
-           tags=[tag("Two pages max", 480, 940, frac(W("f12", "two"), a, b), 1.0, "red", 56)])
+    screen(a, "split", still("split", "side"), cam(FULL, [1200, 540, 1600]), item=n, cursor=False,
+           highlights=[hl([968, 112, 1868, 962], frac(W("f12", "thicker"), a, b), 1.0)],
+           tags=[tag("Two pages max", 480, 940, frac(W("f12", "two"), a, b), 1.0, "red", 56),
+                 tag("Active side", 1360, 300, frac(W("f12", "thicker"), a, b), 1.0, "green", 64)])
     a, b = L("f13"), L("g1")
     screen(a, "search", still("search", "tabs"), cam(FULL, box([0, 0, 900, 260], 1.0)), item=n, cursor=False,
            highlights=[hl(STRIP, 0.3, 1.0)], tags=[tag("Next: too many tabs", 960, 800, 0.1, 1.0, "dark")])
@@ -711,15 +724,16 @@ def item6():
 # ------------------------------------------------------------------ 7 tab search
 def item7():
     n = 7
-    chapter(n, "g1", "Search your tabs", "Ctrl + Shift + A", THUMBS[n])
+    chapter(n, "g1", "Search your tabs", "", THUMBS[n])
     a, b = after_card("g1", W("g1", "Your")), L("g2")
     screen(a, "search", still("search", "tabs"), cam([960, 200, 1500], box([0, 0, 760, 220], 1.0)), item=n, cursor=False,
            highlights=[hl(STRIP, 0.1, 1.0)])
     a, b = L("g2"), L("g3")
-    screen(a, "search", still("search", "tabs"), cam(box([200, 0, 960, 220], 1.0), box([700, 0, 1460, 220], 1.0)), item=n, cursor=False,
+    screen(a, "search", still("search", "tabs"), cam(box([150, 0, 470, 60], 1.0, 360), box([330, 0, 650, 60], 1.0, 360)), item=n, cursor=False,
            tags=[tag("Where's the tent one?", 960, 700, 0.05, 1.0, "red", 72)])
     a, b = L("g3"), L("g4")
-    screen(a, "search", still("search", "tabs"), cam(box([0, 0, 760, 220], 1.0), box([1160, 0, 1920, 220], 1.0)), item=n, cursor=False,
+    screen(a, "search", still("search", "tabs"), cam(box([160, 0, 600, 60], 1.0, 480), box([170, 0, 610, 60], 1.0, 470)), item=n, cursor=False,
+           highlights=[hl([cx - 22, 5, cx + 22, 37], k / 6, 1.0) for k, cx in enumerate((198, 290, 382, 474, 566))],  # one tab at a time
            tags=[tag("One... at... a... time?", 960, 760, 0.25, 1.0, "dark", 56)])
     a, b = L("g4"), L("g5")
     mac = W("g4", "Mac")
@@ -742,7 +756,7 @@ def item7():
            highlights=[hl(RECENT, frac(W("g7", "recently"), a, b), 1.0)])
     a, b = L("g7b"), L("g9")
     screen(a, "search", still("search", "search:list"), cam(box([0, 0, 960, 700], 1.0), box([0, 0, 900, 500], 1.0)), item=n, cursor=False,
-           tags=[tag("Every window", 1400, 300, 0.1, 1.0, "green"), tag("(not private ones)", 1400, 420, frac(W("g7b", "except"), a, b), 1.0, "dark")])
+           tags=[tag("Every window in this profile", 1400, 300, 0.1, 1.0, "green"), tag("(not private ones)", 1400, 420, frac(W("g7b", "except"), a, b), 1.0, "dark")])
     a, b = L("g9"), L("g10")
     screen(a, "search", still("search", "search:list"), cam(box([0, 130, 640, 360], 1.0), box([0, 130, 560, 320], 1.0)), item=n, cursor=False,
            tags=[tag("Page names: yes", 1400, 420, frac(W("g9", "names"), a, b), 1.0, "green"), tag("Words inside: no", 1400, 560, frac(W("g9", "inside") - 0.3, a, b), 1.0, "red")])
@@ -764,7 +778,7 @@ def item7():
 # ------------------------------------------------------------------ 8 memory saver
 def item8():
     n = 8
-    chapter(n, "i1", "Let idle tabs sleep", "Settings > Performance", THUMBS[n])
+    chapter(n, "i1", "Let idle tabs sleep", "", THUMBS[n])
     a = after_card("i1", W("i1", "computer"))
     screen(a, "search", still("search", "tabs"), cam(box([0, 0, 1200, 400], 1.0), box([600, 0, 1800, 400], 1.0)), item=n, cursor=False,
            highlights=[hl(STRIP, 0.1, 1.0)], tags=[tag("Crawling...", 960, 760, 0.2, 1.0, "red", 80)])
@@ -780,10 +794,10 @@ def item8():
                              (st + 0.35, "menu:settings:after"), (perf - 0.25, "nav:performance:target"), (perf + 0.35, "perf:page"),
                              (on - 0.2, "saver:on:target"), (on + 0.4, "saver:on:after"), (on + 1.0, "saver:balanced")),
            cam((0.0, [1660, 210, 600]), (frac(dots + 0.55, a, b), [1660, 210, 600]), (frac(st - 0.3, a, b), [1500, 560, 900]),
-               (frac(st + 0.45, a, b), [640, 420, 1300]), (frac(perf + 0.45, a, b), [960, 540, 1300]),
-               (frac(on - 0.25, a, b), box([612, 598, 1292, 701], 1.4)), (frac(on + 0.6, a, b), box([612, 598, 1292, 858], 1.2)),
+               (frac(st + 0.25, a, b), [1500, 560, 900]), (frac(perf - 0.1, a, b), [640, 420, 1300]), (frac(perf + 0.35, a, b), [640, 420, 1300]),
+               (frac(on - 0.1, a, b), box([612, 598, 1292, 701], 1.4)), (frac(on + 0.6, a, b), box([612, 598, 1292, 858], 1.2)),
                (1.0, box([612, 598, 1292, 858], 1.15))), item=n,
-           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.6, a, b)), hl([1682, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
+           highlights=[hl(DOTS, frac(dots, a, b), frac(dots + 0.6, a, b)), hl([1556, 752, 1900, 786], frac(st - 0.2, a, b), frac(st + 0.35, a, b)),
                        hl(TOGGLE, frac(on - 0.1, a, b), frac(on + 1.0, a, b))])
     a, b = L("i5"), L("i6")
     screen(a, "saver", still("saver", "saver:balanced"), cam(box([612, 700, 1292, 858], 1.5), box([612, 700, 1292, 858], 1.2)), item=n, cursor=False,
@@ -798,7 +812,8 @@ def item8():
            cam((0.0, close), (frac(circle + 0.5, a, b), close), (frac(circle + 0.9, a, b), box([0, 0, 640, 340], 1.0)),
                (frac(wake + 0.4, a, b), box([0, 0, 640, 340], 1.0)), (1.0, FULL)), item=n,
            highlights=[hl([46, 6, 74, 34], frac(W("i7", "dotted"), a, b), frac(circle + 0.6, a, b)),
-                       hl([284, 6, 312, 34], frac(W("i7", "dotted"), a, b), frac(circle + 0.6, a, b))])
+                       hl([284, 6, 312, 34], frac(W("i7", "dotted"), a, b), frac(circle + 0.6, a, b))],
+           tags=[tag("Click it: it wakes and reloads", 960, 900, frac(wake, a, b), 1.0, "dark", 52)])
     a, b = L("i7b"), L("i8")
     add_at = W("i7b", "Add")
     screen(a, "saver", steps("saver", a, b, (a, "perf:page"), (W("i7b", "email"), "keep:add:target"), (W("i7b", "shouldn't"), "keep:manual:after"),
@@ -812,7 +827,7 @@ def item8():
            keys=[keys(["Shift", "Esc"], frac(W("i8", "Shift") - 0.1, a, press), 1.0, 960, 880, 0.5, 80)],
            tags=[tag("Which tab is hungry?", 960, 180, 0.05, 1.0, "dark", 60)])
     screen(press, "tasks", still("tasks", "tasks:sorted"), cam([960, 640, 1500], [960, 560, 1100]), item=n, cursor=False,
-           tags=[tag("Mac: More tools", 960, 900, frac(mac - 0.1, press, b), 1.0, "dark", 56)])
+           tags=[tag("Mac: menu > More tools > Task manager", 960, 900, frac(mac - 0.1, press, b), 1.0, "dark", 52)])
     a, b = L("i9"), L("i9b")
     screen(a, "tasks", still("tasks", "tasks:selected"), cam(box([640, 375, 1280, 703], 1.15), box([640, 440, 1280, 640], 1.1)), item=n,
            cursor=False, highlights=[hl([662, 490, 1262, 520], frac(W("i9", "running"), a, b), 1.0),
@@ -823,7 +838,7 @@ def item8():
     screen(a, "tasks", still("tasks", "tasks:selected"), cam(box([640, 440, 1280, 690], 1.15), box([640, 440, 1280, 690], 1.05)), item=n,
            cursor=False, highlights=[hl([662, 490, 1262, 520], frac(W("i9b", "hogging"), a, reload_), 1.0),
                                      hl([1170, 643, 1264, 685], frac(W("i9b", "End"), a, reload_), 1.0)],
-           tags=[tag("Highlighted tabs stop too", 960, 940, frac(stop - 0.3, a, reload_), 1.0, "dark", 52)])
+           tags=[tag("More rows highlighted? They stop too", 960, 940, frac(stop - 0.3, a, reload_), 1.0, "dark", 50)])
     lost = W("i9b", "typing") - 0.2
     screen(reload_ - 0.2, "endtask", still("endtask", "ended"), cam(box([620, 380, 1320, 600], 1.3), box([620, 380, 1320, 600], 1.15)), item=n,
            cursor=False, highlights=[hl([1180, 518, 1266, 568], 0.15, 1.0)], tags=[tag("Reload brings the page back", 960, 900, 0.1, 1.0, "green", 52)])
@@ -832,11 +847,11 @@ def item8():
            tags=[tag("The typed text is gone", 960, 940, frac(W("i9b", "lost") - 0.4, lost, b), 1.0, "red", 52)])
     a, b = L("i10"), L("i11")
     screen(a, "closed", still("closed", "form:typed"), cam(box(AREA_TYPED, 1.9), box(AREA_TYPED, 1.45)), item=n, cursor=False,
-           tags=[tag("Half-filled form: usually kept awake", 960, 900, frac(W("i10", "awake") - 0.4, a, b), 1.0, "green")])
+           tags=[tag("Memory Saver: half-filled forms usually stay awake", 960, 900, 0.0, 1.0, "green", 50)])
     a, b = L("i11"), L("i12")
-    screen(a, "audio", still("audio", "playing"), cam(box([0, 0, 700, 200], 1.0), box([200, 0, 640, 160], 1.0, 440)), item=n, cursor=False,
+    screen(a, "audio", still("audio", "playing"), cam(box([200, 0, 660, 90], 1.0, 480), box([270, 0, 590, 70], 1.0, 360)), item=n, cursor=False,
            highlights=[hl([462, 8, 490, 32], 0.2, 1.0)],
-           tags=[tag("Playing music: usually stays awake", 960, 800, frac(W("i11", "music"), a, b), 1.0, "green", 52)])
+           tags=[tag("Memory Saver: music usually keeps playing", 960, 800, 0.05, 1.0, "green", 50)])
     a, b = L("i12"), L("j1")
     screen(a, "lens", still("lens", "photo"), cam(FULL, box(PHOTO_HOURS, 1.5)), item=n, cursor=False,
            tags=[tag("Words stuck in a photo?", 960, 940, frac(W("i12", "stuck"), a, b), 1.0, "dark", 56)])
@@ -845,7 +860,7 @@ def item8():
 # ------------------------------------------------------------------ 9 copy text from a picture
 def item9():
     n = 9
-    chapter(n, "j1", "Copy text from a photo", "Right-click > Google Lens", THUMBS[n])
+    chapter(n, "j1", "Copy text from a photo", "", THUMBS[n])
     a = after_card("j1", W("j1", "photo"))
     screen(a, "lens", still("lens", "photo"), cam([960, 560, 1700], box(PHOTO_HOURS, 1.7)), item=n, cursor=False,
            tags=[tag("\"Type these out for me?\"", 960, 940, frac(W("j1", "friend"), a, END("j1")), 1.0, "dark")])
@@ -857,16 +872,19 @@ def item9():
            tags=[tag("Can Chrome read it?", 960, 940, frac(W("j3", "read") - 0.3, a, b), 1.0, "yellow", 64)])
     a, b = L("j4"), L("j5")
     rc, ch = W("j4", "right-click"), W("j4", "Search", 1)
-    screen(a, "lens", steps("lens", a, b, (a, "menu:target"), (rc + 0.45, "menu:after"), (ch, "lens:pick:target"), (W("j4", "Lens") + 0.55, "lens:consent")),
-           cam((0.0, FULL), (frac(rc + 0.4, a, b), box(LENS_MENU, 2.6, 800)), (frac(W("j4", "Lens") + 0.4, a, b), box(LENS_MENU, 2.4, 760)),
-               (frac(W("j4", "Lens") + 0.8, a, b), [960, 360, 1100]), (1.0, [960, 340, 1000])), item=n,
-           highlights=[hl(LENS_MENU, frac(W("j4", "Search", 1), a, b), frac(W("j4", "Lens") + 0.5, a, b))])
+    consent = W("j4", "Lens") + 0.1
+    first_time = "First time? OK sends this page to Google"
+    screen(a, "lens", steps("lens", a, b, (a, "menu:target"), (rc + 0.45, "menu:after"), (ch, "lens:pick:target"), (consent, "lens:consent")),
+           cam((0.0, FULL), (frac(rc + 0.4, a, b), box(LENS_MENU, 2.6, 800)), (frac(consent - 0.1, a, b), box(LENS_MENU, 2.4, 760)),
+               (frac(consent + 0.3, a, b), [960, 360, 1100]), (1.0, [960, 340, 1000])), item=n,
+           highlights=[hl(LENS_MENU, frac(W("j4", "Search", 1), a, b), frac(consent, a, b))],
+           tags=[tag(first_time, 960, 900, frac(consent, a, b), 1.0, "dark", 50)])
     a, b = L("j5"), L("j6")
     drag_at = W("j5", "Drag")
-    screen(a, "lens", drag_keys(steps("lens", a, b, (a, "lens:go:target"), (a + 0.5, "lens:overlay"), (drag_at, "box:start"), (drag_at + 0.3, "box:move", 0),
+    screen(a, "lens", drag_keys(steps("lens", a, b, (a, "lens:go:target"), (a + 0.9, "lens:overlay"), (drag_at, "box:start"), (drag_at + 0.3, "box:move", 0),
                                       (drag_at + 0.55, "box:move", 1), (drag_at + 0.8, "box:move", 2), (drag_at + 1.05, "box:move", 3), (drag_at + 1.3, "box:end"))),
-           cam((0.0, [960, 360, 1100]), (frac(a + 0.7, a, b), FULL), (frac(drag_at, a, b), box(HOURS_BOX, 2.2, 1000)), (1.0, box(HOURS_BOX, 1.9, 900))), item=n,
-           tags=[tag("First time? Click OK", 960, 900, 0.0, frac(a + 0.9, a, b), "dark", 52)])
+           cam((0.0, [960, 360, 1100]), (frac(a + 1.0, a, b), FULL), (frac(drag_at, a, b), box(HOURS_BOX, 2.2, 1000)), (1.0, box(HOURS_BOX, 1.9, 900))), item=n,
+           tags=[tag(first_time, 960, 900, 0.0, frac(a + 0.9, a, b), "dark", 50)])
     a, b = L("j6"), L("j7")
     copy = W("j6", "Copy")
     screen(a, "lens", from_popup(steps("lens", a, b, (a, "box:popup"), (copy, "copy:target"), (copy + 0.6, "copy:after"))),
@@ -894,7 +912,8 @@ def item9():
              {"text": "A meeting whiteboard", "badge": "Try it", "colour": "accent", "at": max(0.4, W("j9c", "whiteboard") - a - 0.2)}], n)
     a, b = L("j11"), L("j12")
     screen(a, "lens", still("lens", "menu:after"), cam(box(PHOTO_HOURS, 1.8), box([588, 86, 1330, 1076], 1.0)), item=n, cursor=False,
-           highlights=[hl(LENS_MENU, 0.2, 1.0)], tags=[tag("Web pictures + your photos", 1600, 940, frac(W("j11", "photos") - 0.3, a, b), 1.0, "dark", 44)])
+           highlights=[hl(LENS_MENU, 0.2, 1.0)], tags=[tag("Web pictures + your photos", 1600, 940, frac(W("j11", "photos") - 0.3, a, b), 1.0, "dark", 44),
+                                                        tag("Open a photo: Ctrl+O (Mac: Cmd+O)", 520, 940, frac(W("j11", "own") - 0.2, a, b), 1.0, "yellow", 44)])
     a, b = L("j12"), recap_at()
     screen(a, "lens", still("lens", "lens:consent"), cam([960, 300, 900], box(CONSENT_SENT, 1.7, 620)), item=n, cursor=False,
            highlights=[hl(CONSENT_SENT, frac(W("j12", "screenshot"), a, b), 1.0)], tags=[tag("Check numbers too", 960, 900, frac(W("j12", "numbers") - 0.3, a, b), 1.0, "red")])
@@ -995,6 +1014,29 @@ def hold(shot, least=0.95):
         item["in"], item["out"] = round(a, 4), round(b, 4)
 
 
+PARKED = {(1885, 640), (1885, 700), (1885, 1000)}  # where the capture scripts park the mouse between actions
+PROBLEM = {1: "Closed by mistake?", 2: "Too much clutter?", 3: "Annoying pop-ups?", 4: "Send one sentence?", 5: "A quick sum?",
+           6: "Two at once?", 7: "Too many tabs?", 8: "Slow computer?", 9: "Text in a photo?"}
+
+
+def hide_method(shot):
+    """the top-right pill names the problem until the voice gives the method (no answer before its question)"""
+    n = shot.get("item")
+    reveal = {1: "a3", 2: "b6", 3: "c7", 4: "d5", 5: "e3", 6: "f5", 7: "g4", 8: "i4", 9: "j4"}
+    if n and shot["t0"] < L(reveal[n]) - 0.05:
+        shot["site"] = PROBLEM[n]
+
+
+def hide_parked(shot):
+    """do not draw the pointer while it is parked at the screen's right edge"""
+    src = CAPS.get(shot.get("source"))
+    if not shot.get("cursor") or src is None or not src.events:
+        return
+    for k in shot.get("frames", []):
+        if len(k) == 2 and tuple(src.events[k[1]].get("cursor") or ()) in PARKED:
+            k.append(None)
+
+
 def captions():
     words = [(w, s, e) for _, _, ws in TIMES for w, s, e in ws]
     chunks = compose.chunk_words(words)
@@ -1014,6 +1056,8 @@ def main():
         a["t1"] = b["t0"]
     SHOTS[-1]["t1"] = round(DURATION, 3)
     for shot in SHOTS:
+        hide_method(shot)
+        hide_parked(shot)
         hold(shot)
         punch(shot)
     used = {s.get("source") for s in SHOTS} | {s.get("a") for s in SHOTS} | {s.get("b") for s in SHOTS}

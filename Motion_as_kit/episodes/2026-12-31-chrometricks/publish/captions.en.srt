@@ -1,0 +1,1207 @@
+1
+00:00:00,340 --> 00:00:02,160
+Stop typing words out of photos:
+
+2
+00:00:02,420 --> 00:00:03,540
+Chrome can copy them.
+
+3
+00:00:03,900 --> 00:00:05,920
+But what if your own typing vanishes?
+
+4
+00:00:06,290 --> 00:00:07,630
+You fill in a long form,
+
+5
+00:00:07,650 --> 00:00:08,830
+then close the tab.
+
+6
+00:00:09,270 --> 00:00:11,000
+Three keys can often bring it back.
+
+7
+00:00:11,750 --> 00:00:13,120
+Those are just two of nine tricks in
+
+8
+00:00:13,140 --> 00:00:14,460
+Chrome on your computer.
+
+9
+00:00:14,920 --> 00:00:17,500
+Number one: bringing back a closed tab.
+
+10
+00:00:17,870 --> 00:00:19,120
+Clicking Back won't help,
+
+11
+00:00:19,500 --> 00:00:20,860
+and opening the page again gives you an
+
+12
+00:00:20,880 --> 00:00:21,550
+empty box.
+
+13
+00:00:22,150 --> 00:00:23,910
+So hold Control and Shift,
+
+14
+00:00:23,930 --> 00:00:24,950
+and press T.
+
+15
+00:00:25,320 --> 00:00:26,660
+On a Mac, it's Command,
+
+16
+00:00:26,680 --> 00:00:27,800
+Shift and T.
+
+17
+00:00:28,380 --> 00:00:30,040
+There it is, right where you left it.
+
+18
+00:00:30,910 --> 00:00:32,980
+Look: even the sentence we typed into this
+
+19
+00:00:33,000 --> 00:00:34,360
+government form came back.
+
+20
+00:00:35,270 --> 00:00:36,360
+Press the keys again,
+
+21
+00:00:36,380 --> 00:00:38,000
+and the tab you closed before that returns
+
+22
+00:00:38,020 --> 00:00:38,520
+too.
+
+23
+00:00:39,400 --> 00:00:41,090
+Closed a whole window by mistake?
+
+24
+00:00:41,480 --> 00:00:43,260
+The same keys bring its tabs back,
+
+25
+00:00:43,280 --> 00:00:44,810
+unless it was a private one.
+
+26
+00:00:45,170 --> 00:00:46,650
+Rather use the mouse?
+
+27
+00:00:46,930 --> 00:00:48,430
+Right-click the empty space at the top,
+
+28
+00:00:48,450 --> 00:00:50,390
+and choose Reopen closed tab.
+
+29
+00:00:51,440 --> 00:00:52,890
+One honest warning:
+
+30
+00:00:53,160 --> 00:00:55,010
+not every website keeps what you typed,
+
+31
+00:00:55,030 --> 00:00:56,500
+so don't count on it for anything
+
+32
+00:00:56,520 --> 00:00:57,190
+important.
+
+33
+00:00:58,000 --> 00:01:00,260
+Next: what if the page is right there,
+
+34
+00:01:00,280 --> 00:01:01,440
+but you can't even read it for all the
+
+35
+00:01:01,460 --> 00:01:02,070
+clutter?
+
+36
+00:01:02,950 --> 00:01:05,600
+Number two. You just want a cookie recipe.
+
+37
+00:01:05,970 --> 00:01:06,970
+First comes a banner,
+
+38
+00:01:06,990 --> 00:01:09,160
+then an advert, then a box asking to send
+
+39
+00:01:09,180 --> 00:01:09,970
+you alerts.
+
+40
+00:01:10,350 --> 00:01:11,870
+There's a Jump to Recipe button,
+
+41
+00:01:11,890 --> 00:01:12,860
+so you press it...
+
+42
+00:01:13,310 --> 00:01:14,920
+...and you land on the ingredients,
+
+43
+00:01:14,940 --> 00:01:16,740
+with adverts still sitting around them.
+
+44
+00:01:17,110 --> 00:01:18,800
+So can you wipe all that away without
+
+45
+00:01:18,820 --> 00:01:19,770
+installing a thing?
+
+46
+00:01:20,120 --> 00:01:22,120
+Right-click the page, and choose Open in
+
+47
+00:01:22,140 --> 00:01:22,850
+reading mode.
+
+48
+00:01:23,940 --> 00:01:24,630
+Look at that.
+
+49
+00:01:25,080 --> 00:01:26,370
+Just the words of the page,
+
+50
+00:01:26,390 --> 00:01:27,840
+in big clear text,
+
+51
+00:01:27,860 --> 00:01:29,300
+on a clean background.
+
+52
+00:01:30,180 --> 00:01:31,600
+Scroll down, and the whole recipe is
+
+53
+00:01:31,620 --> 00:01:32,900
+there, without the noise.
+
+54
+00:01:33,780 --> 00:01:35,400
+It's just as good for a long news story
+
+55
+00:01:35,420 --> 00:01:36,800
+that's buried under adverts.
+
+56
+00:01:37,180 --> 00:01:38,480
+The settings button lets you pick another
+
+57
+00:01:38,500 --> 00:01:40,470
+font, or spread the lines further apart.
+
+58
+00:01:40,950 --> 00:01:42,500
+You can also make the letters bigger,
+
+59
+00:01:42,520 --> 00:01:43,960
+or switch to a dark background if your
+
+60
+00:01:43,980 --> 00:01:44,850
+eyes are tired.
+
+61
+00:01:45,200 --> 00:01:46,480
+There's even a play button that reads it
+
+62
+00:01:46,500 --> 00:01:47,870
+aloud while your hands are covered in
+
+63
+00:01:47,890 --> 00:01:48,530
+flour.
+
+64
+00:01:48,900 --> 00:01:50,600
+When you're done, press the little cross,
+
+65
+00:01:50,620 --> 00:01:52,000
+and the normal page comes back.
+
+66
+00:01:52,940 --> 00:01:54,090
+The shortcut is Alt,
+
+67
+00:01:54,110 --> 00:01:55,250
+Shift and R.
+
+68
+00:01:55,530 --> 00:01:56,610
+On a Mac, Command,
+
+69
+00:01:56,630 --> 00:01:57,770
+Option and R.
+
+70
+00:01:58,160 --> 00:02:00,760
+The catch: it doesn't work on every page.
+
+71
+00:02:00,780 --> 00:02:02,920
+Forms, logins and payment screens may not
+
+72
+00:02:02,940 --> 00:02:03,820
+work properly.
+
+73
+00:02:04,160 --> 00:02:06,170
+But that box asking to send you alerts?
+
+74
+00:02:06,440 --> 00:02:08,380
+It can cause something far more annoying.
+
+75
+00:02:09,250 --> 00:02:11,500
+Number three: those alerts that slide onto
+
+76
+00:02:11,520 --> 00:02:12,780
+your screen while you're doing something
+
+77
+00:02:12,800 --> 00:02:13,340
+else.
+
+78
+00:02:13,710 --> 00:02:15,500
+Some are pushy, some are plain misleading,
+
+79
+00:02:15,520 --> 00:02:17,140
+and they can feel like a virus.
+
+80
+00:02:17,490 --> 00:02:18,760
+If one is on your screen right now,
+
+81
+00:02:18,780 --> 00:02:19,560
+don't click it.
+
+82
+00:02:19,970 --> 00:02:21,020
+Before you blame a virus,
+
+83
+00:02:21,040 --> 00:02:22,310
+check something much simpler.
+
+84
+00:02:22,670 --> 00:02:25,000
+When a website asks to send notifications
+
+85
+00:02:25,020 --> 00:02:26,540
+and you click Allow,
+
+86
+00:02:26,820 --> 00:02:28,220
+it can ping you even while you're on
+
+87
+00:02:28,240 --> 00:02:29,220
+another page.
+
+88
+00:02:30,090 --> 00:02:31,780
+You may not even remember doing it:
+
+89
+00:02:32,070 --> 00:02:33,740
+one quick click, just to make the box go
+
+90
+00:02:33,760 --> 00:02:34,350
+away.
+
+91
+00:02:34,720 --> 00:02:36,620
+So who did you say yes to?
+
+92
+00:02:37,090 --> 00:02:38,950
+Click the three dots at the top right,
+
+93
+00:02:39,340 --> 00:02:41,830
+then Settings, Privacy and security,
+
+94
+00:02:41,850 --> 00:02:44,150
+Site settings, and Notifications.
+
+95
+00:02:44,610 --> 00:02:46,060
+Scroll down to Allowed to send
+
+96
+00:02:46,080 --> 00:02:47,180
+notifications.
+
+97
+00:02:47,620 --> 00:02:49,180
+There's every site that can ping you.
+
+98
+00:02:49,460 --> 00:02:51,720
+Here's the recipe site we said yes to.
+
+99
+00:02:52,590 --> 00:02:53,720
+You might find names you don't even
+
+100
+00:02:53,740 --> 00:02:54,470
+recognize.
+
+101
+00:02:54,970 --> 00:02:56,460
+Click the three dots beside it,
+
+102
+00:02:56,480 --> 00:02:57,460
+and choose Block.
+
+103
+00:02:58,460 --> 00:03:00,730
+Done. It can't send you another one.
+
+104
+00:03:01,590 --> 00:03:03,120
+Or choose Remove instead,
+
+105
+00:03:03,140 --> 00:03:04,660
+and the site has to ask you all over
+
+106
+00:03:04,680 --> 00:03:05,300
+again.
+
+107
+00:03:05,670 --> 00:03:07,170
+Want no site to even ask?
+
+108
+00:03:07,530 --> 00:03:09,380
+Choose Don't allow sites to send
+
+109
+00:03:09,400 --> 00:03:10,430
+notifications.
+
+110
+00:03:10,800 --> 00:03:13,100
+The catch: useful new sites can't ask
+
+111
+00:03:13,120 --> 00:03:14,460
+either, so add those under Allowed
+
+112
+00:03:14,480 --> 00:03:15,230
+yourself.
+
+113
+00:03:15,580 --> 00:03:16,940
+Chrome already blocks some of the worst
+
+114
+00:03:16,960 --> 00:03:18,730
+sites by itself, but this list is yours to
+
+115
+00:03:18,750 --> 00:03:19,220
+check.
+
+116
+00:03:19,680 --> 00:03:22,040
+Next: how to send someone the exact
+
+117
+00:03:22,060 --> 00:03:23,120
+sentence you mean.
+
+118
+00:03:24,000 --> 00:03:26,160
+Number four. You send a friend a long
+
+119
+00:03:26,180 --> 00:03:27,080
+article, and write:
+
+120
+00:03:27,100 --> 00:03:28,260
+it's somewhere in there.
+
+121
+00:03:28,620 --> 00:03:29,920
+They open it at the very top,
+
+122
+00:03:29,940 --> 00:03:30,950
+and they're on their own.
+
+123
+00:03:31,300 --> 00:03:32,480
+You could paste the sentence into your
+
+124
+00:03:32,500 --> 00:03:33,980
+message, but they'd still have to hunt for
+
+125
+00:03:34,000 --> 00:03:34,320
+it.
+
+126
+00:03:34,750 --> 00:03:36,280
+So can you send them straight to the right
+
+127
+00:03:36,300 --> 00:03:36,880
+line?
+
+128
+00:03:37,240 --> 00:03:39,320
+Drag across the sentence to select it,
+
+129
+00:03:39,360 --> 00:03:40,600
+then right-click it.
+
+130
+00:03:41,480 --> 00:03:42,400
+Right there in the menu:
+
+131
+00:03:42,830 --> 00:03:44,010
+Copy link to highlight.
+
+132
+00:03:45,000 --> 00:03:46,620
+Now paste that link into an email or a
+
+133
+00:03:46,640 --> 00:03:47,080
+chat.
+
+134
+00:03:47,460 --> 00:03:48,970
+It works with a short phrase or a whole
+
+135
+00:03:48,990 --> 00:03:51,360
+paragraph, so pick exactly what matters.
+
+136
+00:03:51,730 --> 00:03:53,510
+And watch what happens when it opens.
+
+137
+00:03:54,580 --> 00:03:55,700
+The page jumps to your sentence,
+
+138
+00:03:55,720 --> 00:03:56,720
+and colors it in.
+
+139
+00:03:57,600 --> 00:03:58,910
+It's hard to miss.
+
+140
+00:03:59,180 --> 00:04:00,930
+No account, nothing to install.
+
+141
+00:04:01,280 --> 00:04:02,640
+It works in up-to-date Chrome,
+
+142
+00:04:02,660 --> 00:04:04,380
+Edge, Firefox and Safari,
+
+143
+00:04:04,400 --> 00:04:05,700
+so most people will see it.
+
+144
+00:04:06,100 --> 00:04:08,480
+The catch: if the page later changes those
+
+145
+00:04:08,500 --> 00:04:10,040
+words, the link just opens the page as
+
+146
+00:04:10,060 --> 00:04:10,650
+normal.
+
+147
+00:04:11,010 --> 00:04:12,480
+Still, it's perfect for proving you were
+
+148
+00:04:12,500 --> 00:04:13,370
+right all along.
+
+149
+00:04:13,750 --> 00:04:15,760
+Next: a little sum you'd normally grab
+
+150
+00:04:15,780 --> 00:04:16,660
+your phone for.
+
+151
+00:04:17,540 --> 00:04:19,960
+Number five. The recipe says two cups,
+
+152
+00:04:19,980 --> 00:04:21,830
+but your jug only shows milliliters.
+
+153
+00:04:22,110 --> 00:04:23,200
+Quick, how many?
+
+154
+00:04:23,570 --> 00:04:25,110
+You could search, open a page,
+
+155
+00:04:25,130 --> 00:04:26,980
+and scroll past a long story to find one
+
+156
+00:04:27,000 --> 00:04:27,640
+number.
+
+157
+00:04:28,020 --> 00:04:29,960
+Or just type two cups in milliliters into
+
+158
+00:04:29,980 --> 00:04:31,270
+the address bar at the top,
+
+159
+00:04:31,300 --> 00:04:32,510
+and don't press Enter.
+
+160
+00:04:32,910 --> 00:04:34,470
+Now look just underneath.
+
+161
+00:04:35,300 --> 00:04:38,290
+Two US cups is about 473 milliliters.
+
+162
+00:04:38,650 --> 00:04:41,100
+A recipe says 350 degrees Fahrenheit?
+
+163
+00:04:41,450 --> 00:04:43,920
+That's about 177 Celsius.
+
+164
+00:04:44,830 --> 00:04:47,110
+Splitting an 86 dollar bill four ways?
+
+165
+00:04:47,370 --> 00:04:48,200
+Type the sum:
+
+166
+00:04:48,220 --> 00:04:49,770
+it's 21.50 each.
+
+167
+00:04:50,640 --> 00:04:51,800
+Percentages work too.
+
+168
+00:04:52,060 --> 00:04:54,070
+Type 18% of 240,
+
+169
+00:04:54,090 --> 00:04:55,870
+and it shows 43.2.
+
+170
+00:04:56,730 --> 00:04:58,610
+No new page, no adverts,
+
+171
+00:04:58,630 --> 00:04:59,480
+no phone.
+
+172
+00:04:59,850 --> 00:05:01,740
+It needs Google search and the internet,
+
+173
+00:05:01,760 --> 00:05:03,540
+and it won't show in a private window.
+
+174
+00:05:03,900 --> 00:05:05,320
+And for money that really matters,
+
+175
+00:05:05,340 --> 00:05:06,270
+check it twice.
+
+176
+00:05:06,900 --> 00:05:09,020
+Next: two pages on screen at once,
+
+177
+00:05:09,040 --> 00:05:10,290
+without juggling windows.
+
+178
+00:05:11,160 --> 00:05:14,340
+Number six. Golden Retriever or Labrador?
+
+179
+00:05:14,700 --> 00:05:15,940
+You flick between two tabs,
+
+180
+00:05:15,960 --> 00:05:17,260
+forgetting what you just read.
+
+181
+00:05:17,540 --> 00:05:19,020
+How do you see both at once?
+
+182
+00:05:19,390 --> 00:05:21,480
+You could drag one tab out and resize two
+
+183
+00:05:21,500 --> 00:05:22,580
+windows by hand...
+
+184
+00:05:23,150 --> 00:05:25,120
+...but the tab itself hides a faster way.
+
+185
+00:05:25,510 --> 00:05:26,730
+Right-click the tab you're on,
+
+186
+00:05:26,750 --> 00:05:28,980
+and choose Add tab to new split view.
+
+187
+00:05:29,850 --> 00:05:32,070
+Chrome asks which tab should go beside it.
+
+188
+00:05:32,500 --> 00:05:33,490
+Pick the other dog.
+
+189
+00:05:34,240 --> 00:05:35,200
+And there they are,
+
+190
+00:05:35,220 --> 00:05:37,340
+side by side, in one window.
+
+191
+00:05:38,220 --> 00:05:39,680
+Each side scrolls on its own,
+
+192
+00:05:39,700 --> 00:05:41,020
+so you can line up exactly the parts you
+
+193
+00:05:41,040 --> 00:05:41,680
+care about.
+
+194
+00:05:42,110 --> 00:05:43,510
+Click on either side to use it,
+
+195
+00:05:43,530 --> 00:05:44,740
+just like a normal tab.
+
+196
+00:05:45,100 --> 00:05:46,780
+The little icon by the address bar can
+
+197
+00:05:46,800 --> 00:05:48,030
+swap them, stack them,
+
+198
+00:05:48,050 --> 00:05:48,990
+or pull them apart.
+
+199
+00:05:49,740 --> 00:05:51,190
+The shortcut is Shift,
+
+200
+00:05:51,210 --> 00:05:52,270
+Alt and N.
+
+201
+00:05:52,540 --> 00:05:53,680
+On a Mac, Command,
+
+202
+00:05:53,700 --> 00:05:54,800
+Option and N.
+
+203
+00:05:55,170 --> 00:05:57,040
+It's just as handy for filling in a form
+
+204
+00:05:57,060 --> 00:05:58,960
+while the instructions stay in view.
+
+205
+00:05:59,330 --> 00:06:00,990
+The limit is two at a time.
+
+206
+00:06:01,250 --> 00:06:02,640
+The one with the thicker border is the one
+
+207
+00:06:02,660 --> 00:06:03,590
+you're controlling.
+
+208
+00:06:03,950 --> 00:06:06,480
+Next: finding one tab when you've got far
+
+209
+00:06:06,500 --> 00:06:07,140
+too many.
+
+210
+00:06:08,060 --> 00:06:10,540
+Number seven. Your tabs are so small
+
+211
+00:06:10,560 --> 00:06:12,010
+they're just little icons.
+
+212
+00:06:12,360 --> 00:06:13,490
+Where's the one about tents?
+
+213
+00:06:14,060 --> 00:06:15,140
+You could click through them one at a
+
+214
+00:06:15,160 --> 00:06:15,730
+time.
+
+215
+00:06:16,310 --> 00:06:18,490
+Or press Control, Shift and A.
+
+216
+00:06:18,750 --> 00:06:19,920
+On a Mac, Command,
+
+217
+00:06:19,940 --> 00:06:21,110
+Shift and A.
+
+218
+00:06:21,570 --> 00:06:22,820
+A search box drops down,
+
+219
+00:06:22,840 --> 00:06:24,160
+listing your open tabs.
+
+220
+00:06:25,020 --> 00:06:25,980
+Type a few letters,
+
+221
+00:06:26,000 --> 00:06:27,630
+press Enter, and you're there.
+
+222
+00:06:28,340 --> 00:06:29,980
+It even lists tabs you closed recently,
+
+223
+00:06:30,000 --> 00:06:31,210
+so you can bring those back from here as
+
+224
+00:06:31,230 --> 00:06:31,790
+well.
+
+225
+00:06:32,440 --> 00:06:33,980
+And with more than one window open,
+
+226
+00:06:34,000 --> 00:06:35,140
+it searches those too,
+
+227
+00:06:35,160 --> 00:06:36,500
+except private ones.
+
+228
+00:06:36,880 --> 00:06:39,510
+The limit: it searches page names and site
+
+229
+00:06:39,530 --> 00:06:41,540
+names, not the words inside the pages.
+
+230
+00:06:41,880 --> 00:06:43,210
+For a word inside a page,
+
+231
+00:06:43,230 --> 00:06:44,820
+use Control and F.
+
+232
+00:06:45,110 --> 00:06:47,030
+On a Mac, Command and F.
+
+233
+00:06:47,480 --> 00:06:49,410
+And for the tabs you keep open every day,
+
+234
+00:06:49,430 --> 00:06:51,310
+right-click and choose Pin.
+
+235
+00:06:51,560 --> 00:06:53,150
+They shrink into a tiny corner.
+
+236
+00:06:53,510 --> 00:06:55,480
+Next: what to do when all those tabs make
+
+237
+00:06:55,500 --> 00:06:56,450
+your computer crawl.
+
+238
+00:06:57,320 --> 00:06:59,680
+Number eight. Your computer is crawling,
+
+239
+00:06:59,700 --> 00:07:01,040
+and Chrome is full of tabs.
+
+240
+00:07:01,410 --> 00:07:02,480
+Closing them would help,
+
+241
+00:07:02,500 --> 00:07:03,980
+but you'd lose your place.
+
+242
+00:07:04,260 --> 00:07:05,520
+So can you keep them all?
+
+243
+00:07:05,900 --> 00:07:08,400
+Yes: let Chrome put the tabs you're not
+
+244
+00:07:08,420 --> 00:07:09,220
+using to sleep.
+
+245
+00:07:09,660 --> 00:07:10,660
+Click the three dots,
+
+246
+00:07:10,680 --> 00:07:12,160
+then Settings, then Performance,
+
+247
+00:07:12,180 --> 00:07:13,930
+and switch on Memory Saver.
+
+248
+00:07:14,600 --> 00:07:15,560
+Leave it on Balanced,
+
+249
+00:07:15,580 --> 00:07:16,920
+the one Chrome recommends.
+
+250
+00:07:17,290 --> 00:07:18,810
+Nothing happens straight away:
+
+251
+00:07:19,100 --> 00:07:20,880
+a tab has to sit unused for a few hours
+
+252
+00:07:20,900 --> 00:07:21,440
+first.
+
+253
+00:07:21,880 --> 00:07:23,260
+A sleeping tab gets a little dotted
+
+254
+00:07:23,280 --> 00:07:25,980
+circle, and wakes up when you click it.
+
+255
+00:07:26,000 --> 00:07:27,670
+The catch: some sites,
+
+256
+00:07:27,690 --> 00:07:29,210
+like your email, shouldn't sleep.
+
+257
+00:07:29,230 --> 00:07:31,000
+Add those to the always active list.
+
+258
+00:07:31,440 --> 00:07:32,770
+Curious which tab is hungry?
+
+259
+00:07:33,050 --> 00:07:35,060
+On Windows, press Shift and Escape.
+
+260
+00:07:35,450 --> 00:07:37,640
+On a Mac, look under More tools.
+
+261
+00:07:38,100 --> 00:07:40,070
+That's Chrome's own task manager:
+
+262
+00:07:40,340 --> 00:07:41,400
+what's running in Chrome,
+
+263
+00:07:41,420 --> 00:07:42,950
+and how much memory it's using.
+
+264
+00:07:44,030 --> 00:07:45,720
+If one tab is hogging far more than the
+
+265
+00:07:45,740 --> 00:07:48,220
+rest, select it and press End task.
+
+266
+00:07:48,580 --> 00:07:50,620
+Any tabs highlighted with it stop too.
+
+267
+00:07:50,890 --> 00:07:51,820
+You can reload them,
+
+268
+00:07:51,840 --> 00:07:53,830
+but unsaved typing can be lost.
+
+269
+00:07:54,280 --> 00:07:55,860
+Worried about your half-filled form?
+
+270
+00:07:56,130 --> 00:07:57,800
+Chrome normally keeps that tab awake for
+
+271
+00:07:57,820 --> 00:07:58,270
+you.
+
+272
+00:07:58,640 --> 00:08:00,040
+And your music normally keeps playing,
+
+273
+00:08:00,060 --> 00:08:00,680
+too.
+
+274
+00:08:01,040 --> 00:08:03,520
+Last one: what if the words you need are
+
+275
+00:08:03,540 --> 00:08:04,710
+stuck inside a photo?
+
+276
+00:08:05,580 --> 00:08:08,040
+Number nine. A photo of a cafe's opening
+
+277
+00:08:08,060 --> 00:08:09,680
+hours, and your friend needs them typed
+
+278
+00:08:09,700 --> 00:08:10,070
+out.
+
+279
+00:08:10,520 --> 00:08:12,100
+Try dragging across the words.
+
+280
+00:08:12,490 --> 00:08:14,540
+Nothing highlights: it's just a picture.
+
+281
+00:08:14,920 --> 00:08:16,440
+So can your browser read it for you?
+
+282
+00:08:16,900 --> 00:08:18,370
+If Google is your search engine,
+
+283
+00:08:18,390 --> 00:08:19,980
+right-click the picture, and choose Search
+
+284
+00:08:20,000 --> 00:08:21,690
+this image with Google Lens.
+
+285
+00:08:22,190 --> 00:08:23,390
+The picture dims.
+
+286
+00:08:23,660 --> 00:08:25,790
+Drag a box around the words you want.
+
+287
+00:08:26,770 --> 00:08:28,270
+Then click Copy text.
+
+288
+00:08:29,280 --> 00:08:30,790
+Now paste it anywhere.
+
+289
+00:08:31,470 --> 00:08:33,060
+Monday to Friday, half past eleven to
+
+290
+00:08:33,080 --> 00:08:35,540
+four. Weekends, twelve to four.
+
+291
+00:08:35,910 --> 00:08:37,240
+It even read the handwriting.
+
+292
+00:08:38,120 --> 00:08:38,980
+Send that to your friend,
+
+293
+00:08:39,000 --> 00:08:40,420
+and you haven't typed a single letter of
+
+294
+00:08:40,440 --> 00:08:40,750
+it.
+
+295
+00:08:41,170 --> 00:08:42,340
+Try it next on a menu,
+
+296
+00:08:42,360 --> 00:08:43,840
+a poster, or the whiteboard after a
+
+297
+00:08:43,860 --> 00:08:44,440
+meeting.
+
+298
+00:08:44,810 --> 00:08:46,680
+It works on pictures on websites too,
+
+299
+00:08:46,700 --> 00:08:48,780
+and on your own photos opened in Chrome.
+
+300
+00:08:49,150 --> 00:08:51,120
+The catch: Google gets a screenshot of
+
+301
+00:08:51,140 --> 00:08:52,840
+that page, so keep private things off it,
+
+302
+00:08:52,860 --> 00:08:54,040
+and check any numbers.

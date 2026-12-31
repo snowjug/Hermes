@@ -147,7 +147,9 @@ What we learned about running them:
 - Never let a launcher flag contain the text the supervisor searches for to find builders. It did once, and the
   supervisor restarted two builders that were alive.
 - To change something an agent owns, send it one short message (`tmux send-keys`), leave the choice to it and check
-  the result afterwards. Do not edit its files under it.
+  the result afterwards. Do not edit its files under it. Type the text, wait a second, then send `Enter`, and check
+  that the line left the input box: sent at once, the `Enter` can stay part of the pasted text. On 31 December a
+  supervisor logged "line sent" and its daily review sat unsent for over 3 hours.
 - Model: `claude-sonnet-5.5` until 21 December, then `claude-sonnet-5.6`, both at maximum reasoning effort.
 
 ## 7. How a piece is made
@@ -469,6 +471,13 @@ It follows one branch of the factory's repository and remembers the last commit 
 commit the publisher has already taken.** An agent did (to reword a note), and every later run said "code not synced"
 while the notes kept publishing, so it was easy to miss. The repair kept history: a merge with `-s ours` that records
 the old commit as a parent without changing any file. Read the publisher's result file, not only its exit code.
+
+**Keep a ref to what you fetched.** The publisher runs `git fetch <factory repository> daily`, which leaves only
+`FETCH_HEAD`, so git cannot say what it already has and downloads the whole branch again on every run. Eight days made
+39 packs and 453 MB in its clone for 37 MB of distinct objects, on a disk that was at its floor. Fetch into a ref
+(`+daily:refs/factory/daily`), or save one after each run (`git update-ref refs/factory/daily <last synced commit>`);
+it is never pushed, because the push names `HEAD:main`. `git gc` then took the clone from 461 MB to 36 MB, and the
+next fetch brought 180 KB.
 
 ## 12. Set it up, step by step
 

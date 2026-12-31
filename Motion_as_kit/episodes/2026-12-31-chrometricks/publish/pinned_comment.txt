@@ -1,0 +1,3 @@
+Which one was new to you?
+
+Shortcuts (Mac in brackets): reopen a tab Ctrl+Shift+T (Cmd+Shift+T), search tabs Ctrl+Shift+A (Cmd+Shift+A), split view Shift+Alt+N (Cmd+Option+N).

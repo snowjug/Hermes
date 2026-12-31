@@ -18,8 +18,8 @@
   "ceiling_dbtp": -5.0,
   "fade_ms": 8.0
  },
- "src_sha1": "bf99f83e294b757c50b661ed567e26d15734a438",
- "out_sha1": "f908771b20d5b453694a21909f9a028410fe1cd9",
+ "src_sha1": "dd7f432c560b0a1603c1ee1004f04de1b01a4bc1",
+ "out_sha1": "c7aeb6f7b814f03d82f551480a97768f36c5711d",
  "stats": {
   "before": {
    "rms_db": -17.86,
@@ -37,7 +37,7 @@
    "gr_mean_db": 1.5
   },
   "deess_gr_db": 6.0,
-  "limiter_samples": 5362391,
-  "limiter_gr_db": 6.29
+  "limiter_samples": 5343179,
+  "limiter_gr_db": 6.3
  }
 }

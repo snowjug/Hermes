@@ -50,7 +50,7 @@ def description():
         "Find on a page: Ctrl+F (Cmd+F)",
         "Chrome's task manager on Windows: Shift+Esc",
         "",
-        "Official help pages:",
+        "Sources:",
         "https://support.google.com/chrome/answer/157179 (shortcuts)",
         "https://support.google.com/chrome/answer/14218344 (reading mode)",
         "https://support.google.com/chrome/answer/3220216 (notifications)",
@@ -59,14 +59,16 @@ def description():
         "https://support.google.com/chrome/answer/2391819 (tabs)",
         "https://support.google.com/chrome/answer/12929150 (Memory Saver)",
         "https://support.google.com/chrome/answer/15086890 (Google Lens)",
+        "Website: https://www.google.com/chrome/",
         "",
         "Good to know: some features depend on your version of Chrome, your search engine and the page. Reading mode and "
-        "kept form text do not work everywhere. Google Lens sends a screenshot of the page to Google, so keep private things "
-        "off it and check any numbers it copies.",
+        "kept form text do not work everywhere. Google Lens sends the page (a screenshot, its address and contents) to Google, "
+        "so keep private things off it and check any numbers it copies.",
         "",
         "On screen: real screen recordings of Google Chrome 159. Photo of the cafe's opening hours: \"Business hours sign of "
         "Kitokito 2023-06-04\", CC0, Wikimedia Commons. Wikipedia pages: CC BY-SA 4.0. GOV.UK pages: Open Government Licence v3.0. "
-        "Other sites shown as examples: allrecipes.com, theguardian.com, nasa.gov, rapidtables.com.",
+        "Other sites shown as examples: allrecipes.com, theguardian.com, nasa.gov, rapidtables.com; the test alert is from "
+        "tests.peter.sh.",
         "",
         f"AI voice ({engine()}), AI music. Not affiliated with Google or any site shown. Google Chrome and Google Lens are "
         "trademarks of Google LLC.",
@@ -82,7 +84,7 @@ def short_description():
         "",
         "Full breakdown: {{VIDEO_URL}}",
         "",
-        "The catch: Google gets a screenshot of that page, so keep private documents off it, and check the numbers. It needs "
+        "The catch: Google gets that page (a screenshot of it too), so keep private documents off it, and check the numbers. It needs "
         "Google as your search engine and Chrome on a computer.",
         "Source: https://support.google.com/chrome/answer/15086890",
         "Website: https://www.google.com/chrome/",
@@ -127,9 +129,9 @@ def write_short():
 
 def write_long():
     meta = {"title": TITLE, "description": description(),
-            "tags": ["chrome features", "chrome tips and tricks", "hidden chrome features", "google chrome tips",
-                     "reopen closed tab", "chrome reading mode", "stop chrome notifications", "split screen chrome",
-                     "copy text from image", "chrome memory saver", "search tabs chrome", "browser tips"]}
+            "tags": ["chrome features", "chrome tips and tricks", "hidden chrome features", "reopen closed tab",
+                     "chrome reading mode", "stop chrome notifications", "split screen chrome", "copy text from image",
+                     "chrome memory saver", "search tabs chrome"]}
     write(EP / "publish/metadata.json", json.dumps(meta, ensure_ascii=False, indent=1))
     write(EP / "publish/pinned_comment.txt",
           "Which one was new to you?\n\nShortcuts (Mac in brackets): reopen a tab Ctrl+Shift+T (Cmd+Shift+T), search tabs "

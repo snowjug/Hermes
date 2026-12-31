@@ -1,5 +1,5 @@
-# 9 Chrome tricks (quiet profile): a soft click where a click or key press happens on screen, a soft ding or pop on
-# the result, about two a minute. Times come from the shot list (<run>/work/shots.json, storyboard.py) and the voice.
+# 9 Chrome tricks (quiet profile): a soft ding or pop on each result, a soft click at the settings choice and on the
+# subscribe card. Times come from the shot list (<run>/work/shots.json, storyboard.py) and the voice.
 # flake8: noqa
 import json
 from pathlib import Path
@@ -35,47 +35,30 @@ def tags(src):
     return _TAGS[src]
 
 
-def shown(src, tag):
-    """when a frame with this tag is first on screen"""
-    for sh in SPEC["shots"]:
-        if sh.get("source") != src or sh.get("kind") != "screen":
-            continue
-        for u, i, *_ in sh.get("frames", []):
-            if tags(src)[i] == tag:
-                return sh["t0"] + u * (sh["t1"] - sh["t0"])
-    raise SystemExit(f"{src}: {tag!r} is never on screen")
-
-
-def key(label):
-    """when the keycaps are pressed down on screen"""
-    for sh in SPEC["shots"]:
-        for k in sh.get("keys", []):
-            if "+".join(k["labels"]) == label:
-                return sh["t0"] + k["in"] * (sh["t1"] - sh["t0"]) + (k.get("press") or 0.0)
-    raise SystemExit(f"no keycaps {label!r}")
+def shown(src, tag, last=False):
+    """when a frame with this tag is first on screen (or, with last, the last time it appears)"""
+    at = [sh["t0"] + u * (sh["t1"] - sh["t0"]) for sh in SPEC["shots"] if sh.get("source") == src and sh.get("kind") == "screen"
+          for u, i, *_ in sh.get("frames", []) if tags(src)[i] == tag]
+    if not at:
+        raise SystemExit(f"{src}: {tag!r} is never on screen")
+    return max(at) if last else min(at)
 
 
 hit = lambda t, name, d=0.0: S.hit(t, name, g(name, d))
 
-hit(W("h4", "Three"), "ui_pop", 2.0)
-hit(key("Ctrl+Shift+T"), "key_enter", 1.0)
+# the soft profile allows about three hits in 90 s: the results get them; most clicks and key presses stay silent
+hit(shown("lens", "note:pasted"), "success_ding", 1.0)          # the hook: the text is pasted
 hit(W("a5", "There"), "success_ding", 1.0)
-hit(shown("reading", "read:menu:after"), "mouse_click")
-hit(shown("toast", "alert"), "ui_pop", 2.0)          # the website alert slides in
 hit(W("b7", "Look"), "success_ding", 1.0)
-hit(shown("alerts", "notif:blocked"), "mouse_click")
+hit(shown("toast", "alert"), "ui_pop", 2.0)          # the website alert slides in
 hit(W("c11", "Done"), "ui_confirm")
-hit(shown("link", "copy:after"), "mouse_click")
 hit(W("d9", "jumps"), "success_ding", 1.0)
 hit(W("e5", "473"), "ui_pop", 2.0)
-hit(shown("split", "split:pick:after"), "mouse_click")
 hit(W("f7", "there"), "success_ding", 1.0)
-hit(key("Ctrl+Shift+A"), "key_enter", 1.0)
 hit(W("g6", "there"), "ui_confirm")
 hit(shown("saver", "saver:balanced"), "mouse_click")
 hit(W("i7", "circle"), "ui_pop", 2.0)
-hit(shown("lens", "copy:after"), "mouse_click")
-hit(shown("lens", "note:pasted"), "success_ding", 1.0)
+hit(shown("lens", "note:pasted", last=True), "success_ding", 1.0)
 for o in SPEC["overlays"]:  # the subscribe card's own click
     if o.get("kind") == "subscribe":
         hit(o["t0"] + 0.93, "mouse_click", -2.0)

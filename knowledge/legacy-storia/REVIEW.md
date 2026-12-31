@@ -46,8 +46,9 @@ The growth engine collects them; only read (never run its collectors).
 - Compare at the same age (48 h, 7 days): slot (12:00 against 19:00, leaving out dated or news-driven Shorts and 23 Dec),
   weekday, hook type, dated against undated, phonk against hardstyle. Judge the hook by 0:10 / 0:03 and feed
   engaged/views, the story (and the music) by average viewed, timing by views.
-- Series (owner, 23 Dec): heroes 12:00, Akbar Birbal or Tenali Rama 18:00, Vikram Betaal 21:00. history.csv gets a
-  last column "series" (heroes, betaal, birbal, tenali; add it to the header once). Stories run 60-110 s: compare them
+- Series and slots: factory/PLAN.md (rotating pairs at 18:00 and 22:00, slots.json). history.csv gets a
+  last column "series" (heroes, betaal, birbal, tenali; add it to the header once). Stories run 60-110 s (one a week 90-170 s,
+  "long: true" in its STATUS.md: compare its average viewed % and 0:10 / 0:03 with the others): compare them
   with heroes by 0:10 / 0:03 and average percentage viewed (not seconds), and the four series and three slots by
   views at the same age. Series and slot are tied, so say when their effects cannot be told apart. For stories, hook =
   "story", music = "original"; style numbers from work/<id>/check.json "style" as usual.
@@ -58,11 +59,9 @@ The growth engine collects them; only read (never run its collectors).
 - Write reviews/YYYY-MM-DD.md (under 30 lines) and update factory/LEARNINGS.md: "HYPOTHESIS (n=k): ..." until 3 or more
   Shorts agree, then "SUPPORTED (n=k): ...". Mark a disproved line, do not remove it. Builders read this file.
 
-## 5. Slot changes (only on evidence)
-**Off since 26 Dec: the owner set one Short a day at 18:00 IST. Do not change slots.json.**
-Change "default" in slots.json (three "HH:MM" slots; "series" says which series takes each) only if, with 10 or more
-undated Shorts in each slot, median views at the same age differ by 30% or more while 0:10 / 0:03 is within 0.05.
-Add a dated line with the numbers under "Slots" in GROWTH.md. Never move a Short already claimed or scheduled.
+## 5. Slots
+The times and the series rotation are the owner's plan (factory/PLAN.md, slots.json): do not change them. Note timing
+evidence in the review and GROWTH.md; never move a Short already claimed or scheduled.
 
 ## 6. Tell the owner only what matters
 Fewer than 4 heroes left "todo" in queue.json, or a slot change: update GROWTH-SUMMARY.md (at most 8 lines).
@@ -98,3 +97,11 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
   rendered yet, send it to the builder: tmux send-keys -t epics "<one line with the numbers>" Enter.
   Under 100 views: record the row and draw no conclusion.
 - Judge: Ep 2's viewers left at 0:30 against Ep 1's at about the same age.
+
+## 10. Topic list (weekly; added by the research agent, 31 Dec; at most 5 minutes)
+- ~/research/TOPICS.md (20 long-video topics, 30 Shorts, length/thumbnail/first-line rules) is the owner's topic list:
+  take queue additions from it. The research session refreshes it on Fridays.
+- Fallback only if that run was missed (nothing new for 8 days):
+  `[ -n "$(find ~/research/data/topics-refresh.md -mtime -8 2>/dev/null)" ] || timeout 900 python3 ~/research/topics.py refresh`
+  Public listings only; it stops by itself at a sign-in: never work around that. New winners land in
+  ~/research/data/topics-refresh.md.

@@ -113,3 +113,8 @@ The owner liked F (h9062 without H's processing) and asked for natural pauses an
   (उछलते, घमंड → इतराते), ढूँढते/खोजते→ढूंते/खोज दे (की खोज में), लौट→लोट (वापस), शक्ति शरारती→सत्ती सरार्ती
   (ताक़त, नटखट), ऋषियों→रिश्यू (मुनियों), सूर्य→सूर (सूर्यदेव), शिखर→शिखल (drop it), तभी→तबी (तब),
   जामवंत→जाम मंद (spell it जाम्वंत for the voice), हनुमान→हनमान (here: बालक, before the naming).
+  Short 3 and Ep 3 (31 Dec): character voices lose a final थ (रथ→रत; a follow-on word such as "रथ जैसा" keeps it),
+  turn घ at a sentence end into ख (घोड़े→खोड़े; move it inward), say तुम्हारे→तुमारे, गायें/गाएं and ज्ञ/ग्य are only
+  spelling differences, and जाग्रत comes out "जागरत" (a normal short vowel inside ग्र).
+- **Shared machine:** run every model step through `engine/retry.sh engine/voice.sh …` (one lock turn per step, retry
+  after earlyoom); a model job without `~/.voice.lock` can get another agent's job killed.
