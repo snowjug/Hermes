@@ -77,6 +77,14 @@ no spoken sign-off: win if END-PLUNGE is in at most 1 Short in 10 and the median
 question on heroes) is dropped.
 - Mythology Short 1 (08:00, 2:52): 25 views at 13 h. Asked for Shorts 2 and 3 at 12:00: time or format?
 
+## Fri 1 Jan 00:15 (alert: Ramayan teaser 2 views at 6 h)
+Teaser checks: public, 1080x1920, no restriction, frame 0 is a big face. Its title is English.
+A5. Legacy titles and teaser headlines lead with Hinglish or Hindi. Before: the 4 English-led uploads had 6 (Ep 1), 2
+(Ep 2), 2 (teaser) and 25 (mythology 1) views; the other 21 had 40-2,075, median 1,033. Series and style differ too.
+Ep 1 retitled (MqTMMSfpvWA; 6 views in 4 days, 1 Jan 00:20). Asked the leads for mythology 2 and 3, Ep 3 and its teaser.
+Judge 8 Jan (public counter): win if the Hinglish-led mythology 2, mythology 3 and Ep 3 teaser each pass 200 views in
+48 h; if they stay under 50, the title was not the cause. Ep 1: does it get views again?
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

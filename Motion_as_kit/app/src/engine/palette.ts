@@ -367,6 +367,11 @@ const THEMES = {
     ink: '#1D1433', ink2: '#2C2148', graphite: '#5B4E7C', ash: '#A79FC2', bone: '#F7F1E3',
     signal: '#C6F45A', ember: '#FF6FA8', blood: '#D2264F', acid: '#5ED3F3', halation: [0.72, 0.95, 0.35],
   },
+  // goldleaf: City Roads Short: gilded map print on a midnight gallery wall
+  goldleaf: {
+    ink: '#0B1230', ink2: '#141C42', graphite: '#2A3358', ash: '#8C93B8', bone: '#F4EBD6',
+    signal: '#F2C14E', ember: '#E4572E', blood: '#B0313B', acid: '#7FE3C4', halation: [0.95, 0.76, 0.31],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

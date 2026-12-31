@@ -562,3 +562,10 @@
 - Pace, effects and music still follow series (9 of 10 slow builds are stories): no style change.
 - Ramayan long-form: Ep 1 v3 at 87 h had 6 views, 16 impressions (15 in search), CTR 19%, 46 s average view: under
   100, no conclusion. Ep 2 not in Analytics yet.
+## Build 25-neerja-bhanot (31 Dec)
+- Listen to the finished mix line by line, not just the takes: effects on words hid "घुस आए"/"हाईजैक"/"पर", and the
+  drone under the "build"/"danger" parts turned घुस->खुस, हाईजैक->हाईचेक (margin -5). Cues in speech gaps, "groove".
+- The WER take picker chose "जन्न दिन" over a clear "जनम दिन": score key words' takes by forced alignment.
+- Critics read a red scarf drifting as "she was shot" as blood, and fists/rope at mouth height as gagging.
+- While the voice is queued (3 h here), check art on an estimated timeline; runs/25-neerja-bhanot/ has the scripts.
+

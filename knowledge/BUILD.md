@@ -9,13 +9,15 @@ someone who wants to build their own. The channels are days old, so every number
 | | Tool Man (@tooladay) | Legacy Storia (@legacystoria) |
 |---|---|---|
 | Output until 26 December | 2 videos (about 90 s) and 2 Shorts (about 30 s) a day | 3 Shorts a day |
-| Output since | one Short a day; a video with its own Short every third day (from 2 January: see below) | one Short a day; a long episode every third day, with one Short |
-| Subjects | Trending or searched-for free tools | Param Vir Chakra heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales |
-| Slots now (IST) | video 20:00, Short 22:00 | Short 18:00, episode 19:00 |
+| Output since | one Short a day; a video with its own Short every third day (from 2 January: see below) | two Shorts a day and a long video every third day, with a teaser (one Short a day until 31 December) |
+| Subjects | Trending or searched-for free tools | Param Vir Chakra and other real heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales; mythology (Katha) and fictional horror |
+| Slots now (IST) | video 20:00, Short 22:00 | Shorts 18:00 and 22:00, long video 19:00, its teaser 12:00 the next day |
 | Code | `factory/`, `Motion_as_kit/`, `yt-automation/` | `legacystoria/` (part) |
 
 The pace was cut on 26 December, after a policy warning on one channel (section 15). What was already scheduled stayed
-as booked, and nothing is now built more than 3 days ahead (a long video: 5).
+as booked, and nothing is now built more than 3 days ahead (a long video: 5). On 31 December Legacy's Shorts went back
+up to two a day, in rotating series pairs (section 5), and both channels started a one-month test with pass marks for
+views, subscribers and the share of viewers who stay to watch.
 
 **Tool Man's format changed on 29 December** because its videos were not performing: the topics were niche and full of
 jargon, the "long" videos ran 80-125 s, and thumbnails were crowded. From 2 January: 8.5-11 minute videos on Tuesdays
@@ -109,8 +111,11 @@ the time, the zone and the whole prompt. Then check that the files the prompt na
 
 **Legacy Storia** (`supervisor.py`, not in this repository):
 
-- a queue of heroes and tales and one Short slot a day (18:00) shared by all series: the series that has waited longest
-  goes next, an anniversary goes on its own day, and the day after a long episode belongs to that episode's Short;
+- a queue of stories and two Short slots a day (18:00 and 22:00). A small `slots.json` names which series owns each
+  slot (a three-day rotation of pairs, plus dated days), and a test file checks the rotation. A hero's anniversary takes
+  18:00 on its day. Another series may take a slot only so that it does not stay empty: within 36 h when the owning
+  series is not ready or has no story left, otherwise within 8 h; horror goes only at night;
+- long-video teasers go at 12:00 the day after, as an extra;
 - builds at most 3 days ahead, with 1 builder at a time (2 until 27 December, on the larger VM);
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
 - nudges after 90 minutes without a file change, closes after 180, 20 h time box, 3 attempts (60, 100 and 8 h until 27
@@ -216,7 +221,9 @@ upload loop cannot pick up half a video.
 
 **Cadence.** From 30 December one episode goes out every third day at 19:00 IST (the first plan, on 25 December, was every
 second day; never weekly), the next one is kept built a day ahead, and each is uploaded the evening before. Its Short
-takes the next day's 18:00 slot. The subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
+went in the next day's 18:00 slot; since 31 December it is an extra teaser at 12:00, and from 11 January long videos
+rotate between other scripture stories, researched topics and the Ramayana, each standing alone with no episode number
+in its title. The subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
 into the picture, on their own band below the painting so that they never cover a face. An end screen (subscribe and the
 series playlist) is added in Studio.
 
@@ -614,6 +621,10 @@ next fetch brought 180 KB.
   were the same, the timestamp was not, and the Instagram step, which treats an input newer than the video as a rebuild
   in progress, would have skipped that Short's reel 12 h after its slot. Only its status file said so. Keep times when
   restoring (`cp -p`), or record a hash of each input at build time and compare content instead.
+- **A new rule does not reach pieces already built.** A Short still waiting to upload was re-cut to drop its spoken
+  "follow" line, and still spoke its closing question, which the outro rule, recorded half an hour later, also puts on
+  screen only. Its captions file showed it. When a rule is added, check what is built but not yet uploaded against what
+  is actually narrated, not against the builder's summary.
 - **Look at the picture, enlarged.** A finished long-video thumbnail, three days old and not yet uploaded, had a glow
   painted over one hand and loose fingers above a bowl. Nothing had flagged it; a 2x crop of hands and faces shows such
   faults at once.

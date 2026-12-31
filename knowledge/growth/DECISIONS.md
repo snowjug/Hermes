@@ -38,12 +38,13 @@ L1. Story Shorts hold better than heroes (0:10 / 0:03: 0.71 against 0.53) and Be
     Keep the series rotation and lengths.
 L2. The factory's rules stay: Experiment 1 and 1b (no biography before 0:12), big face on frame 0. Story Shorts too: line
     2 is the next thing that happens; say "lok katha" after 0:12 (screen from frame 0). Hint: 1 Birbal lost 19 pts on it.
+L3. Titles and teaser headlines lead with Hinglish or Hindi, not English (test A5): the 4 English-led uploads got 2-25
+    views, the other 21 got 40-2,075 (median about 1,030). Series and style differ too, so it is not proven yet.
 
 ## Legacy experiment LS1: hero hooks
 Line 1 is a "how" or "why" question the viewer cannot answer yet, never a claim or a quote that tells the deed.
 Line 2 is what happens next in that moment (no name, unit, date, place or "X ne kaha" before 0:12).
 Why (hint, 7 heroes): claim and quote hooks kept 0.41 to 0.62; the best hero (0.68) asked why a martyr still gets tea.
-(The other question hook, 0.52, went into biography on line 2.)
 Metric: 0:10 / 0:03. Win: 2 of the next 3 built this way reach 0.65 (24-Omble and 09-Sanjay count). Judge: 14 Jan 2027.
 
 ## Ramayan (epics)
