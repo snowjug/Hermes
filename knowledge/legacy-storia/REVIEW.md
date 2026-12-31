@@ -53,6 +53,8 @@ The growth engine collects them; only read (never run its collectors).
   "story", music = "original"; style numbers from work/<id>/check.json "style" as usual.
 - Loop-chain test (study, 23 Dec): compare 0:10 / 0:03 of Shorts whose uploaded build has "loopcheck: PASS" in
   runs/<id>/STATUS.md with the earlier ones; HYPOTHESIS until 3 of each.
+- Retention shapes (PLAYBOOK section 7): `python3 ~/audit/retention_shapes.py` (read only); note each new Legacy Short's
+  shape and its fix in the review (a plunge at the end: cut the outro, CTA in the description).
 - Write reviews/YYYY-MM-DD.md (under 30 lines) and update factory/LEARNINGS.md: "HYPOTHESIS (n=k): ..." until 3 or more
   Shorts agree, then "SUPPORTED (n=k): ...". Mark a disproved line, do not remove it. Builders read this file.
 

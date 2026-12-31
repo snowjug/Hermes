@@ -229,7 +229,7 @@ THUMBS = {
     4: thumb("link", "highlight", [460, 480, 1430, 1026]),
     5: thumb("math", "cups:answer", [100, 0, 860, 428]),
     6: thumb("split", "side", [0, 0, 1920, 1080]),
-    7: thumb("search", "search:open", [0, 0, 760, 428]),
+    7: thumb("search", "search:open", [0, 0, 332, 187]),
     8: thumb("saver", "saver:balanced", [600, 540, 1320, 945]),
     9: thumb("lens", "copy:target", [860, 520, 1540, 902]),
 }
@@ -895,22 +895,20 @@ def item9():
     a, b = L("j11"), L("j12")
     screen(a, "lens", still("lens", "menu:after"), cam(box(PHOTO_HOURS, 1.8), box([588, 86, 1330, 1076], 1.0)), item=n, cursor=False,
            highlights=[hl(LENS_MENU, 0.2, 1.0)], tags=[tag("Web pictures + your photos", 1600, 940, frac(W("j11", "photos") - 0.3, a, b), 1.0, "dark", 44)])
-    a, b = L("j12"), L("r3")
+    a, b = L("j12"), recap_at()
     screen(a, "lens", still("lens", "lens:consent"), cam([960, 300, 900], box(CONSENT_SENT, 1.7, 620)), item=n, cursor=False,
            highlights=[hl(CONSENT_SENT, frac(W("j12", "screenshot"), a, b), 1.0)], tags=[tag("Check numbers too", 960, 900, frac(W("j12", "numbers") - 0.3, a, b), 1.0, "red")])
 
 
 # ------------------------------------------------------------------ recap and end
-def question_at():
-    """the end question starts after the nine-tile glance"""
-    return W("r3", "Which") + 0.9
+def recap_at():
+    """a silent end card right after the last line (the video ends on the catch; the question is in the description)"""
+    return TIMES[POS["j12"]][1] + 0.3
 
 
 def recap():
-    a = L("r3")
-    add(a, kind="card", card="grid", heading="All 9 at a glance", heading_size=72, transition="fade",
+    add(recap_at(), kind="card", card="grid", heading="All 9 at a glance", heading_size=72, transition="fade",
         tiles=[dict(t, at=0.05 * k) for k, t in enumerate(tiles())])
-    quote(question_at(), "Which one was new to you?", accent=0, sub="Tell us in the comments", sub_at=0.5, transition="fade")
 
 
 # ------------------------------------------------------------------ a change at least every 2 s
@@ -999,7 +997,9 @@ def hold(shot, least=0.95):
 
 def captions():
     words = [(w, s, e) for _, _, ws in TIMES for w, s, e in ws]
-    return {"kind": "words", "chunks": compose.chunk_words(words)}
+    chunks = compose.chunk_words(words)
+    chunks[-1]["t1"] = min(chunks[-1]["t1"], recap_at())  # the end card has no words under the subscribe graphic
+    return {"kind": "words", "chunks": chunks}
 
 
 def main():
@@ -1021,9 +1021,9 @@ def main():
         for t in [s.get("thumb"), s.get("left"), s.get("right")] + [x.get("thumb") for x in s.get("tiles", [])]:
             if t:
                 used.add(t["source"])
-    mid, end = L("e11"), question_at()
+    mid, end = L("e11"), recap_at()
     overlays = [captions(), {"kind": "subscribe", "t0": mid + 0.15, "t1": mid + 3.4, "xy": [960, 905], "scale": 0.55},
-                {"kind": "subscribe", "t0": end + 0.4, "t1": DURATION - 0.45, "xy": [960, 830], "scale": 0.95}] + OVERLAYS
+                {"kind": "subscribe", "t0": end + 0.4, "t1": DURATION - 0.45, "xy": [960, 1018], "scale": 0.55}] + OVERLAYS
     spec = {"fps": 30, "duration": round(DURATION, 3), "items": 9, "sources": {k: v for k, v in SOURCES.items() if k in used},
             "shots": SHOTS, "overlays": overlays, "estimate": ESTIMATE}
     compose.check_shots(SHOTS, spec["duration"], tol=0.001)

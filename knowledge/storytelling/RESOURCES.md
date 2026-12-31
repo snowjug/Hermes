@@ -5,7 +5,7 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
-| 31 Dec 2026 | [Dhawal Decodes Content: read your retention graph](https://www.instagram.com/reel/DhmqGRGMgQV/) | Six curve shapes, each with its fix | [LESSONS-REEL4.md](LESSONS-REEL4.md), retention checks |
+| 31 Dec 2026 | [Dhawal Decodes Content: read your retention graph](https://www.instagram.com/reel/DhmqGRGMgQV/) | Six curve shapes, each with its fix | [LESSONS-REEL4.md](LESSONS-REEL4.md), [PLAYBOOK.md](PLAYBOOK.md) section 7 |
 | 31 Dec 2026 | [@AlmostRelevant7 view counts](https://www.youtube.com/@AlmostRelevant7) | No title form beat the others among same-week uploads | Kept as is: no new rule |
 | 31 Dec 2026 | [Ghadi Baba Studios](https://www.youtube.com/@GhadiBabaStudios) | A hero "how, with a broken hand?" title ran well above most of its recent videos | Supports [PLAYBOOK.md](PLAYBOOK.md) LG2 |
 | 31 Dec 2026 | [Productive Tech: free-app lists](https://www.youtube.com/channel/UCOkdlXutTNbE68ASFdUcKog) | Big-count lists ran 3-11x its median; thumbnails show many real app icons | Noted; thumbnail rules unchanged |

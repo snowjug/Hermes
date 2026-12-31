@@ -40,6 +40,8 @@ def description():
         "",
         *chapters(),
         "",
+        "Which one was new to you? Tell me in the comments.",
+        "",
         "Shortcuts (Mac in brackets):",
         "Reopen a closed tab: Ctrl+Shift+T (Cmd+Shift+T)",
         "Reading mode: Alt+Shift+R (Cmd+Option+R)",

@@ -165,3 +165,8 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Recordings flag the screen AFTER a click: draw the click ripple on the screen before it, or it looks like a click on the new page.
 - Automatic punch-ins crop video subjects, full-width pages and end cards: mark those shots steady and give them a camera move instead.
 - A second critic on the FINAL render found 8 framing defects the first pass and the shot stills missed (rings on the timer, cut words, a tag on a tag): budget one more render for it.
+- Shorts voice pace (keybr, 31 Dec): the total words/s can pass while single lines rush (5.7 w/s on the hook question, ~7 syl/s on the payoff); check every line, and a 0.85 rubberband stretch of the unmastered take (episode tools/stretch_voice.py) fixes it without another voice-lock wait.
+- Shorts payoff (keybr): cutting on line timing left the result on screen under 1 s; start the reveal beat inside the music drop, show the result after it and hold at least 1.2 s.
+- Shorts frame 0 (keybr): a real practice text with red typo marks plus the keyboard with F/J ringed and the promise tagged beats a lone close-up; never recolour a real UI (ring it instead) or a fact critic fails it.
+- Word-by-word captions: ghost the unspoken words (alpha ~80) so each chunk stays centred instead of starting left and jumping.
+- The shared voice lock can queue 5+ h behind other projects: queue voice_chain the moment the script passes and build picture, cues and publish files with placeholder timings meanwhile.

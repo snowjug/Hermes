@@ -38,3 +38,13 @@
 - Free-app list winners show many real app icons on the thumbnail; our thumbnail rules are the owner's, so no change.
 - Compare: our retention data still runs to 27 Dec, so nothing new to judge.
 - mytho not told: its Shorts 2-3 and Ep 3 are voice rebuilds of finished scripts, and Short 2 is due today.
+
+## Thu 31 Dec 2026, 14:00 IST: owner order, reel 4
+- Added LESSONS-REEL4's curve-shape test as PLAYBOOK section 7; SL6 now prefers the CTA in the caption over a spoken
+  outro (the growth decision that keeps a closing question still stands).
+- Baseline from retention_shapes.py (data to 28 Dec): Tool Man Shorts 23: 22 mid drops, 3 end plunges, 1 slide. Legacy
+  Shorts 18: 10 end plunges, 7 slides, 1 mid drop. Tool Man long 17: 7 mid drops, 5 end plunges, 5 slides, 1 ok. No
+  winners yet.
+- The daily pass now runs the script (added to BRIEF.md). Told hermes:agent and legacy:agent in one line each.
+- Both adopted it: Legacy says only the hero closing question ("Jai Hind", morals, teasers go on screen); Tool Man only
+  "the full list is on the channel". Both will run the shape test.

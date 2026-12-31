@@ -1,5 +1,10 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Thu 31 Dec 2026, 14:00 IST: owner order, reel 4
+- **SL6 sharpened:** no spoken outro if possible, CTA in the caption; a line that must stay (Legacy's closing question,
+  "full list on the channel") is 2.5 s or less.
+- **New section 7, retention-shape test** after publishing: the curve's shape names the fix.
+
 ## Thu 31 Dec 2026
 - **TS5 updated** to the lead's new Short sound (30 Dec night): soft pops on numbers and contrasts, 10–13 a minute
   (gate 13, 8 in 30 s, 0.9 s apart); one 0.3–0.7 s silence just before the result, any other at most 0.4 s.
