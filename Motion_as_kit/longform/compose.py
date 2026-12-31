@@ -35,7 +35,7 @@ YELLOW = (255, 209, 70)
 GREEN = (20, 184, 120)
 RED = (255, 0, 51)
 ACCENTS = {0: (255, 140, 0), 1: (255, 140, 0), 2: (0, 160, 130), 3: (124, 77, 255), 4: (18, 128, 214),
-           5: (232, 62, 104), 6: (70, 150, 10), 7: (226, 86, 0)}
+           5: (232, 62, 104), 6: (70, 150, 10), 7: (226, 86, 0), 8: (0, 130, 160), 9: (170, 40, 140)}
 
 
 # ------------------------------------------------------------------ pure helpers (unit tested)
@@ -115,6 +115,19 @@ def spread(indices, u0=0.0, u1=1.0):
     """frame keys that show the events in order between u0 and u1 (each gets an equal slot)"""
     n = len(indices)
     return [[u0 + (u1 - u0) * k / n, i] for k, i in enumerate(indices)]
+
+
+def grid_positions(n):
+    """top-left corners and size of n tiles on the 1920x1080 frame: two centred rows, the first the longer one"""
+    if n <= 7:
+        return [(90 + 450 * c, 230) for c in range(4)] + [(315 + 450 * c, 610) for c in range(3)], (390, 340)
+    top = (n + 1) // 2
+    w, gap = min(390, (1840 - 20 * (top - 1)) // top), 20
+    rows = []
+    for y, count in ((230, top), (610, n - top)):
+        x0 = (1920 - (count * w + (count - 1) * gap)) // 2
+        rows += [(x0 + (w + gap) * c, y) for c in range(count)]
+    return rows, (w, 340)
 
 
 def check_shots(shots, duration, tol=0.02):
@@ -411,6 +424,43 @@ def tag_sprite(label, style, size=38):
     return im
 
 
+@lru_cache(maxsize=256)
+def key_sprite(label, size, down=False):
+    """one keyboard key with its label; pressed keys sit 6 px lower on a thinner side and turn yellow"""
+    w = max(int(size * 1.7), int(text_width(label, size, 800)) + int(size * 0.9))
+    h = int(size * 1.7)
+    depth = 5 if down else 11
+    im = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0))
+    sh = shadow_sprite(w, h, 18, 8)
+    im.paste((10, 20, 40, 255), (20 - 16, 20 - 16 + 14), sh.point(lambda v: int(v * 0.35)))
+    top = 20 + (11 - depth)
+    im.paste((150, 160, 180, 255), (20, top + depth), rr_mask(w, h, 18))
+    im.paste((YELLOW if down else WHITE) + (255,), (20, top), rr_mask(w, h, 18))
+    put(im, text_sprite(label, size, NAVY, 800), 20 + w / 2, top + h / 2)
+    return im
+
+
+def draw_keys(img, labels, pos, k, left, size=64, press=None):
+    """keycaps popping in one after another, joined by "+", centred on pos; after `press` s they are held down"""
+    if k < 0 or left < 0:
+        return
+    down = press is not None and k >= press
+    sprites = [key_sprite(label, size, down) for label in labels]
+    plus = int(size * 0.8)
+    total = sum(s.width - 24 for s in sprites) + plus * (len(sprites) - 1)
+    x = pos[0] - total / 2
+    for n, spr in enumerate(sprites):
+        age = k - 0.09 * n
+        if age >= 0:
+            put(img, spr, x + (spr.width - 24) / 2, pos[1], alpha=min(smooth(age / 0.1), smooth(left / 0.15)),
+                scale=0.6 + 0.4 * ease_out_back(age / 0.26))
+        x += spr.width - 24
+        if n + 1 < len(sprites):
+            if k - 0.09 * (n + 1) >= 0:
+                text(img, "+", x + plus / 2, pos[1], size, WHITE, 900, alpha=smooth(left / 0.15), stroke=4)
+            x += plus
+
+
 def draw_tag(img, label, pos, style, k, left, size=38, strike=None):
     """a popping label; k = seconds since shown, left = seconds until hidden, strike = seconds since its price was struck"""
     if k < 0 or left < 0:
@@ -573,7 +623,7 @@ class Composer:
         else:
             img = self.render_screen(shot, local, u, accent)
         if shot.get("item"):
-            header(img, shot["item"], shot.get("title", ""), shot.get("site"), accent)
+            header(img, shot["item"], shot.get("title", ""), shot.get("site"), accent, self.spec.get("items", 7))
         if shot.get("caption"):
             prev = self.shots[i - 1].get("caption") if i else None
             k = 1.0 if i == 0 or prev == shot["caption"] else local  # frame 0 already holds the claim
@@ -583,6 +633,10 @@ class Composer:
             if a <= u <= b:
                 strike = local - tag["strike_at"] * dur if "strike_at" in tag else None
                 draw_tag(img, tag["text"], tag["pos"], tag.get("style", "yellow"), local - a * dur, b * dur - local, tag.get("size", 38), strike)
+        for keys in shot.get("keys", []):
+            a, b = keys.get("in", 0.0), keys.get("out", 1.0)
+            if a <= u <= b:
+                draw_keys(img, keys["labels"], keys["pos"], local - a * dur, b * dur - local, keys.get("size", 64), keys.get("press"))
         return img
 
     def source_view(self, shot, u, size, source):
@@ -913,13 +967,16 @@ def chapter_card(comp, shot, local, u, accent):
     k = smooth(local / 0.4)
     paste_rr(img, (130, 250), (230, 230), accent, 115, shadow=16)
     text(img, str(shot["number"]), 245, 362, 150, WHITE, 900, scale=0.7 + 0.3 * ease_out_back(local / 0.4))
-    text(img, shot["heading"], 130 + (1 - k) * -60, 570, 84 if len(shot["heading"]) < 16 else 70, NAVY, 900, anchor="lm", alpha=k)
+    size = 84 if len(shot["heading"]) < 16 else 70
+    lines = wrap(shot["heading"], lambda s: text_width(s, size), 700)
+    for n, line in enumerate(lines):
+        text(img, line, 130 + (1 - k) * -60, 570 + 88 * n, size, NAVY, 900, anchor="lm", alpha=k)
     if shot.get("instead"):
         k2 = smooth((local - 0.35) / 0.35)
         size = 46
         while size > 34 and text_width(shot["instead"], size, 700) > 690:  # stay left of the picture
             size -= 2
-        text(img, shot["instead"], 134 + (1 - k2) * -40, 660, size, mix(NAVY, accent, 0.25), 700, anchor="lm", alpha=k2)
+        text(img, shot["instead"], 134 + (1 - k2) * -40, 660 + 88 * (len(lines) - 1), size, mix(NAVY, accent, 0.25), 700, anchor="lm", alpha=k2)
     if shot.get("thumb"):
         k3 = smooth((local - 0.15) / 0.5)
         t = thumb_of(comp, shot["thumb"], (960, 540))
@@ -949,6 +1006,20 @@ def price_card(comp, shot, local, u, accent):
     if shot.get("source"):
         text(img, shot["source"], 960, 800, 28, mix(NAVY, WHITE, 0.35), 500)
     return slow_zoom(img, u, 0.035)
+
+
+@card("pair")
+def pair_card(comp, shot, local, u, accent):
+    """two crops side by side with a label under each: shot["left"/"right"] = {"source", "frame", "crop"}, shot["labels"]"""
+    img = background(accent).copy()
+    if shot.get("heading"):
+        text(img, shot["heading"], 960, 150, 70, NAVY, 900, alpha=smooth(local / 0.3))
+    for k, (ref, x) in enumerate(((shot["left"], 130), (shot["right"], 1030))):
+        a = smooth((local - 0.3 * k) / 0.35)
+        if a > 0:
+            framed(img, thumb_of(comp, ref, (760, 560)), (x + (1 - a) * (100 if k else -100), 250), alpha=a)
+            draw_tag(img, shot["labels"][k], (x + 380, 868), "green" if k else "dark", local - 0.3 * k, 99, 46)
+    return slow_zoom(img, u, 0.03)
 
 
 @card("bars")
@@ -1008,30 +1079,33 @@ def grid_card(comp, shot, local, u, accent):
     if shot.get("heading"):
         text(img, shot["heading"], 960, 110, shot.get("heading_size", 76), NAVY, 900, alpha=smooth(local / 0.3))
     tiles = shot["tiles"]
-    positions = [(90 + 450 * c, 230) for c in range(4)] + [(315 + 450 * c, 610) for c in range(3)]
+    positions, (w, h) = grid_positions(len(tiles))
+    pw, ph, mid = w - 32, 202, w // 2
     for n, (tile, (x, y)) in enumerate(zip(tiles, positions), 1):
         col = ACCENTS[n]
         k = smooth((local - tile.get("at", 0.0)) / 0.3)
-        paste_rr(img, (x, y), (390, 340), WHITE, 28, shadow=14)
+        paste_rr(img, (x, y), (w, h), WHITE, 28, shadow=14)
         if k <= 0:
-            text(img, str(n), x + 195, y + 170, 120, mix(col, WHITE, 0.6), 900)
+            text(img, str(n), x + mid, y + 170, 120, mix(col, WHITE, 0.6), 900)
             continue
-        paste_rr(img, (x, y), (390, 340), WHITE, 28, alpha=k)
+        paste_rr(img, (x, y), (w, h), WHITE, 28, alpha=k)
         if tile.get("thumb"):
-            t = thumb_of(comp, tile["thumb"], (358, 202))
-            img.paste(t, (x + 16, y + 16), rr_mask(358, 202, 18))
+            t = thumb_of(comp, tile["thumb"], (pw, ph))
+            img.paste(t, (x + 16, y + 16), rr_mask(pw, ph, 18))
         else:
-            paste_rr(img, (x + 16, y + 16), (358, 202), mix(col, WHITE, 0.78), 18, alpha=k)
-            text(img, tile.get("icon", str(n)), x + 195, y + 117, 88, col, 900, alpha=k)
+            paste_rr(img, (x + 16, y + 16), (pw, ph), mix(col, WHITE, 0.78), 18, alpha=k)
+            text(img, tile.get("icon", str(n)), x + mid, y + 117, 88, col, 900, alpha=k)
         paste_rr(img, (x + 14, y + 14), (62, 62), col, 31)
         text(img, str(n), x + 45, y + 44, 36, WHITE, 900)
-        size = 40 if text_width(tile["title"], 40, 800) < 360 else 32
-        text(img, tile["title"], x + 195, y + 262, size, NAVY, 800, alpha=k, scale=0.85 + 0.15 * ease_out_back((local - tile.get("at", 0.0)) / 0.35))
+        size = 40
+        while size > 24 and text_width(tile["title"], size, 800) > w - 30:
+            size -= 2
+        text(img, tile["title"], x + mid, y + 262, size, NAVY, 800, alpha=k, scale=0.85 + 0.15 * ease_out_back((local - tile.get("at", 0.0)) / 0.35))
         if tile.get("sub"):
-            text(img, tile["sub"], x + 195, y + 310, 28, mix(NAVY, WHITE, 0.3), 700, alpha=k)
+            text(img, tile["sub"], x + mid, y + 310, 28, mix(NAVY, WHITE, 0.3), 700, alpha=k)
         ring = tile.get("ring")  # [from, to] s: drawn round the tile while it is named
         if ring and ring[0] <= local < ring[1]:
-            img.paste(col, (x - 10, y - 10), ring_mask(410, 360, 36, 10))
+            img.paste(col, (x - 10, y - 10), ring_mask(w + 20, h + 20, 36, 10))
     return slow_zoom(img, u, 0.025)
 
 
@@ -1043,7 +1117,7 @@ def badges_card(comp, shot, local, u, accent):
         t = thumb_of(comp, shot["thumb"], (1920, 1080))
         img = Image.blend(img, t, 0.16)
     text(img, shot.get("heading", ""), 960, 250, 82, NAVY, 900, alpha=smooth(local / 0.3))
-    y = 450
+    y = shot.get("y0", 450)
     for b in shot["badges"]:
         k = local - b.get("at", 0.0)
         if k >= 0:
@@ -1056,7 +1130,7 @@ def badges_card(comp, shot, local, u, accent):
             if k > 0.12:
                 d.line([(cx0 - 22, y), (cx0 - 6, y + 18), (cx0 + 24, y - 18)], fill=WHITE, width=11, joint="curve")
             text(img, b["text"], x + 130, y, 60, NAVY, 800, anchor="lm", alpha=smooth(k / 0.2))
-        y += 170
+        y += shot.get("step", 170)
     return slow_zoom(img, u, 0.035)
 
 

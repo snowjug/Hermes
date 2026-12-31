@@ -89,6 +89,23 @@ class Layout(unittest.TestCase):
         self.assertEqual(img.getpixel((103, 48)), (255, 80, 20))
         self.assertLess(img.getpixel((103, 58))[0], 40)  # the smudge in the middle stays visible
 
+    def test_nine_tiles_fit_the_frame_without_overlap_and_seven_stay_put(self):
+        seven, size7 = c.grid_positions(7)
+        self.assertEqual((seven[0], seven[4], size7), ((90, 230), (315, 610), (390, 340)))
+        nine, (w, h) = c.grid_positions(9)
+        self.assertEqual(len(nine), 9)
+        for i, (x, y) in enumerate(nine):
+            self.assertTrue(0 <= x and x + w <= 1920 and y + h <= 1080)
+            self.assertFalse(any(abs(x - x2) < w and abs(y - y2) < h for x2, y2 in nine[i + 1:]))
+
+    def test_keys_are_drawn_and_turn_yellow_when_pressed(self):
+        up, down = c.Image.new("RGB", (900, 200)), c.Image.new("RGB", (900, 200))
+        c.draw_keys(up, ["Ctrl", "Shift", "T"], (450, 100), 1.0, 5.0, press=2.0)
+        c.draw_keys(down, ["Ctrl", "Shift", "T"], (450, 100), 2.5, 5.0, press=2.0)
+        yellow = lambda im: sum(1 for p in im.getdata() if p == c.YELLOW)
+        self.assertEqual(yellow(up), 0)
+        self.assertGreater(yellow(down), 2000)
+
     def test_wrap_breaks_on_width(self):
         self.assertEqual(c.wrap("one two three four", len, 8), ["one two", "three", "four"])
 
