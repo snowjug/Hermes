@@ -468,7 +468,7 @@
 ## Review 28 Dec: seventeen public Shorts at 13-134 h
 - Reach did not stay down after the restriction: 27 Dec 12:00 and 18:00 got 1,394 (22 h) and 1,480 (16 h); the three of
   26 Dec stayed at 233-449 at about 2 days.
-- HYPOTHESIS (n=2: betaal-05, birbal-01): a Short can stall in the feed despite a good opening: betaal-05 26 views, 81%
+- SUPPORTED 31 Dec (n=4, see Review 31 Dec); was HYPOTHESIS (n=2: betaal-05, birbal-01): a Short can stall in the feed despite a good opening: betaal-05 26 views, 81%
   stayed on about 21 feed showings; birbal-01 170 views, 71% stayed. No limit shown. Do not change a build over it.
 - Experiment 1 result: MIXED (0:12 / 0:04: followers 06 0.33, 07 0.52; breakers 05 0.51, 12 0.45 at 22 h). Keep the rule;
   judge the next two, 24 (Omble) and 09 (Sanjay), at 24-48 h against the breakers.
@@ -532,7 +532,7 @@
 - Experiment 1 still mixed (0:12 / 0:04: followers 06 .34, 07 .55; breakers 05 .52, 12 .46).
 - Omble demand judged (46 h): 1,094 views, 1% from search; above the 01-05 median (924) but under the 1,800 bar: no case
   for ordering the queue by search demand.
-- HYPOTHESIS (n=2): reach is settled by 48 h: 01 went 922 -> 924 and 02 491 -> 495 by day 7.
+- SUPPORTED 31 Dec (n=5, see Review 31 Dec); was HYPOTHESIS (n=2): reach is settled by 48 h: 01 went 922 -> 924 and 02 491 -> 495 by day 7.
 - Pace, effects and music still cannot be told apart from series (within stories the faster half is a little higher):
   no style change.
 - Ramayan long-form: Ep 1 v3 at 63 h had 5 views, 10 impressions (all search), CTR 10%, 54 s average view (9%): under
@@ -547,3 +547,18 @@
 - Within the allowed error Whisper passed "लाजकुमार" for राजकुमार: also run voice-lab/round3/confuse.py on vo.wav.
 - A per-line Whisper pass on the finished mix found effects covering words: put cues in pauses, not on speech.
 - "लोक कथा" came out split by a pause (write लोककथा); a fresh video critic caught a king-as-prince misread on line 2.
+
+## Review 31 Dec: nineteen public Shorts (official API only; Analytics through 28 Dec)
+- HYPOTHESIS (n=1, first full day, 616 engaged): 24 Omble kept 0.60 (0:10 / 0:03) and 0.58 (0:12 / 0:04), 59% engaged;
+  the steepest fall (105 -> 68% at 4-8 s) is on "Chowpatty par wireless goonja... / Raat saadhe baarah...". Builders:
+  lines 2-3 say what happens; the place and the clock time go on screen only (LS1, 1b).
+- Where the tests stand: LS1 (0.65) now needs 09 and the next LS1 hero both. 1b cannot reach SUPPORTED (0.66) with 24
+  and 09; it is dropped if 09 is also under 0.62. Hero frame 0: 24's 59% sits between the bars (56 / 64), so these two
+  cannot settle it: keep the rule. Experiment 1 still mixed (followers 06 .34, 07 .54, 24 .58; breakers 05 .52, 12 .46).
+- SUPPORTED (n=4): a good opening does not ensure reach: birbal-01 (0.81; 163 views at 40 h), betaal-04 (0.74; 234),
+  tenali-02 (0.70, 63% viewed; 426), betaal-05 (0.67; 37), while stories with like openings got 1,400-1,900 at about
+  2 days. Judge a build by its curve; do not rewrite hooks or style over a low view count.
+- SUPPORTED (n=5): reach is mostly settled by 48 h: 01-04 and betaal-01 added 2-16% between 37-59 h and day 7.
+- Pace, effects and music still follow series (9 of 10 slow builds are stories): no style change.
+- Ramayan long-form: Ep 1 v3 at 87 h had 6 views, 16 impressions (15 in search), CTR 19%, 46 s average view: under
+  100, no conclusion. Ep 2 not in Analytics yet.

@@ -80,9 +80,10 @@ def short_description():
         "",
         "Full breakdown: {{VIDEO_URL}}",
         "",
-        "The catch: Google gets a screenshot of that page, so keep private papers off it, and check the numbers. It needs "
+        "The catch: Google gets a screenshot of that page, so keep private documents off it, and check the numbers. It needs "
         "Google as your search engine and Chrome on a computer.",
-        "https://support.google.com/chrome/answer/15086890",
+        "Source: https://support.google.com/chrome/answer/15086890",
+        "Website: https://www.google.com/chrome/",
         "Photo: \"Business hours sign of Kitokito 2023-06-04\", CC0, Wikimedia Commons. Notepad: rapidtables.com.",
         "",
         f"AI voice ({engine()}), AI music. A real screen recording. Not affiliated with Google.",

@@ -12,6 +12,54 @@
   "cta": {
    "kind": "channel",
    "text": "full list on the channel"
-  }
+  },
+  "measured": {
+   "checked_utc": "2026-12-31T04:56:40Z",
+   "file": "out/final.mp4",
+   "size_bytes": 13942947,
+   "duration_s": 25.93,
+   "cuts": 17,
+   "cut_times": [
+    1.35,
+    3.2,
+    5.4,
+    7.05,
+    8.55,
+    11.3,
+    12.4,
+    13.5,
+    14.85,
+    15.5,
+    15.8,
+    17.35,
+    19.0,
+    21.1,
+    23.15,
+    24.4,
+    25.45
+   ],
+   "max_gap_s": 2.6,
+   "longest_gap": [
+    8.65,
+    11.25
+   ],
+   "hook_motion": 1.0,
+   "max_silence_s": 0.61,
+   "silences": [
+    [
+     14.94,
+     0.61
+    ]
+   ],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  },
+  "result_at": 15.68
  }
 }

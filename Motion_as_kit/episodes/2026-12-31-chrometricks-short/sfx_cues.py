@@ -1,5 +1,5 @@
-# The cut Short (soft profile, owner reel 3): soft pops on the number and the contrasts, a ding when the pasted text
-# appears.  Nothing inside the music drop before the result.  Times from data/lyrics.json.
+# The cut Short (soft profile, owner reel 3): soft pops on the number and the contrasts, at most 13 hits a minute in all, so
+# five in this one.  Nothing inside the music drop before the result.  Times from data/lyrics.json.
 # flake8: noqa
 import json
 from pathlib import Path
@@ -21,6 +21,7 @@ def W(n, word):
 
 pop = lambda t: S.hit(t, "ui_pop", g("ui_pop", 2.0))
 pop(W(1, "text"))           # the pasted list
-pop(W(2, "seven"))          # seven days
-S.hit(W(6, "Paste") + 0.02, "success_ding", g("success_ding", 1.0))
+pop(W(2, "written"))        # the hours are written by hand
+pop(W(5, "Copy"))           # Copy text
+pop(W(6, "seven"))          # the result: all seven days
 pop(W(7, "handwriting"))    # written by hand -> typed

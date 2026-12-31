@@ -113,6 +113,26 @@ def steps(cap, t0, t1, *pairs):
     return keys
 
 
+def from_popup(keys, cap="lens"):
+    """start on copy:target's picture (box:popup also shows the page's own drag icon), the pointer still at the box end"""
+    keys[0] = [keys[0][0], ix(cap, "copy:target"), CAPS[cap].events[ix(cap, "box:popup")]["cursor"]]
+    return keys
+
+
+def drag_keys(keys, cap="lens"):
+    """Lens draws its drag box and icon one mouse step late in each captured move frame: put the pointer where the picture
+    shows it and hold it there until the next frame"""
+    ev = CAPS[cap].events
+    out = []
+    for k in keys:
+        if ev[k[1]]["tag"] == "box:move":
+            k = [k[0], k[1], ev[k[1] - 1]["cursor"]]
+        if out and ev[out[-1][1]]["tag"].startswith("box:"):
+            out.append([k[0] - 0.001] + out[-1][1:])
+        out.append(k)
+    return out
+
+
 # ------------------------------------------------------------------ shots
 SHOTS, OVERLAYS = [], []
 ITEMS = {1: ("Reopen a closed tab", "Ctrl + Shift + T"), 2: ("Read without the clutter", "Right-click the page"),
@@ -211,7 +231,7 @@ THUMBS = {
     6: thumb("split", "side", [0, 0, 1920, 1080]),
     7: thumb("search", "search:open", [0, 0, 760, 428]),
     8: thumb("saver", "saver:balanced", [600, 540, 1320, 945]),
-    9: thumb("lens", "box:popup", [860, 520, 1540, 902]),
+    9: thumb("lens", "copy:target", [860, 520, 1540, 902]),
 }
 SUBS = {1: "Ctrl/Cmd+Shift+T", 2: "Right-click page", 3: "Site settings", 4: "Right-click text", 5: "Address bar", 6: "Right-click tab",
         7: "Ctrl/Cmd+Shift+A", 8: "Settings", 9: "Right-click photo"}
@@ -291,7 +311,7 @@ def hook():
     # frame 0 is the thumbnail's picture (the selected hours and Copy text) with the claim on the dark side
     a, b = L("h1"), L("h2")
     result = W("h1", "Chrome")
-    screen(a, "lens", steps("lens", a, result, (a, "box:popup"), (a + 0.9, "copy:target")), cam([1440, 752, 900], [1420, 752, 860]),
+    screen(a, "lens", from_popup(steps("lens", a, result, (a, "box:popup"), (a + 0.9, "copy:target"))), cam([1440, 752, 900], [1420, 752, 860]),
            layout="full", tags=[tag("Don't type it.", 1440, 430, 0.0, 1.0, "yellow", 96), tag("Copy it.", 1440, 600, 0.0, 1.0, "green", 96)],
            steady=True)
     screen(result, "lens", still("lens", "note:pasted"), cam(box(NOTE_LIST, 1.55, 760), box(NOTE_LIST, 1.35, 700)), cursor=False,
@@ -843,12 +863,13 @@ def item9():
            highlights=[hl(LENS_MENU, frac(W("j4", "Search", 1), a, b), frac(W("j4", "Lens") + 0.5, a, b))])
     a, b = L("j5"), L("j6")
     drag_at = W("j5", "Drag")
-    screen(a, "lens", steps("lens", a, b, (a, "lens:go:target"), (a + 0.5, "lens:overlay"), (drag_at, "box:start"), (drag_at + 0.3, "box:move", 0),
-                            (drag_at + 0.55, "box:move", 1), (drag_at + 0.8, "box:move", 2), (drag_at + 1.05, "box:move", 3), (drag_at + 1.3, "box:end")),
-           cam((0.0, [960, 360, 1100]), (frac(a + 0.7, a, b), FULL), (frac(drag_at, a, b), box(HOURS_BOX, 2.2, 1000)), (1.0, box(HOURS_BOX, 1.9, 900))), item=n)
+    screen(a, "lens", drag_keys(steps("lens", a, b, (a, "lens:go:target"), (a + 0.5, "lens:overlay"), (drag_at, "box:start"), (drag_at + 0.3, "box:move", 0),
+                                      (drag_at + 0.55, "box:move", 1), (drag_at + 0.8, "box:move", 2), (drag_at + 1.05, "box:move", 3), (drag_at + 1.3, "box:end"))),
+           cam((0.0, [960, 360, 1100]), (frac(a + 0.7, a, b), FULL), (frac(drag_at, a, b), box(HOURS_BOX, 2.2, 1000)), (1.0, box(HOURS_BOX, 1.9, 900))), item=n,
+           tags=[tag("First time? Click OK", 960, 900, 0.0, frac(a + 0.9, a, b), "dark", 52)])
     a, b = L("j6"), L("j7")
     copy = W("j6", "Copy")
-    screen(a, "lens", steps("lens", a, b, (a, "box:popup"), (copy, "copy:target"), (copy + 0.6, "copy:after")),
+    screen(a, "lens", from_popup(steps("lens", a, b, (a, "box:popup"), (copy, "copy:target"), (copy + 0.6, "copy:after"))),
            cam(box([1000, 600, 1420, 920], 1.5), box([1000, 600, 1420, 920], 1.3)), item=n,
            highlights=[hl(COPY_TEXT, frac(a + 0.1, a, b), frac(copy + 0.55, a, b))],
            tags=[tag("Text copied", 1560, 300, frac(copy + 0.8, a, b), 1.0, "green", 64)])
@@ -869,7 +890,7 @@ def item9():
            tags=[tag("Not one letter typed", 1400, 700, frac(W("j9b", "letter") - 0.4, a, b), 1.0, "green", 64)])
     a = L("j9c")
     rows(a, [{"text": "A menu", "badge": "Try it", "colour": "accent", "at": max(0.05, W("j9c", "menu") - a - 0.2)},
-             {"text": "A receipt", "badge": "Try it", "colour": "accent", "at": max(0.2, W("j9c", "receipt") - a - 0.2)},
+             {"text": "A poster", "badge": "Try it", "colour": "accent", "at": max(0.2, W("j9c", "poster") - a - 0.2)},
              {"text": "A meeting whiteboard", "badge": "Try it", "colour": "accent", "at": max(0.4, W("j9c", "whiteboard") - a - 0.2)}], n)
     a, b = L("j11"), L("j12")
     screen(a, "lens", still("lens", "menu:after"), cam(box(PHOTO_HOURS, 1.8), box([588, 86, 1330, 1076], 1.0)), item=n, cursor=False,

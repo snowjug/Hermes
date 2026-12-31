@@ -40,7 +40,7 @@ def shown(src, tag):
     for sh in SPEC["shots"]:
         if sh.get("source") != src or sh.get("kind") != "screen":
             continue
-        for u, i in sh.get("frames", []):
+        for u, i, *_ in sh.get("frames", []):
             if tags(src)[i] == tag:
                 return sh["t0"] + u * (sh["t1"] - sh["t0"])
     raise SystemExit(f"{src}: {tag!r} is never on screen")

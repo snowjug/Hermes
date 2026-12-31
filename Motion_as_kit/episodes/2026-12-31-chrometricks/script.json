@@ -161,7 +161,7 @@
   {"id": "j8", "text": "Monday to Friday, half past eleven to four. Weekends, twelve to four.", "say": ["Monday to Friday, half past eleven to four.", "Weekends, twelve to four."], "delivery": {"exaggeration": 0.75, "cfg": 0.35}},
   {"id": "j9", "text": "It even read the handwriting.", "say": ["It even read the handwriting."], "delivery": {"exaggeration": 0.85, "cfg": 0.3}},
   {"id": "j9b", "text": "Send that to your friend, and you haven't typed a single letter of it.", "say": ["Send that to your friend, and you haven't typed a single letter of it."], "delivery": {"exaggeration": 0.7, "cfg": 0.4}},
-  {"id": "j9c", "text": "Try it next on a menu, a receipt, or the whiteboard after a meeting.", "say": ["Try it next on a menu, a receipt, or the whiteboard after a meeting."], "delivery": {"exaggeration": 0.65, "cfg": 0.4}},
+  {"id": "j9c", "text": "Try it next on a menu, a poster, or the whiteboard after a meeting.", "say": ["Try it next on a menu, a poster, or the whiteboard after a meeting."], "delivery": {"exaggeration": 0.65, "cfg": 0.4}},
   {"id": "j11", "text": "It works on pictures on websites too, and on your own photos opened in Chrome.", "say": ["It works on pictures on websites too, and on your own photos opened in Chrome."]},
   {"id": "j12", "text": "The catch: Google gets a screenshot of that page, so keep private things off it, and check any numbers.", "say": ["The catch.", "Google gets a screenshot of that page, so keep private things off it, and check any numbers."], "delivery": {"exaggeration": 0.55, "cfg": 0.45}, "pause_after": 0.5},
 

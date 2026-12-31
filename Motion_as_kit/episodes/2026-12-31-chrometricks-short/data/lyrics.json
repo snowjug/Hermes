@@ -19,11 +19,11 @@
     {
      "w": "just",
      "start": 0.96,
-     "end": 1.18
+     "end": 1.17
     },
     {
      "w": "turned",
-     "start": 1.18,
+     "start": 1.17,
      "end": 1.4
     },
     {
@@ -54,328 +54,470 @@
    ]
   },
   {
-   "text": "No typing all seven days by hand.",
-   "start": 3.45,
-   "end": 5.4,
+   "text": "But the hours are written by hand.",
+   "start": 3.28,
+   "end": 4.72,
    "words": [
     {
-     "w": "No",
-     "start": 3.45,
-     "end": 3.66
-    },
-    {
-     "w": "typing",
-     "start": 3.66,
-     "end": 4.1
-    },
-    {
-     "w": "all",
-     "start": 4.1,
-     "end": 4.28
-    },
-    {
-     "w": "seven",
-     "start": 4.28,
-     "end": 4.56
-    },
-    {
-     "w": "days",
-     "start": 4.56,
-     "end": 4.84
-    },
-    {
-     "w": "by",
-     "start": 4.84,
-     "end": 5.06
-    },
-    {
-     "w": "hand.",
-     "start": 5.06,
-     "end": 5.4
-    }
-   ]
-  },
-  {
-   "text": "In Chrome on your computer, open the photo,",
-   "start": 5.87,
-   "end": 7.89,
-   "words": [
-    {
-     "w": "In",
-     "start": 5.87,
-     "end": 6.04
-    },
-    {
-     "w": "Chrome",
-     "start": 6.04,
-     "end": 6.32
-    },
-    {
-     "w": "on",
-     "start": 6.32,
-     "end": 6.4
-    },
-    {
-     "w": "your",
-     "start": 6.4,
-     "end": 6.54
-    },
-    {
-     "w": "computer,",
-     "start": 6.54,
-     "end": 7.0
-    },
-    {
-     "w": "open",
-     "start": 7.17,
-     "end": 7.42
+     "w": "But",
+     "start": 3.28,
+     "end": 3.4
     },
     {
      "w": "the",
-     "start": 7.42,
-     "end": 7.52
+     "start": 3.4,
+     "end": 3.52
     },
     {
-     "w": "photo,",
-     "start": 7.52,
-     "end": 7.89
+     "w": "hours",
+     "start": 3.52,
+     "end": 3.84
+    },
+    {
+     "w": "are",
+     "start": 3.84,
+     "end": 3.92
+    },
+    {
+     "w": "written",
+     "start": 3.92,
+     "end": 4.16
+    },
+    {
+     "w": "by",
+     "start": 4.16,
+     "end": 4.34
+    },
+    {
+     "w": "hand.",
+     "start": 4.34,
+     "end": 4.72
     }
    ]
   },
   {
-   "text": "right-click it, and choose Search this image.",
-   "start": 8.36,
-   "end": 10.51,
+   "text": "Open the photo in Chrome on your computer.",
+   "start": 5.04,
+   "end": 6.79,
    "words": [
     {
-     "w": "right-click",
-     "start": 8.36,
-     "end": 8.8
+     "w": "Open",
+     "start": 5.04,
+     "end": 5.3
     },
     {
-     "w": "it,",
-     "start": 8.8,
-     "end": 8.97
+     "w": "the",
+     "start": 5.3,
+     "end": 5.4
+    },
+    {
+     "w": "photo",
+     "start": 5.4,
+     "end": 5.7
+    },
+    {
+     "w": "in",
+     "start": 5.7,
+     "end": 5.82
+    },
+    {
+     "w": "Chrome",
+     "start": 5.82,
+     "end": 6.14
+    },
+    {
+     "w": "on",
+     "start": 6.14,
+     "end": 6.22
+    },
+    {
+     "w": "your",
+     "start": 6.22,
+     "end": 6.33
+    },
+    {
+     "w": "computer.",
+     "start": 6.33,
+     "end": 6.79
+    }
+   ]
+  },
+  {
+   "text": "With Google as your search engine, right-click it and choose Search this image with Google Lens.",
+   "start": 7.13,
+   "end": 11.81,
+   "words": [
+    {
+     "w": "With",
+     "start": 7.13,
+     "end": 7.3
+    },
+    {
+     "w": "Google",
+     "start": 7.3,
+     "end": 7.7
+    },
+    {
+     "w": "as",
+     "start": 7.7,
+     "end": 7.8
+    },
+    {
+     "w": "your",
+     "start": 7.8,
+     "end": 7.92
+    },
+    {
+     "w": "search",
+     "start": 7.92,
+     "end": 8.22
+    },
+    {
+     "w": "engine,",
+     "start": 8.22,
+     "end": 8.58
+    },
+    {
+     "w": "right-click",
+     "start": 8.68,
+     "end": 9.08
+    },
+    {
+     "w": "it",
+     "start": 9.08,
+     "end": 9.2
     },
     {
      "w": "and",
-     "start": 8.97,
-     "end": 9.12
+     "start": 9.35,
+     "end": 9.52
     },
     {
      "w": "choose",
-     "start": 9.12,
-     "end": 9.48
+     "start": 9.52,
+     "end": 9.87
     },
     {
      "w": "Search",
-     "start": 9.62,
-     "end": 9.94
+     "start": 10.14,
+     "end": 10.46
     },
     {
      "w": "this",
-     "start": 9.94,
-     "end": 10.14
+     "start": 10.46,
+     "end": 10.7
     },
     {
-     "w": "image.",
-     "start": 10.14,
-     "end": 10.51
+     "w": "image",
+     "start": 10.7,
+     "end": 10.94
+    },
+    {
+     "w": "with",
+     "start": 10.94,
+     "end": 11.1
+    },
+    {
+     "w": "Google",
+     "start": 11.1,
+     "end": 11.38
+    },
+    {
+     "w": "Lens.",
+     "start": 11.38,
+     "end": 11.81
     }
    ]
   },
   {
    "text": "Drag a box around the hours, then click Copy text.",
-   "start": 10.98,
-   "end": 13.72,
+   "start": 12.12,
+   "end": 14.86,
    "words": [
     {
      "w": "Drag",
-     "start": 10.98,
-     "end": 11.24
+     "start": 12.12,
+     "end": 12.38
     },
     {
      "w": "a",
-     "start": 11.24,
-     "end": 11.32
-    },
-    {
-     "w": "box",
-     "start": 11.32,
-     "end": 11.57
-    },
-    {
-     "w": "around",
-     "start": 11.57,
-     "end": 11.84
-    },
-    {
-     "w": "the",
-     "start": 11.84,
-     "end": 11.96
-    },
-    {
-     "w": "hours,",
-     "start": 11.96,
+     "start": 12.38,
      "end": 12.44
     },
     {
-     "w": "then",
+     "w": "box",
      "start": 12.44,
-     "end": 12.66
+     "end": 12.71
+    },
+    {
+     "w": "around",
+     "start": 12.71,
+     "end": 12.98
+    },
+    {
+     "w": "the",
+     "start": 12.98,
+     "end": 13.1
+    },
+    {
+     "w": "hours,",
+     "start": 13.1,
+     "end": 13.58
+    },
+    {
+     "w": "then",
+     "start": 13.58,
+     "end": 13.8
     },
     {
      "w": "click",
-     "start": 12.66,
-     "end": 12.93
+     "start": 13.8,
+     "end": 14.07
     },
     {
      "w": "Copy",
-     "start": 13.12,
-     "end": 13.44
+     "start": 14.26,
+     "end": 14.58
     },
     {
      "w": "text.",
-     "start": 13.44,
-     "end": 13.72
+     "start": 14.58,
+     "end": 14.86
     }
    ]
   },
   {
-   "text": "Paste. Done.",
-   "start": 14.62,
-   "end": 15.86,
+   "text": "Paste it, all seven days.",
+   "start": 15.76,
+   "end": 17.17,
    "words": [
     {
-     "w": "Paste.",
-     "start": 14.62,
-     "end": 15.12
+     "w": "Paste",
+     "start": 15.76,
+     "end": 16.02
     },
     {
-     "w": "Done.",
-     "start": 15.48,
-     "end": 15.86
+     "w": "it,",
+     "start": 16.02,
+     "end": 16.1
+    },
+    {
+     "w": "all",
+     "start": 16.39,
+     "end": 16.62
+    },
+    {
+     "w": "seven",
+     "start": 16.62,
+     "end": 16.86
+    },
+    {
+     "w": "days.",
+     "start": 16.86,
+     "end": 17.17
     }
    ]
   },
   {
    "text": "It even read the handwriting.",
-   "start": 16.34,
-   "end": 17.48,
+   "start": 17.51,
+   "end": 18.65,
    "words": [
     {
      "w": "It",
-     "start": 16.34,
-     "end": 16.62
+     "start": 17.51,
+     "end": 17.8
     },
     {
      "w": "even",
-     "start": 16.62,
-     "end": 16.8
+     "start": 17.8,
+     "end": 17.96
     },
     {
      "w": "read",
-     "start": 16.8,
-     "end": 16.9
+     "start": 17.96,
+     "end": 18.08
     },
     {
      "w": "the",
-     "start": 16.9,
-     "end": 17.0
+     "start": 18.08,
+     "end": 18.18
     },
     {
      "w": "handwriting.",
-     "start": 17.0,
-     "end": 17.48
+     "start": 18.18,
+     "end": 18.65
     }
    ]
   },
   {
-   "text": "The catch: Google sees that page, so skip private papers.",
-   "start": 18.19,
-   "end": 21.48,
+   "text": "Try it on a menu, or a poster.",
+   "start": 19.17,
+   "end": 20.58,
+   "words": [
+    {
+     "w": "Try",
+     "start": 19.17,
+     "end": 19.36
+    },
+    {
+     "w": "it",
+     "start": 19.36,
+     "end": 19.44
+    },
+    {
+     "w": "on",
+     "start": 19.44,
+     "end": 19.54
+    },
+    {
+     "w": "a",
+     "start": 19.54,
+     "end": 19.6
+    },
+    {
+     "w": "menu,",
+     "start": 19.6,
+     "end": 19.99
+    },
+    {
+     "w": "or",
+     "start": 19.99,
+     "end": 20.12
+    },
+    {
+     "w": "a",
+     "start": 20.12,
+     "end": 20.18
+    },
+    {
+     "w": "poster.",
+     "start": 20.18,
+     "end": 20.58
+    }
+   ]
+  },
+  {
+   "text": "The catch: Google gets a screenshot of the page, so skip private documents, and check the numbers.",
+   "start": 21.08,
+   "end": 25.92,
    "words": [
     {
      "w": "The",
-     "start": 18.19,
-     "end": 18.34
+     "start": 21.08,
+     "end": 21.18
     },
     {
      "w": "catch:",
-     "start": 18.34,
-     "end": 18.75
+     "start": 21.18,
+     "end": 21.61
     },
     {
      "w": "Google",
-     "start": 19.1,
-     "end": 19.4
+     "start": 21.86,
+     "end": 22.26
     },
     {
-     "w": "sees",
-     "start": 19.4,
-     "end": 19.62
+     "w": "gets",
+     "start": 22.26,
+     "end": 22.44
     },
     {
-     "w": "that",
-     "start": 19.62,
-     "end": 19.8
+     "w": "a",
+     "start": 22.44,
+     "end": 22.5
+    },
+    {
+     "w": "screenshot",
+     "start": 22.5,
+     "end": 22.92
+    },
+    {
+     "w": "of",
+     "start": 22.92,
+     "end": 23.0
+    },
+    {
+     "w": "the",
+     "start": 23.0,
+     "end": 23.1
     },
     {
      "w": "page,",
-     "start": 19.8,
-     "end": 20.23
+     "start": 23.1,
+     "end": 23.49
     },
     {
      "w": "so",
-     "start": 20.23,
-     "end": 20.52
+     "start": 23.49,
+     "end": 23.7
     },
     {
      "w": "skip",
-     "start": 20.52,
-     "end": 20.75
+     "start": 23.7,
+     "end": 23.94
     },
     {
      "w": "private",
-     "start": 20.75,
-     "end": 21.02
+     "start": 23.94,
+     "end": 24.24
     },
     {
-     "w": "papers.",
-     "start": 21.02,
-     "end": 21.48
+     "w": "documents,",
+     "start": 24.24,
+     "end": 24.85
+    },
+    {
+     "w": "and",
+     "start": 25.0,
+     "end": 25.12
+    },
+    {
+     "w": "check",
+     "start": 25.12,
+     "end": 25.34
+    },
+    {
+     "w": "the",
+     "start": 25.34,
+     "end": 25.46
+    },
+    {
+     "w": "numbers.",
+     "start": 25.46,
+     "end": 25.92
     }
    ]
   },
   {
    "text": "Full list on the channel.",
-   "start": 21.98,
-   "end": 22.94,
+   "start": 26.24,
+   "end": 27.12,
    "words": [
     {
      "w": "Full",
-     "start": 21.98,
-     "end": 22.18
+     "start": 26.24,
+     "end": 26.42
     },
     {
      "w": "list",
-     "start": 22.18,
-     "end": 22.37
+     "start": 26.42,
+     "end": 26.64
     },
     {
      "w": "on",
-     "start": 22.37,
-     "end": 22.5
+     "start": 26.64,
+     "end": 26.74
     },
     {
      "w": "the",
-     "start": 22.5,
-     "end": 22.6
+     "start": 26.74,
+     "end": 26.82
     },
     {
      "w": "channel.",
-     "start": 22.6,
-     "end": 22.94
+     "start": 26.82,
+     "end": 27.12
     }
    ]
   }

@@ -22,8 +22,9 @@ YELLOW = (255, 210, 40)
 
 SIGN = [772, 498, 1212, 968]          # lens "photo" frame: both boards' hours, CSS px
 LIST = [44, 182, 184, 521]            # lens "note:pasted" frame: the pasted 14 lines
-ROWS = [[786, y, 1192, y + 42] for y in (606, 652, 698, 744, 790, 836, 882)]  # Monday ... Sunday
+TIME_BOX = [984, 598, 1204, 930]      # the handwritten hours, padded so the box misses the digits
 MENU = [990, 672, 1256, 706]
+OK_BOX = [1088, 386, 1166, 430]       # the first-time "OK" of Lens
 HOURS_BOX = [1040, 594, 1372, 842]
 COPY_ROW = [1046, 850, 1196, 892]
 SENT = [752, 326, 1166, 372]
@@ -62,12 +63,13 @@ def W(n, word, nth=0):
     return found[nth] - 0.08
 
 
-KEYS = {"text", "seven", "chrome", "open", "rightclick", "search", "box", "copy", "paste", "done", "handwriting", "menu",
-        "receipt", "google", "private", "list"}
+KEYS = {"text", "hand", "seven", "chrome", "open", "rightclick", "search", "box", "copy", "paste", "handwriting", "menu",
+        "poster", "google", "screenshot", "private", "check", "numbers", "list"}
 
 
 def captions():
-    """one or two words a chunk with a keyword pill; each chunk stays until the next one starts"""
+    """one or two words a chunk with a keyword pill; each chunk stays until the next one starts, but leaves a long pause
+    (the silence before the result) clean"""
     chunks = []
     for _, _, words in TIMES:
         group = []
@@ -82,6 +84,8 @@ def captions():
     for k, g in enumerate(chunks):
         t0 = g[0][1] - 0.05 if k else 0.0
         t1 = chunks[k + 1][0][1] - 0.05 if k + 1 < len(chunks) else DURATION
+        if t1 - g[-1][2] > 0.7:
+            t1 = g[-1][2] + 0.2
         key = next((w for w, _, _ in g if c.fold_word(w) in KEYS), "")
         out.append({"text": " ".join(w.rstrip(",.:") for w, _, _ in g), "t0": round(max(0.0, t0), 3), "t1": round(t1, 3), "key": key})
     return out
@@ -129,19 +133,31 @@ def proof():
 
 
 def handwriting():
-    """two of the handwritten times next to the text Chrome read from them"""
+    """two of the handwritten times (Friday, Saturday) next to the text Chrome read from them"""
     img = Image.new("RGB", (2000, 1720), c.NAVY)
-    rows = [([996, 604, 1192, 648], [52, 206, 140, 230]), ([996, 834, 1192, 878], [52, 446, 140, 470])]
-    c.text(img, "BY HAND", 500, 230, 104, c.WHITE, 900, 875)
-    c.text(img, "TYPED", 1500, 230, 104, YELLOW, 900, 875)
+    rows = [([996, 788, 1192, 832], [52, 398, 140, 422]), ([996, 834, 1192, 878], [52, 446, 140, 470])]
+    c.text(img, "BY HAND", 540, 430, 104, c.WHITE, 900, 875)
+    c.text(img, "PASTED", 1470, 430, 104, YELLOW, 900, 875)
     for k, (hand, typed) in enumerate(rows):
-        y = 420 + 540 * k
-        a = shot_crop("lens", "photo", hand).resize((860, 193), Image.LANCZOS)
-        b = shot_crop("lens", "note:pasted", typed).resize((800, 218), Image.LANCZOS)
-        card(img, a, (60, y + 12), radius=24)
-        card(img, b, (1140, y), radius=24)
-        arrow(img, 935, 1120, y + 109, width=44)
+        y = 620 + 460 * k
+        a = shot_crop("lens", "photo", hand).resize((780, 175), Image.LANCZOS)
+        b = shot_crop("lens", "note:pasted", typed).resize((720, 196), Image.LANCZOS)
+        card(img, a, (150, y + 11), radius=24)
+        card(img, b, (1130, y), radius=24)
+        arrow(img, 945, 1110, y + 98, width=44)
     out = DERIVED / "short-handwriting.jpg"
+    img.save(out, quality=94)
+    return str(out)
+
+
+def window():
+    """the photo open in Chrome: the real tab and address bar above the real photo"""
+    img = Image.new("RGB", (2000, 1720), c.NAVY)
+    bar = shot_crop("lens", "photo", [0, 0, 620, 86]).resize((1840, 255), Image.LANCZOS)
+    photo = shot_crop("lens", "photo", [590, 86, 1330, 1080]).resize((774, 1040), Image.LANCZOS)
+    card(img, bar, (80, 90), radius=24)
+    card(img, photo, (613, 390), radius=24)
+    out = DERIVED / "short-window.jpg"
     img.save(out, quality=94)
     return str(out)
 
@@ -164,7 +180,7 @@ def end_card():
 
 def shots():
     DERIVED.mkdir(parents=True, exist_ok=True)
-    for name, make in (("proof", proof), ("hand", handwriting), ("end_card", end_card)):
+    for name, make in (("proof", proof), ("hand", handwriting), ("window", window), ("end_card", end_card)):
         sb.SOURCES[name] = make()
         sb.CAPS[name] = c.Still(sb.SOURCES[name])
     S, flashes = [], []
@@ -181,46 +197,55 @@ def shots():
         return {"text": text, "pos": [x, y], "in": a, "out": z, "style": style, "size": size}
 
     add(0.0, "proof", camera=cam([1000, 860, 2000], [1000, 860, 1900]))
-    add(W(1, "text") - 0.1, "proof", camera=cam([1540, 628, 900], [1560, 645, 860]), cut=True, steady=True)
+    add(W(1, "text") - 0.1, "proof", camera=cam([1290, 800, 1380], [1300, 805, 1340]), cut=True, steady=True)  # handwriting -> text
     a, b = L(2), END(2)
-    seven = W(2, "seven")
     add(a, "lens", frames=[[0.0, sb.ix("lens", "photo")]], camera=cam([989, 708, 545], [989, 712, 530]), steady=True,
-        highlights=[sb.hl(row, sb.frac(a + 0.12 * k, a, b), 1.0) for k, row in enumerate(ROWS)],
-        tags=[tag("7 days", 480, 478, sb.frac(seven, a, b), 1.0, "red", 58)])
+        highlights=[sb.hl(TIME_BOX, sb.frac(a + 0.15, a, b), 1.0)],
+        tags=[tag("Written by hand", 480, 478, sb.frac(W(2, "written"), a, b), 1.0, "red", 58)])
     a, b = L(3), END(3)
     add(a, "lens", frames=[[0.0, sb.ix("lens", "photo")]], camera=cam([960, 620, 900], [968, 640, 720]))
-    add(W(3, "Chrome"), "lens", frames=[[0.0, sb.ix("lens", "photo")]], camera=cam([628, 540, 1256], [640, 500, 1150]), steady=True,
-        tags=[tag("Chrome, on your computer", 482, 1210, 0.05, 1.0, "dark", 50)])
-    a, b = L(4), END(4)
-    add(a, "lens", frames=sb.steps("lens", a, b, (a, "menu:target"), (W(4, "right-click") + 0.25, "menu:after"), (W(4, "choose"), "lens:pick:target")),
+    add(W(3, "Chrome"), "window", camera=cam([1000, 860, 2000], [1000, 800, 1860]), cut=True, steady=True,
+        tags=[tag("Ctrl+O opens a photo (Mac: Cmd+O)", 482, 1250, 0.05, 1.0, "yellow", 46)])
+    a, consent = L(4), W(4, "Lens") + 0.15
+    add(a, "lens", frames=sb.steps("lens", a, consent, (a, "menu:target"), (W(4, "right-click") + 0.25, "menu:after"), (W(4, "choose"), "lens:pick:target")),
         camera=cam([1040, 660, 640], [1108, 650, 470], [1108, 660, 430]), cursor=True,
-        highlights=[sb.hl(MENU, sb.frac(W(4, "Search"), a, b), 1.0)])
-    a, click = L(5), W(5, "click")
-    drag = W(5, "Drag")
-    add(a, "lens", frames=sb.steps("lens", a, click, (a, "lens:overlay"), (drag, "box:start"), (drag + 0.25, "box:move", 0), (drag + 0.45, "box:move", 1),
-                                    (drag + 0.65, "box:move", 2), (drag + 0.85, "box:move", 3), (drag + 1.05, "box:end")),
+        highlights=[sb.hl(MENU, sb.frac(W(4, "Search", 1), a, consent), 1.0)])
+    overlay, click = consent + 0.85, W(5, "click")
+    add(consent, "lens", frames=[[0.0, sb.ix("lens", "lens:consent")], [0.45, sb.ix("lens", "lens:go:target")]],
+        camera=cam([960, 265, 640], [960, 265, 600]), cursor=True, highlights=[sb.hl(OK_BOX, 0.45, 1.0)],
+        tags=[tag("First time? Click OK", 482, 1200, 0.0, 1.0, "dark", 56)])
+    drag = max(W(5, "Drag"), overlay + 0.05)
+    if drag + 1.1 > click - 0.15:
+        raise SystemExit(f"the drag ({drag:.2f}-{drag + 1.05:.2f}) runs into the Copy text popup at {click - 0.15:.2f}")
+    add(overlay, "lens", frames=sb.drag_keys(sb.steps("lens", overlay, click, (overlay, "lens:overlay"), (drag, "box:start"), (drag + 0.25, "box:move", 0),
+                                                      (drag + 0.45, "box:move", 1), (drag + 0.65, "box:move", 2), (drag + 0.85, "box:move", 3),
+                                                      (drag + 1.05, "box:end"))),
         camera=cam([1150, 700, 720], [1206, 718, 450], [1206, 718, 430]), cursor=True)
     drop = TIMES[4][1] + 0.05  # the voice stops here: the music drops until "Paste"
-    add(click - 0.15, "lens", frames=sb.steps("lens", click - 0.15, drop, (click - 0.15, "box:popup"), (click + 0.1, "copy:target"), (drop - 0.12, "copy:after")),
-        camera=cam([1180, 790, 560], [1160, 820, 470]), cursor=True, highlights=[sb.hl(COPY_ROW, 0.0, sb.frac(drop - 0.12, click - 0.15, drop))])
+    add(click - 0.15, "lens", frames=sb.from_popup(sb.steps("lens", click - 0.15, drop, (click - 0.15, "box:popup"), (click + 0.1, "copy:target"), (drop - 0.02, "copy:after"))),
+        camera=cam([1160, 830, 500], [1125, 870, 360]), cursor=True, highlights=[sb.hl(COPY_ROW, 0.0, sb.frac(drop - 0.02, click - 0.15, drop))])
     paste = W(6, "Paste")
     add(drop, "lens", frames=sb.steps("lens", drop, paste, (drop, "note:empty"), (paste - 0.25, "note:click:target")),
-        camera=cam([330, 330, 620], [280, 310, 520]), cursor=True, steady=True, tags=[tag("Ctrl + V", 700, 800, 0.0, 1.0, "dark", 60)])
+        camera=cam([330, 330, 620], [280, 310, 520]), cursor=True, steady=True, tags=[tag("Ctrl+V (Mac: Cmd+V)", 700, 800, 0.0, 1.0, "dark", 52)])
     add(paste, "lens", frames=[[0.0, sb.ix("lens", "note:pasted")]], camera=cam([175, 351, 480], [150, 355, 440]), cut=True,
-        tags=[tag("Done", 760, 620, sb.frac(W(6, "Done"), paste, END(6)), 1.0, "green", 90)])
+        tags=[tag("All 7 days", 760, 620, sb.frac(W(6, "seven"), paste, END(6)), 1.0, "green", 80)])
     flashes.append(round(paste, 3))
     a, b = L(7), END(7)
     add(a, "hand", camera=cam([1000, 860, 2000], [1000, 860, 1900]), steady=True)
     a, b = L(8), END(8)
     add(a, "proof", camera=cam([1000, 860, 1960], [1000, 860, 2000]), steady=True,
-        tags=[tag("A menu?", 300, 1150, sb.frac(W(8, "menu"), a, b), 1.0, "yellow", 60),
-              tag("A receipt?", 660, 1150, sb.frac(W(8, "receipt"), a, b), 1.0, "green", 60)])
+        tags=[tag("A menu?", 300, 1240, sb.frac(W(8, "menu"), a, b), 1.0, "yellow", 60),
+              tag("A poster?", 660, 1240, sb.frac(W(8, "poster"), a, b), 1.0, "green", 60)])
     a, b = L(9), END(9)
-    google, private = W(9, "Google"), W(9, "private")
-    add(a, "lens", frames=[[0.0, sb.ix("lens", "lens:consent")]], camera=cam([960, 265, 640], [960, 320, 470]),
-        highlights=[sb.hl(SENT, sb.frac(google, a, b), 1.0)],
-        tags=[tag("Sent to Google", 482, 1200, sb.frac(google, a, b), sb.frac(private, a, b), "red", 60),
-              tag("Skip private papers", 482, 1200, sb.frac(private, a, b), 1.0, "yellow", 60)])
+    shot2, check = W(9, "screenshot"), W(9, "check")
+    private = W(9, "private")
+    add(a, "lens", frames=[[0.0, sb.ix("lens", "lens:consent")]], camera=cam([960, 300, 820], [960, 290, 760]))
+    add(shot2, "lens", frames=[[0.0, sb.ix("lens", "lens:consent")]], camera=cam([960, 320, 520], [960, 320, 490]), cut=True, steady=True,
+        highlights=[sb.hl(SENT, 0.0, 1.0)],
+        tags=[tag("Sent to Google", 482, 1200, 0.0, sb.frac(private, shot2, check), "red", 60),
+              tag("Skip private documents", 482, 1200, sb.frac(private, shot2, check), 1.0, "yellow", 60)])
+    add(check, "hand", camera=cam([1000, 860, 2000], [1000, 860, 1900]), cut=True, steady=True,
+        tags=[tag("Check the numbers", 482, 1200, 0.0, 1.0, "green", 60)])
     a = L(10)
     add(a, "end_card", camera=cam([1000, 860, 2000], [1000, 860, 1960]), highlights=[sb.hl([490, 1480, 1510, 1620], 0.3, 1.0)])
     add(max(TIMES[9][1] + 0.15, DURATION - 0.55), "proof", camera=cam([1000, 860, 2000]), cut=True)  # the loop back to frame 0

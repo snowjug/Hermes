@@ -97,13 +97,18 @@ def to_out(pt, view, size):
     return ((pt[0] - x0) * size[0] / (x1 - x0), (pt[1] - y0) * size[1] / (y1 - y0))
 
 
+def key_cursor(key, events):
+    """a frame key's cursor: its own third item [u, frame, [x, y]] when given (a real pointer position on a cleaner frame), else the frame's"""
+    return key[2] if len(key) > 2 else events[key[1]].get("cursor")
+
+
 def cursor_at(keys, events, u):
     """the cursor position (CSS) between the frame keys: moves towards the next frame's cursor; None when hidden"""
     i = key_at(keys, u)
-    here = events[keys[i][1]].get("cursor")
+    here = key_cursor(keys[i], events)
     if i + 1 >= len(keys):
         return here
-    there = events[keys[i + 1][1]].get("cursor")
+    there = key_cursor(keys[i + 1], events)
     if here is None or there is None:
         return here
     u0, u1 = keys[i][0], keys[i + 1][0]
@@ -359,9 +364,10 @@ def ripples(frames, events, u, local, dur, length=0.45):
     j = key_at(frames, u) + 1
     if j >= len(frames):
         return []
-    ku, idx = frames[j]
+    ku, idx = frames[j][:2]
     ev, k = events[idx], (local - ku * dur) / length + 1
-    return [(k, ev["cursor"])] if ev.get("click") and ev.get("cursor") and 0 <= k < 1 else []
+    at = key_cursor(frames[j], events)
+    return [(k, at)] if ev.get("click") and at and 0 <= k < 1 else []
 
 
 def draw_ripple(img, xy, k, colour):

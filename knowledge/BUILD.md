@@ -587,6 +587,10 @@ the old commit as a parent without changing any file. Read the publisher's resul
   and `earlyoom` stopped its voice worker 6 times in 45 minutes (cached takes and a retry loop saved the slot). Write
   the lock into every runbook, on the command lines builders copy. Wrap the outermost command only: a script that runs
   `flock` on the same file again inside it waits for itself.
+- **Finding who holds a lock can mislead.** A script that locks its own file handle (`flock -w … 9`) leaves
+  `/proc/locks` and `lslocks` naming the short `flock` command that took the lock and has since exited, so searching
+  `lslocks` by file path can show only the job that is waiting. On 31 December that looked like two voice jobs running at
+  once. Look for processes whose `/proc/<pid>/fdinfo/*` has a `lock:` line with the file's inode and no `->`.
 - **Not only voice models run out of memory.** On 30 December the music bed of a 9-minute video (about 14 MB of memory
   per second, so about 7.7 GB) was killed twice while another agent's voice model was loaded. The first kill went
   unnoticed for a minute because the command was piped into `tail`, which hid the exit code. The builder now renders
@@ -594,7 +598,9 @@ the old commit as a parent without changing any file. Read the publisher's resul
   pieces, and check the exit code of the step itself (`set -o pipefail`).
 - **The feed can stop offering a good Short.** One folk tale got 26 views with 81 % stayed to watch, shown about 21
   times in the feed, where its neighbours got 1,300-1,700. Studio showed no restriction or warning, and the cause is
-  unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case.
+  unknown. Another tale had stalled at 170 views with 71 % stayed. Do not change a build over one such case. On 30-31
+  December a long video showed 0 views 16 hours after going public while its Short had 165: public and processed, with no
+  rejection, age rating or region block in the Data API (read `statistics` and `contentDetails` to rule those out).
 - **A restored file can block a later step.** A builder tried a new voice take, then copied the old one back. The bytes
   were the same, the timestamp was not, and the Instagram step, which treats an input newer than the video as a rebuild
   in progress, would have skipped that Short's reel 12 h after its slot. Only its status file said so. Keep times when

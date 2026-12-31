@@ -57,6 +57,12 @@ class Frames(unittest.TestCase):
     def test_spread_gives_equal_slots(self):
         self.assertEqual(c.spread([3, 4], 0.2, 0.6), [[0.2, 3], [0.4, 4]])
 
+    def test_a_frame_key_can_move_the_pointer_over_a_cleaner_picture(self):
+        events = [{"cursor": [0, 0]}, {"cursor": [100, 0], "click": True}]
+        keys = [[0.0, 0, [40, 0]], [0.5, 1]]  # the same pointer path, the first position given by the key
+        self.assertEqual(c.cursor_at(keys, events, 0.25), [70.0, 0.0])
+        self.assertEqual([at for _, at in c.ripples(keys, events, 0.45, 1.8, 4.0)], [[100, 0]])
+
     def test_cursor_moves_towards_the_next_frame_and_hides(self):
         events = [{"cursor": [0, 0]}, {"cursor": [100, 0]}, {"cursor": None}]
         keys = [[0.0, 0], [0.5, 1], [0.8, 2]]
