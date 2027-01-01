@@ -1,4 +1,6 @@
 # Questions the growth agent researched on its own (newest first)
+Public on GitHub: no audience age, gender or country figures and no quoted chat messages. Write what follows from them;
+keep the numbers in data/.
 
 ## 1 Jan: 18:30 or 16:00 for Tool Man's extra Short, and when should dated pieces air? (growth engine)
 **18:30 against 16:00:**
