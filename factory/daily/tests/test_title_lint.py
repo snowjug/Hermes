@@ -118,6 +118,12 @@ class TitleLintTests(unittest.TestCase):
         self.assertIn("outside 70-110 s", " ".join(self.lint(ep)[1]["fails"]))
         (ep / "episode.json").write_text('{"fmt": "long"}')
         self.assertIn("outside 510-660 s", " ".join(self.lint(ep)[1]["fails"]))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=1080x1920:r=30:d=1", "-f", "lavfi", "-i", "sine=d=1",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(ep / "out/final.mp4")], check=True, timeout=120)
+        (ep / "episode.json").write_text('{"fmt": "short"}')
+        self.assertIn("outside 25-40 s", " ".join(self.lint(ep)[1]["fails"]))
+        (ep / "episode.json").write_text('{"fmt": "short", "dilemma": true}')
+        self.assertIn("outside 60-100 s", " ".join(self.lint(ep)[1]["fails"]))
 
     def test_pov_and_a_long_title_fail_whatever_the_name(self):
         r, s = self.lint(self.episode("POV: Gizmo changes everything"), "--name", "Gizmo")

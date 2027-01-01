@@ -1,5 +1,14 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Fri 1 Jan 2027, 17:00 IST: asked by the owner
+- **Section 8 now DL1–DL5**, from two viral dilemma Shorts (46M and 22M views, `LESSONS-VIRAL.md`): people, threat,
+  question and dialogue all in frame one; big headline gone by 3 s; clues, trust flips twice, twist or cliffhanger end;
+  one setting, new shot every 2–3 s, one caption colour per speaker. Sound numbers follow.
+
+## Fri 1 Jan 2027, 16:30 IST: asked by the owner
+- **New section 8, "What would you do?" format** (DL1–DL3; test judged 14 Jan): a night dilemma in the first second,
+  two choices, what happens, then lesson or twist; original animation, 60–100 s, no spoken sign-off.
+
 ## Fri 1 Jan 2027
 - **SL1** (owner, month test): result or twist in the first second; no "POV:" openings.
 - **SL6** (owner, month test): no spoken sign-off at all; moral, teaser, question and "Jai Hind" go on screen and in the

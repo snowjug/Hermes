@@ -110,6 +110,28 @@ fails on 8 Jan, the next variable is the English first line of the Ramayan descr
 English right after). The Legacy lead also retitled mythology 1, the Ep 2 teaser and Ep 2 (so no engine retitle), and
 judges them at +7 days.
 
+## Fri 1 Jan 16:15 (alert: GNM Head Short spike, 768 views at 18 h, 3.9x usual)
+- Burst in hours 2-3 (12 to 362 views), a second rise near hour 9, now slowing. Sources show only once Analytics covers
+  1 Jan (about 4 Jan). Hint to check then: "Google gave away a human head you can reshape" (a big name gives away
+  something you can play with).
+- A5: mythology 1, flat at 25-26 views for a day, reached 189 in the hours after its Hinglish retitle this morning; the
+  retitled teaser has not moved (3). One video, so the 8 Jan judge stands.
+
+## Fri 1 Jan 16:25: D1, "What would you do?" dilemma Shorts (owner; ~/growth/DILEMMA-TEST.md). Judge 14 Jan.
+Format: a night-time dilemma in the first second (voice and caption), two choices, the consequence, then the lesson or
+twist; no spoken sign-off; 60-100 s animated original story, setting and structure varied (near-identical templates
+lose monetisation). Legacy: 3 new dilemma Shorts by 8 Jan in a night slot, Betaal titles as choices, and tonight's
+horror title asks the choice (its film is as approved: counted apart). Tool Man: 2 "would you fall for this?"
+phone-safety Shorts on real, sourced scams.
+Pass: each channel's dilemma Shorts beat the median of its other Shorts published 1-12 Jan on both views at 48 h
+(public counter) and stayed (feed engaged/views, the API's stand-in for "stayed to watch"; today 61% Legacy, 50% Tool
+Man since 19 Dec).
+Daily breakout watch from 1 Jan: ~/growth/breakouts.py (Shorts of the last 10 days far above their channel's size;
+data/breakouts.tsv). First run: Hindi breakouts are mostly animated horror; one is also a "don't open the door at
+night" story, and one Akbar Birbal tale with an English title reached 985x its subscribers (a caveat for A5).
+Slot (storylab suggested 18:00): within 23 breakout channels, 17:00-19:30 uploads did no better (0.90x the channel
+median); night slot kept.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

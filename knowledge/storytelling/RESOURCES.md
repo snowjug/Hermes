@@ -5,6 +5,14 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 1 Jan 2027 | [Nukkad Studio: trucks chasing a family at night](https://www.youtube.com/shorts/pQIdnxyZFwk) | 46M views: frame one has people, threat, question and dialogue; the headline leaves in about 3 s; trust flips; cliffhanger end | [LESSONS-VIRAL.md](LESSONS-VIRAL.md), [PLAYBOOK.md](PLAYBOOK.md) section 8 |
+| 1 Jan 2027 | [BigLabs: a knock while Dad is on the phone](https://www.youtube.com/shorts/_nIZwFSpX-A) | 22M views: the choice lives in characters contradicting each other; one setting, new shot every 2-3 s; twist end | [LESSONS-VIRAL.md](LESSONS-VIRAL.md), [PLAYBOOK.md](PLAYBOOK.md) section 8 |
+| 1 Jan 2027 | [Logic Bytes: police stop you at night](https://www.youtube.com/shorts/8dy258zYkDE) | A two-choice night dilemma: 3.4M views, 187x subscribers | [PLAYBOOK.md](PLAYBOOK.md) section 8 |
+| 1 Jan 2027 | [Mohalla Wire: a car follows you at night](https://www.youtube.com/shorts/6gKgqMsW_8w) | The title carries a real safety rule (112; don't drive home): 1.7M views, 175x | [PLAYBOOK.md](PLAYBOOK.md) section 8 |
+| 1 Jan 2027 | [Kahantra: a fake police checkpoint](https://www.youtube.com/shorts/pUeonf6mL34) | Same format: 1.1M views, 295x | [PLAYBOOK.md](PLAYBOOK.md) section 8 |
+| 1 Jan 2027 | [Haunted Joint: "two mothers" horror Shorts](https://www.youtube.com/shorts/N-8QzbuDyz4) | "Don't open the door at night" mother stories are this week's small-channel breakouts (5.3M, 2.6M views) | Log; the horror series fits it |
+| 1 Jan 2027 | [NextWork: Free Mac apps that embarrass Apple](https://www.youtube.com/watch?v=Pk_ZXL3fNeY) | Plain "replace paid apps" lists mostly stay under 600 views; a rival framing broke out | Suggested to the Tool Man lead |
+| 1 Jan 2027 | [Dinjik: websites that feel illegal to know](https://www.youtube.com/watch?v=dS7DcMkzR2I) | A curiosity framing for a website list reached 616K (12x subscribers) | Suggested to the Tool Man lead |
 | 1 Jan 2027 | [LoudMeter: YouTube loudness](https://www.loudmeter.net/youtube-loudness) | YouTube turns loud uploads down to about -14 LUFS and never turns quiet ones up | Pre-upload check of the night horror Short |
 | 1 Jan 2027 | [orec: YouTube audio specs](https://orec.live/audio-specs/youtube) | The same; "stable volume" is a viewer setting, not a fix for a quiet mix | Pre-upload check |
 | 31 Dec 2026 | [Dhawal Decodes Content: read your retention graph](https://www.instagram.com/reel/DhmqGRGMgQV/) | Six curve shapes, each with its fix | [LESSONS-REEL4.md](LESSONS-REEL4.md), [PLAYBOOK.md](PLAYBOOK.md) section 7 |

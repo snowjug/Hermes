@@ -68,34 +68,33 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 1 Jan 11:30 IST): check each shift
+## Owner requests in flight (updated 1 Jan 18:15 IST): check each shift
+- MEMORY (1 Jan evening): the VM thrashed (26 earlyoom kills in 3 h). Never wait for memory while holding
+  `~/.voice.lock`: check 5 GB free first, lock one job at a time. Beekeeper agents use about 6 GB; they are the
+  owner's (never stop them without the owner).
+- `horror` was closed 1 Jan 18:08 to free 3.6 GB. Restart after the 3 Jan Shorts (birbal-13, Tenali) are voiced, and no
+  later than 4 Jan 08:00: `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"` (its BRIEF.md
+  says to continue from HANDOFF.md; dilemma-01 airs 5 Jan 22:00).
 - Quality first (owner, 1 Jan): every upload passes `~/story/QUALITY.md` (`~/audit/video_qa.sh`). Check the builders
   log the scores.
-- horror-01 (1 Jan 22:00): horror agent fixes it (`~/horror/BRIEF-v7.md`) by 17:00; legacy lead uploads the newest
-  READY `~/horror/publish/` at 18:05. Make sure it is scheduled by 20:00.
-- Voice queue is slow: 3-5 Jan Legacy Shorts must be built in time (due jobs first).
+- horror-01 is scheduled (LktxcOPf4bI, 1 Jan 22:00). Done.
 - One-month test (owner, 31 Dec): `~/growth/MONTH-TEST.md`. On 14 and 30 Jan (or the first shift after) put the
   scorecard, now against each pass mark, at the top of NEEDS-OWNER.md, with the verdict rule that applies.
-- New Legacy plan (`factory/PLAN.md`): check by 1 Jan 19:00 that `~/horror/publish/READY` is uploaded to 22:00 (else
-  the slot is filled by another series); by 2 Jan that the pair rotation is in place and tested, `~/research/TOPICS.md`
-  and `~/horror/SERIES-horror.md` exist; by 4 Jan `~/mytho/SERIES-katha.md`; by 8 Jan the 11 Jan long video is being
-  built. Keep tmux `legacy`, `epics`, `research`, `horror`, `mytho` alive until their part is handed over.
-- Audit 31 Dec: `voice2` ran a voice model without `~/.voice.lock` (7 GB with swap), leaving under 5 GB free. Fixed:
-  it now locks every voice job. Legacy builds only 3 days ahead (HORIZON_DAYS), so empty days beyond that are normal
-  (the audit's "NO SHORT SCHEDULED" past today+2 is expected). Check 4 Jan is built by 3 Jan.
+- New Legacy plan (`factory/PLAN.md`): by 2 Jan the pair rotation is in place and tested; by 8 Jan the 11 Jan long video
+  is being built. Keep tmux `legacy`, `epics`, `research`, `mytho` alive until their part is handed over.
+- Legacy builds only 3 days ahead (HORIZON_DAYS), so empty days beyond that are normal (the audit's "NO SHORT
+  SCHEDULED" past today+2 is expected). Check 3 Jan (Birbal 18:00, Tenali 22:00) is built and scheduled by 3 Jan 12:00.
 - Tool Man "Free My TV" (TmYevWaC7Cw): 0 views although public, unrestricted and found by title search. Check views and,
   once reach reports cover 30 Dec, its impressions.
-- Tool Man's 2 Jan pair was replaced (owner feedback) on 31 Dec 02:50: rTdpq-bgihg and cDkIF0FjoHI. Done.
-- `mytho` follows `~/mytho/OWNER-VOICE-30DEC.md` (natural voice with pauses; Short 3 swap by 1 Jan 20:00).
 - tmux `storylab` (owner: "keep learning"): storytelling study, `~/story/BRIEF.md` -> `PLAYBOOK.md`; cron `# storylab`
   07:30 IST (`~/story/daily.sh` restarts it if gone). Keep it open. Audio analysis: `~/earshot/ears` (own venv reusing
   chatterbox torch; never pip-install torch there: PyPI's CUDA build filled the disk on 30 Dec, since removed).
 - tmux `mytho` (brief `~/mytho/BRIEF.md`; restart: `tmux new-session -d -s mytho -c ~/mytho "bash ~/mytho/start-mytho.sh"`,
-  then tell it to read `STATUS.md` first): 3 mythology Shorts, READY in `~/mytho/shorts/1..3` by 30 Dec, 31 Dec and
-  1 Jan 22:00; Ramayan Ep 3 in the new style in `~/mytho/ep3` by 2 Jan 10:00. It never uploads.
-- `legacy:agent` uploads the Shorts (public 08:00 IST on 31 Dec, 1 Jan, 2 Jan; extra to the 18:00 slot); `epics` uploads
-  Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own version). If either lost its schedule, set it again.
-- `narrator` is finished and closed; don't restart it. `horror` is active again (brief v6); it never uploads.
+  then tell it to read `STATUS.md` first): Short 3 READY by 1 Jan 22:00; Ramayan Ep 3 in `~/mytho/ep3` by 2 Jan 10:00
+  (if its retakes do not fit, ship the finished voice). It never uploads.
+- `legacy:agent` uploads the Shorts; `epics` uploads Ep 3 on 2 Jan 12:00 (new style if `ep3/READY`, else its own
+  version). If either lost its schedule, set it again.
+- `narrator` is finished and closed; don't restart it.
 - Close `mytho` once its work is done and handed over. Scheduled factory slots come first if memory is short.
 - Voice/TTS models: one at a time across all agents (`flock ~/.voice.lock <command>`); two at once got killed by
   earlyoom on 29 Dec. If `journalctl -u earlyoom` shows kills, make sure the killed job was re-run.

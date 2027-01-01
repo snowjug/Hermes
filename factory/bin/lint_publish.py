@@ -7,7 +7,7 @@ The FILE and METADATA gates of BRIEF2 section 8 (gates 5 and 6) for one finished
     ~/hermes-run/venv-media/bin/python ~/hermes-run/bin/lint_publish.py Hermes/Motion_as_kit/episodes/2026-12-19-deskdive
     ... lint_publish.py 2026-12-19-deskdive-short --json out/gate_logs/lint.json
 
-FILE (out/final.mp4, via ffprobe)   exists; h264 video + aac audio; 30 fps (constant); 1920x1080 = video (70-110 s) or 1080x1920 = Short (25-40 s);
+FILE (out/final.mp4, via ffprobe)   exists; h264 video + aac audio; 30 fps (constant); 1920x1080 = video (70-110 s) or 1080x1920 = Short (25-40 s; 60-100 s when episode.json has "dilemma": true);
     audio and video durations within 0.1 s; size < 500 MB; yuv420p; colour tags bt709 (primaries, transfer, matrix) and tv range (WARN).
 NEW FORMAT (short_craft.new_format: episode.json "fmt": "long", a folder dated 30 Dec or later, or a run started after 29 Dec ~21:00; daily/NEW-FORMAT.md): a video is 510-660 s and < 1000 MB,
     every title <= 60 chars, no tool-name-first rule, and "screen recordings" / "screenshots" count as the illustration disclosure.
@@ -41,6 +41,7 @@ import short_craft  # noqa: E402
 HOME = Path(os.environ.get("DAILY_HOME") or (Path.home() / "hermes-run"))
 KIT = Path.home() / "hermes-run" / "Hermes" / "Motion_as_kit"
 LIMITS = {"video": (70.0, 110.0), "short": (25.0, 40.0)}
+DILEMMA_S = (60.0, 100.0)  # a "would you fall for this?" Short (episode.json "dilemma": true; daily/PLAN-DILEMMA.md, test until 14 Jan)
 MAX_MB, MAX_MB_LONG = 500.0, 1000.0
 TITLE_MAX, DESC_MAX, TAGS_MAX = 70, 5000, 500
 DESC_BYTES_MAX = 4900  # ytauto.metadata.DESCRIPTION_MAX_BYTES: `ytauto add` silently cuts a longer description (the DeskDive video lost its closing line and hashtags that way)
@@ -117,6 +118,13 @@ def standalone(ep: Path) -> bool:
         return False
 
 
+def dilemma(ep: Path) -> bool:
+    try:
+        return bool(json.loads((ep / "episode.json").read_text(encoding="utf-8")).get("dilemma"))
+    except (OSError, ValueError):
+        return False
+
+
 # ------------------------------------------------------------------ the file
 def check_file(r: Report, ep: Path, new: bool = False) -> dict:
     f = ep / "out" / "final.mp4"
@@ -164,6 +172,8 @@ def check_file(r: Report, ep: Path, new: bool = False) -> dict:
     dv, da = seconds(v), seconds(a)
     facts.update(duration_v=round(dv, 3), duration_a=round(da, 3))
     lo, hi = short_craft.LONG_S if new and facts["kind"] == "video" else LIMITS[facts["kind"]]
+    if facts["kind"] == "short" and dilemma(ep):
+        lo, hi = DILEMMA_S
     r.check(lo <= dv <= hi, "duration", f"{dv:.2f} s ({facts['kind']}: {lo:g}-{hi:g} s)", f"{dv:.2f} s is outside {lo:g}-{hi:g} s for a {facts['kind']}")
     r.check(abs(dv - da) <= 0.1, "av sync", f"video {dv:.3f} s, audio {da:.3f} s (difference {abs(dv - da):.3f} s)",
             f"video {dv:.3f} s vs audio {da:.3f} s differ by {abs(dv - da):.3f} s (limit 0.1 s); mux without -shortest and trim both to one length")

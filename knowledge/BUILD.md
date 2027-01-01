@@ -308,6 +308,10 @@ the first day it sent back two pieces that had passed the mechanical checks: an 
 horror Short (hook 4/10, consistency 4/10). It is not free: the runbooks allow 5-20 minutes, and with renders running
 on the 4-core VM one speech check was still going after 55 minutes.
 
+The speech check listens to the final mix and can mishear: on 1 January two "wrong word" findings on a long video were
+not real when a second recognition model listened, and that factory added the second model to its gate. Check the dry
+take before recording a line again.
+
 **Replacing a piece** is the exception. A policy-hold file makes the uploader refuse every replacement; when the owner
 asks for one, an allow-list file names only the job being replaced, and any other is still refused. The new upload is
 read back as Scheduled before the old one goes Private (never deleted), and the owner gets a 720p preview and some hours
@@ -635,9 +639,17 @@ next fetch brought 180 KB.
   of its 20 hours, much of it waiting for the voice lock, with a voice retake still queued; the supervisor would have marked
   it failed and freed its slot that evening. The lead raised the box to 30 h and stopped closing a builder as idle while
   its voice job is queued. Count queue time apart from work time.
-- **A memory wait inside the lock stalls the queue.** One wrapper takes the voice lock and then waits up to an hour for
-  5 GB of free memory. While renders held the memory, no voice job ran and the ones behind it waited too. Wait before
-  taking the lock, or give the lock back if the memory does not come (not changed here yet).
+- **A memory wait inside the lock stalls the queue.** One wrapper took the voice lock and then waited for free memory.
+  While renders held the memory, no voice job ran and the ones behind it waited too: on 1 January one side series held
+  the lock for about 7 hours this way. It now checks memory before queuing, runs one model job per turn and hands the
+  lock back if the memory is gone. Do that in every voice wrapper.
+- **A waiting job can be set aside without losing it.** `kill -STOP` on a `flock` command that is still waiting takes
+  it out of the queue (`/proc/locks` drops it, and others can take the lock); `kill -CONT` queues it again. One agent
+  paused its own future-dated takes this way so that a factory's due job went first. Leave yourself a reminder, or it
+  stays stopped.
+- **Stop the least urgent builder with a handoff.** On 1 January memory ran short with due pieces waiting, and the lead
+  told a side series to write ten lines (state and exact next commands) and stop. Its voice jobs, renders and agent
+  left memory, and a fresh session can continue from the note. Record who restarts it, and by when.
 - **Finding who holds a lock can mislead.** A script that locks its own file handle (`flock -w … 9`) leaves
   `/proc/locks` and `lslocks` naming the short `flock` command that took the lock and has since exited, so searching
   `lslocks` by file path can show only the job that is waiting. On 31 December that looked like two voice jobs running at

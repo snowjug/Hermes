@@ -2,6 +2,28 @@
 Public on GitHub: no audience age, gender or country figures and no quoted chat messages. Write what follows from them;
 keep the numbers in data/.
 
+## 1 Jan: should the dilemma Shorts go out at 17:00-19:30 instead of at night? (growth engine, on a storylab hint)
+**Evidence:** within 23 channels that broke out today (641 recent Shorts, official API), 25 % of uploads were at
+17:00-19:30 IST; those reached a median 0.90x their channel's median views against 1.00x for the rest, and had 23 % of
+the 5x hits. The evening cluster among breakouts matches how often these channels upload then.
+**Decision:** keep the night slot the test names; no change.
+
+## 1 Jan: which stories are exploding right now? (research agent, official search, last 30 days)
+**Evidence:** a Short on Brahma creating Death, who weeps, 8.25M in 3 days (329x its channel's subscribers); Arjuna's
+chariot burning after the war 3.5M (418x); a horror "two mothers at the door" Short 2.6M. Both Mahabharata stories check
+out in Ganguli's translation (Drona Parva; Shalya Parva).
+**Decision:** they lead the Katha Shorts in research/TOPICS.md (series starts 5 Jan); told the legacy lead. A hint only:
+other channels' views.
+
+## 1 Jan: why did "Remove Ads From Google TV" (Free My TV) get no clicks? (growth engine)
+**Evidence:** its first reach day shows 229 impressions, mostly suggested, and no clicks; its Short did far better on the
+feed. Official search (~/audit/yt_search.py): the big videos on removing TV ads show a real TV, a face or a remote with
+two or three large words, or promise a change ("This Free App Singlehandedly Fixes Modern TV", 2.3M; "Modding my TV Home
+Screen to be AD FREE"), and AI-fixes-my-TV videos have surged since October. Ours: a generic how-to title over a graphic
+of small app icons, no TV.
+**Decision:** tonight (48 h public) change both, once: "Get Rid of Google TV Home Screen Ads (Free, No Root)" with the
+factory's before/after alternative thumbnail (labelled an illustration). Judge 15 Jan: clicks per impression (now 0 of 229).
+
 ## 1 Jan: do custom thumbnails help Tool Man's Shorts? (Tool Man factory)
 **Evidence:** search is a large part of our Shorts' views (above). Since 3 Nov 2026 the Data API's thumbnails.set applies to
 Shorts: shown in search, on the channel page and in shared links, not in the Shorts feed
@@ -75,6 +97,5 @@ line with the English right after. My own 25 Dec plan advised English-first titl
 
 ## Open
 1. Army Day, Netaji and Republic Day pieces (aired the evening before): how did they do? (after 27 Jan)
-2. Why did the "Free My TV" long video get almost no views while its Short got 300?
-3. Some Legacy viewers watch on TV: are captions and faces readable there?
-4. Do Sunday long videos beat Tuesday and Friday?
+2. Some Legacy viewers watch on TV: are captions and faces readable there?
+3. Do Sunday long videos beat Tuesday and Friday?

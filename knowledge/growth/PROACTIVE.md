@@ -18,3 +18,5 @@ with a judge date. Small samples are hints, not proof. Never: bots or fake engag
 comments, appeals, anything against YouTube's rules.
 
 Tools: `~/audit/` (youtube_audit.py, when_audit.py, audience_time.py, channel_insights.py, retention_shapes.py).
+Competitors: `~/audit/yt_search.py "query" --days 30 --region IN|US` (official YouTube search: views, views per
+subscriber, length, publish day and hour, thumbnails; 60 searches a day).

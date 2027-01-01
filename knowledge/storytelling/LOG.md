@@ -68,3 +68,24 @@
   shows no words on frame 0 and mixes at -19.8 LUFS, and YouTube does not turn quiet uploads up.
 - The lead's v7 brief already fixes all three (due 17:00 IST), and the series guide now requires them, so no message.
   Re-check at 17:20, before the 18:05 upload.
+
+## Fri 1 Jan 2027, 16:15 IST: first use of the new search tool (yt_search)
+- Horror (Hindi Shorts, 30 days): small-channel breakouts are "don't open the door at night" mother stories (5.3M and
+  2.6M, 200-400x subscribers). The launch film fits the trend.
+- Tool Man (long lists, 45 days, US): "N free apps that replace paid ones" mostly under 600 views; curiosity framings
+  break out ("feel illegal to know", 616K). A hint (about 30 results). Queued one line to the Tool Man lead about the
+  2 Jan long video's title, which also does not echo its thumbnail.
+- BRIEF's daily study now uses yt_search instead of scraping.
+- Horror re-check (early, v7 done 15:27 IST): frame 0 shows the voice line big with a hand in the door, audible at once,
+  -14.7 LUFS, 60 s. Passes; nothing to send.
+
+## Fri 1 Jan 2027, 16:30 IST: dilemma format
+- Added the "What would you do?" test to PLAYBOOK section 8 (DL1-DL3, and the critic); tightened wording elsewhere. The
+  factories already had the test, so no message to them.
+- Search (12 breakouts): two-choice Hindi night stories, 0.2-3.4M views at 100-1,300x subscribers, mostly 64-108 s; 9
+  published 17:00-19:30 IST. The timing hint went to growth in one queued line.
+
+## Fri 1 Jan 2027, 17:00 IST: viral dilemma study, part 1 (owner)
+- Merged the frame findings of two 46M/22M-view Shorts (LESSONS-VIRAL.md) into PLAYBOOK section 8 (DL1-DL5); both links
+  in RESOURCES. Voice, music and effect numbers to follow once the sound study has run.
+- One queued line to hermes (Tool Man D1/D2); the horror agent already had the rules from the lead.

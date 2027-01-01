@@ -76,11 +76,11 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
 (ids continue from the highest number in queue.json), then set-air-date where a date applies.
 
 ## 8. Niche refresh (every second day; added by the niche research agent, 24 Dec; at most 5 minutes, no Studio)
+- Competitor searches use the official tool only, not scraping (owner, 1 Jan; 60 searches a day shared by all agents).
 - Run it only when the last one is over 40 h old (a missing file means never):
-  `[ -n "$(find ~/research/data/refresh.md -mmin -2400 2>/dev/null)" ] || timeout 600 python3 ~/research/niche.py refresh`
-  It reads public listings only, writes ~/research/data/refresh.md (new winners, Legacy and tool niches) and stops by
-  itself if YouTube asks for a sign-in: never work around that.
-- Look at any new winner's opening frame: `python3 ~/research/niche.py sheet <ID> ...` writes /tmp/nr/sheet.jpg.
+  `[ -n "$(find ~/research/data/refresh.md -mmin -2400 2>/dev/null)" ] || { ~/audit/yt_search.py "विक्रम बेताल कहानी" --days 7 --length short --lang hi --max 15; ~/audit/yt_search.py "भारतीय सैनिक की कहानी" --days 7 --length short --lang hi --max 15; ~/audit/yt_search.py "free android app" --days 7 --region US --lang en --max 15; } > ~/research/data/refresh.md 2>&1`
+- Look at any new winner's opening frame: `python3 ~/research/niche.py sheet <ID> ...` writes /tmp/nr/sheet.jpg
+  (preview images only).
 - Only if a winner adds or contradicts a pattern in ~/research/PLAYBOOK.md: add one dated HYPOTHESIS line there and in
   factory/LEARNINGS.md. A useful "tools:" winner: send hermes:agent one line with tmux send-keys (you cannot write its files).
   Never copy footage, scripts, titles or thumbnails.
@@ -103,5 +103,4 @@ python3 factory/supervisor.py add-hero 27-mohammad-usman "Brigadier Mohammad Usm
   take queue additions from it. The research session refreshes it on Fridays.
 - Fallback only if that run was missed (nothing new for 8 days):
   `[ -n "$(find ~/research/data/topics-refresh.md -mtime -8 2>/dev/null)" ] || timeout 900 python3 ~/research/topics.py refresh`
-  Public listings only; it stops by itself at a sign-in: never work around that. New winners land in
-  ~/research/data/topics-refresh.md.
+  Official search only (15 of the shared 60 a day). New winners land in ~/research/data/topics-refresh.md.
