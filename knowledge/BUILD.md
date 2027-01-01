@@ -330,7 +330,9 @@ fallback.
 
 - An upload is a resumable `videos.insert`: private with a publish time, category, "made for kids", the altered-content
   flag (`containsSyntheticMedia`) and no paid promotion; then the thumbnail, captions and playlist; then a read-back
-  with `videos.list`.
+  with `videos.list`. The read-back never returns that flag, so the insert response is the only proof: our uploader
+  warns when it does not confirm it, and sends the flag again with every later status change, since leaving it out
+  resets it.
 - Retitling, rescheduling, retiring (set to Private) and the daily stats read use the APIs too. `videos.list` lags a
   few seconds behind an update, so a change counts only once the read-back shows it.
 - Set up once: a Google Cloud project with the YouTube Data API v3, YouTube Analytics API and YouTube Reporting API
@@ -606,6 +608,11 @@ next fetch brought 180 KB.
   and `earlyoom` stopped its voice worker 6 times in 45 minutes (cached takes and a retry loop saved the slot). Write
   the lock into every runbook, on the command lines builders copy. Wrap the outermost command only: a script that runs
   `flock` on the same file again inside it waits for itself.
+- **Make the heavy step the first to be killed, and retry it.** On a shared box `earlyoom` may pick another agent's
+  render. One side series runs each heavy command through a small wrapper that waits for free memory, raises that
+  command's `oom_score_adj` to 900 and runs it again after a kill (exit 137 or 143); while a job only waits for the
+  voice lock its score stays 0, because killing an idle waiter frees nothing. On 1 January its packaging step was
+  killed this way and passed on the retry, about 90 s later, with nobody acting.
 - **Finding who holds a lock can mislead.** A script that locks its own file handle (`flock -w … 9`) leaves
   `/proc/locks` and `lslocks` naming the short `flock` command that took the lock and has since exited, so searching
   `lslocks` by file path can show only the job that is waiting. On 31 December that looked like two voice jobs running at
@@ -659,4 +666,4 @@ next fetch brought 180 KB.
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
-| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. For one finished 9-minute video they came to 1.0 GB. An audio-analysis tool's folder of decoded audio is a cache too (0.5 GB). Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. Package caches next, and downloaded model weights of a finished side project when a script fetches them again (2.5 GB here). Finished videos, takes of anything not yet public and models in use stay |
+| Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. For one finished 9-minute video they came to 1.0 GB. An audio-analysis tool's folder of decoded audio is a cache too (0.5 GB). Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. The same goes for captures of a retired piece: the redone 2 January videos build from the screen recordings of the run they replaced (124 MB that looked like leftovers). Package caches next, and downloaded model weights of a finished side project when a script fetches them again (2.5 GB here). Finished videos, takes of anything not yet public and models in use stay |

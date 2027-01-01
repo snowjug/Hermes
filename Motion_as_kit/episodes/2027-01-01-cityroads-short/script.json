@@ -1,0 +1,17 @@
+{
+  "title": "Free City Map Wallpaper: Every Road in Your City",
+  "notes": "Short-only, stands alone, loops (L8 'That's your new wallpaper' runs into L0). v3 after round-1 critics (find button shown and said, hedged data warning, honest hook, site named, curiosity re-hook). Facts: daily/runs/r20270101-0000-1/FACTS.md (checked 1 Jan 2027 IST). L0 F1 F7 (cached city data is from Nov 2020: F15, disclosed in the description); L1 question; L2 F13 F14; L3 F2 F16; L4 F9 F2; L5 F11; L6 F7; L7 F4; L8 F5 F6. Maps are real renders of city-roads; typing, colours and export done by our script on the real site.",
+  "lines": [
+    {"text": "This wallpaper is every road in Paris. Yours is free.", "say": ["This wallpaper is every road in Paris.", "Yours is free."], "closes": [], "opens": ["art"], "delivery": {"exaggeration": 0.75, "cfg": 0.32}},
+    {"text": "What shape is your city?", "say": ["What shape is your city?"], "closes": ["art~"], "opens": ["shape"], "delivery": {"exaggeration": 0.75, "cfg": 0.3}},
+    {"text": "Barcelona's heart is a checkerboard. Amsterdam's? A spider web.", "say": ["Barcelona's heart is a checkerboard.", "Amsterdam's? A spider web."], "closes": ["shape"], "opens": ["how"], "delivery": {"exaggeration": 0.65, "cfg": 0.38}},
+    {"text": "Open the City Roads site, type your city, hit Find, and tap it.", "say": ["Open the City Roads site, type your city, hit Find, and tap it."], "closes": ["how"], "opens": ["wait"], "delivery": {"exaggeration": 0.6, "cfg": 0.42}},
+    {"text": "Big places load slower. Watch Mumbai: something's crossing the harbour.", "say": ["Big places load slower.", "Watch Mumbai, something's crossing the harbour."], "closes": ["wait"], "opens": ["harbour"], "delivery": {"exaggeration": 0.7, "cfg": 0.35}},
+    {"text": "That's a sea bridge, right across the water.", "say": ["That's a sea bridge, right across the water."], "closes": ["harbour"], "opens": ["cost"], "delivery": {"exaggeration": 0.8, "cfg": 0.3}},
+    {"text": "All free. But grey isn't wall art.", "say": ["All free.", "But grey isn't wall art."], "closes": ["cost"], "opens": ["gold"], "delivery": {"exaggeration": 0.7, "cfg": 0.35}},
+    {"text": "Open Customize and pick gold on midnight blue.", "say": ["Open Customize, and pick gold on midnight blue."], "closes": ["gold~"], "opens": ["reveal"], "pause_after": 0.5, "delivery": {"exaggeration": 0.65, "cfg": 0.4}},
+    {"text": "Save the picture. That's your new wallpaper.", "say": ["Save the picture.", "That's your new wallpaper."], "closes": ["gold", "reveal", "art"], "opens": [], "delivery": {"exaggeration": 0.8, "cfg": 0.3}}
+  ],
+  "spoken": {},
+  "fix": {}
+}

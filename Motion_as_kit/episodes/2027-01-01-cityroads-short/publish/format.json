@@ -1,0 +1,19 @@
+{
+  "format": "walkthrough",
+  "input": "city-roads: the city search, the result list, the colour pickers and the image export (maps of Paris, London, Rome, Manhattan, Chandigarh, Barcelona, Amsterdam and Mumbai)",
+  "short_craft": {
+    "result_at": 22.53,
+    "hook": {
+      "kind": "typed_headline",
+      "at": 1.95,
+      "text": "EVERY ROAD IN PARIS with THIS WALLPAPER IS over the gold road map zooming out from the Seine, then YOURS IS FREE typed word by word"
+    },
+    "captions": {
+      "keyword_pills": true
+    },
+    "cta": {
+      "kind": "question",
+      "text": "Which city would you pick?"
+    }
+  }
+}

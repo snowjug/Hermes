@@ -1,0 +1,3 @@
+Which city would you put on your phone? Type it into city-roads and see what shape it makes.
+
+Facts as of 1 Jan 2027: city-roads is free with no sign-up, its code is free and open, and it draws the roads from OpenStreetMap. Big cities load from the site's saved copy dated Nov 2020, and very large ones may need 200MB+ of data and a powerful device. https://anvaka.github.io/city-roads/

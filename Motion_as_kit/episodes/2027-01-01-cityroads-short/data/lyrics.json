@@ -1,0 +1,453 @@
+{
+ "source": "align_vo.py (wav2vec2-base-960h CTC) + tools/retime_voice.py",
+ "lines": [
+  {
+   "text": "This wallpaper is every road in Paris. Yours is free.",
+   "start": 0.125,
+   "end": 3.18,
+   "words": [
+    {
+     "w": "This",
+     "start": 0.125,
+     "end": 0.335
+    },
+    {
+     "w": "wallpaper",
+     "start": 0.335,
+     "end": 0.862
+    },
+    {
+     "w": "is",
+     "start": 0.862,
+     "end": 1.007
+    },
+    {
+     "w": "every",
+     "start": 1.007,
+     "end": 1.298
+    },
+    {
+     "w": "road",
+     "start": 1.298,
+     "end": 1.535
+    },
+    {
+     "w": "in",
+     "start": 1.535,
+     "end": 1.662
+    },
+    {
+     "w": "Paris.",
+     "start": 1.662,
+     "end": 2.035
+    },
+    {
+     "w": "Yours",
+     "start": 2.325,
+     "end": 2.68
+    },
+    {
+     "w": "is",
+     "start": 2.68,
+     "end": 2.844
+    },
+    {
+     "w": "free.",
+     "start": 2.844,
+     "end": 3.18
+    }
+   ]
+  },
+  {
+   "text": "What shape is your city?",
+   "start": 3.383,
+   "end": 4.534,
+   "words": [
+    {
+     "w": "What",
+     "start": 3.383,
+     "end": 3.545
+    },
+    {
+     "w": "shape",
+     "start": 3.545,
+     "end": 3.871
+    },
+    {
+     "w": "is",
+     "start": 3.871,
+     "end": 3.964
+    },
+    {
+     "w": "your",
+     "start": 3.964,
+     "end": 4.15
+    },
+    {
+     "w": "city?",
+     "start": 4.15,
+     "end": 4.534
+    }
+   ]
+  },
+  {
+   "text": "Barcelona's heart is a checkerboard. Amsterdam's? A spider web.",
+   "start": 4.744,
+   "end": 8.274,
+   "words": [
+    {
+     "w": "Barcelona's",
+     "start": 4.744,
+     "end": 5.304
+    },
+    {
+     "w": "heart",
+     "start": 5.304,
+     "end": 5.624
+    },
+    {
+     "w": "is",
+     "start": 5.624,
+     "end": 5.784
+    },
+    {
+     "w": "a",
+     "start": 5.784,
+     "end": 5.844
+    },
+    {
+     "w": "checkerboard.",
+     "start": 5.844,
+     "end": 6.414
+    },
+    {
+     "w": "Amsterdam's?",
+     "start": 6.764,
+     "end": 7.444
+    },
+    {
+     "w": "A",
+     "start": 7.684,
+     "end": 7.784
+    },
+    {
+     "w": "spider",
+     "start": 7.784,
+     "end": 8.104
+    },
+    {
+     "w": "web.",
+     "start": 8.104,
+     "end": 8.274
+    }
+   ]
+  },
+  {
+   "text": "Open the City Roads site, type your city, hit Find, and tap it.",
+   "start": 8.476,
+   "end": 11.569,
+   "words": [
+    {
+     "w": "Open",
+     "start": 8.476,
+     "end": 8.694
+    },
+    {
+     "w": "the",
+     "start": 8.694,
+     "end": 8.778
+    },
+    {
+     "w": "City",
+     "start": 8.778,
+     "end": 8.986
+    },
+    {
+     "w": "Roads",
+     "start": 8.986,
+     "end": 9.215
+    },
+    {
+     "w": "site,",
+     "start": 9.215,
+     "end": 9.538
+    },
+    {
+     "w": "type",
+     "start": 9.684,
+     "end": 9.903
+    },
+    {
+     "w": "your",
+     "start": 9.903,
+     "end": 10.007
+    },
+    {
+     "w": "city,",
+     "start": 10.007,
+     "end": 10.299
+    },
+    {
+     "w": "hit",
+     "start": 10.444,
+     "end": 10.611
+    },
+    {
+     "w": "Find,",
+     "start": 10.611,
+     "end": 10.986
+    },
+    {
+     "w": "and",
+     "start": 11.101,
+     "end": 11.236
+    },
+    {
+     "w": "tap",
+     "start": 11.236,
+     "end": 11.465
+    },
+    {
+     "w": "it.",
+     "start": 11.465,
+     "end": 11.569
+    }
+   ]
+  },
+  {
+   "text": "Big places load slower. Watch Mumbai: something's crossing the harbour.",
+   "start": 11.863,
+   "end": 14.929,
+   "words": [
+    {
+     "w": "Big",
+     "start": 11.863,
+     "end": 12.052
+    },
+    {
+     "w": "places",
+     "start": 12.052,
+     "end": 12.353
+    },
+    {
+     "w": "load",
+     "start": 12.353,
+     "end": 12.561
+    },
+    {
+     "w": "slower.",
+     "start": 12.561,
+     "end": 12.853
+    },
+    {
+     "w": "Watch",
+     "start": 13.146,
+     "end": 13.391
+    },
+    {
+     "w": "Mumbai:",
+     "start": 13.391,
+     "end": 13.787
+    },
+    {
+     "w": "something's",
+     "start": 13.891,
+     "end": 14.278
+    },
+    {
+     "w": "crossing",
+     "start": 14.278,
+     "end": 14.58
+    },
+    {
+     "w": "the",
+     "start": 14.58,
+     "end": 14.655
+    },
+    {
+     "w": "harbour.",
+     "start": 14.655,
+     "end": 14.929
+    }
+   ]
+  },
+  {
+   "text": "That's a sea bridge, right across the water.",
+   "start": 15.128,
+   "end": 17.055,
+   "words": [
+    {
+     "w": "That's",
+     "start": 15.128,
+     "end": 15.419
+    },
+    {
+     "w": "a",
+     "start": 15.419,
+     "end": 15.482
+    },
+    {
+     "w": "sea",
+     "start": 15.482,
+     "end": 15.711
+    },
+    {
+     "w": "bridge,",
+     "start": 15.711,
+     "end": 16.076
+    },
+    {
+     "w": "right",
+     "start": 16.076,
+     "end": 16.315
+    },
+    {
+     "w": "across",
+     "start": 16.315,
+     "end": 16.596
+    },
+    {
+     "w": "the",
+     "start": 16.596,
+     "end": 16.711
+    },
+    {
+     "w": "water.",
+     "start": 16.711,
+     "end": 17.055
+    }
+   ]
+  },
+  {
+   "text": "All free. But grey isn't wall art.",
+   "start": 17.254,
+   "end": 19.309,
+   "words": [
+    {
+     "w": "All",
+     "start": 17.254,
+     "end": 17.559
+    },
+    {
+     "w": "free.",
+     "start": 17.559,
+     "end": 17.92
+    },
+    {
+     "w": "But",
+     "start": 18.207,
+     "end": 18.402
+    },
+    {
+     "w": "grey",
+     "start": 18.402,
+     "end": 18.661
+    },
+    {
+     "w": "isn't",
+     "start": 18.661,
+     "end": 18.837
+    },
+    {
+     "w": "wall",
+     "start": 18.837,
+     "end": 19.161
+    },
+    {
+     "w": "art.",
+     "start": 19.161,
+     "end": 19.309
+    }
+   ]
+  },
+  {
+   "text": "Open Customize and pick gold on midnight blue.",
+   "start": 19.602,
+   "end": 21.993,
+   "words": [
+    {
+     "w": "Open",
+     "start": 19.602,
+     "end": 19.838
+    },
+    {
+     "w": "Customize",
+     "start": 19.838,
+     "end": 20.384
+    },
+    {
+     "w": "and",
+     "start": 20.575,
+     "end": 20.72
+    },
+    {
+     "w": "pick",
+     "start": 20.72,
+     "end": 20.929
+    },
+    {
+     "w": "gold",
+     "start": 20.929,
+     "end": 21.202
+    },
+    {
+     "w": "on",
+     "start": 21.202,
+     "end": 21.366
+    },
+    {
+     "w": "midnight",
+     "start": 21.366,
+     "end": 21.711
+    },
+    {
+     "w": "blue.",
+     "start": 21.711,
+     "end": 21.993
+    }
+   ]
+  },
+  {
+   "text": "Save the picture. That's your new wallpaper.",
+   "start": 22.597,
+   "end": 24.817,
+   "words": [
+    {
+     "w": "Save",
+     "start": 22.597,
+     "end": 22.907
+    },
+    {
+     "w": "the",
+     "start": 22.907,
+     "end": 23.007
+    },
+    {
+     "w": "picture.",
+     "start": 23.007,
+     "end": 23.447
+    },
+    {
+     "w": "That's",
+     "start": 23.767,
+     "end": 24.067
+    },
+    {
+     "w": "your",
+     "start": 24.067,
+     "end": 24.167
+    },
+    {
+     "w": "new",
+     "start": 24.167,
+     "end": 24.327
+    },
+    {
+     "w": "wallpaper.",
+     "start": 24.327,
+     "end": 24.817
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "fmt": "short",
+  "theme": "goldleaf",
+  "title": "Free City Map Wallpaper: Every Road in Your City",
+  "standalone": true,
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.35,
+    "sentence_gap": 0.2,
+    "tail": 1.1,
+    "snap": false,
+    "master": {"ceiling_dbtp": -6.0}
+  },
+  "music": {
+    "mood": "warm-pad",
+    "bpm": 66.142,
+    "key": "Ab major",
+    "seed": 10127,
+    "downbeat_offset": 0.12,
+    "tail": 0.4,
+    "duration": 40,
+    "file": "music_loop.wav",
+    "db": -13,
+    "fade_in": 0.0,
+    "fade_out": 0.0,
+    "voice_dip": 1,
+    "carve": 4,
+    "drop": [22.03, 22.53]
+  }
+}
