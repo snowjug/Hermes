@@ -70,6 +70,7 @@ class ChannelSettings:
     category_id: str | None
     policy_hold: Path | None  # while this file exists, no replacement uploads
     create_playlists: bool = True  # False: an upload naming a playlist the channel lacks warns instead of creating it
+    language: str | None = None  # the language spoken and written (defaultLanguage, defaultAudioLanguage): automatic dubbing and captions start from it
 
 
 def channel_settings(cfg: Config, name: str) -> ChannelSettings:
@@ -78,7 +79,8 @@ def channel_settings(cfg: Config, name: str) -> ChannelSettings:
         raise uploader.UploadError(f"api.channels.{name}.channel_id is not set in config.yaml")
     category, hold = raw.get("category_id"), raw.get("policy_hold")
     return ChannelSettings(str(raw["channel_id"]), str(category) if category else None,
-                           Path(str(hold)).expanduser() if hold else None, raw.get("create_playlists", True) is not False)
+                           Path(str(hold)).expanduser() if hold else None, raw.get("create_playlists", True) is not False,
+                           str(raw["language"]) if raw.get("language") else None)
 
 
 def pipeline_channel(cfg: Config) -> str:
@@ -542,6 +544,8 @@ class Api:
         category = meta.get("category_id") or self.channel.category_id
         if category:
             snippet["categoryId"] = str(category)
+        if self.channel.language:
+            snippet["defaultLanguage"] = snippet["defaultAudioLanguage"] = self.channel.language
         status = {"privacyStatus": "private" if publish_at else visibility,
                   "selfDeclaredMadeForKids": bool(made_for_kids), "containsSyntheticMedia": bool(altered_content)}
         if publish_at:

@@ -138,13 +138,13 @@ class SlotTests(unittest.TestCase):
         self.assertEqual([(u["kind"], u["day"]) for u in rw["open"]], [("short", "2026-12-31"), ("short", "2027-01-01")])
         self.assertEqual(rw["taken_pairs_ahead"], 1)
 
-    # NEW FORMAT (owner, 29 Dec; from 2 Jan): a long video Tue and Fri (and 2 Jan) at 20:00 + its cut Short 22:00 + a second Short 16:00; one Short at 22:00 on the other days
+    # NEW FORMAT (owner, 29 Dec; from 2 Jan): a long video Tue and Fri (and 2 Jan) at 20:00 + its cut Short 22:00 + a second Short 18:30 (growth, 1 Jan); one Short at 22:00 on the other days
     def test_new_format_long_days_carry_two_shorts(self):
         os.environ.pop("DAILY_FORMAT_FROM")
         now, lead = self.m.parse_ist("2027-01-01 09:00"), timedelta(minutes=150)
         units = lambda: [(d.day, p, v.strftime("%H:%M") if v else None, s.strftime("%H:%M")) for d, p, v, s in self.m.iter_units(now, days=5)]
-        self.assertEqual(units(), [(1, "S", None, "22:00"), (2, "S", None, "16:00"), (2, "B", "20:00", "22:00"), (3, "S", None, "22:00"), (4, "S", None, "22:00"),
-                                   (5, "S", None, "16:00"), (5, "B", "20:00", "22:00")])
+        self.assertEqual(units(), [(1, "S", None, "22:00"), (2, "S", None, "18:30"), (2, "B", "20:00", "22:00"), (3, "S", None, "22:00"), (4, "S", None, "22:00"),
+                                   (5, "S", None, "18:30"), (5, "B", "20:00", "22:00")])
         rw = self.m.runway(now, lead, self.m.job_times(), [])  # Shorts within 3 days, long videos within 5
         self.assertEqual([(u["day"][8:], u["kind"], u.get("long", False)) for u in rw["open"]],
                          [("01", "short", False), ("02", "short", False), ("02", "pair", True), ("03", "short", False), ("04", "short", False), ("05", "pair", True)])

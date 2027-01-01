@@ -61,3 +61,10 @@
 - Study: video pages still ask for a sign-in and vidIQ had 4 credits (a transcript costs 5), so no outside videos today.
 - Horror is now a public Legacy series; section 4 points at its guide.
 - Told hermes:agent about TL1 in one line.
+
+## Fri 1 Jan 2027, 11:45 IST: standing order (don't wait to be told)
+- Question: do today's uploads grab in the first second, at normal loudness? Checked opening frames and audio levels.
+- Answer: all but the night horror Short are fine (-14 to -14.6 LUFS, audible at once). Its v6 cut is near silent for 2 s,
+  shows no words on frame 0 and mixes at -19.8 LUFS, and YouTube does not turn quiet uploads up.
+- The lead's v7 brief already fixes all three (due 17:00 IST), and the series guide now requires them, so no message.
+  Re-check at 17:20, before the 18:05 upload.

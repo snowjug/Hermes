@@ -1888,7 +1888,7 @@ def write_status(g, runs, services, rw, plan, alerts, hk, windows, procs, todo=N
     if todo:
         lines += [f"Owner to-do: {todo} open item(s), see ~/hermes-run/daily/OWNER-TODO.md", ""]
     open_units = ", ".join(f"{'long video' if u.get('long') else u['kind']} {u['day']}" for u in (rw or {}).get("open", [])) or "none"
-    lines += ["## Runway (slots are IST; NEW FORMAT from Sat 2 Jan: Tue and Fri (and 2 Jan; Sun while daily/SUNDAY-LONG exists) a long video 20:00 + its Short 22:00 + a Short 16:00; other days a Short 22:00)",
+    lines += ["## Runway (slots are IST; NEW FORMAT from Sat 2 Jan: Tue and Fri (and 2 Jan; Sun while daily/SUNDAY-LONG exists) a long video 20:00 + its Short 22:00 + a Short 18:30; other days a Short 22:00)",
               f"taken ahead: {rw.get('taken_pairs_ahead') if rw else '?'} video days, {rw.get('taken_shorts_ahead') if rw else '?'} Shorts   open (long videos within 5 days, Shorts within {RUNWAY_DAYS}): {open_units}",
               "```", table.strip(), "```", ""]
     lines += ["## Builders"]

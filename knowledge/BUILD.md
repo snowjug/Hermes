@@ -11,7 +11,7 @@ someone who wants to build their own. The channels are days old, so every number
 | Output until 26 December | 2 videos (about 90 s) and 2 Shorts (about 30 s) a day | 3 Shorts a day |
 | Output since | one Short a day; a video with its own Short every third day (from 2 January: see below) | two Shorts a day and a long video every third day, with a teaser (one Short a day until 31 December) |
 | Subjects | Trending or searched-for free tools | Param Vir Chakra and other real heroes; Vikram Betaal, Akbar Birbal, Tenali Rama tales; mythology (Katha) and fictional horror |
-| Slots now (IST) | video 20:00, Short 22:00 | Shorts 18:00 and 22:00, long video 19:00, its teaser 12:00 the next day |
+| Slots now (IST) | video 20:00, Short 22:00; long-video days also a Short at 18:30 | Shorts 18:00 and 22:00, long video 19:00, its teaser 20:00 the next day |
 | Code | `factory/`, `Motion_as_kit/`, `yt-automation/` | `legacystoria/` (part) |
 
 The pace was cut on 26 December, after a policy warning on one channel (section 15). What was already scheduled stayed
@@ -115,12 +115,14 @@ the time, the zone and the whole prompt. Then check that the files the prompt na
   slot (a three-day rotation of pairs, plus dated days), and a test file checks the rotation. A hero's anniversary takes
   18:00 on its day. Another series may take a slot only so that it does not stay empty: within 36 h when the owning
   series is not ready or has no story left, otherwise within 8 h; horror goes only at night;
-- long-video teasers go at 12:00 the day after, as an extra;
-- builds at most 3 days ahead, with 1 builder at a time (2 until 27 December, on the larger VM);
+- long-video teasers go at 20:00 the day after, as an extra (12:00 until 1 January: the audience comes mostly in the
+  evening and at night, so nothing goes out at midday);
+- builds at most 3 days ahead, with 1 builder at a time (2 until 27 December, on the larger VM), taking whatever airs
+  soonest: a dated piece never jumps an empty slot that comes before its own date;
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
-- nudges after 90 minutes without a file change, closes after 180, 20 h time box, 3 attempts (60, 100 and 8 h until 27
-  December);
-- needs 5 GB free memory and 10 GB free disk; starts a daily review after 10:00 IST;
+- nudges after 90 minutes without a file change and closes after 180, except while the builder's voice job holds or
+  waits for the shared voice lock; 30 h time box (20 h until 1 January), 3 attempts (60, 100 and 8 h until 27 December);
+- needs 4 GB free memory (5 until 1 January) and 10 GB free disk; starts a daily review after 10:00 IST;
 - obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files. `PAUSE` stops new builds and also the daily review, which caught us
   once: check what a pause file really covers;
 - the uploader honours an upload-order file while slots are reserved for urgent pieces: other uploads wait until a
@@ -221,7 +223,7 @@ upload loop cannot pick up half a video.
 
 **Cadence.** From 30 December one episode goes out every third day at 19:00 IST (the first plan, on 25 December, was every
 second day; never weekly), the next one is kept built a day ahead, and each is uploaded the evening before. Its Short
-went in the next day's 18:00 slot; since 31 December it is an extra teaser at 12:00, and from 11 January long videos
+went in the next day's 18:00 slot; since 31 December it is an extra teaser (at 12:00, and since 1 January at 20:00), and from 11 January long videos
 rotate between other scripture stories, researched topics and the Ramayana, each standing alone with no episode number
 in its title. The subtitles come in three tracks (Hindi, English, and Hinglish in Latin script) and the Hinglish captions are also burned
 into the picture, on their own band below the painting so that they never cover a face. An end screen (subscribe and the
@@ -292,6 +294,19 @@ errors, so all its motion is our own compositing. Do not plan a piece around a f
 - Critics: fresh sub-agents look at contact sheets and re-check facts. A serious finding holds the release.
 
 Tool Man: `factory/bin/final_gate.sh`. Legacy: `legacystoria/kit/build.py` and `kit/stories/story_build.py`.
+
+**Quality gate (since 1 January).** The checks above are mostly mechanical, so every upload now also goes through one
+script (`video_qa.sh`, not in this repository). It cuts contact sheets and the very first frame, measures loudness and
+true peak, transcribes the sound with Whisper `large-v3-turbo` (under its own lock, after waiting for 4 GB of free
+memory) and hands all of it to a fresh vision critic that may only view files. The critic scores the first-second hook,
+picture, consistency, captions and story tension out of 10, lists words the voice got wrong and anything YouTube could
+restrict, names the three biggest fixes and ends with SHIP or FIX. The aim is 8 or more, with up to three fix rounds. A
+short never-ship list (a wrong word, drums, voice buried under music, small captions or captions over faces, nothing
+happening in the first second, broken frames) holds at any deadline: the best version without those faults ships, or
+another finished piece takes the slot. Legacy's uploader refuses a `final.mp4` without a verdict newer than itself. On
+the first day it sent back two pieces that had passed the mechanical checks: an animated episode (hook 3/10) and a
+horror Short (hook 4/10, consistency 4/10). It is not free: the runbooks allow 5-20 minutes, and with renders running
+on the 4-core VM one speech check was still going after 55 minutes.
 
 **Replacing a piece** is the exception. A policy-hold file makes the uploader refuse every replacement; when the owner
 asks for one, an allow-list file names only the job being replaced, and any other is still refused. The new upload is
@@ -575,6 +590,9 @@ next fetch brought 180 KB.
 - **Agent history fills the disk too.** By 31 December the Copilot CLI session folders of this user held 13 GB, 5.5 GB
   of it from these factories, and the event log of the long-running Tool Man lead alone was 1.7 GB. It cannot be
   rebuilt, so no cleanup touches it: budget disk for it from the start.
+- **A disk cleanup can delete the only copy.** On 31 December a factory lead, short of disk, removed the renders of 14
+  Shorts because they were already published. If a channel is removed, those renders are the only copies. The sources
+  were kept, but a rebuild records new voice takes. Write "never delete a final render" into every runbook's disk step.
 - **The upload queue stores every video twice.** Where the queue's copy was byte-identical to the render's `final.mp4`,
   a hard link kept both paths and stored the file once (672 MiB back from seven videos). Do this only where nothing
   rewrites either file in place, or a re-render changes both.
@@ -613,6 +631,13 @@ next fetch brought 180 KB.
   command's `oom_score_adj` to 900 and runs it again after a kill (exit 137 or 143); while a job only waits for the
   voice lock its score stays 0, because killing an idle waiter frees nothing. On 1 January its packaging step was
   killed this way and passed on the retry, about 90 s later, with nobody acting.
+- **A time box tuned for fast builds fails a healthy one when queues grow.** On 1 January a Legacy builder had spent 13
+  of its 20 hours, much of it waiting for the voice lock, with a voice retake still queued; the supervisor would have marked
+  it failed and freed its slot that evening. The lead raised the box to 30 h and stopped closing a builder as idle while
+  its voice job is queued. Count queue time apart from work time.
+- **A memory wait inside the lock stalls the queue.** One wrapper takes the voice lock and then waits up to an hour for
+  5 GB of free memory. While renders held the memory, no voice job ran and the ones behind it waited too. Wait before
+  taking the lock, or give the lock back if the memory does not come (not changed here yet).
 - **Finding who holds a lock can mislead.** A script that locks its own file handle (`flock -w … 9`) leaves
   `/proc/locks` and `lslocks` naming the short `flock` command that took the lock and has since exited, so searching
   `lslocks` by file path can show only the job that is waiting. On 31 December that looked like two voice jobs running at

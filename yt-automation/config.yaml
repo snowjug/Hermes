@@ -18,7 +18,8 @@ api:
     toolman:
       upload_method: api              # switched 28 Dec after a private test upload, read back and deleted
       channel_id: UCh_KvZVzNiyRjwrlBFp-PEA
-      category_id: "22"               # People & Blogs, as the channel's Studio uploads
+      category_id: "28"               # Science & Technology (1 Jan: was the default People & Blogs)
+      language: en                    # spoken and written language; automatic dubbing starts from it
       policy_hold: ~/hermes-run/daily/POLICY-HOLD
       create_playlists: false         # the growth engine keeps the playlists (~/growth/DECISIONS.md T5)
     legacy:                           # Legacy Storia Shorts and the Ramayan series

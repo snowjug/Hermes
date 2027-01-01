@@ -3,7 +3,7 @@
 
 The calendar (IST = Asia/Kolkata, the ytauto time zone):
   from FORMAT_FROM (owner 29 Dec, daily/NEW-FORMAT.md): a LONG-VIDEO DAY (Tue, Fri, 2 Jan itself, and Sun while daily/SUNDAY-LONG exists) has the long VIDEO at 20:00
-  and the Short cut from it at 22:00 (pair "B"), plus one Short of its own at 16:00 (pair "S"); every other day has ONE Short of its own at 22:00 (pair "S").
+  and the Short cut from it at 22:00 (pair "B"), plus one Short of its own at 18:30 (pair "S"); every other day has ONE Short of its own at 22:00 (pair "S").
   from PACE_FROM to FORMAT_FROM (lead, 26 Dec): every 3rd day a VIDEO DAY (pair "B"), every other day one Short (pair "S").
 Nothing new is claimed before PACE_FROM. Claims made before PACE_SET (the moment of that change) follow the older calendar of two pairs a day
 (pair A: VIDEO 14:00, SHORT 16:00; pair B: VIDEO 20:00, SHORT 22:00).
@@ -38,7 +38,7 @@ FORMAT_FROM = "2027-01-02"  # daily/NEW-FORMAT.md: the first long video
 LONG_WEEKDAYS = (1, 4)  # Tue, Fri (Mon = 0)
 LONG_EXTRA_DAYS = ("2027-01-02",)
 SHORT_ONLY_AT = "22:00"
-LONG_DAY_SHORT_AT = "16:00"  # the second Short of a long-video day
+LONG_DAY_SHORT_AT = "18:30"  # the second Short of a long-video day (growth engine, 1 Jan: India evening and US morning; was 16:00)
 RUNWAY_DAYS = 3
 LONG_RUNWAY_DAYS = 5  # a long video takes a day or two to build
 RESERVATION_TTL = timedelta(hours=4)

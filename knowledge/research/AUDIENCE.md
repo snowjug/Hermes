@@ -1,5 +1,10 @@
 # Legacy Storia: audience and virality plan (25 Dec 2026)
 
+**Correction, 1 Jan 2027: do not lead a title with English.** The four English-led uploads (Ramayan Ep 1, Ep 2, its
+teaser, mythology 1) got 2-25 views; our other 21 got 40-2,075 (median about 1,030). Lead with Hinglish or Hindi, English
+after the `|` (growth test A5, judged 8 Jan; other things differ too, so not yet proven). The title examples below that
+start in English are superseded. Upload settings (size, language hi, category) are the same on stalled and healthy videos.
+
 Views are public counts read on 25 Dec (listings, rounded). "Maya" = @maya_effects.official. Our own Studio
 audience numbers are only in ~/research/private/ (do not publish). Proposed titles are ours; verify facts before use.
 
@@ -40,11 +45,11 @@ audience numbers are only in ~/research/private/ (do not publish). Proposed titl
 - Ep 2: (a) kheer twice; (b) the sage who did not know women; (c) Ravana asked safety from gods and demons but not
   humans, because he scorned them (Bala Kanda 1.14.14, 1.15.5-6).
 - Each: opens on the image, first words are the surprise (never "Ep 1…"), ends on a question the episode answers,
-  Hinglish captions, English-first title, 45-90 s. Add the "Related video" link once YouTube grants advanced features.
+  Hinglish captions, Hinglish-first title, 45-90 s. Add the "Related video" link once YouTube grants advanced features.
 
 ## 2. Daily Shorts (legacy:agent)
 - Keep 12:00, 18:00, 21:00. Keep the 24 Dec rules (PLAYBOOK.md).
-- Titles readable without Devanagari: English or Hinglish hook first, Hindi after.
+- Titles readable without Devanagari: Hinglish or Hindi hook first, never English first (see the 1 Jan correction).
 - Mythology-style finding: standalone surprising facts beat numbered serials (Maya: median 381K vs 111K).
 - Crossover for 26 Jan: "The Param Vir Chakra shows a weapon made from a sage's bones": the medal has four Indra
   vajras; its design draws on sage Dadhichi, who gave his body for the vajra (nationalwarmemorial.gov.in).
@@ -131,7 +136,7 @@ a line of our own: "ग्रंथ में जो लिखा है, वह
 | Audio | Hindi. Add an English audio track once the channel is eligible (multi-language audio); later Tamil, Telugu |
 | Burned captions | Hinglish, lower-middle (owner's rule) |
 | Subtitle tracks | English, Hindi, Hinglish |
-| Title | English hook \| "Valmiki Ramayan Ep N" \| Hindi question; 100 characters at most |
+| Title | Hinglish or Hindi hook first, English after the `\|`; 100 characters at most |
 | Description | English first, then a Hinglish/Hindi search line; chapters bilingual |
 
 ## 10. Title and thumbnail formulas

@@ -1,5 +1,56 @@
 # Questions the growth agent researched on its own (newest first)
 
+## 1 Jan: 18:30 or 16:00 for Tool Man's extra Short, and when should dated pieces air? (growth engine)
+**18:30 against 16:00:**
+- Tool Man Shorts (28 days): US 18 %, India 16 %, Germany 7 %, UK 4 %; feed 62 %, search 30 %. Weighing that mix by a
+  typical daily activity curve (an assumption): 70 % of it is active in the first 3 hours at 18:30 against 60 % at 16:00,
+  73 % against 66 % over 6 hours, level over 12.
+- Our Shorts: 16:00 did no worse than 22:00 (median first two days 527 against 362; won 5 of 9 same-day pairs), so
+  content matters far more. [YouTube](https://support.google.com/youtube/answer/141805): publish time is not known to
+  affect long-term performance; it can help early views.
+**Decision (applied 1 Jan):** 18:30 from 2 Jan, as the owner suggested (a small gain at most, nothing against it). Judge
+24 Jan.
+
+**Dated pieces** ([Wikipedia daily views](https://pageviews.wmcloud.org/), Jan 2026 against a December median): Army Day
+42x on 14 Jan, 238x on the 15th; Netaji 6x on 22 Jan, 20x on the 23rd; "Param Vir Chakra" 4x on 25 Jan, 7x on the 26th,
+4x on the 27th; Somnath Sharma 3x, 4x, 2x. An 18:00 post on the day itself misses most of it.
+**Decision (applied 1 Jan):** air the evening before at 18:00: Cariappa 14 Jan, Netaji 22 Jan; for Republic Day the medal piece 25 Jan
+and Somnath 26 Jan (swapped). Title ideas: "Azaadi ke baad bhi fauj ka chief angrez kyun tha? | Army Day" (Cariappa
+took over from the British chief on 15 Jan 1949, [PIB](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1790154));
+"Toote haath se Somnath Sharma ne dushman ko kaise roka?".
+
+## 1 Jan: what should the next Tool Man pieces be about? (Tool Man factory)
+**Evidence:** 5 years of US Google Trends: habit-tracker (1.7x), budget and workout-app searches peak 25 Dec to 7 Jan
+([analysis](https://shotmatic.app/blog/best-time-to-launch-an-app)), fading by about 20 Jan; autocomplete now shows
+"free budget apps for iphone", "free habit tracker app", "free workout apps no subscription", "free resume builder".
+**Decision:** RUNBOOK 20/21: until 18 Jan builders prefer a New Year angle (next free: 5 Jan 16:00, 6-7 Jan, 8 Jan long).
+Judge 25 Jan: views of those pieces against the median.
+
+## 1 Jan: do our uploads tell YouTube their language and category? (Tool Man factory)
+**Evidence:** all 91 Tool Man videos were in category 22 (People & Blogs) and 81 had no audio language; API uploads
+since 28 Dec set no language at all. YouTube Help (automatic dubbing): dubs are made from the video's language and a wrong
+one mistranslates them ([help](https://support.google.com/youtube/answer/15569972)); India 13 % and Germany 6 % of views.
+**Decision:** uploads now send category 28 (Science & Technology) and language en (per-channel config, Legacy unchanged);
+the 8 scheduled videos updated and read back, 52 public ones (100+ views) after the 13:30 IST quota reset. Judge 15 Jan:
+do public videos carry auto-dubbed tracks?
+
+## 1 Jan: what changed after the stalls, and which dates are coming? (Legacy lead)
+**Done:** retitled mythology Short 1, the Ep 2 teaser and Ep 2 to Hinglish hooks (26, 2 and 2 views then); the Legacy
+title rule is now Hinglish-led (RUNBOOK, series guides). Judge 8 Jan (views +7 days). Dated pieces pinned, eves at
+18:00 per growth: Bana Singh 6 Jan (his birthday), Mohit Sharma 13, Army Day eve 14 (Cariappa), Bhishma on Makar
+Sankranti 15, Netaji's escape 22, PVC vajra 25 and Somnath Sharma on Republic Day 26. The voice queue had a many-hour
+Ep 5 run ahead of tomorrow's Ep 3: voice2 moved behind it. Factory builds take 3-5 h, so one builder keeps up with two
+Shorts a day.
+
+## 1 Jan: did upload settings stall the Ramayan and mythology videos? (research agent)
+**Evidence** (videos.list on our own Legacy uploads since 24 Dec): stalled and healthy ones have the same size
+(1080x1920 Shorts, 1920x1080 long), language hi, category 27, no warnings, no region block. Differences left: English-led
+titles (A5); Ramayan descriptions also open in English and the teaser's opens with the episode link; a Hinglish-titled
+Betaal Short (27 Dec, 40 views) stalled too, so title is not the whole story.
+**Decision:** settings are not the cause. SERIES-betaal, -tenali and -katha still allow English titles: told the legacy
+lead. Descriptions stay English-first (owner's 25 Dec readability feedback); if A5 fails on 8 Jan, try one Hinglish first
+line with the English right after. My own 25 Dec plan advised English-first titles: corrected in research/AUDIENCE.md.
+
 ## 1 Jan: when is each audience online? (answered by the lead)
 **Evidence (28 days to 29 Dec):**
 - Legacy: 95 % India, 89 % phones, mostly men 18-34. Older videos get 82 % of views 18:00-06:00 IST (4 days of counters).
@@ -14,8 +65,7 @@
 22:00 stay (India evening, Europe afternoon to evening, US morning). Weekday data is too short and growth-skewed to use.
 
 ## Open
-1. Tool Man's extra Short on long-video days goes out 16:00 IST (US asleep). Would 18:30 do better?
-2. Army Day (15 Jan) and Republic Day (26 Jan, when interest in Param Vir Chakra heroes rises): which heroes, titles and times?
-3. Why did the "Free My TV" long video get almost no views while its Short got 300?
-4. Legacy has 8 % TV viewers: are captions and faces readable on a TV?
-5. Do Sunday long videos beat Tuesday and Friday?
+1. Army Day, Netaji and Republic Day pieces (aired the evening before): how did they do? (after 27 Jan)
+2. Why did the "Free My TV" long video get almost no views while its Short got 300?
+3. Legacy has 8 % TV viewers: are captions and faces readable on a TV?
+4. Do Sunday long videos beat Tuesday and Friday?

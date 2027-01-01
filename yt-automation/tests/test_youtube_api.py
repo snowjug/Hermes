@@ -35,7 +35,7 @@ def make_cfg(tmp_path):
         "publish": {"slots": ["22:00"], "upload_ahead_hours": 120},
         "retry": {"max_attempts": 2, "backoff_minutes": [10]},
         "api": {"secrets_dir": str(tmp_path / "secrets"), "channels": {
-            "toolman": {"channel_id": "UC-tool", "category_id": "28", "policy_hold": str(tmp_path / "POLICY-HOLD")},
+            "toolman": {"channel_id": "UC-tool", "category_id": "28", "language": "en", "policy_hold": str(tmp_path / "POLICY-HOLD")},
             "legacy": {"channel_id": "UC-legacy", "category_id": "24"}}},
     }
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(data))
@@ -234,7 +234,7 @@ def test_upload_sends_the_studio_answers_and_follows_up(tmp_path):
     insert = next(kw for name, kw in fake.calls if name == "videos.insert")
     assert insert["part"] == "snippet,status,paidProductPlacementDetails"
     assert insert["body"]["snippet"] == {"title": "A title", "description": "Line one", "tags": ["x", "y z"],
-                                         "categoryId": "28"}
+                                         "categoryId": "28", "defaultLanguage": "en", "defaultAudioLanguage": "en"}
     assert insert["body"]["status"] == {"privacyStatus": "private", "publishAt": "2026-12-31T16:30:00Z",
                                         "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
     assert insert["body"]["paidProductPlacementDetails"] == {"hasPaidProductPlacement": False}

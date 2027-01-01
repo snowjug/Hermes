@@ -101,6 +101,15 @@ Basis (`python3 ~/audit/when_audit.py`, views on videos 24 h+ old, 15-minute pub
 Re-check 14 Jan with more days; also compare the first 24 h of the 20:00 uploads with the earlier 12:00 ones (the
 counter lags, so hours are approximate). Mythology 2 and 3 now test 20:00 with Hinglish titles, against 1 at 08:00.
 
+## Fri 1 Jan 11:50: 18:30 for Tool Man's extra Short; dated pieces on the eve (QUESTIONS.md)
+Q1. Long-day extra Short 18:30 instead of 16:00, from 2 Jan. Judge 24 Jan: first two days of each 18:30 Short (2-19 Jan,
+about 6) against the same day's 22:00 Short (16:00 won 5 of 9 such pairs before). Topics differ, so a hint only.
+Q2. Army Day, Netaji and Republic Day pieces at 18:00 the evening before. Read after 27 Jan.
+Research agent (1 Jan): upload settings are the same on stalled and healthy Legacy videos, so not the cause. If A5
+fails on 8 Jan, the next variable is the English first line of the Ramayan descriptions (try one Hinglish line first,
+English right after). The Legacy lead also retitled mythology 1, the Ep 2 teaser and Ep 2 (so no engine retitle), and
+judges them at +7 days.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

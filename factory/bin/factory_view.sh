@@ -4,7 +4,7 @@
 export TZ=Asia/Kolkata
 D="$HOME/hermes-run/daily"
 echo "TOOL MAN DAILY FACTORY   $(date '+%a %d %b %H:%M:%S IST')"
-echo "goal (daily/NEW-FORMAT.md, from 2 Jan): a long video Tue + Fri 20:00 with its Short 22:00 and a Short 16:00; one Short 22:00 on the other days"
+echo "goal (daily/NEW-FORMAT.md, from 2 Jan): a long video Tue + Fri 20:00 with its Short 22:00 and a Short 18:30; one Short 22:00 on the other days"
 if [ -f "$D/heartbeat.json" ]; then
   age=$(( ($(date +%s) - $(stat -c %Y "$D/heartbeat.json")) / 60 ))
   if [ "$age" -le 15 ]; then echo "supervisor: alive, last pass $age min ago (cron, every 10 min)"; else echo "supervisor: STALE, last pass $age min ago (check cron)"; fi
