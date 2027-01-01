@@ -85,6 +85,16 @@ Ep 1 retitled (MqTMMSfpvWA; 6 views in 4 days, 1 Jan 00:20). Asked the leads for
 Judge 8 Jan (public counter): win if the Hinglish-led mythology 2, mythology 3 and Ep 3 teaser each pass 200 views in
 48 h; if they stay under 50, the title was not the cause. Ep 1: does it get views again?
 
+## Fri 1 Jan 09:00 (Analytics through 29 Dec; month-test day 1)
+- Nothing due. A1 and A4 after-retitle: 11-58 impressions per video, too few to read.
+- TM1 before-rule: DSH Go Short lost 23 pts at 4 s on "Run it in DSH Go, a free app..." (product line at 4 s, 5 of 5).
+  O1 before-rule: TECHO5 Short lost 22 pts on its spoken closing question.
+- DSH Go long not retitled: its 1.7% CTR is suggested (0 clicks on 457 impressions); search 5.6% is normal.
+- Month test: horror-01 (22:00 today, the owner-approved v5 cut) opens on a still door, twist at 4.7 s: an exception
+  to the first-second rule, left as approved. Asked the horror agent to drop its 0.2 s black lead and to put the twist
+  in the first second from the next episode (SERIES-horror.md).
+- Epics did A5: Ep 3-5 and their teasers lead with Hinglish; the teaser's spoken pointer is 1.2 s now.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

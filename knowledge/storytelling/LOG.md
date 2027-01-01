@@ -48,3 +48,16 @@
 - The daily pass now runs the script (added to BRIEF.md). Told hermes:agent and legacy:agent in one line each.
 - Both adopted it: Legacy says only the hero closing question ("Jai Hind", morals, teasers go on screen); Tool Man only
   "the full list is on the channel". Both will run the shape test.
+
+## Fri 1 Jan 2027, 07:30 IST: daily pass
+- Three changes: SL1 and SL6 now follow the owner's month test (no spoken sign-off, the question included; result or
+  twist in the first second); TL1 asks for one giant number on frame 0.
+- Why TL1: opening frames of 18 Tool Man Shorts against the share not swiping (feed engaged/views): with a giant number
+  54 % (6), without 44 % (12); same launch week 54 against 49. Weak, and topics differ. 7 Legacy opening frames agree
+  with LG1 (big face best, title card worst).
+- Stay audit (data to 28 Dec): Tool Man Shorts 41 % stayed against a month-test target of 55 %+; Legacy 61 % against
+  70 %+.
+- Shape test: same counts as 31 Dec (the data still ends 28 Dec).
+- Study: video pages still ask for a sign-in and vidIQ had 4 credits (a transcript costs 5), so no outside videos today.
+- Horror is now a public Legacy series; section 4 points at its guide.
+- Told hermes:agent about TL1 in one line.

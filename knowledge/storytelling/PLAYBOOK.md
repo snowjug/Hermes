@@ -1,26 +1,27 @@
-# Storytelling playbook (storylab) v1.3, 31 Dec 2026
+# Storytelling playbook (storylab) v1.4, 1 Jan 2027
 
 Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing.
-**[reel]** = studied reels (3: speedy_devv, 4: graph shapes). **[our data n]** = our analytics to 27 Dec or owner reviews
+**[reel]** = studied reels (3: speedy_devv, 4: graph shapes). **[our data n]** = our analytics to 28 Dec or owner reviews
 (under 6 = hint). **[untested]** = not yet seen on us. **Kept** = 0:10 viewers ÷ 0:03.
 
 ## 1. Shared loop: stakes → question → head fake → re-hook, again
 
-- **SL1** Stakes by 0:03: who, what they win or lose, why now. [reel] [our data 1: birbal-03 .76]
+- **SL1** Result or twist in the first second (LS1: inside the question); stakes by 0:03: who, what they win or lose, why
+  now. No "POV:" openings. [owner: month test] [reel] [our data: "POV:" openings stayed 18–23 %]
 - **SL2** By 0:05, a question the viewer can't answer; the next line doesn't answer it. [reel] [our data: TS1]
 - **SL3** One true head fake before the middle (lead to A, show B). [reel] [our data 1: NOCA .73, median .53]
 - **SL4** Every line answers or opens a loop; main answer after 60 % of the words; no feature or noun lists (three
   examples proving line 1 are fine). [reel] [our data 2: lists .31–.45; loopcheck alone didn't help, n 8]
 - **SL5** Pay off every promise on screen. [reel] [untested]
-- **SL6** No spoken outro if possible (CTA in the caption); a line that must stay (Legacy's closing question, Tool Man's
-  "full list on the channel") is 2.5 s or less. No "Subscribe for…"; morals go on screen. [reel 4] [our data 15:
-  sign-offs lose a median 26 % of viewers per 1.5 s, 4 % just before]
+- **SL6** No spoken sign-off: end on the payoff; moral, teaser, question and "Jai Hind" go on screen and in the
+  description. Only Tool Man may say "full list on the channel" (2.5 s or less). No "Subscribe for…". [owner: month
+  test] [reel 4] [our data 15: sign-offs lose 26 % of viewers per 1.5 s, 4 % just before]
 - **SL7** Show progress, later steps hidden, answers never early. [reel] [untested]
 
 ## 2. Tool Man (English)
 
-- **TL1** Frame 0: the broken or costly moment, a finished claim in big words, something big moving; result by 0:02.
-  [reel] [untested; NIC-1 behind]
+- **TL1** Frame 0: the result or the broken moment, best as one giant number (price, size, count) with few words, nothing
+  cut off. [reel] [our data 18, hint: 54 % stayed with a giant number, 44 % without (same week 54/49)]
 - **TL2** No "It's X, a free app…" / "This free tool…" from 0:03 to 0:10; name and "free" on screen. [our data 19: kept
   .50 with such a line (13), .64 without (6); TM1 to 12 Jan]
 - **TL3** Line 2 is trouble growing, the obvious way failing, or proof (TS1), never the product's name. [reel] [our
@@ -43,7 +44,7 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 - [ ] **TS3** Every number pictured (comparison, timer, count of things); a factual figure appears whole, never counting
   up (M158). Screen recordings zoomed until readable on a phone.
 - [ ] **TS4** A re-hook near two thirds; the result on screen; one honest limit; one exact action and what it gives;
-  sign-off 1.5 s or none.
+  no spoken sign-off (SL6).
 - [ ] **TS5** Word-by-word captions in one zone, key words boxed. Soft pops (`ui_pop`) on numbers and contrasts, 10–13 a
   minute, 0.9 s apart (gate: 13 a minute, 8 in 30 s); no ticks or risers. One 0.3–0.7 s silence just before the result
   (voice paused, music dropped); any other silence 0.4 s at most.
@@ -67,7 +68,7 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 - **LG8** Voice 18 dB over music at 0.8–4 kHz (p10 12), 8 dB in pauses; effects 8–12 dB under, on actions only;
   −14 LUFS, peak −1 dB or lower; mythology bed 18 dB or more under. [our data: owner heard music over the voice]
 
-## 4. Horror (all [our data 1: owner review]; HR1 also [reel])
+## 4. Horror series, Legacy (`~/horror/SERIES-horror.md`; [our data 1: owner review]; HR1 also [reel])
 
 - **HR1** Second person, whispered, long holds; an early question and one head fake before the scare.
 - **HR2** Every sound has a source; no drones, stings, booms or whooshes before the jumpscare.
@@ -78,11 +79,12 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 ## 5. Script critic (a fresh sub-agent, before voicing)
 
 > You swipe fast and don't know this channel. Read only the timed script (and frames, if given). 1) Table of loops:
-> time · stakes · question · head fake · answer (time) · re-hook. 2) FAIL on: no stakes by 0:03; no open question by
-> 0:05; line 2 answers line 1; a promise never paid off; a list (three proof examples are fine); two dead lines in a
-> row; a sign-off over 2.5 s. Tool Man: a product pitch at 0:03–0:10; Shorts: any unmet TS box. Legacy hero: age, birth,
-> unit, place, date or "X ne kaha" before 0:12; an unsupported head fake. 3) Name the second you'd swipe and why;
-> rewrite only those lines, inventing no facts. End with PASS or FIX.
+> time · stakes · question · head fake · answer (time) · re-hook. 2) FAIL on: no result or twist in the first second; a
+> "POV:" opening; no stakes by 0:03; no open question by 0:05; line 2 answers line 1; a promise never paid off; a list
+> (three proof examples are fine); two dead lines in a row; a spoken sign-off (bar Tool Man's "full list on the
+> channel"). Tool Man: a product pitch at 0:03–0:10; Shorts: any unmet TS box. Legacy hero: age, birth, unit, place,
+> date or "X ne kaha" before 0:12; an unsupported head fake. 3) Name the second you'd swipe and why; rewrite only those
+> lines, inventing no facts. End with PASS or FIX.
 
 ## 6. Audio checks (`free -g` first)
 
@@ -99,5 +101,4 @@ Last line: in a Tool Man episode folder. Legacy: `work/<id>/check.json`, `kit/mu
 `python3 ~/audit/retention_shapes.py` (`--long`: videos); the data lags about 3 days. Cliff in 3 s → new opening. Near
 zero early, then flat → new idea. Sudden drop mid-way → cut that part. Steady slide → tighten, add hooks. Plunge at the
 end → cut the outro, CTA in the caption. Small dip, then flat → reuse that hook in the next 3 videos.
-Ours (to 28 Dec): 22 of 23 Tool Man Shorts drop 13–37 points, mostly at 4–6 s (TL2); 10 of 18 Legacy Shorts and 5 of 17
-Tool Man long videos plunge at the end (SL6); none has the winning shape yet.
+Ours so far: a mid drop at 4–6 s (Tool Man, TL2) and an end plunge (Legacy, SL6); no winner yet. Counts in `LOG.md`.

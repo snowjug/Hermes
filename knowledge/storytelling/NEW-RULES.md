@@ -1,5 +1,12 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Fri 1 Jan 2027
+- **SL1** (owner, month test): result or twist in the first second; no "POV:" openings.
+- **SL6** (owner, month test): no spoken sign-off at all; moral, teaser, question and "Jai Hind" go on screen and in the
+  description. Only Tool Man may say "full list on the channel".
+- **TL1** (our data, hint): Tool Man frame 0 is the result or the broken moment, best as one giant number. With one,
+  54 % stayed; without, 44 % (18 Shorts).
+
 ## Thu 31 Dec 2026, 14:00 IST: owner order, reel 4
 - **SL6 sharpened:** no spoken outro if possible, CTA in the caption; a line that must stay (Legacy's closing question,
   "full list on the channel") is 2.5 s or less.
