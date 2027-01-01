@@ -635,6 +635,11 @@ next fetch brought 180 KB.
   command's `oom_score_adj` to 900 and runs it again after a kill (exit 137 or 143); while a job only waits for the
   voice lock its score stays 0, because killing an idle waiter frees nothing. On 1 January its packaging step was
   killed this way and passed on the retry, about 90 s later, with nobody acting.
+- **The mark outweighs the size.** The kernel's kill score is about (1000 + `oom_score_adj` + the process's share of
+  memory and swap in thousandths) × 2/3. On our VM the agents' command shells run at 300, and another project marks its
+  builds 600: its 3 MB wrapper shells (score 1066) were killed before our 3.7 GB voice worker (964), which frees next to
+  nothing and spends kills. Mark the heavy process if you want it to go first, and check `/proc/<pid>/oom_score_adj`
+  before blaming size. The agents themselves survive because `earlyoom --avoid` names their process.
 - **A time box tuned for fast builds fails a healthy one when queues grow.** On 1 January a Legacy builder had spent 13
   of its 20 hours, much of it waiting for the voice lock, with a voice retake still queued; the supervisor would have marked
   it failed and freed its slot that evening. The lead raised the box to 30 h and stopped closing a builder as idle while

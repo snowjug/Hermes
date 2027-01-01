@@ -53,18 +53,49 @@ class LoopGateTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, ep + r.stdout)
             self.assertIn("fake analysis/tts_kokoro.py", r.stdout)
 
-    def test_a_chatterbox_voice_waits_for_memory_and_goes_on_after_the_cap(self):
+    def test_a_chatterbox_voice_never_waits_for_memory_under_the_shared_lock(self):
         self.episode("2026-12-24-c", [{"text": "Hi."}])
         (self.kit / "episodes/2026-12-24-c/episode.json").write_text(json.dumps({"voice": {"engine": "chatterbox"}}))
-        fakebin = self.home / "fakebin"
-        fakebin.mkdir()
-        (fakebin / "sleep").write_text("#!/bin/sh\n")  # the waiting loop runs without real minutes
-        (fakebin / "sleep").chmod(0o755)
-        env = {**os.environ, "HOME": str(self.home), "PATH": f"{fakebin}:{os.environ['PATH']}", "VOICE_MIN_GB": "9999"}
-        r = subprocess.run(["bash", str(VOICE_CHAIN), "2026-12-24-c"], capture_output=True, text=True, env=env, timeout=120)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(r.stdout.count("waiting for 9999 GB"), 4)  # 20 minutes under the lock, a line every 5
-        self.assertLess(r.stdout.index("waiting for"), r.stdout.index("fake analysis/tts_kokoro.py"))
+        meminfo, lock, out = self.home / "meminfo", self.home / ".voice.lock", self.home / "out.log"
+
+        def memory(gb):
+            (self.home / "meminfo.new").write_text(f"MemAvailable: {gb * 1048576} kB\n")
+            os.replace(self.home / "meminfo.new", meminfo)
+
+        def lock_is_free():
+            with open(lock, "a") as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return False
+                return True
+
+        memory(1)
+        env = {**os.environ, "HOME": str(self.home), "VOICE_MEMINFO": str(meminfo), "VOICE_MEM_POLL_S": "0.2"}
+        with open(out, "w") as log:
+            p = subprocess.Popen(["bash", str(VOICE_CHAIN), "2026-12-24-c"], stdout=log, stderr=subprocess.STDOUT, env=env)
+            try:
+                time.sleep(1.5)
+                self.assertTrue(lock_is_free(), "memory is short: it waits without the lock")
+                with open(lock, "a") as held:  # memory is back, but another job has the lock
+                    fcntl.flock(held, fcntl.LOCK_EX)
+                    memory(8)
+                    time.sleep(1.5)
+                    memory(1)  # short again by the time our turn comes
+                time.sleep(1.5)
+                self.assertTrue(lock_is_free(), "memory is short: the lock is given back")
+                self.assertIsNone(p.poll())
+                self.assertNotIn("fake analysis/tts_kokoro.py", out.read_text())
+                memory(8)
+                self.assertEqual(p.wait(timeout=60), 0, out.read_text())
+            finally:
+                p.kill()
+        self.assertIn("the lock is given back", out.read_text())
+        self.assertIn("fake analysis/tts_kokoro.py", out.read_text())
+        memory(1)  # wrapped in flock the lock cannot be given back, so it stops at once instead of waiting
+        r = subprocess.run(["flock", str(lock), "bash", str(VOICE_CHAIN), "2026-12-24-c"], capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertNotIn("fake analysis/tts_kokoro.py", r.stdout)
 
     def test_a_carried_chain_that_breaks_is_refused_even_without_a_run(self):
         self.episode("x-short", [CHAIN[0], {"text": "Nothing happens here at all."}, CHAIN[-1]])

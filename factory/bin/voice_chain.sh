@@ -4,7 +4,8 @@
 # One voice / TTS model job at a time machine-wide, for every agent (lead, 29 Dec): each episode runs under ~/.voice.lock (flock), nice 10, cores 0..nproc-2 ($TTS_CORES).
 # A long script is voiced in slices ($VOICE_SLICE_S, 30 min; takes are cached): between them the lock is free for the other agents' jobs. Run this script plainly:
 # wrapped in `flock ~/.voice.lock ...` it works too (a lock this shell already holds is not taken again) but then keeps the lock to the end.
-# A Chatterbox episode, once it has the lock, waits for ~5 GB of free memory ($VOICE_MIN_GB, at most 20 min). A failed or killed voice run is tried twice more.
+# A Chatterbox episode waits for ~5 GB of free memory ($VOICE_MIN_GB) BEFORE it takes the lock, never while holding it (foreman, 1 Jan); if memory ran short by the
+# time its turn came, it gives the lock back and waits again outside it. A failed or killed voice run is tried twice more.
 # Usage: voice_chain.sh 2026-12-21-liquidglass [more episodes]
 cd ~/hermes-run/Hermes/Motion_as_kit || exit 1
 LOCK=~/.voice.lock
@@ -32,15 +33,18 @@ holds_lock() {  # true when this shell already holds the lock (flock(1) above it
   grep -hs '^lock:' /proc/$$/fdinfo/* 2>/dev/null | grep -v -- '->' | grep -q "FLOCK.*:${ino} "
 }
 
-mem_gb() { awk '/^MemAvailable:/{print int($2 / 1048576)}' /proc/meminfo; }
+mem_gb() { awk '/^MemAvailable:/{print int($2 / 1048576)}' "${VOICE_MEMINFO:-/proc/meminfo}"; }
 
-wait_for_memory() {  # under the lock (no other voice model is loaded then): the worker takes ~3 GB and Whisper ~1 GB; wait up to 20 min for ~5 GB, then go anyway
-  local ep=$1 need=${VOICE_MIN_GB:-5} i=0
-  grep -q '"chatterbox"' "episodes/$ep/episode.json" 2>/dev/null || return 0
-  while [ "$(mem_gb)" -lt "$need" ] && [ "$i" -lt "${VOICE_MEM_WAIT_MIN:-20}" ]; do
-    [ $((i % 5)) = 0 ] && echo "waiting for $need GB of free memory ($(mem_gb) GB now)"
+mem_short() {  # a Chatterbox job (the worker takes ~3 GB and Whisper ~1 GB) needs ~5 GB free
+  grep -q '"chatterbox"' "episodes/$1/episode.json" 2>/dev/null && [ "$(mem_gb)" -lt "${VOICE_MIN_GB:-5}" ]
+}
+
+wait_for_memory() {  # never under the voice lock
+  local ep=$1 i=0
+  while mem_short "$ep"; do
+    [ $((i % 5)) = 0 ] && echo "waiting for ${VOICE_MIN_GB:-5} GB of free memory ($(mem_gb) GB now), without the voice lock"
     touch "episodes/$ep"  # the supervisor counts it as progress
-    sleep 60; i=$((i + 1))
+    sleep "${VOICE_MEM_POLL_S:-60}"; i=$((i + 1))
   done
 }
 
@@ -56,7 +60,7 @@ take_lock() {  # fd 9 is the lock file. ONE blocking flock keeps our place in th
 
 steps() {
   local ep=$1 rc
-  wait_for_memory "$ep"
+  mem_short "$ep" && return 76  # memory ran short while we waited for the lock: give it back
   echo "=== $ep running $(date -Is)"
   export EPISODE=$ep KOKORO_THREADS=3
   taskset -c "$CORES" nice -n $ADJ $PY analysis/tts_kokoro.py 2>&1 | tail -45
@@ -77,14 +81,19 @@ for ep in "$@"; do
   while :; do
     if holds_lock; then
       steps "$ep"; rc=$?
+      [ "$rc" = 76 ] && echo "=== $ep: not enough free memory and this shell already holds the voice lock: run voice_chain.sh plainly (it waits without the lock)" && break
     else
+      wait_for_memory "$ep"
       (
         take_lock "$ep" || { echo "could not get the voice lock"; exit 1; }
         steps "$ep"
       ) 9>"$LOCK"
       rc=$?
     fi
-    if [ "$rc" = 75 ]; then
+    if [ "$rc" = 76 ]; then
+      echo "=== $ep: memory ran short while waiting for the voice lock; the lock is given back"
+      sleep "${VOICE_MEM_POLL_S:-60}"
+    elif [ "$rc" = 75 ]; then
       tries=0
       echo "=== $ep: a slice is done; the voice lock is free for other jobs for a moment"
       sleep "${VOICE_SLICE_GAP_S:-60}"
