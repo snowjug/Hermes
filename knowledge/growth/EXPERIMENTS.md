@@ -132,6 +132,19 @@ night" story, and one Akbar Birbal tale with an English title reached 985x its s
 Slot (storylab suggested 18:00): within 23 breakout channels, 17:00-19:30 uploads did no better (0.90x the channel
 median); night slot kept.
 
+## Fri 1 Jan 20:00 (alert: birbal-04 spike, 613 views at 2 h, 47x usual)
+- 130 views at 30 min, 251 at 1 h, 613 at 2 h (Sanjay Kumar, the last strong one: 361 at 2 h). It opens by turning a
+  known proverb around ("Chor ki dadhi mein tinka... tha hi nahin!"); the lead judges its title at 48 h. Sources show
+  once Analytics covers 1 Jan. It has a spoken sign-off (built before O1), so it is a before-case for O1.
+- Mythology 1 keeps climbing after its retitle (340 at 20:00).
+
+## Fri 1 Jan 21:00: Google TV ads video repackaged (A6)
+A6. "How to Remove Ads From Google TV Home Screen (Free)" -> "Get Rid of Google TV Home Screen Ads (Free, No Root)" with
+the factory's before/after thumbnail. Before: 229 impressions, 0 clicks (30 Dec, mostly suggested), 13 views at 49 h.
+Judge 15 Jan: clicks per impression (reach reports) and views.
+Horror agent did both changes (no black lead; the series guide asks for the twist in second 1); horror-01 goes out at
+22:00 with the choice title "Raat 3 Baje Maa Ki Awaaz... Darwaza Khologe?".
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

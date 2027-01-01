@@ -732,6 +732,10 @@ class Api:
                              "changing the status")
         return response.get("status") or {}
 
+    def delete_video(self, video_id: str) -> None:
+        """Delete an upload (owner, 1 Jan: superseded private uploads; bin/delete_superseded.py checks what may go)."""
+        self._run(self.service().videos().delete(id=video_id), "deleting the video")
+
     def set_visibility(self, video_id: str, visibility: str, *, altered_content: bool = True) -> str:
         """Make an uploaded video public, unlisted or private now (a schedule is dropped)."""
         new = self._set_status(video_id, {"privacyStatus": visibility}, altered_content)

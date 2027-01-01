@@ -68,7 +68,12 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 1 Jan 18:15 IST): check each shift
+## Owner requests in flight (updated 1 Jan 18:45 IST): check each shift
+- Tool Man Shorts (owner, 1 Jan: annoying music, AI-ish voice): `daily/FEEDBACK-1JAN.md` (hermes). Check LocalSend
+  was replaced or moved, and the other three drum/loud Shorts are swapped before their slots; voice samples in
+  `~/deliver/toolman-audio/`.
+- Owner (1 Jan): delete superseded private uploads once the replacement is verified (25 deleted 1 Jan); never delete
+  scheduled or public videos. `~/audit/private_videos.py` lists them.
 - MEMORY (1 Jan evening): the VM thrashed (26 earlyoom kills in 3 h). Never wait for memory while holding
   `~/.voice.lock`: check 5 GB free first, lock one job at a time. Beekeeper agents use about 6 GB; they are the
   owner's (never stop them without the owner).

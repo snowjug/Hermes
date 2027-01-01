@@ -1,17 +1,20 @@
-# Storytelling playbook (storylab) v1.6, 1 Jan 2027
+# Storytelling playbook (storylab) v1.7, 1 Jan 2027
 
 Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing.
-**[reel]** = studied reels (3: speedy_devv, 4: graph shapes). **[our data n]** = our analytics to 28 Dec or owner reviews
-(under 6 = hint). **[untested]** = not yet seen on us. **Kept** = 0:10 viewers ÷ 0:03.
+**[reel]** = studied reels (3: speedy_devv, 4: graph shapes). **[Kallaway]** = his frameworks (`LESSONS-KALLAWAY.md`).
+**[our data n]** = our analytics to 28 Dec or owner reviews (under 6 = hint). **[untested]** = not yet seen on us.
+**Kept** = 0:10 viewers ÷ 0:03.
 
 ## 1. Shared loop: stakes → question → head fake → re-hook, again
 
 - **SL1** Result or twist in the first second (LS1: inside the question); stakes by 0:03 (who, what they win or lose, why
-  now). No "POV:". [owner] [reel] [our data: "POV:" stayed 18–23 %]
+  now). Frame 0, its words and line 1 say the same thing. No "POV:". [owner] [reel] [Kallaway, untested] [our data:
+  "POV:" stayed 18–23 %]
 - **SL2** By 0:05, a question the viewer can't answer; the next line doesn't answer it. [reel] [our data: TS1]
 - **SL3** One true head fake before the middle (lead to A, show B). [reel] [our data 1: NOCA .73, median .53]
-- **SL4** Every line answers or opens a loop; main answer after 60 % of the words; no feature or noun lists (three
-  examples proving line 1 are fine). [reel] [our data: lists kept .31–.45]
+- **SL4** Every line answers or opens a loop; beats join as "but" or "therefore", not "and then" ("और फिर"); main answer
+  after 60 % of the words; no feature or noun lists (three examples proving line 1 are fine). [reel] [Kallaway,
+  untested] [our data: lists kept .31–.45]
 - **SL5** Pay off every promise on screen. [reel] [untested]
 - **SL6** No spoken sign-off: end on the payoff; moral, teaser, question and "Jai Hind" go on screen. Only Tool Man may
   say "full list on the channel" (2.5 s or less). [owner] [reel 4] [our data 15: sign-offs lose 26 % per 1.5 s]
@@ -78,11 +81,12 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 
 > You swipe fast and don't know this channel. Read only the timed script (and frames, if given). 1) Table of loops:
 > time · stakes · question · head fake · answer (time) · re-hook. 2) FAIL on: no result or twist in the first second; a
-> "POV:" opening; no stakes by 0:03; no open question by 0:05; line 2 answers line 1; a promise never paid off; a list
-> (three proof examples are fine); two dead lines in a row; a spoken sign-off (bar "full list on the channel"); any
-> unmet TS box (Tool Man Short) or DL box (dilemma). Tool Man: a product pitch at 0:03–0:10. Legacy hero: age, birth,
-> unit, place, date or "X ne kaha" before 0:12; an unsupported head fake. 3) Name the second you'd swipe and why;
-> rewrite only those lines, inventing no facts. End with PASS or FIX.
+> "POV:" opening; no stakes by 0:03; no open question by 0:05; line 2 answers line 1; two "and then" joins in a row; a
+> promise never paid off; a list (three proof examples are fine); two dead lines in a row; frame 0 pointing somewhere
+> other than line 1; a spoken sign-off (bar "full list on the channel"); any unmet TS box (Tool Man Short) or DL box
+> (dilemma). Tool Man: a product pitch at 0:03–0:10. Legacy hero: age, birth, unit, place, date or "X ne kaha" before
+> 0:12; an unsupported head fake. 3) Name the second you'd swipe and why; rewrite only those lines, inventing no facts.
+> End with PASS or FIX.
 
 ## 6. Audio checks (`free -g` first)
 

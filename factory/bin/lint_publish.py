@@ -393,13 +393,23 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None, new
         # disclosure
         need = {
             "AI voice": r"\bAI[\s-]*(?:generated[\s-]*)?(?:voice|narration|voice-?over)\b|\b(?:voice|narration)\b[^.\n]{0,30}\bAI\b",
-            "AI music": r"\bAI[\s-]*(?:generated[\s-]*)?music\b|\bmusic\b[^.\n]{0,25}\bAI[\s-]*generated\b",
+            "music credit or AI music": r"\bAI[\s-]*(?:generated[\s-]*)?music\b|\bmusic\b[^.\n]{0,25}\bAI[\s-]*generated\b|(?m:^Music:[^\n]*\b(?:CC[\s-]?BY|CC0)\b)",
             # NEW-FORMAT pieces show real screen recordings and screenshots: saying so is the disclosure
             "illustration / animated in code": r"illustrat|animated in code" + (r"|screen[\s-]?record|screenshot" if new else ""),
             "Not affiliated": r"not\s+affiliated",
         }
         missing = [k for k, pat in need.items() if not re.search(pat, desc, re.I)]
-        r.check(not missing, "disclosure", "AI voice, AI music, illustration / animated in code, Not affiliated", "missing: " + ", ".join(missing))
+        r.check(not missing, "disclosure", "AI voice, AI music or a credited CC track, illustration / animated in code, Not affiliated", "missing: " + ", ".join(missing))
+
+        # a CC BY track (bin/music_pick.py) must be credited
+        try:
+            music = json.loads((ep / "audio" / "music_meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            music = {}
+        if "licenses/by/" in str(music.get("license", "")):
+            uncredited = [t for t in music.get("titles") or [] if t not in desc]
+            r.check("CC BY" in desc and not uncredited, "music credit", "the CC BY music is credited",
+                    "the description lacks the CC BY credit line" + (f" for {', '.join(uncredited)}" if uncredited else "") + " (bin/music_pick.py prints it)")
 
         # source and website
         src = re.search(r"^[ \t]*Source:[ \t]*(https?://\S+)", desc, re.M | re.I) or re.search(r"^[ \t]*Sources?[ \t]*:?[ \t]*\n[ \t]*(https?://\S+)", desc, re.M | re.I)

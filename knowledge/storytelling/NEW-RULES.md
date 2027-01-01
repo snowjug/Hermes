@@ -1,5 +1,10 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Fri 1 Jan 2027, 20:00 IST: Kallaway watch (owner)
+- **SL1 sharpened:** frame 0, its on-screen words and line 1 say the same thing (untested on us).
+- **SL4 sharpened:** beats join as "but" or "therefore", not "and then" / "और फिर" (untested on us).
+- The section 5 critic now fails two "and then" joins in a row, and a frame 0 that points somewhere other than line 1.
+
 ## Fri 1 Jan 2027, 17:00 IST: asked by the owner
 - **Section 8 now DL1–DL5**, from two viral dilemma Shorts (46M and 22M views, `LESSONS-VIRAL.md`): people, threat,
   question and dialogue all in frame one; big headline gone by 3 s; clues, trust flips twice, twist or cliffhanger end;

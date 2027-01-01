@@ -37,6 +37,8 @@ import sfx_sparse  # noqa: E402  (RUNBOOK section 18: the sfx_density and voice>
 import music_policy  # noqa: E402  (RUNBOOK section 18: the voice>music check)
 ROOT = Path(__file__).resolve().parent.parent
 SR = 48000
+LICENSED_SINCE = "2027-01-02"  # FEEDBACK-1JAN: the music of new episodes is a composed CC0 / CC BY track
+CC_LICENCE = re.compile(r"creativecommons\.org/(licenses/by/|publicdomain/zero/)|^CC0\b|^CC[ -]BY\b")
 # BS.1770-4 K-weighting at 48 kHz: a high-shelf (head) then a high-pass (RLB)
 K1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1.0, -1.69065929318241, 0.73248077421585])
 K2 = ([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621])
@@ -316,7 +318,17 @@ def main() -> int:
         except (OSError, ValueError):
             percussion = None
         check("drum-free", "PASS" if percussion is False else "FAIL", "the music has no percussion (audio/music_meta.json)" if percussion is False
-              else f'audio/music_meta.json must say "percussion": false (it says {percussion!r}): make the bed with analysis/make_music.py (drum-free by default)')
+              else f'audio/music_meta.json must say "percussion": false (it says {percussion!r}): make the bed with ~/hermes-run/bin/music_pick.py (drum-free tracks)')
+
+    # FEEDBACK-1JAN (owner): calm composed instrumentals under CC0 or CC BY, never generated loops, from LICENSED_SINCE on
+    if meta_file and ep_dir.name[:10] >= LICENSED_SINCE and (ep_dir / "out" / "stems" / "music.wav").exists():
+        try:
+            meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        licensed = bool(CC_LICENCE.search(str(meta.get("license") or ""))) and bool(meta.get("source"))
+        check("licence", "PASS" if licensed else "FAIL", f"{meta.get('source')}: {meta.get('license')}" if licensed else
+              "a generated or unlicensed bed: use ~/hermes-run/bin/music_pick.py <episode> (composed CC0 / CC BY tracks)")
 
     # S5 (RUNBOOK section 18): the effects stay under the voice (only the windows in which the voice speaks AND an effect is audible count)
     sfx_stem = next((stems / n for n in ("sfx_hits.wav", "sfx.wav") if stems and (stems / n).exists()), None)

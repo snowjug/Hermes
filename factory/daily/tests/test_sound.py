@@ -700,6 +700,24 @@ class MixEndToEndTests(unittest.TestCase):
         (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": False}), encoding="utf-8")
         rc, rows, out = self.qa(ep)
         self.assertEqual(rows.get("drum-free"), "PASS", out)
+        self.assertNotIn("licence", rows)  # the licence rule starts with episodes of 2 Jan
+
+    @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
+    def test_a_generated_bed_is_not_enough_from_2_january(self):
+        ep = self.make_episode("2027-01-02-licence-test-short")
+        bed = np.random.default_rng(9).normal(0, 0.05, 12 * self.SR)
+        with wave.open(str(ep / "audio/bed.wav"), "wb") as f:
+            f.setnchannels(1); f.setsampwidth(2); f.setframerate(self.SR)
+            f.writeframes((np.clip(bed, -1, 1) * 32767).astype("<i2").tobytes())
+        (ep / "episode.json").write_text(json.dumps({"music": {"file": "bed.wav"}}), encoding="utf-8")
+        (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": False, "mood": "warm-pad"}), encoding="utf-8")
+        self.mix(ep)
+        rc, rows, out = self.qa(ep)
+        self.assertEqual((rc, rows.get("licence")), (1, "FAIL"), out)
+        (ep / "audio/music_meta.json").write_text(json.dumps({"percussion": False, "license": "https://creativecommons.org/licenses/by/4.0/",
+                                                             "source": "Kevin MacLeod, incompetech.com: Morning"}), encoding="utf-8")
+        rc, rows, out = self.qa(ep)
+        self.assertEqual(rows.get("licence"), "PASS", out)
 
     @unittest.skipUnless(VENV_PY.exists(), "qa_audio.py needs scipy (venv-media)")
     def test_qa_audio_turns_the_profile_into_two_gates(self):

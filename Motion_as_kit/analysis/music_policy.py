@@ -8,7 +8,9 @@ analysis/qa_audio.py checks.
 
 QUIET profile (owner, 30 Dec, daily/FEEDBACK-30DEC.md: "annoying"): episodes dated QUIET_SINCE or later get a bed felt more than heard, at least 22 dB
 under the voice while it speaks and never lifted in the pauses; profile(episode folder name) picks it."""
+import json
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -37,9 +39,15 @@ _PARAMS = ("SPEECH_TARGET_DB", "SPEECH_MIN_DB", "SPEECH_MAX_DB", "SPEECH_P10_MAX
 
 
 def quiet(name) -> bool:
-    """is this episode (folder name or path) made under the QUIET profile?"""
+    """is this episode (folder name or path) made under the QUIET profile? An older one opts in with episode.json "music": {"quiet": true} (a re-mix)."""
     n = str(name).rstrip("/").split("/")[-1]
-    return bool(re.match(r"\d{4}-\d{2}-\d{2}", n)) and n[:10] >= QUIET_SINCE
+    if re.match(r"\d{4}-\d{2}-\d{2}", n) and n[:10] >= QUIET_SINCE:
+        return True
+    try:
+        cfg = json.loads((Path(__file__).resolve().parent.parent / "episodes" / n / "episode.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool((cfg.get("music") or {}).get("quiet"))
 
 
 def profile(name=None):

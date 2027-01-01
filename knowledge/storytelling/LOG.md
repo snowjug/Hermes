@@ -89,3 +89,11 @@
 - Merged the frame findings of two 46M/22M-view Shorts (LESSONS-VIRAL.md) into PLAYBOOK section 8 (DL1-DL5); both links
   in RESOURCES. Voice, music and effect numbers to follow once the sound study has run.
 - One queued line to hermes (Tool Man D1/D2); the horror agent already had the rules from the lead.
+
+## Fri 1 Jan 2027, 20:00 IST: Kallaway watch, first pass (owner)
+- Both channels listed (no search quota); thumbnails and public write-ups read; no video downloaded. Notes:
+  LESSONS-KALLAWAY.md.
+- Changed (2nd and 3rd of today's three): SL1 (frame 0 and line 1 say one thing) and SL4 ("but/therefore", not "and
+  then"), both in the critic. Why: Tool Man Shorts lose viewers mid-way (22 of 23) and early (kept median .52).
+  Untested on us; compare "kept" on scripts built after today. Rule update sent to hermes, legacy and mytho.
+- The viral Shorts' sound study now runs at 02:30 IST (waiting for memory); numbers to be added after.

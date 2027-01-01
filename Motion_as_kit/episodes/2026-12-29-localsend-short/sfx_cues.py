@@ -41,15 +41,15 @@ def _cut(i):
 c = {"c1": _hf(_L[1]["start"] - 0.5), "c2": _cut(2), "c3": _hf(_at(2, "account") + 0.97), "c5": _cut(5), "c7": _hf(_at(7, "What") - 0.12), "loop": _one(_DUR - 0.62)}
 fold, land = _at(0, "Your"), _at(0, "Windows")
 
-S.hit(_at(0, "emailing") + 0.02, "paper_slap", -10.0)         # the email draft is crossed out
+S.hit(_at(0, "emailing") + 0.02, "ui_pop", -14.0)             # the email draft is crossed out
 S.hit(fold + 0.25, "page_turn", -11.0)                        # the photo folds into the plane (the hook hit)
 S.hit(land, "success_ding", -13.0)                            # it lands on the PC
 S.hit(c["c1"] + 0.14, "paper_flip", -15.0)
 S.hit(_at(1, "Accept") + 0.4, "ui_confirm", -13.0)            # Accept is clicked
 S.hit(c["c2"] + 0.1, "whoosh_soft", -16.0)                    # zoom into the photo in Downloads
-S.hit(_at(2, "account") + 0.03, "paper_slap", -13.0)          # NO ACCOUNT lands (the list's one accent)
+S.hit(_at(2, "account") + 0.03, "ui_pop", -16.0)              # NO ACCOUNT lands (the list's one accent)
 S.hit(_at(4, "LocalSend") + 0.02, "ui_chime", -14.0)          # the name
-S.hit(_at(4, "over") + 0.18, "paper_slap", -12.0)             # 106k+: the stamp lands
+S.hit(_at(4, "over") + 0.18, "ui_pop", -15.0)                 # 106k+: the stamp lands
 S.hit(c["c5"] + 0.14, "paper_flip", -15.0)
 S.hit(_at(6, "catch") + 0.13, "ui_error", -15.0)              # THE CATCH lands
 S.hit(c["c7"] + 0.18, "page_turn", -15.0)                     # the catch drops off the stack, the question is under it

@@ -82,7 +82,9 @@ def sound_gate_problem():
     if music == "FAIL" or (not a.replace_of and music not in ("PASS", "SKIP")):
         bad.append(f"voice>music={music} (the music gate, RUNBOOK section 18: re-run bin/final_gate.sh; on a FAIL re-mix with analysis/sfx_mix.py, which levels and ducks the bed)")
     if s.get("drum_free") == "FAIL":  # daily/FEEDBACK-30DEC.md B: a new piece's bed has no percussion
-        bad.append("drum_free=FAIL (the music must be drum-free: analysis/make_music.py makes it so by default)")
+        bad.append("drum_free=FAIL (the music must be drum-free: bin/music_pick.py picks a drum-free track)")
+    if s.get("music_licence") == "FAIL":  # daily/FEEDBACK-1JAN.md 2: composed CC0 / CC BY music, no generated loops
+        bad.append("music_licence=FAIL (the bed must be a composed CC0 / CC BY track: bin/music_pick.py)")
     if bad:
         return "the sound gates did not PASS (" + ", ".join(bad) + "): thin the cue sheet / re-mix with analysis/sfx_mix.py and re-run bin/final_gate.sh (RUNBOOK section 18)"
     if not rep.exists():

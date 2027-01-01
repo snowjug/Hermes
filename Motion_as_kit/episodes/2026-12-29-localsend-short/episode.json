@@ -16,27 +16,14 @@
     "snap": {"mode": "beat", "min_gap": 0.28, "max_gap": 0.95, "fallback": "finer"}
   },
   "music": {
-    "mood": "chiptune-arcade",
+    "mood": "licensed-piano",
     "bpm": 140,
-    "key": "A major",
-    "seed": 29120,
     "downbeat_offset": 0.12,
-    "tail": 0.4,
-    "duration": 36,
-    "form": [
-      {"name": "drop", "bars": 2, "intensity": 0.75},
-      {"name": "build", "bars": 2, "intensity": [0.55, 0.85]},
-      {"name": "drop", "bars": 3, "intensity": 0.95},
-      {"name": "break", "bars": 2, "intensity": 0.6},
-      {"name": "drop2", "bars": 4, "intensity": 0.95},
-      {"name": "break", "bars": 2, "intensity": 0.55},
-      {"name": "drop", "bars": "rest", "intensity": 0.8}
-    ],
-    "file": "music_loop.wav",
-    "db": -13,
-    "fade_in": 0.0,
-    "fade_out": 0.0,
-    "voice_dip": 3,
-    "carve": 4
+    "file": "music_med01.wav",
+    "db": -20,
+    "quiet": true,
+    "fade_in": 0.4,
+    "fade_out": 1.2,
+    "source": "Meditation Impromptu 01, Kevin MacLeod (incompetech.com), CC BY 4.0, excerpt 1.5-31.5 s"
   }
 }
