@@ -15,7 +15,7 @@
 
 ## Open
 1. Tool Man's extra Short on long-video days goes out 16:00 IST (US asleep). Would 18:30 do better?
-2. Army Day (15 Jan) and Republic Day (26 Jan, Param Vir Chakra searches 12-13x): which heroes, titles and times?
+2. Army Day (15 Jan) and Republic Day (26 Jan, when interest in Param Vir Chakra heroes rises): which heroes, titles and times?
 3. Why did the "Free My TV" long video get almost no views while its Short got 300?
 4. Legacy has 8 % TV viewers: are captions and faces readable on a TV?
 5. Do Sunday long videos beat Tuesday and Friday?
