@@ -1,23 +1,23 @@
-# Public views of published Legacy Storia Shorts (read 31 Dec 10:00 IST)
+# Public views of published Legacy Storia Shorts (read 01 Jan 10:00 IST)
 
-- 2026-12-22 20:20  01-vikram-batra: 928 views
-- 2026-12-22 23:30  02-jaswant-singh-rawat: 498 views
-- 2026-12-23 12:00  03-shaitan-singh: 325 views
-- 2026-12-23 19:30  04-abdul-hamid: 1364 views
-- 2026-12-23 21:00  betaal-01: 1606 views
+- 2026-12-22 20:20  01-vikram-batra: 929 views
+- 2026-12-22 23:30  02-jaswant-singh-rawat: 501 views
+- 2026-12-23 12:00  03-shaitan-singh: 326 views
+- 2026-12-23 19:30  04-abdul-hamid: 1369 views
+- 2026-12-23 21:00  betaal-01: 1607 views
 - 2026-12-24 12:00  05-manoj-pandey: 1815 views
-- 2026-12-24 18:00  birbal-01: 173 views
-- 2026-12-24 21:00  betaal-02: 1728 views
-- 2026-12-25 12:00  06-yogendra-yadav: 1328 views
+- 2026-12-24 18:00  birbal-01: 174 views
+- 2026-12-24 21:00  betaal-02: 1729 views
+- 2026-12-25 12:00  06-yogendra-yadav: 1330 views
 - 2026-12-25 18:00  tenali-01: 1560 views
 - 2026-12-25 21:00  betaal-03: 1432 views
 - 2026-12-26 12:00  07-arun-khetarpal: 383 views
 - 2026-12-26 18:00  birbal-02: 512 views
 - 2026-12-26 21:00  betaal-04: 237 views
-- 2026-12-27 12:00  12-albert-ekka: 1411 views
-- 2026-12-27 18:00  birbal-03: 2074 views
+- 2026-12-27 12:00  12-albert-ekka: 1415 views
+- 2026-12-27 18:00  birbal-03: 2077 views
 - 2026-12-27 21:00  betaal-05: 40 views
-- 2026-12-28 12:00  24-tukaram-omble: 1104 views
-- 2026-12-28 18:00  tenali-02: 451 views
-- 2026-12-29 18:00  betaal-06: 368 views
-- 2026-12-30 18:00  09-sanjay-kumar: 922 views
+- 2026-12-28 12:00  24-tukaram-omble: 1108 views
+- 2026-12-28 18:00  tenali-02: 453 views
+- 2026-12-29 18:00  betaal-06: 380 views
+- 2026-12-30 18:00  09-sanjay-kumar: 1074 views

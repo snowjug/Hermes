@@ -170,3 +170,13 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - Shorts frame 0 (keybr): a real practice text with red typo marks plus the keyboard with F/J ringed and the promise tagged beats a lone close-up; never recolour a real UI (ring it instead) or a fact critic fails it.
 - Word-by-word captions: ghost the unspoken words (alpha ~80) so each chunk stays centred instead of starting left and jumping.
 - The shared voice lock can queue 5+ h behind other projects: queue voice_chain the moment the script passes and build picture, cues and publish files with placeholder timings meanwhile.
+- (long, 31 Dec) Chatterbox reads about 3.2 words/s: 1600-1650 words gave only 504-508 s. Script 1750+ words or plan 30 s of demo pauses (line_gap 0.5, sentence_gap 0.4) before voicing.
+- (long, 31 Dec) Real-screen walkthroughs: no pill, chapter card or grid tile may show a method or hotkey before the voice says it; the viewer critic treats that as P1.
+- (long, 31 Dec) Render a 9-min compose.py video as two --range halves under taskset (about 25 min); a concat list piped on stdin needs file:/abs/path entries.
+- (long, 31 Dec) sfx_mix on a 9-min episode peaks near 2.4 GB and earlyoom kills it while other voice models run: check MemAvailable and keep idle sub-agents stopped.
+- (chrome, 31 Dec) Google Lens draws its drag box and badge one mouse step late: capture one step extra before syncing a drawn cursor to it.
+- (cityroads, 1 Jan) A 25 s Short allows only 2 effects that are not soft pops: the sparse profile silently dropped the reveal confirm; read `dropped` in sound_report.json after every mix.
+- (cityroads, 1 Jan) Chatterbox reads about 2.8 words/s (77 words = 28.5 s): retime cached takes per line with rubberband (at most 1.1x, never an already fast line) and keep the final /t/ burst when trimming.
+- (cityroads, 1 Jan) What the voice points at must sit above the caption band (about y<1400): a crossing under the captions reads as nothing on a phone; push the camera in on it.
+- (cityroads, 1 Jan) Recolour how-tos must show every setting the result needs: city-roads also needs light "labels" on a dark background, or the city name and OSM credit vanish.
+- (cityroads, 1 Jan) Thin exported map lines in gold on cream look faded on a phone: thicken them (PIL MinFilter(3)) before compositing.

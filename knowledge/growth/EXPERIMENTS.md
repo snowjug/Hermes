@@ -95,6 +95,12 @@ Judge 8 Jan (public counter): win if the Hinglish-led mythology 2, mythology 3 a
   in the first second from the next episode (SERIES-horror.md).
 - Epics did A5: Ep 3-5 and their teasers lead with Hinglish; the teaser's spoken pointer is 1.2 s now.
 
+## Fri 1 Jan 11:20: Legacy's 12:00 slots moved to 20:00 (lead)
+Basis (`python3 ~/audit/when_audit.py`, views on videos 24 h+ old, 15-minute public counters, about 4 days): 00-06 33%,
+06-10 4%, 10-14 4%, 14-18 10%, 18-22 36%, 22-24 13% (IST). Tool Man is spread (06-14: 30%).
+Re-check 14 Jan with more days; also compare the first 24 h of the 20:00 uploads with the earlier 12:00 ones (the
+counter lags, so hours are approximate). Mythology 2 and 3 now test 20:00 with Hinglish titles, against 1 at 08:00.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 

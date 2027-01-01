@@ -4,6 +4,7 @@
 The producer's one-stop upload of ONE finished piece (run it only for pieces that passed their gates):
   0. SOUND (RUNBOOK section 18): refuses an unheld upload (exit 7) until ~/hermes-run/daily/SOUND-READY exists; after that it refuses (exit 8) a piece whose out/gates.json is missing, older than
      out/final.mp4, or lacks PASS for the `sfx_density` and `voice>sfx` gates, or whose out/sound_report.json is not the sparse profile's. --dry-run and --hold only print a NOTE.
+     QUALITY (owner, 1 Jan): it refuses (exit 10) without out/qa/heard.txt and out/qa/verdict.md (~/audit/video_qa.sh, ending in SHIP or FIX) newer than out/final.mp4.
   1. checks out/final.mp4, publish/metadata.json (and publish/thumbnail.jpg for a video); runs lint_publish.py and lint_format.py when they exist (FAIL aborts);
   2. for a Short: replaces the literal {{VIDEO_URL}} in the description with --video-url (written to publish/metadata.upload.json, the source metadata is untouched; a --dry-run writes it to the temp dir instead);
   3. refuses to add when a ytauto job with the same title already exists (never upload twice);
@@ -102,6 +103,27 @@ if SOUND_READY.exists():
         else:
             print("SOUND GATE: " + problem, file=sys.stderr)
             sys.exit(8)
+
+def quality_gate_problem():
+    """Owner, 1 Jan (~/story/QUALITY.md, RUNBOOK section 20): ~/audit/video_qa.sh has checked the very file that goes up (speech check and a fresh critic's verdict)."""
+    for name in ("out/qa/heard.txt", "out/qa/verdict.md"):
+        f = ep / name
+        if not f.is_file() or not f.read_text(encoding="utf-8", errors="replace").strip():
+            return f"{name} is missing or empty"
+        if f.stat().st_mtime + 1 < final.stat().st_mtime:
+            return f"{name} is older than out/final.mp4"
+    if not re.search(r"\b(SHIP|FIX)\b", (ep / "out/qa/verdict.md").read_text(encoding="utf-8", errors="replace")):
+        return "out/qa/verdict.md has no SHIP or FIX line (the critic did not finish)"
+    return None
+
+problem = quality_gate_problem()
+if problem:
+    problem += ": run ~/audit/video_qa.sh out/final.mp4 publish/captions.en.srt publish/metadata.json en on this file and fix what it finds (RUNBOOK section 20)"
+    if a.dry_run:
+        print("NOTE: " + problem + " (a real upload is refused)")
+    else:
+        print("QUALITY GATE: " + problem, file=sys.stderr)
+        sys.exit(10)
 
 # 60-minute lead
 import datetime as dt

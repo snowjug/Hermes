@@ -870,6 +870,9 @@ class UploadSoundGateTests(unittest.TestCase):
         (self.ep / "out").mkdir(parents=True)
         (self.ep / "publish").mkdir()
         (self.ep / "out/final.mp4").write_bytes(b"x")
+        (self.ep / "out/qa").mkdir()
+        (self.ep / "out/qa/heard.txt").write_text("[0.0] hello", encoding="utf-8")
+        (self.ep / "out/qa/verdict.md").write_text("Scores 8 to 9.\nSHIP\n", encoding="utf-8")
         (self.ep / "publish/metadata.json").write_text(json.dumps({"title": self.TITLE, "description": "d"}), encoding="utf-8")
         self.cli = self.home / "ytauto"
         self.cli.write_text(FAKE_YTAUTO, encoding="utf-8")
@@ -933,6 +936,21 @@ class UploadSoundGateTests(unittest.TestCase):
         self.assertEqual(r.returncode, 9, r.stdout + r.stderr)
         self.assertIn("YOUTUBE-STOPPED", r.stdout)
         self.assertNotIn("unexpected", r.stdout + r.stderr)  # the fake ytauto was never asked to add
+
+    def test_a_piece_without_the_quality_check_of_this_file_is_refused(self):
+        self.gates()
+        qa = self.ep / "out/qa"
+        cases = [("no verdict", lambda: (qa / "verdict.md").unlink(), "verdict.md is missing"),
+                 ("the critic did not finish", lambda: (qa / "verdict.md").write_text("Looking at the sheets"), "no SHIP or FIX"),
+                 ("checked before the last render", lambda: os.utime(qa / "verdict.md", (1_000_000, 1_000_000)), "older than out/final.mp4")]
+        for name, spoil, text in cases:
+            (qa / "verdict.md").write_text("FIX\n", encoding="utf-8")  # a FIX verdict with no "never ship" fault may still go up: the builder's call
+            spoil()
+            r = self.upload()
+            self.assertEqual(r.returncode, 10, (name, r.stdout, r.stderr))
+            self.assertIn(text, r.stderr, name)
+        (qa / "verdict.md").write_text("FIX\n", encoding="utf-8")
+        self.assertNotIn("QUALITY", self.upload("--dry-run").stdout)
 
     def test_a_piece_with_passing_sound_gates_goes_on_to_the_next_check(self):
         self.gates()

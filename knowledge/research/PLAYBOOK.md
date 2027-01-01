@@ -38,6 +38,9 @@ HYPOTHESIS (30 Dec, n=1): an animated hero Short can win with frame 0 on the inj
 l29O_8b5_50, Somnath Sharma's plaster-cast hand huge in frame plus 5 words, "how" title (L3), 572K in 3 days. Patterns
 only: never copy its words, frame or title.
 
+HYPOTHESIS (1 Jan, n=1): a Betaal title that turns the series' own premise (o1VPqR3fZEU, "the Betaal was not running
+away, he was saving Vikram", 111 s, 305K in 3 days; adds to L8). Only when the tale truly has that turn.
+
 ## Tool Man (12 rules)
 | # | rule | evidence | confidence |
 |--|--|--|--|

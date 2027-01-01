@@ -57,7 +57,8 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 4. Learn: the growth engine (`~/growth/`, since 28 Dec) owns analytics and experiments on both channels. Read
    `~/growth/DECISIONS.md` and `STATUS.md`; run no competing experiment. It passes at 09:00 and 21:00 IST; if STATUS.md
    has nothing newer than 14 h (a reboot drops its schedules), tell it (tmux `growth`) to do a pass and set them again.
-   Check the factories follow its decisions.
+   Check the factories follow its decisions. Owner (1 Jan): agents research on their own (`~/growth/PROACTIVE.md`);
+   check `~/growth/QUESTIONS.md` got a new answer in the last day, and do the same yourself for anything you notice.
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
 6. Deep audit, every shift (owner, 31 Dec: "Always do a deep audit"). In `yt-automation`:
@@ -67,7 +68,12 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 31 Dec 19:30 IST): check each shift
+## Owner requests in flight (updated 1 Jan 11:30 IST): check each shift
+- Quality first (owner, 1 Jan): every upload passes `~/story/QUALITY.md` (`~/audit/video_qa.sh`). Check the builders
+  log the scores.
+- horror-01 (1 Jan 22:00): horror agent fixes it (`~/horror/BRIEF-v7.md`) by 17:00; legacy lead uploads the newest
+  READY `~/horror/publish/` at 18:05. Make sure it is scheduled by 20:00.
+- Voice queue is slow: 3-5 Jan Legacy Shorts must be built in time (due jobs first).
 - One-month test (owner, 31 Dec): `~/growth/MONTH-TEST.md`. On 14 and 30 Jan (or the first shift after) put the
   scorecard, now against each pass mark, at the top of NEEDS-OWNER.md, with the verdict rule that applies.
 - New Legacy plan (`factory/PLAN.md`): check by 1 Jan 19:00 that `~/horror/publish/READY` is uploaded to 22:00 (else
@@ -101,7 +107,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 - Upload limit (about 10 uploads a day on Legacy): queue for the next window, most important first; never re-upload
   without a clear gain.
 - A voice, model or render fails: the previous working option, so the slot is still filled.
-- Copilot credits low: fewer and smaller agent runs; the cron supervisors keep publishing what is ready.
+- Copilot credits are no limit (owner, 1 Jan): never trade quality for credits.
 - Disk still short: move or compress our own old renders; if it cannot be solved, say what is needed in NEEDS-OWNER.md.
 
 ## First shift only (if `~/foreman/kb/BUILD.md` is missing)

@@ -569,3 +569,17 @@
 - Critics read a red scarf drifting as "she was shot" as blood, and fists/rope at mouth height as gagging.
 - While the voice is queued (3 h here), check art on an estimated timeline; runs/25-neerja-bhanot/ has the scripts.
 
+## Review 1 Jan: twenty-one public Shorts (official API only; Analytics through 29 Dec)
+- SUPPORTED (n=11 stories, 9 heroes): stories hold the opening better: 0:10 / 0:03 .70 against .56, feed engaged 63%
+  against 57%, average viewed 56% against 46%.
+- SUPPORTED (n=8): reach is mostly settled by 48 h: 01-05, betaal-01, betaal-02 and birbal-01 added 1-16% by day 7.
+- HYPOTHESIS (n=19 curves): the two common shapes are an end plunge (9) and a steady slide (9). Builders: end on the
+  payoff with the question in the description (already the rule); put a new turn by the middle.
+- HYPOTHESIS (n=4: birbal-02, 03, betaal-05, 06): stories fall fastest on the "lok katha" line; say it after 0:12 (L2).
+- LS1: 24 Omble is .60 (bar .65); now 09 and 25-neerja must both reach it.
+- Pace, effects and music still follow series, with no common direction inside stories and heroes: no style change.
+- Ramayan long-form, HYPOTHESIS (1 Jan, n=2): long episodes get almost no impressions (Ep 1: 17 in all, 6 views; Ep 2:
+  15 on day 1, 2 views), so their openings cannot be judged yet; the Short teaser is the way in (R1).
+- HYPOTHESIS (1 Jan, n=1, niche): a Betaal title can turn the series' own premise (o1VPqR3fZEU, "the Betaal was not
+  running away, he was saving Vikram", 305K in 3 days). Only when the tale truly has that turn; never copy the words.
+

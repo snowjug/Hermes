@@ -11,7 +11,11 @@ Mostly. Our judgement: for Shorts, upload time matters much less than whether pe
 - No large India-only study of Shorts timing was found.
 
 ## Slots (factory/slots.json, IST)
-12:00 and 19:00. Noon stays (lunch bump against weak afternoons: mixed). The evening moves 18:00 to 19:00: a small,
+From 1 Jan (owner; factory/PLAN.md): 18:00 and 22:00, series in rotating pairs; long videos every 3rd day at 19:00.
+Evidence to 1 Jan (views at about 48 h, undated, 23 Dec left out): 12:00 1,206 (n=4), 18:00 446 (n=6), 21:00 810 (n=4);
+series and slot were tied, so timing cannot be told apart. The 12:00 / 19:00 text below is the old plan.
+
+Old plan (22 Dec): 12:00 and 19:00. Noon stays (lunch bump against weak afternoons: mixed). The evening moves 18:00 to 19:00: a small,
 low-risk bet on the evidence above, not a proven gain. The scheduled Batra Short (23 Dec 18:00) is not moved.
 The "wed" entry only stops a third upload on 23 Dec; the first review removes it.
 
