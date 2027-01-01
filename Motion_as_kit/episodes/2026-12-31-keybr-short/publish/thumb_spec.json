@@ -1,0 +1,8 @@
+{"variants": {
+  "a": {"bg": "#c8f45c", "top": 440, "gap": 40,
+        "lines": [{"text": "PARK", "color": "#1d1235", "size": 180}, {"text": "FINGERS", "color": "#f6f0e2", "box": "#1d1235", "size": 180}, {"text": "HERE", "color": "#1d1235", "size": 180}],
+        "images": [{"src": "@3.9", "crop": [38, 586, 866, 548], "at": [78, 928, 924, 572]}]},
+  "b": {"bg": "#c8f45c", "top": 450, "gap": 40,
+        "lines": [{"text": "STOP", "color": "#1d1235", "size": 180}, {"text": "LOOKING", "color": "#f6f0e2", "box": "#1d1235", "size": 180}, {"text": "DOWN", "color": "#1d1235", "size": 180}],
+        "images": [{"src": "@3.9", "crop": [38, 586, 866, 548], "at": [96, 920, 888, 562]}]}
+}}

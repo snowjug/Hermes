@@ -1,0 +1,8 @@
+{"variants": {
+  "a": {"bg": "#ffd400", "top": 450, "gap": 52,
+        "lines": [{"text": "STOP", "color": "#0e1a2e", "size": 180}, {"text": "RETYPING", "color": "#ffffff", "box": "#0e1a2e", "size": 180}],
+        "images": [{"src": "@14.2", "crop": [40, 430, 1000, 710], "at": [40, 790, 1000, 710]}]},
+  "b": {"bg": "#ffd400", "top": 450, "gap": 52,
+        "lines": [{"text": "NO MORE", "color": "#0e1a2e", "size": 180}, {"text": "TYPING", "color": "#ffffff", "box": "#0e1a2e", "size": 180}],
+        "images": [{"src": "@0.4", "crop": [55, 460, 970, 750], "at": [80, 790, 920, 710]}]}
+}}

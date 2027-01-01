@@ -1,0 +1,10 @@
+{"variants": {
+  "a": {"bg": "#ffcb2d", "top": 450, "gap": 50,
+        "lines": [{"text": "STOP", "color": "#0e1a2e", "size": 150}, {"text": "EMAILING", "color": "#ffffff", "box": "#d7263d", "size": 150}, {"text": "YOURSELF", "color": "#0e1a2e", "size": 150}],
+        "images": [{"src": "@1.6", "crop": [154, 722, 246, 496], "at": [48, 912, 298, 588]},
+                   {"src": "@4.2", "crop": [405, 736, 540, 460], "at": [374, 930, 662, 564], "erase": [[600, 600, 95, 141, "#efede7"], [692, 600, 262, 158, "#eeebe5"]]}]},
+  "b": {"bg": "#ffcb2d", "top": 450, "gap": 56,
+        "lines": [{"text": "3 TAPS", "color": "#ffffff", "box": "#d7263d", "size": 260}, {"text": "TO YOUR PC", "color": "#0e1a2e", "size": 170}],
+        "images": [{"src": "@4.2", "crop": [128, 694, 264, 522], "at": [48, 880, 298, 588]},
+                   {"src": "@4.2", "crop": [405, 736, 540, 460], "at": [374, 898, 662, 564], "erase": [[600, 600, 95, 141, "#efede7"], [692, 600, 262, 158, "#eeebe5"]]}]}
+}}

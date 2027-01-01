@@ -1,0 +1,8 @@
+{"variants": {
+  "a": {"bg": "#f2c14e", "top": 440, "gap": 44,
+        "lines": [{"text": "PARIS", "color": "#0b1230", "size": 240}, {"text": "IN GOLD", "color": "#f4ead5", "box": "#0b1230", "size": 180}],
+        "images": [{"src": "@1.6", "crop": [0, 660, 1080, 780], "at": [55, 826, 970, 674]}]},
+  "b": {"bg": "#f2c14e", "top": 440, "gap": 48,
+        "lines": [{"text": "YOUR CITY", "color": "#0b1230", "size": 180}, {"text": "ON YOUR PHONE", "color": "#ffffff", "box": "#0b1230", "size": 130}],
+        "images": [{"src": "@24.2", "crop": [230, 280, 480, 842], "at": [318, 780, 444, 720], "radius": 56}]}
+}}

@@ -937,6 +937,12 @@ class UploadSoundGateTests(unittest.TestCase):
         self.assertIn("YOUTUBE-STOPPED", r.stdout)
         self.assertNotIn("unexpected", r.stdout + r.stderr)  # the fake ytauto was never asked to add
 
+    def test_a_short_sends_its_custom_thumbnail_when_it_has_one(self):
+        self.gates()
+        self.assertNotIn("--thumbnail", self.upload("--dry-run").stdout)
+        (self.ep / "publish/thumbnail.jpg").write_bytes(b"jpg")
+        self.assertIn(f"--thumbnail {self.ep / 'publish/thumbnail.jpg'}", self.upload("--dry-run").stdout)
+
     def test_a_piece_without_the_quality_check_of_this_file_is_refused(self):
         self.gates()
         qa = self.ep / "out/qa"

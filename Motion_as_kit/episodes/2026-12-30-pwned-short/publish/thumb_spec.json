@@ -1,0 +1,8 @@
+{"variants": {
+  "a": {"bg": "#ffc92b", "top": 440, "gap": 48,
+        "lines": [{"text": "SEEN", "color": "#0e1a2e", "size": 230}, {"text": "6,421,554×", "color": "#c8102e", "size": 200}],
+        "images": [{"src": "@1.2", "crop": [40, 655, 880, 567], "at": [40, 850, 1000, 644]}]},
+  "b": {"bg": "#ffc92b", "top": 440, "gap": 56,
+        "lines": [{"text": "IS YOURS", "color": "#0e1a2e", "size": 200}, {"text": "LEAKED?", "color": "#ffffff", "box": "#c8102e", "size": 220}],
+        "images": [{"src": "@1.2", "crop": [40, 655, 880, 567], "at": [40, 850, 1000, 644]}]}
+}}

@@ -2,6 +2,13 @@
 Public on GitHub: no audience age, gender or country figures and no quoted chat messages. Write what follows from them;
 keep the numbers in data/.
 
+## 1 Jan: do custom thumbnails help Tool Man's Shorts? (Tool Man factory)
+**Evidence:** search is a large part of our Shorts' views (above). Since 3 Nov 2026 the Data API's thumbnails.set applies to
+Shorts: shown in search, on the channel page and in shared links, not in the Shorts feed
+([revision history](https://developers.google.com/youtube/v3/revision_history)).
+**Decision (applied 1 Jan):** the 6 scheduled Shorts got a headline of at most 3 words that adds to the title (critic-picked;
+bin/short_thumb.py); new Shorts get one at upload. Judge 12 Jan: search views of these 6 at 7 days against the 6 before.
+
 ## 1 Jan: 18:30 or 16:00 for Tool Man's extra Short, and when should dated pieces air? (growth engine)
 **18:30 against 16:00:**
 - Tool Man's Shorts viewers are spread over the US, India and Europe (shares are in Studio; feed 62 %, search 30 %). Weighing that mix by a
@@ -33,8 +40,8 @@ Judge 25 Jan: views of those pieces against the median.
 since 28 Dec set no language at all. YouTube Help (automatic dubbing): dubs are made from the video's language and a wrong
 one mistranslates them ([help](https://support.google.com/youtube/answer/15569972)); part of the audience watches from outside English-speaking countries.
 **Decision:** uploads now send category 28 (Science & Technology) and language en (per-channel config, Legacy unchanged);
-the 8 scheduled videos updated and read back, 52 public ones (100+ views) after the 13:30 IST quota reset. Judge 15 Jan:
-do public videos carry auto-dubbed tracks?
+the 8 scheduled videos and the 52 public ones with 100+ views updated and read back (1 Jan, about 13:45 IST; old values in
+daily/category-language-before-1jan.json). Judge 15 Jan: do public videos carry auto-dubbed tracks?
 
 ## 1 Jan: what changed after the stalls, and which dates are coming? (Legacy lead)
 **Done:** retitled mythology Short 1, the Ep 2 teaser and Ep 2 to Hinglish hooks (26, 2 and 2 views then); the Legacy

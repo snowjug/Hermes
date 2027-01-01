@@ -167,7 +167,7 @@ if title in out and not (a.replace_of and same_title and set(same_title) == {a.r
     sys.exit(f"a ytauto job with this title already exists (never upload twice):\n{out[-800:]}")
 
 cmd = [CLI, "add", str(final), "--metadata", str(use), "--altered-content", "--visibility", "public", "--at", a.at]
-if not short: cmd += ["--thumbnail", str(thumb)]
+if not short or thumb.exists(): cmd += ["--thumbnail", str(thumb)]  # a Short's custom thumbnail (bin/short_thumb.py) is set once YouTube has processed it
 if (ep / "publish/captions.en.srt").is_file(): cmd += ["--captions", str(ep / "publish/captions.en.srt")]  # API uploads add them
 if a.replace_of: cmd += ["--replaces", a.replace_of]
 if a.hold: cmd += ["--hold"]

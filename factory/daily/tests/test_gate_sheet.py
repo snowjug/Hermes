@@ -79,6 +79,24 @@ class ChangedDuringGateTests(unittest.TestCase):
                 self.assertEqual(json.loads((ep / "out/gates.json").read_text())["pass"], not edit, r.stdout)
 
 
+@unittest.skipUnless(VENV_PY.exists(), "short_thumb.py needs PIL (venv-media)")
+class ShortThumbTests(unittest.TestCase):
+    def test_a_headline_over_the_picture_or_too_many_words_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ep = Path(tmp)
+            (ep / "publish").mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=400x400", "-frames:v", "1", str(ep / "a.png")], check=True)
+            ok = {"bg": "#ffd400", "top": 440, "lines": [{"text": "STOP", "color": "#000000"}], "images": [{"src": "a.png", "at": [40, 700, 1000, 800]}]}
+            bad = dict(ok, lines=[{"text": "ONE TWO THREE FOUR FIVE SIX", "color": "#000000"}], images=[{"src": "a.png", "at": [40, 500, 1000, 1000]}])
+            (ep / "publish/thumb_spec.json").write_text(json.dumps({"variants": {"a": ok, "b": bad}}))
+            r = subprocess.run([str(VENV_PY), str(HOME / "bin/short_thumb.py"), tmp], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            a, b = r.stdout.split("thumbnail_b.jpg")
+            self.assertIn("rules OK", a)
+            self.assertIn("overlaps a picture", b)
+            self.assertIn("6 words", b)
+
+
 class CriticGroupingTests(unittest.TestCase):
     def test_a_note_in_brackets_is_not_another_piece(self):
         """MISTAKES M264: a sound review with notes in its "piece" field was listed as a piece of its own and could be missed."""
