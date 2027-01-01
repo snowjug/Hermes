@@ -2,7 +2,7 @@
 
 ## 1 Jan: 18:30 or 16:00 for Tool Man's extra Short, and when should dated pieces air? (growth engine)
 **18:30 against 16:00:**
-- Tool Man Shorts (28 days): US 18 %, India 16 %, Germany 7 %, UK 4 %; feed 62 %, search 30 %. Weighing that mix by a
+- Tool Man's Shorts viewers are spread over the US, India and Europe (shares are in Studio; feed 62 %, search 30 %). Weighing that mix by a
   typical daily activity curve (an assumption): 70 % of it is active in the first 3 hours at 18:30 against 60 % at 16:00,
   73 % against 66 % over 6 hours, level over 12.
 - Our Shorts: 16:00 did no worse than 22:00 (median first two days 527 against 362; won 5 of 9 same-day pairs), so
@@ -29,7 +29,7 @@ Judge 25 Jan: views of those pieces against the median.
 ## 1 Jan: do our uploads tell YouTube their language and category? (Tool Man factory)
 **Evidence:** all 91 Tool Man videos were in category 22 (People & Blogs) and 81 had no audio language; API uploads
 since 28 Dec set no language at all. YouTube Help (automatic dubbing): dubs are made from the video's language and a wrong
-one mistranslates them ([help](https://support.google.com/youtube/answer/15569972)); India 13 % and Germany 6 % of views.
+one mistranslates them ([help](https://support.google.com/youtube/answer/15569972)); part of the audience watches from outside English-speaking countries.
 **Decision:** uploads now send category 28 (Science & Technology) and language en (per-channel config, Legacy unchanged);
 the 8 scheduled videos updated and read back, 52 public ones (100+ views) after the 13:30 IST quota reset. Judge 15 Jan:
 do public videos carry auto-dubbed tracks?
@@ -53,8 +53,8 @@ line with the English right after. My own 25 Dec plan advised English-first titl
 
 ## 1 Jan: when is each audience online? (answered by the lead)
 **Evidence (28 days to 29 Dec):**
-- Legacy: 95 % India, 89 % phones, mostly men 18-34. Older videos get 82 % of views 18:00-06:00 IST (4 days of counters).
-- Tool Man: US 16 %, India 13 %, Germany 6 %, UK 3 %; 48 % phones, 45 % computers; 63 % men 25-44. Views arrive all day,
+- Legacy: a phone-first audience in one time zone (a Hindi channel). Older videos get 82 % of views 18:00-06:00 IST (4 days of counters).
+- Tool Man: spread over several countries, on phones and computers alike. Views arrive all day,
   a bit more 00:00-05:00 IST (US daytime).
 - Public studies: Indian Shorts viewers peak 18:00-22:00; globally Shorts do best in the viewer's evening (18:00-21:00)
   and long videos when published a few hours before it ([SocialPilot](https://www.socialpilot.co/insights/best-time-to-post-on-youtube),
@@ -67,5 +67,5 @@ line with the English right after. My own 25 Dec plan advised English-first titl
 ## Open
 1. Army Day, Netaji and Republic Day pieces (aired the evening before): how did they do? (after 27 Jan)
 2. Why did the "Free My TV" long video get almost no views while its Short got 300?
-3. Legacy has 8 % TV viewers: are captions and faces readable on a TV?
+3. Some Legacy viewers watch on TV: are captions and faces readable there?
 4. Do Sunday long videos beat Tuesday and Friday?
