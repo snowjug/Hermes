@@ -24,7 +24,7 @@ N3. Titles: benefit or problem, plain words, under 60 characters, numbers for li
     background, reads at 320 px; two variants, a fresh critic picks (~/growth/thumbs.py renders to these rules).
 T1. Long videos earn the subscribers (median 5.8 per 1,000 engaged views; Shorts 0.0). Shorts are for reach.
 T3. Stars, licences, dates and Hacker News points go on screen, not in the voice, before 0:30.
-T5. Playlists are kept by the engine (data/playlists.json). Do not create or rename playlists.
+T5. The engine keeps playlists (data/playlists.json), long videos only. Factories don't create or rename playlists.
 
 ## Tool Man experiment TM1: Shorts, seconds 3 to 10 (for Shorts built from now)
 From second 3 to second 10 keep the hook's result happening on screen. No product introduction ("It's X, a free app...")
