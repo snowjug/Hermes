@@ -68,7 +68,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    skipped for "short of memory or disk". Trace each flag to its cause before reporting it, fix what is safe, and put
    the rest, with the cause, in NEEDS-OWNER.md.
 
-## Owner requests in flight (updated 1 Jan 18:45 IST): check each shift
+## Owner requests in flight (updated 1 Jan 23:30 IST): check each shift
 - Tool Man Shorts (owner, 1 Jan: annoying music, AI-ish voice): `daily/FEEDBACK-1JAN.md` (hermes). Check LocalSend
   was replaced or moved, and the other three drum/loud Shorts are swapped before their slots; voice samples in
   `~/deliver/toolman-audio/`.

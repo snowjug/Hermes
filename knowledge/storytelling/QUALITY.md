@@ -15,7 +15,11 @@ time), free-tool quotas, licences and upload times.
    that are small or over faces, a first second where nothing happens, smeared or broken frames.
 5. Sound: -14 to -15 LUFS integrated, true peak -1 dBTP or lower, voice 18 dB or more over music.
 6. Captions large enough for a phone, lower-middle, clear of the Shorts title and buttons.
-7. Log the scores with the build.
+7. Smooth movement (owner, 1 Jan: people and some movements looked like 10 fps, which reads as fake). People,
+   animals, objects and the camera move on every frame (30 fps): no held-then-jump poses, no "on twos/threes", no
+   3 fps camera looks. Use real video motion or interpolate between close keyframes; if that looks bad, cut instead of
+   showing the movement. `video_qa.sh` runs `~/audit/smooth_check.py`; never ship a stepped movement.
+8. Log the scores with the build.
 
 ## Keeping the schedule
 Voice jobs for slots within 48 h go first. At a deadline, ship the best version that has none of the "never ship"

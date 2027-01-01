@@ -308,6 +308,11 @@ the first day it sent back two pieces that had passed the mechanical checks: an 
 horror Short (hook 4/10, consistency 4/10). It is not free: the runbooks allow 5-20 minutes, and with renders running
 on the 4-core VM one speech check was still going after 55 minutes.
 
+Since the evening of 1 January the gate also looks for stepped movement, which reads as fake: people, objects and the
+camera must move on every frame. A small script compares consecutive frames at low resolution, block by block, and
+flags a block that holds and then jumps at a regular pace, with the title and caption bands left out and whole-picture
+cuts ignored. It cannot tell a puppet from a blink, so it saves 12-frame strips and the critic decides.
+
 The speech check listens to the final mix and can mishear: on 1 January two "wrong word" findings on a long video were
 not real when a second recognition model listened, and that factory added the second model to its gate. Check the dry
 take before recording a line again.
@@ -397,7 +402,9 @@ up.
 **Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
 Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
 label, from a separate browser profile that a human signed in once. A sign-in page or security check stops all posting
-and raises a flag.
+and raises a flag. On 1 January a Reel went out square because the composer's crop had stayed at Instagram's default.
+Now the poster checks the file, the composer's preview and the posted Reel for 9:16: it will not share a preview of
+another shape, and a posted Reel that reads back wrong pauses posting.
 
 ## 10. Learning loops
 
@@ -499,6 +506,10 @@ It follows one branch of the factory's repository and remembers the last commit 
 commit the publisher has already taken.** An agent did (to reword a note), and every later run said "code not synced"
 while the notes kept publishing, so it was easy to miss. The repair kept history: a merge with `-s ours` that records
 the old commit as a parent without changing any file. Read the publisher's result file, not only its exit code.
+
+**Agents quote their owner.** Rule files and briefs pick up the owner's chat messages word for word, and those files
+publish. The gate cannot know a quote from a rule, so tell agents to paraphrase, read the added lines of a dry run,
+and keep a private list of patterns beside the publisher that drops a matching paragraph or list item.
 
 **Keep a ref to what you fetched.** The publisher runs `git fetch <factory repository> daily`, which leaves only
 `FETCH_HEAD`, so git cannot say what it already has and downloads the whole branch again on every run. Eight days made
