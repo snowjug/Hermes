@@ -583,3 +583,11 @@
 - HYPOTHESIS (1 Jan, n=1, niche): a Betaal title can turn the series' own premise (o1VPqR3fZEU, "the Betaal was not
   running away, he was saving Vikram", 305K in 3 days). Only when the tale truly has that turn; never copy the words.
 
+## birbal-13 (2 Jan): first build under the quality gate (last QA: hook 7, picture 6, consistency 7, captions 8, tension 7)
+- QA's Whisper on the mix "corrects" to common words (पर->और, पाँच घड़े->पाज): check the dry take's own `heard` in
+  vo.json, or CTC (runs/birbal-13/ctc_check.py; it leans to shorter spellings), before re-voicing.
+- The drum, dhol and fanfare sfx cues are drum synths (never-ship): drop them and keep another cue in the first second.
+- The kit shrinks captions to 56-58 px to stay on one line: override window.captionLayout in scenes.js (64 px, two rows);
+  window.captionPages can be overridden per line for a bad page break.
+- folk() draws the head outside `lean`: to bend a figure, draw legs() upright and rotate folk(.., {legs:false}) at the hip.
+

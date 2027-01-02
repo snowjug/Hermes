@@ -372,6 +372,11 @@ const THEMES = {
     ink: '#0B1230', ink2: '#141C42', graphite: '#2A3358', ash: '#8C93B8', bone: '#F4EBD6',
     signal: '#F2C14E', ember: '#E4572E', blood: '#B0313B', acid: '#7FE3C4', halation: [0.95, 0.76, 0.31],
   },
+  // volt: workout.cool Short (2 Jan 2027): athletic volt on charcoal; the app's blue for lit muscles
+  volt: {
+    ink: '#101214', ink2: '#1B1F24', graphite: '#3A414B', ash: '#9AA3AE', bone: '#F4F5EF',
+    signal: '#CCFF33', ember: '#FF6A3D', blood: '#D7263D', acid: '#2F6BFF', halation: [0.8, 1.0, 0.2],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

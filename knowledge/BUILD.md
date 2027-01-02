@@ -121,8 +121,10 @@ the time, the zone and the whole prompt. Then check that the files the prompt na
   soonest: a dated piece never jumps an empty slot that comes before its own date;
 - starts no builder after 8 uploads in 24 h (the channel's limit is about 10);
 - nudges after 90 minutes without a file change and closes after 180, except while the builder's voice job holds or
-  waits for the shared voice lock; 30 h time box (20 h until 1 January), 3 attempts (60, 100 and 8 h until 27 December);
-- needs 4 GB free memory (5 until 1 January) and 10 GB free disk; starts a daily review after 10:00 IST;
+  waits for the shared voice lock; 36 h time box (20 h until 1 January, then 30), 3 attempts (60, 100 and 8 h until 27
+  December);
+- needs 3 GB free memory (5 until 1 January, 4 until 2 January: a build's first hours are light, and its voice and
+  quality steps wait for their own memory) and 10 GB free disk; starts a daily review after 10:00 IST;
 - obeys `PAUSE`, `STOP` and `NEEDS-OWNER` files. `PAUSE` stops new builds and also the daily review, which caught us
   once: check what a pause file really covers;
 - the uploader honours an upload-order file while slots are reserved for urgent pieces: other uploads wait until a
@@ -312,6 +314,11 @@ Since the evening of 1 January the gate also looks for stepped movement, which r
 camera must move on every frame. A small script compares consecutive frames at low resolution, block by block, and
 flags a block that holds and then jumps at a regular pace, with the title and caption bands left out and whole-picture
 cuts ignored. It cannot tell a puppet from a blink, so it saves 12-frame strips and the critic decides.
+
+A gate must not be able to pass on a leftover. Until 2 January the script deleted its old picture sheets but not the
+old transcript, which Whisper writes only if it finishes: had the out-of-memory killer stopped it, the critic would have
+judged the last build's words. It now deletes the transcript (and a verdict older than the video) first, and stops with
+a message when no new transcript appears. We found this by reading the script, not through a bad upload.
 
 The speech check listens to the final mix and can mishear: on 1 January two "wrong word" findings on a long video were
 not real when a second recognition model listened, and that factory added the second model to its gate. Check the dry
@@ -663,6 +670,10 @@ next fetch brought 180 KB.
   it out of the queue (`/proc/locks` drops it, and others can take the lock); `kill -CONT` queues it again. One agent
   paused its own future-dated takes this way so that a factory's due job went first. Leave yourself a reminder, or it
   stays stopped.
+- **Idle agents still hold memory.** Finished helper agents sit at their prompt for days; after a reboot ours were
+  resumed and did nothing for five days. On 2 January, closing two of them and one finished builder (sessions stay
+  resumable) freed about 3 GB of swap and 1 GB of RAM, and with the launch gate lowered to 3 GB the waiting build
+  started on the next pass. Check for child processes and live schedules before closing one.
 - **Stop the least urgent builder with a handoff.** On 1 January memory ran short with due pieces waiting, and the lead
   told a side series to write ten lines (state and exact next commands) and stop. Its voice jobs, renders and agent
   left memory, and a fresh session can continue from the note. Record who restarts it, and by when.
