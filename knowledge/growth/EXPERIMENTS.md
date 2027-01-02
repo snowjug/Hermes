@@ -9,7 +9,7 @@ Baselines (Analytics through 25 Dec):
 Running:
 - TM1 (Tool Man Shorts, no product intro before 0:10): judge 12 Jan 2027, win = median 0.62+ over 6. Verdict: -
 - LS1 (Legacy hero hooks as how/why questions + action): judge 14 Jan 2027, win = 2 of 3 at 0.65+. Readings so far:
-  24-Omble (public 28 Dec, data about 31 Dec), 09-Sanjay (public 30 Dec). Verdict: -
+  24-Omble (public 28 Dec, data about 31 Dec), 09-Sanjay (public 30 Dec). Verdict: MISSED (2 Jan), replaced by LS2.
 
 Actions (all logged in data/deep.db, table actions):
 - A1 retitle AAP9hg3zhZo "TableTop Beamer: Free App That Projects Fire onto Real Board Games" -> "TableTop Beamer: D&D
@@ -131,6 +131,9 @@ data/breakouts.tsv). First run: Hindi breakouts are mostly animated horror; one 
 night" story, and one Akbar Birbal tale with an English title reached 985x its subscribers (a caveat for A5).
 Slot (storylab suggested 18:00): within 23 breakout channels, 17:00-19:30 uploads did no better (0.90x the channel
 median); night slot kept.
+2 Jan: horror-01 has 2 views after 9.5 h (public, processed, no limits; storylab): a Short view counts every start, so the
+feed has hardly shown it; not re-uploaded. Counting (D1 and choice titles): medians over Shorts with 50+ views at 48 h;
+those under 50 are listed by arm, and if dilemma Shorts go unshown more often than the others, the format fails.
 
 ## Fri 1 Jan 20:00 (alert: birbal-04 spike, 613 views at 2 h, 47x usual)
 - 130 views at 30 min, 251 at 1 h, 613 at 2 h (Sanjay Kumar, the last strong one: 361 at 2 h). It opens by turning a
@@ -144,6 +147,16 @@ the factory's before/after thumbnail. Before: 229 impressions, 0 clicks (30 Dec,
 Judge 15 Jan: clicks per impression (reach reports) and views.
 Horror agent did both changes (no black lead; the series guide asks for the twist in second 1); horror-01 goes out at
 22:00 with the choice title "Raat 3 Baje Maa Ki Awaaz... Darwaza Khologe?".
+
+## Sat 2 Jan 09:00 (Analytics through 30 Dec)
+- LS1 closed, missed: Omble 0.61 (631 engaged), Sanjay 0.58 (572), target 0.65, so a third reading cannot save it. Both
+  lost about 30 pts at line 2 although it was action, like the biography heroes.
+- LS2 (hero line 2 adds a second surprise about the question): judge 21 Jan, win = 2 of 3 at 0.65+. Legacy lead told.
+- TM1 before-rule: Free My TV Short 0.62, DSH Go 0.53. No TM1-built reading yet (LocalSend, about 4 Jan).
+- Early after-change CTR (impressions): scrcpy 10.6% (123) from 3.8%; Ladybird 6.0% (84) from 2.2%; Stellarium 5.9% (34)
+  from 2.6%; Immich 3.7% (27) from 3.6%; Argus 0% (24) from 4.4%; TableTop 16% (25) from 2.9%. Judged 12 and 14 Jan.
+- A7. SolidCraft long (fk_6C6txuR8): title "Change One Number, the Whole 3D Model Rebuilds (SolidCraft)" and the factory's
+  "FREE CAD" thumbnail. Before (to 31 Dec): 1,668 impressions, CTR 2.1% (suggested 0.5%, search 3.5%). Judge 16 Jan.
 
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.

@@ -43,6 +43,7 @@ in the descriptions) and public write-ups. His videos are not downloaded. Patter
 | Write the last line first; let it lead back into line 1 on replay | storytelling | Candidate for Shorts; not tested |
 | Vary sentence length (one sentence per line shows a flat rhythm) | storytelling | Voice direction: the owner rejects monotony |
 | Topic from data, then your own angle and proof; your own visual style and cadence | 5.2× video | Topic picks; dilemma variety (DL5) |
+| Grade new hooks against your own winners and losers, not generic lists; judge openings by skip rate; cut any word that can go (2 Jan) | [hook workflow](https://pozy.ai/blog/reel-hooks), a write-up of his May 2026 video | Our "stayed to watch" is the skip rate's twin; next: grade Tool Man's 30 first lines this way |
 
 ## Story-ladder reel (29 Dec)
 Its ideas (snap-back hook, stakes, open loops, plain words, a progress object) are already in growth's script checklist

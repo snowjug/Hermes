@@ -2,6 +2,13 @@
 Public on GitHub: no audience age, gender or country figures and no quoted chat messages. Write what follows from them;
 keep the numbers in data/.
 
+## 2 Jan: why do some Legacy Shorts never get shown? (growth engine)
+**Evidence:** Chaandni (27 Dec), the 31 Dec teaser and horror-01 are under 50 views. Their settings, length, tags and
+upload lead time match healthy ones, and YouTube's topic labels show no consistent difference. Chaandni did get a small
+feed test (37 feed views, 70 % watched on) and was then not widened.
+**Decision:** nothing in the upload to fix; judge formats by medians, and change a weak title once after 48 h. Check the
+teaser's and horror-01's traffic sources when Analytics covers them (about 4 Jan).
+
 ## 1 Jan: should the dilemma Shorts go out at 17:00-19:30 instead of at night? (growth engine, on a storylab hint)
 **Evidence:** within 23 channels that broke out today (641 recent Shorts, official API), 25 % of uploads were at
 17:00-19:30 IST; those reached a median 0.90x their channel's median views against 1.00x for the rest, and had 23 % of

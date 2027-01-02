@@ -1,8 +1,8 @@
-# DECISIONS (growth engine). Factory leads: read before each build. Updated Thu 31 Dec 2026.
-Numbers: YouTube Analytics through 28 Dec (samples are small; "hint" = fewer than 6 videos). Detail: DEEP.md.
+# DECISIONS (growth engine). Factory leads: read before each build. Updated Sat 2 Jan 2027.
+Numbers: YouTube Analytics through 30 Dec (samples are small; "hint" = fewer than 6 videos). Detail: DEEP.md.
 
-## Script checklist, both channels (lead, 29 Dec: Story Ladder levels 2-5). Every new script; TM1 and LS1 still apply.
-[ ] Snap-back hook: line 1 points one way, then turns, and the turn is true (LS1: inside the how/why question).
+## Script checklist, both channels (lead, 29 Dec: Story Ladder levels 2-5). Every new script; TM1 and LS2 still apply.
+[ ] Snap-back hook: line 1 points one way, then turns, and the turn is true (heroes: inside the how/why question).
 [ ] Stakes in the first two lines: what the person in the story, or the viewer, wins or loses.
 [ ] Open loop: each line answers one thing and opens the next; the main answer comes late; a new turn by the middle.
 [ ] Clarity: plain words, one idea a line, no jargon; a stranger gets every line the first time.
@@ -10,7 +10,7 @@ Picture: something moves or appears every 1-3 s (scene cuts keep the channel's l
 cards, meter) with later steps hidden, never giving the answer away. End: no "comment for X".
 
 ## Month test, both factories (owner, 1-30 Jan; ~/growth/MONTH-TEST.md)
-Every Short shows the result or the twist in the first second (LS1: the twist is in the question). No "POV:" openings.
+Every Short shows the result or the twist in the first second (heroes: the twist is in the question). No "POV:" openings.
 No spoken sign-off (O1; 10 of 18 Legacy Shorts plunge there): end on the payoff; moral, teaser, question and "Jai Hind"
 go on screen and in the description. Tool Man may still say "full list on the channel" (2.5 s or less).
 
@@ -41,11 +41,10 @@ L2. The factory's rules stay: Experiment 1 and 1b (no biography before 0:12), bi
 L3. Titles and teaser headlines lead with Hinglish or Hindi, not English (test A5): the 4 English-led uploads got 2-25
     views, the other 21 got 40-2,075 (median about 1,030). Series and style differ too, so it is not proven yet.
 
-## Legacy experiment LS1: hero hooks
-Line 1 is a "how" or "why" question the viewer cannot answer yet, never a claim or a quote that tells the deed.
-Line 2 is what happens next in that moment (no name, unit, date, place or "X ne kaha" before 0:12).
-Why (hint, 7 heroes): claim and quote hooks kept 0.41 to 0.62; the best hero (0.68) asked why a martyr still gets tea.
-Metric: 0:10 / 0:03. Win: 2 of the next 3 built this way reach 0.65 (24-Omble and 09-Sanjay count). Judge: 14 Jan 2027.
+## Legacy experiment LS2: hero line 2 (LS1 missed: 0:10 / 0:03 0.61 and 0.58 against 0.65)
+Line 1 stays a how/why question. Line 2 adds a second surprise about the same question, never a new scene, place or
+name: heroes lose 16-32 pts at line 2 (biography or action alike), story Shorts only 7-15.
+Metric: 0:10 / 0:03. Win: 2 of the next 3 heroes built this way reach 0.65. Judge: 21 Jan 2027.
 
 ## Ramayan (epics)
 R1. Long episodes get almost no impressions yet (Ep 1: 8 at 15 h). The daily Short teaser is the way in: open it on a

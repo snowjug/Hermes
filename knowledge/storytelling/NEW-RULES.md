@@ -1,5 +1,11 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Sat 2 Jan 2027
+- **TL1 covers line 1 too:** open on the number or the thing itself ("44 GB…"), not "This AI tool…" or a question. In our
+  28 Tool Man Shorts, 5 of the 7 with the best stayed-to-watch open on a quantity; none of the worst 7 do.
+- **LG2 now covers stories** (Birbal, Tenali, Betaal, Katha): title and line 1 set a premise from the source that sounds
+  impossible or unfair, then ask why. Heroes are unchanged.
+
 ## Fri 1 Jan 2027, 20:00 IST: Kallaway watch (owner)
 - **SL1 sharpened:** frame 0, its on-screen words and line 1 say the same thing (untested on us).
 - **SL4 sharpened:** beats join as "but" or "therefore", not "and then" / "और फिर" (untested on us).

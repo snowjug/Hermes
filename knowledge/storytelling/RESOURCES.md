@@ -5,6 +5,12 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 2 Jan 2027 | [Funtun: Birbal and the half-and-half tree](https://www.youtube.com/shorts/PlHf2mybn8E) | 1.7M views, 107x subs: an unfair premise and "why" in the title; the tree and axe on screen | [PLAYBOOK.md](PLAYBOOK.md) LG2 |
+| 2 Jan 2027 | [Kissa Baba Studios: a goat on trial](https://www.youtube.com/shorts/cuK7DdXbY-U) | 349K views, 163x subs: an absurd premise asked as a question | [PLAYBOOK.md](PLAYBOOK.md) LG2 |
+| 2 Jan 2027 | [Kahani Ankahi: the parrot nobody may call dead](https://www.youtube.com/shorts/j3WRE92r6sg) | 45K views, 1,228x subs: an impossible rule, then why the king wept | [PLAYBOOK.md](PLAYBOOK.md) LG2 |
+| 2 Jan 2027 | [Mr Tech King: a website that flies fighter jets](https://www.youtube.com/shorts/Pr9iSAd9tuc) | 102K views from a 16 s Short: one site and one thing you can do on it | Noted (our lengths differ) |
+| 2 Jan 2027 | [PrepMyPost: Shorts stuck at a few views](https://prepmypost.com/blog/youtube-shorts-views-dropped-to-zero) | A Short left out of the Shorts feed gets only a few subscriber views | [LOG.md](LOG.md), horror-01 |
+| 2 Jan 2027 | [Pozy: Kallaway's hook workflow](https://pozy.ai/blog/reel-hooks) | Grade hooks against your own winners and losers; judge openings by skip rate | [LESSONS-KALLAWAY.md](LESSONS-KALLAWAY.md) |
 | 1 Jan 2027 | [Kallaway: his channel](https://www.youtube.com/@kallawaymarketing) | His 5.2x video: a reluctant-truth title; the thumbnail adds a small effort and follower proof the title lacks | [LESSONS-KALLAWAY.md](LESSONS-KALLAWAY.md) |
 | 1 Jan 2027 | [Kallaway: master storytelling](https://www.youtube.com/watch?v=WluuZB_ck9Q) ([write-up](https://moderncreator.app/2026-10-14-kallaway-how-to-master-storytelling-beginner-to-advanced)) | Beats join as "but" or "therefore", not "and then"; a head fake must make sense afterwards | [PLAYBOOK.md](PLAYBOOK.md) SL4 |
 | 1 Jan 2027 | [Kallaway: hooks](https://www.youtube.com/watch?v=nok9rnFQcb4) ([write-up](https://moderncreator.app/2026-11-04-kallaway-how-to-create-hooks-better-than-99-of-people)) | In the hook, voice, picture, words and sound say one thing | [PLAYBOOK.md](PLAYBOOK.md) SL1 |

@@ -97,3 +97,20 @@
   then"), both in the critic. Why: Tool Man Shorts lose viewers mid-way (22 of 23) and early (kept median .52).
   Untested on us; compare "kept" on scripts built after today. Rule update sent to hermes, legacy and mytho.
 - The viral Shorts' sound study now runs at 02:30 IST (waiting for memory); numbers to be added after.
+
+## Sat 2 Jan 2027, 07:30 IST: daily pass
+- Retention (data to 29 Dec): Tool Man Shorts 24: 23 mid drops (at 4-6 s, mostly videos from before the no-pitch rule),
+  3 end plunges, 1 slide; Legacy Shorts 19: 9 end plunges, 9 slides, 1 mid; long 18: 7 mid, 6 slides, 4 plunges, 1 ok.
+  Nothing new under section 7. Stayed to watch: Tool Man median 41 % (month target 55 %), Legacy 61 % (70 %).
+- Question: why did horror-01 get 2 views (and the Ramayan teaser 4)? Public and processed; no age, region or kids
+  limits; same category and language as healthy ones. Not upload spacing: Shorts posted 1.5-3 h after another on 23-25
+  Dec got 1,400-1,700. Reading: left out of the Shorts feed so far (mythology 1 picked up late). Don't re-upload; check
+  traffic sources when Analytics has it; don't count it in the title or dilemma tests. Sent growth one line.
+- Niche: this week's top Akbar Birbal Shorts (1.7M, 349K, 45K views at 100-1,200x subscribers) and our 5.7x Birbal
+  title a premise that sounds impossible or unfair. Changed LG2 to cover stories (1 of 3 today).
+- Own data, winners vs losers (the Kallaway method): 5 of the 7 Tool Man first lines with the best stayed-to-watch open
+  on a quantity, none of the worst 7. Changed TL1 to cover line 1 (2 of 3). Legacy's split is mostly stories vs heroes.
+- Tool Man niche hint, no rule: "websites that feel illegal to know" Shorts of 13-18 s, one site and one thing to do on
+  it (102K views for flying jets). Ours run longer by design.
+- Kallaway: no new upload. Added his hook-grading workflow (third-party write-up).
+- Dilemma sound study: both clips stopped with "no memory" at 02:30; retrying whenever 5 GB is free.

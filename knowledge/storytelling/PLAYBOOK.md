@@ -1,9 +1,8 @@
-# Storytelling playbook (storylab) v1.7, 1 Jan 2027
+# Storytelling playbook (storylab) v1.9, 2 Jan 2027
 
-Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing.
-**[reel]** = studied reels (3: speedy_devv, 4: graph shapes). **[Kallaway]** = his frameworks (`LESSONS-KALLAWAY.md`).
-**[our data n]** = our analytics to 28 Dec or owner reviews (under 6 = hint). **[untested]** = not yet seen on us.
-**Kept** = 0:10 viewers ÷ 0:03.
+Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing. **[reel]** = reels 3–4,
+**[Kallaway]** = `LESSONS-KALLAWAY.md`, **[our data n]** = our analytics or owner reviews (under 6 = hint),
+**[untested]** = not yet seen on us. **Kept** = 0:10 viewers ÷ 0:03.
 
 ## 1. Shared loop: stakes → question → head fake → re-hook, again
 
@@ -22,8 +21,10 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 
 ## 2. Tool Man (English)
 
-- **TL1** Frame 0: the result or the broken moment, best as one giant number (price, size, count) with few words, nothing
-  cut off. [reel] [our data 18, hint: 54 % stayed with a giant number, 44 % without (same week 54/49)]
+- **TL1** Frame 0: the result or broken moment, best as one giant number (price, size, count), few words, nothing cut
+  off; line 1 opens on that number or thing ("44 GB…"), not "This AI tool…" or a question. [reel] [our data, hint: 54 %
+  vs 44 % stayed with and without a giant number (18); 5 of the best 7 first lines by stayed open on a quantity, 0 of the
+  worst 7 (28)]
 - **TL2** No "It's X, a free app…" / "This free tool…" from 0:03 to 0:10; name and "free" on screen. [our data 19: kept
   .50 with such a line, .64 without; TM1]
 - **TL3** Line 2 is trouble growing, the obvious way failing, or proof (TS1), never the product's name. [reel] [our
@@ -56,8 +57,9 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 
 - **LG1** Frame 0: a face a third of the width or more, looking out, hook words above. [our data 11, weak: 65–75 % vs
   53–59 % stayed]
-- **LG2** Hero line 1 is a how/why question that doesn't tell the deed. [our data 6: stayed 59–66 % vs 53–55 % for
-  quotes; LS1]
+- **LG2** Hero line 1: a how/why question that doesn't tell the deed. Story title and line 1: a premise from the source
+  that sounds impossible or unfair, then why. [our data 6: heroes 59–66 % stayed vs 53–55 % for quotes; LS1; stories:
+  niche hits and our 5.7× one, untested]
 - **LG3** Line 2 is the next thing that happens: no age, birth, unit, place, date or "X ne kaha" spoken before 0:12.
   [our data 15: heroes drop 16–32 points at 4–5 s, mostly on such lines]
 - **LG4** Stories: "lok katha" on screen from frame 0, spoken after 0:12 (DECISIONS L2). [our data, mixed]
@@ -106,16 +108,15 @@ end → cut the outro, CTA in the caption. Small dip, then flat → reuse that h
 
 ## 8. "What would you do?" format (test to 14 Jan; plan in `~/growth/DILEMMA-TEST.md`)
 
-[untested on us; niche: small Hindi channels' two-choice night stories got 1–46M views within two weeks; frame rules
-from two of them (46M, 22M), `LESSONS-VIRAL.md`]
-- [ ] **DL1** Frame one, at night: the people, the threat, a huge question headline and a line of dialogue together
-  (voice and caption); the title asks the choice.
-- [ ] **DL2** The big headline is gone by 3 s; a small corner tag or characters contradicting each other keep the choice
-  alive.
-- [ ] **DL3** Two clear choices, what happens, then the payoff: plant clues, flip whom to trust twice or more, end on the
+[untested on us; two-choice night stories from small Hindi channels got 1–46M views; frame rules from two,
+`LESSONS-VIRAL.md`]
+- [ ] **DL1** Frame one, at night: people, threat, a huge question headline and a line of dialogue together; the title
+  asks the choice.
+- [ ] **DL2** The big headline is gone by 3 s; a corner tag or characters contradicting each other keep the choice alive.
+- [ ] **DL3** Two clear choices, what happens, the payoff: plant clues, flip whom to trust twice or more, end on the
   lesson, twist or cliffhanger; safety advice true (Tool Man: real, sourced scams).
-- [ ] **DL4** One setting, a new shot every 2–3 s, usually per speaker (not HR1's long holds), clues in close-up;
-  characters talk; captions lower-middle, one colour per speaker, current word lit.
-- [ ] **DL5** Original animation, 60–100 s, no spoken sign-off or outro; vary setting and structure (templates risk
-  demonetisation); copy no one's story, title or art.
+- [ ] **DL4** One setting, a new shot every 2–3 s, usually per speaker (not HR1's long holds), clues close up; characters
+  talk; captions lower-middle, one colour per speaker, current word lit.
+- [ ] **DL5** Original animation, 60–100 s, no spoken sign-off or outro; vary setting and structure (demonetisation
+  risk); copy no story, title or art.
 Pass: views at 48 h and "stayed to watch" both beat the channel's recent median.
