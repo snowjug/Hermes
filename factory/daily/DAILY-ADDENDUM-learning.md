@@ -49,7 +49,7 @@ b) Instagram Reels: ytauto already has `instagram` (config instagram: username t
 ## 7. Reporting
 PROGRESS.md at every milestone with the IST time; STATUS.md lines as in section 3; the owner reads daily/WEEKLY.md on Mondays. Do not message the owner.
 
-## 5b. vidIQ through the OFFICIAL MCP server: this REPLACES the browser-prompt idea (owner, Mon 14:50 IST: "you don't need vidIQ?" => yes, use it directly)
+## 5b. vidIQ through the OFFICIAL MCP server: this REPLACES the browser-prompt idea (owner, Mon 14:50 IST: "…" => yes, use it directly)
 - bin/vidiq.py is installed and tested (daily/tests/test_vidiq.py, 17 tests against a fake server): a budget-guarded, READ-ONLY client for https://mcp.vidiq.com/mcp. Commands: `status` | `tools [--refresh]` | `call TOOL --args JSON [--max-credits N]` | `budget`. Exit 3 = no key yet: everything else in the factory must keep working without it.
 - The owner stores his vidIQ API key himself with Set-VidiqKey.ps1 (hidden prompt, straight to ~/hermes-run/secrets/vidiq.key, mode 600). NEVER open, print, copy, log or commit that file or the key; builders only call bin/vidiq.py.
 - Limits (vidIQ help center): Free plan 150 credits a month, Boost 2,000; most research calls cost 5 credits; the balance is shared with the owner's own AI Coach. The wrapper enforces a daily budget = min(15, 80 % of the balance spread over the days to the reset), measures the real cost (balance before and after; the balance check is free), never retries a paid call, and refuses tools that publish, edit, reply, connect accounts or generate media. Never work around it. Never spend credits on anything outside the list below.

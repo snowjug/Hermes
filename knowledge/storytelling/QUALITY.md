@@ -1,7 +1,6 @@
 # Quality first (owner, 1 Jan 2027). Both channels. This wins over older rules about saving AI credits.
 
-Owner: "i dont care about the credits i have million ai credits i just want you to make best of the best quality vids
-and shorts in terms of everything wether it be audio or vedio."
+Owner: "…"
 
 AI credits are no limit: run on claude-sonnet-5.6 with maximum reasoning and 1M context, generate as many images as a
 scene needs, use fresh critics, redo weak parts. What still limits us: this VM (4 vCPU, 16 GB, one voice job at a

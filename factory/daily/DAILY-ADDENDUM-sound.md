@@ -1,6 +1,6 @@
 # Addendum: SOUND - fewer, better effects (owner feedback, Mon 21 Dec 2026 22:30 IST)
 
-The owner is asleep. A friend who watched the videos said: "there are many, sometimes unnecessary, sound effects and it is distracting". It is true.
+The owner is asleep. A friend who watched the videos said: "…". It is true.
 Measured from out/sfx_cues.json of every December piece (cues that are not beds, per minute; the Rattle video has 352 cues in 94 s):
 
     videos: magnitude 367, deskdive 274, cloudlab 256, tabletopbeamer 240, liquidglass 236, rattle 223, solidcraft 190, argus 185, meshtastic 181, stellarium 170, ladybird 152

@@ -1,6 +1,6 @@
 # Reel study 3: speedy_devv, "the best coding language for AI agents" (owner, 30 Dec): for Tool Man Shorts
 
-Owner: "See the narration style, animation style and sound fx, how engaging it is... helpful in tooladay shorts."
+Owner: "…"
 Source instagram.com/reel/DhirUI5ocrv (119 s, 47k likes). Study files in `~/story/ref/reel3/` (visual.md, transcript,
 levels.txt, ear-novox.txt). Same tool as our 24 Dec Blood Short (HIbnsdcuiJw: stayed 59 %, -13 points at 4.8-6.4 s on
 "Change one. How fast can a language check it?"). Learn the pattern, copy nothing.

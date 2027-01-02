@@ -32,9 +32,9 @@ Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, cop
 - **TL4** One loop per tool: problem → "can a free website really do that?" → head fake → result → re-hook. Long videos
   tease a later item and show it. [reel] [untested]
 - **TL5–6** Long videos: a change every 2 s or sooner, "3 of 7"; 3.0–3.3 words/s, no gap over 0.5 s except 0.7–1.0 s
-  before a reveal, delivery varies. [reel] [our data 1: owner, "monotonous"]
+  before a reveal, delivery varies. [reel] [our data 1: owner, "…"]
 - **TL7** No drums; pops only when something happens; music 22 dB or more under speech, no lift in pauses. [reel]
-  [our data 1: owner, "snare drum… annoying"]
+  [our data 1: owner, "…"]
 - **TL8** Thumbnail words open the loop (question, before/after), within NEW-FORMAT. [our data 16: click rate 3.7 % vs
   1.3 % for statements]
 

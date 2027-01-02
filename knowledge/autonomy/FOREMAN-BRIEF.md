@@ -61,7 +61,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    check `~/growth/QUESTIONS.md` got a new answer in the last day, and do the same yourself for anything you notice.
 5. Publish knowledge: keep `~/foreman/kb/` true and current, run `python3 ~/publish/publish.py`, read LAST.md. If it is
    BLOCKED, remove the offending content at the source (never weaken the gate).
-6. Deep audit, every shift (owner, 31 Dec: "Always do a deep audit"). In `yt-automation`:
+6. Deep audit, every shift (owner, 31 Dec: "…"). In `yt-automation`:
    `.venv/bin/python ~/audit/youtube_audit.py` (live status of every video, zero views, missed schedules, days with no
    Short) and `~/audit/youtube_checks.py` (dead description links, held comments). Also: every voice model runs under
    `~/.voice.lock` (compare `pgrep -af cb_worker` with `fuser ~/.voice.lock`); memory, swap and disk; factory passes
@@ -70,7 +70,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 
 ## Owner requests in flight (updated 1 Jan 23:30 IST): check each shift
 - VM size: the owner resized to D4as_v5 (4 vCPU/16 GB) on 27 Dec on purpose; don't ask about it in NEEDS-OWNER.
-- Instagram API + music (owner, 2 Jan afternoon, asleep: "just get an answer and fix"): the API is connected but its
+- Instagram API + music (owner, 2 Jan afternoon, asleep: "…"): the API is connected but its
   upload fails on long videos, so >20 s goes the browser way (`factory/IG-API-HANDOFF.md`, `instagram`). `storylab`
   does a sound watch (`~/story/SOUND-WATCH.md` → `SOUND-PICKS.md`) for trending licensed songs on series Reels. At the
   18:10 shift check today's posts went out and NEEDS-OWNER.md says what works.
@@ -104,7 +104,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   SCHEDULED" past today+2 is expected). Check 3 Jan (Birbal 18:00, Tenali 22:00) is built and scheduled by 3 Jan 12:00.
 - Tool Man "Free My TV" (TmYevWaC7Cw): 0 views although public, unrestricted and found by title search. Check views and,
   once reach reports cover 30 Dec, its impressions.
-- tmux `storylab` (owner: "keep learning"): storytelling study, `~/story/BRIEF.md` -> `PLAYBOOK.md`; cron `# storylab`
+- tmux `storylab` (owner: "…"): storytelling study, `~/story/BRIEF.md` -> `PLAYBOOK.md`; cron `# storylab`
   07:30 IST (`~/story/daily.sh` restarts it if gone). Keep it open. Audio analysis: `~/earshot/ears` (own venv reusing
   chatterbox torch; never pip-install torch there: PyPI's CUDA build filled the disk on 30 Dec, since removed).
 - tmux `mytho` (brief `~/mytho/BRIEF.md`; restart: `tmux new-session -d -s mytho -c ~/mytho "bash ~/mytho/start-mytho.sh"`,

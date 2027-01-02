@@ -1,10 +1,7 @@
 # Voice lab (owner order, Wed 23 Dec 2026 21:07 IST). Highest priority for Legacy Storia.
 
-Friend's review of the Betaal #1 Short, passed on by the owner: "the music is louder than the narration. The animation is really good but the narration
-is the worst: it sounded so AI-ish, no voice modulation, no stops; it should at least have a conversation or basic speaking intelligence, it was
-monotonous. The captions at the top were distracting: I couldn't read and watch the animation."
-The owner: "gather all the resources and intelligence and required things to work especially on this thing. Run it in a separate tmux session, later
-push to GitHub."
+Friend's review of the Betaal #1 Short, passed on by the owner: "…"
+The owner: "…"
 
 ## Measured by the owner's assistant (work/betaal-01)
 - Voice over music while speaking: full band median 14 dB, but in the speech band 0.8-4 kHz median 11.8 dB, p10 2.7, p02 -4.2 (music LOUDER than the

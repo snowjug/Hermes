@@ -1,7 +1,6 @@
 # Don't wait to be told (owner, 1 Jan 2027)
 
-Owner: "You know when people are most active... even if demograph plays a role, think like that. I needn't tell you
-everything or to agent, agent should be smart enough to research all these."
+Owner: "…"
 
 At every pass, ask what a sharp channel manager would look into now. Research it (our data, public studies, competitor
 pages), decide from evidence, act within the guardrails, and log it in `~/growth/QUESTIONS.md`. Answer at least one
