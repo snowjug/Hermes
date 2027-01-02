@@ -131,5 +131,10 @@
   one Legacy Short has no cover. Redo lists sent to hermes and legacy. Published Shorts left alone.
 
 ## Sat 2 Jan 2027: reel 5, a psychology fable (owner)
-- LESSONS-REEL5.md: structure, captions, voice, music (measured from pauses; a separated pass is queued) and a template
-  for psychology and finance explainers. An original drumless track in the same mood made with ACE-Step.
+- LESSONS-REEL5.md: structure, captions, voice, music (measured on the music split from the voice) and a template
+  for psychology and finance explainers. An original track in the same mood made with ACE-Step.
+
+## Sat 2 Jan 2027: @nuskhesamjho, a home-remedy account (owner)
+- LESSONS-NUSKHE.md: five Reels share a shape (something done to one lit object in second one, a command or count hook,
+  word captions, a follow card, a loop back into line 1; voice only, no music bed). We take the shape, never the health
+  claims. A loop ending is a test for one video per channel, not yet a rule. Told instagram, mytho and research.

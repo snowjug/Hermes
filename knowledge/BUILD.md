@@ -640,7 +640,11 @@ next fetch brought 180 KB.
   not a cache, so decide early whether old ones may go, and look at sizes before deleting renders.
 - **The upload queue stores every video twice.** Where the queue's copy was byte-identical to the render's `final.mp4`,
   a hard link kept both paths and stored the file once (672 MiB back from seven videos). Do this only where nothing
-  rewrites either file in place, or a re-render changes both.
+  rewrites either file in place, or a re-render changes both. Other copies are worth finding too: on 3 January, hashing
+  every file over 8 MB returned another 1.2 GB (Instagram cuts copied unchanged from their source, an episode staged
+  into a second project's folder, a preview identical to a draft). Compare bytes first, link under a temporary name and
+  rename it over the copy, so the path never disappears. Make a linked final render read-only: a tool that would
+  overwrite it in place then fails loudly, while one that writes a new file and renames it still works.
 - **Compressed swap is not spare memory.** The first evening on the smaller VM, a Short's voice step (about 6 GB) ran
   beside a second voice job with its Chatterbox worker (about 6 GB). The 12 GB of zram filled to 10.4 GB, and because
   model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
@@ -702,7 +706,9 @@ next fetch brought 180 KB.
   old ones would save little (and lose their timed prompts). What saves memory is having fewer alive.
 - **Have the background voice job step aside for the urgent one.** One driver script checks whether the urgent piece's
   voice command is waiting or running before it queues a new synthesis turn, and again once it holds the lock, and gives
-  the lock back if so. A turn already running is left to finish.
+  the lock back if so. A turn already running is left to finish. Match the urgent job by something that stays the same,
+  such as the piece's id or a marker file it writes, not by the script it happens to run: on 3 January a builder's next
+  step ran a new script that the pattern did not know, so side jobs would not have stood aside for it.
 - **Stop the least urgent builder with a handoff.** On 1 January memory ran short with due pieces waiting, and the lead
   told a side series to write ten lines (state and exact next commands) and stop. Its voice jobs, renders and agent
   left memory, and a fresh session can continue from the note. Record who restarts it, and by when.

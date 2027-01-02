@@ -21,11 +21,12 @@ from faster_whisper import WhisperModel
 out, lang = sys.argv[1], sys.argv[2]
 m = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=3)
 segs, _ = m.transcribe(f"{out}/a16.wav", language=lang)
-open(f"{out}/heard.txt", "w").write("\n".join(f"[{s.start:5.1f}] {s.text.strip()}" for s in segs))
+heard = "\n".join(f"[{s.start:5.1f}] {s.text.strip()}" for s in segs)  # segs is lazy: transcribe before opening
+open(f"{out}/heard.txt", "w").write(heard)
 PY
 rm -f "$OUT/a16.wav"
 # a killed transcriber must not leave the critic judging an old or empty transcript
-[ -f "$OUT/heard.txt" ] || { echo "SPEECH CHECK FAILED (transcriber stopped, often out of memory): no verdict, run video_qa.sh again"; exit 1; }
+[ -s "$OUT/heard.txt" ] || { echo "SPEECH CHECK FAILED (transcriber stopped, often out of memory): no verdict, run video_qa.sh again"; exit 1; }
 {
   cat <<EOF
 You are the strictest quality reviewer for a YouTube video (AI-made, $LANG_CODE narration). Attached: the very first

@@ -90,6 +90,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   gate, else 8 Jan.
 - Ideas come from the agents (owner, 2 Jan): `research` writes `~/research/IDEAS.md` daily (`IDEA-ENGINE.md`) and
   hands picks to `hermes`/`legacy`. Check each shift that it is today's and that picks reached a queue.
+- nuskhesamjho study (owner, 2 Jan): `~/story/NUSKHE-BRIEF.md` (`storylab`).
 - `horror` was closed 1 Jan 18:08 to free 3.6 GB. Restart after the 3 Jan Shorts (birbal-13, Tenali) are voiced, and no
   later than 4 Jan 08:00: `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"` (its BRIEF.md
   says to continue from HANDOFF.md; dilemma-01 airs 5 Jan 22:00).

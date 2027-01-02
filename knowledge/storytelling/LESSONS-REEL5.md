@@ -21,9 +21,9 @@ audio or lines of the reel are kept.
 - **Captions:** one word at a time, bold white with a dark outline, about 5 % of the height, 28 % from the top; reward
   words in yellow, loss words in red. A small "follow" pill appears on screen at the fable-to-person turn, not spoken.
 - **Honesty:** the description says it is dramatised and names the studied effect behind it.
-- **Voice:** a deep, calm male storyteller (about 90 Hz) at about 3 words a second. The experiment is told in 2-4 word
-  sentences, repeated for rhythm. At 26-31 s it mocks the stubborn rat, then turns the question on the viewer: the
-  midpoint head fake. The second half speaks to "you", with a list of three moments.
+- **Voice:** a calm male storyteller (median about 108 Hz, range 18 semitones) at about 3 words a second. The experiment
+  is told in 2-4 word sentences, repeated for rhythm. At 26-31 s it mocks the stubborn rat, then turns the question on the
+  viewer: the midpoint head fake. The second half speaks to "you", with a list of three moments.
 - **The silent beat:** almost 4 s with no voice (48.5-52.3 s), then the thesis as a "not this, but that" reframe, then
   the blank chat.
 - **Ending:** a 3 s spoken follow line tied to the theme. We keep our rule instead (SL6: no spoken sign-off).
@@ -32,10 +32,12 @@ audio or lines of the reel are kept.
 - "Skins (Ultra Slowed + Reverb)" by KREZUS & Surreal_dvd (Black 17 Media / The Orchard), identified by the lead with
   Shazam. Commercial: never in an upload; not in Instagram's API audio search.
 - Public listing: about 97 BPM, B-flat minor, somber ([SongBPM](https://songbpm.com/@krezus/skins-ultra-slowed-reverb-zommf)).
-- Measured from the 7 s of pauses (not yet separated from the voice): very dark and deep (63 % of the energy below
-  100 Hz, almost nothing above 2 kHz), little percussion; felt more as a slow pulse than a beat.
-- Level: about 10 dB under the voice in the speech band (0.8-4 kHz). In the 4 s silent beat before the thesis it swells
-  to almost the voice's level, and fades out under the brand card.
+- Measured on the music split from the voice: 99 BPM with a clear pulse; dark and very bass-heavy (77 % below 150 Hz);
+  synth pad and strings, then a slow lo-fi beat with a chopped vocal sample, deep bass; key reading weak (F-sharp).
+- When it changes: 0-12 s pad and strings; the beat enters around 12 s; louder from about 32 s (fable to "you"); swells
+  at 48-52 s in the silent beat; sharper from 52 s for the thesis. A few whooshes and stabs at turns (8, 10, 23 s).
+- Level: about 7 dB under the voice over the whole spectrum, 13 dB in the speech band (0.8-4 kHz); in the silent beat it
+  rises to almost the voice's level.
 - For us: our own slow, drumless track (`deliver/music-samples/`), 18 dB under the voice while speaking, allowed to rise
   in a deliberate silent beat.
 
