@@ -69,6 +69,7 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
    the rest, with the cause, in NEEDS-OWNER.md.
 
 ## Owner requests in flight (updated 1 Jan 23:30 IST): check each shift
+- VM size: the owner resized to D4as_v5 (4 vCPU/16 GB) on 27 Dec on purpose; don't ask about it in NEEDS-OWNER.
 - Tool Man Shorts (owner, 1 Jan: annoying music, AI-ish voice): `daily/FEEDBACK-1JAN.md` (hermes). Check LocalSend
   was replaced or moved, and the other three drum/loud Shorts are swapped before their slots; voice samples in
   `~/deliver/toolman-audio/`.

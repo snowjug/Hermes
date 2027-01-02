@@ -235,6 +235,7 @@
   rule. Mixed: keep testing on the next two heroes. Hero, hour and date differ too, so this is a hint, not proof.
 
 ## Experiment 1b (foreman, 26 Dec): line 2 is the next thing that happens (for every hero not yet uploaded)
+- NOT SUPPORTED 2 Jan (24 kept .58 and 09 .52, both under .62; see Review 2 Jan). Line 2 now follows LS2.
 - Why (review 26 Dec, n=6 heroes): viewers leave when line 2 stops the hook's moment for setup. Heroes keep 32-62% of
   their 0:04 viewers at 0:12; stories, whose line 2 stays in the scene, keep 66-77%.
 - Rule: line 2 continues the hook's own moment with an action or a threat. War, date, unit, place and "X ne kaha" go on
@@ -406,7 +407,7 @@
   different tales: a hint only.
 
 ## Review 26 Dec: eleven public Shorts at 13-86 h
-- HYPOTHESIS (n=6 heroes): viewers leave when line 2 stops the hook's moment for setup (birth, home, unit, war, date,
+- WEAKENED 2 Jan (an action line 2 lost as much; see LS2). HYPOTHESIS (n=6 heroes): viewers leave when line 2 stops the hook's moment for setup (birth, home, unit, war, date,
   place, "X ne kaha"). Heroes keep 32-62% of their 0:04 viewers at 0:12; stories, whose line 2 stays in the scene, keep
   66-77% (n=3). Try in every new hero: line 2 = what happens next in that moment; names, war, date, place on screen only.
 - Experiment 1 interim: follower 06 obeyed the rule (no biography) and still fell hardest, 0.32 (0:06→0:12: 0.46) at
@@ -496,6 +497,7 @@
   views and none: the words did not help. Under 100 views: no conclusion.
 
 ## 28 Dec: hero hooks are LS1 (growth engine, ~/growth/DECISIONS.md; judged 14 Jan)
+- MISSED, closed 2 Jan (24 .61, 09 .58 against .65). Line 1 stays a how/why question; line 2 now follows LS2.
 - Line 1 a how/why question the viewer cannot answer yet, never a claim or quote that tells the deed; line 2 what
   happens next. Experiment 1b stays, except its "name in line 2" option: the name goes in line 1 or on screen only.
   24 Omble and 09 Sanjay Kumar already count. Stories unchanged.
@@ -590,4 +592,21 @@
 - The kit shrinks captions to 56-58 px to stay on one line: override window.captionLayout in scenes.js (64 px, two rows);
   window.captionPages can be overridden per line for a bad page break.
 - folk() draws the head outside `lean`: to bend a figure, draw legs() upright and rotate folk(.., {legs:false}) at the hip.
+
+## Review 2 Jan: twenty-three public Shorts (official API only; Analytics through 30 Dec)
+- SUPPORTED (n=11 stories, 10 heroes): stories hold the opening better: 0:10 / 0:03 .70 against .57, feed engaged 63%
+  against 58%, average viewed 55% against 46%.
+- Heroes, line 2 (LS2 in ~/growth/DECISIONS.md): add a second surprise about the same question, never a new scene, place
+  or name. Merely continuing the action did not hold (24, 09). Keep no biography before 0:12 (L2).
+- HYPOTHESIS (n=6 heroes): Experiment 1 is weak, not settled: 0:12 / 0:04 followers 06 .34, 07 .54, 24 .58, 09 .52;
+  breakers 05 .52, 12 .46. Hero frame 0: 24 and 09 both 59% feed engaged, between the bars: inconclusive, keep the rule.
+- SUPPORTED (n=3: 09, 24, betaal-06): the end plunge sits on spoken sign-offs and teasers ("aap kya poochhenge? Jai
+  Hind!", "Lo, main chala... / Agli baar:"). End on the payoff; question and next tale on screen and in the description.
+- HYPOTHESIS (n=1): birbal-04 turns a proverb on its head ("Chor ki dadhi mein tinka... tha hi nahin!"): 613 views at
+  2 h, 1,443 at 16 h (09: 361, 922). Copy the turn only where the tale really has it. Title test at 48 h.
+- HYPOTHESIS (n=3): title language alone does not explain stalls: Hanuman reached 393 from 26 after a Hinglish retitle,
+  the retitled Ep 2 teaser stayed at 4, Hinglish-titled horror-01 had 2 at 12 h. Do not rewrite hooks over a stall.
+- Pace, effects and music still follow series (10 of the 11 slow builds are stories): no style change.
+- Ramayan long-form, HYPOTHESIS (2 Jan, n=2): long episodes are barely shown (Ep 2 at 63 h: 2 views, 15 impressions,
+  CTR 0%; Ep 1: 17 impressions in 111 h). Under 100 views: no conclusion; the Short teaser stays the way in.
 

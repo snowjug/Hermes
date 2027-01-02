@@ -13,7 +13,9 @@ Mostly. Our judgement: for Shorts, upload time matters much less than whether pe
 ## Slots (factory/slots.json, IST)
 From 1 Jan (owner; factory/PLAN.md): 18:00 and 22:00, series in rotating pairs; long videos every 3rd day at 19:00.
 Evidence to 1 Jan (views at about 48 h, undated, 23 Dec left out): 12:00 1,206 (n=4), 18:00 446 (n=6), 21:00 810 (n=4);
-series and slot were tied, so timing cannot be told apart. The 12:00 / 19:00 text below is the old plan.
+series and slot were tied, so timing cannot be told apart. To 2 Jan: 18:00 466 (n=7), the others unchanged; the first
+22:00 upload (horror-01, 2 views at 12 h) is not being shown yet, so it says nothing about the hour.
+The 12:00 / 19:00 text below is the old plan.
 
 Old plan (22 Dec): 12:00 and 19:00. Noon stays (lunch bump against weak afternoons: mixed). The evening moves 18:00 to 19:00: a small,
 low-risk bet on the evidence above, not a proven gain. The scheduled Batra Short (23 Dec 18:00) is not moved.
@@ -29,8 +31,8 @@ The "wed" entry only stops a third upload on 23 Dec; the first review removes it
 5. Title: "<Hero>: <true hook in Hinglish> | <award> #Shorts". Description lines 1-2: Hinglish first, then Hindi and
    English search words. Three relevant hashtags: #Shorts #IndianArmy (or the hero's service) #<HeroName>.
    Misleading tags risk removal. [5]
-6. Series name "भारत के असली हीरो" in the description and end card; end on one easy, specific question. Builders post
-   no comments: the daily review pins one.
+6. Series name "भारत के असली हीरो" in the description and end card; end on one easy, specific question, shown on screen
+   and in the description, never spoken (DECISIONS: no spoken sign-off). Post no comments (REVIEW.md section 3).
 7. Every episode must look and sound different: opening shot, scenes, colours, music, script shape. YouTube does not
    monetise generic, repetitive or template-looking videos (OFFICIAL [6]); its CEO named low-quality AI content a 2026
    priority [7].

@@ -407,11 +407,19 @@ fail a finished piece. In the refusal we checked, Studio had not yet made a vide
 up.
 
 **Instagram Reels.** The Legacy supervisor makes a copy of each Short with our own score and effects (YouTube Audio
-Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, at most 3 a day, with the AI
-label, from a separate browser profile that a human signed in once. A sign-in page or security check stops all posting
-and raises a flag. On 1 January a Reel went out square because the composer's crop had stayed at Instagram's default.
-Now the poster checks the file, the composer's preview and the posted Reel for 9:16: it will not share a preview of
-another shape, and a posted Reel that reads back wrong pauses posting.
+Library tracks are licensed for YouTube only) and posts it at or after the YouTube time, with the AI label, from a
+separate browser profile that a human signed in once. A sign-in page or security check stops all posting and raises a
+flag. Instagram's terms forbid this kind of browser posting; Meta's official publishing API needs a one-time setup by a
+human. Until 2 January it posted at most 3 a day. From 3 January the plan is 5: the day's Shorts plus an Instagram-only
+series (long episodes cut into 9:16 parts, and short mythology facts with sources) that two agents leave in one folder
+with a `manifest.json`. The poster gives these the free places (16:00, then 12:30 and 20:00), never in a Short's place,
+and nothing from that folder goes to YouTube. No viewer data yet.
+
+On 1 January a Reel went out square because the composer's crop had stayed at Instagram's default. Now the poster checks
+the file, the composer's preview and the posted Reel for 9:16: it will not share a preview of another shape, and a posted
+Reel that reads back wrong pauses posting. Swapping a broken Reel needs the owner's yes and runs from a small state file:
+a dry run that passes every check, then delete that one Reel, then post again. A run that dies after the dry run carries
+on from where it stopped; a dry run that fails, or crashes, leaves the old Reel up and is not retried.
 
 ## 10. Learning loops
 
@@ -674,6 +682,12 @@ next fetch brought 180 KB.
   resumed and did nothing for five days. On 2 January, closing two of them and one finished builder (sessions stay
   resumable) freed about 3 GB of swap and 1 GB of RAM, and with the launch gate lowered to 3 GB the waiting build
   started on the next pass. Check for child processes and live schedules before closing one.
+- **Count the live agents.** On 2 January twelve of our agents held about 8.5 GB (resident plus swapped) on the 15 GB
+  machine, 0.3-1.3 GB each. A builder six hours old already held 0.8 GB and one nine hours old 0.7 GB, so restarting the
+  old ones would save little (and lose their timed prompts). What saves memory is having fewer alive.
+- **Have the background voice job step aside for the urgent one.** One driver script checks whether the urgent piece's
+  voice command is waiting or running before it queues a new synthesis turn, and again once it holds the lock, and gives
+  the lock back if so. A turn already running is left to finish.
 - **Stop the least urgent builder with a handoff.** On 1 January memory ran short with due pieces waiting, and the lead
   told a side series to write ten lines (state and exact next commands) and stop. Its voice jobs, renders and agent
   left memory, and a fresh session can continue from the note. Record who restarts it, and by when.
