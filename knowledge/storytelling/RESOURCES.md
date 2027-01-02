@@ -5,6 +5,12 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 2 Jan 2027 | [NCS usage policy](https://ncs.io/usage-policy) | Free for creators with its credit and #ncs; no automated downloading | [SOUND-PICKS.md](SOUND-PICKS.md) |
+| 2 Jan 2027 | [Instagram Audio API](https://developers.facebook.com/documentation/instagram-platform/content-publishing/audio-api.md/) | Search licensed tracks and attach one to a Reel at publish, with its own volume | [SOUND-PICKS.md](SOUND-PICKS.md) |
+| 2 Jan 2027 | [saikat.sayss](https://www.instagram.com/reel/Dhqcy6HpxZ-/), [mytho_legend](https://www.instagram.com/reel/DhmFwvyx5F8/), [Odd Little Epics](https://www.instagram.com/reel/DhfgJ_Uq3v2/) | Viral narrated reels (425k, 115k, 5.6k likes) use their own mixed audio, not a library song | [SOUND-PICKS.md](SOUND-PICKS.md) |
+| 2 Jan 2027 | [Brijkalala: a devotional edit](https://www.instagram.com/reel/DhURHs0yLLo/) | Devotional edits use library songs with singing | [SOUND-PICKS.md](SOUND-PICKS.md) |
+| 2 Jan 2027 | [Pikory: indian-mythology tag](https://pikory.com/tag/indian-mythology) | Names of creators with viral mythology reels | Study list |
+| 2 Jan 2027 | [Incompetech (Kevin MacLeod)](https://incompetech.com/music/royalty-free/) | CC BY 4.0 music, usable on YouTube and Instagram with a credit line | [SOUND-PICKS.md](SOUND-PICKS.md) |
 | 2 Jan 2027 | [Funtun: Birbal and the half-and-half tree](https://www.youtube.com/shorts/PlHf2mybn8E) | 1.7M views, 107x subs: an unfair premise and "why" in the title; the tree and axe on screen | [PLAYBOOK.md](PLAYBOOK.md) LG2 |
 | 2 Jan 2027 | [Kissa Baba Studios: a goat on trial](https://www.youtube.com/shorts/cuK7DdXbY-U) | 349K views, 163x subs: an absurd premise asked as a question | [PLAYBOOK.md](PLAYBOOK.md) LG2 |
 | 2 Jan 2027 | [Kahani Ankahi: the parrot nobody may call dead](https://www.youtube.com/shorts/j3WRE92r6sg) | 45K views, 1,228x subs: an impossible rule, then why the king wept | [PLAYBOOK.md](PLAYBOOK.md) LG2 |

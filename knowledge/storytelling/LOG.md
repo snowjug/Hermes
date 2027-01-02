@@ -114,3 +114,13 @@
   it (102K views for flying jets). Ours run longer by design.
 - Kallaway: no new upload. Added his hook-grading workflow (third-party write-up).
 - Dilemma sound study: both clips stopped with "no memory" at 02:30; retrying whenever 5 GB is free.
+
+## Sat 2 Jan 2027, 15:00 IST: sound watch, first pass (owner and lead)
+- Dilemma sound study finished: numbers in LESSONS-VIRAL.md; new DL6 (acted voices, setting ambience, accents only on
+  turns, a drop before the reveal, our own levels). Audio files deleted.
+- Sound watch added to BRIEF. SOUND-PICKS.md: 4 Ramayan and 4 mythology-facts instrumentals from the Audio API, and CC BY
+  tracks (Kevin MacLeod) and a CC0 bell for files we mix ourselves. No commercial songs in any upload.
+- Question: which sound do viral niche reels use? The narrated ones (425k, 115k, 5.6k likes) use their own mix, and
+  only devotional edits use library songs with singing. Their music sits only about 7-9 dB under the voice (speech band
+  too), louder than our 18 dB gate; demucs will refine it.
+- Picks checked with a voice detector on 45 s previews; the demucs check runs when 4 GB is free.

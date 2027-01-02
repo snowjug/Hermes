@@ -1,4 +1,4 @@
-# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Fri 01 Jan 14:30 IST)
+# ANALYTICS: how the channel's pieces did in their first 24-48 hours and at 7 days (read Sat 02 Jan 14:30 IST)
 
 Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube APIs, read-only through `bin/api_stats.py`: views since published; retention, traffic sources and search terms from the Analytics API, about 3 days late ("…" until a later refresh fills them in); stayed to watch = the Shorts feed's engaged views per view. Impressions and CTR of long videos come from Studio's Reach tab while the YouTube Reporting API is not enabled. Each piece is read once, 24-48 h after it went public, so the rows are comparable, and once more at 7 days (own table below; `bin/retro.py` writes daily/retros/ from both). The supervisor refreshes this file every day at 14:30 IST when no run is uploading (`bin/stats_digest.py`; the raw numbers are in `daily/analytics.json`).
 
@@ -8,9 +8,10 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube API
 
 | published (IST) | piece | lane | format | impressions | CTR | views | search share | top search term | main source | age at reading | title |
 |--|--|--|--|--|--|--|--|--|--|--|--|
+| Thu 31 Dec 22:00 | GNM Head Short | trend | walkthrough | - | - | 1.3K | … | … | … | 40.5 h | Google GNM Head: Free 3D Head Model You Can Reshape |
 | Wed 30 Dec 22:00 | Free My TV Short | evergreen | transformation | - | - | 338 | … | … | … | 40.5 h | Free My TV: Get the Ad Banner Off Your Google TV |
-| Wed 30 Dec 20:00 | Free My TV video | evergreen | transformation | … | … | 7 | … | … | … | 42.5 h | How to Remove Ads From Google TV Home Screen (Free) |
-| Tue 29 Dec 16:00 | DSH Go Short | breaking | other | - | - | 602 | … | … | … | 46.5 h | DSH Go: Claude Code Waiting? Say Yes From Your Phone |
+| Wed 30 Dec 20:00 | Free My TV video | evergreen | transformation | 329 | 0.9% | 7 | … | … | … | 42.5 h | How to Remove Ads From Google TV Home Screen (Free) |
+| Tue 29 Dec 16:00 | DSH Go Short | breaking | other | - | - | 602 | 5.1% | dsh go (35.5%) | Shorts feed 85.4% | 46.5 h | DSH Go: Claude Code Waiting? Say Yes From Your Phone |
 | Tue 29 Dec 14:00 | DSH Go video | breaking | other | 610 | 1.0% | 36 | 91.9% | claude code free (29.4%) | YouTube search 91.9% | 24.5 h | DSH Go: Control Claude Code and Codex From Your Phone (Free) |
 | Mon 28 Dec 22:00 | WLED Short | evergreen | walkthrough | - | - | 284 | 61.2% | wled (9.1%) | YouTube search 61.2% | 40.5 h | WLED: Make Your LED Strip Count Down to New Year (Free) |
 | Mon 28 Dec 20:00 | WLED video | evergreen | walkthrough | 818 | 2.7% | 85 | 31.0% | wled (22.2%) | Browse features 44.8% | 42.5 h | WLED: Free New Year Countdown for LED Strips, Then Fireworks |
@@ -56,6 +57,7 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube API
 
 | published (IST) | Short | stayed to watch | average percentage viewed | views |
 |--|--|--|--|--|
+| Tue 29 Dec 16:00 | DSH Go | 45.7% | 45.2% | 602 |
 | Mon 28 Dec 22:00 | WLED | 63.0% | 50.3% | 284 |
 | Mon 28 Dec 16:00 | TECHO5 | 34.9% | 49.0% | 601 |
 | Sun 27 Dec 22:00 | Immich | 22.2% | 41.7% | 87 |
@@ -75,14 +77,18 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube API
 
 | published (IST) | piece | views at 24-48 h | views at 7 d | growth | impressions | CTR | search share | avg view duration | engaged views | age at reading |
 |--|--|--|--|--|--|--|--|--|--|--|
-| Fri 25 Dec 14:00 | Stellarium video | 4 | 18 | x4.5 | … | … | … | … | - | 168.5 h |
+| Sat 26 Dec 14:00 | NOCA video | 41 | 108 | x2.6 | … | … | … | … | - | 168.5 h |
+| Fri 25 Dec 22:00 | Hacker News Undocumented Short | 501 | 541 | x1.1 | - | - | … | … | - | 184.5 h |
+| Fri 25 Dec 20:00 | Hacker News Undocumented video | 12 | 20 | x1.7 | … | … | … | … | - | 186.5 h |
+| Fri 25 Dec 16:00 | Stellarium Short | 298 | 343 | x1.2 | - | - | … | … | - | 190.5 h |
+| Fri 25 Dec 14:00 | Stellarium video | 4 | 18 | x4.5 | 165 | 3.0% | … | … | - | 168.5 h |
 | Thu 24 Dec 22:00 | Blood Short | 1.3K | 2.9K | x2.2 | - | - | … | … | - | 184.5 h |
-| Thu 24 Dec 20:00 | Blood video | 528 | 1.6K | x2.9 | … | … | … | … | - | 186.5 h |
+| Thu 24 Dec 20:00 | Blood video | 528 | 1.6K | x2.9 | 7.5K | 3.7% | … | … | - | 186.5 h |
 | Thu 24 Dec 16:00 | Ladybird Short | 690 | 705 | x1.0 | - | - | … | … | - | 190.5 h |
-| Thu 24 Dec 14:00 | Ladybird video | 31 | 133 | x4.3 | 894 | 2.3% | … | … | - | 168.5 h |
-| Wed 23 Dec 22:00 | Cloud Lab Short | 389 | 416 | x1.1 | - | - | … | … | - | 184.5 h |
-| Wed 23 Dec 20:00 | Cloud Lab video | 12 | 24 | x2.0 | 322 | 2.5% | … | … | - | 186.5 h |
-| Wed 23 Dec 16:00 | TableTop Beamer Short | 477 | 489 | x1.0 | - | - | … | … | - | 190.5 h |
+| Thu 24 Dec 14:00 | Ladybird video | 31 | 133 | x4.3 | 893 | 2.4% | 24.8% | 0:42 | - | 168.5 h |
+| Wed 23 Dec 22:00 | Cloud Lab Short | 389 | 416 | x1.1 | - | - | 11.0% | 0:12 | - | 184.5 h |
+| Wed 23 Dec 20:00 | Cloud Lab video | 12 | 24 | x2.0 | 322 | 2.5% | 50.0% | 0:37 | - | 186.5 h |
+| Wed 23 Dec 16:00 | TableTop Beamer Short | 477 | 489 | x1.0 | - | - | 6.1% | 0:13 | - | 190.5 h |
 | Wed 23 Dec 14:00 | TableTop Beamer video | 10 | 58 | x5.8 | 450 | 3.3% | 53.4% | 0:34 | - | 168.5 h |
 | Tue 22 Dec 22:00 | Cinetic Short | 350 | 421 | x1.2 | - | - | 22.3% | 0:13 | - | 184.5 h |
 | Tue 22 Dec 20:00 | Cinetic video | 133 | 446 | x3.4 | 1.3K | 13.6% | 86.8% | 0:35 | - | 186.5 h |
@@ -102,13 +108,13 @@ Read this BEFORE you choose a topic (RUNBOOK section 3). Source: the YouTube API
 
 ## What the numbers say (small samples: read them as hints)
 
-- videos read: 21; median impressions 591, median CTR 2.8%, median views 41, median search share 61.0%.
+- videos read: 21; median impressions 573, median CTR 2.7%, median views 41, median search share 61.0%.
   - lane breaking (7): median impressions 615, CTR 2.9%, views 41, search share 70.6%
-  - lane evergreen (10): median impressions 389, CTR 2.7%, views 37, search share 32.4%
+  - lane evergreen (10): median impressions 359, CTR 2.3%, views 37, search share 32.4%
   - lane batch (4): median impressions 305, CTR 2.4%, views 42, search share 75.9%
 - the top YouTube search term is the tool's own name in 9 of 10 videos that have search terms.
 - most impressions: DeskDive video, 9.0K (CTR 5.0%, search share 85.1%).
-- Shorts read: 22; median views 474; main source: Shorts feed in 18, YouTube search in 2.
-- Shorts with retention numbers: 14; median stayed to watch 47.5%, median average percentage viewed 47.5% (set the channel's own pass mark after 6).
+- Shorts read: 23; median views 477; main source: Shorts feed in 19, YouTube search in 2.
+- Shorts with retention numbers: 15; median stayed to watch 46.4%, median average percentage viewed 47.0% (set the channel's own pass mark after 6).
 
-Last run: ok, 6 read, 0 failed.
+Last run: ok, 5 read, 0 failed.

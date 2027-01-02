@@ -70,6 +70,10 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 
 ## Owner requests in flight (updated 1 Jan 23:30 IST): check each shift
 - VM size: the owner resized to D4as_v5 (4 vCPU/16 GB) on 27 Dec on purpose; don't ask about it in NEEDS-OWNER.
+- Instagram API + music (owner, 2 Jan afternoon, asleep: "just get an answer and fix"): the API is connected but its
+  upload fails on long videos, so >20 s goes the browser way (`factory/IG-API-HANDOFF.md`, `instagram`). `storylab`
+  does a sound watch (`~/story/SOUND-WATCH.md` → `SOUND-PICKS.md`) for trending licensed songs on series Reels. At the
+  18:10 shift check today's posts went out and NEEDS-OWNER.md says what works.
 - Tool Man Shorts (owner, 1 Jan: annoying music, AI-ish voice): `daily/FEEDBACK-1JAN.md` (hermes). Check LocalSend
   was replaced or moved, and the other three drum/loud Shorts are swapped before their slots; voice samples in
   `~/deliver/toolman-audio/`.

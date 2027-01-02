@@ -1,5 +1,9 @@
 # New or changed storytelling rules (storylab), newest first
 
+## Sat 2 Jan 2027, 15:00 IST: asked by the owner
+- **DL6, dilemma sound:** acted voices from 0.0 s, about 2.3–2.5 words/s; the setting's ambience, no beat or song; accents
+  only on turns (3–8 a minute); a 0.5–0.9 s drop before the reveal; our own music levels. Where DL and TS differ, DL wins.
+
 ## Sat 2 Jan 2027
 - **TL1 covers line 1 too:** open on the number or the thing itself ("44 GB…"), not "This AI tool…" or a question. In our
   28 Tool Man Shorts, 5 of the 7 with the best stayed-to-watch open on a quantity; none of the worst 7 do.

@@ -1,4 +1,4 @@
-# Storytelling playbook (storylab) v1.9, 2 Jan 2027
+# Storytelling playbook (storylab) v2.0, 2 Jan 2027
 
 Owner orders, `~/growth/DECISIONS.md` and factory gates win. Learn patterns, copy nothing. **[reel]** = reels 3–4,
 **[Kallaway]** = `LESSONS-KALLAWAY.md`, **[our data n]** = our analytics or owner reviews (under 6 = hint),
@@ -108,8 +108,8 @@ end → cut the outro, CTA in the caption. Small dip, then flat → reuse that h
 
 ## 8. "What would you do?" format (test to 14 Jan; plan in `~/growth/DILEMMA-TEST.md`)
 
-[untested on us; two-choice night stories from small Hindi channels got 1–46M views; frame rules from two,
-`LESSONS-VIRAL.md`]
+[untested on us; two-choice night stories from small Hindi channels got 1–46M views; rules from two,
+`LESSONS-VIRAL.md`. Where DL and TS differ (pace, silences), DL wins]
 - [ ] **DL1** Frame one, at night: people, threat, a huge question headline and a line of dialogue together; the title
   asks the choice.
 - [ ] **DL2** The big headline is gone by 3 s; a corner tag or characters contradicting each other keep the choice alive.
@@ -119,4 +119,6 @@ end → cut the outro, CTA in the caption. Small dip, then flat → reuse that h
   talk; captions lower-middle, one colour per speaker, current word lit.
 - [ ] **DL5** Original animation, 60–100 s, no spoken sign-off or outro; vary setting and structure (demonetisation
   risk); copy no story, title or art.
+- [ ] **DL6** Acted voices from 0.0 s, about 2.3–2.5 words/s; the setting's ambience, no beat or song; sharp accents only
+  on turns (3–8 a minute); a 0.5–0.9 s drop before the reveal; levels stay ours (LG8, TL7), not theirs.
 Pass: views at 48 h and "stayed to watch" both beat the channel's recent median.

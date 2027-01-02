@@ -89,8 +89,9 @@ def main(argv=None) -> int:
     meta = {"mood": "library", "percussion": False, "license": cat["license"], "source": f"{cat['artist']}, {cat['site']}: {', '.join(titles)}",
             "titles": titles, "credit": line, **{k: old[k] for k in ("bpm", "downbeat_offset") if k in old}}
     (ep / "audio/music_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    fades = (0.1, 0.3) if ep.name.endswith("-short") else (0.4, 1.8)  # a Short loops: a long fade-out leaves a dead end
     cfg["music"] = {"track": first, **{k: old[k] for k in ("bpm", "downbeat_offset", "drop") if k in old}, "file": out.name, "db": -20, "quiet": True,
-                    "fade_in": 0.4, "fade_out": 1.2}
+                    "fade_in": fades[0], "fade_out": fades[1]}
     (ep / "episode.json").write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{ep.name}: {seconds:.1f} s bed from {', '.join(titles)}")
     print(line)
