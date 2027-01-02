@@ -46,7 +46,7 @@ S.hit(_w(1, "capital") - 0.03, "ui_confirm", -17.0)         # the three boxes ti
 S.hit(_cut(2) + 0.02, "whoosh_soft", -18.0)                 # the other accounts
 S.hit(_check_end + 0.08, "ui_error", -15.0, rate=1.4)       # the red result comes up, after "tap Check."
 S.hit(_snap(_cut(4) + 0.35) + 0.02, "whoosh_soft", -18.0)   # it stays on your device
-S.hit(_on(4, "only", 0.12) + 0.45, "paper_slap", -15.0)     # the SENT tag lands
+S.hit(_on(4, "only", 0.12) + 0.45, "ui_pop", -16.0)         # the SENT tag lands
 S.hit(_cut(5) + 0.02, "whoosh_fast", -18.0)                 # do this now
 S.hit(_cut(6) + 0.02, "whoosh_soft", -18.0)                 # the green catch (no bright bell: it says "not proof")
 S.hit(_cut(7) + 0.02, "ui_chime", -18.0)                    # the name

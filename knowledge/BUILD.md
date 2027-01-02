@@ -419,7 +419,18 @@ On 1 January a Reel went out square because the composer's crop had stayed at In
 the file, the composer's preview and the posted Reel for 9:16: it will not share a preview of another shape, and a posted
 Reel that reads back wrong pauses posting. Swapping a broken Reel needs the owner's yes and runs from a small state file:
 a dry run that passes every check, then delete that one Reel, then post again. A run that dies after the dry run carries
-on from where it stopped; a dry run that fails, or crashes, leaves the old Reel up and is not retried.
+on from where it stopped; a dry run that fails, or crashes, leaves the old Reel up and is not retried. The first swap, on
+2 January, went through.
+
+**The official Instagram API, in practice** (set up by a human on 2 January). Uploading the file itself to Meta worked for
+clips of 5-30 s, but 1080p files of 60 s or more failed with `ProcessingFailedError` after about 35 s and their
+containers stayed "in progress"; sending in pieces did not help. At 720x1280, 30 fps and a few Mbit/s, 101 s finished (in
+6 minutes on a loaded VM) and 134 s did not. The documented alternative, a `video_url` that Meta downloads itself, needs
+public hosting, and we open no ports or tunnels. So Reels up to 20 s go through the API and longer ones through the
+browser at full 1080p; the API takes a 720p copy only when the browser has failed twice or when a series Reel gets
+licensed music. That music comes from the official Audio API, which lists trending library tracks and attaches one at
+publish time (`audio_configuration`; tried on unpublished containers only, so far). Use it on a render without your own
+music bed. YouTube has no API for licensed songs.
 
 ## 10. Learning loops
 
@@ -623,6 +634,10 @@ next fetch brought 180 KB.
 - **A disk cleanup can delete the only copy.** On 31 December a factory lead, short of disk, removed the renders of 14
   Shorts because they were already published. If a channel is removed, those renders are the only copies. The sources
   were kept, but a rebuild records new voice takes. Write "never delete a final render" into every runbook's disk step.
+- **Your renders may not be what fills the disk.** On 2 January free space fell from 17 to 13 GB in six hours, 1 GB
+  above our floor. New files of ours explained about 2 GB (series parts, API test scratch, voice WAVs); the rest was not
+  traced. The agents' own session logs held 15 GB, one lead's event log alone 1.8 GB. They are the agents' history,
+  not a cache, so decide early whether old ones may go, and look at sizes before deleting renders.
 - **The upload queue stores every video twice.** Where the queue's copy was byte-identical to the render's `final.mp4`,
   a hard link kept both paths and stored the file once (672 MiB back from seven videos). Do this only where nothing
   rewrites either file in place, or a re-render changes both.
@@ -743,5 +758,7 @@ next fetch brought 180 KB.
 | A feature is removed or a policy warning arrives | Retry nothing and do not work around it; stop optional re-uploads and automatic comments; tell the owner |
 | A long video must upload on a given evening | The uploader keeps one of the day's 10 places free until that video is logged (a small file says which evenings) |
 | A new voice or model fails | The previous working one, so the slot is still filled |
+| A slot is near and its piece will not be ready | Move an already uploaded video with a later date into it (change its publish time through the API), read it back, update the schedule file, and build the late piece for the freed day |
+| Meta's API never finishes a longer Reel | The browser at 1080p; a 720p copy through the API as the fallback (section 9) |
 | AI credits run low | Fewer and smaller agent runs; cron keeps publishing what is ready |
 | Disk short | Delete only files that can be rebuilt, for pieces already uploaded: intermediate audio (music, effects, mix WAVs) is about 180 MB per 1-2 minute Short, and the silent render before muxing is as large as the video; both cost one command to remake. For one finished 9-minute video they came to 1.0 GB. An audio-analysis tool's folder of decoded audio is a cache too (0.5 GB). Check that the finished video is there first, and prove the upload: its `final.mp4` is byte-identical to the file of an uploaded job (one pass freed 920 MB this way). Keep what a later step reads (our Instagram cut needs the voice track and the timing files until it is made). Once a Short is confirmed public, its folder of voice takes is only a cache (keyed by text and settings; 0.9 GB across 13 Shorts). A long episode's voice recorder keeps every candidate it tried beside the chosen lines: once the episode is uploaded and will not be replaced, those candidates are the largest thing to reclaim (0.56 GB for two episodes; the chosen lines stay). Data that a script in the project can regenerate counts too (a 197 MB volume dump behind one scene of a published video), after checking the script is still there. Before deleting any take, search every project for code that reads it by path: our side series reuses two verse takes from a long episode. The same goes for captures of a retired piece: the redone 2 January videos build from the screen recordings of the run they replaced (124 MB that looked like leftovers). Package caches next, and downloaded model weights of a finished side project when a script fetches them again (2.5 GB here). Finished videos, takes of anything not yet public and models in use stay |

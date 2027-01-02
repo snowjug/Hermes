@@ -8,6 +8,9 @@ music. The Audio API picks are library instrumentals that Instagram attaches at 
   425k likes, [mytho_legend](https://www.instagram.com/reel/DhmFwvyx5F8/) 115k, [Odd Little Epics](https://www.instagram.com/reel/DhfgJ_Uq3v2/) 5.6k.
 - Devotional edits use library songs with singing (e.g. [this one](https://www.instagram.com/reel/DhURHs0yLLo/), 18k):
   not for narration.
+- [Reel 5](https://www.instagram.com/reel/DhneAWwTuwu/) (psychology fable, 249k): the bed is "Skins (Ultra Slowed +
+  Reverb)" by KREZUS & Surreal_dvd (Black 17 Media / The Orchard). Commercial: never in our uploads; not in the Audio API
+  search. Use our own ACE-Step track in that mood instead (`~/deliver/music-samples/`).
 - Level: the music in narrated reels sits only about 7–9 dB under the voice, in the speech band too (two Odd Little
   Epics, speech against pauses; demucs will refine it). That is much louder than our gate.
 

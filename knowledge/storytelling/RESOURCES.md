@@ -5,6 +5,8 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 2 Jan 2027 | [SongBPM: the reel 5 track](https://songbpm.com/@krezus/skins-ultra-slowed-reverb-zommf) | Tempo and key of the reference bed (97 BPM, B-flat minor) for an original track in the same mood | [LESSONS-REEL5.md](LESSONS-REEL5.md) |
+| 2 Jan 2027 | [Fabel Mind: two rats, one lever](https://www.instagram.com/reel/DhneAWwTuwu/) | A fable with one variable and a visible counter, then "that is you"; a silent beat before the thesis | [LESSONS-REEL5.md](LESSONS-REEL5.md) |
 | 2 Jan 2027 | [NCS usage policy](https://ncs.io/usage-policy) | Free for creators with its credit and #ncs; no automated downloading | [SOUND-PICKS.md](SOUND-PICKS.md) |
 | 2 Jan 2027 | [Instagram Audio API](https://developers.facebook.com/documentation/instagram-platform/content-publishing/audio-api.md/) | Search licensed tracks and attach one to a Reel at publish, with its own volume | [SOUND-PICKS.md](SOUND-PICKS.md) |
 | 2 Jan 2027 | [saikat.sayss](https://www.instagram.com/reel/Dhqcy6HpxZ-/), [mytho_legend](https://www.instagram.com/reel/DhmFwvyx5F8/), [Odd Little Epics](https://www.instagram.com/reel/DhfgJ_Uq3v2/) | Viral narrated reels (425k, 115k, 5.6k likes) use their own mixed audio, not a library song | [SOUND-PICKS.md](SOUND-PICKS.md) |
