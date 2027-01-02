@@ -645,6 +645,9 @@ next fetch brought 180 KB.
   into a second project's folder, a preview identical to a draft). Compare bytes first, link under a temporary name and
   rename it over the copy, so the path never disappears. Make a linked final render read-only: a tool that would
   overwrite it in place then fails loudly, while one that writes a new file and renames it still works.
+- **A tool downloaded for one shot can take all the headroom.** On 3 January a builder unpacked Blender (1.1 GB) into
+  its run folder for one comparison, with the disk already at its floor. Tell builders to extract only what they need,
+  and to delete a downloaded tool as soon as its footage is checked.
 - **Compressed swap is not spare memory.** The first evening on the smaller VM, a Short's voice step (about 6 GB) ran
   beside a second voice job with its Chatterbox worker (about 6 GB). The 12 GB of zram filled to 10.4 GB, and because
   model data compresses badly (10.2 GB into 6.3 GB, 1.6 to 1) the swap itself took 6 GB of RAM. Nothing was killed,
