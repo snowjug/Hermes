@@ -82,6 +82,8 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
 - MEMORY (1 Jan evening): the VM thrashed (26 earlyoom kills in 3 h). Never wait for memory while holding
   `~/.voice.lock`: check 5 GB free first, lock one job at a time. Beekeeper agents use about 6 GB; they are the
   owner's (never stop them without the owner).
+- Killed jobs (owner asked, 2 Jan): `~/audit/oom/killed.log` (cron, since 2 Jan 15:23) has the
+  full command of each earlyoom kill. Each shift, check that killed Hermes/Legacy/mytho/epics/instagram jobs were rerun.
 - `horror` was closed 1 Jan 18:08 to free 3.6 GB. Restart after the 3 Jan Shorts (birbal-13, Tenali) are voiced, and no
   later than 4 Jan 08:00: `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"` (its BRIEF.md
   says to continue from HANDOFF.md; dilemma-01 airs 5 Jan 22:00).
