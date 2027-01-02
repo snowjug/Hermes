@@ -8,6 +8,9 @@
           - the category is one of the categories of the last 4 claims (seeds count: the channel's own latest topics are claims too),
           - it is a 2nd AI/LLM-agent topic within 24 h of another one (a flag --ai yes, category local-ai-ml, or the words ai/llm/agent/gpt/mcp/copilot... in the name),
           - RUNID already holds a different live claim (release it first).   Asking again with the same repo/name is idempotent (exit 0).
+        A follow-up on a winning topic may repeat its name and repo: add --follow-up <winning video id/URL or run id> --angle "what is new" (a winner = an
+        upload of the last 14 days with 2x the usual views, or mostly search at the usual views, from daily/analytics.json; at most 3 follow-ups per
+        winner, never the same angle twice; the category rotation does not apply).
   topic_claim.py check   (same arguments, writes nothing)
   topic_claim.py release --run RUNID [--reason R]            a failed run frees its topic
   topic_claim.py publish --run RUNID --video-url U --short-url U [--video-at "YYYY-MM-DD HH:MM"] [--short-at ...]   (a Short-only run: no --video-url)
@@ -69,6 +72,9 @@ SEED_FORMAT = {"diagramdesign": "transformation"}  # the owner's reference video
 AI_WORDS = re.compile(r"\b(ai|llm|llms|agent|agents|gpt|mcp|copilot|chatbot|rag|ml)\b", re.I)
 AI_WINDOW = timedelta(hours=24)
 LAST_N = 4
+# a follow-up on a winning topic (owner and lead, 2 Jan; ~/research/IDEA-ENGINE.md): an upload of the last 14 days with 2x the
+# usual views, or mostly search traffic; at most 3 per winner, each with a new angle
+FOLLOW_MAX, FOLLOW_DAYS, WINNER_X, WINNER_SEARCH = 3, 14, 2.0, 50.0
 
 # categories and AI flags of the 21 topics the channel already covered (the last four are the Dec batch)
 SEED_META = {
@@ -261,7 +267,50 @@ def detect_ai(name, category_text, slug, flag):
     return bool(AI_WORDS.search(f"{name} {category_text}"))
 
 
-def evaluate(entries, run, name, repo, category_text, ai_flag, akas, now):
+def winner_of(entries, ref, now):
+    """--follow-up REF (the winning piece's video id or URL, or its run id) -> (its topic, why it is a winner) or (None, why not)"""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import retro  # its readings and "usual views" (the median of the last 8 of the same type)
+
+    try:
+        pieces = list(json.loads((home() / "daily/analytics.json").read_text())["pieces"].values())
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None, "daily/analytics.json is missing or unreadable"
+    vid = ref.strip().rstrip("/").split("/")[-1].split("=")[-1]
+    mine = [p for p in pieces if p.get("video_id") == vid or (p.get("run") and p.get("run") == ref)]
+    if not mine:
+        return None, f"no reading of '{ref}' in daily/analytics.json (give the winning video's id or URL, or its run id)"
+    runs = {p.get("run") for p in mine} - {None}
+    names = {norm(p.get("name")) for p in mine} - {""}
+    live = [t for t in topics(entries) if not t["released"]]
+    topic = next((t for t in live if t.get("run") in runs), None) or next((t for t in live if any(names_match(n, m) for n in names for m in t.get("names", []))), None)
+    if topic is None:
+        return None, f"'{ref}' is not a covered topic"
+    for rec in mine + [p for p in pieces if p.get("run") in runs and p not in mine]:
+        public = retro.parse_iso(rec.get("published_utc"))
+        if not public or not timedelta(0) <= now - public <= timedelta(days=FOLLOW_DAYS):
+            continue
+        for slot in ("d7", "d1"):
+            rd = retro.reading(rec, slot)
+            if not rd:
+                continue
+            base = retro.baseline(pieces, rec, slot)
+            usual = base["views"] if base["n"] >= retro.MIN_BASE else None
+            if not usual:
+                continue
+            what = f"{rec.get('name')} {rec.get('kind')}: {rd['views']} views"
+            if rd["views"] >= WINNER_X * usual:
+                return topic, f"{what}, {rd['views'] / usual:.1f}x the usual {usual:g}"
+            share = rd.get("search_share")
+            if share is not None and share >= WINNER_SEARCH and rd["views"] >= usual:
+                return topic, f"{what}, {share:g} % from search"
+    return None, (f"'{topic['name']}' is not a winner: no upload of it from the last {FOLLOW_DAYS} days has {WINNER_X:g}x the usual views, "
+                  f"or mostly search traffic at the usual views")
+
+
+def evaluate(entries, run, name, repo, category_text, ai_flag, akas, now, follow_up=None, angle=None):
     """-> (ok, reason_or_None, info dict)"""
     slug = canon_category(category_text)
     if slug is None:
@@ -277,7 +326,22 @@ def evaluate(entries, run, name, repo, category_text, ai_flag, akas, now):
         if (cand_repo and cand_repo == t.get("repo")) or any(names_match(n, m) for n in cand_names for m in t.get("names", [])):
             return True, None, {"existing": True, "category": t["category"], "ai": t["ai"]}
         return False, f"run {run} already holds the topic '{t['name']}' ({t['repo']}); release it first", {}
-    others = [t for t in live]
+    extra, family = {}, []
+    if follow_up:
+        winner, why = winner_of(entries, follow_up, now)
+        if winner is None:
+            return False, why, {}
+        family = [t for t in live if t["id"] == winner["id"] or t.get("follow_up") == winner["id"]]
+        new = norm(angle)
+        if len(re.findall(r"\w+", angle or "")) < 3:
+            return False, "--angle: say in a few words what is new compared with the first piece", {}
+        if sum(1 for t in family if t.get("follow_up")) >= FOLLOW_MAX:
+            return False, f"'{winner['name']}' already has {FOLLOW_MAX} follow-ups", {}
+        for t in family:
+            if (t.get("angle") and names_match(new, t["angle"])) or new in t.get("names", []) + t.get("titles_norm", []):
+                return False, f"that angle repeats '{t['name']}' ({t['ts'][:10]}): pick a new one", {}
+        extra = {"follow_up": winner["id"], "angle": new, "winner": why}
+    others = [t for t in live if t not in family]
     for t in others:
         if cand_repo and t.get("repo") and cand_repo == t["repo"]:
             return False, f"repo {cand_repo} is already covered/claimed by '{t['name']}' ({t['kind']}, {t['ts'][:10]})", {}
@@ -285,35 +349,36 @@ def evaluate(entries, run, name, repo, category_text, ai_flag, akas, now):
             for m in t.get("names", []) + t.get("titles_norm", []):
                 if names_match(n, m):
                     return False, f"name '{name}' matches '{t['name']}' ({t['kind']}, {t['ts'][:10]})", {}
-    recent = sorted(others, key=ts_of)[-LAST_N:]
+    recent = sorted(live, key=ts_of)[-LAST_N:]
     for t in recent:
-        if t["category"] == slug:
+        if t["category"] == slug and not follow_up:  # a follow-up rides its winner: the category rotation does not apply
             return False, f"category {slug} was used by '{t['name']}' ({t['ts'][:10]}), one of the last {LAST_N} topics", {}
     ai = detect_ai(name, category_text, slug, ai_flag)
     if ai:
-        for t in others:
+        for t in live:
             if t.get("ai") and now - ts_of(t) < AI_WINDOW and ts_of(t) <= now + AI_WINDOW:
                 return False, f"an AI/LLM-agent topic ('{t['name']}', {t['ts'][:16]}Z) is within 24 h of now: pick a non-AI topic", {}
-    return True, None, {"category": slug, "ai": ai}
+    return True, None, {"category": slug, "ai": ai, **extra}
 
 
 def cmd_claim(a, write=True):
     now = parse_now(a.now)
     with Locked():
         entries = load_entries()
-        ok, reason, info = evaluate(entries, a.run, a.name, a.repo, a.category, a.ai, a.aka, now)
+        ok, reason, info = evaluate(entries, a.run, a.name, a.repo, a.category, a.ai, a.aka, now, getattr(a, "follow_up", None), getattr(a, "angle", None))
         if not ok:
             print(json.dumps({"ok": False, "reason": reason}, ensure_ascii=False))
             return 2
+        follow = {k: info[k] for k in ("follow_up", "angle") if k in info}
         if write and not info.get("existing"):
             slug = info["category"]
             names = sorted({norm(a.name), *(norm(x) for x in (a.aka or []))} - {""})
             snap = trend_snapshot(a.repo, now)
             append_entry({"op": "claim", "ts": now.isoformat(), "run": a.run, "name": a.name, "names": names, "repo": norm_repo(a.repo),
                           "category": slug, "ai": info["ai"], "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"), **({"trend": snap} if snap else {}),
-                          **({"pieces": "short"} if short_only(a.run) else {})})
+                          **follow, **({"pieces": "short"} if short_only(a.run) else {})})
         print(json.dumps({"ok": True, "run": a.run, "name": a.name, "repo": norm_repo(a.repo), "category": info["category"], "ai": info["ai"],
-                          "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"),
+                          "lane": getattr(a, "lane", "evergreen"), "format": getattr(a, "format", "other"), **follow, **({"winner": info["winner"]} if "winner" in info else {}),
                           **({"existing": True} if info.get("existing") else {}), **({} if write else {"dry_run": True})}, ensure_ascii=False))
         return 0
 
@@ -520,6 +585,8 @@ def main(argv=None):
         p.add_argument("--lane", choices=LANES, default="evergreen")
         p.add_argument("--format", choices=FORMATS, default="other")
         p.add_argument("--now")
+        p.add_argument("--follow-up")
+        p.add_argument("--angle")
     p = sub.add_parser("release"); p.add_argument("--run", required=True); p.add_argument("--reason"); p.add_argument("--now")
     p = sub.add_parser("publish"); p.add_argument("--run", required=True); p.add_argument("--video-url"); p.add_argument("--short-url", required=True)
     p.add_argument("--video-at"); p.add_argument("--short-at"); p.add_argument("--now")

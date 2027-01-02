@@ -179,8 +179,12 @@ def trim(a: np.ndarray, sr: int) -> np.ndarray:
     on = np.where(db > max(db.max() - 40, -60))[0]
     if not len(on):
         return a
+    # a dataset voice reference brings faint room tone after the last word (heard as a long pause): end shortly after the last clearly
+    # voiced frame, with room for a soft final consonant
+    last = np.where(db > max(db.max() - 30, -50))[0]
+    end = (last[-1] + 1) * hop + int(0.12 * sr) if len(last) else len(a)
     i0 = max(0, on[0] * hop - int(0.03 * sr))
-    i1 = min(len(a), (on[-1] + 1) * hop + int(0.08 * sr))
+    i1 = min(len(a), (on[-1] + 1) * hop + int(0.08 * sr), end)
     out = a[i0:i1].copy()
     f = int(0.012 * sr)
     out[:f] *= np.linspace(0, 1, f)

@@ -440,8 +440,9 @@ def check_meta(r: Report, ep: Path, facts: dict, names: tuple | None = None, new
         r.warn("tags", "none")
     else:
         r.check(total <= TAGS_MAX, "tags", f"{len(clean)} tags, {total} chars (limit {TAGS_MAX}, commas and quotes counted)", f"{total} chars (limit {TAGS_MAX}, commas and quotes counted)")
-        if not 6 <= len(clean) <= 10:
-            r.warn("tags", f"{len(clean)} tags (6-10 recommended)")
+        r.check(len(clean) <= 15, "tag count", f"{len(clean)} tags", f"{len(clean)} tags: at most 15, only what people type (NEW-FORMAT, ~/growth/SEO.md)")
+        if len(clean) < 6:
+            r.warn("tags", f"{len(clean)} tags (6-15 recommended)")
         if any("<" in t or ">" in t for t in clean):
             r.say("FAIL", "tags", "a tag contains < or >")
     return

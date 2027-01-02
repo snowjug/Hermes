@@ -55,3 +55,10 @@ Audio Library music, sparse effects, voice well above the music.
 4. **Upload room:** the limit of about 10 a day is shared, and daily Shorts go first.
 5. **Machine room:** at least 15 GB of disk free; one render at a time on a busy shared machine.
 6. **Tooling:** English subtitle upload (today's tool handles Hindi only) and a private upload for review.
+
+## Long-slot queue (growth/SEO and lead, 2 Jan 2027)
+- Scheduled 23 Jan 19:00 (lead, 2 Jan): our own horror story, 12-15 min: a midnight visitor or call from someone who
+  should not be there, tied to a family secret; copy nothing. Searched phrases "horror story in hindi", "डरावनी कहानी".
+  Keep it under 15 min (longer needs a verified channel; we never run verification ourselves).
+- Not yet scheduled: an "Akbar Birbal ki kahani" compilation of three or four of our stories; the same for Tenali Rama
+  and Vikram Betal.

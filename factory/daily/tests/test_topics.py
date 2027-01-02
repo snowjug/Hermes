@@ -240,6 +240,44 @@ class TopicTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("no live claim", json.loads(r.stdout)["reason"])
 
+    # the follow-up on a winning topic (owner and lead, 2 Jan)
+    def analytics(self, **readings):
+        pieces = {}
+        for i, (name, views) in enumerate([("A", 100), ("B", 110), ("C", 90)]):  # the usual videos: median 100
+            pieces[f"v{i}"] = {"video_id": f"v{i}", "kind": "video", "name": name, "run": None, "published_utc": f"2026-12-1{i}T12:00:00+00:00", "ok": True, "views": views}
+        for vid, (views, share) in readings.items():
+            pieces[vid] = {"video_id": vid, "kind": "video", "name": "Blood", "run": "r-blood", "published_utc": "2026-12-18T12:00:00+00:00", "ok": True,
+                           "views": views, "search_share": share}
+        (Path(os.environ["DAILY_HOME"]) / "daily/analytics.json").write_text(json.dumps({"pieces": pieces}))
+
+    def test_a_winner_takes_a_follow_up_with_a_new_angle_and_repeats_stay_blocked(self):
+        self.assertEqual(self.claim("r-blood", "blood", "anomalyco/blood", "developer tools")[0], 0)
+        self.analytics(winner=(528, 70.0))
+        follow = lambda run, angle, ref="https://youtu.be/winner", repo="anomalyco/blood": self.follow(run, "Blood", repo, "developer tools", ref, angle)
+        self.assertEqual(self.claim("r2", "Blood", "anomalyco/blood", "developer tools")[0], 2)  # a plain repeat stays blocked
+        code, out = follow("r2", "apps already built with it")
+        self.assertEqual((code, out["follow_up"]), (0, "claim:r-blood"), out)
+        self.assertIn("5.3x", out["winner"])
+        self.assertEqual(follow("r3", "Apps already built with it!", ref="r-blood")[0], 2)  # the same angle again
+        self.assertEqual(follow("r3", "Blood")[0], 2)  # no angle at all
+        self.assertEqual(follow("r3", "is Bloodshot better than Blender", repo="iamdega/bloodshot")[0], 0)
+        self.assertEqual(self.follow("r4", "Cloud Lab", "", "maps and geo", "winner", "its new cloud shapes")[0], 2)  # only the winner's own topic may repeat
+
+    def test_a_piece_that_did_not_win_gets_no_follow_up(self):
+        self.assertEqual(self.claim("r-blood", "blood", "anomalyco/blood", "developer tools")[0], 0)
+        self.analytics(winner=(120, 20.0))
+        code, out = self.follow("r2", "Blood", "anomalyco/blood", "developer tools", "winner", "apps already built with it")
+        self.assertEqual(code, 2)
+        self.assertIn("not a winner", out["reason"])
+
+    def follow(self, run, name, repo, cat, ref, angle):
+        ns = type("A", (), dict(run=run, name=name, repo=repo, category=cat, ai="no", aka=[], now=NOW, follow_up=ref, angle=angle))
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = self.m.cmd_claim(ns, write=True)
+        return code, json.loads(buf.getvalue())
+
     # the trend scan's numbers at claim time (learning addendum L2: bin/retro.py prints them as "trend score and HN points at claim time")
     def scan(self, generated, *candidates, raw=None):
         (Path(os.environ["DAILY_HOME"]) / "daily/trends.json").write_text(raw if raw is not None else json.dumps({"ok": True, "generated_utc": generated, "candidates": list(candidates)}))

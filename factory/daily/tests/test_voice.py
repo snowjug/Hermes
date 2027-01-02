@@ -103,6 +103,16 @@ class TakeCheckTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), [["ew"], [], [], []])
 
+    def test_a_faint_tail_is_cut_from_a_take_and_a_soft_ending_kept(self):
+        code = ("import sys, numpy as np; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
+                "sr = 24000; rng = np.random.default_rng(0); t = np.arange(sr) / sr\n"
+                "noise = lambda s, db: 0.5 * 10 ** (db / 20) * rng.standard_normal(int(sr * s))\n"
+                "a = np.concatenate([0.5 * np.sin(2 * np.pi * 200 * t), noise(0.15, -22), noise(0.6, -36)]).astype(np.float32)\n"
+                "print(round(len(T.trim(a, sr)) / sr, 2))")
+        r = subprocess.run([str(VENV_PY), "-c", code, str(ANALYSIS)], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertAlmostEqual(float(r.stdout.strip()), 1.27, delta=0.02)  # speech and soft ending (1.15 s) plus 0.12 s
+
     def test_a_swapped_pronoun_or_negation_is_reported_and_a_contraction_is_not(self):
         code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import tts_kokoro as T\n"
                 "print(json.dumps([T.swapped_words(a, b) for a, b in (('crop him out', 'crop it out'), ('it is not free', \"it's not free\"),"

@@ -84,6 +84,12 @@ daily read use the API too; with the YouTube Reporting API enabled (28 Dec) the 
   owner's (never stop them without the owner).
 - Killed jobs (owner asked, 2 Jan): `~/audit/oom/killed.log` (cron, since 2 Jan 15:23) has the
   full command of each earlyoom kill. Each shift, check that killed Hermes/Legacy/mytho/epics/instagram jobs were rerun.
+- Sage voice (owner feedback, 2 Jan): `~/story/RISHI-VOICE.md` (`mytho`, `epics`). SEO (2 Jan): `growth` owns it
+  (`~/growth/SEO.md`); check it is refreshed weekly.
+- Blood apps long video (owner's idea, 2 Jan): `~/hermes-run/daily/IDEA-BLOOD-APPS.md` (hermes); 5 Jan if it passes the
+  gate, else 8 Jan.
+- Ideas come from the agents (owner, 2 Jan): `research` writes `~/research/IDEAS.md` daily (`IDEA-ENGINE.md`) and
+  hands picks to `hermes`/`legacy`. Check each shift that it is today's and that picks reached a queue.
 - `horror` was closed 1 Jan 18:08 to free 3.6 GB. Restart after the 3 Jan Shorts (birbal-13, Tenali) are voiced, and no
   later than 4 Jan 08:00: `tmux new-session -d -s horror -c ~/horror "bash ~/horror/start-horror.sh"` (its BRIEF.md
   says to continue from HANDOFF.md; dilemma-01 airs 5 Jan 22:00).

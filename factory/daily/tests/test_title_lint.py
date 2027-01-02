@@ -151,6 +151,12 @@ class TitleLintTests(unittest.TestCase):
         r, s = self.lint(self.episode("Gizmo: A Free Tool", desc=wide), "--name", "Gizmo")
         self.assertEqual(len(self.fails(s, "description")), 1)
 
+    def test_more_than_fifteen_tags_fail(self):
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", tags=[f"gizmo {i}" for i in range(16)]), "--name", "Gizmo")
+        self.assertTrue(self.fails(s, "tag count"))
+        r, s = self.lint(self.episode("Gizmo: A Free Tool", tags=[f"gizmo {i}" for i in range(15)]), "--name", "Gizmo")
+        self.assertEqual(self.fails(s, "tag count"), [])
+
     def test_angle_brackets_in_the_title_the_description_or_a_tag_fail(self):
         r, s = self.lint(self.episode("Gizmo: needs index < length"), "--name", "Gizmo")
         self.assertTrue(self.fails(s, "title <>"))

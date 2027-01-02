@@ -158,6 +158,20 @@ Horror agent did both changes (no black lead; the series guide asks for the twis
 - A7. SolidCraft long (fk_6C6txuR8): title "Change One Number, the Whole 3D Model Rebuilds (SolidCraft)" and the factory's
   "FREE CAD" thumbnail. Before (to 31 Dec): 1,668 impressions, CTR 2.1% (suggested 0.5%, search 3.5%). Judge 16 Jan.
 
+## Sat 2 Jan 20:00: SEO, first pass (owner; ~/growth/SEO-BRIEF.md, ~/growth/SEO.md)
+- S1. New title, description and tag patterns and a topic queue per channel; the three factories told. Baseline, 14 days
+  to 30 Dec (data/seo/baseline-2027-01-02.json): search views Tool Man long 8,701, Shorts 4,337; Legacy long 5, Shorts
+  1,506. Judge 16 Jan on search views.
+- A8. "This Free Workout Tracker Knows You Skipped Leg Day" -> "Free Workout Tracker App, No Subscription (Self-Hosted)":
+  31 search views so far of 45. Judge 16 Jan.
+
+## Sat 2 Jan 21:00
+- A5: Ep 3 (first Ramayan long video with a Hinglish title) has 13 views and a comment at 2 h; Ep 1 had 6 after four
+  days, Ep 2 2 after one. Judge 8 Jan. Q1: the first 18:30 extra Short has 7 views at 2.5 h; judge 24 Jan.
+- Breakouts: choice titles on top again ("Kya karoge?" 2354x; "Bonnet khologe ya bhaagoge?" 5.3M at 110x), and a 3-minute
+  "parts 1-5, full story" horror compilation at 5.6M. The army search (no results) is replaced.
+- "7 Free Websites" filed; that playlist's description updated.
+
 Factory experiments in progress (theirs, not duplicated): Tool Man NIC-1 (whole claim on frame 0), NIC-2 ("(Free)");
 Legacy Experiment 1b, hero frame 0, birbal-04 title, Ramayan Ep 2/3 search terms.
 
