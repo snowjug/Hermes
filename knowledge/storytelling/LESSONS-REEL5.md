@@ -21,9 +21,9 @@ audio or lines of the reel are kept.
 - **Captions:** one word at a time, bold white with a dark outline, about 5 % of the height, 28 % from the top; reward
   words in yellow, loss words in red. A small "follow" pill appears on screen at the fable-to-person turn, not spoken.
 - **Honesty:** the description says it is dramatised and names the studied effect behind it.
-- **Voice:** a calm storyteller at about 3 words a second. The experiment is told in 2-4 word sentences, repeated for
-  rhythm. At 26-31 s it mocks the stubborn rat, then turns the question on the viewer: the midpoint head fake. The second
-  half speaks to "you", with a list of three moments.
+- **Voice:** a deep, calm male storyteller (about 90 Hz) at about 3 words a second. The experiment is told in 2-4 word
+  sentences, repeated for rhythm. At 26-31 s it mocks the stubborn rat, then turns the question on the viewer: the
+  midpoint head fake. The second half speaks to "you", with a list of three moments.
 - **The silent beat:** almost 4 s with no voice (48.5-52.3 s), then the thesis as a "not this, but that" reframe, then
   the blank chat.
 - **Ending:** a 3 s spoken follow line tied to the theme. We keep our rule instead (SL6: no spoken sign-off).
@@ -32,6 +32,12 @@ audio or lines of the reel are kept.
 - "Skins (Ultra Slowed + Reverb)" by KREZUS & Surreal_dvd (Black 17 Media / The Orchard), identified by the lead with
   Shazam. Commercial: never in an upload; not in Instagram's API audio search.
 - Public listing: about 97 BPM, B-flat minor, somber ([SongBPM](https://songbpm.com/@krezus/skins-ultra-slowed-reverb-zommf)).
+- Measured from the 7 s of pauses (not yet separated from the voice): very dark and deep (63 % of the energy below
+  100 Hz, almost nothing above 2 kHz), little percussion; felt more as a slow pulse than a beat.
+- Level: about 10 dB under the voice in the speech band (0.8-4 kHz). In the 4 s silent beat before the thesis it swells
+  to almost the voice's level, and fades out under the brand card.
+- For us: our own slow, drumless track (`deliver/music-samples/`), 18 dB under the voice while speaking, allowed to rise
+  in a deliberate silent beat.
 
 ## 3. Template for our psychology and finance explainers (60-70 s)
 1. **0.0 s:** two identical characters side by side with one difference about to happen (two savers, two shoppers). The

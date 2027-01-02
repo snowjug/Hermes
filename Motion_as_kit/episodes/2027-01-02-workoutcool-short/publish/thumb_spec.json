@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "a": {
+      "bg": "#ccff33",
+      "top": 440,
+      "lines": [
+        {"text": "CHEST", "color": "#101214", "size": 250},
+        {"text": "DAY?", "color": "#ccff33", "box": "#101214", "size": 250}
+      ],
+      "images": [
+        {"src": "/home/tgdev/hermes-run/daily/runs/r20270102-0320-1/assets/cap/map_both_4x.png", "crop": [0, 105, 960, 595], "at": [60, 905, 960, 595], "radius": 48}
+      ]
+    },
+    "b": {
+      "bg": "#ccff33",
+      "top": 450,
+      "lines": [
+        {"text": "GYM?", "color": "#ccff33", "box": "#101214", "size": 250},
+        {"text": "NOW WHAT?", "color": "#101214", "face": "w620-900", "size": 214}
+      ],
+      "images": [
+        {"src": "/home/tgdev/hermes-run/daily/runs/r20270102-0320-1/assets/cap/map_both_4x.png", "crop": [0, 105, 960, 630], "at": [60, 870, 960, 630], "radius": 48}
+      ]
+    }
+  }
+}

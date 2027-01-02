@@ -1,0 +1,31 @@
+{
+  "fmt": "short",
+  "theme": "volt",
+  "title": "Free Workout App: Tap a Muscle, Get a Workout",
+  "standalone": true,
+  "voice": {
+    "engine": "chatterbox",
+    "exaggeration": 0.65,
+    "cfg": 0.4,
+    "lead": 0.12,
+    "line_gap": 0.3,
+    "sentence_gap": 0.18,
+    "tail": 0.4,
+    "snap": false,
+    "master": {
+      "ceiling_dbtp": -6.0
+    }
+  },
+  "music": {
+    "track": "reawakening",
+    "drop": [
+      9.89,
+      10.45
+    ],
+    "file": "music_lib.wav",
+    "db": -20,
+    "quiet": true,
+    "fade_in": 0.1,
+    "fade_out": 0.3
+  }
+}

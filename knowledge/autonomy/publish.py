@@ -42,6 +42,8 @@ KNOWLEDGE = [  # (source glob under $HOME, folder in the repo)
     ("legacystoria-run/voice-lab/REPORT.md", "knowledge/voice"),
     ("legacystoria-run/voice-lab/FINDINGS.md", "knowledge/voice"),
     ("hermes-run/daily/ANALYTICS.md", "knowledge/tool-man"),
+    ("hermes-run/daily/NEW-FORMAT.md", "knowledge/tool-man"),
+    ("mytho/SERIES-katha.md", "knowledge/mytho"),
     ("research/PLAYBOOK.md", "knowledge/research"),
     ("research/REPORT.md", "knowledge/research"),
     ("research/top.json", "knowledge/research"),
@@ -91,6 +93,8 @@ SECRET = re.compile(r"ghp_[A-Za-z0-9]{20}|gho_[A-Za-z0-9]{20}|ghs_[A-Za-z0-9]{20
                     r"|BEGIN [A-Z ]*PRIVATE KEY|Bearer [A-Za-z0-9._-]{24,}|(api[_-]?key|token|secret|password)[\"' ]*[=:][\"' ]*[A-Za-z0-9_-]{20,}", re.I)
 EMAIL = re.compile(r"[A-Za-z0-9._%-]{2,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|io|in|dev|ai|edu|gov|co)\b")
 IPV4 = re.compile(r"(?<![\d.])((?:\d{1,3}\.){3}\d{1,3})(?![\d.])")
+OWNER_QUOTE = re.compile(r'(\bowner\b(?!/)[^"`\n]{0,60}?(?:[:,]|\bsaid))\s*"[^"]{8,600}"'
+                         r'(?:\s*(?:[,;&+]|and)\s*"[^"]{8,600}")*', re.I)  # their words stay private
 
 
 def git(*args, cwd=CLONE, check=True, binary=False):
@@ -125,6 +129,7 @@ def clean(path, data):
     if Path(path).suffix.lower() in PROSE:
         text = "".join(line for line in text.splitlines(keepends=True) if not DROP.search(line))
         text = drop_private_blocks(text)
+        text = OWNER_QUOTE.sub(r'\1 "…"', text)
     return text.encode("utf-8", errors="surrogateescape")
 
 

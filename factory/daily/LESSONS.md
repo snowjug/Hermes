@@ -180,3 +180,7 @@ Seeded 19 Dec 2026 from the first 4-pair batch (DeskDive, Argus, Liquid Glass, C
 - (cityroads, 1 Jan) What the voice points at must sit above the caption band (about y<1400): a crossing under the captions reads as nothing on a phone; push the camera in on it.
 - (cityroads, 1 Jan) Recolour how-tos must show every setting the result needs: city-roads also needs light "labels" on a dark background, or the city name and OSM credit vanish.
 - (cityroads, 1 Jan) Thin exported map lines in gold on cream look faded on a phone: thicken them (PIL MinFilter(3)) before compositing.
+- (workoutcool, 2 Jan) A site filter can match ANY ticked item: read every listed result's tags from the server before a "with only X" line (5 of 6 "dumbbell" moves needed a bench).
+- (workoutcool) A final gate PASS (whisper 0.996) can hide a wrong word: read "mismatches" in out/gate_logs/qa_audio.txt; a lost "ch" came back with +6 dB above 2 kHz on that spot only.
+- (workoutcool) The voice>music median gate misses a near-silent bed: check 1 s windows; Reawakening's intro is near silent, use it from 124.5 s with light compression.
+- (workoutcool) PIL compositors: place slow scrolls and push-ins sub-pixel (premultiplied affine, 2 px clear margin), or video_qa flags stepped motion.

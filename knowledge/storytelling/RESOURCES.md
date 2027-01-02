@@ -5,6 +5,8 @@ repository. Newest first. `storylab` adds a line for every new source.
 
 | Date | Source | What it taught | Where it is used |
 |---|---|---|---|
+| 2 Jan 2027 | [Abhishek Goswami: BLUR thumbnails](https://www.instagram.com/reel/DhsbDrgAoxx/) | Big, lit, uncluttered, readable in 1 s; one example changed rule by rule with live meters | [LESSONS-REEL6.md](LESSONS-REEL6.md), quality rule 8 |
+| 2 Jan 2027 | [Abhishek Designs on YouTube](https://www.youtube.com/@abhishekdesigns-02) | His thumbnail classes, for weekly follow-up | [LESSONS-REEL6.md](LESSONS-REEL6.md) |
 | 2 Jan 2027 | [SongBPM: the reel 5 track](https://songbpm.com/@krezus/skins-ultra-slowed-reverb-zommf) | Tempo and key of the reference bed (97 BPM, B-flat minor) for an original track in the same mood | [LESSONS-REEL5.md](LESSONS-REEL5.md) |
 | 2 Jan 2027 | [Fabel Mind: two rats, one lever](https://www.instagram.com/reel/DhneAWwTuwu/) | A fable with one variable and a visible counter, then "that is you"; a silent beat before the thesis | [LESSONS-REEL5.md](LESSONS-REEL5.md) |
 | 2 Jan 2027 | [NCS usage policy](https://ncs.io/usage-policy) | Free for creators with its credit and #ncs; no automated downloading | [SOUND-PICKS.md](SOUND-PICKS.md) |

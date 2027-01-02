@@ -1,0 +1,64 @@
+{
+ "format": "walkthrough",
+ "input": "workout.cool: equipment choice, body map, generated list, written steps, live set tracker, free plan card and Premium's two lines, bodyweight path",
+ "short_craft": {
+  "result_at": 10.5,
+  "hook": {
+   "kind": "moving_number",
+   "at": 0.37,
+   "text": "6 MOVES lands beside the lit body under PAID FOR THE GYM? while the session's first moves fly in and the map pushes into the chest"
+  },
+  "captions": {
+   "keyword_pills": true
+  },
+  "cta": {
+   "kind": "question",
+   "text": "Which muscle first?"
+  },
+  "measured": {
+   "checked_utc": "2027-01-02T16:18:52Z",
+   "file": "out/final.mp4",
+   "size_bytes": 9237919,
+   "duration_s": 29.13,
+   "cuts": 15,
+   "cut_times": [
+    2.05,
+    3.65,
+    6.85,
+    9.9,
+    10.55,
+    12.2,
+    13.35,
+    14.2,
+    16.15,
+    18.25,
+    19.65,
+    22.15,
+    24.15,
+    26.2,
+    27.55
+   ],
+   "max_gap_s": 3.0,
+   "longest_gap": [
+    3.75,
+    6.75
+   ],
+   "hook_motion": 0.89,
+   "max_silence_s": 0.52,
+   "silences": [
+    [
+     9.91,
+     0.52
+    ]
+   ],
+   "thresholds": {
+    "gap_max_s": 3.5,
+    "cut_fraction": 0.25,
+    "delta": 10,
+    "silence_max_s": 0.4,
+    "silence_db": -45,
+    "hook_motion_min": 0.5
+   }
+  }
+ }
+}

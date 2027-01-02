@@ -1,0 +1,144 @@
+{
+ "title": "Free Workout App: Tap a Muscle, Get a Workout",
+ "notes": "Short-only, stands alone, loops (L6 feeds L0). v2 after the fresh script critic (reviews/r0-short-script.md). Facts: daily/runs/r20270102-0320-1/FACTS.md (checked 2 Jan 2027 IST). L0 stakes; L1 F2; L2 F3; L3 F4 F6; L4 F5 (looks like a list, is a live session); L5 F1 F5 F7 F9; L6 F12 F2. Screens are real captures of workout.cool made by our script (no account); exercise pictures (Fit'distance) are cropped out and no video is shown.",
+ "lines": [
+  {
+   "text": "You just paid for the gym. Now what do you do in there?",
+   "say": [
+    "You just paid, for the gym.",
+    "Now what do you do in there?"
+   ],
+   "closes": [],
+   "opens": [
+    "plan"
+   ],
+   "delivery": {
+    "exaggeration": 0.75,
+    "cfg": 0.32
+   }
+  },
+  {
+   "text": "Say it's packed, and all you get is a bench and dumbbells.",
+   "say": [
+    "Say it's packed, and all you get is a bench and dumbbells."
+   ],
+   "closes": [
+    "plan~"
+   ],
+   "opens": [
+    "moves"
+   ],
+   "delivery": {
+    "exaggeration": 0.65,
+    "cfg": 0.4
+   }
+  },
+  {
+   "text": "But which moves? Tap the muscles you want on this body.",
+   "say": [
+    "But which moves?",
+    "Tap the muscles you want on this body."
+   ],
+   "closes": [
+    "plan~"
+   ],
+   "opens": [
+    "result"
+   ],
+   "pause_after": 0.55,
+   "delivery": {
+    "exaggeration": 0.68,
+    "cfg": 0.37
+   }
+  },
+  {
+   "text": "There's your workout. Six moves, with steps for each.",
+   "say": [
+    "There's your workout.",
+    "Six moves, with steps for each."
+   ],
+   "closes": [
+    "moves",
+    "result"
+   ],
+   "opens": [
+    "more"
+   ],
+   "delivery": {
+    "exaggeration": 0.75,
+    "cfg": 0.32
+   }
+  },
+  {
+   "text": "Think it's just a list? Press Start.",
+   "say": [
+    "Think it's just a list?",
+    "Press Start."
+   ],
+   "closes": [
+    "more~"
+   ],
+   "opens": [
+    "start"
+   ],
+   "delivery": {
+    "exaggeration": 0.7,
+    "cfg": 0.34
+   }
+  },
+  {
+   "text": "workout.cool tracks every set. Free, no sign-up. The catch? You pay for advanced stats, unlimited history and no ads.",
+   "say": [
+    "Workout dot cool tracks every set.",
+    "Free, no sign up.",
+    "The catch?",
+    "You pay for advanced stats, unlimited history and no ads."
+   ],
+   "closes": [
+    "start",
+    "more",
+    "plan"
+   ],
+   "opens": [],
+   "delivery": {
+    "exaggeration": 0.65,
+    "cfg": 0.4
+   }
+  },
+  {
+   "text": "No gym yet? Go to workout.cool, pick Bodyweight, and train before you pay for one.",
+   "say": [
+    "No gym yet?",
+    "Go to workout dot cool, pick Bodyweight, and train before you pay for one."
+   ],
+   "closes": [],
+   "opens": [
+    "cta"
+   ],
+   "delivery": {
+    "exaggeration": 0.75,
+    "cfg": 0.32
+   }
+  }
+ ],
+ "spoken": {
+  "workout.cool": [
+   "workout",
+   "dot",
+   "cool"
+  ],
+  "workout.cool,": [
+   "workout",
+   "dot",
+   "cool"
+  ],
+  "sign-up.": [
+   "sign",
+   "up"
+  ]
+ },
+ "fix": {
+  "workout.cool": "workout dot cool",
+  "workout cool": "workout dot cool"
+ }
+}

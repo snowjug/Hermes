@@ -18,7 +18,10 @@ time), free-tool quotas, licences and upload times.
    animals, objects and the camera move on every frame (30 fps): no held-then-jump poses, no "on twos/threes", no
    3 fps camera looks. Use real video motion or interpolate between close keyframes; if that looks bad, cut instead of
    showing the movement. `video_qa.sh` runs `~/audit/smooth_check.py`; never ship a stepped movement.
-8. Log the scores with the build.
+8. Thumbnails and covers: BLUR (owner's reference, @abhishek.designs_): **B**ig subject, seen first on a phone;
+   **L**it subject on a darker background; **U**ncluttered (cut any logo, arrow or text that doesn't tell the story);
+   **R**eadable in 1 s: 3-4 bold words at most. Check it at phone size (about 170 px wide) before upload.
+9. Log the scores with the build.
 
 ## Keeping the schedule
 Voice jobs for slots within 48 h go first. At a deadline, ship the best version that has none of the "never ship"

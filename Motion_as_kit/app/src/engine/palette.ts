@@ -377,6 +377,11 @@ const THEMES = {
     ink: '#101214', ink2: '#1B1F24', graphite: '#3A414B', ash: '#9AA3AE', bone: '#F4F5EF',
     signal: '#CCFF33', ember: '#FF6A3D', blood: '#D7263D', acid: '#2F6BFF', halation: [0.8, 1.0, 0.2],
   },
+  // oxblood: Blood long video (2 Jan 2027): near-black oxblood room, warm bone type, signal red and amber for wins and warnings
+  oxblood: {
+    ink: '#0F0C0D', ink2: '#1C1517', graphite: '#4A3A3D', ash: '#A89C9D', bone: '#F5EEE6',
+    signal: '#FF4D4A', ember: '#FF9A3D', blood: '#B3122E', acid: '#FFD146', halation: [1.0, 0.28, 0.22],
+  },
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

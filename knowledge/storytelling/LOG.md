@@ -124,3 +124,12 @@
   only devotional edits use library songs with singing. Their music sits only about 7-9 dB under the voice (speech band
   too), louder than our 18 dB gate; demucs will refine it.
 - Picks checked with a voice detector on 45 s previews; the demucs check runs when 4 GB is free.
+
+## Sat 2 Jan 2027, 22:30 IST: reel 6, BLUR thumbnails (owner)
+- Notes in LESSONS-REEL6.md; channel added to the weekly watch. BLUR check of the last 23 videos' covers at 170 px: the
+  new Tool Man headline covers pass on words but sit on bright backgrounds; one long video's words don't tell its story;
+  one Legacy Short has no cover. Redo lists sent to hermes and legacy. Published Shorts left alone.
+
+## Sat 2 Jan 2027: reel 5, a psychology fable (owner)
+- LESSONS-REEL5.md: structure, captions, voice, music (measured from pauses; a separated pass is queued) and a template
+  for psychology and finance explainers. An original drumless track in the same mood made with ACE-Step.
